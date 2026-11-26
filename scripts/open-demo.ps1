@@ -1,4 +1,4 @@
-param([int]$Port=4317)
+﻿param([int]$Port=4317,[switch]$NoBrowser)
 $ErrorActionPreference='Stop'
 $origin="http://127.0.0.1:$Port"
 $root=Split-Path $PSScriptRoot
@@ -11,7 +11,7 @@ function Test-Demo {
 }
 if (!(Test-Demo)) { & (Join-Path $root '启动游心.ps1') -Port $Port }
 if (!(Test-Demo)) { throw '本机演示服务尚未就绪。请核对启动日志和端口。' }
-Start-Process "$origin/#tours"
+if (!$NoBrowser) { Start-Process "$origin/#tours" }
 Write-Host "跟团与栏目　$origin/#tours"
 Write-Host "游心服务　$origin/#services"
 Write-Host "摄影手账　$origin/example/index.html"
