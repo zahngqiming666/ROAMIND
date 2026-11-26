@@ -1,0 +1,10 @@
+.jx-collab-panel,.jx-account-panel{margin:28rpx 0;padding:28rpx;background:var(--ui-surface);border:1rpx solid var(--ui-line);border-radius:4rpx;overflow-wrap:anywhere}
+.jx-collab-panel>text,.jx-account-panel>text{display:block;margin-bottom:16rpx;line-height:1.7}
+.jx-collab-title{display:block;font-size:32rpx;font-weight:600;margin-bottom:20rpx;color:var(--ui-text)}
+.jx-person-row{padding:24rpx 0;border-bottom:1rpx solid var(--ui-line);overflow-wrap:anywhere}.jx-person-row:last-child{border-bottom:0}.jx-person-row>view>text{display:block;line-height:1.6}
+.jx-collab-actions{display:flex;flex-wrap:wrap;gap:12rpx;margin-top:14rpx}.jx .jx-collab-actions button{font-size:25rpx;min-height:44px;margin:0;padding:12rpx 20rpx;background:var(--ui-surface)}.jx .jx-collab-actions .jx-primary{background:var(--ui-accent);color:var(--ui-on-accent)}
+.jx-collab-tabs{display:flex;flex-wrap:wrap;gap:10rpx;margin:24rpx 0}.jx .jx-collab-tabs button{font-size:25rpx;min-height:44px;flex:1;padding:12rpx;margin:0;background:var(--ui-surface)}.jx .jx-collab-tabs .jx-tab-selected{background:var(--ui-surface);color:var(--ui-text)}
+.jx-scope-options{display:flex;flex-wrap:wrap;gap:12rpx 24rpx;margin:16rpx 0}.jx-scope-options label{display:flex;align-items:center;min-height:44px;font-size:28rpx;color:var(--ui-text)}.jx .jx-scope-options radio{transform:scale(.9);margin-right:6rpx}
+.jx-invitations-entry,.jx-members-entry{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:14rpx 0;margin:12rpx 0 24rpx;color:var(--ui-text);font-size:26rpx;border-bottom:1rpx solid var(--ui-line)}
+.jx .jx-members-entry{justify-content:flex-start;width:100%;padding-left:0;background:transparent}.jx-author{display:block;margin:6rpx 0 18rpx;font-size:23rpx;color:var(--ui-muted);overflow-wrap:anywhere}
+.jx .jx-account-panel button{background:var(--ui-surface);color:var(--ui-text);font-size:25rpx;min-height:44px}.jx-account-panel>text:nth-child(2){font-size:25rpx;letter-spacing:.5rpx;font-weight:500}

@@ -1,0 +1,35 @@
+/* Physical material is confined to authored text. Dates and media controls remain UI. */
+.jx-paper-age-0{--aging-stain:.015;--aging-fold:.035;--aging-edge:.10;--aging-tape:.64}
+.jx-paper-age-1{--aging-stain:.045;--aging-fold:.10;--aging-edge:.15;--aging-tape:.68}
+.jx-paper-age-2{--aging-stain:.10;--aging-fold:.19;--aging-edge:.22;--aging-tape:.74}
+.jx-paper-age-3{--aging-stain:.16;--aging-fold:.27;--aging-edge:.29;--aging-tape:.79}
+.jx-paper-age-4{--aging-stain:.23;--aging-fold:.34;--aging-edge:.36;--aging-tape:.84}
+.jx-handwritten-note{--paper-fill:var(--ui-paper-stock,#f3e5ad);--paper-ink:var(--ui-paper-ink,#282d35)}
+.jx-note-paper{--paper-fill:#e8ddc6;--paper-ink:#292822;position:relative;isolation:isolate;display:block;box-sizing:border-box;overflow:visible!important;padding:30rpx 24rpx 28rpx;min-width:0;margin:18px 0 10px;background:transparent!important;color:var(--paper-ink)!important;border:0;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 2px 1px rgba(0,0,0,.22)) drop-shadow(1px 5px 5px rgba(0,0,0,.12));font:36rpx/1.65 "RoamindPaperNotes","KaiTi",serif;word-break:break-all;white-space:pre-wrap}
+.jx-app .jx-handwritten-note .jx-note-paper{--paper-fill:inherit;--paper-ink:inherit;color:var(--paper-ink);padding:30rpx 24rpx 28rpx;margin:8px 0 0}
+.jx-note-paper>text,.jx-note-paper>view{position:relative;z-index:1}
+.jx-note-paper:before{content:'';display:block!important;position:absolute;inset:0;z-index:0;pointer-events:none;border-radius:0;background-color:var(--paper-fill);background-image:radial-gradient(ellipse at 3% 96%,rgba(119,73,24,var(--aging-stain,.015)),transparent 54%),linear-gradient(166deg,transparent 43%,rgba(81,57,32,var(--aging-fold,.035)) 43.35%,rgba(255,248,224,.42) 43.75%,transparent 44.35%),linear-gradient(84deg,transparent 67%,rgba(81,57,32,var(--aging-fold,.035)) 67.4%,rgba(255,248,224,.3) 67.75%,transparent 68.3%);box-shadow:inset 0 0 7px rgba(83,55,25,var(--aging-edge,.10));clip-path:polygon(0 3px,6% 1px,13% 3px,20% 0,28% 2px,37% 0,47% 2px,56% 0,68% 3px,78% 1px,89% 3px,100% 0,calc(100% - 2px) 24%,100% 46%,calc(100% - 1px) 72%,100% calc(100% - 2px),89% 100%,77% calc(100% - 2px),63% 100%,49% calc(100% - 2px),37% 100%,24% calc(100% - 2px),12% 100%,0 calc(100% - 1px),2px 77%,0 51%,2px 26%)}
+.jx-paper-age-2 .jx-note-paper:before,.jx-paper-age-3 .jx-note-paper:before,.jx-paper-age-4 .jx-note-paper:before{clip-path:polygon(0 6px,4% 3px,8% 5px,12% 0,17% 4px,23% 1px,29% 4px,36% 0,43% 3px,51% 1px,60% 5px,68% 2px,76% 6px,83% 1px,91% 4px,100% 0,calc(100% - 3px) 13%,100% 24%,calc(100% - 4px) 37%,100% 52%,calc(100% - 2px) 65%,100% 78%,calc(100% - 4px) 90%,100% calc(100% - 4px),93% 100%,86% calc(100% - 3px),79% 100%,71% calc(100% - 6px),63% calc(100% - 2px),55% 100%,47% calc(100% - 4px),39% 100%,31% calc(100% - 3px),23% 100%,16% calc(100% - 5px),8% 100%,0 calc(100% - 3px),3px 87%,0 73%,4px 60%,1px 47%,4px 36%,0 23%,3px 12%)}
+.jx-note-paper:after{content:'';display:block!important;position:absolute;top:-8px;left:32%;width:36%;height:19px;z-index:2;pointer-events:none;background:linear-gradient(2deg,rgba(217,203,160,.62),rgba(251,244,213,.76) 42%,rgba(224,213,178,.59)),repeating-linear-gradient(94deg,transparent 0,transparent 4px,rgba(255,255,255,.16) 5px);box-shadow:0 1px 2px rgba(31,27,17,.16);transform:rotate(-4deg);opacity:var(--aging-tape,.64);clip-path:polygon(2% 0,99% 2%,97% 16%,100% 29%,97% 43%,100% 59%,97% 76%,99% 100%,1% 97%,3% 78%,0 61%,3% 42%,0 24%)}
+.jx-tint-ocean .jx-note-paper:after,.jx-tint-lilac .jx-note-paper:after{transform:rotate(4deg)}
+.jx-app .jx-handwritten-note.jx-memory-tile{background:var(--ui-bg);overflow:visible;padding-top:12px}
+.jx-app .jx-handwritten-note .jx-wall-caption{background:transparent;color:var(--ui-muted);padding-top:16rpx}
+.jx-app .jx-handwritten-note .jx-wall-text{background:transparent;box-shadow:none;padding:0}
+.jx-app .jx-caption-paper{--paper-fill:#e8ddc6;--paper-ink:#292822;margin:18px 0 8px;padding:28rpx 24rpx;color:#292822}
+.jx-app .jx-caption-paper .jx-wall-text,.jx-app .jx-caption-paper .jx-wall-photo-caption{font:34rpx/1.65 "RoamindPaperNotes","KaiTi",serif;color:#292822;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;padding:0;white-space:pre-wrap}
+.jx-app .jx-memory-tile .jx-meta,.jx-app .jx-memory-tile .jx-author{color:inherit}
+.jx-app .jx-handwritten-note.jx-memory-tile .jx-meta,.jx-app .jx-handwritten-note.jx-memory-tile .jx-author{color:var(--ui-muted)}
+.jx-app .jx-clock-icon{border-color:currentColor;color:var(--ui-text)}
+.published-page .jx-note-paper{padding:30rpx 24rpx;margin:24px 0 16px;font:36rpx/1.65 "RoamindPaperNotes","KaiTi",serif}
+
+@import "../../styles/paper-material.wxss";
+
+/* Theme stocks also cover standalone archive and attachment captions. */
+.jx-note-paper,.jx-app .jx-caption-paper,.jx-app .jx-handwritten-note .jx-note-paper{--paper-fill:var(--ui-paper-stock,#f3e5ad);--paper-ink:var(--ui-paper-ink,#282d35);color:var(--paper-ink)!important}
+.jx-app .jx-caption-paper .jx-wall-text,.jx-app .jx-caption-paper .jx-wall-photo-caption,.jx-note-paper>text{color:var(--ui-paper-ink,#282d35)!important}
+
+/* Short letter-paper previews; tapping the existing card opens the full text. */
+.jx-app .jx-handwritten-note .jx-wall-paper.jx-note-paper{aspect-ratio:4/5;min-height:0;max-height:340px;padding:48rpx 32rpx 28rpx}
+.jx-app .jx-handwritten-note .jx-wall-paper .jx-wall-text,.jx-app .jx-caption-paper .jx-wall-text,.jx-app .jx-caption-paper .jx-wall-photo-caption{font-size:34rpx;line-height:56rpx;letter-spacing:1rpx;-webkit-line-clamp:4;max-height:224rpx;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;background:repeating-linear-gradient(to bottom,transparent 0 54rpx,var(--ui-paper-rule,rgba(123,107,61,.15)) 54rpx 56rpx)}
+.jx-original.jx-note-paper{padding:56rpx 44rpx 44rpx}
+.jx-original.jx-note-paper>text{display:block;line-height:64rpx;background:repeating-linear-gradient(to bottom,transparent 0 62rpx,var(--ui-paper-rule,rgba(123,107,61,.15)) 62rpx 64rpx)}

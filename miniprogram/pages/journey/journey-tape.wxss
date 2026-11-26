@@ -1,0 +1,30 @@
+/* A physical VHS object keeps its own materials in both app appearances. */
+.jx-app .jx-wall-card.jx-has-media,.jx-app .jx-timeline-content.jx-has-media{background:transparent;color:var(--ui-text);border-radius:0;box-shadow:none;overflow:visible}
+.jx-app .jx-has-media .jx-wall-paper{padding:0;background:transparent;min-height:0}
+.jx-app .jx-has-media .jx-wall-caption{background:transparent;color:var(--ui-muted);padding:12rpx 0}
+.jx-app .jx-has-media .jx-author,.jx-app .jx-has-media .jx-meta{color:var(--ui-muted)}
+.jx-inline-player{min-width:0;width:100%;box-sizing:border-box;font-family:system-ui,-apple-system,"PingFang SC",sans-serif}
+.jx-tape{position:relative;box-sizing:border-box;max-width:440px;margin:0 auto 8px;padding:12px 10px 8px;border:1px solid #595852;border-radius:7px;color:#eee9db;background:repeating-linear-gradient(0deg,#ffffff03 0px,#ffffff03 1px,transparent 1px,transparent 3px),linear-gradient(135deg,#32332f,#191b1a 68%,#2d2e2a);box-shadow:inset 0 1px 0 #ffffff36,inset 0 -5px 0 #090a09,0 3px 5px #00000035}
+.jx-tape:before,.jx-tape:after{content:'';position:absolute;top:5px;width:4px;height:4px;border:1px solid #77766e;border-radius:50%;background:#0a0b09;box-shadow:inset 0 1px 1px #000}
+.jx-tape:before{left:4px}.jx-tape:after{right:4px}
+.jx-tape-label{display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0;padding:5px 7px;border-radius:1px;background:linear-gradient(110deg,#f2ead6,#dcd3bd);color:#30342e;border-bottom:3px solid #8d4f3b;box-shadow:0 1px 2px #00000080;font-size:11px;line-height:1.4;letter-spacing:.4px}
+.jx-tape-label>text:first-child{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.jx-tape-label>text:last-child{font-size:9px;letter-spacing:1px;flex-shrink:0;font-weight:700}
+.jx-tape-windows{display:flex;gap:6px;align-items:center;justify-content:space-between;min-height:52px;padding:10px 3px 4px}
+.jx-tape-window{flex:1;min-width:0;height:46px;border:1px solid #070807;border-radius:3px;background:linear-gradient(145deg,#54554b,#181c19 60%);box-shadow:inset 0 2px 4px #000000ba,0 1px 0 #ffffff16;display:flex;justify-content:center;align-items:center;overflow:hidden}
+.jx-tape-reel{position:relative;box-sizing:border-box;width:30px;height:30px;border:7px solid #2a231b;border-radius:50%;background:#d1d0b9;box-shadow:0 0 0 2px #777b6e,inset 0 0 0 2px #e8e4d4;animation:jx-tape-turn 3.2s linear infinite;animation-play-state:paused}
+.jx-tape-reel:before{content:'';position:absolute;inset:2px;border:3px dashed #51594c;border-radius:50%;background:#171b17}.jx-tape-reel:after{content:'';position:absolute;inset:-4px;border:1px solid #4b3e2f;border-radius:50%}
+.jx-tape-player.is-playing .jx-tape-reel{animation-play-state:running}.jx-tape-window:last-child .jx-tape-reel{animation-direction:reverse}
+.jx-tape-bridge{width:10px;flex-shrink:0;height:24px;border-top:2px solid #777164;border-bottom:2px solid #777164;background:repeating-linear-gradient(0deg,#252623 0px,#252623 2px,#44453e 2px,#44453e 3px)}
+.jx-tape-controls{display:flex;align-items:center;gap:8px;min-width:0;margin-top:8px}
+.jx-app .jx-inline-player .jx-tape-play{display:flex;align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;margin:0;border:0;border-radius:4px;background:#d7d4c7;color:#222721;font-size:22px;line-height:1;box-shadow:inset 0 -3px 0 #a5a290}
+.jx-tape-play:after{border:0}.jx-tape-state{min-width:0;font-size:11px;line-height:1.5;color:var(--ui-muted);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.jx-media-seek{display:block;height:44px;margin:0;min-width:0}.jx-media-time{display:flex;justify-content:space-between;gap:4px;color:var(--ui-muted);font-size:11px;line-height:1.5;font-variant-numeric:tabular-nums;white-space:nowrap}
+.jx-video-shell{overflow:hidden;border:1px solid var(--ui-line);border-radius:8px;background:var(--ui-surface);color:var(--ui-text)}
+.jx-app .jx-video-shell .jx-inline-video{display:block;width:100%;border-radius:0}
+.jx-app .jx-inline-player .jx-video-load{display:flex;align-items:center;justify-content:center;gap:6px;min-height:92px;margin:0;padding:12px;width:100%;background:#202522;color:#eee9db;border-radius:0;font-size:13px;box-sizing:border-box}
+.jx-app .jx-video-load:after{border:0}.jx-video-progress{padding:0 10px 8px}.jx-video-progress .jx-media-time{color:var(--ui-muted)}
+.jx-detail-media .jx-inline-player{margin:16px 0 24px}.jx-media-row .jx-inline-player{margin:12px 0}
+.jx-tape-player{max-width:440px;margin:auto}.jx-detail-media .jx-tape-window{height:76px}.jx-detail-media .jx-tape-reel{width:48px;height:48px;border-width:10px}
+@keyframes jx-tape-turn{to{transform:rotate(360deg)}}
+.jx-reduced .jx-tape .jx-tape-reel{animation:none}
+@media(prefers-reduced-motion:reduce){.jx-tape .jx-tape-reel{animation:none}}

@@ -1,0 +1,10 @@
+const requestModes=['request','place','day'];
+const initial=()=>({service_type:'photo',people:1,description:''});
+module.exports={
+ requestDraftKey(){const owner=getApp().globalData.customer?.id;return owner?'youxin:service-request-draft:v1:'+encodeURIComponent(owner)+':'+encodeURIComponent(this.data.id||this.data.mode):''},
+ resetRequestOwner(){const owner=getApp().globalData.customer?.id||'';if(this.requestOwner!==undefined&&this.requestOwner!==owner){this.submitKey=null;this.setData({form:initial(),preferredTitle:'',typeIndex:1,error:'',contextFocus:''});this.updateFields('photo')}this.requestOwner=owner},
+ saveRequestDraft(){if(!requestModes.includes(this.data.mode)||!this.requestOwner||this.requestOwner!==getApp().globalData.customer?.id)return;const key=this.requestDraftKey();try{wx.setStorageSync(key,{owner:this.requestOwner,id:this.data.id||'',version:this.data.form.version||null,form:this.data.form,preferredTitle:this.data.preferredTitle||''})}catch{}},
+ restoreRequestDraft(){if(!requestModes.includes(this.data.mode)||this.requestOwner!==getApp().globalData.customer?.id)return;const key=this.requestDraftKey();if(!key)return;const saved=wx.getStorageSync(key);if(saved?.owner!==this.requestOwner||this.data.id&&saved.version!==this.data.form.version)return;const form={...saved.form};this.setData({form,preferredTitle:saved.preferredTitle||'',typeIndex:Math.max(0,this.data.types.findIndex(x=>x.value===form.service_type))});this.updateFields(form.service_type,Object.fromEntries(Object.entries(form).filter(([k])=>k.startsWith('detail_')).map(([k,v])=>[k.slice(7),v])))},
+ clearRequestDraft(){const key=this.requestDraftKey();if(key)wx.removeStorageSync(key)},
+ editRequestContext(event){const field=event.currentTarget.dataset.field;if(!['destination','service_type','detail_pickup','detail_destination'].includes(field))return;this.setData({contextFocus:''},()=>{wx.pageScrollTo?.({selector:'#svc-field-'+field,offsetTop:-140,duration:0});this.setData({contextFocus:field})})}
+};

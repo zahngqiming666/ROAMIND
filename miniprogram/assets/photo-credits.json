@@ -1,0 +1,115 @@
+{
+  "verified_at": "2026-10-25",
+  "purpose": "云南旅行灵感与视觉摄影；不表示可售服务、实际合作商家、当前天气或当前班期承诺。",
+  "usage_notes": "全部为真实摄影。下载的是 Wikimedia 生成的等比例缩略图，未进行本地裁剪或调色。若页面以 object-fit: cover 等方式裁切展示，须在图片署名中注明页面展示裁切；衍生图片维持对应 CC BY-SA 许可。摄影作者与旅行产品无代言关系。",
+  "photos": [
+    {
+      "file": "yulong-snow-mountain.jpg",
+      "public_path": "/images/v12/yulong-snow-mountain.jpg",
+      "place": "云南丽江玉龙雪山、白水河一带",
+      "description": "雪覆山谷、浅水台地与旅行者的真实景观摄影",
+      "author": "钉钉",
+      "author_url": "https://commons.wikimedia.org/wiki/User:%E9%92%89%E9%92%89",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Jade_Dragon_Snow_Mountain,_Yunnan.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Jade_Dragon_Snow_Mountain%2C_Yunnan.jpg/1280px-Jade_Dragon_Snow_Mountain%2C_Yunnan.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "cropped": false,
+      "changes": "Wikimedia 等比例缩小至 1280 × 960；未本地裁剪或调色",
+      "width": 1280,
+      "height": 960,
+      "bytes": 398262,
+      "suggested_credit": "摄影：钉钉 / Wikimedia Commons · CC BY-SA 4.0；缩略图及页面展示裁切"
+    },
+    {
+      "file": "yuanyang-terraces.jpg",
+      "public_path": "/images/v12/yuanyang-terraces.jpg",
+      "place": "云南元阳箐口哈尼梯田",
+      "description": "梯田、水面、村落与云雾的全景摄影",
+      "author": "Chensiyuan",
+      "author_url": "https://commons.wikimedia.org/wiki/User:Chensiyuan",
+      "source_url": "https://commons.wikimedia.org/wiki/File:1_yuanyang_rice_terrace_qingkou_2012b.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/1_yuanyang_rice_terrace_qingkou_2012b.jpg/1280px-1_yuanyang_rice_terrace_qingkou_2012b.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "cropped": false,
+      "changes": "Wikimedia 等比例缩小至 1280 × 608；未本地裁剪或调色",
+      "width": 1280,
+      "height": 608,
+      "bytes": 222431,
+      "suggested_credit": "摄影：Chensiyuan / Wikimedia Commons · CC BY-SA 4.0；缩略图及页面展示裁切"
+    },
+    {
+      "file": "songzanlin-monastery.jpg",
+      "public_path": "/images/v12/songzanlin-monastery.jpg",
+      "place": "云南香格里拉噶丹松赞林寺",
+      "description": "松赞林寺建筑群、湖面倒影与山地全景摄影",
+      "author": "Chensiyuan",
+      "author_url": "https://commons.wikimedia.org/wiki/User:Chensiyuan",
+      "source_url": "https://commons.wikimedia.org/wiki/File:1_songzanlin_monastery_yunnan_2018.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/1_songzanlin_monastery_yunnan_2018.jpg/1280px-1_songzanlin_monastery_yunnan_2018.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "cropped": false,
+      "changes": "Wikimedia 等比例缩小至 1280 × 464；未本地裁剪或调色",
+      "width": 1280,
+      "height": 464,
+      "bytes": 171398,
+      "suggested_credit": "摄影：Chensiyuan / Wikimedia Commons · CC BY-SA 4.0；缩略图及页面展示裁切"
+    }
+  ],
+  "latest_photos": [
+    {
+      "author": "Matthieu Lelievre",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Shaxi,_Yunnan,_China.jpg",
+      "license": "CC BY-SA 2.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "subject": "云南剑川沙溪古镇历史建筑，晴天蓝空、暖黄色土墙及屋脊全景",
+      "changes": "Commons 等比例缩略图；仅页面展示裁切，无本地调色或生成",
+      "variants": [
+        {
+          "role": "web",
+          "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Shaxi%2C_Yunnan%2C_China.jpg/1920px-Shaxi%2C_Yunnan%2C_China.jpg",
+          "width": 1920,
+          "height": 396,
+          "bytes": 262223,
+          "path": "/images/v13/shaxi-old-town.jpg"
+        },
+        {
+          "role": "miniprogram",
+          "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Shaxi%2C_Yunnan%2C_China.jpg/960px-Shaxi%2C_Yunnan%2C_China.jpg",
+          "width": 960,
+          "height": 198,
+          "bytes": 65605,
+          "path": "/assets/v13-shaxi.jpg"
+        }
+      ]
+    },
+    {
+      "author": "Liuxingy",
+      "source_url": "https://commons.wikimedia.org/wiki/File:丽江玉龙蓝月谷_04.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "subject": "云南丽江玉龙蓝月谷的绿松石湖水、山林与倒影",
+      "changes": "Commons 等比例缩略图；仅页面展示裁切，无本地调色或生成",
+      "variants": [
+        {
+          "role": "web",
+          "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/%E4%B8%BD%E6%B1%9F%E7%8E%89%E9%BE%99%E8%93%9D%E6%9C%88%E8%B0%B7_04.jpg/1920px-%E4%B8%BD%E6%B1%9F%E7%8E%89%E9%BE%99%E8%93%9D%E6%9C%88%E8%B0%B7_04.jpg",
+          "width": 1920,
+          "height": 2880,
+          "bytes": 1105585,
+          "path": "/images/v13/blue-moon-valley.jpg"
+        },
+        {
+          "role": "miniprogram",
+          "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/%E4%B8%BD%E6%B1%9F%E7%8E%89%E9%BE%99%E8%93%9D%E6%9C%88%E8%B0%B7_04.jpg/960px-%E4%B8%BD%E6%B1%9F%E7%8E%89%E9%BE%99%E8%93%9D%E6%9C%88%E8%B0%B7_04.jpg",
+          "width": 960,
+          "height": 1440,
+          "bytes": 333402,
+          "path": "/assets/v13-blue-moon-valley.jpg"
+        }
+      ]
+    }
+  ]
+}

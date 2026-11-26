@@ -1,0 +1,58 @@
+{
+  "description": "游心 ROAMIND 原生小程序",
+  "miniprogramRoot": "./",
+  "compileType": "miniprogram",
+  "appid": "wx5a76a6a71cdddea0",
+  "projectname": "ROAMIND",
+  "setting": {
+    "es6": true,
+    "enhance": true,
+    "minified": true,
+    "urlCheck": false,
+    "postcss": false,
+    "compileWorklet": false,
+    "uglifyFileName": false,
+    "uploadWithSourceMap": true,
+    "packNpmManually": false,
+    "packNpmRelationList": [],
+    "minifyWXSS": true,
+    "minifyWXML": true,
+    "localPlugins": false,
+    "disableUseStrict": false,
+    "useCompilerPlugins": false,
+    "condition": false,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
+  },
+  "libVersion": "3.7.12",
+  "simulatorPluginLibVersion": {},
+  "packOptions": {
+    "ignore": [
+      {
+        "type": "file",
+        "value": "assets/paper-creases.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/paper-edge-fresh.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/paper-edge-worn.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/paper-fibers.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/terraces.jpg"
+      }
+    ],
+    "include": []
+  },
+  "editorSetting": {}
+}

@@ -1,0 +1,11 @@
+<page-meta page-style="{{appearanceStyle}}"/>
+<view class="yx-native yx-native-app">
+<view class="yx-native-appbar"><text>去旅行</text><navigator url="/pages/completion/completion?mode=catalog" aria-label="找在地体验">⌕</navigator></view>
+<view wx:if="{{loading}}" class="state">正在获取服务信息…</view><view wx:if="{{error}}" class="error">{{error}}<button bindtap="load">重新加载</button></view>
+<block wx:for="{{modules}}" wx:key="id" wx:for-item="module">
+<view wx:if="{{module.id==='hero'}}" class="yx-native-inspiration"><image src="{{heroSecondary}}" mode="widthFix"/><view><text>下一次出发的灵感</text><view>在日常之外，慢一点。</view><navigator url="/pages/completion/completion?mode=catalog">浏览在地体验 ↗</navigator></view></view>
+<block wx:if="{{module.id==='entries'}}"><view class="yx-native-section">按你的方式出发</view><view class="yx-native-travel-options"><view wx:for="{{primary}}" wx:key="id" data-href="{{item.href}}" bindtap="go" class="{{index===0?'yx-ocean':'yx-sand'}}"><text>0{{index+1}} / 去旅行</text><view>{{item.label}}</view><text>{{item.subtitle}} →</text></view></view><view class="yx-native-links"><view wx:for="{{shortcuts}}" wx:key="id" data-href="{{item.href}}" bindtap="go">{{item.label}}<text>↗</text></view></view></block>
+<view wx:if="{{module.id==='featured'&&journey}}" class="yx-native-links"><view data-href="{{journey.href}}" bindtap="go">{{journey.label}}<text>{{journey.subtitle}} →</text></view></view>
+<block wx:if="{{module.id==='culture'}}"><view wx:if="{{bottom.length}}" class="yx-native-section">更多发现</view><view class="yx-native-links"><view wx:for="{{bottom}}" wx:key="id" data-href="{{item.href}}" bindtap="go">{{item.label}}<text>↗</text></view></view></block>
+</block><text class="yx-native-credit">灵感摄影不代表你的旅行经历。摄影来源见项目授权记录。</text></view>
+

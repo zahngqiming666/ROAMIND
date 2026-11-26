@@ -1,0 +1,1 @@
+<view class="scene-native-banner"><view class="scene-native-top"><image src="/assets/roamind-mark.png" mode="aspectFit"/><text>ROAMIND / {{word}}</text></view><image class="scene-native-photo" src="{{src}}" mode="aspectFill"/><view class="scene-native-caption"><text>{{caption}}</text><text>山野很近，生活很慢。</text></view></view>

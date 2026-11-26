@@ -1,0 +1,4 @@
+@import "../journey/journey.wxss";
+.history-list{padding:0 28rpx 60rpx}.history-row{padding:24rpx 0;border-bottom:1px solid var(--ui-line);display:flex;gap:24rpx;min-height:88rpx}.history-row image{width:128rpx;height:152rpx;border-radius:12rpx;flex-shrink:0}.history-row>view{flex:1;min-width:0}.history-date{display:block;font-size:24rpx;color:var(--ui-muted);margin-bottom:12rpx}.history-text{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font-size:30rpx;line-height:1.7}.history-note{font-size:25rpx;color:var(--ui-muted);margin:24rpx 0}
+
+.history-row image{border-radius:24px}

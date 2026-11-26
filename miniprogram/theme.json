@@ -1,0 +1,16 @@
+{
+  "light": {
+    "backgroundColor": "#f5f2eb",
+    "navigationBarTextStyle": "black",
+    "textColor": "#161917",
+    "mutedColor": "#625f57",
+    "borderStyle": "black"
+  },
+  "dark": {
+    "backgroundColor": "#161917",
+    "navigationBarTextStyle": "white",
+    "textColor": "#f5f2eb",
+    "mutedColor": "#b9b6ac",
+    "borderStyle": "white"
+  }
+}

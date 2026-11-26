@@ -1,0 +1,16 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'cn.roamind.journal'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'cn.roamind.journal'
+        minSdk 26
+        targetSdk 34
+        versionCode 20001
+        versionName '2.0.1-local'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

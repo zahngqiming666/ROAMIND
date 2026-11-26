@@ -1,0 +1,52 @@
+/* Compact paper tiles. Edge wear is decoration inside a protected margin, never a content mask. */
+.jx-app{padding-left:10rpx;padding-right:10rpx;color:#f0f0f0}
+.jx-wall,.jx-wall-column,.jx-app .jx-journey-list{gap:10rpx}
+.jx-app .jx-paper-surface{position:relative;border-radius:0;overflow:visible;color:#000;box-shadow:none}
+.jx-app .jx-paper-tone-0,.jx-app .jx-paper,.jx-app .jx-color.jx-paper{background:#f0f0f0;color:#000}
+.jx-app .jx-paper-tone-1,.jx-app .jx-ocean,.jx-app .jx-color.jx-ocean{background:#286c7d;color:#fff}
+.jx-app .jx-paper-tone-2,.jx-app .jx-coral,.jx-app .jx-color.jx-coral{background:#c45748;color:#000}
+.jx-app .jx-paper-tone-3,.jx-app .jx-sand,.jx-app .jx-color.jx-sand{background:#b29e8a;color:#000}
+.jx-app .jx-paper-tone-4,.jx-app .jx-moss,.jx-app .jx-color.jx-moss{background:#1f4e52;color:#fff}
+.jx-app .jx-paper-tone-5,.jx-app .jx-lime{background:#758dec;color:#000}
+.jx-app .jx-paper-surface.jx-paper-age-1{background-image:linear-gradient(rgba(178,158,138,.035),rgba(178,158,138,.035));box-shadow:inset 0 0 0 1rpx rgba(130,104,87,.16)}
+.jx-app .jx-paper-surface.jx-paper-age-2{background-image:linear-gradient(rgba(178,158,138,.07),rgba(178,158,138,.07));box-shadow:inset 0 0 0 2rpx rgba(130,104,87,.24)}
+.jx-app .jx-paper-surface.jx-paper-age-3{background-image:linear-gradient(rgba(178,158,138,.115),rgba(178,158,138,.115));box-shadow:inset 0 0 0 3rpx rgba(130,104,87,.35)}
+.jx-app .jx-paper-surface.jx-paper-age-4{background-image:linear-gradient(rgba(178,158,138,.16),rgba(178,158,138,.16));box-shadow:inset 0 0 0 4rpx rgba(130,104,87,.5)}
+.jx-paper-age-2::before,.jx-paper-age-3::before,.jx-paper-age-4::before,.jx-paper-age-2::after,.jx-paper-age-3::after,.jx-paper-age-4::after{content:"";position:absolute;left:0;right:0;top:0;height:3rpx;pointer-events:none;z-index:1;background:linear-gradient(140deg,#141514 24%,transparent 26%) 0 0/25rpx 100% repeat-x}
+.jx-paper-age-2::after,.jx-paper-age-3::after,.jx-paper-age-4::after{top:auto;bottom:0;transform:rotate(180deg);background-position:9rpx 0}
+.jx-paper-age-3::before,.jx-paper-age-3::after{height:6rpx;background-size:29rpx 100%}
+.jx-paper-age-4::before,.jx-paper-age-4::after{height:9rpx;background-size:23rpx 100%}
+.jx-wall-paper{min-height:230rpx;padding:30rpx 25rpx 22rpx}
+.jx-wall-text,.jx-app .jx-original,.jx-app .jx-timeline-text,.jx-app .jx-cover-title,.jx-app .jx-writing,.jx-app .jx-empty-paper,.jx-canvas-prose{font-family:RoamindPaperNotes,RoamindNotes,KaiTi,"STKaiti",cursive;font-weight:400}
+.jx-wall-text{font-size:42rpx;line-height:1.45;word-break:break-word}
+.jx-wall-caption{font-family:system-ui,-apple-system,"PingFang SC",sans-serif;font-size:22rpx;line-height:1.6;padding:12rpx 22rpx 18rpx;opacity:1;flex-wrap:wrap;color:inherit}
+.jx-wall-caption>text{min-width:0;overflow-wrap:anywhere}
+.jx-wall-media{font-family:system-ui,-apple-system,"PingFang SC",sans-serif;font-size:24rpx;line-height:1.6;margin-bottom:24rpx;flex-wrap:wrap}
+.jx-app .jx-wall-card.has-photo{padding:12rpx 12rpx 0;background-color:#f0f0f0;color:#000}
+.jx-wall-card.has-photo .jx-wall-caption{padding-left:10rpx;padding-right:10rpx}
+.jx-wall-image,.jx-app .jx-timeline-photo,.jx-app .jx-detail-media image{height:auto;filter:none;opacity:1;border-radius:0}
+.jx-app .jx-journey-cover{min-height:360rpx;padding:28rpx 26rpx}
+.jx-app .jx-cover-top{font-size:22rpx;opacity:1;margin-bottom:32rpx;line-height:1.6}
+.jx-app .jx-cover-title{font-size:50rpx;line-height:1.25}
+.jx-app .jx-cover-place,.jx-app .jx-cover-footer{font-size:24rpx;opacity:1}
+.jx-app .jx-cover-footer{margin-top:34rpx;line-height:1.6}
+.jx-app .jx-cover-footer>text:first-child{max-width:100%}
+.jx-app .jx-moment-detail{padding:42rpx 34rpx;min-height:260rpx}
+.jx-app .jx-original{font-size:49rpx;line-height:1.55;padding:16rpx 0 32rpx}
+.jx-app .jx-moment-detail .jx-scope,.jx-app .jx-moment-detail .jx-meta,.jx-app .jx-moment-detail .jx-scope>text:last-child,.jx-app .jx-moment-detail button,.jx-app .jx-moment-detail .jx-detail-facts,.jx-app .jx-moment-detail .jx-first-text>text:first-child,.jx-app .jx-moment-detail .jx-companions>text:first-child{color:inherit}
+.jx-app .jx-detail-facts,.jx-app .jx-first-text{border-color:currentColor}
+.jx-paper-age-note{font-size:22rpx;line-height:1.6}
+.jx-app .jx-timeline-row{padding:20rpx 0;border:0}
+.jx-app .jx-timeline-content{padding:32rpx 28rpx}
+.jx-app .jx-timeline-content .jx-author,.jx-app .jx-timeline-content .jx-meta,.jx-app .jx-timeline-content .jx-media-badge{color:inherit}
+.jx-app .jx-timeline-text{font-size:45rpx;line-height:1.5}
+.jx-app .jx-detail-media{margin-left:-10rpx;margin-right:-10rpx}
+.jx-app .jx-writing{font-size:44rpx;line-height:1.6}
+.jx-app .jx-canvas-card{position:absolute;border-radius:0;overflow:hidden}
+.jx-app .jx-canvas-card.has-photo{padding:0;background-color:#f0f0f0;color:#000}
+.jx-app .jx-canvas-card.has-photo::before,.jx-app .jx-canvas-card.has-photo::after{display:none}
+.jx-app .jx-canvas-card>view{padding:18px 16px}
+.jx-app .jx-canvas-prose{font-size:23px;line-height:1.35}
+.jx-app .jx-canvas-media-label,.jx-app .jx-canvas-card text:last-child{font-family:system-ui,-apple-system,"PingFang SC",sans-serif;font-size:12px;line-height:1.5}
+.jx-app .jx-canvas-card image{filter:none;opacity:1}
+@media(min-width:600px){.jx-app{padding-left:16rpx;padding-right:16rpx}.jx-wall,.jx-wall-column,.jx-app .jx-journey-list{gap:12rpx}}

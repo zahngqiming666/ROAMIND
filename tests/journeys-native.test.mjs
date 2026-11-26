@@ -71,7 +71,7 @@ test('native prevents editing another author and does not pretend a failed local
 });
 test('navigation follows current four tabs and preserves all former tab destinations',()=>{
  const f=fixture(),nav=load('navigation',f.wx);for(const path of ['/pages/journey/journey','/pages/journeys/journeys','/pages/tours-home/tours-home','/pages/services-home/services-home','/pages/home/home','/pages/profile/profile','/pages/trips/trips','/pages/discover/discover','/pages/assistant/assistant'])nav.go(path);
- assert.deepEqual(f.routes.map(x=>x[0]),['tab','page','tab','tab','page','tab','page','page','page']);
+ assert.deepEqual(f.routes.map(x=>x[0]),['tab','page','tab','tab','page','page','page','page','page']);
  const app=JSON.parse(fs.readFileSync(new URL('../miniprogram/app.json',import.meta.url),'utf8'));
  assert.deepEqual(app.tabBar.list.map(x=>'/'+x.pagePath),Array.from(nav.tabs));assert(app.pages.includes('pages/trips/trips'));assert(app.pages.includes('pages/assistant/assistant'));
 });
@@ -110,3 +110,22 @@ test('import confirmation and unknown date survive an owner-scoped draft restart
 
 
 test('native creating a journey opens its assistant while editing never resets the thread',async()=>{const f=fixture(),p=f.mount();await p.load();p.newJourney();input(p,'title','新的一程');await p.saveJourney();assert.deepEqual(f.routes.at(-1),['page','/pages/assistant/assistant?journey_id=j1']);const count=f.routes.length;await p.openJourney({currentTarget:{dataset:{id:'j1'}}});p.editJourney();input(p,'title','改个名字');await p.saveJourney();assert.equal(f.routes.length,count);p.setData({journey:{id:'j1',customer_id:'u1'}});p.openJourneyDialogue();assert.equal(f.routes.at(-1)[1],'/pages/assistant/assistant?journey_id=j1');});
+
+test('first launch offline preserves a guest Moment, draft and private archive across restart without any account requests', async()=>{
+ const f=fixture();
+ f.wx.__app.globalData={token:'',customer:null};
+ let p=f.mount();
+ await p.load(); assert.equal(p.data.guest,true);
+ p.newMoment(); input(p,'text','下班路上看见一盏灯');
+ const staged=f.mount();await staged.load();assert.equal(staged.data.draftAvailable,true);
+ staged.restoreDraft();assert.equal(staged.data.form.text,'下班路上看见一盏灯');await staged.saveMoment();
+ assert.equal(staged.data.error,'');
+ p=f.mount();await p.load();assert.equal(p.data.moments.length,1);
+ assert.equal(p.data.moments[0].text,'下班路上看见一盏灯');
+ p.guestSearch({detail:{value:'路上'}});assert.equal(p.data.moments.length,1);
+ p.guestSearch({detail:{value:'不存在的地点'}});assert.equal(p.data.moments.length,0);
+ assert.equal(f.calls.length,0);
+ f.wx.__app.globalData={token:'session-u1',customer:{id:'u1'}};
+ await p.load();assert(!p.data.moments.some(m=>m.text==='下班路上看见一盏灯'));
+ assert(!f.calls.some(c=>c.method==='POST'));
+});

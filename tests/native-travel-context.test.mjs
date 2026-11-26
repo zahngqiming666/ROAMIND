@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=name=>fs.readFileSync(new URL('../miniprogram/utils/'+name+'.js',import.meta.url),'utf8');
 function fixture(){
- const pages=[],storage=new Map(),app={globalData:{customer:{id:'owner'},token:'token'}},wx={getStorageSync:k=>storage.get(k),setStorageSync:(k,v)=>storage.set(k,structuredClone(v)),removeStorageSync:k=>storage.delete(k)};let counter=0;
+ const pages=[],storage=new Map(),app={globalData:{apiBase:'http://127.0.0.1:4317',customer:{id:'owner'},token:'token'}},wx={getStorageSync:k=>storage.get(k),setStorageSync:(k,v)=>storage.set(k,structuredClone(v)),removeStorageSync:k=>storage.delete(k)};let counter=0;
  const api={key:()=> 'key-'+ ++counter,request:async path=>path==='/me'?{customer:{id:app.globalData.customer.id}}:path==='/journey-capture-context'?{last_location:null,pending:[],pending_count:0}:{items:[]}},cache=new Map();
  function load(name){if(name==='api')return api;if(cache.has(name))return cache.get(name);const box={exports:{}};vm.runInNewContext(read(name),{module:box,require:n=>load(n.replace('./','')),wx,getApp:()=>app,getCurrentPages:()=>pages,Intl,Date,setTimeout,clearTimeout,console});cache.set(name,box.exports);return box.exports}
  const p=load('journeys')('moments',api);p.data=structuredClone(p.data);p.options={};p.setData=patch=>{for(const [key,value]of Object.entries(patch)){let target=p.data;const parts=key.split('.');for(const part of parts.slice(0,-1))target=target[part];target[parts.at(-1)]=value}};p.resetIdentity('owner');p.rememberIdentity('owner');p.data.offline=true;p.media=()=>({items:()=>[],suspend(){}});p.syncQueue=async()=>{};

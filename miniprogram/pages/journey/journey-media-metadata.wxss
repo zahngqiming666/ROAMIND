@@ -1,0 +1,17 @@
+.jx .jx-visual-frame,.jx .jx-wall-picture,.jx .jx-video-shell{position:relative;overflow:hidden;border-radius:48rpx}
+.jx .jx-media-stamp{position:absolute;z-index:2;left:0;right:0;bottom:0;box-sizing:border-box;display:flex;flex-direction:column;padding:64rpx 22rpx 20rpx;background:linear-gradient(transparent,rgba(0,0,0,.8));color:#fff;pointer-events:none;text-align:left;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
+.jx .jx-media-stamp-place,.jx .jx-media-stamp-time{display:block;min-width:0;margin:0;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:22rpx;line-height:1.55}
+.jx .jx-media-stamp-place{font-size:24rpx;font-weight:500;margin-bottom:4rpx}
+.jx .jx-media-stamp-video{top:0;bottom:auto;padding:16rpx 20rpx 22rpx;background:rgba(0,0,0,.7)}
+.jx .jx-detail-media .jx-media-stamp{padding:70rpx 30rpx 26rpx}
+.jx .jx-detail-media .jx-media-stamp-video{padding:20rpx 26rpx}
+.jx .jx-detail-media .jx-media-stamp-place{font-size:28rpx}
+.jx .jx-detail-media .jx-media-stamp-time{font-size:24rpx}
+.jx .jx-tape-label{flex-direction:column;align-items:flex-start;gap:4rpx}
+.jx .jx-tape-label>text:first-child,.jx .jx-tape-label>text:last-child{display:block;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:1;letter-spacing:0;line-height:1.4}
+.jx .jx-tape-label>text:last-child{font-size:22rpx;font-weight:400}
+.jx .jx-audio-context{padding:28rpx;border-radius:28rpx;margin:24rpx 0;background:var(--ui-surface);color:var(--ui-text)}
+.jx .jx-audio-context-title{display:block;font-size:28rpx;margin-bottom:12rpx}
+.jx .jx-audio-context input{box-sizing:border-box;width:100%;height:84rpx;line-height:84rpx;border-radius:14rpx;background:var(--ui-raised);color:var(--ui-text);padding:0 20rpx;margin:16rpx 0;font-size:26rpx}
+.jx .jx-audio-people-choices{display:flex;flex-wrap:wrap;gap:12rpx;margin-top:12rpx}
+.jx .jx-audio-context button{margin:0;font-size:24rpx;min-height:68rpx;line-height:68rpx;border-radius:32rpx;color:var(--ui-text);background:var(--ui-raised)}

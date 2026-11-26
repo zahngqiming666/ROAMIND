@@ -1,0 +1,6 @@
+<view wx:if="{{!hidden}}" class="dock-wrap" style="{{appearanceStyle}}"><view class="dock">
+ <button wx:for="{{destinations}}" wx:key="path" class="dock-item {{selected===index?'selected':''}}" data-index="{{index}}" bindtap="choose" aria-label="{{item.label}}" aria-current="{{selected===index?'page':''}}">
+  <image src="/assets/dock/{{item.icon}}-{{appearance}}{{item.icon==='record'||selected===index?'-active':''}}.png" aria-hidden="true" mode="aspectFit"/><text>{{item.label}}</text>
+ </button></view>
+ <button class="dock-record" bindtap="record" aria-label="记录"><text aria-hidden="true">＋</text></button>
+</view>

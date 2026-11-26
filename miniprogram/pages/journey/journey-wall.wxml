@@ -1,0 +1,34 @@
+<template name="jx-wall">
+ <view class="jx-wall">
+  <view wx:for="{{wallColumns}}" wx:for-item="column" wx:key="*this" class="jx-wall-column">
+   <view wx:for="{{moments}}" wx:key="id" wx:if="{{index%wallColumns.length===column}}" class="jx-wall-card jx-paper-age-{{item.paper.level||0}} {{item.media_preview.kind==='image'&&item.media_preview.path?'has-photo':'jx-memory-tile'}} {{item.media_preview.kind==='audio'||item.media_preview.kind==='video'?'jx-has-media':''}} jx-tint-{{item.gallery_tone||'sand'}} {{item.gallery_note?'jx-handwritten-note':''}}" data-id="{{item.id}}" bindtap="openMoment" hover-class="jx-pressed" role="button" aria-label="{{'打开片刻 '+item.date_label}}">
+    <view wx:if="{{item.media_preview.kind==='image'&&item.media_preview.path}}" class="jx-wall-picture" style="padding-top:{{item.gallery_ratio||115}}%;"><image class="jx-wall-image" src="{{item.media_preview.path}}" mode="aspectFill" data-id="{{item.id}}" bindload="wallImageLoaded" lazy-load="{{true}}"/><template is="jx-media-stamp" data="{{metadata:item.media_stamp}}"/></view>
+    <view wx:else class="jx-wall-paper {{item.gallery_note?'jx-note-paper':''}}"><template wx:if="{{item.media_preview.kind==='audio'||item.media_preview.kind==='video'}}" is="jx-inline-player" data="{{media:item.media_preview,mediaMetadata:item.media_stamp,inlineAudioId:inlineAudioId,audioPlaying:audioPlaying,audioRequested:audioRequested,audioReelPlaying:audioReelPlaying,audioSeekMax:audioSeekMax,audioProgress:audioProgress,audioDurationLabel:audioDurationLabel,audioElapsedLabel:audioElapsedLabel,inlineVideoId:inlineVideoId,inlineVideoPath:inlineVideoPath,videoSeekMax:videoSeekMax,videoProgress:videoProgress,videoDurationLabel:videoDurationLabel,videoElapsedLabel:videoElapsedLabel,inlineMediaLoading:inlineMediaLoading,appearance:appearance,appearanceAccent:appearanceAccent}}"/><text wx:elif="{{item.media_preview}}" class="jx-wall-media">附件暂不可读</text><view class="{{item.media_preview&&item.text?'jx-caption-paper jx-note-paper':''}}"><text class="jx-wall-text">{{item.text||item.emotion||item.place_label||(item.intentional_blank?'留一点空白。':item.media_ids.length?'留下这一刻。':'和同行的人在一起。')}}</text></view></view>
+    <view wx:if="{{item.media_preview.kind==='image'&&item.media_preview.path&&item.text}}" class="jx-caption-paper jx-note-paper"><text class="jx-wall-photo-caption">{{item.text}}</text></view>
+    <view class="jx-wall-caption"><text>{{item.date_label}}</text><text wx:if="{{item.sync_status&&item.sync_status!=='synced'}}">{{item.sync_status==='media_pending'?'附件待同步':item.sync_status==='conflict'?'待处理':'本机'}}</text><text wx:elif="{{item.author_id!==accountId}}">{{item.author_name||'同行'}}</text></view>
+   </view>
+  </view>
+ </view>
+</template>
+
+<template name="jx-inline-player">
+ <view class="jx-inline-player" catchtap="stopInlineTap">
+  <view wx:if="{{media.kind==='audio'}}" class="jx-tape-player {{inlineAudioId===media.id&&audioReelPlaying?'is-playing':''}}">
+   <view class="jx-tape">
+   <view class="jx-tape-label"><text>{{mediaMetadata.place||'地点待补充'}}</text><text>{{mediaMetadata.people||'人物待补充'}}</text></view>
+   <view class="jx-tape-windows" aria-hidden="{{true}}"><view class="jx-tape-window"><view class="jx-tape-reel"/></view><view class="jx-tape-bridge"/><view class="jx-tape-window"><view class="jx-tape-reel"/></view></view>
+   </view>
+   <view class="jx-tape-controls"><button class="jx-tape-play" catchtap="inlineMedia" data-id="{{media.id}}" data-path="{{media.path||''}}" data-kind="audio" loading="{{inlineMediaLoading===media.id}}" aria-label="{{inlineAudioId===media.id&&audioRequested?'暂停声音':'播放声音'}}">{{inlineAudioId===media.id&&audioRequested?'Ⅱ':'▷'}}</button><text class="jx-tape-state">{{inlineAudioId===media.id?(audioRequested?(audioReelPlaying?'正在播放':'正在载入'):'已暂停'):'轻点播放'}}</text></view>
+   <slider class="jx-media-seek" min="0" max="1000" step="1" value="{{inlineAudioId===media.id?audioProgress:0}}" disabled="{{inlineAudioId!==media.id||!audioSeekMax}}" activeColor="#ded5b8" backgroundColor="#63665a" block-color="#eee4c7" block-size="14" data-id="{{media.id}}" bindchanging="inlineAudioChanging" bindchange="inlineAudioSeek" catchtap="stopInlineTap" aria-label="声音播放进度"/>
+   <view class="jx-media-time"><text>{{inlineAudioId===media.id?audioElapsedLabel:'0:00'}}</text><text>{{inlineAudioId===media.id?audioDurationLabel:'--:--'}}</text></view>
+  </view>
+  <view wx:elif="{{media.kind==='video'}}" class="jx-video-shell">
+   <video wx:if="{{inlineVideoId===media.id&&inlineVideoPath}}" id="jx-video-{{media.id}}" class="jx-inline-video" src="{{inlineVideoPath}}" controls="{{true}}" autoplay="{{false}}" show-fullscreen-btn="{{true}}" data-id="{{media.id}}" bindplay="inlineVideoPlay" bindloadedmetadata="inlineVideoMetadata" bindtimeupdate="inlineVideoTimeUpdate" binderror="inlineVideoError" catchtap="stopInlineTap"/>
+   <button wx:else class="jx-video-load" catchtap="inlineMedia" data-id="{{media.id}}" data-path="{{media.path||''}}" data-kind="video" loading="{{inlineMediaLoading===media.id}}" aria-label="在卡片内载入视频">▷ 载入视频</button>
+   <cover-view wx:if="{{mediaMetadata}}" class="jx-media-stamp jx-media-stamp-video"><cover-view class="jx-media-stamp-place">{{mediaMetadata.place}}</cover-view><cover-view class="jx-media-stamp-time">{{mediaMetadata.time}}</cover-view></cover-view>
+   <view class="jx-video-progress"><slider class="jx-media-seek" min="0" max="1000" step="1" value="{{inlineVideoId===media.id?videoProgress:0}}" disabled="{{inlineVideoId!==media.id||!videoSeekMax}}" activeColor="{{appearanceAccent}}" backgroundColor="{{appearance==='dark'?'#525950':'#b9bdb4'}}" block-color="{{appearanceAccent}}" block-size="14" data-id="{{media.id}}" bindchanging="inlineVideoChanging" bindchange="inlineVideoSeek" catchtap="stopInlineTap" aria-label="视频播放进度"/><view class="jx-media-time"><text>{{inlineVideoId===media.id?videoElapsedLabel:'0:00'}}</text><text>{{inlineVideoId===media.id?videoDurationLabel:'--:--'}}</text></view></view>
+  </view>
+ </view>
+</template>
+
+<template name="jx-media-stamp"><view class="jx-media-stamp"><text class="jx-media-stamp-place">{{metadata.place}}</text><text class="jx-media-stamp-time">{{metadata.time}}</text></view></template>

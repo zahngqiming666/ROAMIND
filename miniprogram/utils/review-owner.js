@@ -1,0 +1,3 @@
+function capture(){const data=getApp().globalData;return {session:data.token||'',owner:data.customer?.id||null}}
+async function prepare(page,api){const identity=page.reviewIdentity||(page.reviewIdentity=capture()),guard=()=>{const current=capture();if(!identity.session||current.session!==identity.session||identity.owner&&current.owner&&identity.owner!==current.owner){page.setData({form:{},error:'账号已变化，请重新填写本人的服务评价'});throw Error('账号已变化，请重新填写本人的服务评价')}};guard();if(!identity.owner){const me=await api.request('/me','GET',undefined,true,false);guard();identity.owner=me.customer?.id;if(!identity.owner)throw Error('无法确认本人的账号，请重新登录')}return {owner:identity.owner,guard}}
+module.exports={capture,prepare};

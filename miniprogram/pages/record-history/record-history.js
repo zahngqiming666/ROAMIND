@@ -1,0 +1,3 @@
+const {withGalleryPresentation}=require('../../utils/journey-gallery');
+const base=withGalleryPresentation(require('../../utils/journeys')('moments'));
+require('../../utils/appearance').registerPage({...base,onLoad(options={}){const update=this.setData;this.setData=function(patch,callback){if(Array.isArray(patch.moments))patch={...patch,moments:[...patch.moments].sort((a,b)=>String(b.recorded_at||b.created_at||'').localeCompare(String(a.recorded_at||a.created_at||''))||String(b.id).localeCompare(String(a.id)))};return update.call(this,patch,callback)};return base.onLoad.call(this,options)},openMoment(event){wx.navigateTo({url:'/pages/journey-record/journey-record?moment_id='+encodeURIComponent(event.currentTarget.dataset.id)})}});

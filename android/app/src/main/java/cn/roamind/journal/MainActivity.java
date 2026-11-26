@@ -1,0 +1,1463 @@
+package cn.roamind.journal;
+
+import static cn.roamind.journal.Json.*;
+
+import android.Manifest;
+import android.app.*;
+import android.content.*;
+import android.content.pm.PackageManager;
+import android.content.res.*;
+import android.graphics.*;
+import android.graphics.drawable.GradientDrawable;
+import android.media.MediaRecorder;
+import android.net.*;
+import android.os.*;
+import android.provider.MediaStore;
+import android.text.*;
+import android.view.*;
+import android.widget.*;
+
+import org.json.*;
+
+import java.io.*;
+import java.time.*;
+import java.util.*;
+import java.util.concurrent.*;
+
+public final class MainActivity extends Activity {
+    final ExecutorService io = Executors.newSingleThreadExecutor();
+    final Handler main = new Handler(Looper.getMainLooper());
+    Store db;
+    SharedPreferences prefs;
+    Gateway api;
+    String owner = "guest",
+            userName = "",
+            tab = "回忆",
+            screen = "",
+            needle = "",
+            lastSync = "",
+            requestKey = "";
+    int paper, ink, muted, accent, card, line;
+    LinearLayout frame, body, nav;
+    TextView account;
+    EditText note, place, mood, companions, date, book;
+    JSONObject draft;
+    boolean drawing, busy, details;
+    String pendingHtml = "", exportScope = "";
+    String selectedFile = "", mime = "", captureFile = "";
+    int captureMode;
+    MediaRecorder recorder;
+    ConnectivityManager network;
+    ConnectivityManager.NetworkCallback callback;
+    int wallLimit = 24;
+    int generation = 0;
+    Dialog sheet;
+    boolean darkTheme;
+
+    public void onCreate(Bundle b) {
+        super.onCreate(b);
+        db = new Store(this);
+        prefs = getSharedPreferences("device", MODE_PRIVATE);
+        try {
+            if (!prefs.getString("session", "").isEmpty()) {
+                api =
+                        new Gateway(
+                                prefs.getString("base", ""),
+                                Session.open(prefs.getString("session", "")));
+                owner = prefs.getString("owner", "guest");
+                userName = prefs.getString("name", "");
+            }
+        } catch (Exception e) {
+            clearLogin();
+        }
+        if (b != null) {
+            tab = b.getString("tab", "回忆");
+            captureFile = b.getString("capture", "");
+            captureMode = b.getInt("mode", 0);
+            details = b.getBoolean("details");
+        }
+        render();
+        network = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+        callback =
+                new ConnectivityManager.NetworkCallback() {
+                    public void onAvailable(Network n) {
+                        main.post(
+                                () -> {
+                                    if (!isFinishing() && !isDestroyed()) sync(false);
+                                });
+                    }
+                };
+        network.registerDefaultNetworkCallback(callback);
+        handleIncoming(getIntent());
+    }
+
+    public void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        setIntent(i);
+        handleIncoming(i);
+    }
+
+    void handleIncoming(Intent i) {
+        if (i != null
+                && Intent.ACTION_SEND.equals(i.getAction())
+                && "text/plain".equals(i.getType())) {
+            String link = i.getStringExtra(Intent.EXTRA_TEXT);
+            i.setAction(null);
+            if (link != null) main.post(() -> JourneyDesk.openSharedLink(this, link));
+        }
+    }
+
+    public void onSaveInstanceState(Bundle b) {
+        super.onSaveInstanceState(b);
+        b.putString("tab", tab);
+        b.putString("capture", captureFile);
+        b.putInt("mode", captureMode);
+        b.putBoolean("details", details);
+    }
+
+    public void onDestroy() {
+        network.unregisterNetworkCallback(callback);
+        stopRecording(true);
+        main.removeCallbacksAndMessages(null);
+        io.shutdown();
+        super.onDestroy();
+    }
+
+    void palette() {
+        String theme = prefs.getString("theme", "系统");
+        boolean dark =
+                theme.equals("深色")
+                        || (theme.equals("系统")
+                                && (getResources().getConfiguration().uiMode & 48) == 32);
+        darkTheme = dark;
+        paper = col(dark ? "#161917" : "#FFFFFF");
+        ink = col(dark ? "#F5F2EB" : "#20251F");
+        muted = col(dark ? "#B7BDB4" : "#596356");
+        card = col(dark ? "#252C28" : "#FCFAF6");
+        line = col(dark ? "#424B43" : "#D9D9CF");
+        accent = col(dark ? "#F49486" : "#A33630");
+        getWindow().setStatusBarColor(paper);
+        getWindow().setNavigationBarColor(card);
+        getWindow()
+                .getDecorView()
+                .setSystemUiVisibility(
+                        dark
+                                ? 0
+                                : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+                                        | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+    }
+
+    int col(String s) {
+        return Color.parseColor(s);
+    }
+
+    int dp(float n) {
+        return Math.round(n * getResources().getDisplayMetrics().density);
+    }
+
+    LinearLayout box(int orientation) {
+        LinearLayout l = new LinearLayout(this);
+        l.setOrientation(orientation);
+        return l;
+    }
+
+    TextView text(String s, float size, int color) {
+        TextView t = new TextView(this);
+        t.setTextColor(color);
+        t.setTextSize(size);
+        t.setText(s);
+        t.setGravity(Gravity.CENTER_VERTICAL);
+        return t;
+    }
+
+    GradientDrawable bg(int color, int radius) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(color);
+        d.setCornerRadius(dp(radius));
+        return d;
+    }
+
+    void space(LinearLayout l, int n) {
+        View v = new View(this);
+        l.addView(v, 1, dp(n));
+    }
+
+    void rule(LinearLayout l) {
+        View v = new View(this);
+        v.setBackgroundColor(line);
+        l.addView(v, -1, dp(1));
+    }
+
+    void pad(View v, int h, int top, int bottom) {
+        v.setPadding(dp(h), dp(top), dp(h), dp(bottom));
+    }
+
+    TextView action(LinearLayout l, String label, boolean primary, Runnable fn) {
+        TextView t = text(label, 15, primary ? Color.WHITE : accent);
+        pad(t, 12, 2, 2);
+        t.setMinHeight(dp(48));
+        t.setGravity(Gravity.CENTER);
+        t.setBackground(bg(primary ? col("#A33630") : card, 6));
+        t.setFocusable(true);
+        t.setOnClickListener(v -> fn.run());
+        l.addView(
+                t,
+                new LinearLayout.LayoutParams(
+                        l.getOrientation() == 1 ? -1 : 0, -2, l.getOrientation() == 1 ? 0 : 1));
+        return t;
+    }
+
+    TextView link(LinearLayout l, String label, Runnable fn) {
+        TextView t = text(label, 14, accent);
+        t.setMinHeight(dp(44));
+        t.setFocusable(true);
+        t.setOnClickListener(v -> fn.run());
+        l.addView(t);
+        return t;
+    }
+
+    void header(String label, String title) {
+        body.addView(text(label, 12, muted));
+        TextView h = text(title, 35, ink);
+        h.setTypeface(Typeface.SERIF);
+        pad(h, 0, 4, 14);
+        body.addView(h);
+    }
+
+    void render() {
+        if (sheet != null) {
+            sheet.setOnDismissListener(null);
+            sheet.dismiss();
+            sheet = null;
+        }
+        drawing = true;
+        generation++;
+        palette();
+        screen = "";
+        frame = box(1);
+        frame.setBackgroundColor(paper);
+        setContentView(frame);
+        LinearLayout bar = box(0);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        pad(bar, 18, 4, 0);
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(R.drawable.roamind_mark);
+        bar.addView(logo, dp(30), dp(30));
+        TextView brand = text("   " + (tab.equals("记录") || tab.equals("回忆") ? "瞬间" : tab), 23, ink);
+        brand.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        bar.addView(brand, new LinearLayout.LayoutParams(0, dp(48), 1));
+        TextView ai = text("问游心", 14, accent);
+        pad(ai, 8, 0, 0);
+        ai.setMinHeight(dp(48));
+        ai.setOnClickListener(v -> assistant());
+        bar.addView(ai);
+        account = text(owner.equals("guest") ? "设置" : "我的", 14, ink);
+        pad(account, 8, 0, 0);
+        account.setMinHeight(dp(48));
+        account.setOnClickListener(v -> settings());
+        bar.addView(account);
+        frame.addView(bar);
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(false);
+        body = box(1);
+        pad(body, 22, 22, 24);
+        scroll.addView(body);
+        frame.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+        nav = box(0);
+        nav.setGravity(Gravity.CENTER_VERTICAL);
+        pad(nav, 18, 6, 16);
+        LinearLayout tray = box(0);
+        tray.setGravity(Gravity.CENTER);
+        tray.setBackground(dockBackground(32));
+        tray.setElevation(dp(2));
+        nav.addView(tray, new LinearLayout.LayoutParams(0, dp(58), 1));
+        for (String entry : new String[] {"回忆", "跟团", "游心服务"}) dockItem(tray, entry, false);
+        View gap = new View(this);
+        nav.addView(gap, dp(10), 1);
+        dockItem(nav, "记录", true);
+        frame.addView(nav);
+        if (tab.equals("记录") || tab.equals("回忆")) {
+            archive();
+            if (tab.equals("记录")) showComposer();
+        } else travel();
+        drawing = false;
+    }
+
+    GradientDrawable dockBackground(int radius) {
+        GradientDrawable bg = bg(card, radius);
+        bg.setStroke(dp(1), line);
+        return bg;
+    }
+
+    void dockItem(LinearLayout tray, String entry, boolean separate) {
+        String image =
+                entry.equals("记录")
+                        ? "record"
+                        : entry.equals("回忆")
+                                ? "moments"
+                                : entry.equals("跟团") ? "tours" : "services";
+        LinearLayout hit = box(1);
+        hit.setGravity(Gravity.CENTER);
+        hit.setContentDescription(entry);
+        hit.setFocusable(true);
+        if (separate) {
+            hit.setBackground(dockBackground(30));
+            hit.setElevation(dp(2));
+        } else if (entry.equals(tab)) {
+            hit.setBackground(bg(darkTheme ? col("#383D39") : col("#F2F2EF"), 25));
+        }
+        if (entry.equals("我的")) {
+            TextView t = text("我", 16, ink);
+            t.setGravity(Gravity.CENTER);
+            hit.addView(t, dp(24), dp(24));
+        } else {
+            String name =
+                    image
+                            + "_"
+                            + (darkTheme ? "dark" : "light")
+                            + (separate || entry.equals(tab) ? "_active" : "");
+            ImageView icon = new ImageView(this);
+            icon.setImageResource(getResources().getIdentifier(name, "drawable", getPackageName()));
+            hit.addView(icon, dp(23), dp(23));
+        }
+        hit.setOnClickListener(
+                v -> {
+                    if (entry.equals("我的")) {
+                        settings();
+                        return;
+                    }
+                    tab = entry;
+                    render();
+                });
+        tray.addView(
+                hit,
+                separate
+                        ? new LinearLayout.LayoutParams(dp(58), dp(58))
+                        : new LinearLayout.LayoutParams(0, dp(48), 1));
+    }
+
+    void showComposer() {
+        LinearLayout shell = box(1);
+        shell.setBackgroundColor(paper);
+        shell.setFocusableInTouchMode(true);
+        LinearLayout bar = box(0);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        pad(bar, 18, 8, 4);
+        iconButton(
+                bar,
+                "历史",
+                false,
+                () -> {
+                    tab = "回忆";
+                    render();
+                });
+        TextView privacy = text("仅自己可见", 13, muted);
+        privacy.setGravity(Gravity.CENTER);
+        bar.addView(privacy, new LinearLayout.LayoutParams(0, dp(44), 1));
+        View balance = new View(this);
+        bar.addView(balance, dp(44), dp(44));
+        shell.addView(bar);
+        ScrollView scroll = new ScrollView(this);
+        LinearLayout inside = box(1);
+        pad(inside, 30, 12, 10);
+        scroll.addView(inside);
+        shell.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+        draft = read(db.get(owner, "draft", "{}"));
+        selectedFile = val(draft, "file");
+        mime = val(draft, "mime");
+        place = mood = companions = date = book = null;
+        space(inside, 26);
+        TextView title = text("留下\n这一刻", 43, ink);
+        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        title.setIncludeFontPadding(false);
+        inside.addView(title);
+        space(inside, 27);
+        String[] labels = {"拍照", "上传影像", "拍视频", "录音"};
+        for (int i = 0; i < labels.length; i++) {
+            int index = i;
+            String label = labels[i];
+            LinearLayout row = box(0);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setContentDescription(label);
+            row.setFocusable(true);
+            row.addView(new ToolIcon(this, label, ink), dp(25), dp(25));
+            TextView t = text("    " + (i == 3 && recorder != null ? "结束录音" : label), 17, ink);
+            row.addView(t);
+            row.setMinimumHeight(dp(52));
+            row.setOnClickListener(
+                    v -> {
+                        if (index == 3) {
+                            if (recorder == null) startRecording();
+                            else stopRecording(false);
+                        } else mediaPick(index == 0 ? 1 : index == 1 ? 0 : 2);
+                    });
+            inside.addView(row);
+        }
+        if (!selectedFile.isEmpty())
+            link(
+                    inside,
+                    "已附" + kind(mime) + "  ·  查看或移除",
+                    () ->
+                            new AlertDialog.Builder(this)
+                                    .setItems(
+                                            new String[] {"查看原件", "从草稿移除"},
+                                            (dd, w) -> {
+                                                if (w == 0) viewFile(selectedFile, mime);
+                                                else {
+                                                    selectedFile = "";
+                                                    mime = "";
+                                                    saveDraft();
+                                                    render();
+                                                }
+                                            })
+                                    .show());
+        LinearLayout bottom = box(0);
+        bottom.setGravity(Gravity.CENTER_VERTICAL);
+        pad(bottom, 12, 6, 12);
+        LinearLayout editor = box(0);
+        editor.setGravity(Gravity.CENTER_VERTICAL);
+        editor.setBackground(dockBackground(28));
+        iconButton(editor, "补充信息", false, this::extras);
+        note = new EditText(this);
+        note.setTextSize(15);
+        note.setTextColor(ink);
+        note.setHintTextColor(muted);
+        note.setHint("写下此刻…");
+        note.setText(val(draft, "text"));
+        note.setMaxLines(3);
+        note.setBackgroundColor(Color.TRANSPARENT);
+        editor.addView(note, new LinearLayout.LayoutParams(0, -2, 1));
+        watch(note, this::saveDraft);
+        iconButton(editor, "写下此刻", true, this::saveMoment);
+        bottom.addView(editor, new LinearLayout.LayoutParams(0, -2, 1));
+        View gap = new View(this);
+        bottom.addView(gap, dp(6), 1);
+        iconButton(
+                bottom,
+                "关闭",
+                false,
+                () -> {
+                    stopRecording(true);
+                    tab = "回忆";
+                    render();
+                });
+        shell.addView(bottom);
+        Dialog d = new Dialog(this);
+        sheet = d;
+        d.setContentView(shell);
+        Window window = d.getWindow();
+        window.setGravity(Gravity.BOTTOM);
+        window.setBackgroundDrawable(bg(paper, 16));
+        window.setSoftInputMode(
+                WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+                        | WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
+        d.setOnDismissListener(
+                x -> {
+                    sheet = null;
+                    if (!isFinishing() && !isDestroyed()) {
+                        stopRecording(true);
+                        tab = "回忆";
+                        render();
+                    }
+                });
+        d.show();
+        window.setLayout(-1, (int) (getResources().getDisplayMetrics().heightPixels * .91));
+    }
+
+    void iconButton(LinearLayout dest, String label, boolean filled, Runnable fn) {
+        FrameLayout b = new FrameLayout(this);
+        b.setContentDescription(label);
+        b.setFocusable(true);
+        b.setOnClickListener(v -> fn.run());
+        b.setBackground(filled ? bg(ink, 24) : dockBackground(24));
+        ToolIcon icon = new ToolIcon(this, label, filled ? paper : ink);
+        b.addView(icon, new FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(44), dp(44));
+        lp.setMargins(dp(2), dp(2), dp(2), dp(2));
+        dest.addView(b, lp);
+    }
+
+    void extras() {
+        saveDraft();
+        LinearLayout p = dialogBox();
+        ScrollView wrap = new ScrollView(this);
+        wrap.addView(p);
+        EditText where = field(p, "地点", "地点名称", val(draft, "place"), false),
+                emotion = field(p, "心情", "此刻的感受", val(draft, "mood"), false),
+                with = field(p, "同行者", "多人以逗号分隔", val(draft, "people"), false),
+                when =
+                        field(
+                                p,
+                                "发生日期",
+                                "今天 / 2024-06-12 / 2024-06 / 2024 / 未知",
+                                val(draft, "date"),
+                                false),
+                journal = field(p, "手账", "日常手账", val(draft, "book"), false);
+        link(p, "使用设备定位", () -> requestLocation());
+        if (mime.equals("image/jpeg") && !selectedFile.isEmpty())
+            link(p, "查看照片拍摄信息", () -> exifCandidate(when));
+        new AlertDialog.Builder(this)
+                .setTitle("整理片刻")
+                .setView(wrap)
+                .setNegativeButton("取消", null)
+                .setPositiveButton(
+                        "完成",
+                        (d, w) -> {
+                            put(draft, "place", str(where));
+                            put(draft, "mood", str(emotion));
+                            put(draft, "people", str(with));
+                            put(draft, "date", str(when));
+                            put(draft, "book", str(journal));
+                            saveDraft();
+                        })
+                .show();
+    }
+
+    void toast(String msg) {
+        Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
+    }
+
+    EditText field(LinearLayout dest, String name, String hint, String value, boolean multi) {
+        TextView l = text(name, 13, muted);
+        pad(l, 0, 12, 2);
+        dest.addView(l);
+        EditText e = new EditText(this);
+        e.setSingleLine(!multi);
+        e.setInputType(
+                multi
+                        ? android.text.InputType.TYPE_CLASS_TEXT
+                                | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                        : 1);
+        e.setTextSize(16);
+        e.setTextColor(ink);
+        e.setHintTextColor(muted);
+        e.setHint(hint);
+        e.setText(value);
+        e.setBackground(bg(card, 6));
+        pad(e, 12, 10, 10);
+        e.setMinHeight(dp(multi ? 108 : 48));
+        e.setGravity(Gravity.TOP | Gravity.START);
+        dest.addView(e);
+        return e;
+    }
+
+    String str(EditText e) {
+        return e == null ? "" : e.getText().toString().trim();
+    }
+
+    void watch(EditText e, Runnable fn) {
+        e.addTextChangedListener(
+                new TextWatcher() {
+                    public void beforeTextChanged(
+                            CharSequence s, int start, int count, int after) {}
+
+                    public void onTextChanged(CharSequence s, int start, int before, int count) {
+                        if (!drawing) fn.run();
+                    }
+
+                    public void afterTextChanged(Editable s) {}
+                });
+    }
+
+    void saveDraft() {
+        if (draft == null || !tab.equals("记录")) return;
+        put(draft, "text", note.getText().toString());
+        put(draft, "file", selectedFile);
+        put(draft, "mime", mime);
+        if (place != null) {
+            put(draft, "place", str(place));
+            put(draft, "mood", str(mood));
+            put(draft, "people", str(companions));
+            put(draft, "date", str(date));
+            put(draft, "book", str(book));
+        }
+        db.set(owner, "draft", draft.toString());
+    }
+
+    void saveMoment() {
+        if (recorder != null) {
+            toast("请先结束录音");
+            return;
+        }
+        saveDraft();
+        String day = val(draft, "date"), tz = ZoneId.systemDefault().getId();
+        JSONObject d =
+                obj(
+                        "text",
+                        val(draft, "text").trim(),
+                        "timezone",
+                        tz,
+                        "notebook",
+                        val(draft, "book").isEmpty() ? "日常手账" : val(draft, "book"),
+                        "file",
+                        selectedFile,
+                        "mime",
+                        mime);
+        if (!val(draft, "place").isEmpty()) put(d, "place", obj("name", val(draft, "place")));
+        if (draft.has("lat") && draft.has("lon")) {
+            JSONObject loc = d.optJSONObject("place");
+            if (loc == null) loc = obj();
+            put(loc, "latitude", draft.optDouble("lat"));
+            put(loc, "longitude", draft.optDouble("lon"));
+            put(loc, "source", "user_confirmed");
+            put(d, "place", loc);
+        }
+        if (!val(draft, "mood").isEmpty()) put(d, "emotion", val(draft, "mood"));
+        JSONArray people = new JSONArray();
+        for (String s : val(draft, "people").split("[，,]"))
+            if (!s.trim().isEmpty()) people.put(s.trim());
+        put(d, "companions", people);
+        if (!Store.hasWords(d) && selectedFile.isEmpty()) {
+            toast("请留下一句话、地点、心情或媒体");
+            return;
+        }
+        try {
+            if (day.isEmpty() || day.equals("今天")) {
+                put(d, "occurred_at", Instant.now().toString());
+                put(d, "local_date", LocalDate.now().toString());
+                put(d, "time_precision", "exact");
+            } else if (day.equals("未知")) put(d, "time_precision", "unknown");
+            else {
+                if (day.length() == 4) Year.parse(day);
+                else if (day.length() == 7) YearMonth.parse(day);
+                else LocalDate.parse(day);
+                put(d, "local_date", day);
+                put(
+                        d,
+                        "time_precision",
+                        day.length() == 4 ? "year" : day.length() == 7 ? "month" : "day");
+            }
+        } catch (Exception e) {
+            toast("请核对日期格式，也可填写「未知」");
+            return;
+        }
+        db.save(owner, uuid(), d, true);
+        db.set(owner, "draft", "{}");
+        details = false;
+        tab = "回忆";
+        render();
+        toast("片刻已私密保存在本机");
+        sync(false);
+    }
+
+    void archive() {
+        EditText q = field(body, "搜索我的记忆", "文字、地点、同行者、年份", needle, false);
+        q.setSingleLine();
+        LinearLayout list = box(1);
+        space(body, 12);
+        body.addView(list);
+        Runnable show =
+                () -> {
+                    list.removeAllViews();
+                    List<JSONObject> rows = db.list(owner, needle);
+                    list.addView(text(rows.size() + " 个片刻", 13, muted));
+                    if (rows.isEmpty()) {
+                        space(list, 24);
+                        TextView empty = text(needle.isEmpty() ? "还没有留下片刻" : "没有找到匹配记录", 23, ink);
+                        empty.setTypeface(Typeface.SERIF);
+                        list.addView(empty);
+                        if (needle.isEmpty())
+                            link(
+                                    list,
+                                    "开始记录  ＋",
+                                    () -> {
+                                        tab = "记录";
+                                        render();
+                                    });
+                    } else {
+                        gallery(list, rows.subList(0, Math.min(wallLimit, rows.size())));
+                        if (rows.size() > wallLimit)
+                            link(
+                                    list,
+                                    "查看更多片刻",
+                                    () -> {
+                                        wallLimit += 24;
+                                        render();
+                                    });
+                    }
+                };
+        watch(
+                q,
+                () -> {
+                    needle = str(q);
+                    wallLimit = 24;
+                    show.run();
+                });
+        show.run();
+    }
+
+    String kind(String m) {
+        return m.startsWith("image") ? "照片" : m.startsWith("video") ? "视频" : "声音";
+    }
+
+    String summary(JSONObject d) {
+        for (String s :
+                new String[] {
+                    val(d, "text"),
+                    val(d, "emotion"),
+                    val(d.optJSONObject("place"), "name"),
+                    val(d, "file").isEmpty() ? "" : kind(val(d, "mime"))
+                }) if (!s.isEmpty()) return s;
+        return arr(d, "media_ids").length() > 0 ? "媒体片刻" : "同行片刻";
+    }
+
+    void gallery(LinearLayout l, List<JSONObject> rows) {
+        LinearLayout columns = box(0);
+        l.addView(columns);
+        LinearLayout[] wall = {box(1), box(1)};
+        for (LinearLayout c : wall) {
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, -2, 1);
+            params.setMargins(dp(3), 0, dp(3), 0);
+            columns.addView(c, params);
+        }
+        for (int i = 0; i < rows.size(); i++) {
+            JSONObject d = rows.get(i);
+            LinearLayout cell = box(1);
+            pad(cell, 12, 14, 14);
+            cell.setMinimumHeight(dp(130 + (i % 3) * 15));
+            cell.setBackground(
+                    bg(
+                            darkTheme
+                                    ? card
+                                    : col(new String[] {"#F4F0E4", "#F3EAE3", "#E9EDE6"}[i % 3]),
+                            4));
+            TextView note = text(summary(d), 18, ink);
+            note.setTypeface(Typeface.SERIF);
+            note.setMaxLines(6);
+            note.setEllipsize(TextUtils.TruncateAt.END);
+            String f = val(d, "file");
+            if (val(d, "mime").startsWith("image") && !f.isEmpty()) {
+                BitmapFactory.Options opts = new BitmapFactory.Options();
+                opts.inJustDecodeBounds = true;
+                String path = new File(getFilesDir(), f).toString();
+                BitmapFactory.decodeFile(path, opts);
+                int sample = 1;
+                while (Math.max(opts.outWidth, opts.outHeight) / sample > 720) sample *= 2;
+                opts.inJustDecodeBounds = false;
+                opts.inSampleSize = sample;
+                ImageView photo = new ImageView(this);
+                photo.setImageBitmap(BitmapFactory.decodeFile(path, opts));
+                photo.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                cell.addView(photo, -1, dp(112));
+            }
+            cell.addView(note);
+            cell.setOnClickListener(v -> detail(d));
+            wall[i % 2].addView(cell);
+            wall[i % 2].addView(
+                    text(
+                            val(d, "local_date").isEmpty() ? "日期未定" : val(d, "local_date"),
+                            12,
+                            muted));
+            space(wall[i % 2], 12);
+        }
+    }
+
+    void momentRow(JSONObject d) {
+        momentRow(body, d);
+    }
+
+    void momentRow(LinearLayout wrap, JSONObject d) {
+        LinearLayout row = box(1);
+        pad(row, 0, 13, 11);
+        row.addView(
+                text(
+                        (val(d, "local_date").isEmpty() ? "日期未定" : val(d, "local_date"))
+                                + "   /   "
+                                + val(d, "notebook"),
+                        12,
+                        muted));
+        TextView h = text(summary(d), 20, ink);
+        h.setMaxLines(3);
+        h.setEllipsize(TextUtils.TruncateAt.END);
+        row.addView(h);
+        row.setOnClickListener(v -> detail(d));
+        wrap.addView(row);
+        rule(wrap);
+    }
+
+    void detail(JSONObject d) {
+        LinearLayout panel = dialogBox();
+        TextView content = text(val(d, "text"), 19, ink);
+        content.setTextIsSelectable(true);
+        panel.addView(content);
+        String info =
+                val(d, "local_date")
+                        + "  "
+                        + val(d, "timezone")
+                        + "\n"
+                        + val(d.optJSONObject("place"), "name")
+                        + "   "
+                        + val(d, "emotion");
+        JSONArray people = arr(d, "companions");
+        for (int i = 0; i < people.length(); i++) info += "   " + people.optString(i);
+        panel.addView(text(info.trim(), 15, muted));
+        panel.addView(
+                text(
+                        d.optInt("_pending") > 0
+                                ? (owner.equals("guest") ? "仅保存在此设备" : "待同步  " + val(d, "_error"))
+                                : "已同步",
+                        13,
+                        muted));
+        if (!val(d, "file").isEmpty())
+            link(
+                    panel,
+                    "查看" + kind(val(d, "mime")),
+                    () -> viewFile(val(d, "file"), val(d, "mime")));
+        else
+            for (int i = 0; i < arr(d, "media_ids").length(); i++) {
+                String id = arr(d, "media_ids").optString(i);
+                link(panel, "查看媒体 " + (i + 1), () -> remoteFile(id));
+            }
+        if (val(d, "_error").startsWith("HTTP 409") || val(d, "_error").startsWith("HTTP 404"))
+            link(
+                    panel,
+                    "处理版本冲突",
+                    () ->
+                            new AlertDialog.Builder(this)
+                                    .setTitle("云端记录已变化")
+                                    .setItems(
+                                            new String[] {"保留云端，撤销本机改动", "将本机内容保存为新片刻"},
+                                            (dlg, i) -> {
+                                                db.resolve(owner, d, i == 1);
+                                                render();
+                                                sync(true);
+                                            })
+                                    .setNegativeButton("取消", null)
+                                    .show());
+        if (api != null) link(panel, "制作分享页 / 导出 HTML", () -> MomentShare.choose(this, d));
+        AlertDialog dialog =
+                new AlertDialog.Builder(this)
+                        .setTitle(val(d, "notebook"))
+                        .setView(panel)
+                        .setPositiveButton("关闭", null)
+                        .setNeutralButton("编辑", (x, w) -> edit(d))
+                        .setNegativeButton(
+                                "删除",
+                                (x, w) ->
+                                        new AlertDialog.Builder(this)
+                                                .setMessage("删除这个片刻？联网后将同步至其他设备。")
+                                                .setNegativeButton("保留", null)
+                                                .setPositiveButton(
+                                                        "删除",
+                                                        (z, i) -> {
+                                                            db.delete(owner, val(d, "_id"));
+                                                            render();
+                                                            sync(false);
+                                                        })
+                                                .show())
+                        .create();
+        dialog.show();
+    }
+
+    void edit(JSONObject d) {
+        LinearLayout p = dialogBox();
+        EditText e = field(p, "片刻文字", "写下片刻", val(d, "text"), true);
+        new AlertDialog.Builder(this)
+                .setView(p)
+                .setPositiveButton(
+                        "保存",
+                        (dlg, w) -> {
+                            put(d, "text", str(e));
+                            if (!Store.hasWords(d)
+                                    && val(d, "file").isEmpty()
+                                    && arr(d, "media_ids").length() == 0) {
+                                toast("片刻至少需要一项内容");
+                                return;
+                            }
+                            db.save(owner, val(d, "_id"), d, false);
+                            render();
+                            sync(false);
+                        })
+                .setNegativeButton("取消", null)
+                .show();
+    }
+
+    LinearLayout dialogBox() {
+        LinearLayout p = box(1);
+        p.setBackgroundColor(paper);
+        pad(p, 20, 8, 12);
+        return p;
+    }
+
+    void viewFile(String name, String type) {
+        MediaViewer.open(this, new File(getFilesDir(), name), type);
+    }
+
+    void mediaPick(int w) {
+        try {
+            if (w == 0) {
+                Intent i =
+                        new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                                .setType("*/*")
+                                .putExtra(
+                                        Intent.EXTRA_MIME_TYPES,
+                                        new String[] {"image/*", "video/*", "audio/*"})
+                                .addCategory(Intent.CATEGORY_OPENABLE);
+                startActivityForResult(i, 12);
+            } else {
+                captureMode = w;
+                captureFile = uuid() + (w == 1 ? ".jpg" : ".mp4");
+                Uri u = PrivateFileProvider.uri(captureFile);
+                Intent i =
+                        new Intent(
+                                        w == 1
+                                                ? MediaStore.ACTION_IMAGE_CAPTURE
+                                                : MediaStore.ACTION_VIDEO_CAPTURE)
+                                .putExtra(MediaStore.EXTRA_OUTPUT, u)
+                                .addFlags(3);
+                i.setClipData(ClipData.newRawUri("媒体", u));
+                startActivityForResult(i, 13);
+            }
+        } catch (Exception e) {
+            toast("当前设备没有可用的拍摄或选取应用");
+        }
+    }
+
+    public void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (res != RESULT_OK) return;
+        if (req == 70) {
+            if (data == null
+                    || data.getData() == null
+                    || pendingHtml.isEmpty()
+                    || !owner.equals(exportScope)) {
+                toast("请重新生成预览并导出");
+                return;
+            }
+            Uri dest = data.getData();
+            String html = pendingHtml;
+            pendingHtml = "";
+            task(
+                    () -> {
+                        try (OutputStream out = getContentResolver().openOutputStream(dest, "wt")) {
+                            out.write(html.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                        }
+                        return "HTML 已保存，可离线打开";
+                    },
+                    this::toast);
+            return;
+        }
+        if (req == 13) {
+            if (new File(getFilesDir(), captureFile).length() == 0) {
+                toast("未读取到原件");
+                return;
+            }
+            selectedFile = captureFile;
+            mime = captureMode == 1 ? "image/jpeg" : "video/mp4";
+            saveDraft();
+            render();
+        }
+        if (req == 12 && data != null && data.getData() != null) {
+            Uri u = data.getData();
+            String type = getContentResolver().getType(u);
+            if (type == null || !type.matches("(image|audio|video)/[a-zA-Z0-9.+-]+")) {
+                toast("请选择照片、音频或视频");
+                return;
+            }
+            String ext = android.webkit.MimeTypeMap.getSingleton().getExtensionFromMimeType(type);
+            String f = uuid() + "." + (ext == null ? "bin" : ext);
+            File file = new File(getFilesDir(), f);
+            task(
+                    () -> {
+                        try (InputStream input = getContentResolver().openInputStream(u);
+                                OutputStream out = new FileOutputStream(file)) {
+                            copy(input, out);
+                        } catch (Exception e) {
+                            file.delete();
+                            throw e;
+                        }
+                        return f;
+                    },
+                    name -> {
+                        selectedFile = name;
+                        mime = type;
+                        saveDraft();
+                        render();
+                    });
+        }
+    }
+
+    static void copy(InputStream i, OutputStream o) throws IOException {
+        byte[] b = new byte[65536];
+        int n;
+        while ((n = i.read(b)) != -1) o.write(b, 0, n);
+    }
+
+    void startRecording() {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)
+                != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[] {Manifest.permission.RECORD_AUDIO}, 17);
+            return;
+        }
+        try {
+            captureFile = uuid() + ".m4a";
+            recorder = new MediaRecorder();
+            recorder.setAudioSource(MediaRecorder.AudioSource.MIC);
+            recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
+            recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
+            recorder.setOutputFile(new File(getFilesDir(), captureFile).getAbsolutePath());
+            recorder.prepare();
+            recorder.start();
+            render();
+        } catch (Exception e) {
+            stopRecording(true);
+            toast("录音未开始，请检查麦克风");
+        }
+    }
+
+    public void onRequestPermissionsResult(int code, String[] p, int[] result) {
+        super.onRequestPermissionsResult(code, p, result);
+        if (code == 17 && result.length > 0 && result[0] == 0) startRecording();
+        else if (code == 17) toast("仍可从文件导入声音");
+        if (code == 18) {
+            if (result.length > 0 && result[0] == 0) requestLocation();
+            else toast("可手动填写地点");
+        }
+    }
+
+    void exifCandidate(EditText when) {
+        try {
+            android.media.ExifInterface exif =
+                    new android.media.ExifInterface(
+                            new File(getFilesDir(), selectedFile).getPath());
+            String capture = exif.getAttribute(android.media.ExifInterface.TAG_DATETIME_ORIGINAL);
+            float[] pos = new float[2];
+            boolean gps = exif.getLatLong(pos);
+            String day =
+                    capture != null && capture.length() >= 10
+                            ? capture.substring(0, 10).replace(':', '-')
+                            : "";
+            if (day.isEmpty() && !gps) {
+                toast("照片没有可读取的日期或坐标");
+                return;
+            }
+            new AlertDialog.Builder(this)
+                    .setTitle("确认照片中的候选信息")
+                    .setMessage(
+                            (day.isEmpty() ? "" : "日期 " + day)
+                                    + (gps ? "\n坐标 " + pos[0] + ", " + pos[1] : ""))
+                    .setNegativeButton("忽略", null)
+                    .setPositiveButton(
+                            "采用",
+                            (d, w) -> {
+                                if (!day.isEmpty()) when.setText(day);
+                                if (gps) {
+                                    put(draft, "lat", (double) pos[0]);
+                                    put(draft, "lon", (double) pos[1]);
+                                    saveDraft();
+                                }
+                            })
+                    .show();
+        } catch (Exception e) {
+            toast("设备无法读取此照片的 EXIF");
+        }
+    }
+
+    void requestLocation() {
+        if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
+                != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(
+                    new String[] {
+                        Manifest.permission.ACCESS_COARSE_LOCATION,
+                        Manifest.permission.ACCESS_FINE_LOCATION
+                    },
+                    18);
+            return;
+        }
+        android.location.LocationManager manager =
+                (android.location.LocationManager) getSystemService(LOCATION_SERVICE);
+        try {
+            String provider =
+                    manager.isProviderEnabled(android.location.LocationManager.NETWORK_PROVIDER)
+                            ? android.location.LocationManager.NETWORK_PROVIDER
+                            : android.location.LocationManager.GPS_PROVIDER;
+            if (!manager.isProviderEnabled(provider)) {
+                toast("系统定位未开启，可手动记录地点");
+                return;
+            }
+            if (android.os.Build.VERSION.SDK_INT < 30) {
+                android.location.Location l = manager.getLastKnownLocation(provider);
+                if (l == null || System.currentTimeMillis() - l.getTime() > 300000) {
+                    toast("暂时没有近期定位，可手动记录地点");
+                    return;
+                }
+                confirmLocation(l);
+            } else {
+                android.os.CancellationSignal cancel = new android.os.CancellationSignal();
+                String scope = owner;
+                main.postDelayed(cancel::cancel, 15000);
+                manager.getCurrentLocation(
+                        provider,
+                        cancel,
+                        getMainExecutor(),
+                        l -> {
+                            if (!scope.equals(owner) || !tab.equals("记录") || isDestroyed()) return;
+                            if (l == null) {
+                                toast("暂未能获取位置，可手动填写");
+                                return;
+                            }
+                            confirmLocation(l);
+                        });
+            }
+        } catch (SecurityException | IllegalArgumentException e) {
+            toast("无法取得当前位置，可手动填写");
+        }
+    }
+
+    void confirmLocation(android.location.Location location) {
+        double lat = location.getLatitude(), lon = location.getLongitude();
+        new AlertDialog.Builder(this)
+                .setTitle("记录这个位置？")
+                .setMessage(String.format(Locale.ROOT, "%.5f, %.5f", lat, lon))
+                .setNegativeButton("忽略", null)
+                .setPositiveButton(
+                        "记录",
+                        (d, w) -> {
+                            put(draft, "lat", lat);
+                            put(draft, "lon", lon);
+                            saveDraft();
+                        })
+                .show();
+    }
+
+    void stopRecording(boolean silent) {
+        if (recorder == null) return;
+        boolean ok = true;
+        try {
+            recorder.stop();
+        } catch (Exception e) {
+            ok = false;
+        }
+        recorder.release();
+        recorder = null;
+        if (ok) {
+            selectedFile = captureFile;
+            mime = "audio/mp4";
+            saveDraft();
+        } else new File(getFilesDir(), captureFile).delete();
+        if (!silent) {
+            render();
+            if (!ok) toast("录音太短，请重新录制");
+        }
+    }
+
+    interface Work<T> {
+        T call() throws Exception;
+    }
+
+    interface Done<T> {
+        void accept(T t);
+    }
+
+    <T> void task(Work<T> work, Done<T> done) {
+        String initialOwner = owner;
+        int g = generation;
+        io.execute(
+                () -> {
+                    try {
+                        T res = work.call();
+                        main.post(
+                                () -> {
+                                    if (!isDestroyed()
+                                            && g == generation
+                                            && initialOwner.equals(owner)) done.accept(res);
+                                });
+                    } catch (Exception e) {
+                        String m = e.getMessage();
+                        main.post(
+                                () -> {
+                                    if (!isDestroyed()
+                                            && g == generation
+                                            && initialOwner.equals(owner))
+                                        toast(m == null ? "操作失败，可稍后重试" : m);
+                                });
+                    }
+                });
+    }
+
+    void sync(boolean manual) {
+        if (api == null || busy) return;
+        busy = true;
+        String scope = owner;
+        Gateway conn = api;
+        io.execute(
+                () -> {
+                    String status;
+                    try {
+                        status = new Sync(db, conn, scope, getFilesDir()).run();
+                    } catch (Exception e) {
+                        status = "同步待重试 · " + e.getMessage();
+                    }
+                    final String s = status;
+                    main.post(
+                            () -> {
+                                busy = false;
+                                if (!isDestroyed() && scope.equals(owner)) {
+                                    lastSync = s;
+                                    if (manual) toast(s);
+                                    if (tab.equals("回忆") && screen.isEmpty()) render();
+                                }
+                            });
+                });
+    }
+
+    void remoteFile(String id) {
+        if (api == null) return;
+        Gateway conn = api;
+        task(
+                () -> {
+                    JSONObject item =
+                            conn.get("/journey-media/" + Gateway.enc(id)).getJSONObject("item");
+                    String m = val(item, "mime"),
+                            ext =
+                                    android.webkit.MimeTypeMap.getSingleton()
+                                            .getExtensionFromMimeType(m),
+                            f = uuid() + "." + (ext == null ? "bin" : ext);
+                    java.net.HttpURLConnection c =
+                            conn.connect("/journey-media/" + Gateway.enc(id) + "/content", "GET");
+                    File file = new File(getCacheDir(), f);
+                    try {
+                        if (c.getResponseCode() != 200) throw new IOException("原件不可访问");
+                        try (InputStream in = c.getInputStream();
+                                OutputStream out = new FileOutputStream(file)) {
+                            copy(in, out);
+                        }
+                    } finally {
+                        c.disconnect();
+                    }
+                    return obj("file", f, "mime", m);
+                },
+                r ->
+                        MediaViewer.open(
+                                this, new File(getCacheDir(), val(r, "file")), val(r, "mime")));
+    }
+
+    void settings() {
+        if (recorder != null) {
+            toast("请先结束录音");
+            return;
+        }
+        LinearLayout p = dialogBox();
+        p.addView(text(owner.equals("guest") ? "本机私人手账" : "当前账号 · " + userName, 19, ink));
+        p.addView(text(lastSync, 14, muted));
+        AlertDialog dialog =
+                new AlertDialog.Builder(this)
+                        .setTitle("我的游心")
+                        .setView(p)
+                        .setNegativeButton("返回", null)
+                        .create();
+        link(
+                p,
+                "日历、年度与地点",
+                () -> {
+                    dialog.dismiss();
+                    ArchiveViews.show(this);
+                });
+        link(
+                p,
+                "外观  ·  " + prefs.getString("theme", "系统"),
+                () -> {
+                    dialog.dismiss();
+                    new AlertDialog.Builder(this)
+                            .setTitle("外观")
+                            .setItems(
+                                    new String[] {"系统", "浅色", "深色"},
+                                    (d, i) -> {
+                                        prefs.edit()
+                                                .putString(
+                                                        "theme", new String[] {"系统", "浅色", "深色"}[i])
+                                                .apply();
+                                        render();
+                                    })
+                            .show();
+                });
+        if (api == null)
+            link(
+                    p,
+                    "连接测试服务器 / 登录",
+                    () -> {
+                        dialog.dismiss();
+                        login();
+                    });
+        else {
+            link(
+                    p,
+                    "模型与记忆授权",
+                    () -> {
+                        dialog.dismiss();
+                        ModelPanel.settings(this);
+                    });
+            link(
+                    p,
+                    "旅程与同行",
+                    () -> {
+                        dialog.dismiss();
+                        JourneyDesk.open(this);
+                    });
+            link(
+                    p,
+                    "管理在线分享",
+                    () -> {
+                        dialog.dismiss();
+                        MomentShare.manage(this);
+                    });
+            link(
+                    p,
+                    "立即同步",
+                    () -> {
+                        dialog.dismiss();
+                        sync(true);
+                    });
+            link(
+                    p,
+                    "导入本机访客片刻",
+                    () -> {
+                        dialog.dismiss();
+                        importGuest();
+                    });
+            link(
+                    p,
+                    "退出当前账号",
+                    () -> {
+                        dialog.dismiss();
+                        Gateway old = api;
+                        io.execute(
+                                () -> {
+                                    try {
+                                        old.call("/auth/logout", "POST", obj(), null);
+                                    } catch (Exception ignored) {
+                                    }
+                                });
+                        clearLogin();
+                        render();
+                    });
+        }
+        dialog.show();
+    }
+
+    void clearLogin() {
+        pendingHtml = "";
+        api = null;
+        owner = "guest";
+        userName = "";
+        lastSync = "";
+        needle = "";
+        selectedFile = "";
+        draft = null;
+        prefs.edit().remove("session").remove("owner").remove("name").apply();
+    }
+
+    void importGuest() {
+        List<JSONObject> items = db.list("guest", "");
+        new AlertDialog.Builder(this)
+                .setMessage("将本机访客手账中的 " + items.size() + " 个片刻复制到当前账号，并在联网时同步？")
+                .setNegativeButton("取消", null)
+                .setPositiveButton(
+                        "确认复制",
+                        (x, w) -> {
+                            android.database.sqlite.SQLiteDatabase sql = db.getWritableDatabase();
+                            sql.beginTransaction();
+                            try {
+                                for (JSONObject d : items) {
+                                    String k = "import:" + val(d, "_id");
+                                    if (db.get(owner, k, "").isEmpty()) {
+                                        db.save(owner, uuid(), d, true);
+                                        db.set(owner, k, "1");
+                                    }
+                                }
+                                sql.setTransactionSuccessful();
+                            } finally {
+                                sql.endTransaction();
+                            }
+                            render();
+                            sync(true);
+                        })
+                .show();
+    }
+
+    void login() {
+        LinearLayout p = dialogBox();
+        EditText
+                base =
+                        field(
+                                p,
+                                "测试服务器",
+                                "http://192.168.1.20:8787",
+                                prefs.getString("base", ""),
+                                false),
+                name = field(p, "用户名", "输入账号名称", "", false),
+                pw = field(p, "密码", "输入密码", "", false);
+        pw.setInputType(129);
+        AlertDialog dialog =
+                new AlertDialog.Builder(this)
+                        .setTitle("连接私人手账")
+                        .setView(p)
+                        .setNegativeButton("取消", null)
+                        .create();
+        LinearLayout row = box(0);
+        p.addView(row);
+        for (String mode : new String[] {"登录", "注册"})
+            action(
+                    row,
+                    mode,
+                    mode.equals("登录"),
+                    () -> {
+                        String b = str(base), n = str(name), password = pw.getText().toString();
+                        task(
+                                () -> {
+                                    Gateway g = new Gateway(b, "");
+                                    JSONObject r =
+                                            g.call(
+                                                    mode.equals("登录")
+                                                            ? "/auth/login"
+                                                            : "/auth/register",
+                                                    "POST",
+                                                    obj("username", n, "password", password),
+                                                    null);
+                                    String token = r.getString("token"),
+                                            id = r.getJSONObject("customer").getString("id");
+                                    return obj(
+                                            "base",
+                                            g.base,
+                                            "id",
+                                            id,
+                                            "token",
+                                            token,
+                                            "sealed",
+                                            Session.seal(token));
+                                },
+                                r -> {
+                                    api = new Gateway(val(r, "base"), val(r, "token"));
+                                    owner = api.base + "|" + val(r, "id");
+                                    userName = n;
+                                    prefs.edit()
+                                            .putString("base", api.base)
+                                            .putString("owner", owner)
+                                            .putString("name", n)
+                                            .putString("session", val(r, "sealed"))
+                                            .apply();
+                                    dialog.dismiss();
+                                    needle = "";
+                                    render();
+                                    sync(true);
+                                });
+                    });
+        dialog.show();
+    }
+
+    // Travel and companion screens use the same versioned backend as the WeChat client.
+    void travel() {
+        NativeServices.travel(this);
+    }
+
+    void assistant() {
+        NativeServices.companion(this);
+    }
+
+    public void onBackPressed() {
+        if (!tab.equals("回忆") || !screen.isEmpty()) {
+            tab = "回忆";
+            render();
+        } else super.onBackPressed();
+    }
+}

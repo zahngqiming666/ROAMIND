@@ -1,0 +1,82 @@
+{
+  "pages": [
+    "pages/journey/journey",
+    "pages/connection/settings",
+    "pages/journeys/journeys",
+    "pages/journey-invitations/journey-invitations",
+    "pages/journey-sharing/journey-sharing",
+    "pages/journey-share/journey-share",
+    "pages/journey-plan/journey-plan",
+    "pages/journey-memory/journey-memory",
+    "pages/journey-record/journey-record",
+    "pages/home/home",
+    "pages/discover/discover",
+    "pages/trips/trips",
+    "pages/assistant/assistant",
+    "pages/profile/profile",
+    "pages/diy/diy",
+    "pages/discovery/discovery",
+    "pages/detail/detail",
+    "pages/records/records",
+    "pages/tours/tours",
+    "pages/services/services",
+    "pages/business/business",
+    "pages/completion/completion",
+    "pages/notebook/notebook",
+    "pages/travel-records/travel-records",
+    "pages/tours-home/tours-home",
+    "pages/services-home/services-home",
+    "pages/record-history/record-history",
+    "pages/journey-orders/journey-orders",
+    "pages/companion/settings"
+  ],
+  "window": {
+    "navigationBarTitleText": "游心",
+    "navigationBarBackgroundColor": "@backgroundColor",
+    "navigationBarTextStyle": "@navigationBarTextStyle",
+    "backgroundColor": "@backgroundColor"
+  },
+  "tabBar": {
+    "color": "@mutedColor",
+    "selectedColor": "@textColor",
+    "backgroundColor": "@backgroundColor",
+    "list": [
+      {
+        "pagePath": "pages/journey/journey",
+        "text": "回忆",
+        "iconPath": "assets/ui-icons/home-muted.png",
+        "selectedIconPath": "assets/ui-icons/home.png"
+      },
+      {
+        "pagePath": "pages/tours-home/tours-home",
+        "text": "跟团",
+        "iconPath": "assets/ui-icons/compass-muted.png",
+        "selectedIconPath": "assets/ui-icons/compass.png"
+      },
+      {
+        "pagePath": "pages/services-home/services-home",
+        "text": "游心服务",
+        "iconPath": "assets/ui-icons/layers-muted.png",
+        "selectedIconPath": "assets/ui-icons/layers.png"
+      }
+    ],
+    "borderStyle": "@borderStyle",
+    "custom": true
+  },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于为新记录保留当前地点，以及在你选择附近推荐时匹配在地体验；可拒绝定位并手动填写备注"
+    }
+  },
+  "requiredPrivateInfos": [
+    "getLocation"
+  ],
+  "sitemapLocation": "sitemap.json",
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents",
+  "usingComponents": {
+    "scenic-banner": "/components/scenic-banner/scenic-banner"
+  },
+  "darkmode": true,
+  "themeLocation": "theme.json"
+}

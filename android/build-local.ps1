@@ -1,0 +1,49 @@
+param(
+ [string]$Sdk = $env:ANDROID_HOME, [string]$Jdk = $env:JAVA_HOME,
+ [string]$BuildRoot = $env:ROAMIND_ANDROID_BUILD,
+ [string]$Output = (Join-Path $PSScriptRoot '..\deliverables\ROAMIND-2.0.1-local-test.apk')
+)
+$ErrorActionPreference='Stop'
+if (!$Sdk -and (Test-Path 'C:\devtools\android-sdk')) { $Sdk='C:\devtools\android-sdk' }
+if (!$Jdk -and (Test-Path 'C:\devtools\jdk-17')) { $Jdk='C:\devtools\jdk-17' }
+if (!$BuildRoot) { $BuildRoot=Join-Path ([System.IO.Path]::GetTempPath()) 'roamind-android' }
+$env:JAVA_HOME=$Jdk
+$tool=Join-Path $Sdk 'build-tools\34.0.0'
+$platform=Join-Path $Sdk 'platforms\android-34\android.jar'
+$build=Join-Path $BuildRoot ('build-'+[Guid]::NewGuid().ToString('N'))
+$src=Join-Path $PSScriptRoot 'app\src\main'
+$gen=Join-Path $build 'gen'
+$classes=Join-Path $build 'classes'
+$dex=Join-Path $build 'dex'
+New-Item -ItemType Directory -Force -Path $gen,$classes,$dex,(Split-Path $Output) | Out-Null
+# Older Windows SDK binaries require an ASCII staging path for resources.
+Copy-Item -LiteralPath $src -Destination (Join-Path $build 'src') -Recurse
+$src=Join-Path $build 'src'
+function run($Program, [string[]]$Arguments) { & $Program @Arguments; if ($LASTEXITCODE -ne 0) { throw "$Program failed ($LASTEXITCODE)" } }
+# Standalone SDK build of the debug variant, identical package, version, resources and Java sources.
+[xml]$xml=Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $src 'AndroidManifest.xml')
+$xml.manifest.SetAttribute('package','cn.roamind.journal')
+$xml.manifest.application.SetAttribute('usesCleartextTraffic','http://schemas.android.com/apk/res/android','true') | Out-Null
+$manifest=Join-Path $build 'AndroidManifest.xml'; $xml.Save($manifest)
+$resources=Join-Path $build 'resources.zip'
+$apk=Join-Path $build 'resources.apk'
+run "$tool\aapt2.exe" @('compile','--dir',"$src\res",'-o',$resources)
+run "$tool\aapt2.exe" @('link','-o',$apk,'--manifest',$manifest,'-I',$platform,'--java',$gen,'--min-sdk-version','26','--target-sdk-version','34','--version-code','20001','--version-name','2.0.1-local',$resources)
+[string[]]$sources=Get-ChildItem "$src\java",$gen -Recurse -Filter '*.java' | ForEach-Object FullName
+run "$Jdk\bin\javac.exe" (@('-encoding','UTF-8','-source','8','-target','8','-bootclasspath',($platform+[IO.Path]::PathSeparator+"$tool\core-lambda-stubs.jar"),'-d',$classes)+$sources)
+$jar=Join-Path $build 'classes.jar'
+run "$Jdk\bin\jar.exe" @('cf',$jar,'-C',$classes,'.')
+run "$Jdk\bin\java.exe" @('-cp',"$tool\lib\d8.jar",'com.android.tools.r8.D8','--min-api','26','--lib',$platform,'--output',$dex,$jar)
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$archive=[IO.Compression.ZipFile]::Open($apk,[IO.Compression.ZipArchiveMode]::Update)
+try { [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive,(Join-Path $dex 'classes.dex'),'classes.dex',[IO.Compression.CompressionLevel]::Optimal) | Out-Null } finally { $archive.Dispose() }
+$aligned=Join-Path $build 'aligned.apk'
+run "$tool\zipalign.exe" @('-f','4',$apk,$aligned)
+# Test signing material is outside the source tree and never included in the APK handover.
+$store=Join-Path $BuildRoot 'roamind-test.p12'
+if (!(Test-Path -LiteralPath $store)){
+  run "$Jdk\bin\keytool.exe" @('-genkeypair','-keystore',$store,'-storepass','android','-keypass','android','-alias','roamind-test','-keyalg','RSA','-keysize','3072','-validity','3650','-dname','CN=ROAMIND Local Test')
+}
+run "$Jdk\bin\java.exe" @('-jar',"$tool\lib\apksigner.jar",'sign','--v4-signing-enabled','false','--ks',$store,'--ks-pass','pass:android','--key-pass','pass:android','--out',$Output,$aligned)
+run "$Jdk\bin\java.exe" @('-jar',"$tool\lib\apksigner.jar",'verify','--verbose','--print-certs',$Output)
+Get-FileHash -Algorithm SHA256 -LiteralPath $Output
