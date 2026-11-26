@@ -1,0 +1,915 @@
+项目资料审核、旧版发布快照、跨企业授权、撤权重放
+跟团真实配额、并行争用、订单转换不重复占位、取消释放、旧人工班期兼容
+项目经理送审封面，仅发布版本能读，企业失效或撤下立即关闭图片路径
+文档对照：原生小程序推荐、入口与后端真实闭环
+15 day schedule is private, optional reason, cancellable by exact version and never immediately deactivates
+due cleanup hard deletes personal prose/media/caches, preserves foreign authored records and can repeat safely
+storage failure retains cleanup metadata for retry while the expired account is unreadable
+an in-flight late put cannot leave an orphan after deletion or resurrect media
+a late put with failed immediate removal reopens cleanup and preserves its storage key until retry
+real active service and work identities block scheduling; completed financial rows are retained with prose minimized
+pending deletion blocks new commercial data and an external late obligation cancels deletion without locking the account
+commit-time guard rejects a slow write after its owner was purged
+WeChat public login cannot create a session after deletion wins its delayed commit
+completed custom and tour financial chains retain real amounts without identity, contracts, snapshots or uniqueness collisions
+old native Bearer receives only the deletion code even after normal session expiry; hash receipts expire 30 days after completion
+appearance defaults to live system mode, never the removed roamind override
+manual appearance survives system changes; system selection resumes them
+blocked storage does not prevent switching or applying the system choice
+cross-tab preference changes and removals update the active page; dispose releases listeners
+returning from a detail restores the collection position without carrying reading state across identities
+refresh keeps the current position and reading state has a bounded lifetime without storing private text
+游心真实业务闭环与异常验收（隔离内存库，不含生产种子数据）
+并发、资金、异常履约与存储
+所有实际写接口都有明确字段契约
+OpenAPI 路径、方法和请求幂等头与实际路由一致
+小程序页面、模块语法和模板事件静态检查（不等同真机编译）
+默认配置和部署包没有真实商户、默认生产会话或客户端密钥
+the Docker entrypoint ships every literal local runtime import without copying private/test directories
+the container Node version is pinned to the verified minimum and the complete private store stays on its data volume
+immediate send presents one welcome before user and reply and ignores duplicate submission
+failure retains original draft and retry reuses one pending message
+late history response cannot overwrite a sent turn
+response from prior account is discarded after account change
+web reload restores conversation, draft and read position in same account only
+web remotely deleted or expired conversation cannot remain visible from cached snapshot
+new web conversation starts with model consent off
+journey selection resets current chat and opens the matching private history
+compact composer contains only input, send and error; consent and history live in header controls
+assistant reentry discovers a newly created journey but preserves manually reopened archives on later entry
+first AI entry returns to exact origin \#service-request/single
+first AI entry returns to exact origin \#service-order/booking-1
+first AI entry returns to exact origin \#tour/tour-1
+direct AI entry and legacy bare Journey route fall back to valid records page
+recommended service return preserves original caller, subsequent independent service entry captures new origin
+tour recommendation return keeps original entry even after service page reload
+other account never inherits a previous account recommendation return marker
+service handoff rejects other-account draft before filling form
+service handoff validates selected actual SKU and preserves known user context
+service handoff rejects legacy draft with no known account owner
+real replies produce a dot and only the displayed assistant IDs clear it durably
+reading one conversation does not read another and deleted history clears its own dot
+late messages cannot enter another account and read state is partitioned
+persistent dialogue merges bounded slots, asks missing questions and remains owner-only
+risk handoff creates real staff task without any monetary action and is bounded per conversation
+verified knowledge renders source text, never model text or expired draft articles
+domestic inference requires consent and projects no raw contact, customer or business identity
+one-slot followup fills missing end date instead of replacing start; raw identity never leaves knowledge selector
+business context is strictly owned even for staff; tour identity never passed to model
+message history, turns and active sessions are bounded; deletion cascades messages
+knowledge withdrawn while model selects cannot be rendered as current evidence
+domestic provider configuration fails closed and refuses nonofficial URLs
+JSON request contains only projected redacted facts and no executable tools
+invented ids, free text, unknown keys, malformed JSON and truncated output reject
+retries only retryable HTTP errors, bounded oversized responses reject
+candidate reasons and extracted travel facts require server-known permitted values
+travel extraction rejects invented people, budget, date and input-injected unknown result fields
+budget extraction cannot match a suffix of a different amount
+公开演示手账的跨端相片与文字一致，导出仅含勾选条目
+three navigation links keep recollection first and the capture action separate
+the fourth tab resolves to the service gateway with reachable actual service modes
+unsynced local records respect media filters instead of leaking into every tab
+tour filter restores the stored cents budget in yuan for the next search
+gallery filters cover the complete private result set and paginate without losing scope
+collection covers and counts reveal only authorized visible moments and remove withdrawn content
+legacy audio records remain readable without inventing a location or remark
+a sound is a complete private Moment in direct and offline writes
+only confirmed deletion can target a cached owner for erasure; generic suspension only locks it
+review: cross-tab logout while offline invalidates a previously started identity refresh
+review: a delayed login response cannot restore private identity after the user already logged out
+review: explicit logout rejects a delayed identity verification without restoring local persistence
+review: different Bearer tabs keep separate verified profiles and never overwrite the shared Cookie identity
+review: a Bearer profile is bound to its token and cannot fall back to another token or Cookie account offline
+review: a Cookie storage event invalidates late verification without deleting the newly active profile
+review: changing a Bearer token while identity is in flight cannot persist the previous response
+review: unavailable tab storage cannot silently place a Bearer profile in shared localStorage
+copy login return is consumed once and cannot redirect to another origin or unrelated private route
+private Journey requests bind their expected owner without inventing authentication
+verified identity reopens locally with minimum profile and no staff powers or credentials
+401/403 do not recover an old identity and logout invalidates a late successful load
+identity verification rejects account changes and never silently authorizes uploads as a new owner
+storage failure does not turn an unverified first visit into an offline signed-in session
+late verification of an offline restored account cannot replace a newly verified account on disk
+native review: the most recently opened card wins when detail requests finish out of order
+native review: hiding during Journey navigation prevents the late container response from opening
+native review: returning before an in-flight Moment resolves cancels its presentation
+native review: revocation clears the canvas and an old shared response cannot restore its content
+native review: a hidden retained composer remains scoped to its original account after presentation reset
+native canvas places only loaded real records and preserves photo proportions
+canvas controls and real scale events are bounded, restore per collection, clear across account
+opening authenticated detail and returning restores collection scroll and canvas mode
+hide during pending detail prevents late private detail from opening
+composer drawer closes through existing draft retention and reduced motion is explicit
+context menu calls existing destination and never creates another business action
+four native destinations and composer remain reachable from custom dock
+measured native image proportions update actual canvas without writing to source records
+canvas view does not duplicate full original history or attachment payloads into setData
+zoom keeps the chosen content point under the same viewport point
+packing contains exactly the real loaded cards and preserves their proportions
+camera clamp prevents losing a small collection outside the viewport
+canvas geometry restores within one account and clears immediately on identity changes
+releasing outside the canvas clears an uncaptured pointer and native image drag is prevented
+native member editor chooses visibility independently and defaults each new Moment private
+viewer cannot open a new Moment in a shared Journey or select it from the composer
+revocation drops remote shared cache, keeps personal originals and retains unsent own content
+offline personal archive does not mix another author cached from a shared timeline
+controller clears revoked remote display and downloads, while a personal original remains available
+lost membership queued text can be deliberately copied to a personal Journey without retrying the revoked operation
+collaboration module exists for explicit online invitations and bilateral identity links
+invitation retry preserves the mutation key, version and expected owner without pretending offline success
+a late collaboration response from another session never becomes an accepted invitation
+account association uses separate known-member request and mutual response APIs
+native member panel sends a target invitation only after ACK and keeps pending distinct from membership
+non-owner cannot manage another member and an owner cannot leave an ownerless container
+rejoining reopens only the Journey access gate and preserves genuine personal deletion tombstones
+revocation epoch rejects a late successful shared read even after another invitation was accepted
+409 copy starts private rather than inheriting the source member visibility
+another native page revoking then reauthorizing access invalidates the first page in-flight read
+an expired invitation rejection does not mark it accepted or authorize its Journey
+a formerly shared Moment changed to private clears its open content after an authoritative 404
+review: 0000 through 0010 migration bytes still match the pre-Batch5 snapshot
+review: applying 0011 to an actual 0010 database preserves live and deleted legacy companions without fabricating consent
+review: 0011 snapshot columns, indexes, foreign keys and checks match the migrated database
+review: a removal receipt cannot claim the member is removed after that member rejoined
+review: old accepted receipt must not return its stale editor membership after downgrade
+review: leave revokes an in-flight media read and rejoin as viewer does not restore old sharing or creation rights
+Moment visibility is private unless its author explicitly chooses active Journey members
+revoking a Journey removes its other authors cached records and leaves personal originals available
+last-known editor role permits own records but cannot mutate the container or another author
+viewer cannot queue new records into a known shared container
+personal archive filtering excludes readable shared records without removing them from Journey timelines
+late shared timeline reads stay revoked until a freshly authorized Journey explicitly resets access
+a response started before revocation cannot refill shared text after explicit reauthorization
+reauthorization never clears the authors invalid personal recovery record
+saving a conflicted shared Moment as a new copy defaults the copy to private
+a foreground synchronization rechecks cached shared Journey access before processing the queue
+a revoked shared Journey does not make unrelated personal cached records unreadable offline
+collaboration writes are online, owner-scoped and retain an idempotency key for explicit retry
+targeted invitation detail offers explicit acceptance only to its target and escapes server text
+members panel explains roles and offers container management only to its owner
+invitation inbox exposes a private known account number without a stranger lookup form
+a cached shared Moment cannot open a delete confirmation through the readers account projection
+a departed author immediately loses all member-visible read grants including timeline, Day and media
+deactivated authors withdraw references and a deactivated container owner closes the shared container
+editors can write their own Moments but only the owner can edit the container
+direct invitations disclose no target profile, require their exact target, and expose no anonymous bearer access
+invitations validate known targets, finite roles and lifetime, and prevent pending duplicates
+expired, declined and revoked invitations cannot grant membership or replay pending previews
+concurrent accepted replay creates one membership and later removal invalidates that old receipt
+role changes are owner-managed and viewers cannot add records while authors retain their own edits
+leave withdraws prior sharing with versioned history and rejoining does not silently share it again
+removing an author revokes shared days and linked media while keeping personal originals
+companion labels remain private, and an account link is created only by the target accepting
+companion requests cannot add strangers or grant content access and either consenting party can revoke
+deleting a container cancels outstanding invitations and withdraws shared personal content
+new invitation and companion routes enforce expected account before any private projection
+old accept and removal receipts cannot describe a later membership generation
+departure committed while a Moment write is in flight prevents that write from restoring sharing
+container deletion committed during invitation acceptance cannot create a late membership
+disabling the owner closes shared reads without locking another authors archive edits
+copy request bodies never erase a plan via missing or null full plan; optional preview only defaults when omitted
+different HTTP idempotency keys with the same client operation still create a single draft atomically
+permission withdrawal immediately before copy commit rolls back Journey, owner membership, plan and source together
+new service references are checked at commit; previously selected references survive withdrawal without stale price or badge
+a newly added preview service cannot become a historical exception before the first private draft is created
+new authorization generations replace old preview access; draft-only author previews do not revoke the current generation
+published copy eligibility rejects removed, expired, deleted, deactivated and single-Moment sources
+new copies and explicitly chosen legacy inquiry writes enforce a captured account before creating another customer data
+explicit plan inquiry preserves the permitted destination and planning budget limits without widening transaction amounts
+0014 generated model and actual incremental database match all new columns, defaults, indexes, predicates and foreign keys
+copy review: all fourteen old migrations and a legacy copy provenance row survive 0014
+copy review: public template and HTML cannot recover private records, node identifiers or unselected structure
+copy review: repeated confirmation creates one editable private plan and no Moments, days, links, media or orders
+copy review: revocation between preview and confirmation prevents creation and old receipts cannot restore source access
+copy review: a second generation has a new direct parent and preserves its original root without public lineage IDs or invented Moments
+copy review: revocation while a public template is being projected blocks the late response
+copy review: adding the Copy summary never allows an in-flight revoked publication to return its old content
+copy defaults retain the permitted plan but clear new dates and never carry memory or transaction fields
+plan normalization rejects order references and supports long sparse schedules without generating days
+plan date pairs and chronological span are explicit rather than silently invented
+only an authors published Journey link or public share can offer separate plan reuse authorization
+copy confirmation uses the exact server preview and a stable client ID across a lost response
+unavailable provenance never renders an old title or link even if the caller hands it stale fields
+public Copy entry comes only from the live authorized summary, never raw source IDs or arbitrary URLs
+plan form reads ordinary controls, preserves sparse service references and derives paired-date duration
+plan paper separates future arrangements from experience and never fabricates empty days
+pure plan publication first previews the public title and authorizes only the separately previewed selection
+client plan validation keeps unknown budget distinct and enforces real server capacity limits
+an anonymous Copy route is readable without customer identity and a withdrawn template never reuses its old title
+a pure authorized plan publication does not call its useful plan an empty or missing story
+an unfinished pure-plan share resumes title preview rather than entering the Moment selection editor
+private sparse plans are independent of recorded Days and Moments, strictly owner-only and long journeys are not truncated
+default sharing grants no copying; author preview explicitly selects plan fields and discloses no private archive identifiers
+copy creates one personal draft and provenance only, resets dates and supports edits without touching the source
+concurrent retries with one client operation create one draft while a new operation can copy the same source again
+revoking copy permission stops new confirmations and cached receipts while retained personal plans lose source display
+copied plan can be independently republished without inventing a Moment; second-generation parent changes and root remains
+private or member sharing cannot authorize copying; editing a private plan invalidates an unconfirmed preview but not an allowed snapshot
+new journey opens its independent conversation and previous journey messages stay archived
+journey history retains more than forty messages and survives old general conversation cleanup
+starting a journey archives earlier general chat without enabling model consent
+native export persists real authenticated JSON bytes only after task revalidation and exposes a readable summary
+export error JSON and wrong-format bytes never become successful downloadable archives
+revoked export after download deletes private bytes and never saves or shares them
+late export download across account change is unlinked and cannot appear in another account
+local ZIP file can be explicitly carried out only after checking live task and account again
+a truncated ZIP beginning with PK is rejected rather than reported as a complete export
+real SQLite native export downloads parsable own JSON and an actual ZIP64 with exact owned-media bytes
+structured export is valid JSON, preserves original dates/revisions and never includes another author or storage capability
+export jobs are author-only, expiring, explicitly revocable and cannot survive account switch or deactivation
+a shared container scope exports only own surviving records, even after leaving or deleting the container
+export reads beyond a page, and account deactivation during a stream prevents subsequent private bytes
+an actual media ZIP contains matching bytes and fails, rather than succeeding with empty files, on storage errors or late withdrawal
+adding new media to an existing exported Moment requires a fresh task before any HTTP body is emitted
+a new attachment added after export preflight aborts the stream rather than completing an archive with missing media
+administrative identity never derives from coordinates, address or vague region
+compare explicit country/province/city identity and retain uncertainty without city
+provider rejects IP fallback; China prefecture code wins over district or locality
+manual correction retains untouched administrative context and clears stale identities
+generated native location model has the exact web semantics
+manual place accepts zero coordinates, preserves annotations, and never invents missing coordinates
+place sketch separates unlocated notes, retains precision, and emits no invented distance
+native map helper matches the generated pure web source
+whitespace coordinate inputs are empty, never an invented zero
+review: untrusted EBML document type length fails with a bounded 422, not stack overflow
+review: MP4 stsd entry count must match the actual contained sample entries
+review: relabeling audio handler as video does not turn mp4a samples into a video
+review: a WebP frame containing only a lossless header has no image payload
+known JPEG/PNG/WebP original assets pass container parsing with actual dimensions
+real encoded audio and video containers retain their track kind and reject MIME swaps
+WAV validates PCM format, alignment and RIFF sizes, without accepting renamed text
+container fuzz and oversized length fields fail with controlled errors, not RangeError or hangs
+MPEG Layer III and ADTS require complete frame sequences instead of a sync-word disguise
+Ogg audio page framing validates CRC and rejects unsupported video identification
+media labels preserve year/month/day/unknown precision without treating uploads as the event
+exact time uses the recorded location timezone, including date crossings and DST
+location preserves useful source labels and never invents an address from GPS
+new recordings need explicit people and place; remarks never substitute for cassette labels
+native and web labels match and media metadata stays scoped to its owning moment
+review: delayed garbage deletion cannot erase a successfully retried chunk
+review: cancellation during object put rejects late chunk commit and GC eventually clears it
+review: shared media authorization is rechecked after a slow object read
+review: concurrent completion keeps one readable original after losing writes are collected
+audio card duration comes from decoded metadata and unknown duration is not fabricated
+media draft retains its Blob and stable identity, scopes every read to the account, and blocks unfinished media-only saves
+interrupted upload resumes persisted received chunks after rebuilding its controller and binds only verified ready assets
+account change after a late initialization does not upload another chunk or mark media ready
+cancellation removes local Blob and releases the unfinished server session without binding it
+cancelling an in-flight initialization waits for its session id and releases the server reservation
+removing a ready deduplicated attachment leaves its shared server asset intact
+lost initialization whose server session later expired retries with a new stable client generation
+private Blob URLs are revoked on scope change and unmount, never reused by another account
+transport uses the private contract and keeps resume and cancellation requests method-correct
+verified media alone can form a Moment while empty or invalid media identifiers cannot
+capture picker separates camera and existing file sources without requesting hardware access
+audio context requires a real remark or meaningful place and does not accept mood, source label or malformed coordinates
+coordinates manually entered while location permission is pending are preserved
+capture requests location while the media quota response is still pending
+recorder constructor and start failures release the acquired microphone stream
+audio payload retains a sound when its optional location is cleared
+capture location is automatic only in capture mode, preserves manual places, and denial keeps the form usable
+media quota declares actual format/size limits and starts without stored media
+a real ten-second PCM WAV with its location forms a private Moment and private original version
+chunk resume and owner-scoped dedupe do not reserve or store a second original
+invalid type, chunk length, chunk conflicts, missing chunks and false full hashes are rejected
+private content ranges work, while owners, strangers and operational administrators stay separate
+only explicitly member-visible bound Moments authorize media reads; revocation is immediate
+concurrent quota reservation cannot overspend; cancellation releases quota without blocking text
+transient object-storage failure never reports saved and retains resumable reservation
+expiry affects only incomplete uploads; terminal client ids do not resurrect old sessions
+deletion revokes access and releases logical quota while failed physical cleanup remains retryable
+cancel after complete never deletes deduplicated media already referenced by a Moment
+upload replay and further chunks are denied after shared Journey membership is removed
+chunk retries use the upload rate bucket and remain bounded by unchanged file integrity
+real bundled MP4 is accepted without claiming a fabricated transcode
+deleted media cannot be revived by cached upload replay or rebound to a Moment
+missing storage and oversized media fail before reservations, while a failed read stays resumable
+0010 metadata matches migrated media tables and indexes, with a repeat migration leaving content intact
+quota and management reads never wait for remote physical deletion
+native Memory requests real local-date matches, paginates without duplicates, and links to the original Moment
+five-dimension Memory search uses escaped literal filters and preserves selected source ids for independent deterministic drafts
+organizing edits only notes and stale sources cannot be accepted or reconstructed from old snapshots
+independent settings require explicit consent and preserve quiet hours without changing commercial preferences
+native Memory drops hidden reads and clears previous owner rows and organizing notes on account changes
+native file handoff keeps the active file through onHide and disposes only after the callback
+account change during file handoff clears prior-owner data and never reports success from the late callback
+real native Memory control flow recalls actual leap dates, edits independent notes, observes source invalidation and saves separate consent
+media import requires an explicit date decision and never treats file modification time as occurrence
+reopening a media import preserves editable fields but always requires a fresh date confirmation
+an export download uses an exact same-origin task path and rechecks revocation before exposing a Blob
+export requests reject JSON media bundles and account switches cannot produce a downloadable file
+export task URLs cannot redirect an authenticated download to another origin or task
+five-condition search uses literal escaped parameters and does not invent dates for approximate records
+an arrangement shows current sources separately from author notes, while deleted sources never leak old prose
+annual counts describe recorded evidence instead of mileage, popularity or completed travel
+the current memories open directly while alternate date controls are disclosed on demand
+saving Memory settings explicitly sends independent consent and quiet time without old marketing preferences
+a refreshed independent arrangement cannot fall back to cached source prose after deletion
+switching the visible record collection clears hidden selections instead of silently arranging another page
+Memory routes remain part of the existing typed API contract registry
+anniversary uses actual local days, exact leap dates and own surviving records only
+year statistics count recorded evidence, approximate years separately, and distinct ready owned media
+five search conditions are literal, current or original text is searchable, pagination is stable and bounded
+arrangements are independent notes, source versions are revalidated, and deleted source prose never survives replay
+one client operation is truly idempotent, content mismatch conflicts, and accept/reject never changes originals
+memory preferences are separately opt-in, correctable and clearable without changing commercial preferences
+actual reminders require consent and a genuine anniversary, honor quiet hours, dedupe concurrent jobs and disclose no prose
+source deletion before arrangement acceptance commits is rejected atomically, including its stale receipt
+a note-save response cannot return withdrawn source prose after its transaction waits
+a settings read started before opting out never computes observed labels using a later revoked consent
+turning notification consent off while a job waits prevents actual delivery, as does deleting the anniversary source
+search has no one-page archive cap and UTC offsets do not replace stored occurrence dates
+0015 preserves every released migration and legacy Memory value, matches generated metadata and restarts idempotently
+one instant belongs to the actual local day across the date line and year boundary
+local day conversion respects DST and rejects guessed timezone or invalid calendar instants
+local date never turns an out-of-range era into a plausible recorded year
+exact Moment time preserves the instant and rejects a conflicting user local day
+day month year and unknown precision never invent an instant or missing calendar components
+unknown or approximate time cannot retain concealed precise timestamps and impossible dates are rejected
+date paging reaches every day after day 60 without changing global day numbers
+calendar pages include leap days and years below 100 without timezone arithmetic
+date paging rejects invalid calendar and unsafe page inputs instead of normalizing them silently
+Moment content preserves user expression and clones annotations rather than modifying original input
+accidental empty content differs from explicit blank and each light annotation is meaningful
+shared content schema rejects annotations the server cannot safely persist
+native generation has the same time boundaries and original-text semantics
+remembering a newer moved Moment reconciles its local journey identity
+offlineRequest move maps local IDs, preserves explicit version, updates cache and rejects prior in-flight reads
+pending and offline Moments cannot be moved by falling through to a raw mutation
+move retains stale-version protection and does not silently send a newer cloud version
+author moves a record with immutable content/time/media into a target day and keeps it private
+only author can move into owned/editor targets; viewer, admin and inaccessible targets are hidden
+move idempotency does not duplicate revisions and stale versions or replay after another move fail
+move withdraws old share snapshots and author grants so moving back cannot revive old public access
+author can recover a record from a deleted container without inventing an unknown date
+destination access revoked before commit prevents move atomically
+moving a photo preserves real bytes for its author while withdrawing prior member media access
+native media persists actual bytes and uploads SHA256 chunks before reporting ready
+failed upload persists and restart resumes only missing server-confirmed chunks
+cancel stops pending chunks without a false cloud completion; retry retains client id
+identity switch rejects upload and cannot reveal the prior account descriptors or download
+private download uses Authorization header and never a token URL
+10 second recording stops and persists MP3, supports playback and cancellation
+unsupported image formats are rejected without renaming content or claiming local recovery
+remove during initialization waits for the server id and cancels its reserved session
+expired session retries with a new client id and the same persisted bytes
+cached private download rechecks ACL and removes the cached path on revocation
+descriptor persistence failure removes the saved private blob
+a late private download after account switch is unlinked, never exposed
+non-ready complete response never allows media binding
+api retry=false neither signs in nor resends a private mutation without credentials
+native transport attaches captured customer id to prevent a switched session from accepting another owners payload
+extensionless native camera JPEG is recognized from real content bytes
+native media-only Moment waits for complete and binds the real media id
+quota or failed attachment can be unchecked so a text record still saves
+hiding the editor stops recording into a local draft without starting a background upload
+offline native photo and audio survive controller restart and synchronize after their text
+audio file import preserves bytes without treating file metadata as recorded time
+explicit historical import retains the draft until selected attachments are really uploaded even when text exists
+real native import uploads photo, video and audio bytes and saves only explicitly confirmed private dates
+inline native audio pauses and resumes one player and stops on leave
+native camera and album capture use distinct requested source types
+combined album upload selects real photos and videos while retaining MIME, bytes and capture limits
+native review: a newer local edit survives the delayed acknowledgement of its predecessor
+native review: deleting during an in-flight create eventually deletes the actual cloud record
+native review: edits queued behind this devices own write use its acknowledged version without a false conflict
+native review: delayed older reads cannot roll a cache back behind a newer server version
+native offline Journey and Moment survive restart, map dependencies, and synchronize only once
+text syncs before failed media; restart later attaches media without recreating the Moment
+media-only record stays local until its persistent photo or audio has finished uploading
+401 pauses queue, while account change prevents prior private records and mutations
+409 keeps local and cloud versions until explicit copy or cloud choice
+remote tombstone never recreates a record and a stale read cannot revive its cache
+deleting an unsynchronized local record leaves a tombstone without creating it remotely
+successful synchronization compacts full queued payloads while retaining stable receipts and id mappings
+reopened page waits for an old in-flight owner lock and then resumes its persisted operation
+web review: invalidation removes revoked remote body from projections and cached response data
+web review: a delayed read cannot revive an entity already invalidated by 404
+web review: old read responses cannot overwrite a newer cached server version
+web review: a lost create acknowledgement plus ready media becomes one create and a versioned attachment update
+web review: a never-sent local record deleted offline is not uploaded later
+local commit is durable before success and another identity sees no queue or cached text
+failed persistent commit never returns a saved record or leaves a phantom in memory
+reopening and retrying preserves local ids, maps Journey before Moment and never replays an applied operation
+text reaches the server even when an attachment fails, while a media-only Moment waits locally
+completed attachments create a media-only Moment and later attach to text with a fresh versioned update
+identity mismatch prevents all writes and 401 pauses without deleting the durable operation
+409 retains local and cloud versions and explicit save-as-copy uses a new stable identity
+deleted or revoked cloud records become invalid and are never recreated by retry or copy
+applied operations release duplicated prose while keeping predecessor versions for later edits
+invalidation retains only the authors new unsent changes in a private recovery archive, never revoked remote prose
+profile edit changes only the authenticated name, is idempotent and rejects late account writes
+unified orders mix real sources, remove converted tour applications and page/filter privately
+published paper wear uses only the date already authorized in the public view
+native paper dates stay identical to the shared presentation source
+native wall, detail and canvas receive the same wear without mutating records or media geometry
+paper page adapter keeps setData callbacks and lifecycle ownership intact
+main archive pages retain gallery geometry and calculate actual paper age
+paper wear uses actual occurrence first and progressively increases without changing record data
+missing occurrence explicitly falls back to recording time while unknown and invalid dates remain unaged
+approximate years and months stay approximate and planned Journey dates do not masquerade as occurred records
+plan consultation explicitly maps editable basics while discarding private or unrelated plan data
+plan consultation keeps unknown budget distinct from zero and preserves explicitly chosen dates
+plan model: an empty plan stays undated and contains no invented memories or transactions
+plan model: nested privacy and transaction fields are rejected rather than silently copied
+plan model: dates validate real calendar spans including leap years and the full supported range without day expansion
+plan model: normalization copies nested values, preserves explicit stop order and never modifies its source
+plan model: named structure, budget and party counts have bounded explicit meanings
+plan model: stop and reference limits reject duplicates and overflow without truncating legitimate long plans
+plan model: UTF8 size is bounded and malformed non-JSON object shapes are rejected
+native copy form clears source dates and only emits independent plan fields, never experience or order data
+native ordered plan stops support long durations without materializing days or requiring technical identifiers
+failed native plan save retains preferences and its retry key, never emits recorded Moments or purchase calls
+anonymous template loading does not bootstrap private data and resets dates before copying
+copy preview uses the edited private whitelist and confirmation retries the same client and operation identities
+changing copy inputs invalidates the visible preview and hiding invalidates delayed responses
+author permission requires a separately selected full preview and explicit confirmation, not Moment sharing settings
+a switched account cannot confirm a private copy, and incomplete numeric counts are not silently zero
+plan demand prefill reads only the current own plan, does not submit, and never loads an unrelated legacy draft
+a delayed native copy confirmation is single-flight, hidden results are dropped, and reopening retries the persisted identity
+the first hidden template read resumes on show, and login retains an anonymously edited copy form
+the legacy demand controller clears a plan-derived draft when another account returns to the page
+account change during the identity refresh removes the previous plan before a late /me result can populate it
+real SQLite native plan publishing, author permission, anonymous template, personal copy and revoked provenance form one truthful flow
+new APIs are private and reject a queue or tab belonging to a different account
+legacy client create hashes remain replayable without duplicating or rewriting old records
+capture pending pagination is complete and unresolved administrative records never replace baseline
+treasure covers expose only currently visible media and never private notes
+treasure pages, concurrent replay and stale delete receipts retain current ownership
+additive migration preserves old rows/defaults and snapshot agrees with SQLite schema
+capture context is author-only, ordered by capture creation and excludes revoked/deleted scopes
+pending location survives sync and content edits; repair preserves time/media/original and requires version
+treasures are private accessible references, idempotent and versioned; deletion/revocation blocks cached disclosure
+service metrics: no observations means unknown, never zero complaints or perfect punctuality
+service metrics: explicitly attributed and resolved DIY complaints participate; unassigned or disputed cases do not
+service metrics: only actual terminal records count, low samples remain unknown, and all source text stays private
+service metrics: repeated event delivery never increases business review samples or exposes customer identity
+service metrics: timely responses require valid deadlines and genuine dispatched tasks, unresolved complaints do not become findings
+cancelled DIY item never inherits an active parent booking state, and real item reviews retain original dimensions
+verification withdrawn between service resolution and commit prevents creating a verified plan
+legacy DIY supply without an explicit service type never offers an enabled structured service inquiry
+elapsed confirmed booking retention is projected as expired with an explanation before the maintenance job runs
+same operation concurrency is idempotent; member revoke prevents old receipts but owned moment anchors remain manageable
+real tour orders and ended-trip reviews feed existing events and positive supplier metrics without private prose
+generated 0013 favorite and extended relation schema match actual columns, indexes and foreign key targets
+native real-order service review preserves the selected order item without turning a Moment into a review
+native on-demand review requires actual completion, validates five scores and keeps a failed independent draft
+native inquiry revalidates a selected SKU and carries only its explicit preference into the existing demand form
+native service panel is private to its current owner and cannot manage another authors Moment
+native service association sends only verified reference ids and waits for success without creating orders or ratings
+failed native service association preserves retry identity and never reports a local choice as booked
+native service actions map verified targets to existing purchase, booking and independently authored review pages
+native revalidates a service action and does not navigate using a stale bookable state
+native account change discards delayed private service nodes and sends no previous owner mutation
+all three native consumption-review writers bind the draft owner and refuse a switched account
+personal service archive remains reachable without an active Journey and a viewer cannot add a shared-Journey link
+native service evidence keeps unknown distinct from zero and formats rating versus ratio with source and sample counts
+a cancelled or disputed transaction is never relabelled as a newly planned service while current supply remains distinct
+real native controller associates and favorites verified services privately, then follows real fulfillment into an independent once-only review
+independent service review: all old migrations and legacy links survive the additive service migration
+independent service review: collaborators may privately link the same verified SKU without purchases or cross-author disclosure
+independent service review: author service references remain personal after leaving the container and cannot be forged from another customer booking
+independent service review: actual completion enables existing reviews and minimal outbox feedback retries without private archive leakage
+independent service review: a failing feedback gateway retries the same event identity and never sends private memory
+existing demand prefill carries only the selected public service and never private record fields
+unknown service types cannot silently prefill a different service category
+linking a verified reference sends only existing business IDs and cannot claim booking or fulfillment
+service responses arriving after an account switch are discarded and mutating retries reuse their key
+unverified names never render the service badge and unknown or unavailable data does not become a success claim
+structured service actions reach existing detail and review handlers and reject arbitrary destinations
+service metrics state their sample, period and source and never show insufficient data as zero
+the actual root click delegate may disable a button before the service action begins
+a closed service picker is not reopened by its delayed catalog response
+the personal services archive loads retained links and favorites without exposing them across accounts
+cancelled expired rejected and after-sales business references are not presented as new plans
+service catalog and reference use actual verified SKU and company offerings, not user supplied badges
+private service plans reject injected state and retain historical unavailable references without old badges or prices
+favorites are durable owner-scoped records, are idempotent and never create orders or share another account list
+real service booking status and review availability derive from the old fulfillment and review records
+tour product and booking references reuse current publication gates and do not confuse agency confirmation with paid orders
+new service links and legacy review mutations reject a captured owner that differs from authentication
+0013 metadata, index ownership boundary and existing migration history match actual SQLite
+single HTML omits excluded text, structured personal data and unselected media bytes
+selected photo embeds exact verified bytes and does not require a published link
+HTML rejects stale preview, unsupported media and oversized selection explicitly
+media subset rejects foreign ids instead of silently dropping selected resources
+revocation while embedding media aborts the whole HTML response
+total-media budget rejects the whole export before reading any bytes
+selected missing media never becomes a successful partial HTML file
+HTML builder refuses mismatched projected assets instead of omitting the requested media
+explicit selected media cannot silently disappear when the global inclusion switch is off
+standalone share documents are uncached, isolated, and use only the authorized published view
+unavailable sharing does not leak internal errors and HEAD still rechecks access
+invalid paths and writes cannot invoke share reads or render injected login destinations
+Node and Worker send share requests to the same isolated handler before app rendering
+independent review: 0012 exact foreign-key targets and partial-index predicates match live SQLite
+independent review: author exit and explicit re-sharing after rejoin do not revive an old version grant or publication item
+independent review: withdrawing an author grant while a publication is removed remains withdrawn after an appeal restores the publication
+native share builder starts with explicit Moment selection, private scope and no raw originals
+changing a share choice invalidates its previous server preview and cannot publish without a fresh preview
+native published reader is a separate controller without private archive bootstrap
+strict sharing excludes source text and a confirmed public caption is an independent input
+using my original as a caption requires an explicit action and a fresh privacy confirmation, never copies another author
+native publishes only the hash from the latest real preview and does not report failed publish as success
+changing account clears private share captions, previews and grant drafts
+refreshing revoked received grants replaces old captions and prevents copying an unusable permission
+native single-Moment sharing uses the author endpoint even after its old Journey is gone
+anonymous token reader makes no profile or archive requests and does not auto-login restricted shares
+published media rechecks token access and rejects cross-origin injected paths without a download
+the published report UI waits for a submitted receipt and retries the same report identity
+a report draft cannot be submitted after its signed-in native account changes
+hiding during the first published read resumes one fresh read on show and discards the late first response
+hiding during a report clears busy and preserves its same-owner draft and idempotency key for retry
+explicit reporting resolves a restored session identity before attaching its owner, without automatic login
+real native signed-in report binds its captured owner and rejects a switched transport session while anonymous reporting still works
+a private Moment must not be silently made member-visible while granting a publisher permission
+real native controller creates a strict snapshot, publishes, reads anonymously, reports and revokes it
+a late share media download after session change removes its file and prior restricted content
+native management understands actual removed status and submits a real appeal while the share stays inaccessible
+native granular choices exclude individual fields and assets without changing originals
+native HTML file generation writes exact preview bytes and rejects account change before writing
+loading sharing candidates never consumes the collection reader cursor
+review: old migration bytes and existing archive/share rows survive the sharing migration and its repeat
+review: strict sharing HTML and JSON cannot recover private fields, and new or edited records never expand the snapshot
+review: preview changes require a fresh hash and cannot switch identity before publication
+review: authenticated report submissions cannot silently switch their captured owner to a different session
+review: private and members sharing remain unavailable to anonymous users and operational admins
+review: sharing media uses random scoped keys and a revocation during storage access prevents the bytes leaving
+published HTML and social metadata serialize only the publish view allowlist
+publication title and approved text are escaped in both visible HTML and social metadata
+unavailable and login-only share pages cannot inherit a hidden publication title or unsafe login URL
+a nondisclosing 404 may offer its safe authenticated app viewer without identifying the scope
+changing the selection or privacy controls invalidates an already displayed server preview
+strict redaction excludes original prose and media until every hidden channel is explicitly released
+publishing sends the exact version and hash returned by the server preview and never publishes a changed draft
+the real removed management status exposes the authors appeal and moderation reason
+editing an existing draft without changing its deadline omits expiry instead of making it unlimited
+private Moment sharing grants require a separate explicit visibility decision
+moderation re-entry reloads controlled publish views and a failed refresh never reuses old content
+starting a public caption from original prose is an author-only explicit copy, not a redaction claim
+a fully hidden selection with no public caption has no readable preview content
+only media belonging to this publication can appear as image or playback sources
+the standalone page discards retained DOM and revalidates when restored from history or returning to the foreground
+returning to a report form preserves unsent input while readonly moderation still revalidates
+report drafts survive page reconstruction per token with stable request identity and clear on account changes
+successful reports remain acknowledged after automatic reconstruction without a second submit
+strict default publication is a whitelist and HTML entry helper sees exactly the same view
+original text and files cannot pretend to satisfy strict hiding, while captions require explicit confirmation
+preview hash binds the inspected selection and a changed draft or source cannot publish an old preview
+published content is a static selection, while deleting a selected source withdraws it
+private and members scopes never act as anonymous bearer links and member exit immediately closes access
+another authors version requires that authors distinct grant and only their approved caption can be used
+leaving and rejoining cannot revive a former author grant
+bound original media supports real preview and Range but is never global public storage
+revocation while an original is being read defeats the delayed media response
+expiry and revocation apply to old publication receipts as well as public reads
+reports do not auto-punish, moderation sees only published projection, and appeals are durable
+own orphan Moment can be separately shared while prior container share stays unavailable
+author revocation also removes the published projection from the operations report view
+private Moments cannot create a misleading unusable external-author grant
+simultaneous anonymous report retry creates one durable report and one receipt
+rejoining never revives old container or members shares but a personal link remains separately owned
+a report whose commit was delayed is still idempotent after its retry commits first
+region, time and hotel controls independently project only the chosen fields
+expired grants and changed author versions remove old borrowed snapshots without affecting another selection
+0012 generated metadata exactly matches sharing tables, constraints and incremental journal
+a grant recipient loses caption access after revocation, expiry or derived source invalidity while the author retains history
+account deactivation persistently revokes independently shared personal Moments as well as containers
+offline shell never intercepts API, originals, shares, auth, mutations or external resources
+offline navigation receives only the public authored shell, while static resources are exact allowlist matches
+installation omits credentials and cache upgrade removes only superseded public shells
+versioned styles use current network CSS online and the matching public revision offline
+sync creates independent Journey/Moment and reuses original content, time, privacy and revision rules
+operation identity and stable client identity prevent repeated inserts, including concurrent exact replay
+operation IDs and local IDs are isolated by authenticated account
+stale update/delete returns 409 while the latest cloud version and immutable original remain readable
+Moment tombstones defeat old create replay and new operation IDs, while delete retry remains idempotent
+Journey tombstones block new child creates but preserve the authors existing personal Moments
+revoked members cannot replay sync reads or mutations, and operational roles have no shortcut
+malformed operations and mismatched Idempotency-Key cannot bypass the six allowed mutations
+sync enforces shared validation and does not fake success for unready media
+unauthenticated and disabled accounts cannot consume or apply a queued operation
+a restart preserves operation receipts, stable mappings and tombstones without another schema
+an expected-owner header rejects cross-account cookie races before Journey reads, writes or media reservations
+content wall and fullscreen detail share a safe motion key while metadata stays in an inspector
+collection defaults to continuous reading and exposes canvas without expanding dates
+record composer initially shows prose and media while optional metadata is progressively disclosed
+new capture in a journey uses the same timezone for its current clock and offset
+invalid author records expose an escaped local recovery download without restoring edit or original cloud prose
+private drafts remain isolated by account and retain original whitespace on failed or cancelled work
+failed device writes keep the newest in-memory draft and failed removal cannot revive stale content
+composer payload preserves prose and approximate time without invented midnight or dates
+manual coordinates alone form a valid private place Moment without a made-up blank flag
+local media-only cards omit invented copy and coordinate-only cards show the entered coordinates
+wall time conversion respects selected timezone and rejects nonexistent or ambiguous DST times
+quick notes use a stable private Journey identity across retries and storage reloads
+account changes during quick Journey creation stop the continuation
+personal archive requires login and empty account contains no invented media or stats
+archive escapes recorded text and follows server cursors without duplicate cards
+overlapping renders await the same pending archive request instead of publishing a false empty state
+visibility choice updates the collapsed summary as well as the actual saved audience
+saving from a paged gallery retains the loaded reading window
+actual repeated quick-save path uses GET for its existing container and preserves failed draft for retry
+editing prose or place name retains existing place metadata while explicit clearing removes it
+a late input from the prior editor cannot copy media associations from the newly opened record
+discarded empty composer does not show a draft banner, but meaningful original text does
+ZIP64 stored archive has correct UTF-8 names, CRC, sizes and central directory offsets
+ZIP stream rejects unsafe paths and never closes a successful archive after a source fails
+native floating dock hides for a real retained draft and reappears after local text save
+actual private moment request completing after hide does not open or retain late detail
+native archive opens for a user without orders and exposes only actual private data
+light record creates one private default Journey and retry preserves operation ids and original text
+restart recovers account-scoped drafts and switching identity never shows previous content
+unknown and partial dates remain explicit and edits carry current version without overwriting original_text
+version conflict preserves the queued local version for deliberate recovery
+native timeline applies day filtering and appends cursor pages without duplicate moments
+container deletion uses its version and preserves access to personal orphan records
+native prevents editing another author and does not pretend a failed local draft write succeeded
+navigation follows current four tabs and preserves all former tab destinations
+editing an orphan Moment saves successfully without trying to reopen a deleted Journey
+a newly started action restores the pending draft instead of silently replacing it
+account changed before save blocks all mutations of the previous private draft
+text-only native edits preserve existing location metadata and coordinates
+late private detail response is discarded after the native account changes
+native controller saves offline, closes and reopens the account queue, then maps Journey before Moment
+offline restart refuses cached identity when the session is missing or belongs to another account
+import requires explicit time precision and confirmation and never substitutes today or file modification time
+import confirmation and unknown date survive an owner-scoped draft restart without affecting ordinary recording defaults
+native creating a journey opens its assistant while editing never resets the thread
+first launch offline preserves a guest Moment, draft and private archive across restart without any account requests
+native JPEG suggestions are inert until explicitly applied and an unselected photo cannot modify the draft
+Journey is independent, defaults private and rejects admin/cross-user access
+Journey client ids and request idempotency never create duplicates or replace content
+Days are lazy and paginated, with no 60-day Journey limit
+Moments preserve original text and exact local dates; edits require current versions
+Unknown/month/year precision and non-text Moments do not fabricate exact times
+Active members can contribute but cannot edit others or read private Moments
+Deleting Journey preserves each author personal archive; Moment tombstones obey versions
+Legacy dry-run and stable conversion preserve service plans without invented Moments
+Moment paging has no duplicates and hides other authors private records
+Journey migration survives database reopen and repeated migrate without losing history
+Idempotency replay rechecks revoked membership and deleted records
+Journey timeline orders backdated Moments by happened date across pages
+Journey dates reject year zero and shared normalized content is accepted by the API
+Viewer roles and old business admin privileges cannot create or expose personal records
+Private Moments do not leak dates or private Day notes to Journey members
+Legacy source kind rejects prototype keys and coercible non-string values
+Appended Drizzle snapshot and SQL agree on all new columns, indexes and constraints
+assigned staff need explicit active binding; unbind and staff revocation remove access immediately
+binding cannot transfer another customer media and business lists stay scope protected
+tour ticket access follows current order owner and permission instead of stale ticket owner
+DIY ticket binding requires exact assigned owner and tickets permission
+single-service case binding follows booking owner and orders permission
+aftercare UI binds only exact uploaded private IDs after the ticket exists
+关闭或未配置模型时不发网络请求
+模型网关仅收到关键词和知识标题，响应只允许真实知识 ID，记录用量
+模型授权失效不重试；超时最多两次并返回可降级状态
+模型临时故障重试后恢复；超大输出被拒绝
+native defaults to system, follows live changes and rejects invalid saved modes
+native manual choice persists, ignores system appearance and resumes latest OS on system
+native no-theme and unavailable storage remain usable with readable fallback
+native cold launch restores a manual device choice regardless of OS mode
+native older base library without app info or theme events degrades safely
+native lifecycle keeps existing methods, updates visible pages and releases subscriptions
+native chrome remains explicit in manual mode after OS theme events
+all native routes register appearance and have inherited page tokens including includes
+native DIY payment entry condition executes only for a loaded order
+company manager loads offerings workers and metrics; viewer sees no management actions
+failed company mutation preserves draft and idempotency for retry
+viewer cannot issue company mutations
+payment uses server signed parameters only and never marks business paid
+unconfigured payment exposes error without invoking wx payment
+catalog preserves all advanced filters and does not promote availability
+web catalog forwards budgets in cents, escapes server content and preserves consultation
+web home edit rejects external links before mutation and retains default nine entry identities
+web reminder sends typed conditions, channels, hours and active state
+native tour complaint uses exact aftercare contract
+native SHA256 hashes known video payload bytes exactly
+native video uploads exact chunks and resumes failed position with same chunk key
+native review sends one validated rating and retains draft on failure
+native month selector sends numeric month expected by catalog
+web payment deadline uses original business id and explicit China timezone
+web failed reminder retry keeps explicit review reason
+native home consumes shared layout, honors ordering/hidden modules and maps stay route
+native complaint binds own uploaded videos to the returned ticket before reporting success
+native dialogue restores latest conversation, sends owner context and keeps failed draft
+native dialogue creates with explicit default false and preserves chosen context on first send
+native video binding failure retries saved ticket without duplicate creation
+native discovery binds selected own video and retries binding without duplicate submission
+native immediate double send retains welcome and sends only one turn
+native typing next draft while response pending is preserved
+native stale account reply clears private previous account content
+native reload restores the selected conversation, draft and reading position
+native late history response cannot overwrite immediate new send
+native first authenticated entry resolves owner before simultaneous history and send
+native remotely deleted conversation clears cached private messages
+new native conversation starts with model consent off
+native journey entry opens separate conversation then can select archived history
+native next entry selects newly created journey once and keeps deliberate archive choice
+native AI back preserves actual detail page stack /pages/services/services?mode=request
+native AI back preserves actual detail page stack /pages/tours/tours?mode=detail&id=tour-1
+native recommendation visit returns via assistant to original page
+native direct AI launch falls back to configured records tab
+native tape waits for playback events and seeking a paused tape never starts it
+unknown durations disable seek and buffering or seeking stops the reel
+changing recordings resets timing and rejects stale slider events and player callbacks
+video metadata and scrubbing are scoped to the loaded video and preserve paused state
+audio and video replace each other without mixing or carrying progress across cards
+account changes prevent old seek and late events from exposing media state
+new unresolved native capture saves pending in same owner queue while preserving exact time
+cross-city cancel creates no empty journey; explicit new choice enqueues stable parent before child
+manual pending repair patches place only and never requests current GPS
+native provider is opt-in and a manual edit or account switch rejects late city
+editing/import/restored drafts never auto geocode historical coordinates
+repairing an unsynced local moment retains the original create payload and local media
+cross-city explicitly selecting an existing writable journey creates no extra journey
+fresh opt-in geocoder accepts reverseGeocoding only and never sends app authorization
+editing a provider city replaces its automatic label and drops only automatic coordinates
+admin edit preserves explicit address and complete manual coordinates with review guidance
+repeated city typing keeps generated label in step and province changes require a fresh city
+profile uses real totals, paged private treasures, versioned removal and real nickname update
+orders default to combined list, filter through API and retain unknown prices
+AI dot follows real assistant IDs; hidden pages and other accounts cannot mark history read
+deletion is optional-reason request, versioned cancellation and no ticket without explicit submission
+profile has top controls, an explicit appearance sheet and settings contain no feature navigation
+native profile controls use account settings and keep appearance sheet independent
+native avatar selection survives same-owner picker lifecycle and never saves for a switched account
+signed out native API does not silently reauthenticate; explicit login restores the session
+native treasure action is reachable through actual context-menu dispatch
+native pending count covers offpage edits and repairs without double counting
+terminal account state purges only the bound owner and prevents existing offline managers from reviving private data
+late terminal error for former account does not clear the new account session
+actual API terminal response invokes account-specific cache purge
+ordinary inactive accounts lock offline access but preserve unsynced draft and queue on disk
+a generated city label stays aligned after a previous manual administrative correction was saved
+pending repair clears device coordinates and updates the generic place label without changing original media or time
+inactive account clears visible native page while retaining its draft and can only unlock after real login approval
+native fallback decodes the red start of the MP4 rather than its later blue frames
+every real DIY request and trip context forms one stable notebook; AI handoff does not
+calendar pages distinguish unconfirmed plans from actual bookings and do not invent activities
+undated notebooks keep real service dates and long notebooks remain reachable after day 60
+notebook pagination includes real dated events outside its declared date range
+native notebook uses the same projection and pages without creating orders or altering reservations
+native notebook rejects an id absent from the current personal collections
+shared native and web notebook models stay identical
+an actual ordered booking supersedes its draft plan entry rather than duplicating the day
+notebook day metadata reports complete year 9999 span while generating one selected day
+native year 9999 reader keeps bounded setData, absolute next/previous and picker navigation
+web year 9999 reader renders one day with absolute page count and stable legacy links
+empty unified operations report is honest and admin scoped
+tour reviews require real completion, protect owner and prevent duplicates
+explicit consent and allowlisted attribution; cross supplier report denied
+approved deductions close only after actual settlements; unified totals do not count approvals twice
+channel campaign contribution joins actual tour facts, visitor cannot claim conversions
+company report hides private evidence and only its managers can view it; quality and price review persists
+operator-reviewed policy snapshot and approval are immutable; actual payment changes invalidate quote
+unified facts include DIY and single-service legacy ledgers, pending refunds excluded
+shared refund allowance reserves approved retained allocation and subtracts all later refund facts
+refund baseline preserves earlier refunds and concurrent money changes invalidate allowance guards
+queued refunds reserve cash against new retained payouts and additional manual refund settlements
+a stopped isolated SQLite and private object store restore together with original text, source versions, media hashes and upload continuation
+数据库迁移支持含中文、空格和百分号目录的file URL，并保持重复迁移幂等
+disabled configuration never authorizes payments
+request and client RSA signatures verify with independent node implementation
+exact body, serial and freshness are authenticated; AES-GCM rejects tampering
+durable intent retries stable merchant id; encrypted callback is atomic and replay safe
+official refund callback, late processing event, and duplicate delivery preserve one refund fact
+transport failure retains durable operation, stable external id and no money fact
+identity, currency and merchant mismatches never create financial facts
+closed service refund permits replacement while historical events cannot alter replacement
+automated tour refund respects approved allocation and pending reservations
+tour allowance is rechecked before dispatch and verified settlement when approval changes
+concurrent tour refund approvals cannot over-reserve the approved budget
+advanced catalog preserves verification, consultation and price/date filters
+home layout is bounded and cannot inject external links or executable images
+reminder rules validate safe triggers and channels with version conflict protection
+private chunked video enforces hash, ownership, completion and byte ranges
+scheduler trigger requires dedicated token and reports readiness without secrets
+video chunks do not consume general mutation quota needed for completion
+authorized unattended trigger runs without a customer session and preferences retain separate notice consent
+avatar markup defaults to the frog and escapes owner/file attributes
+profile and dock share one authenticated owner-scoped image; bad images fall back
+a late prior-account response cannot display or allocate a private avatar
+avatar replacement revokes old blobs and a failed network request retries next mount
+native avatar rejects late account downloads and removes old private temporary files
+the four primary navigation entries never request a private account avatar
+native account locking clears all visible dock avatars only for the active owner
+avatar upload persists privately, rejects foreign and PDF files, and preserves independent preferences
+profile counts use the full server collection and safely render authorized media
+zero and unavailable counts are distinct; a failed list never invents an empty collection
+load more preserves the visible window while following real server cursors
+later-page failure retains real loaded items and exposes a retry
+treasure picker posts the chosen Journey and removes only its versioned private bookmark
+settings keep account preferences while profile retains business entries outside settings
+account switches reject late results and stale actions before they can leak or mutate
+sign-out clears account state and does not request private data
+shared memories expose actual collaboration and sharing destinations
+unified orders preserve chronological server order, exact filters, and legacy detail actions
+profile editing saves the actual server name and checks the original account
+deletion reasons do not create support requests and a pending request is explicitly cancellable
+a failed support submission stays a failure rather than claiming delivered
+persistent service and tour searches use existing real query APIs and preserve filters
+assistant bubble uses only a supplied true unread count
+styles and appearance boot bypass a legacy worker cache with content revisions
+every authored shell style has its own revision and external URLs are untouched
+four main destinations preserve navigable commerce details and account/AI stacks
+gallery bounds extreme photo ratios without changing source, while text/audio have no invented image
+gallery adapter preserves setData callback and original detail data on all capture entry pages
+collection cover only downloads authorized image descriptors and drops late account responses
+returning from AI revalidates then restores loaded pages and reading position
+detail reading and retained composer cannot overwrite the gallery origin position
+AI service prefill is consumed only for the matching owner and remains a draft
+tour conditions use actual WXML data expressions, not truthy literal strings
+actual controller returns from record 45 to the complete previously loaded 60-row library
+actual fresh Journey opens continuous reading and reopens its own date, view and loaded pages
+actual new private Moment saves into the original collection reading context
+actual new Journey stays in the collection library after save
+actual library capture keeps its loaded records and returns to the prior reading position
+editing an actual open Moment returns to its original gallery rather than looping on itself
+actual move sheet syncs and resolves cloud IDs, keeps failed choice, then reconciles private ownership
+move reconciler pauses racing edits as explicit conflict and prevents old cloud reads from undoing the move
+move does not start offline or display a late prior-account mutation result
+new native capture records exact time and waits for explicit location intent
+location denial retains text and late prior-account location cannot enter another draft
+native audio can stand alone or carry optional place and remark
+existing audio can stand alone and deselecting it preserves text
+record adapter keeps keyboard bounded and history navigation preserves the same draft
+inline media remains on its gallery and rejects late account playback
+independent dock record opens the editor and the close and save actions stay in the input footer
+deep links and app launch do not open a second editor
+history projects only real records in descending save time and preserves original array
+changing collection view or opening the canvas clears inline playback state
+framework build and standalone preview load the same authored styles in order
+every relative import required by the browser shell is served from authored web files
+slow cold-start refresh cannot pull a visitor back into capture after they change destination
+payment reminders require an explicit deadline and pending schedule follows corrected service time
+rule scheduler delivers once across repeated/concurrent runs and suppresses cancelled service
+remote access requires the private link and cannot promote a visitor to a local administrator
+the remote demonstration rejects recording, uploads and purchases before reaching its backend
+private object adapter signs fixed path requests and handles absent media
+a local vector batch respects consent, edits, permissions and revocation
+independent accounts, indexed memories, consent, encryption and model streaming share one database
+真实 PNG 上传、本人可见、手工确认与改正可检索，解绑和删除源片刻清除说明
+单项同意、供应商故障、隔离的 Qwen 协议替身、草稿不入库
+platform-only policy, atomic per-account quota, minimal aggregated usage and revocable permission
+native companion settings, alias and recall controls use authenticated SQLite routes and never persist a model key on device
+assistant transcript restores moment links, opens only current-account sources and excludes grounded answers from device cache
+consented guest transfer resumes after file failure, preserves private audio and original bytes, rejects a switched owner and never duplicates rows
+native NDJSON renders split UTF-8, handles full-buffer clients and aborts without accepting late chunks
+native dialogue routes an explicitly opted-in turn to the stream and stop keeps user input available
+both clients parse only bounded JPEG time and position candidates in either byte order
+the local HTTP server exposes every relative module imported by the user shell
+默认超级管理员无授权；只在本人的进行中工单指定受理人和原始字段，每读留痕
+授权对版本、撤销、过期、工单状态/负责人、工作人员停用和源删除实时生效
+tour suitability, activity intensity and local free-time intervals survive review, legacy edits and public reads
+静态文件限制在 public 目录，拒绝编码斜杠、反斜杠与畸形路径逃逸
+Sites 白名单初始化后，撤销和过期均不能被再次登录恢复
+所有者首次初始化仅适用于 Sites 私有环境；本地已撤销管理员不自动恢复
+同一客户的其他需求不随单个任务授权泄露；客户档案按范围过滤
+all service categories retain explicit current hotel and destination through submit, read and clear
+Web form submits its edited current place and destination for a photo service
+native service form sends current hotel and intended destination independently from city
+native request draft reload remains scoped to its owner and old-owner submit is blocked
+跨日住宿须逐日登记并原子占用，核实失败同时释放全部日期
+公司批量同意的容量不足时整个批次回滚，不产生半份承接
+公司营业时间为硬条件，单独登记档期不会覆盖闭店时间
+正式履约需正确核销码，完成后释放占用，评价仅限真实完成并同步必要字段
+已有部分退款后更正为供应商爽约责任，只补足剩余退款且补偿礼品仅一份
+独立助手聊天识别具体需求而不建立完整行程；无必要字段不虚构
+次日提醒只针对未登记，明确无空不重复催填，重复调度不重复通知
+撤销成员或只读成员不接单；正式联系人需阶段与单独授权且访问审计
+独立妆造、旅拍、包车无需旅行背景或完整行程；初步需求可补充
+酒店/景区按真实地点、能力、时间档期硬过滤；未登记与无空不同
+未登记次日档期的个体不派单，历史接单/旧库存不会推断有空
+默认单个候选依次邀请，拒绝后邀请下一位，供应商资料不含客户直接身份
+并发同意与网络重试只能锁定一位；旧最终确认接口不能绕过人工核实
+跨需求并发同意不能超卖或重复占用个体同一时间
+改期建议不改变客户需求或生成预约，仍可依次寻找其他候选
+电话核实失败释放容量继续派单，未逐项核实或未获客户同意不可确认
+总SLA从首次有效派发计算，超过30分钟自动逾期与10分钟电话跟进
+供应商同意后单独核实时限到期升级；不是预约成功
+短信未授权失败留痕并立即电话跟进，不能改变正式确认事实
+短信真实网关提交/送达结果分别留痕，不把accepted当送达
+全部派发通知失败不会静默丢失，并释放当前邀请
+公司批量班期、报价、人员分配、角色与履约能力使用同一预约模型
+12小时普通取消限制与人工例外入口；分档退款严格用已审政策快照
+近12小时必须可联系客服特殊取消；客户爽约与争议不自动不退款
+核实供应商爽约：全额退款待办、山珍补偿、暂停派单、人工复核和实际成本闭环
+AI提取具体服务只追问必要字段，未核验及未登记供应商不推荐
+跨客户/跨供应商权限、重复提交幂等与同步重试不泄露身份资料
+重复调度不重复登记提醒、电话或邀请；迁移只追加新表不覆盖旧记录
+seek uses actual duration, clamps endpoints and never starts paused playback
+unknown length is not fabricated; an available seekable interval can still be used
+the hosted read-only preview cannot install the full-app offline worker
+Tencent preview never forwards API mutations or missing snapshots to a real backend
+query normalization preserves meaningful filters and pagination, rather than silently returning unrelated data
+sample media is served only from explicit bundled files, without forwarding owner credentials
+capture context does not count an off-page pending text edit twice
+capture context subtracts a manual location repair beyond its first 24 server rows
+an invalid shared journey never re-enters last-location baseline through own retained prose
+a deleted pending moment is not resurrected by the old capture-context snapshot
+an old snapshot cannot restore a last-location moment after its local deletion
+追加迁移保持旧客户、订单关联及原迁移内容不变
+原生模板条件和列表使用动态绑定，已保留原9页面
+默认策略、电话升级、真实指标、授权范围与反馈约束
+V1.1–1.2 双产品线、供应商 SLA 与海报闭环

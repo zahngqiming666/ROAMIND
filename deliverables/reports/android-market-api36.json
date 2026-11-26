@@ -1,0 +1,39 @@
+{
+  "sdk": 36,
+  "avd": "roamind-market-api36",
+  "temporary_signing_for_emulator_only": true,
+  "checks": [
+    "API 36 searched travel category",
+    "system back returns to memory home",
+    "system back returns from an original to its journal",
+    "all four controls form a 2x2 grid",
+    "keyboard text visible",
+    "market variant shows offline status without a developer address"
+  ],
+  "rectangles_in_pixels": {
+    "拍照": [
+      42,
+      599,
+      389,
+      763
+    ],
+    "上传影像": [
+      391,
+      599,
+      738,
+      763
+    ],
+    "拍摄视频": [
+      42,
+      765,
+      389,
+      929
+    ],
+    "录音": [
+      391,
+      765,
+      738,
+      929
+    ]
+  }
+}

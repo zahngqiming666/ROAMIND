@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "scope": "API34 AVD, bundled original assets and synthetic editorial sample, native Android views. No external provider.",
+  "query": "蓝色的湖",
+  "source": "把湖水的蓝留下来",
+  "saferExport": {
+    "privateNotesOmitted": true,
+    "unselectedMomentsOmitted": true,
+    "locationOmitted": true,
+    "photosOmitted": true
+  },
+  "html_bytes": 578,
+  "freshZeroRecordsHome": true,
+  "input": [
+    "瞬间",
+    "手账",
+    "日历"
+  ],
+  "recording": {
+    "filename": "original-journal-demo.mp4",
+    "durationSeconds": 40.0431,
+    "bytes": 2325814
+  },
+  "testedAPK": "0cd1b2dd02e885d9d0a82f8d662cbe26e7dd0e93408f051b6b116ad20667d764"
+}

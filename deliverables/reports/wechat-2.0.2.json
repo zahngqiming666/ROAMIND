@@ -1,0 +1,401 @@
+{
+  "verification": "本机微信开发者工具模拟器，基础库 3.7.12。无实际手机、真实拍摄或微信支付验收。",
+  "nativeCompiler": {
+    "at": "2026-11-26T20:21:13.781Z",
+    "compiler": "C:/Program Files (x86)/Tencent/微信web开发者工具/resources/app.asar.unpacked/node_modules/wcc-exec",
+    "scope": "Native WXML/WXSS compilation; not WeChat device, login or payment verification",
+    "results": [
+      {
+        "extension": "wxml",
+        "files": 44,
+        "status": 0,
+        "error": null,
+        "stdout": "",
+        "stderr": "",
+        "bytes": 647910
+      },
+      {
+        "extension": "wxss",
+        "files": 61,
+        "status": 0,
+        "error": null,
+        "stdout": "",
+        "stderr": "",
+        "bytes": 680977
+      }
+    ]
+  },
+  "productionCompile": {
+    "engine": "Tencent miniprogram-ci 2.1.31 WebProject/getCompiledResult(prod) & pack",
+    "defaultMainLimit": 2097152,
+    "packages": [
+      {
+        "name": "main",
+        "fileCount": 349,
+        "validBytes": 2058788,
+        "packedBytes": 2062994,
+        "gzipBytes": 1208058
+      },
+      {
+        "name": "memory-archive",
+        "fileCount": 6,
+        "validBytes": 127619,
+        "packedBytes": 127709,
+        "gzipBytes": 110880
+      },
+      {
+        "name": "travel-library",
+        "fileCount": 9,
+        "validBytes": 96197,
+        "packedBytes": 96323,
+        "gzipBytes": 89439
+      }
+    ],
+    "count": 364,
+    "validBytes": 2282604,
+    "packedBytes": 2286990,
+    "gzipBytes": 1408823,
+    "sha256": "58849c396c7b6016fd6210f032c408887d709ef689843fe4eed6dded2d15badf"
+  },
+  "historicAssets": {
+    "oldVerified": "C:\\Users\\鑫宝宝\\Documents\\Codex\\2026-11-05\\new-chat-3\\work\\youxin-platform-v1.5.1\\miniprogram",
+    "historicAssetCount": 95,
+    "missingHistoricAssets": [],
+    "reencodedOrModified": [
+      "assets/songzanlin.jpg",
+      "assets/terraces.jpg",
+      "assets/v13-blue-moon-valley.jpg",
+      "assets/v13-shaxi.jpg",
+      "assets/visual-paper.jpg",
+      "assets/yulong.jpg"
+    ],
+    "unchangedHistoricalAssetBytes": 89,
+    "priorAPK": {
+      "size": 382979,
+      "entries": 25,
+      "assetsEntries": 0
+    }
+  },
+  "recordingControls": {
+    "dock": {
+      ".dock-wrap": [
+        {
+          "left": 12,
+          "right": 378.3999938964844,
+          "top": 651.6000366210938,
+          "bottom": 707.6000366210938,
+          "width": 366.3999938964844,
+          "height": 56,
+          "ariaLabel": "",
+          "lineHeight": "normal",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(22, 25, 23)",
+          "borderRadius": "0px"
+        }
+      ],
+      ".dock": [
+        {
+          "left": 12,
+          "right": 312.3999938964844,
+          "top": 651.6000366210938,
+          "bottom": 707.6000366210938,
+          "width": 300.3999938964844,
+          "height": 56,
+          "ariaLabel": "",
+          "lineHeight": "normal",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "color": "rgb(22, 25, 23)",
+          "borderRadius": "28px"
+        }
+      ],
+      ".dock-item": [
+        {
+          "left": 16.80000114440918,
+          "right": 113.73750114440918,
+          "top": 655.6000366210938,
+          "bottom": 703.6000366210938,
+          "width": 96.9375,
+          "height": 48,
+          "ariaLabel": "回忆",
+          "lineHeight": "normal",
+          "backgroundColor": "rgb(244, 244, 243)",
+          "color": "rgb(22, 25, 23)",
+          "borderRadius": "24px"
+        },
+        {
+          "left": 113.73750305175781,
+          "right": 210.6750030517578,
+          "top": 655.6000366210938,
+          "bottom": 703.6000366210938,
+          "width": 96.9375,
+          "height": 48,
+          "ariaLabel": "跟团",
+          "lineHeight": "normal",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(22, 25, 23)",
+          "borderRadius": "24px"
+        },
+        {
+          "left": 210.6750030517578,
+          "right": 307.6125030517578,
+          "top": 655.6000366210938,
+          "bottom": 703.6000366210938,
+          "width": 96.9375,
+          "height": 48,
+          "ariaLabel": "游心服务",
+          "lineHeight": "normal",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(22, 25, 23)",
+          "borderRadius": "24px"
+        }
+      ],
+      ".dock-record": [
+        {
+          "left": 322.3999938964844,
+          "right": 378.3999938964844,
+          "top": 651.6000366210938,
+          "bottom": 707.6000366210938,
+          "width": 56,
+          "height": 56,
+          "ariaLabel": "记录",
+          "lineHeight": "normal",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "color": "rgb(22, 25, 23)",
+          "borderRadius": "50%"
+        }
+      ]
+    },
+    "capture": {
+      ".jx-composer-sheet": [
+        {
+          "left": 0,
+          "right": 390.3999938964844,
+          "top": 0,
+          "bottom": 753.6000366210938,
+          "width": 390.3999938964844,
+          "height": 753.6000366210938,
+          "ariaLabel": "",
+          "lineHeight": "24px",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "color": "rgb(23, 23, 23)",
+          "borderRadius": "0px"
+        }
+      ],
+      ".jx-media-action": [
+        {
+          "left": 20.80000114440918,
+          "right": 194.70001029968262,
+          "top": 261.4250183105469,
+          "bottom": 339.4250183105469,
+          "width": 173.90000915527344,
+          "height": 78,
+          "ariaLabel": "",
+          "lineHeight": "19px",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "color": "rgb(23, 23, 23)",
+          "borderRadius": "0px"
+        },
+        {
+          "left": 195.6999969482422,
+          "right": 369.6000061035156,
+          "top": 261.4250183105469,
+          "bottom": 339.4250183105469,
+          "width": 173.90000915527344,
+          "height": 78,
+          "ariaLabel": "",
+          "lineHeight": "19px",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "color": "rgb(23, 23, 23)",
+          "borderRadius": "0px"
+        },
+        {
+          "left": 20.80000114440918,
+          "right": 194.70001029968262,
+          "top": 340.4250183105469,
+          "bottom": 418.4250183105469,
+          "width": 173.90000915527344,
+          "height": 78,
+          "ariaLabel": "",
+          "lineHeight": "19px",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "color": "rgb(23, 23, 23)",
+          "borderRadius": "0px"
+        },
+        {
+          "left": 195.6999969482422,
+          "right": 369.6000061035156,
+          "top": 340.4250183105469,
+          "bottom": 418.4250183105469,
+          "width": 173.90000915527344,
+          "height": 78,
+          "ariaLabel": "",
+          "lineHeight": "19px",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "color": "rgb(23, 23, 23)",
+          "borderRadius": "0px"
+        }
+      ],
+      ".jx-input-capsule": [
+        {
+          "left": 12,
+          "right": 312.3999938964844,
+          "top": 651.6000366210938,
+          "bottom": 707.6000366210938,
+          "width": 300.3999938964844,
+          "height": 56,
+          "ariaLabel": "",
+          "lineHeight": "24px",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "color": "rgb(23, 23, 23)",
+          "borderRadius": "28px"
+        }
+      ],
+      ".jx-input-send": [
+        {
+          "left": 260.6000061035156,
+          "right": 304.6000061035156,
+          "top": 657.6000366210938,
+          "bottom": 701.6000366210938,
+          "width": 44,
+          "height": 44,
+          "ariaLabel": "保存记录",
+          "lineHeight": "23px",
+          "backgroundColor": "rgb(23, 23, 23)",
+          "color": "rgb(255, 255, 255)",
+          "borderRadius": "50%"
+        }
+      ],
+      ".jx-input-close": [
+        {
+          "left": 322.3999938964844,
+          "right": 378.3999938964844,
+          "top": 651.6000366210938,
+          "bottom": 707.6000366210938,
+          "width": 56,
+          "height": 56,
+          "ariaLabel": "关闭并保留草稿",
+          "lineHeight": "22px",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "color": "rgb(23, 23, 23)",
+          "borderRadius": "50%"
+        }
+      ],
+      ".jx-history-button": [
+        {
+          "left": 20,
+          "right": 64,
+          "top": 14,
+          "bottom": 58,
+          "width": 44,
+          "height": 44,
+          "ariaLabel": "按时间查看记录历史",
+          "lineHeight": "19.6px",
+          "backgroundColor": "rgb(244, 244, 243)",
+          "color": "rgb(23, 23, 23)",
+          "borderRadius": "50%"
+        }
+      ],
+      ".jx-capture-title": [
+        {
+          "left": 20,
+          "right": 370.3999938964844,
+          "top": 109.67500305175781,
+          "bottom": 182.62500762939453,
+          "width": 350.3999938964844,
+          "height": 72.95000457763672,
+          "ariaLabel": "",
+          "lineHeight": "36.48px",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(23, 23, 23)",
+          "borderRadius": "0px"
+        }
+      ]
+    }
+  },
+  "topControlGeometry": {
+    "recordOpenedWithoutLocationPrompt": "idle",
+    "tour": {
+      "inputBar": 354.3999938964844,
+      "searchButton": 46,
+      "tabWidths": [
+        88.5999984741211,
+        88.5999984741211,
+        88.5999984741211,
+        88.5999984741211
+      ]
+    },
+    "services": {
+      "inputBar": 354.3999938964844,
+      "searchButton": 46,
+      "tabWidths": [
+        70.875,
+        70.875,
+        70.875,
+        70.875,
+        70.875
+      ]
+    }
+  },
+  "nativeTabs": {
+    "tours": {
+      "all": 3,
+      "lake": 1,
+      "source": "把湖水的蓝留下来"
+    },
+    "services": {
+      "all": 6,
+      "transport": [
+        "transfer",
+        "charter"
+      ],
+      "actualForm": "transfer"
+    },
+    "memory": "Native date picker, selected 2026-11-27"
+  },
+  "exampleBook": {
+    "route": "pages/example-book/example-book",
+    "source": "lake",
+    "selection": [
+      "lake"
+    ],
+    "photos": true,
+    "place": false,
+    "file": "http://usr/roamind-example.html",
+    "htmlLength": 80561,
+    "embedsPhoto": true,
+    "excludesPrivateNotes": true
+  },
+  "videoFirstFrame": {
+    "sha": "1891c2271b9b283403571a80c45bf9ffd3bba3415c7449b91480bb368277f6c9",
+    "initialPixel": [
+      255,
+      0,
+      0
+    ],
+    "fixtureDimensions": [
+      320,
+      240
+    ],
+    "moment": "wx_1795722224588_rqd6x55ww8l",
+    "poster": "http://usr/journey-63b1df3dca24c7be-wx_1795723339818_um565o3hkqd.mp4.cover.png",
+    "storedSizes": {
+      "video": 3713,
+      "poster": 230723
+    },
+    "relaunch": true,
+    "cameraPicker": "synthetic selected file path only",
+    "codec": "OpenH264 2.7.0 in WeChat WXWebAssembly",
+    "viewPaths": [
+      "draft",
+      "wall",
+      "detail",
+      "relaunch"
+    ],
+    "cleanup": {
+      "removedFromMediaRegistry": 2,
+      "postersDeleted": true
+    },
+    "afterSubpackageSplit": "相同输入经实际 WXWebAssembly 重新解码，PNG 文件逐字节一致。系统选择文件的返回数据由测试提供。"
+  },
+  "screenshotSource": "App.captureScreenshot，微信开发者工具模拟器现场图。"
+}

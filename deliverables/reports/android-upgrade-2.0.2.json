@@ -1,0 +1,21 @@
+{
+  "device": "API 34 dedicated emulator-5582 secondary user, offline guest; previous signed-in owner also verified in the first upgrade run",
+  "upgrade": "adb install -r",
+  "sourceVersionCode": 20001,
+  "targetVersionCode": 20002,
+  "fromSHA256": "9612f786609ffc3c032d72664c1acb55ca32cd64e643cff6580163b77c675f0d",
+  "installedSHA256": "3287a035d1a74b5d2989540f1995cbe19907a06adbeab56bca13cfccc66e30a1",
+  "noUninstall": true,
+  "offlineOwnedChineseMomentOpened": true,
+  "originalPhotoOpened": true,
+  "unsentDraftSurvives": true,
+  "topSections": [
+    "瞬间",
+    "手账",
+    "日历"
+  ],
+  "privateData": "QA-created synthetic text and authorized original photography",
+  "fixtureJPEGBytes": 262223,
+  "fixtureJPEGSHA256": "59ca38cd2bad34931464f1733e2bd9c7aaf8fb870030b3b74b20b29375dfdeaa",
+  "apkSigningCertificateSHA256": "9e8abf62b5a040a80a230b3840cc9ccf40c57cdfad9c79d57f98c14687c80ac7"
+}

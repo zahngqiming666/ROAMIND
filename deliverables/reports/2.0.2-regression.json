@@ -1,0 +1,51 @@
+{
+  "version": "2.0.2-rc.1",
+  "node": "24.22.1",
+  "tests": 995,
+  "passed": 995,
+  "failed": 0,
+  "skipped": 0,
+  "cancelled": 0,
+  "command": "node --test --test-concurrency=3 --test-reporter=tap tests/*.test.mjs operations/tests/*.test.mjs",
+  "browser": "tests/example-book-browser.mjs; tests/video-poster-browser.mjs",
+  "productionWebBuild": "scripts/run-framework.mjs build succeeded",
+  "standaloneAPKs": [
+    {
+      "name": "ROAMIND-2.0.2-rc1.apk",
+      "bytes": 10500135,
+      "sha256": "3287a035d1a74b5d2989540f1995cbe19907a06adbeab56bca13cfccc66e30a1",
+      "assets": 52,
+      "icon_files": 12,
+      "targetSdk": 36,
+      "minSdk": 26,
+      "versionCode": 20002
+    },
+    {
+      "name": "ROAMIND-2.0.2-market-unsigned.apk",
+      "bytes": 10600912,
+      "sha256": "425eef4708379ee0d99c1657f0562830b9794585f800ef0c1e74956c1aea21d0",
+      "assets": 52,
+      "icon_files": 12,
+      "targetSdk": 36,
+      "minSdk": 26,
+      "versionCode": 20002
+    },
+    {
+      "name": "ROAMIND-2.0.2-market-unsigned.aab",
+      "bytes": 10536695,
+      "sha256": "7d40b5690529c73563fed4a5f54288cb20a5266d9e6bf71fc16eedbb2e9988a8",
+      "assets": 52,
+      "icon_files": 12
+    }
+  ],
+  "mini": {
+    "bytes": 1846070,
+    "sha256": "1f28456630c4a3ac022badf3a3cd76ffe67807125b83b5f5785a9a0ac1d89568"
+  },
+  "walkthrough": {
+    "durationSeconds": 33.697,
+    "bytes": 3048565,
+    "device": "Android 16 API 36"
+  },
+  "device": "Android API 34 internal upgrade and capture; API 36 market variant temporarily signed for local emulator only. No physical handset."
+}

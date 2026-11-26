@@ -1,0 +1,169 @@
+{
+  "scope": "API34, native Views, AVD 320 density. Local synthetic data.",
+  "checks": [
+    {
+      "width_dp": 320,
+      "nav_widths_px": [
+        152,
+        152,
+        152,
+        116
+      ],
+      "close_bounds": [
+        500,
+        1162,
+        612,
+        1274
+      ],
+      "send_bounds": [
+        392,
+        1174,
+        480,
+        1262
+      ],
+      "ime_send_bounds": [
+        392,
+        651,
+        480,
+        739
+      ],
+      "media_bounds": [
+        [
+          42,
+          551,
+          319,
+          715
+        ],
+        [
+          321,
+          551,
+          598,
+          715
+        ],
+        [
+          42,
+          717,
+          319,
+          881
+        ],
+        [
+          321,
+          717,
+          598,
+          881
+        ]
+      ],
+      "keyboard_save": true
+    },
+    {
+      "width_dp": 390,
+      "nav_widths_px": [
+        198,
+        199,
+        199,
+        116
+      ],
+      "close_bounds": [
+        640,
+        1500,
+        752,
+        1612
+      ],
+      "send_bounds": [
+        532,
+        1512,
+        620,
+        1600
+      ],
+      "ime_send_bounds": [
+        532,
+        962,
+        620,
+        1050
+      ],
+      "media_bounds": [
+        [
+          42,
+          599,
+          389,
+          763
+        ],
+        [
+          391,
+          599,
+          738,
+          763
+        ],
+        [
+          42,
+          765,
+          389,
+          929
+        ],
+        [
+          391,
+          765,
+          738,
+          929
+        ]
+      ],
+      "keyboard_save": true
+    },
+    {
+      "width_dp": 430,
+      "nav_widths_px": [
+        225,
+        225,
+        226,
+        116
+      ],
+      "close_bounds": [
+        720,
+        1652,
+        832,
+        1764
+      ],
+      "send_bounds": [
+        612,
+        1664,
+        700,
+        1752
+      ],
+      "ime_send_bounds": [
+        612,
+        1048,
+        700,
+        1136
+      ],
+      "media_bounds": [
+        [
+          42,
+          599,
+          429,
+          763
+        ],
+        [
+          431,
+          599,
+          818,
+          763
+        ],
+        [
+          42,
+          765,
+          429,
+          929
+        ],
+        [
+          431,
+          765,
+          818,
+          929
+        ]
+      ],
+      "keyboard_save": true
+    }
+  ],
+  "screenshotBuildSHA256": "0cd1b2dd02e885d9d0a82f8d662cbe26e7dd0e93408f051b6b116ad20667d764",
+  "capture": "Three widths on a clean, isolated user with Chinese journal text, native media grid, native keyboard and full-resolution local blue-lake photo. Subsequent change adds system back routing."
+}

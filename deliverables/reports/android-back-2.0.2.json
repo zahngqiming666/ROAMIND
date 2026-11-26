@@ -1,0 +1,11 @@
+{
+  "device": "Android 14 API 34 AVD",
+  "sha256": "3287a035d1a74b5d2989540f1995cbe19907a06adbeab56bca13cfccc66e30a1",
+  "nativeSystemBack": {
+    "toursToHome": true,
+    "servicesToHome": true,
+    "composerToHome": true,
+    "privateExampleOriginalToBook": true,
+    "exampleBookToHome": true
+  }
+}
