@@ -1,3 +1,4 @@
+import {modelMeter} from './model-meter.js';
 import {indexBatch,semanticIds} from './private-embeddings.js';
 import {fail,uid,str,parse} from './core.js';
 import {momentView} from './journey-core.js';
@@ -36,7 +37,7 @@ async function updateSettings(c,b){
  if(typeof model!=='string'||!/^[-\w.:]{1,100}$/.test(model))fail(422,'INVALID_MODEL','模型标识无效');
  let secret=provider===current?.provider?current.secret:null;
  if(b.remove_key===true)secret=null;
- else if(b.api_key!==undefined){if(c.env.AUTH_MODE==='standalone' && c.env.PUBLIC_HTTPS_ORIGIN!==new URL(c.request.url).origin && new URL(c.request.url).protocol!=='https:' && !['localhost','127.0.0.1','[::1]'].includes(new URL(c.request.url).hostname))fail(403,'TLS_REQUIRED','请在服务端回环地址或 HTTPS 上配置模型凭据');if(c.user.external_id?.startsWith('local:'))fail(403,'PERSONAL_ACCOUNT_REQUIRED','请登录个人账号后保存模型凭据');const key=str(b.api_key,'凭据',512);if(key.length<8||/\s/.test(key))fail(422,'INVALID_KEY','凭据格式无效');secret=await seal(c,key);}
+ else if(b.api_key!==undefined){if(c.env.AUTH_MODE==='standalone' && new URL(c.request.url).protocol!=='https:' && !['localhost','127.0.0.1','[::1]'].includes(new URL(c.request.url).hostname))fail(403,'TLS_REQUIRED','请在服务端回环地址或 HTTPS 上配置模型凭据');if(c.user.external_id?.startsWith('local:'))fail(403,'PERSONAL_ACCOUNT_REQUIRED','请登录个人账号后保存模型凭据');const key=str(b.api_key,'凭据',512);if(key.length<8||/\s/.test(key))fail(422,'INVALID_KEY','凭据格式无效');secret=await seal(c,key);}
  c.add('INSERT INTO companion_settings(id,customer_id,memory_consent,provider,model,secret) VALUES(?,?,?,?,?,?) ON CONFLICT(customer_id) DO UPDATE SET memory_consent=excluded.memory_consent,provider=excluded.provider,model=excluded.model,secret=excluded.secret',uid('settings'),c.user.id,+consent,provider,model,secret);
  return view({memory_consent:consent,provider,model,secret});
 }
@@ -97,9 +98,10 @@ export function installCompanion(add){
   const env=await providerEnv(c),cfg=domesticReadiness(env);
   if(!cfg.ready)fail(503,'MODEL_UNCONFIGURED','尚未配置模型凭据');
   const q=cfg.provider==='qwen',base=q?(env.QWEN_BASE_URL||'https://dashscope.aliyuncs.com/compatible-mode/v1'):'https://api.deepseek.com';
+  const meter=modelMeter(c,'connection',cfg.provider),receipt=await meter.admit();
   let response;try{response=await fetch(base.replace(/\/$/,'')+'/chat/completions',{method:'POST',redirect:'error',signal:AbortSignal.timeout(10000),headers:{'content-type':'application/json',Authorization:'Bearer '+(q?env.DASHSCOPE_API_KEY:env.DEEPSEEK_API_KEY)},body:JSON.stringify({model:cfg.model,messages:[{role:'user',content:'Reply OK.'}],max_tokens:16})});}catch{fail(503,'MODEL_CONNECTION','模型连接失败或超时');}
   if(!response.ok){await response.body?.cancel();fail(502,'MODEL_REJECTED','供应商返回 HTTP '+response.status);}
-  const result=await response.json();if(!result.choices?.[0]?.message)fail(502,'MODEL_PROTOCOL','模型响应格式异常');return {connected:true,provider:cfg.provider,model:cfg.model};
+  const result=await response.json();await meter.record(receipt,result.usage);if(!result.choices?.[0]?.message)fail(502,'MODEL_PROTOCOL','模型响应格式异常');return {connected:true,provider:cfg.provider,model:cfg.model};
  });
 }
 

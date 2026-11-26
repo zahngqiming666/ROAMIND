@@ -1,10 +1,10 @@
 import path from 'node:path';
 export function staticFile(root,pathname){
  if(pathname==='/ops'||pathname==='/ops/')return path.join(root,'operations/ui/index.html');
- if(['/ops/desk.js','/ops/desk.css'].includes(pathname))return path.join(root,'operations/ui',path.basename(pathname));
+ if(['/ops/desk.js','/ops/desk.css','/ops/project-cover.js'].includes(pathname))return path.join(root,'operations/ui',path.basename(pathname));
  if(pathname==='/')return path.join(root,'web/index.html');
  if(pathname==='/capture-layout.js')return path.join(root,'web/capture-layout.js');
- if(['/dock-icons.js','/profile-avatar.js'].includes(pathname))return path.join(root,'web',pathname.slice(1));
+ if(['/dock-icons.js','/profile-avatar.js','/photo-exif.js'].includes(pathname))return path.join(root,'web',pathname.slice(1));
  if(pathname==='/app-appearance.js')return path.join(root,'web/app-appearance.js');
  if(pathname==='/service-request-context.js')return path.join(root,'web/service-request-context.js');
  if(pathname==='/journey-media-metadata.js')return path.join(root,'web/journey-media-metadata.js');

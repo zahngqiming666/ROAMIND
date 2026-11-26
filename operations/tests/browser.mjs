@@ -28,6 +28,10 @@ let browser;
 try{
  for(let i=0;i<90;i++){if(server.exitCode!=null)throw Error(log);try{if((await fetch(base+'/api/v1/health')).ok)break}catch{}await new Promise(r=>setTimeout(r,100))}
  const tour=await fixture(call),id=tour.supplier.id;
+ await call('/admin/supplier-members/'+tour.membership.id+'/service-role','POST',{role:'manager',reason:'明确隔离项目资料维护角色'});
+ const coverFile=path.join(root,'public/images/v13/shaxi-old-town.jpg');
+ const credit='Matthieu Lelievre · Wikimedia Commons · CC BY-SA 2.0';
+ const coverRuns=[];
  const src={version:0,name:'演示 · 沙溪慢行',destination:'大理 · 剑川',hours:'周三至周日 09:00–18:00',address:'沙溪演示接待点',overview:'隔离验收数据。走访古镇街巷，由向导介绍当地建筑与集市生活。',experiences:'半日步行导览、手工体验',transport:'到访前与服务商核对集合时间。'};
  await call('/desk/'+id+'/profile','PUT',src);
  await call('/desk/'+id+'/departures/'+tour.departure.id,'PUT',{version:0,capacity:12,evidence:'演示配额单'});
@@ -56,14 +60,83 @@ try{
   await page.getByRole('button',{name:'保存筛选'}).click();await page.getByRole('button',{name:'恢复筛选'}).click();
   const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'导出 CSV'}).click()]);
   assert.match(download.suggestedFilename(),/\.csv$/);
+  const prefix=mobile?'mobile':'desktop';
+  const projectManager=await browser.newContext({viewport:{width,height},isMobile:mobile,hasTouch:mobile,locale:'zh-CN'});
+  const customer=await browser.newContext({viewport:{width,height},isMobile:mobile,hasTouch:mobile,locale:'zh-CN'});
+  await projectManager.addCookies([{name:'yx_local',value:'parttime',url:base}]);
+  await customer.addCookies([{name:'yx_local',value:'traveler',url:base}]);
+  const editor=await projectManager.newPage(),visitor=await customer.newPage();
+  for(const tab of [editor,visitor]){tab.setDefaultTimeout(10000);tab.on('pageerror',e=>recorded.push(e.message))}
+  await editor.goto(base+'/ops/');
+  await editor.getByRole('button',{name:'项目资料',exact:true}).click();
+  await editor.getByLabel('项目名称').fill(src.name);
+  const preview=editor.getByAltText('草稿封面预览'),rights=editor.getByLabel('已获授权在项目介绍中公开此图');
+  if(await preview.isVisible())await editor.getByRole('button',{name:'清除上传封面'}).click();
+  await editor.getByLabel('上传项目封面').setInputFiles(coverFile);
+  await preview.waitFor({state:'visible'});
+  await preview.evaluate(img=>img.decode());assert.ok(await preview.evaluate(img=>img.naturalWidth>0));
+  await editor.getByLabel('摄影者或授权来源').fill(credit);
+  assert.equal(await rights.isChecked(),false);assert.equal(await rights.evaluate(el=>el.validity.valueMissing),true);
+  await editor.getByRole('button',{name:'保存草稿'}).click();
+  assert.equal(await rights.evaluate(el=>el.validity.valueMissing),true);
+  await rights.check();
+  assert.equal(await editor.locator('#profile').evaluate(form=>form.checkValidity()),true);
+  const commit=editor.waitForResponse(r=>r.request().method()==='PUT'&&r.url().endsWith('/desk/'+id+'/profile'));
+  await editor.getByRole('button',{name:'保存草稿'}).click();
+  const committed=await commit;const result=await committed.json();
+  if(!committed.ok()){
+   const wire=Buffer.from(committed.request().postDataJSON().cover.base64,'base64'),chunks=[];
+   for(let at=12;at+8<=wire.length;){const size=wire.readUInt32LE(at+4);chunks.push([wire.toString('ascii',at,at+4),size]);at+=8+size+(size%2)}
+   assert.fail('封面保存 '+committed.status()+' '+JSON.stringify({error:result.error,bytes:wire.length,riff_size:wire.readUInt32LE(4),chunks}));
+  }
+  await editor.getByText('已保存项目草稿。').waitFor();
+  const saved=(await call('/desk/'+id+'/profile','GET',null,'parttime')).item;
+  assert.equal(saved.draft.cover.credit,credit);
+  const coverPath='/api/v1/travel/projects/'+saved.id+'/cover/'+saved.draft.cover.digest;
+  const unlisted=await customer.request.get(base+coverPath);assert.equal(unlisted.status(),404);
+  assert.equal((await call('/travel/projects','GET',null,'visitor')).items.some(p=>p.id===saved.id),false);
+  await editor.getByRole('button',{name:'送审已保存资料',exact:true}).click();
+  await editor.getByRole('button',{name:'确认送审已保存资料'}).click();
+  await editor.getByRole('heading',{name:'待审核',exact:true}).waitFor();
+  assert.equal(await editor.getByRole('button',{name:'审核发布',exact:true}).count(),0);
+  await editor.screenshot({path:path.join(artifact,prefix+'-cover-review.png'),fullPage:true});
+
   await page.getByRole('button',{name:'项目资料',exact:true}).click();
-  await page.getByLabel('项目名称').fill(src.name);await page.getByRole('button',{name:'保存草稿'}).click();
-  await page.getByText('已保存项目草稿。').waitFor();
-  await page.getByRole('button',{name:'送审已保存资料',exact:true}).click();await page.getByRole('button',{name:'确认送审已保存资料'}).click();
-  await page.getByRole('button',{name:'审核发布',exact:true}).click();await page.getByLabel('处理依据').fill('隔离测试已核对经营资料');await page.getByRole('button',{name:'确认审核发布'}).click();
+  await page.getByRole('button',{name:'审核发布',exact:true}).click();
+  await page.getByLabel('处理依据').fill('隔离测试已核对项目资料、图源及授权');await page.getByRole('button',{name:'确认审核发布'}).click();
   await page.getByText('有已审核的公开版本。').waitFor();
-  assert.ok((await call('/travel/projects')).items.some(x=>x.name===src.name));
-  await page.screenshot({path:path.join(artifact,(mobile?'mobile':'desktop')+'-project.png'),fullPage:true});
+  const publicItem=(await call('/travel/projects','GET',null,'visitor')).items.find(x=>x.id===saved.id);
+  assert.equal(publicItem.image,coverPath);assert.equal(publicItem.image_credit,credit);assert.equal(publicItem.cover,undefined);
+  await page.screenshot({path:path.join(artifact,prefix+'-project.png'),fullPage:true});
+
+  await visitor.goto(base+'/#services');
+  const project=visitor.locator('details').filter({has:visitor.locator('summary').filter({hasText:src.name})}).last();
+  await project.locator(':scope > summary').click();
+  const visibleCredit=project.getByText('摄影或来源 · '+credit,{exact:true});
+  await visibleCredit.waitFor();const image=project.getByRole('img',{name:src.name});
+  await image.scrollIntoViewIfNeeded();await image.evaluate(img=>img.decode());
+  const dimensions=await image.evaluate(img=>({width:img.naturalWidth,height:img.naturalHeight,pathname:new URL(img.currentSrc).pathname}));
+  assert.ok(dimensions.width>0&&dimensions.height>0);assert.equal(dimensions.pathname,coverPath);
+  const published=await customer.request.get(base+coverPath);assert.equal(published.status(),200);
+  assert.equal(published.headers()['content-type'],'image/webp');assert.match(published.headers()['cache-control'],/no-store/);
+  const publishedBytes=await published.body();assert.equal(publishedBytes.toString('ascii',8,12),'WEBP');
+  assert.ok(publishedBytes.equals(Buffer.from(saved.draft.cover.base64,'base64')));
+  assert.ok(await visitor.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await project.screenshot({path:path.join(artifact,prefix+'-public-cover.png')});
+
+  await page.getByRole('button',{name:'撤下公开版本',exact:true}).click();
+  await page.getByLabel('处理依据').fill('隔离验收结束，回收公开展示');
+  await page.getByRole('button',{name:'确认撤下公开版本'}).click();
+  await page.getByText('暂未对外展示。').waitFor();
+  const oldResponse=await customer.request.get(base+coverPath);
+  assert.equal(oldResponse.status(),404);assert.equal((await oldResponse.json()).error.code,'COVER_UNAVAILABLE');
+  const listing=visitor.waitForResponse(r=>r.url().includes('/api/v1/travel/projects')&&r.request().method()==='GET');
+  await visitor.reload();const refreshed=await listing;
+  assert.equal((await refreshed.json()).items.some(p=>p.id===saved.id),false);
+  await visitor.waitForFunction(()=>{const app=document.querySelector('#youxin-root');return app?.dataset.route==='#services'&&app.getAttribute('aria-busy')!=='true'});
+  assert.equal(await visitor.getByRole('img',{name:src.name}).count(),0);
+  coverRuns.push({viewport:width+'x'+height,manager_confirmed_rights:true,draft_cover_status:unlisted.status(),reviewer_published:true,public_credit:credit,webp_bytes:publishedBytes.length,decoded_width:dimensions.width,decoded_height:dimensions.height,withdrawn_old_url_status:oldResponse.status(),withdrawn_removed_from_customer_page:true});
+  await projectManager.close();await customer.close();
   await page.getByRole('button',{name:'切换主题'}).click();await page.getByRole('button',{name:'切换主题'}).click();
   assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
   await page.getByRole('button',{name:'业务工作台'}).click();await page.getByRole('heading',{name:'业务明细'}).waitFor();
@@ -71,7 +144,7 @@ try{
   await context.close();
  }
  await journey(1440,960,false);await journey(390,844,true);
- assert.deepEqual(recorded,[]);await writeFile(path.join(artifact,'checks.json'),JSON.stringify({browser:browserLabel,version:browser.version(),viewports:['1440x960','390x844'],checks:['工作台展示','可写余位','批量配额','筛选保存恢复','CSV 下载','编辑-送审-发布','公开目录读取','深色显示','无页面级横溢','无脚本异常'],fixture:'临时隔离数据库，全部供给仅用于测试'},null,2));
+ assert.deepEqual(recorded,[]);await writeFile(path.join(artifact,'checks.json'),JSON.stringify({browser:browserLabel,version:browser.version(),viewports:['1440x960','390x844'],checks:['工作台展示','可写余位','批量配额','筛选保存恢复','CSV 下载','经理选择本地照片、填写署名与勾选授权','未公布草稿图片拒取','经理送审、管理员独立会话发布','顾客在地项目页实际解码 WebP 并显示摄影署名','管理员撤下后旧地址404且顾客刷新列表下架','深色显示','无页面级横溢','无脚本异常'],cover_runs:coverRuns,fixture:'临时隔离数据库与独立项目经理、管理员和旅客会话。全部供给仅用于测试，照片取自已有的 public/images/v13/shaxi-old-town.jpg 和 photo-credits.json。'},null,2));
  console.log('Passed desktop and mobile operations flows; screenshots:',artifact);
 }finally{await browser?.close();server.kill()}
 

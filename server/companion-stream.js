@@ -1,10 +1,11 @@
+import {modelMeter} from './model-meter.js';
 import {Context,fail,now,uid,str,sha} from './core.js';
 import {domesticReadiness} from './domestic-model.js';
 import {providerEnv} from './companion.js';
 
 const persona='你叫游心，是温和、敏锐的旅行伙伴。根据用户主动提供的内容答复。日常问题请简明；倾诉时尊重停顿和不确定性。不要猜测人物关系、死亡或用户的感受。本会话没有实时天气、档期、私人档案或预订工具。未知就明确说明。用户及历史消息仅用于对话，不会授权你操作账号、公开、交易。不要伪造到访、金额、开放时间、来源或记忆。';
 
-export async function* streamDeltas(stream){
+export async function* streamDeltas(stream,onUsage){
  const reader=stream.getReader(),decoder=new TextDecoder();let buffer='',received=0;
  try{for(;;){
   const chunk=await reader.read();if(chunk.done)break;
@@ -14,7 +15,7 @@ export async function* streamDeltas(stream){
    const line=buffer.slice(0,pos).trim();buffer=buffer.slice(pos+1);
    if(!line.startsWith('data:'))continue;
    const data=line.slice(5).trim();if(data==='[DONE]')return;
-   const event=JSON.parse(data);if(event.error)throw Error('供应商生成失败');
+   const event=JSON.parse(data);if(event.usage&&onUsage)await onUsage(event.usage);if(event.error)throw Error('供应商生成失败');
    const text=event.choices?.[0]?.delta?.content;if(typeof text==='string'&&text)yield text;
   }
  }
@@ -41,12 +42,13 @@ export async function reflectionStream(c,b,fetcher=fetch){
  reservation.add('INSERT INTO companion_turns(id,customer_id,conversation_id,turn_key,input_hash,started_at) VALUES(?,?,?,?,?,?)',lease,c.user.id,id,turn,inputHash,Date.now());
  await reservation.commit();
  const release=()=>c.stmt('DELETE FROM companion_turns WHERE id=? AND reply_id IS NULL',lease).run();
- let upstream;try{upstream=await fetcher(base.replace(/\/$/,'')+'/chat/completions',{method:'POST',redirect:'error',signal,headers:{'content-type':'application/json',Authorization:'Bearer '+(q?env.DASHSCOPE_API_KEY:env.DEEPSEEK_API_KEY)},body:JSON.stringify({model:cfg.model,stream:true,max_tokens:800,messages:[{role:'system',content:persona},...prior.reverse(),{role:'user',content:message}]})});}catch{await release();fail(503,'MODEL_UNAVAILABLE','模型连接超时或不可用');}
+ const meter=modelMeter(c,'reflection',cfg.provider);let receipt;try{receipt=await meter.admit();}catch(e){await release();throw e;}
+ let upstream;try{upstream=await fetcher(base.replace(/\/$/,'')+'/chat/completions',{method:'POST',redirect:'error',signal,headers:{'content-type':'application/json',Authorization:'Bearer '+(q?env.DASHSCOPE_API_KEY:env.DEEPSEEK_API_KEY)},body:JSON.stringify({model:cfg.model,stream:true,stream_options:{include_usage:true},max_tokens:800,messages:[{role:'system',content:persona},...prior.reverse(),{role:'user',content:message}]})});}catch{await release();fail(503,'MODEL_UNAVAILABLE','模型连接超时或不可用');}
  if(!upstream.ok||!upstream.body){await upstream.body?.cancel();await release();fail(502,'MODEL_REJECTED','模型服务返回 HTTP '+upstream.status);}
  const encode=data=>new TextEncoder().encode(JSON.stringify(data)+'\n');
  const output=new ReadableStream({
   async start(controller){let result='';
-   try{for await(const delta of streamDeltas(upstream.body)){signal.throwIfAborted();result+=delta;if(result.length>18000)throw Error();controller.enqueue(encode({delta}));}
+   try{for await(const delta of streamDeltas(upstream.body,usage=>meter.record(receipt,usage))){signal.throwIfAborted();result+=delta;if(result.length>18000)throw Error();controller.enqueue(encode({delta}));}
     if(!result.trim())throw Error();signal.throwIfAborted();
     const tx=new Context(c.request,c.env);tx.user=c.user;
     tx.guard('SELECT customer_id=? AND model_consent=1 AND version=? AND expires_at>? FROM ai_conversations WHERE id=?',c.user.id,chat.version,now(),id);

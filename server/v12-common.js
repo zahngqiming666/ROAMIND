@@ -1,5 +1,5 @@
 import {fail,str,num,parse,now} from './core.js';
-export const jsonColumns=new Set(['details','highlights','channels','stops','snapshot','policy_snapshot','rule','before_data','after_data','metrics']);
+export const jsonColumns=new Set(['details','highlights','free_time_windows','channels','stops','snapshot','policy_snapshot','rule','before_data','after_data','metrics']);
 export const view=r=>r&&Object.fromEntries(Object.entries(r).map(([k,v])=>[k,jsonColumns.has(k)?parse(v):v]));
 export const rows=list=>list.map(view);
 export const reason=b=>str(b.reason||b.note,'操作说明',2000);

@@ -1,3 +1,4 @@
+import {meteredEnvironment} from './model-meter.js';
 import {memoryAllowed,memorySearch,providerEnv} from './companion.js';
 import {fail,str,parse,now,date} from './core.js';
 import {createJourneyConversation} from './journey-dialogue.js';
@@ -26,7 +27,7 @@ async function handoff(c,conversation,slots,message,context){if(conversation.han
 export async function runDialogue(c,b,fetcher=fetch){
  cleanup(c);const conversation=await owned(c,b.conversation_id);if(!conversation.journey_id&&!conversation.archived_at&&conversation.message_count>=100)fail(409,'DIALOGUE_LIMIT','此会话已达100轮，请新建会话');const message=str(b.message,'消息',2000),safe=redact(message);let context=parse(conversation.business_context);
  if(b.order_id)context=await business(c,str(b.order_id,'订单编号',100),b.line||'diy');else if(context.id)context=await business(c,context.id,context.line);
- if(conversation.model_consent)c.env=await providerEnv(c);
+ if(conversation.model_consent)c.env=meteredEnvironment(c,await providerEnv(c));
  let slots=ruleSlots(safe,parse(conversation.slots)),answer,mode,sources=[],taskId=conversation.handoff_task_id,modelUsed=false;
  if(/回忆|手账|我以前|那次旅行|上次和|过去的|录过|想起|帮我找|和妈妈一起旅行/.test(safe)){
   slots=parse(conversation.slots);mode='memory_lookup';

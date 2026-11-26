@@ -1,7 +1,7 @@
 FROM node:24.22.0-bookworm-slim
 WORKDIR /app
 COPY --chown=node:node server ./server
-COPY --chown=node:node operations/desk.js ./operations/
+COPY --chown=node:node operations/desk.js operations/support.js operations/project-cover.js ./operations/
 COPY --chown=node:node operations/ui ./operations/ui
 COPY --chown=node:node web ./web
 COPY --chown=node:node public ./public

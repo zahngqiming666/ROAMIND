@@ -18,7 +18,7 @@ async function publishedProjects(C, q) {
   const term=(q.get('q')||q.get('destination')||'').trim();
   const projects=result.items.filter(item=>!term||[item.name,item.destination,item.experiences].some(v=>v.includes(term)));
   if(!projects.length)return '';
-  return '<section><h2 class="gx-section-title">在地项目</h2>'+projects.map(item=>'<details class="gx-tour-filter"><summary>'+e(item.name)+' · '+e(item.destination)+'</summary><div><p>'+e(item.overview)+'</p>'+(item.image?'<img style="max-width:100%" src="'+e(item.image)+'" alt="'+e(item.name)+'" loading="lazy">':'')+'<p>'+e(item.experiences)+'</p><p>营业时间 '+e(item.hours)+'</p><p>到访地址 '+e(item.address)+'</p><p>'+e(item.transport)+'</p></div></details>').join('')+'</section>';
+  return '<section><h2 class="gx-section-title">在地项目</h2>'+projects.map(item=>'<details class="gx-tour-filter"><summary>'+e(item.name)+' · '+e(item.destination)+'</summary><div><p>'+e(item.overview)+'</p>'+(item.image?'<img style="max-width:100%" src="'+e(item.image)+'" alt="'+e(item.name)+'" loading="lazy">':'')+(item.image_credit?'<small>摄影或来源 · '+e(item.image_credit)+'</small>':'')+'<p>'+e(item.experiences)+'</p><p>营业时间 '+e(item.hours)+'</p><p>到访地址 '+e(item.address)+'</p><p>'+e(item.transport)+'</p></div></details>').join('')+'</section>';
  } catch {return '<p class="gx-discreet-note">项目目录暂时无法读取。</p>';}
 }
 export async function serviceGateway(C){

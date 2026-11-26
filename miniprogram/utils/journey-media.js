@@ -1,4 +1,5 @@
 const sha256=require('./sha256');
+const {jpegCandidates}=require('./photo-exif');
 const mimeByExt={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',mp4:'video/mp4',webm:'video/webm',mp3:'audio/mpeg',m4a:'audio/mp4',wav:'audio/wav',ogg:'audio/ogg',aac:'audio/aac'};
 const labels={local:'已保存在此设备',uploading:'正在上传',paused:'已暂停，可继续',failed:'上传未完成',ready:'已上传，等待保存片刻',linked:'已关联片刻'};
 const clone=value=>JSON.parse(JSON.stringify(value));
@@ -24,7 +25,8 @@ module.exports=function createMedia({api,getOwner,allowLocal=()=>false,onChange=
   const localId=api.key(),safeOwner=sha256(Uint8Array.from(Array.from(owner).map(c=>c.charCodeAt(0)&255))).slice(0,16),safeId=localId.replace(/[^a-zA-Z0-9_-]/g,'');
   const path=wx.env.USER_DATA_PATH+'/journey-'+safeOwner+'-'+safeId+'.'+(Object.keys(mimeByExt).find(k=>mimeByExt[k]===mime)||'bin');
   await call(fs,'saveFile',{tempFilePath:file.path,filePath:path});if(!isOwner()){await call(fs,'unlink',{filePath:path}).catch(()=>{});guard()}
-  const d={owner,localId,clientId:api.key(),operationId:api.key(),path,name,mime,size,recorded_here:!!file.recorded_here,sha256:sha256(bytes),duration:file.duration||null,status:'local',mediaId:null,receivedBytes:0,error:''};
+  const photoCandidate=mime==='image/jpeg'?jpegCandidates(bytes):null;
+  const d={owner,localId,...(photoCandidate?{photoCandidate}:{}),clientId:api.key(),operationId:api.key(),path,name,mime,size,recorded_here:!!file.recorded_here,sha256:sha256(bytes),duration:file.duration||null,status:'local',mediaId:null,receivedBytes:0,error:''};
   entries.push(d);try{persist()}catch(e){entries=entries.filter(x=>x!==d);await call(fs,'unlink',{filePath:path}).catch(()=>{});throw Error('本地媒体描述无法保存，请清理设备空间后重新选择')};return clone(d);
  }
  async function choose(kind,source='album'){

@@ -129,3 +129,16 @@ test('first launch offline preserves a guest Moment, draft and private archive a
  await p.load();assert(!p.data.moments.some(m=>m.text==='下班路上看见一盏灯'));
  assert(!f.calls.some(c=>c.method==='POST'));
 });
+
+test('native JPEG suggestions are inert until explicitly applied and an unselected photo cannot modify the draft',async()=>{
+ const f=fixture(),p=f.mount();await p.load();p.newImportMoment();
+ const candidate={date:'2024-02-29',clock:'11:22:33',offset:'+08:00',latitude:-12.5,longitude:-30.25};
+ p.media=()=>({items:()=>[{localId:'chosen',photoCandidate:candidate}]});
+ const event=kind=>({currentTarget:{dataset:{id:'chosen',kind}}});
+ p.usePhotoCandidate(event('gps'));assert.equal(p.data.form.latitude,'');
+ p.draft.selectedMedia=['chosen'];p.data.form.companions='自己';p.data.form.timezone='UTC';
+ assert.equal(p.data.form.time_precision,'unknown');p.usePhotoCandidate(event('clock'));assert.equal(p.data.form.time_precision,'unknown');
+ p.usePhotoCandidate(event('day'));assert.equal(p.data.form.local_date,'2024-02-29');assert.equal(p.data.form.latitude,'');
+ p.data.form.timezone='Asia/Shanghai';p.usePhotoCandidate(event('clock'));assert.equal(p.data.form.occurred_at,'2024-02-29T03:22:33.000Z');
+ p.usePhotoCandidate(event('gps'));assert.equal(p.data.form.longitude,'-30.25');assert.equal(p.data.form.companions,'自己');assert.equal(p.draft.importConfirmed,false);
+});

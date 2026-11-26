@@ -71,4 +71,15 @@ function jpegCandidates(input){
  return null;
 }
 
-module.exports={jpegCandidates,EXIF_READ_LIMIT};
+// A numeric offset identifies an instant. Check the selected IANA zone against its wall clock.
+function candidateClock(candidate,zone){
+ if(!candidate?.date||!candidate.clock||!candidate.offset||!zone)return null;
+ const at=new Date(candidate.date+'T'+candidate.clock+candidate.offset);if(!Number.isFinite(at.getTime()))return null;
+ try{
+  const parts=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(at).map(p=>[p.type,p.value]));
+  const wall=parts.year+'-'+parts.month+'-'+parts.day+'T'+parts.hour+':'+parts.minute+':'+parts.second;
+  return wall===candidate.date+'T'+candidate.clock?at.toISOString():null;
+ }catch{return null;}
+}
+
+module.exports={jpegCandidates,EXIF_READ_LIMIT,candidateClock};

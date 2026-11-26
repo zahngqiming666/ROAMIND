@@ -1,3 +1,4 @@
+import {editCover} from './project-cover.js';
 const $=s=>document.querySelector(s);
 const esc=value=>String(value??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const views={work:'业务工作台',profile:'项目资料',visit:'到访与核销',departure:'团期与名额',review:'服务反馈'};
@@ -50,7 +51,7 @@ function formField(key,label,value='',type='text',required=false){
 function links(){
  $('#more').open=!matchMedia('(max-width:650px)').matches;
  const staff=state.me?.staff, tenant=state.me?.items.find(x=>x.id===state.tenant);
- const items=[...(staff?[['运营总览','/#admin'],['产品与线路','/#studio/tours'],['订单与售后','/#admin/orders'],['内容运营','/#content-admin/home'],['地脉分析','/#operations']]:[]),...(tenant?[['供应商履约','/#service-provider']]:[]),['返回游心','/']];
+ const items=[...(staff?[['运营总览','/#admin'],['产品与线路','/#studio/tours'],['订单与售后','/#admin/orders'],['工单授权查阅','/support.html?desk=1'],['内容运营','/#content-admin/home'],['地脉分析','/#operations']]:[]),...(state.me?.is_admin?[['模型策略与用量','/model-operations.html']]:[]),...(tenant?[['供应商履约','/#service-provider']]:[]),['返回游心','/']];
  $('#links').innerHTML=items.map(([name,href])=>'<a href="'+href+'">'+name+'</a>').join('');
 }
 async function init(){
@@ -155,11 +156,12 @@ async function exportCsv(){
 function drawProfile(){
  const {item,supplier,role}=state.profile;const values=item?.draft||{name:supplier.name,destination:supplier.destination};
  const editable=['admin','manager'].includes(role),stage=item?.status||'draft';
- const fields=[['name','项目名称'],['destination','目的地'],['overview','项目介绍','textarea'],['address','营业地址'],['hours','营业时间'],['experiences','可提供的体验','textarea'],['transport','到访交通'],['image','授权图片路径']];
- $('#content').innerHTML='<div class="summary"><p class="sub">'+esc(supplier.name)+' · '+esc(statusText(supplier.status))+'</p><h2>'+esc(statusText(stage))+'</h2></div><div class="split"><section><h3>项目档案</h3><form id="profile" class="fields"><fieldset class="fields" '+(editable?'':'disabled')+'>'+fields.map(([k,l,t])=>formField(k,l,values[k]||'',t||'text',['destination','name'].includes(k))).join('')+'</fieldset>'+(editable?'<button class="primary">保存草稿</button>':'')+'</form></section><section><h3>发布管理</h3><p>'+ (item?.published?'有已审核的公开版本。':'暂未对外展示。')+'</p>'+(item?.review_note?'<p>'+esc(item.review_note)+'</p>':'')+
+ const fields=[['name','项目名称'],['destination','目的地'],['overview','项目介绍','textarea'],['address','营业地址'],['hours','营业时间'],['experiences','可提供的体验','textarea'],['transport','到访交通'],['image','已有站内图片路径（可选）']];
+ $('#content').innerHTML='<div class="summary"><p class="sub">'+esc(supplier.name)+' · '+esc(statusText(supplier.status))+'</p><h2>'+esc(statusText(stage))+'</h2></div><div class="split"><section><h3>项目档案</h3><form id="profile" class="fields"><fieldset class="fields" '+(editable?'':'disabled')+'>'+fields.map(([k,l,t])=>formField(k,l,values[k]||'',t||'text',['destination','name'].includes(k))).join('')+'<label>上传项目封面<input type="file" accept="image/jpeg,image/png,image/webp" data-cover-file></label><img data-cover-preview alt="草稿封面预览" style="max-width:100%;max-height:180px;object-fit:contain"><label>摄影者或授权来源<input data-cover-credit maxlength="200"></label><label><input type="checkbox" data-cover-rights>已获授权在项目介绍中公开此图</label><button type="button" data-cover-remove>清除上传封面</button></fieldset>'+(editable?'<button class="primary">保存草稿</button>':'')+'</form></section><section><h3>发布管理</h3><p>'+ (item?.published?'有已审核的公开版本。':'暂未对外展示。')+'</p>'+(item?.review_note?'<p>'+esc(item.review_note)+'</p>':'')+
  (item&&editable?'<div class="actions">'+(['draft','returned'].includes(stage)?'<button data-review="submit">送审已保存资料</button>':'')+(role==='admin'&&stage==='review'?'<button data-review="publish">审核发布</button><button data-review="return">退回修改</button>':'')+(role==='admin'&&item.published?'<button data-review="withdraw">撤下公开版本</button>':'')+'</div>':'')+
  (role==='admin'?'<p><button id="newSupplier">新增企业</button></p>':'')+'</section></div>';
- bindForm('#profile',async v=>{await api(endpoint('profile'),'PUT',{...v,version:item?.version||0});await load();message('已保存项目草稿。')});
+ const cover=editCover($('#profile'),values.cover);
+ bindForm('#profile',async v=>{await api(endpoint('profile'),'PUT',{...v,...cover(),version:item?.version||0});await load();message('已保存项目草稿。')});
  document.querySelectorAll('[data-review]').forEach(el=>el.onclick=()=>{const action=el.dataset.review;
  openPanel(el.textContent,'<p>将处理当前保存的项目版本。</p><form id="reviewForm" class="fields">'+(action==='submit'?'':formField('note','处理依据','','textarea',true))+'<button class="primary">确认'+esc(el.textContent)+'</button></form>');
  bindForm('#reviewForm',async v=>{await api(endpoint('review'),'POST',{action,version:item.version,...v});$('#panel').close();await load();message('项目状态已更新。')});

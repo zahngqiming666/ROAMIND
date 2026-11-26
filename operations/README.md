@@ -25,6 +25,14 @@
 | GET、POST /desk/:id/allocations | 下载模板、事务导入 |
 | POST /supplier/service-bookings/:id/fulfill | 本项目授权人员凭码开始、凭据完成服务 |
 
+## 工单支持授权
+
+旅客在 `/support.html` 选择本人进行中的客服工单及其当前受理人，勾选愿意提供的单条片刻内容，核对字段与到期时间后确认。页面提供当前文字、心情、记录当地日期、地点名称四种可选字段，默认全部关闭。选中当前文字时，正文已经包含的姓名与地址也会显示在确认预览中。
+    
+有工单权限的受理人从企业工作台进入“工单授权查阅”或访问 `/support.html?desk=1`。打开一条有效授权时，系统仅取所选字段，在同一事务中复核访问范围并写入查阅记录。主人可在授权记录中查看读取人、读取时间并立即撤销。原片刻编辑或删除、工单转派或结案、授权到期、人员停用都会终止后续读取。工作台回到后台时清除已显示的内容，已打开对话框每四秒重新核验访问资格。
+
+从项目根目录执行 `node --test tests/roamind-support.test.mjs` 验证隔离与失效；执行 `node tests/roamind-support-browser.mjs` 走查授权预览、查阅、审计与撤销。
+
 ## 本地验证
 
 使用 Node 24.22.0 或仓库指定的兼容版本。从工程根目录运行 `node --test operations/tests/desk.test.mjs tests/v12.test.mjs tests/delivery-runtime.test.mjs`。

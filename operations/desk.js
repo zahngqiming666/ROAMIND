@@ -1,4 +1,5 @@
 import {fail, now, num, parse, str} from '../server/core.js';
+import {projectCover, publicProject, publicProjectCover} from './project-cover.js';
 import {registerContracts} from '../server/contracts.js';
 
 const activeMember = `FROM supplier_members m LEFT JOIN supplier_member_roles r ON r.member_id=m.id
@@ -74,11 +75,14 @@ export function installOperationsDesk(route) {
     const {supplier,role}=await scope(c,p.id);
     return {item:item(await saved(c,p.id)),supplier:{id:supplier.id,name:supplier.name,destination:supplier.destination,status:supplier.status},role};
   });
-  add('PUT','/desk/:id/profile','version!:integer name!:string destination!:string','经理保存项目资料，保留已发布版本。',async(c,b,p)=>{
+  add('PUT','/desk/:id/profile','version!:integer name!:string destination!:string cover:object','经理保存项目资料和授权封面，保留已发布版本。',async(c,b,p)=>{
     await scope(c,p.id,true);
     const row=await saved(c,p.id);
     requireVersion(row,b.version);
-    const data={draft:JSON.stringify(profileValues(b)),status:'draft',review_note:''};
+    const fields=profileValues(b);
+    const cover=await projectCover(b.cover, row && parse(row.draft).cover);
+    if(cover) fields.cover=cover;
+    const data={draft:JSON.stringify(fields),status:'draft',review_note:''};
     const r=row?c.update('operations_projects',row,data):c.insert('operations_projects',{supplier_id:p.id,...data});
     c.audit('desk.project.saved','operations_project',r.id,row?.status??null,'draft');
     return {id:r.id,version:r.version};
@@ -112,7 +116,11 @@ export function installOperationsDesk(route) {
   add('GET','/travel/projects','','已发布且当前资质有效的项目介绍。',async c=>{
     const rows=await c.all(`SELECT p.id,p.supplier_id,p.published FROM operations_projects p JOIN suppliers s ON p.supplier_id=s.id
       WHERE p.published IS NOT NULL AND s.status='active' AND s.verification_expires_at>? ORDER BY s.name`,now());
-    return {items:rows.map(r=>({id:r.id,supplier_id:r.supplier_id,...parse(r.published)}))};
+    return {items:rows.map(publicProject)};
+  },{public:true});
+  add('GET','/travel/projects/:id/cover/:digest','','仅返回当前已发布并仍有资质的项目封面。',async(c,b,p)=>{
+    const row=await c.one("SELECT p.published FROM operations_projects p JOIN suppliers s ON s.id=p.supplier_id WHERE p.id=? AND p.published IS NOT NULL AND s.status='active' AND s.verification_expires_at>?",p.id,now());
+    return publicProjectCover(row,p.digest);
   },{public:true});
   add('GET','/desk/:id/work','','项目内业务检索、筛选、分页及业务统计。',async(c,b,p)=>{
     const {role}=await scope(c,p.id);

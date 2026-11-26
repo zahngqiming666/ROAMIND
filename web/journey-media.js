@@ -1,3 +1,4 @@
+import {jpegCandidates,EXIF_READ_LIMIT,candidateClock} from './photo-exif.js';
 import {momentMediaMetadata} from './journey-media-metadata.js';
 const uuid=()=>globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`;
 const mimeOf=blob=>(blob.type||'').split(';')[0].trim().toLowerCase();
@@ -72,7 +73,7 @@ export function createUploadQueue({owner,store,transport,isCurrent=()=>true,noti
   })();active.set(id,task);try{return await task;}finally{active.delete(id);}
  }
  return {
-  async add(draft,blob,name,{recordedHere=false}={}){check();if(!(blob instanceof Blob)||!blob.size)throw new Error('请选择非空的照片、视频或音频');const mime=mimeOf(blob);if(!supported.includes(mime))throw new Error('暂不支持这个格式，请选择 JPEG、PNG、WebP、MP4、WebM 或常见音频');const row={id:uuid(),client_id:'media:'+uuid(),owner,draft_id:draft,name:String(name||'我的附件').slice(0,150),mime,blob,recorded_here:!!recordedHere,status:'pending',received_bytes:0,created_at:new Date().toISOString()};await write(row);return row;},
+  async add(draft,blob,name,{recordedHere=false}={}){check();if(!(blob instanceof Blob)||!blob.size)throw new Error('请选择非空的照片、视频或音频');const mime=mimeOf(blob);if(!supported.includes(mime))throw new Error('暂不支持这个格式，请选择 JPEG、PNG、WebP、MP4、WebM 或常见音频');const photoCandidate=mime==='image/jpeg'?jpegCandidates(await blob.slice(0,EXIF_READ_LIMIT).arrayBuffer()):null;check();const row={id:uuid(),client_id:'media:'+uuid(),owner,...(photoCandidate?{photoCandidate}:{}),draft_id:draft,name:String(name||'我的附件').slice(0,150),mime,blob,recorded_here:!!recordedHere,status:'pending',received_bytes:0,created_at:new Date().toISOString()};await write(row);return row;},
   list,upload,isActive:id=>active.has(id),
   async readyIds(draft){const rows=await list(draft);if(rows.some(row=>row.status!=='ready'))throw new Error('附件仍未上传完成，请重试或移除附件后保存文字');return [...new Set(rows.map(row=>row.asset_id))];},
   async completeDraft(draft){for(const row of await list(draft))await upload(row.id);return this.readyIds(draft);},
@@ -211,7 +212,7 @@ export async function captureLocation(form,{automatic=false}={}){
  label('正在获取当前位置…');
  const work=(async()=>{try{
   if(!globalThis.navigator?.geolocation)throw new Error('此设备无法定位，可手动填写地点；也可以直接保存声音');
-  const position=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,error=>reject(new Error(error?.code===1?'未授权定位；照片和文字仍可保存，仍可直接保存':'暂时无法定位，可重试或填写备注')),{enableHighAccuracy:false,timeout:12000,maximumAge:60000}));checkOwner(target.owner);if(composer!==target)return {status:'cancelled'};
+  const position=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,error=>reject(new Error(error?.code===1?'未授权定位，仍可保存这条记录':'暂时无法定位，可重试或填写备注')),{enableHighAccuracy:false,timeout:12000,maximumAge:60000}));checkOwner(target.owner);if(composer!==target)return {status:'cancelled'};
   const {latitude,longitude}=position.coords;if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||Math.abs(latitude)>90||Math.abs(longitude)>180)throw new Error('位置数据无效，请重试或填写备注');
   // A person may finish a manual place while the permission prompt is open.
   if(locationFingerprint()!==started){label('已保留手动地点');return {status:'preserved'};}
@@ -231,6 +232,32 @@ export async function openMediaComposer(form,existing=[],onChange=()=>{},draftId
  catch(error){if(composer?.form===form)setStatus(error.message+'；仍可保存文字。');}
 }
 function setStatus(message){const node=q('.jx-media-status',composer?.form);if(node)node.textContent=message;}
+function photoOptions(row){
+ const c=row.photoCandidate;if(!c)return '';
+ const id='data-upload-id="'+esc(row.id)+'"';
+ const date=c.date?'<span>'+esc(c.date+' '+c.clock+' '+(c.offset||'时差未知'))+'</span>'+mediaButton('采用拍摄日期','exif-day',id)+(c.offset?mediaButton('采用拍摄时刻','exif-clock',id):''):'';
+ const gps=Number.isFinite(c.latitude)&&Number.isFinite(c.longitude)?'<span>'+esc(c.latitude+', '+c.longitude)+'</span>'+mediaButton('用照片坐标替换地点','exif-gps',id):'';
+ return '<div class="jx-exif"><small>照片信息 · 可逐项采用</small>'+date+gps+'</div>';
+}
+async function applyPhoto(el,kind){
+ const active=composer;if(!active)return;const {form,owner}=active;
+ const row=(await getQueue().list(active.draft)).find(x=>x.id===el.dataset.uploadId);
+ checkOwner(owner);if(composer!==active||!row?.photoCandidate)return;
+ const c=row.photoCandidate,field=n=>form.elements.namedItem(n);
+ const set=(n,v)=>{const input=field(n);if(input)input.value=v;};
+ if(kind==='day'||kind==='clock'){
+  if(!c.date)return;
+  if(kind==='clock'&&!candidateClock(c,field('timezone')?.value))throw Error('所选时区与照片拍摄时差不符，可核实时区或只采用日期。');
+  set('time_precision',kind==='day'?'day':'exact');field('time_precision')?.dispatchEvent(new Event('change',{bubbles:true}));
+  set('local_date',c.date);if(kind==='clock'){set('local_time',c.clock);set('utc_offset',c.offset);}
+  if(field('confirm_import'))field('confirm_import').checked=false;
+ }else if(kind==='gps'&&Number.isFinite(c.latitude)&&Number.isFinite(c.longitude)){
+  if(!field('latitude')||!field('longitude'))throw Error('当前记录没有地点输入项。');
+  for(const key of ['place_name','province','city','country','province_code','city_code','country_code'])set(key,'');
+  set('latitude',String(c.latitude));set('longitude',String(c.longitude));set('place_source','manual');
+ }else return;
+ active.onChange?.();setStatus('已采用这项照片信息，可在保存前修改。');
+}
 async function renderUploads(){
  const targetComposer=composer;if(!targetComposer||targetComposer.owner!==me())return;
  try{
@@ -238,7 +265,7 @@ async function renderUploads(){
   targetComposer.hasDraftAudio=rows.some(row=>row.mime.startsWith('audio/'));audioHint(targetComposer);const target=q('.jx-upload-list',targetComposer.form);if(!target)return;
   const existing=targetComposer.existing.map(id=>`<div class="jx-upload jx-upload-existing" data-media-id="${esc(id)}"><span>已保存的附件</span>${mediaButton('移除此关联','remove-existing',`data-media-id="${esc(id)}"`)}</div>`).join('');
   const labels={pending:'保留在设备，等待上传',paused:'上传已暂停，可以继续',hashing:'正在校验文件',uploading:'正在上传',verifying:'服务端核验中',ready:'附件已上传，等待保存记录',failed:'上传未完成'};
-  target.innerHTML=existing+rows.map(row=>{const preview=draftUrls.get(row.id)||draftUrls.create(row.id,row.blob),status=['hashing','uploading','verifying'].includes(row.status)&&!uploads.isActive(row.id)?'paused':row.status;const kind=row.mime.split('/')[0];return `<div class="jx-upload" data-upload-id="${esc(row.id)}" data-status="${status}">${kind==='image'?`<img class="jx-upload-thumb" src="${esc(preview)}" alt="${esc(row.name)}">`:`<span class="jx-upload-kind">${kind==='audio'?'声音':'视频'}</span>`}<div class="jx-upload-copy"><strong>${esc(row.name)}</strong><span>${labels[status]||status} · ${sizeLabel(row.blob.size)}</span><progress value="${row.received_bytes||0}" max="${row.blob.size}" aria-label="附件上传进度"></progress>${row.error?`<p>${esc(row.error)}</p>`:''}${kind==='audio'&&status==='ready'?`<audio src="${esc(preview)}" controls preload="metadata"></audio>`:''}</div><div class="jx-upload-actions">${['failed','pending','paused'].includes(status)?mediaButton(status==='failed'?'重试':'继续上传','retry',`data-upload-id="${esc(row.id)}"`):''}${mediaButton(status==='ready'?'移除':'取消','cancel',`data-upload-id="${esc(row.id)}"`)}</div></div>`;}).join('');
+  target.innerHTML=existing+rows.map(row=>{const preview=draftUrls.get(row.id)||draftUrls.create(row.id,row.blob),status=['hashing','uploading','verifying'].includes(row.status)&&!uploads.isActive(row.id)?'paused':row.status;const kind=row.mime.split('/')[0];return `<div class="jx-upload" data-upload-id="${esc(row.id)}" data-status="${status}">${kind==='image'?`<img class="jx-upload-thumb" src="${esc(preview)}" alt="${esc(row.name)}">`:`<span class="jx-upload-kind">${kind==='audio'?'声音':'视频'}</span>`}<div class="jx-upload-copy"><strong>${esc(row.name)}</strong><span>${labels[status]||status} · ${sizeLabel(row.blob.size)}</span><progress value="${row.received_bytes||0}" max="${row.blob.size}" aria-label="附件上传进度"></progress>${photoOptions(row)}${row.error?`<p>${esc(row.error)}</p>`:''}${kind==='audio'&&status==='ready'?`<audio src="${esc(preview)}" controls preload="metadata"></audio>`:''}</div><div class="jx-upload-actions">${['failed','pending','paused'].includes(status)?mediaButton(status==='failed'?'重试':'继续上传','retry',`data-upload-id="${esc(row.id)}"`):''}${mediaButton(status==='ready'?'移除':'取消','cancel',`data-upload-id="${esc(row.id)}"`)}</div></div>`;}).join('');
  }catch(error){if(composer===targetComposer){composer.storageUnavailable=true;setStatus(error.message+'；文字记录仍可保存。');}}
 }
 async function addFiles(files,options={}){
@@ -282,7 +309,7 @@ async function renderLibrary(loadMore=false){
 export async function mediaAction(el){
  const action=el?.dataset?.action;if(!action?.startsWith('jx-media-'))return false;
  try{
-  scope();if(action==='jx-media-inline-toggle'){const audio=el.closest('.jx-audio-card')?.querySelector('audio');if(!audio)throw new Error('声音尚未读取，请重试');if(audio.paused){for(const other of globalThis.document?.querySelectorAll('audio')||[])if(other!==audio&&!other.paused)other.pause();try{await audio.play();}catch{throw new Error('声音暂时无法播放，请重新读取后再试');}}else audio.pause();return true;}if(action==='jx-media-load-retry'){const node=el.closest('.jx-private-media');if(node){delete node.dataset.mediaLoading;node.innerHTML='<span>重新读取私密附件…</span>';await hydrate(node,mountId);}return true;}
+  scope();if(action.startsWith('jx-media-exif-')){await applyPhoto(el,action.slice('jx-media-exif-'.length));return true;}if(action==='jx-media-inline-toggle'){const audio=el.closest('.jx-audio-card')?.querySelector('audio');if(!audio)throw new Error('声音尚未读取，请重试');if(audio.paused){for(const other of globalThis.document?.querySelectorAll('audio')||[])if(other!==audio&&!other.paused)other.pause();try{await audio.play();}catch{throw new Error('声音暂时无法播放，请重新读取后再试');}}else audio.pause();return true;}if(action==='jx-media-load-retry'){const node=el.closest('.jx-private-media');if(node){delete node.dataset.mediaLoading;node.innerHTML='<span>重新读取私密附件…</span>';await hydrate(node,mountId);}return true;}
   if(!composer)throw new Error('请重新打开记录');const uploads=getQueue(),id=el.dataset.uploadId;
   if(action==='jx-media-record')await beginRecording();
   else if(action==='jx-media-audio-people')await loadAudioPeople(composer);

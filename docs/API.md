@@ -1,14 +1,14 @@
 # 游心 ROAMIND 2.0.1 API 参考
 
-基础地址 `/api/v1`。共有 432 项方法/路径组合。机器可读定义：[openapi.json](openapi.json)。
+基础地址 `/api/v1`。共有 447 项方法/路径组合。机器可读定义：[openapi.json](openapi.json)。
 
 ## 调用约定
 
-独立部署：`Authorization: Bearer <session>`。微信客户端用 `/auth/wechat` 取得会话，员工 Web 的短期会话由服务器操作人员签发。Sites 私有部署使用平台登录会话，客户端不能自行声明管理员身份。地脉事件接收使用独立 `DIMAI_TOKEN`。
+独立部署可在 /auth/register 注册本地账号，或使用 /auth/login 登录。会话凭据使用 `Authorization: Bearer <session>`。微信客户端用 `/auth/wechat` 取得会话，员工 Web 的短期会话由服务器操作人员签发。Sites 私有部署使用平台登录会话，客户端不能自行声明管理员身份。地脉事件接收使用独立 `DIMAI_TOKEN`。
 
-所有受认证写操作必须带 `Idempotency-Key`（不超过 150 字符）；同一用户、方法、路径、键的相同请求返回原结果，内容不同返回 409。前端网络失败会保留原键。所有写请求使用 JSON 对象。普通请求不超过 64 KiB，文件上传请求不超过 1.6 MB，原文件最多 1 MiB。每个用户每分钟最多 90 次受认证写操作。
+所有受认证写操作必须带 `Idempotency-Key`（不超过 150 字符）；同一用户、方法、路径、键的相同请求返回原结果，内容不同返回 409。前端网络失败会保留原键。所有写请求使用 JSON 对象。普通 JSON 请求不超过 64 KiB；项目封面随档案保存时请求上限为 128 KiB；业务附件 /files 的请求上限为 1.6 MB，原件不超过 1 MiB。Journey 大媒体遵循分片协议和独立配额。每个用户每分钟最多 90 次受认证写操作。
 
-金额为人民币整数分；不要传入浮点元。日期为 `YYYY-MM-DD`，时间为带时区的 ISO 8601，数据库统一存储 UTC，界面使用北京时间。分页目前采用固定上限：目录 200，后台客户 200，通知 100，审计 200，事件 100。当前 API 不提供无限全量导出。
+金额为人民币整数分；不要传入浮点元。日期为 `YYYY-MM-DD`，时间为带时区的 ISO 8601，事件时间按 UTC 存储；交易与旅程的展示时区分别取业务约定与旅程当地时区，历史补记保留已知精度。分页目前采用固定上限：目录 200，后台客户 200，通知 100，审计 200，事件 100。当前 API 不提供无限全量导出。
 
 成功：`{request_id,item?,items?,message?,...业务字段}`。列表 `items` 是实体数组；数据表 JSON 文本在 API 中解码为对象或数组。详情组合：报价返回 `{item,items}`；订单 `{item,items,payments,changes}`；工单 `{item,actions}`；旅行方案 `{item,items}`；正式旅行时间轴 `{item,items,changes}`；`/me` 返回 `{customer,staff,permissions,integration_status}`；推荐返回 `{recommendation_id,mode,model_connected,location_used,items,message}`。文件下载返回带鉴权的二进制附件，不使用 JSON。
 
@@ -1245,6 +1245,36 @@ status 为 draft/published。发布时需要人工核验和未来有效期；关
 
 响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
 
+### `GET /api/v1/admin/model-policy`
+
+平台模型准入策略
+
+认证：客户会话；管理路径另须角色及业务范围校验。
+
+响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
+
+### `PUT /api/v1/admin/model-policy`
+
+更新平台模型准入策略
+
+认证：客户会话；管理路径另须角色及业务范围校验。
+
+| 请求字段 | 必填 | 类型 |
+|---|---|---|
+| `version` | 是 | integer |
+| `allowed_providers` | 是 | array |
+| `daily_user_limit` | 是 | integer |
+
+响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
+
+### `GET /api/v1/admin/model-usage`
+
+平台级聚合调用量与已知计量
+
+认证：客户会话；管理路径另须角色及业务范围校验。
+
+响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
+
 ### `POST /api/v1/companion/index`
 
 按用户授权在本地批量建立向量索引
@@ -1258,6 +1288,18 @@ status 为 draft/published。发布时需要人工核验和未来有效期；关
 ### `GET /api/v1/companion/search`
 
 本人主动检索原始片刻，按相关度返回候选与出处。
+
+认证：客户会话；管理路径另须角色及业务范围校验。
+
+| 请求字段 | 必填 | 类型 |
+|---|---|---|
+| `q` | 是 | string |
+
+响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
+
+### `GET /api/v1/companion/history`
+
+搜索本人未删除的会话消息
 
 认证：客户会话；管理路径另须角色及业务范围校验。
 
@@ -1329,6 +1371,42 @@ status 为 draft/published。发布时需要人工核验和未来有效期；关
 认证：客户会话；管理路径另须角色及业务范围校验。
 
 请求 JSON：`{}`（无请求字段的操作）；具体外部能力以服务端配置为准。
+
+响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
+
+### `GET /api/v1/companion/media`
+
+当前用户可确认说明的原始附件，按片刻和媒体标识分页
+
+认证：客户会话；管理路径另须角色及业务范围校验。
+
+响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
+
+### `POST /api/v1/companion/media/suggest`
+
+按次授权识别单个原件，返回未保存的候选
+
+认证：客户会话；管理路径另须角色及业务范围校验。
+
+| 请求字段 | 必填 | 类型 |
+|---|---|---|
+| `moment_id` | 是 | string |
+| `media_id` | 是 | string |
+| `confirm_original_to_qwen` | 是 | boolean |
+
+响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
+
+### `PUT /api/v1/companion/media/description`
+
+用户确认检索说明；空白清除
+
+认证：客户会话；管理路径另须角色及业务范围校验。
+
+| 请求字段 | 必填 | 类型 |
+|---|---|---|
+| `moment_id` | 是 | string |
+| `media_id` | 是 | string |
+| `description` | 是 | string |
 
 响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
 
@@ -1491,6 +1569,7 @@ status 为 draft/published。发布时需要人工核验和未来有效期；关
 | `days` | 是 | integer |
 | `nights` | 是 | integer |
 | `description` | 是 | string |
+| `suitable_for` | 否 | string |
 | `highlights` | 否 | array |
 | `includes` | 是 | string |
 | `excludes` | 是 | string |
@@ -1522,6 +1601,7 @@ status 为 draft/published。发布时需要人工核验和未来有效期；关
 | `days` | 否 | integer |
 | `nights` | 否 | integer |
 | `description` | 否 | string |
+| `suitable_for` | 否 | string |
 | `highlights` | 否 | array |
 | `includes` | 否 | string |
 | `excludes` | 否 | string |
@@ -5008,7 +5088,7 @@ status 为 draft/published。发布时需要人工核验和未来有效期；关
 
 ### `PUT /api/v1/desk/:id/profile`
 
-经理保存项目资料，保留已发布版本。
+经理保存项目资料和授权封面，保留已发布版本。
 
 认证：客户会话；管理路径另须角色及业务范围校验。
 
@@ -5017,6 +5097,7 @@ status 为 draft/published。发布时需要人工核验和未来有效期；关
 | `version` | 是 | integer |
 | `name` | 是 | string |
 | `destination` | 是 | string |
+| `cover` | 否 | object |
 
 响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
 
@@ -5037,6 +5118,14 @@ status 为 draft/published。发布时需要人工核验和未来有效期；关
 ### `GET /api/v1/travel/projects`
 
 已发布且当前资质有效的项目介绍。
+
+认证：公开读取或接口描述中指定的独立集成凭证/微信通知验签。
+
+响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
+
+### `GET /api/v1/travel/projects/:id/cover/:digest`
+
+仅返回当前已发布并仍有资质的项目封面。
 
 认证：公开读取或接口描述中指定的独立集成凭证/微信通知验签。
 
@@ -5089,6 +5178,74 @@ status 为 draft/published。发布时需要人工核验和未来有效期；关
 | `capacity` | 是 | integer |
 | `evidence` | 是 | string |
 | `version` | 是 | integer |
+
+响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
+
+### `GET /api/v1/support/options`
+
+本人进行中的工单与该工单唯一当前有效的受理人。
+
+认证：客户会话；管理路径另须角色及业务范围校验。
+
+响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
+
+### `POST /api/v1/support/grants`
+
+给本人单条片刻的当前版本指定字段、指定工单受理人和有效期。
+
+认证：客户会话；管理路径另须角色及业务范围校验。
+
+| 请求字段 | 必填 | 类型 |
+|---|---|---|
+| `moment_id` | 是 | string |
+| `moment_version` | 是 | integer |
+| `staff_id` | 是 | string |
+| `ticket_id` | 是 | string |
+| `fields` | 是 | array |
+| `expires_at` | 是 | string |
+| `confirm` | 是 | boolean |
+
+响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
+
+### `GET /api/v1/support/grants`
+
+本人历史授权及逐条入口，只返回授权元数据。
+
+认证：客户会话；管理路径另须角色及业务范围校验。
+
+响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
+
+### `POST /api/v1/support/grants/:id/revoke`
+
+主人随时撤销支持授权。
+
+认证：客户会话；管理路径另须角色及业务范围校验。
+
+请求 JSON：`{}`（无请求字段的操作）；具体外部能力以服务端配置为准。
+
+响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
+
+### `GET /api/v1/support/grants/:id/history`
+
+主人查看谁在何时通过该授权读取了数据。仅记录事件与字段，不保留原文。
+
+认证：客户会话；管理路径另须角色及业务范围校验。
+
+响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
+
+### `GET /api/v1/support/inbox`
+
+只列分配给自己的有效逐条授权，无权查看私人档案列表。
+
+认证：客户会话；管理路径另须角色及业务范围校验。
+
+响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
+
+### `GET /api/v1/support/inbox/:id`
+
+仅被授权且当前负责工单的工作人员可查看选定字段；每次读取提交审计后再响应。
+
+认证：客户会话；管理路径另须角色及业务范围校验。
 
 响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
 
@@ -5173,4 +5330,4 @@ status 为 draft/published。发布时需要人工核验和未来有效期；关
 
 ## 私人档案边界
 
-管理角色不提供私人Journey/Moment/Memory/媒体/导出读取旁路。第二阶段独立模型、授权分享、复制和来源规则见 [数据与隐私](next-stage/API-DATA-PRIVACY.md)。
+私人档案由主人授权，系统角色本身不能读取。本人可对具体工单及其受理人开放一条特定版本片刻的选定字段，并随时撤销。每次查阅记入审计。第二阶段独立模型、授权分享、复制和来源规则见 [数据与隐私](next-stage/API-DATA-PRIVACY.md)。
