@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 420" preserveAspectRatio="none">
+ <!-- Paired relief lines follow a handled, folded sheet rather than a grid. -->
+ <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <g stroke="#241a0b" opacity=".21">
+   <path stroke-width=".8" d="m0 143 31-4 27 2 34-6 24 3 35-3 24 4 31-2 35 5 27-2 32 4M137 0l-3 36 3 34-4 29 3 38-3 29 4 31-1 32 3 34-2 39 4 31-3 35 3 52"/>
+   <path stroke-width=".6" d="m0 296 27 5 29-3 37 6 44-2 26 5 39-4 26 4 34-2 38 4M0 40l25 18 18 10 17 17m240 299-27-21-18-16-21-15M0 386l19-16 17-6 19-18"/>
+   <path stroke-width=".4" d="m28 139 4-18 13-15m70 31-9 14-18 8m46 105 16-11 16-4m65 57 8-19 13-11m-99-139 18 14 16 1"/>
+  </g>
+  <g stroke="#fffce7" opacity=".48" transform="translate(.7 1.1)">
+   <path stroke-width="1.5" d="m0 143 31-4 27 2 34-6 24 3 35-3 24 4 31-2 35 5 27-2 32 4M137 0l-3 36 3 34-4 29 3 38-3 29 4 31-1 32 3 34-2 39 4 31-3 35 3 52"/>
+   <path stroke-width=".9" d="m0 296 27 5 29-3 37 6 44-2 26 5 39-4 26 4 34-2 38 4M0 40l25 18 18 10 17 17m240 299-27-21-18-16-21-15M0 386l19-16 17-6 19-18"/>
+  </g>
+ </g>
+</svg>

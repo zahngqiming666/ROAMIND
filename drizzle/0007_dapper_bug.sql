@@ -1,0 +1,1 @@
+DROP INDEX `payment_refund_intents_service_refund_id_unique`;

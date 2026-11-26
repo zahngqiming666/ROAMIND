@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {mkdirSync,writeFileSync} from 'node:fs';
+import path from 'node:path';
+import {browserFixture} from './journey-browser-fixture.mjs';
+const f=await browserFixture('commerce-search',4390),{page}=f;
+const output=path.resolve('work/ui-audit/'+(process.env.SEARCH_BASELINE?'commerce-search-before':'commerce-search-after'));mkdirSync(output,{recursive:true});
+const results=[];
+try{for(const scheme of ['light','dark'])for(const route of ['services','tours'])for(const width of [320,390,768]){
+ await page.emulateMedia({colorScheme:scheme});await page.setViewportSize({width,height:844});await page.goto(f.base+'/#'+route);await page.waitForFunction(r=>document.querySelector('#youxin-root')?.dataset.route==='#'+r&&document.querySelector('#youxin-root')?.getAttribute('aria-busy')!=='true',route);await page.locator('.pt-commerce-search input').waitFor();await page.evaluate(()=>document.activeElement?.blur());await page.evaluate(async()=>{await document.fonts.ready;await Promise.all(document.getAnimations().filter(a=>a.effect?.getTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{})));});
+ for(const focus of ['rest','input','button']){if(focus!=='rest')await page.locator('.pt-commerce-search '+focus).focus();const r=await page.evaluate(()=>{const rect=n=>{const b=n.getBoundingClientRect();return {x:b.x,y:b.y,right:b.right,bottom:b.bottom,width:b.width,height:b.height}},style=n=>{const s=getComputedStyle(n);return {background:s.backgroundColor,border:s.borderWidth,borderColor:s.borderColor,outline:s.outlineWidth,outlineStyle:s.outlineStyle,outlineColor:s.outlineColor,shadow:s.boxShadow}};const form=document.querySelector('.pt-commerce-search'),input=form.querySelector('input'),button=form.querySelector('button'),sticky=form.parentElement,title=document.querySelector('.jx-canvas-topline'),topbar=document.querySelector('.yx-topbar');return {appearance:document.documentElement.dataset.appearance,overflow:document.documentElement.scrollWidth-innerWidth,input:style(input),form:style(form),button:style(button),rects:{input:rect(input),button:rect(button),form:rect(form),sticky:rect(sticky),title:rect(title),topbar:rect(topbar)}};});r.route=route;r.scheme=scheme;r.width=width;r.focus=focus;results.push(r);await page.screenshot({path:path.join(output,`${scheme}-${route}-${width}-${focus}.png`)});}
+ }
+ writeFileSync(path.join(output,'measurements.json'),JSON.stringify(results,null,2));
+ if(!process.env.SEARCH_BASELINE)for(const r of results){assert.equal(r.overflow,0);assert.equal(r.input.border,'0px');assert.equal(r.input.outline,'0px');assert.equal(r.input.shadow,'none');assert.equal(r.input.background,'rgba(0, 0, 0, 0)');assert.ok(r.rects.input.height>=44);assert.ok(r.rects.button.height>=44);assert.ok(r.rects.title.y>=r.rects.sticky.bottom);assert.ok(r.rects.form.y>=r.rects.topbar.bottom);assert.ok(r.rects.input.right<=r.rects.button.x);}
+ if(!process.env.SEARCH_BASELINE)await f.finish();console.log(JSON.stringify({screens:results.length,passed:!process.env.SEARCH_BASELINE,pageErrors:f.report.page_errors}));
+}finally{await f.close();}

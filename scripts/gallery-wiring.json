@@ -1,0 +1,33 @@
+[
+  {
+    "file": "web/index.html",
+    "find": "</head>",
+    "replace": "<link rel=\"stylesheet\" href=\"/gallery-app.css\"><link rel=\"stylesheet\" href=\"/dialogue-gallery.css\"></head>"
+  },
+  {
+    "file": "web/client.js",
+    "find": "initDialogue,dialogueTools,dialogueConsent,dialogueAction,dialogueSubmit",
+    "replace": "initDialogue,renderDialoguePage,mountDialogue,dialogueAction,dialogueSubmit"
+  },
+  {
+    "file": "web/client.js",
+    "start": "async function assistant()",
+    "end": "function renderRecommendations",
+    "text": "async function assistant(){if(!state.me)return '<main class=\"page\">'+needLogin()+'</main>';return renderDialoguePage();}\n"
+  },
+  {
+    "file": "web/client.js",
+    "find": "mountJourneys();document.querySelectorAll('img')",
+    "replace": "mountJourneys();mountDialogue();document.querySelectorAll('img')"
+  },
+  {
+    "file": "web/journeys-ui.js",
+    "find": "{mode:'wall',offset:0}",
+    "replace": "{mode:'timeline',offset:0}"
+  },
+  {
+    "file": "web/journeys-ui.js",
+    "find": "[['wall','片刻'],['canvas','空间'],['timeline','时间线'],['days','按日查看'],['map','地点']]",
+    "replace": "[['timeline','阅读'],['wall','画廊'],['days','日期'],['map','地点'],['canvas','空间']]"
+  }
+]

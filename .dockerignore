@@ -1,0 +1,9 @@
+node_modules
+dist
+.git
+.env
+.env.*
+work
+远程连接
+.wrangler
+.sites-runtime

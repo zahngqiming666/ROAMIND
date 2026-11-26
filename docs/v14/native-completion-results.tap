@@ -1,0 +1,30 @@
+✔ company manager loads offerings workers and metrics; viewer sees no management actions (1.155ms)
+✔ failed company mutation preserves draft and idempotency for retry (0.4514ms)
+✔ viewer cannot issue company mutations (0.5324ms)
+✔ payment uses server signed parameters only and never marks business paid (0.4715ms)
+✔ unconfigured payment exposes error without invoking wx payment (0.1368ms)
+✔ catalog preserves all advanced filters and does not promote availability (0.2652ms)
+✔ web catalog forwards budgets in cents, escapes server content and preserves consultation (0.705ms)
+✔ web home edit rejects external links before mutation and retains default nine entry identities (0.7018ms)
+✔ web reminder sends typed conditions, channels, hours and active state (0.7088ms)
+✔ native tour complaint uses exact aftercare contract (0.3168ms)
+✔ native SHA256 hashes known video payload bytes exactly (0.9136ms)
+✔ native video uploads exact chunks and resumes failed position with same chunk key (1.5089ms)
+✔ native review sends one validated rating and retains draft on failure (0.1438ms)
+✔ native month selector sends numeric month expected by catalog (0.1147ms)
+✔ web payment deadline uses original business id and explicit China timezone (0.8432ms)
+✔ web failed reminder retry keeps explicit review reason (0.1088ms)
+✔ native home consumes shared layout, honors ordering/hidden modules and maps stay route (0.9945ms)
+✔ native complaint binds own uploaded videos to the returned ticket before reporting success (0.1511ms)
+✔ native dialogue restores latest conversation, sends owner context and keeps failed draft (0.9949ms)
+✔ native dialogue creates with explicit default false and preserves chosen context on first send (0.6613ms)
+✔ native video binding failure retries saved ticket without duplicate creation (0.1871ms)
+✔ native discovery binds selected own video and retries binding without duplicate submission (1.2768ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 242.1716

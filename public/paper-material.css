@@ -1,0 +1,84 @@
+/* Photographic paper and tape. See textures/SCANNED-PAPER.md for provenance.
+   Only the material layer is masked; selectable writing stays intact. */
+/* One stock for each app appearance; original media colours are untouched. */
+:root{--paper-stock:#f3e5ad;--paper-stock-aged:#d4bd8c;--paper-stock-ink:#282d35;--paper-stock-muted:#59606a;--paper-rule:#7b6b3d26}
+:root[data-appearance='dark']{--paper-stock:#24354b;--paper-stock-aged:#46566a;--paper-stock-ink:#f4ead0;--paper-stock-muted:#c2c9cc;--paper-rule:#cad1dd24}
+#youxin-root .jx-note-paper{padding:22px 8px 16px;background:var(--ui-bg,#fff)!important;overflow:visible;clip-path:none}
+#youxin-root .jx-note-paper::before{display:none}
+
+#youxin-root .jx-note-paper.jx-aged-paper .jx-note-content,
+#youxin-root .jx-paper-caption,
+#youxin-root .jx-focus-detail .jx-focus-paper.jx-aged-paper{
+ --paper-edge:url('/textures/paper-scan-edge-fresh.png');--paper-folds:none;
+ --paper-yellow:calc(var(--paper-wear,0)*32%);
+ --paper-pigment:color-mix(in srgb,var(--paper-stock) calc(100% - var(--paper-yellow)),var(--paper-stock-aged) var(--paper-yellow));
+ --jx-card-ink:var(--paper-stock-ink)!important;--jx-card-muted:var(--paper-stock-muted)!important;
+ position:relative;isolation:isolate;overflow:visible;clip-path:none!important;border:0;border-radius:0;background:none!important;box-shadow:none;color:var(--paper-stock-ink);
+ filter:drop-shadow(.3px .6px .15px #281c1829) drop-shadow(1px 4px 3px #251e1a1c);
+}
+/* The existing model supplies real age. Unknown dates stay unaged. */
+#youxin-root .jx-note[data-paper-age='1'] :is(.jx-note-content,.jx-paper-caption),
+#youxin-root .jx-focus-detail .jx-focus-paper[data-paper-age='1'],
+#youxin-root .jx-paper-caption[data-paper-age='1']{--paper-folds:url('/textures/paper-scan-handled.jpg')}
+#youxin-root .jx-note:is([data-paper-age='2'],[data-paper-age='3'],[data-paper-age='4']) :is(.jx-note-content,.jx-paper-caption),
+#youxin-root .jx-focus-detail .jx-focus-paper:is([data-paper-age='2'],[data-paper-age='3'],[data-paper-age='4']),
+#youxin-root .jx-paper-caption:is([data-paper-age='2'],[data-paper-age='3'],[data-paper-age='4']){
+ --paper-edge:url('/textures/paper-scan-edge-worn.png');--paper-folds:url('/textures/paper-scan-handled.jpg');--paper-yellow:calc(9% + var(--paper-wear,0)*37%);
+}
+#youxin-root .jx-note-paper .jx-note-content::before,
+#youxin-root .jx-paper-caption::before,
+#youxin-root .jx-focus-detail .jx-focus-paper.jx-aged-paper::before{
+ content:'';display:block;position:absolute;z-index:-1;inset:0;width:auto;height:auto;transform:none;border:0;border-radius:0;pointer-events:none;
+ background-color:var(--paper-pigment);
+ background-image:url('/textures/paper-scan-grain.jpg'),var(--paper-folds);
+ background-size:cover,100% 100%;background-position:center;background-repeat:no-repeat;
+ background-blend-mode:soft-light,soft-light;
+ mask-image:var(--paper-edge);mask-size:100% 100%;mask-repeat:no-repeat;
+ -webkit-mask-image:var(--paper-edge);-webkit-mask-size:100% 100%;-webkit-mask-repeat:no-repeat;
+ opacity:1;box-shadow:none;
+}
+#youxin-root .jx-note-paper .jx-note-content::after,
+#youxin-root .jx-paper-caption::after,
+#youxin-root .jx-focus-detail .jx-focus-paper.jx-aged-paper::after{
+ content:'';display:block;position:absolute;z-index:3;top:-9px;left:50%;width:clamp(46px,34%,78px);height:23px;margin:0;border:0;border-radius:0;pointer-events:none;transform:translateX(-50%) rotate(-5deg);transform-origin:center;
+ background:transparent url('/textures/tape-scan.png') center/100% 100% no-repeat;
+ box-shadow:none;filter:drop-shadow(0 .7px .4px #1e1b1730);clip-path:none;
+}
+#youxin-root .jx-note:nth-child(2n) :is(.jx-note-content,.jx-paper-caption)::after{left:54%;transform:translateX(-50%) rotate(6deg)}
+#youxin-root .jx-note:nth-child(3n) :is(.jx-note-content,.jx-paper-caption)::after{left:44%;transform:translateX(-50%) rotate(-3deg)}
+#youxin-root .jx-note-paper .jx-note-content>*,#youxin-root .jx-paper-caption>*,#youxin-root .jx-focus-detail .jx-focus-paper.jx-aged-paper>*{position:relative;z-index:1}
+#youxin-root :is(.jx-note-paper .jx-note-content,.jx-paper-caption,.jx-focus-paper.jx-aged-paper) :is(.jx-note-copy,.jx-label-paper,.jx-full-prose){color:var(--paper-stock-ink)!important}
+#youxin-root .jx-note-paper .jx-note-foot,#youxin-root .jx-paper-caption :is(.jx-note-foot,.jx-note-foot>span,.jx-note-annotation){color:var(--jx-card-muted,#574a3e)}
+
+/* A complete authored caption is one sheet; metadata-only media stays small. */
+#youxin-root .jx-note-with-media>.jx-note-link:has(.jx-paper-caption){display:block;padding:18px 7px 8px}
+#youxin-root .jx-note-with-media .jx-paper-caption{padding:24px 17px 17px;min-height:0;display:flex;flex-direction:column;gap:12px;transform:rotate(-.8deg)}
+#youxin-root .jx-note-with-media .jx-paper-caption .jx-note-copy{font:400 21px/1.65 RoamindNotes,'Kaiti SC',KaiTi,cursive!important;color:var(--jx-card-ink,#231d17)!important;letter-spacing:.015em;min-height:0;display:block;-webkit-line-clamp:unset;overflow-wrap:anywhere}
+#youxin-root .jx-paper-caption .jx-note-foot{margin-top:8px;padding-top:0;font:11px/1.6 var(--font-body,sans-serif)}
+#youxin-root p.jx-paper-caption{display:block;padding:25px 23px 22px;margin:20px 0 16px;font:400 23px/1.7 RoamindNotes,'Kaiti SC',KaiTi,cursive;white-space:pre-wrap;overflow-wrap:anywhere}
+#youxin-root .jx-focus-detail .jx-focus-paper.jx-aged-paper{margin-top:22px}
+#youxin-root .jx-focus-detail .jx-focus-paper.jx-aged-paper::after{width:100px;height:30px;top:-13px;left:48%}
+#youxin-root .jx-focus-media .jx-focus-paper.jx-aged-paper{padding:32px 28px 28px}
+#youxin-root .jx-focus-media .jx-focus-paper.jx-aged-paper .jx-full-prose{font:400 25px/1.75 RoamindNotes,'Kaiti SC',KaiTi,cursive;color:var(--jx-card-ink,#231d17)}
+@media(max-width:380px){#youxin-root .jx-note-paper{padding-inline:6px}#youxin-root .jx-note-with-media .jx-paper-caption{padding-inline:13px}#youxin-root .jx-note-with-media .jx-paper-caption .jx-note-copy{font-size:19px!important}}
+
+/* Letter stationery: protected margins, quiet rules, compact previews. The
+   full record remains readable through the existing card/detail interaction. */
+#youxin-root .jx-note-paper .jx-note-content{box-sizing:border-box;aspect-ratio:4/5;min-height:0;max-height:340px;padding:25px 17px 15px;gap:8px;display:flex;flex-direction:column}
+#youxin-root .jx-note-paper .jx-note-copy,
+#youxin-root .jx-note-with-media .jx-paper-caption .jx-note-copy{font-size:18px!important;line-height:30px!important;letter-spacing:.025em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;max-height:120px;min-height:0;overflow:hidden;margin:0!important;background:repeating-linear-gradient(to bottom,transparent 0 29px,var(--paper-rule) 29px 30px);white-space:pre-wrap}
+#youxin-root .jx-note-paper .jx-note-copy{flex:none}
+#youxin-root .jx-note-paper .jx-note-content :is(.jx-note-foot,.jx-note-foot>span,.jx-note-annotation),
+#youxin-root .jx-paper-caption :is(.jx-note-foot,.jx-note-foot>span,.jx-note-annotation){color:var(--paper-stock-muted)!important}
+#youxin-root .jx-note-paper .jx-note-content .jx-note-annotation{font:11px/1.5 var(--font-body,sans-serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;flex:none}
+#youxin-root .jx-note-paper .jx-note-foot{margin-top:auto;padding-top:2px;flex:none;font-size:10px;gap:2px}
+#youxin-root .jx-note-with-media .jx-paper-caption{padding:24px 17px 16px;gap:8px}
+#youxin-root .jx-focus-detail .jx-focus-paper.jx-aged-paper{box-sizing:border-box;width:100%;max-width:580px;margin:22px auto;padding:36px 32px 30px}
+#youxin-root .jx-focus-detail .jx-focus-paper.jx-aged-paper .jx-full-prose{font-size:22px;line-height:38px;background:repeating-linear-gradient(to bottom,transparent 0 37px,var(--paper-rule) 37px 38px)}
+#youxin-root p.jx-paper-caption{max-width:580px;box-sizing:border-box;font-size:21px;line-height:36px;padding:30px 28px 26px}
+@media(max-width:640px){#youxin-root .jx-note-paper .jx-note-copy{-webkit-line-clamp:3;max-height:90px}}
+@media(max-width:380px){
+ #youxin-root .jx-note-paper .jx-note-content{padding:22px 12px 13px;gap:6px}
+ #youxin-root .jx-note-paper .jx-note-copy,#youxin-root .jx-note-with-media .jx-paper-caption .jx-note-copy{font-size:16px!important;line-height:27px!important;-webkit-line-clamp:3;max-height:81px;background-size:100% 27px;background-image:repeating-linear-gradient(to bottom,transparent 0 26px,var(--paper-rule) 26px 27px)}
+ #youxin-root .jx-focus-detail .jx-focus-paper.jx-aged-paper{padding:30px 24px 26px}
+}

@@ -1,0 +1,29 @@
+{
+  "purpose": "Test-only encoded media; never seeded as user memories",
+  "files": [
+    {
+      "sha256": "5F3585ABB13DE93137C7366DB195AE91723A29A652A56FFE6EC17FA87493852A",
+      "source": "Local Chrome MediaRecorder oscillator, see SOURCES.md",
+      "name": "audio.mp4.bin",
+      "bytes": 10411
+    },
+    {
+      "sha256": "3AE2AECA1318C0B3D141C85751674BA34943A4907A7048821CEBDFF855EA694C",
+      "source": "Local Chrome MediaRecorder oscillator, see SOURCES.md",
+      "name": "audio.webm.bin",
+      "bytes": 9956
+    },
+    {
+      "sha256": "0CD83D944A6CA7822B4A8306CECC60A36E859B041F6702C6A1AD9EAD78924451",
+      "source": "MDN CC0 flower sample, see SOURCES.md",
+      "name": "video.mp4.bin",
+      "bytes": 1128375
+    },
+    {
+      "sha256": "C6F8A348953395598A9A73B9BAB1676436410797BCE9F398F4BE1531D6E76DDA",
+      "source": "MDN CC0 flower sample, see SOURCES.md",
+      "name": "video.webm.bin",
+      "bytes": 554058
+    }
+  ]
+}

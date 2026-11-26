@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "verified_at": "2026-11-02T13:02:50.399Z",
+  "decoded_url": "https://panicky-wallaby-d6f786j7496ab30a-1258823183.tcloudbaseapp.com/#home",
+  "qr_download": "cloud-share-qr.png",
+  "copy_target_verified": true,
+  "clipboard_test": "Browser API stub; operating-system clipboard not changed",
+  "book_cover_and_page_animations": "actual rendered content clones captured mid-animation",
+  "scope": "local Edge; cloud URL is deployed separately"
+}

@@ -1,0 +1,37 @@
+/* Labels belong to the recorded Moment. White text retains contrast in either theme. */
+#youxin-root .jx-visual-frame{position:relative;display:block;max-width:100%;overflow:hidden;border-radius:24px}
+#youxin-root .jx-media-card,#youxin-root .jx-media-card .jx-private-media,#youxin-root .jx-media-card .jx-visual-frame{border-radius:24px;overflow:hidden}
+#youxin-root .jx-media-card .jx-visual-frame{width:100%;height:100%;aspect-ratio:inherit}
+#youxin-root .jx-media-stamp{position:absolute;z-index:2;inset:auto 0 0;display:flex;flex-direction:column;gap:3px;min-width:0;box-sizing:border-box;padding:36px 12px 12px;background:linear-gradient(transparent,rgba(0,0,0,.8));color:#fff;pointer-events:none;text-align:left;font:400 11px/1.5 var(--font-body,sans-serif);text-shadow:0 1px 3px #0008}
+#youxin-root .jx-media-stamp>span{display:block;min-width:0;margin:0;color:#fff;font:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#youxin-root .jx-media-stamp>.jx-media-stamp-place{font-size:12px;font-weight:500}
+#youxin-root .jx-media-stamp-video{inset:0 0 auto;padding:12px 12px 32px;background:linear-gradient(rgba(0,0,0,.8),transparent)}
+#youxin-root .jx-video-player{position:relative;border-radius:24px;overflow:hidden}
+#youxin-root .jx-media-gallery:has(.jx-media-stamp)>.jx-media-count{top:10px;bottom:auto;right:10px}
+#youxin-root .jx-media-gallery:has(.jx-media-stamp-video)>.jx-media-count{top:auto;bottom:70px}
+#youxin-root .jx-focus-stage .jx-visual-frame{width:fit-content;margin:auto;border-radius:24px}
+#youxin-root .jx-focus-stage .jx-media-stamp{font-size:12px;padding:40px 18px 16px}
+#youxin-root .jx-focus-stage .jx-media-stamp-place{font-size:14px}
+#youxin-root .jx-focus-stage .jx-media-stamp-video{padding:16px 18px 40px}
+@media(max-width:380px){#youxin-root .jx-media-card .jx-media-stamp{padding-inline:10px;font-size:10px}#youxin-root .jx-media-card .jx-media-stamp-place{font-size:11px}}
+#youxin-root .jx-tape-label{flex-direction:column;align-items:flex-start;gap:2px}
+#youxin-root .jx-tape-label>span,#youxin-root .jx-tape-label>small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:1;letter-spacing:0;line-height:1.4}
+#youxin-root .jx-tape-label>small{font-size:11px;font-weight:400}
+.jx-audio-context{padding:18px;border-radius:16px;background:var(--ui-surface,#f2f1ed);color:var(--ui-ink,#252724);margin:14px 0;overflow-wrap:anywhere}
+.jx-audio-context>p{margin:0 0 12px;font-size:14px;line-height:1.6}
+.jx-audio-context .jx-audio-context-help{font-size:12px;color:var(--ui-muted,#71716d)}
+.jx-audio-context .jx-field{margin:14px 0 10px}
+.jx-audio-context .jx-field input{width:100%;box-sizing:border-box}
+.jx-audio-people-choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.jx-audio-context .jx-button{font-size:12px;min-height:38px;border-radius:20px;background:var(--ui-raised,#fff);color:var(--ui-ink,#252724);border-color:var(--ui-line,#ddd)}
+.jx-record-sheet .jx-upload,.jx-record-sheet .jx-recording-live,.jx-record-sheet .jx-audio-preview-wrap{background:var(--ui-surface);color:var(--ui-ink);border-color:var(--ui-line);border-radius:18px}
+.jx-record-sheet .jx-upload{padding:14px 12px;margin-block:12px;display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:6px 10px}
+.jx-record-sheet .jx-upload-kind,.jx-record-sheet .jx-upload-thumb{grid-column:1;grid-row:1/3;width:36px;height:44px;border-radius:10px;background:var(--ui-raised);color:var(--ui-muted)}
+.jx-record-sheet .jx-upload-copy{display:contents}
+.jx-record-sheet .jx-upload-copy>strong,.jx-record-sheet .jx-upload-copy>span{grid-column:2;min-width:0;color:var(--ui-ink);overflow-wrap:anywhere}
+.jx-record-sheet .jx-upload-copy>span{color:var(--ui-muted)}
+.jx-record-sheet .jx-upload-copy>p{grid-column:1/-1;color:var(--ui-danger)}
+.jx-record-sheet .jx-upload-copy>progress,.jx-record-sheet .jx-upload-copy>audio{grid-column:1/-1;width:100%;min-width:0;margin-top:8px}
+.jx-record-sheet .jx-upload-actions{grid-column:3;grid-row:1/3}
+.jx-record-sheet .jx-upload-actions .jx-button{background:var(--ui-raised);color:var(--ui-ink)}
+.jx-record-sheet .jx-upload audio{color-scheme:inherit}

@@ -1,0 +1,21 @@
+{
+  "verified_at": "2026-11-01T07:59:14.280Z",
+  "runtime": "v26.13.0",
+  "automated": {
+    "tests": 202,
+    "passed": 202,
+    "failed": 0,
+    "report": "test-results.tap"
+  },
+  "browser": {
+    "groups": 12,
+    "page_errors": 0,
+    "report": "completion-browser-results.json"
+  },
+  "production_build": {
+    "status": "passed",
+    "command": "node Sites/scripts/build-site.mjs",
+    "profile": "portable"
+  },
+  "scope": "隔离测试、浏览器与生产构建；不代表真实商户、模型账户、通知或微信真机已验收"
+}

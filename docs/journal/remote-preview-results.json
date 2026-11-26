@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "verified_at": "2026-11-02T12:28:03.310Z",
+  "customer_routes": 10,
+  "admin_routes": 5,
+  "handwriting_font": "RoamindNotes loaded",
+  "cover_and_page_turn": "passed",
+  "business_writes": "blocked with explicit preview notice",
+  "actual_api_network_requests": [],
+  "page_errors": [],
+  "scope": "anonymous browser on locally served independent static preview; public hosting verified after publication"
+}

@@ -1,0 +1,2 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+for(const e of JSON.parse(readFileSync('scripts/gallery-wiring.json','utf8'))){let s=readFileSync(e.file,'utf8');if(e.find){if(!s.includes(e.find))throw Error('Missing '+e.find);s=s.replaceAll(e.find,e.replace);}else{const a=s.indexOf(e.start),b=s.indexOf(e.end,a+e.start.length);if(a<0||b<0)throw Error('Missing '+e.start);s=s.slice(0,a)+e.text+s.slice(b);}writeFileSync(e.file,s);}

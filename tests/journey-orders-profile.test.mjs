@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {serviceFixture} from './service-fixture.mjs';
+import {fixture as tourFixture} from './v12-fixture.mjs';
+import {Context,uid} from '../server/core.js';
+import {handleApi} from '../server/api.js';
+test('profile edit changes only the authenticated name, is idempotent and rejects late account writes',async()=>{const f=await serviceFixture({providers:0});try{
+ const key=uid(),body={name:'  旅行者甲  '};let result=await f.call('/me/profile','PATCH',body,'customer',200,key);assert.equal(result.customer.id,f.customer.customer.id);assert.equal(result.customer.name,'旅行者甲');assert.deepEqual(result.customer.preferences,f.customer.customer.preferences);
+ result=await f.call('/me/profile','PATCH',body,'customer',200,key);assert.equal(result.customer.name,'旅行者甲');
+ await f.call('/me/profile','PATCH',{name:'旅行者乙'},'customer');result=await f.call('/me/profile','PATCH',body,'customer',200,key);assert.equal(result.customer.name,'旅行者乙');
+ for(const invalid of [{name:''},{name:' '.repeat(3)},{name:'甲'.repeat(81)},{name:'改别人',id:f.other.customer.id},{name:'改权限',status:'deactivated'}])await f.call('/me/profile','PATCH',invalid,'customer',422);
+ const response=await handleApi(new Request('http://test.local/api/v1/me/profile',{method:'PATCH',headers:{'Content-Type':'application/json','oai-authenticated-user-id':'outsider','x-journey-owner':f.customer.customer.id,'Idempotency-Key':uid()},body:JSON.stringify({name:'迟到的名字'})}),f.env);assert.equal(response.status,401);
+ assert.equal((await f.call('/me','GET',{},'outsider')).customer.name,f.other.customer.name);assert.equal((await f.call('/me','GET',{},'customer')).customer.name,'旅行者乙');
+ }finally{f.close();}});
+test('unified orders mix real sources, remove converted tour applications and page/filter privately',async()=>{const f=await serviceFixture({providers:1});try{
+ await f.register(f.suppliers[0]);const demand=await f.demand();await f.accept(demand);const service=await f.verify(demand),tour=await tourFixture(f.call);
+ const pending=(await f.call('/tour-bookings','POST',{departure_id:tour.departure.id,people:1},'customer')).item;
+ const converted=(await f.call('/tour-bookings','POST',{departure_id:tour.departure.id,people:1},'customer')).item;
+ await f.call('/admin/tour-bookings/'+converted.id+'/confirm','POST',{status:'agency_confirmed',confirmed_total_cents:123400,expires_at:tour.future(2),evidence:'TEST',reason:'TEST'});
+ const ordered=(await f.call('/admin/tour-bookings/'+converted.id+'/order','POST',{contract_text:'TEST',contract_evidence:'TEST',reason:'TEST'})).item;
+ const c=new Context(new Request('http://test.local'),f.env);c.user=f.customer.customer;const request=c.insert('trip_requests',{customer_id:c.user.id,owner_id:f.admin.staff.id,destination:'真实订单目的地'}),quote=c.insert('quotes',{customer_id:c.user.id,request_id:request.id,revision:1,total_cents:9000,expires_at:tour.future(2),terms:'TEST',payment_mode:'manual_transfer'}),custom=c.insert('orders',{customer_id:c.user.id,request_id:request.id,quote_id:quote.id,owner_id:f.admin.staff.id,status:'awaiting_payment',total_cents:9000,payment_mode:'manual_transfer',terms:'PRIVATE_ORDER_TERMS'});await c.commit();
+ for(const table of ['orders','service_bookings','tour_orders','tour_bookings'])f.db.raw.prepare('UPDATE '+table+" SET created_at='2026-11-07T09:00:00.000Z'").run();
+ const all=(await f.call('/journey-orders','GET',{},'customer')).items;assert.equal(all.length,4);assert.equal(all.some(x=>x.id===converted.id),false);assert.equal(all.find(x=>x.id===pending.id).price_cents,null);assert.equal(all.find(x=>x.id===ordered.id).price_cents,123400);assert.equal(all.find(x=>x.id===custom.id).price_cents,9000);assert.equal(JSON.stringify(all).includes('PRIVATE_ORDER_TERMS'),false);
+ assert.deepEqual(all.map(x=>x.id),all.map(x=>x.id).sort().reverse());
+ const page=await f.call('/journey-orders?limit=2','GET',{},'customer'),next=await f.call('/journey-orders?limit=2&cursor='+encodeURIComponent(page.next_cursor),'GET',{},'customer');assert.equal(new Set([...page.items,...next.items].map(x=>x.source+':'+x.id)).size,4);assert.equal(next.next_cursor,null);
+ const services=(await f.call('/journey-orders?kind=services','GET',{},'customer')).items,tours=(await f.call('/journey-orders?kind=tours','GET',{},'customer')).items;assert.equal(services.length,2);assert.equal(tours.length,2);assert.equal(services.find(x=>x.id===service.id).native_route,'/pages/services/services?mode=booking&id='+service.id);assert.equal(tours.find(x=>x.id===ordered.id).web_route,'#tour-order/'+ordered.id);
+ for(const persona of ['outsider','test-admin'])assert.equal((await f.call('/journey-orders','GET',{},persona)).items.length,0);
+ await f.call('/journey-orders?kind=made-up','GET',{},'customer',422);await f.call('/journey-orders?cursor=not-json','GET',{},'customer',422);await f.call('/journey-orders?kind=tours&cursor='+encodeURIComponent(page.next_cursor),'GET',{},'customer',422);
+ const stale=await handleApi(new Request('http://test.local/api/v1/journey-orders',{headers:{'oai-authenticated-user-id':'outsider','x-journey-owner':f.customer.customer.id}}),f.env);assert.equal(stale.status,401);
+ assert.equal(f.db.raw.prepare('PRAGMA foreign_key_check').all().length,0);
+ }finally{f.close();}});

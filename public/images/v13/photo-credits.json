@@ -1,0 +1,68 @@
+{
+  "verified_at": "2026-10-25",
+  "purpose": "真实云南风景与在地文化摄影；旅行灵感，不代表当前天气、可售服务或合作商家",
+  "photos": [
+    {
+      "author": "Matthieu Lelievre",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Shaxi,_Yunnan,_China.jpg",
+      "license": "CC BY-SA 2.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "subject": "云南剑川沙溪古镇历史建筑，晴天蓝空、暖黄色土墙及屋脊全景",
+      "changes": "Commons 等比例缩略图；仅页面展示裁切，无本地调色或生成",
+      "variants": [
+        {
+          "role": "web",
+          "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Shaxi%2C_Yunnan%2C_China.jpg/1920px-Shaxi%2C_Yunnan%2C_China.jpg",
+          "width": 1920,
+          "height": 396,
+          "bytes": 262223,
+          "path": "/images/v13/shaxi-old-town.jpg"
+        },
+        {
+          "role": "miniprogram",
+          "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Shaxi%2C_Yunnan%2C_China.jpg/960px-Shaxi%2C_Yunnan%2C_China.jpg",
+          "width": 960,
+          "height": 198,
+          "bytes": 65605,
+          "path": "/assets/v13-shaxi.jpg"
+        }
+      ]
+    },
+    {
+      "author": "Liuxingy",
+      "source_url": "https://commons.wikimedia.org/wiki/File:丽江玉龙蓝月谷_04.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "subject": "云南丽江玉龙蓝月谷的绿松石湖水、山林与倒影",
+      "changes": "Commons 等比例缩略图；仅页面展示裁切，无本地调色或生成",
+      "variants": [
+        {
+          "role": "web",
+          "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/%E4%B8%BD%E6%B1%9F%E7%8E%89%E9%BE%99%E8%93%9D%E6%9C%88%E8%B0%B7_04.jpg/1920px-%E4%B8%BD%E6%B1%9F%E7%8E%89%E9%BE%99%E8%93%9D%E6%9C%88%E8%B0%B7_04.jpg",
+          "width": 1920,
+          "height": 2880,
+          "bytes": 1105585,
+          "path": "/images/v13/blue-moon-valley.jpg"
+        },
+        {
+          "role": "miniprogram",
+          "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/%E4%B8%BD%E6%B1%9F%E7%8E%89%E9%BE%99%E8%93%9D%E6%9C%88%E8%B0%B7_04.jpg/960px-%E4%B8%BD%E6%B1%9F%E7%8E%89%E9%BE%99%E8%93%9D%E6%9C%88%E8%B0%B7_04.jpg",
+          "width": 960,
+          "height": 1440,
+          "bytes": 333402,
+          "path": "/assets/v13-blue-moon-valley.jpg"
+        }
+      ]
+    }
+  ],
+  "other_licensed_images": {
+    "earlier_yunnan_photography": "/images/v12/photo-credits.json",
+    "erhai_fallback": {
+      "author": "Ngguls",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source_url": "https://commons.wikimedia.org/wiki/File:20260223_Erhai_Park_in_Dali,_Yunnan_NW_03.jpg",
+      "changes": "缩略图及页面展示裁切"
+    }
+  }
+}

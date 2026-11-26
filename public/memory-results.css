@@ -1,0 +1,47 @@
+/* Retrieval has a consistent reading order, separate from the moments wall. */
+#youxin-root #jx-memory-create-form{max-width:900px;margin-inline:auto}
+#youxin-root .jx-memory-selection-tools{margin:22px 0 24px;padding:18px 20px;border:1px solid var(--ui-line);border-radius:24px;background:var(--ui-surface);color:var(--ui-ink)}
+#youxin-root .jx-memory-selection-head{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0;padding:0;background:none;border:0}
+#youxin-root .jx-memory-selection-head>div{min-width:0}
+#youxin-root .jx-memory-selected-count{display:block;font:600 15px/1.5 var(--font-body)}
+#youxin-root .jx-memory-selection-head p{margin:5px 0 0;font:12px/1.6 var(--font-body);color:var(--ui-muted)}
+#youxin-root .jx-memory-selection-head>button{flex:none;min-height:44px;font-size:13px;white-space:nowrap}
+#youxin-root .jx-memory-selection-head>button:disabled{opacity:.45;cursor:default}
+#youxin-root .jx-memory-title-option{margin-top:14px;padding-top:10px;border-top:1px solid var(--ui-line)}
+#youxin-root .jx-memory-title-option summary{display:flex;align-items:center;justify-content:space-between;min-height:36px;font-size:12px;cursor:pointer;color:var(--ui-muted)}
+#youxin-root .jx-memory-title-option summary>span{font-size:11px}
+#youxin-root .jx-memory-title-option .jx-field{margin:12px 0 0}
+#youxin-root .jx-memory-grid{display:flex;flex-direction:column;gap:14px;columns:auto;max-width:900px;margin:0}
+#youxin-root .jx-memory-record{display:block;box-sizing:border-box;margin:0;padding:16px 20px;border:1px solid var(--ui-line);border-radius:24px;background:var(--ui-surface);color:var(--ui-ink);overflow:hidden;break-inside:auto;min-width:0;transition:border-color .15s ease}
+#youxin-root .jx-memory-record.is-selected{border-color:var(--ui-ink)}
+#youxin-root .jx-memory-record-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:10px;min-width:0}
+#youxin-root .jx-memory-record-date{display:block;margin:0;color:var(--ui-muted);font:12px/1.5 var(--font-body)}
+#youxin-root .jx-memory-record .jx-memory-select{display:flex;align-items:center;gap:9px;flex:none;min-width:44px;min-height:44px;margin:0;padding:0;float:none;color:var(--ui-muted);font:12px/1.4 var(--font-body);cursor:pointer}
+#youxin-root .jx-memory-select input{appearance:auto;position:static;width:19px;height:19px;min-height:0;margin:0;padding:0;accent-color:var(--ui-solid);box-shadow:none;border-radius:50%}
+#youxin-root .jx-memory-record-body{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:18px}
+#youxin-root .jx-memory-record-body:has(.jx-private-media img){grid-template-columns:112px minmax(0,1fr)}
+#youxin-root .jx-memory-record-copy{display:block;padding:0;margin:0;min-width:0}
+#youxin-root .jx-memory-record-copy>a{display:block;min-width:0;text-decoration:none}
+#youxin-root .jx-memory-record-copy p.jx-memory-preview-paper{margin:8px 0 10px;padding:23px 20px 18px;width:100%;max-width:none;min-height:0;font-size:18px;line-height:29px;transform:none}
+#youxin-root .jx-memory-snippet{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;max-height:87px;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
+#youxin-root .jx-memory-record-blank{font:13px/1.7 var(--font-body);color:var(--ui-muted);margin:0;padding:8px 0}
+#youxin-root .jx-memory-record-media{min-width:0;max-width:100%;overflow:hidden;border-radius:18px}
+#youxin-root .jx-memory-record-media .jx-media-gallery{margin:0;width:100%}
+#youxin-root .jx-memory-record-media .jx-private-media:has(img){height:112px;aspect-ratio:1;min-height:0;border-radius:18px}
+#youxin-root .jx-memory-record-media img{width:100%;height:112px;object-fit:cover;border-radius:18px;display:block}
+#youxin-root .jx-memory-record-media:has(.jx-media-player){width:100%;max-width:340px;justify-self:center}
+#youxin-root .jx-memory-record-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:10px;min-height:36px}
+#youxin-root .jx-memory-record-foot small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ui-muted);font:11px/1.6 var(--font-body)}
+#youxin-root .jx-memory-record-foot .jx-memory-source-link{flex:none;margin:0;padding:6px 0;min-height:36px;display:inline-flex;align-items:center;gap:8px;color:var(--ui-muted);font:12px/1.5 var(--font-body)}
+@media(max-width:600px){
+ #youxin-root .jx-memory-selection-tools{padding:15px 16px}
+ #youxin-root .jx-memory-selection-head{align-items:center;flex-wrap:nowrap;gap:12px}
+ #youxin-root .jx-memory-selection-head>button{width:auto;padding:11px 14px}
+ #youxin-root .jx-memory-selection-head p{max-width:155px}
+ #youxin-root .jx-memory-record{padding:12px 16px}
+ #youxin-root .jx-memory-record-body:has(.jx-private-media img){grid-template-columns:88px minmax(0,1fr);gap:13px}
+ #youxin-root .jx-memory-record-media .jx-private-media:has(img),#youxin-root .jx-memory-record-media img{height:100px}
+ #youxin-root .jx-memory-record-copy p.jx-memory-preview-paper{font-size:17px;line-height:28px;padding:22px 15px 17px}
+ #youxin-root .jx-memory-snippet{max-height:84px}
+}
+@media(prefers-reduced-motion:reduce){#youxin-root .jx-memory-record{transition:none}}

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+  <!-- Authored pulp relief: broad entangled fibres plus fine paper grain. -->
+  <filter id="pulp" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".22 .35" numOctaves="4" seed="23" stitchTiles="stitch" result="grain"/>
+    <feDiffuseLighting in="grain" lighting-color="#fff" surfaceScale="1.5" diffuseConstant=".8"><feDistantLight azimuth="235" elevation="50"/></feDiffuseLighting>
+    <feComponentTransfer><feFuncR type="linear" slope=".28" intercept=".33"/><feFuncG type="linear" slope=".28" intercept=".33"/><feFuncB type="linear" slope=".28" intercept=".33"/></feComponentTransfer>
+  </filter>
+  <path fill="#888" filter="url(#pulp)" d="M0 0h240v240H0z"/>
+  <g fill="none" stroke="#f8f3e3" stroke-width=".65" stroke-opacity=".23" stroke-linecap="round">
+    <path d="m11 13 4-1 4 1 5-1m20 13 4 2 6-1m17-18 5 1 4-2 6 1m20 17 5-2 8 1m18-17 4 2 5-1m19 9 7-1 4 1m17-10 5 1 5-1M5 50l5-1 6 2m18-14 3 3 9 1m18 15 4-1 7 2m21-20 4 1 8-1m18 16 7-2 4 2m21-9 5-2 7 1m21 7 6 2 5-1M14 87l5-1 7 2m18-14 3-1 7 2m19 14 6-2 7 1m18-20 6 2 8-1m19 16 6 1 7-2m17-15 7 2 6-1m21 12 5-2M5 119l6 2 8-1m19-16 6 1 5-2m20 18 7 1 5-1m17-14 8-2 5 1m22 16 7-2 5 1m18-13 5 1 8-2m20 20 6-1M12 155l5-2 7 1m22-14 6 2 6-1m17 17 7-1 5 2m18-18 8 1 5-1m19 17 7-2 5 1m18-13 6 2 8-1m19 13 5 1M8 191l7 1 5-2m18-13 6 1 7-1m20 14 6 2 5-1m20-16 6-2 7 1m21 15 5-1 7 1m19-16 6 2 5-1m18 15 5-2M19 225l7-1 5 1m20-14 6 2 5-1m21 15 6-1 5 2m19-18 6 1 7-2m20 18 6 1 6-1m19-16 7 1 5-1m18 15 5 1"/>
+  </g>
+  <g fill="none" stroke="#31281b" stroke-width=".45" stroke-opacity=".16" stroke-linecap="round">
+    <path d="m17 32 5-1 5 2m35 10 6-1 7 1m34-24 5 1 7-1m34 24 5-2 5 1m37-15 7 1M6 73l7 1 6-2m28 23 4-1 6 2m32-31 6 2 8-1m29 22 5 1 8-2m35-13 5 1 7-1M22 130l5 2 9-1m30-15 5-1 6 2m31 20 7-2 6 1m34-24 5 1 8-1m30 23 8-1M8 171l6 1 6-2m34 22 7-1 6 2m30-29 8 1 5-1m32 22 7-2 5 1m33-16 7 1 5-2M24 211l5-1 7 2m33 21 5-2 6 1m31-24 5 1 7-1m31 20 6 2 8-1m32-20 6 1 6-2"/>
+  </g>
+</svg>

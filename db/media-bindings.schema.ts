@@ -1,0 +1,5 @@
+import {sql} from 'drizzle-orm';
+import {sqliteTable,text,integer,index,uniqueIndex,check} from 'drizzle-orm/sqlite-core';
+import {customers} from './schema';
+import {privateMedia} from './platform.schema';
+export const mediaBindings=sqliteTable('media_bindings',{id:text('id').primaryKey(),created_at:text('created_at').notNull(),updated_at:text('updated_at').notNull(),version:integer('version').notNull().default(1),media_id:text('media_id').notNull().references(()=>privateMedia.id,{onDelete:'cascade'}),kind:text('kind').notNull(),business_id:text('business_id').notNull(),status:text('status').notNull().default('active'),bound_by:text('bound_by').notNull().references(()=>customers.id),revoked_by:text('revoked_by').references(()=>customers.id)},t=>[uniqueIndex('media_binding_business_unique').on(t.media_id,t.kind,t.business_id),index('media_binding_business').on(t.kind,t.business_id,t.status),check('media_binding_kind',sql`${t.kind} IN ('tour_ticket','discovery','service_case','diy_ticket')`),check('media_binding_status',sql`${t.status} IN ('active','revoked')`)]);

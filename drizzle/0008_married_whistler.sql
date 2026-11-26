@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX `payment_refund_active_service_unique` ON `payment_refund_intents` (`service_refund_id`) WHERE "payment_refund_intents"."status" <> 'closed';

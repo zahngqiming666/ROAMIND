@@ -1,0 +1,25 @@
+{
+  "verified_at": "2026-11-02T13:03:58.517Z",
+  "runtime": "v26.13.0",
+  "automated": {
+    "passed": 209,
+    "failed": 0,
+    "report": "test-results.tap"
+  },
+  "browser": {
+    "groups": 7,
+    "page_errors": [],
+    "report": "browser-results.json"
+  },
+  "sharing": {
+    "decoded_url": "https://panicky-wallaby-d6f786j7496ab30a-1258823183.tcloudbaseapp.com/#home",
+    "report": "china-preview-results.json",
+    "preview_isolated": true,
+    "preview_report": "remote-preview-results.json"
+  },
+  "production_build": {
+    "status": "passed",
+    "command": "node Sites/scripts/build-site.mjs"
+  },
+  "scope": "Web, isolated data projection and static public design preview; WeChat device and external providers require separate acceptance"
+}

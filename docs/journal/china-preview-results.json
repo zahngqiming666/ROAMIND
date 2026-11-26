@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "verified_at": "2026-11-02T12:59:09.841Z",
+  "provider": "Tencent CloudBase",
+  "environment_id": "panicky-wallaby-d6f786j7496ab30a",
+  "url": "https://panicky-wallaby-d6f786j7496ab30a-1258823183.tcloudbaseapp.com",
+  "anonymous_browser": true,
+  "provider_first_visit_notice": true,
+  "provider_notice_action": "确定访问",
+  "notebook_and_page_turn": true,
+  "qr_decoded_url": "https://panicky-wallaby-d6f786j7496ab30a-1258823183.tcloudbaseapp.com/#home",
+  "external_asset_requests": [],
+  "page_errors": [],
+  "upload": {
+    "files": 108,
+    "verified": true,
+    "failed": 0
+  },
+  "scope": "Actual cloud static interface preview; example data; business submissions disabled"
+}

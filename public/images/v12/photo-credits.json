@@ -1,0 +1,61 @@
+{
+  "verified_at": "2026-10-25",
+  "purpose": "云南旅行灵感与视觉摄影；不表示可售服务、实际合作商家、当前天气或当前班期承诺。",
+  "usage_notes": "全部为真实摄影。下载的是 Wikimedia 生成的等比例缩略图，未进行本地裁剪或调色。若页面以 object-fit: cover 等方式裁切展示，须在图片署名中注明页面展示裁切；衍生图片维持对应 CC BY-SA 许可。摄影作者与旅行产品无代言关系。",
+  "photos": [
+    {
+      "file": "yulong-snow-mountain.jpg",
+      "public_path": "/images/v12/yulong-snow-mountain.jpg",
+      "place": "云南丽江玉龙雪山、白水河一带",
+      "description": "雪覆山谷、浅水台地与旅行者的真实景观摄影",
+      "author": "钉钉",
+      "author_url": "https://commons.wikimedia.org/wiki/User:%E9%92%89%E9%92%89",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Jade_Dragon_Snow_Mountain,_Yunnan.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Jade_Dragon_Snow_Mountain%2C_Yunnan.jpg/1280px-Jade_Dragon_Snow_Mountain%2C_Yunnan.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "cropped": false,
+      "changes": "Wikimedia 等比例缩小至 1280 × 960；未本地裁剪或调色",
+      "width": 1280,
+      "height": 960,
+      "bytes": 398262,
+      "suggested_credit": "摄影：钉钉 / Wikimedia Commons · CC BY-SA 4.0；缩略图及页面展示裁切"
+    },
+    {
+      "file": "yuanyang-terraces.jpg",
+      "public_path": "/images/v12/yuanyang-terraces.jpg",
+      "place": "云南元阳箐口哈尼梯田",
+      "description": "梯田、水面、村落与云雾的全景摄影",
+      "author": "Chensiyuan",
+      "author_url": "https://commons.wikimedia.org/wiki/User:Chensiyuan",
+      "source_url": "https://commons.wikimedia.org/wiki/File:1_yuanyang_rice_terrace_qingkou_2012b.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/1_yuanyang_rice_terrace_qingkou_2012b.jpg/1280px-1_yuanyang_rice_terrace_qingkou_2012b.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "cropped": false,
+      "changes": "Wikimedia 等比例缩小至 1280 × 608；未本地裁剪或调色",
+      "width": 1280,
+      "height": 608,
+      "bytes": 222431,
+      "suggested_credit": "摄影：Chensiyuan / Wikimedia Commons · CC BY-SA 4.0；缩略图及页面展示裁切"
+    },
+    {
+      "file": "songzanlin-monastery.jpg",
+      "public_path": "/images/v12/songzanlin-monastery.jpg",
+      "place": "云南香格里拉噶丹松赞林寺",
+      "description": "松赞林寺建筑群、湖面倒影与山地全景摄影",
+      "author": "Chensiyuan",
+      "author_url": "https://commons.wikimedia.org/wiki/User:Chensiyuan",
+      "source_url": "https://commons.wikimedia.org/wiki/File:1_songzanlin_monastery_yunnan_2018.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/1_songzanlin_monastery_yunnan_2018.jpg/1280px-1_songzanlin_monastery_yunnan_2018.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "cropped": false,
+      "changes": "Wikimedia 等比例缩小至 1280 × 464；未本地裁剪或调色",
+      "width": 1280,
+      "height": 464,
+      "bytes": 171398,
+      "suggested_credit": "摄影：Chensiyuan / Wikimedia Commons · CC BY-SA 4.0；缩略图及页面展示裁切"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "title": "Kawagarbo Sunrise banner.jpg",
+  "author": "归零者",
+  "source": "https://commons.wikimedia.org/wiki/File:Kawagarbo_Sunrise_banner.jpg",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "captured": "2025-11-09",
+  "location": "云南梅里雪山卡瓦格博峰",
+  "downloaded_resolution": "3840×548",
+  "source_resolution": "6000×857",
+  "changes": "使用官方3840px真实摄影缩略图，裁取金色主峰，以原始像素边界剔除天空并羽化底部和两侧；山体RGB不重绘、不重新调色；网页版本转换为WebP。",
+  "derivative_license": "CC BY-SA 4.0",
+  "method": "Deterministic pixel alpha mask; no generative AI.",
+  "roi": {
+    "left": 2020,
+    "top": 30,
+    "width": 1100,
+    "height": 518
+  },
+  "alpha": {
+    "transparent": 221585,
+    "opaque": 150249
+  },
+  "original_photo": "meili-golden-photo.jpg",
+  "cutout": "meili-golden-cutout.png"
+}

@@ -1,0 +1,225 @@
+/* UI chrome follows the device preference. Memory paper and media keep their pigments. */
+:root{
+ --ui-bg:#fff;--ui-surface:#f5f5f3;--ui-raised:#fff;--ui-field:#f6f6f5;
+ --ui-ink:#171717;--ui-muted:#6b6b66;--ui-line:#e5e5e2;--ui-solid:#111;--ui-on-solid:#fff;
+ --ui-hover:#eaeae7;--ui-danger:#a33e30;--ui-danger-bg:#fff1ec;--ui-shadow:#00000014;
+ --app-bg:var(--ui-bg);--app-panel:var(--ui-surface);--app-fg:var(--ui-ink);--app-muted:var(--ui-muted);--app-line:var(--ui-line);
+ --jx-ink:var(--ui-ink);--jx-muted:var(--ui-muted);--ink:var(--ui-ink);--muted:var(--ui-muted);--paper-ink:var(--ui-ink);
+ color-scheme:light;
+}
+:root[data-appearance=dark]{
+ --ui-bg:#080808;--ui-surface:#161616;--ui-raised:#202020;--ui-field:#191919;
+ --ui-ink:#f5f5f3;--ui-muted:#a1a19b;--ui-line:#303030;--ui-solid:#f4f4f2;--ui-on-solid:#111;
+ --ui-hover:#292929;--ui-danger:#f2a698;--ui-danger-bg:#301c18;--ui-shadow:#00000055;
+ color-scheme:dark;
+}
+html,body{background:var(--ui-bg)!important;color:var(--ui-ink);color-scheme:inherit}
+html{scroll-padding-bottom:130px}
+body,button,input,textarea,select{font-family:var(--font-body,system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif)}
+#youxin-root{background:var(--ui-bg);color:var(--ui-ink);overflow-wrap:anywhere}
+#youxin-root :is(.jx-main,.page,.pt-orders,.pt-settings-page){color:var(--ui-ink)}
+:is(input,select,textarea){color-scheme:inherit}
+:is(button,a,input,select,textarea,summary):focus-visible{outline:2px solid var(--ui-ink);outline-offset:3px}
+.yx-brand img{filter:grayscale(1) brightness(0)}
+html[data-appearance=dark] .yx-brand img{filter:grayscale(1) brightness(0) invert(1)}
+.yx-assistant-unread{box-shadow:0 0 0 2px var(--ui-bg)}
+.yx-appearance{border:0;min-width:0;margin:20px 0 24px;padding:0;color:var(--ui-muted)}
+.yx-appearance legend{font-size:12px;margin-bottom:8px;padding:0}
+.yx-appearance-options{display:flex;gap:4px;width:min(100%,390px);padding:4px;background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:30px}
+.yx-appearance-options button{flex:1;min-width:0;min-height:44px;border:0;border-radius:25px;padding:8px 10px;background:transparent;color:var(--ui-muted);font:400 13px/1.4 var(--font-body);cursor:pointer}
+.yx-appearance-options button[aria-pressed=true]{background:var(--ui-solid);color:var(--ui-on-solid)}
+.yx-appearance-options button:hover:not([aria-pressed=true]){background:var(--ui-hover);color:var(--ui-ink)}
+.sx-reference-dock .yx-bottom-nav,.sx-record-button{background:var(--ui-raised);border-color:var(--ui-line);box-shadow:0 8px 32px var(--ui-shadow)}
+.sx-reference-dock .yx-dock-item{color:var(--ui-muted)}
+.sx-reference-dock .yx-dock-item.is-current{color:var(--ui-ink)}
+#youxin-root[data-page=profile] .yx-dock-item[href="#profile"].is-current::after{outline-color:var(--ui-ink)}
+/* Standalone forms previously inherited the browser's intrinsic input widths. */
+.jx-main .jx-field{display:flex;flex-direction:column;gap:8px;min-width:0;margin:0 0 18px;color:var(--ui-muted);font-size:13px;line-height:1.5}
+.jx-main .jx-field :is(input,select,textarea){box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:50px;border:1px solid var(--ui-line);border-radius:18px;padding:12px 14px;background:var(--ui-field);color:var(--ui-ink);font:400 16px/1.5 var(--font-body)}
+.jx-main .jx-field :is(input,select,textarea)::placeholder{color:var(--ui-muted);opacity:1}
+.jx-main .jx-field textarea{min-height:110px;resize:vertical}
+.jx-main .jx-memory-search .jx-field{margin:0}
+.jx-memory-nav a{color:var(--ui-muted)}
+.jx-memory-nav a:hover{color:var(--ui-ink)}
+.jx-memory-nav{border-color:var(--ui-line)}
+.jx-main .jx-heading>div{min-width:0}
+.jx-main .jx-heading>.jx-button{flex-shrink:0;white-space:nowrap}
+.jx-main :is(.jx-memory-intro,.jx-memory-import-intro,.jx-memory-settings section,.jx-export-row,.jx-memory-today-form,.jx-memory-source-warning,.jx-plan-consent-copy,.jx-role-note,.jx-share-report,.jx-error,.jx-empty,.jx-draft-notice,.jx-unsent-recovery,.jx-sync-banner){background:var(--ui-surface);color:var(--ui-ink);border-color:var(--ui-line);border-radius:24px}
+.jx-main :is(.jx-memory-paper,.jx-plan-paper,.jx-memory-own-notes,.jx-memory-entry-note){background:var(--ui-surface);color:var(--ui-ink);border-color:var(--ui-line);border-radius:24px}
+.jx-main :is(.jx-memory-footnote,.jx-memory-empty,.jx-memory-result-count,.jx-export-row span,.jx-export-row p,.jx-private,.jx-muted,.jx-memory-date-tool .jx-field){color:var(--ui-muted)}
+.jx-memory-date-tool>summary{color:var(--ui-muted);border-color:var(--ui-line)}
+.jx-memory-date-tool>summary span{color:var(--ui-ink)}
+.jx-memory-date-tool .jx-memory-today-form{background:var(--ui-surface)}
+.jx-main .jx-memory-empty{background:var(--ui-surface);color:var(--ui-muted);border-radius:24px}
+.jx-main .jx-memory-year-cover{background:var(--ui-surface);color:var(--ui-ink);border-radius:24px}
+.jx-main .jx-memory-year-cover :is(p,dt,small),.jx-main .jx-memory-year-cover>span{color:var(--ui-muted)}
+.jx-main .jx-memory-settings{color:var(--ui-ink)!important}
+.jx-main :is(.jx-memory-settings,.jx-memory-search,.jx-memory-paper,.jx-memory-intro,.jx-memory-import-intro) .jx-memory-footnote{color:var(--ui-muted)}
+.jx-main :is(.jx-memory-settings,.jx-memory-paper) :is(.jx-eyebrow,section>span){color:var(--ui-muted)}
+.jx-memory-years,.jx-memory-drafts{border-color:var(--ui-line)}
+.jx-memory-years>.jx-section-heading a{color:var(--ui-muted)}
+.jx-main :is(.jx-invite-card,.jx-invite-detail,.jx-invite-result,.jx-share-card,.jx-role-note,.jx-collab-row,.jx-login,.jx-services-intro,.jx-memory-observed,.jx-day-note){background:var(--ui-surface);color:var(--ui-ink);border-color:var(--ui-line);border-radius:24px}
+.jx-memory-select{color:inherit!important}
+.jx-memory-selection-head{align-items:end;flex-wrap:wrap;gap:14px}
+.jx-memory-selection-head .jx-field{min-width:min(240px,100%);margin:0}
+.jx-memory-selection-head button{min-height:50px}
+.jx-main .jx-form-error,.form-error:not(:empty){color:var(--ui-danger)}
+.jx-main .jx-memory-settings .jx-memory-check input,.jx-memory-check input{width:20px;height:20px;min-width:20px;min-height:20px;accent-color:var(--ui-solid)}
+.jx-memory-settings label{min-width:0}
+.jx-memory-settings input[type=time]{width:100%;min-width:0}
+.jx-memory-search-actions .jx-button,.jx-main .jx-button{white-space:normal;max-width:100%}
+dialog,dialog.jx-dialog,dialog.sx-capture{background:var(--ui-bg)!important;color:var(--ui-ink);color-scheme:inherit}
+dialog::backdrop{background:#0009}
+dialog :is(input,select,textarea){color-scheme:inherit;background:var(--ui-field);color:var(--ui-ink);border-color:var(--ui-line)}
+dialog .dialog-close{color:var(--ui-ink);background:var(--ui-surface);border-color:var(--ui-line)}
+dialog .dialog-title,dialog h2{color:var(--ui-ink)}
+dialog.sx-capture .jx-prose-field textarea{color:var(--ui-ink)!important}
+.sx-capture-close,.sx-capture-input-row{background:var(--ui-raised);border-color:var(--ui-line);box-shadow:0 6px 28px var(--ui-shadow)}
+.sx-capture-history,.sx-capture-more{color:var(--ui-muted)}
+.sx-capture-save{background:var(--ui-solid);color:var(--ui-on-solid)}
+#youxin-root .dialogue-page{--dlg-bg:var(--ui-bg);--dlg-surface:var(--ui-surface);--dlg-ink:var(--ui-ink);--dlg-muted:var(--ui-muted);--dlg-line:var(--ui-line);--dlg-accent:var(--ui-solid)}
+#youxin-root .dialogue-page .btn.primary{color:var(--ui-on-solid)}
+#youxin-root .pt-error,.pt-settings .form-error{color:var(--ui-danger)}
+#youxin-root .pt-deletion-panel .form-error{color:var(--ui-danger)}
+#youxin-root .jx-focus-header h1{color:var(--ui-ink)}
+.jx-main .jx-account-card{background:var(--ui-surface);color:var(--ui-ink);border-radius:24px}
+.jx-main .jx-account-id{color:var(--ui-ink)}
+.jx-main .jx-memory-settings section .jx-memory-footnote,.jx-main .jx-memory-import-intro :is(p,small),.jx-main .jx-memory-import-intro>span{color:var(--ui-muted)}
+.jx-main :is(.jx-plan-facts,.jx-plan-open-space),.jx-main .jx-plan-paper footer{color:var(--ui-muted)}
+#youxin-root :is(.empty,.visual-empty){background:var(--ui-surface);color:var(--ui-ink);border-color:var(--ui-line);border-radius:24px}
+#youxin-root .empty.visual-empty>span{color:var(--ui-muted)}
+#youxin-root .field>span,#youxin-root .service-details>summary{color:var(--ui-muted)!important}
+#youxin-root :is(.service-details,.catalog-filters){background:var(--ui-surface);color:var(--ui-ink);border-color:var(--ui-line);border-radius:24px}
+#youxin-root :is(.field,.catalog-filters) :is(input:not([type=radio]):not([type=checkbox]),select,textarea){min-width:0;width:100%;background:var(--ui-field);color:var(--ui-ink);border:1px solid var(--ui-line);border-radius:18px;min-height:50px;font-size:16px;color-scheme:inherit}
+#youxin-root .catalog-filters label{min-width:0;flex-basis:140px;color:var(--ui-muted);font-size:13px}
+dialog .dialog-head,dialog .dialog-body,dialog.jx-dialog .dialog-head,dialog.jx-dialog .dialog-body,dialog.jx-dialog form{background:var(--ui-bg)!important;color:var(--ui-ink);border-color:var(--ui-line)}
+dialog .dialog-head h2,dialog.jx-dialog .dialog-head h2,dialog.jx-dialog .dialog-close{color:var(--ui-ink)!important}
+dialog.jx-dialog,dialog.jx-dialog.jx-share-dialog{--jx-ink:var(--ui-ink);--jx-muted:var(--ui-muted);--jx-ocean:var(--ui-ink);color-scheme:inherit}
+dialog.jx-dialog input:not([type=radio]):not([type=checkbox]),dialog.jx-dialog select,dialog.jx-dialog textarea,dialog .pt-edit-form input{box-sizing:border-box;min-width:0;max-width:100%;background:var(--ui-field)!important;color:var(--ui-ink)!important;border-color:var(--ui-line)!important;border-radius:18px;min-height:50px;font-size:16px;color-scheme:inherit!important}
+dialog.jx-dialog input::placeholder,dialog.jx-dialog textarea::placeholder{color:var(--ui-muted);opacity:1}
+dialog.jx-dialog .jx-field>span,dialog .pt-edit-form p{color:var(--ui-muted)}
+dialog.jx-dialog .jx-form-foot,dialog .jx-share-preview-actions{background:var(--ui-bg);border-color:var(--ui-line);color:var(--ui-muted)}
+dialog.jx-share-dialog :is(.jx-share-privacy,.jx-share-select-row,.jx-share-preview-note){background:var(--ui-surface);color:var(--ui-ink);border-color:var(--ui-line);border-radius:18px}
+dialog.jx-share-dialog .jx-share-select-row:has(input[name=selected]:checked){background:var(--ui-surface);border-color:var(--ui-ink);color:var(--ui-ink)}
+dialog.jx-share-dialog :is(.jx-share-intro,.jx-share-preview-note p),dialog.jx-share-dialog .jx-share-select-label>span>span{color:var(--ui-muted)}
+dialog.jx-share-dialog .jx-button{background:var(--ui-surface);border-color:var(--ui-line);color:var(--ui-ink)}
+dialog.jx-share-dialog .jx-primary{background:var(--ui-solid);border-color:var(--ui-solid);color:var(--ui-on-solid)}
+dialog.jx-share-dialog input[type=checkbox]{accent-color:var(--ui-solid)}
+dialog.sx-capture .jx-prose-field textarea{background:transparent!important;border:0!important;color:var(--ui-ink)!important}
+dialog .pt-edit-form{background:var(--ui-bg);color:var(--ui-ink)}
+dialog summary{color:var(--ui-muted)}
+dialog.jx-dialog .jx-compose-option>summary,dialog.jx-dialog .jx-compose-option[open]>summary{color:var(--ui-ink);background:var(--ui-surface);border-color:var(--ui-line);border-radius:18px;min-height:44px}
+dialog.jx-dialog .jx-compose-option-body{color:var(--ui-ink)}
+dialog.jx-dialog .jx-visibility-field,dialog.jx-dialog .jx-visibility-field legend{color:var(--ui-ink)}
+dialog.jx-dialog .jx-visibility-field>label{color:var(--ui-ink);background:var(--ui-surface);border-color:var(--ui-line);border-radius:18px}
+dialog.jx-dialog .jx-visibility-field>label:has(input:checked){color:var(--ui-ink);background:var(--ui-raised);border-color:var(--ui-ink)}
+dialog.jx-dialog .jx-visibility-field strong{color:var(--ui-ink)}
+dialog.jx-dialog .jx-visibility-field small,dialog.jx-dialog .jx-check{color:var(--ui-muted)}
+dialog.jx-dialog :is(.jx-memory-draft-state,.jx-plan-draft-state,.jx-plan-editor-intro,.jx-draft-state){color:var(--ui-muted)}
+#youxin-root summary{color:var(--ui-muted)}
+#youxin-root .empty.visual-empty a{color:var(--ui-ink)}
+#youxin-root[data-route="#privacy"] .page-heading{background:var(--ui-surface);color:var(--ui-ink);border-radius:24px}
+#youxin-root[data-route="#privacy"] :is(.page-heading p,.check span){color:var(--ui-muted)}
+#jx-memory-search-form .jx-memory-footnote{color:var(--ui-muted)}
+.jx-main .jx-plan-eyebrow{color:var(--ui-muted)}
+#youxin-root .jx-list-end>p,.jx-main .jx-context-panel>p,.jx-main .jx-collection-head p{color:var(--ui-muted)}
+#youxin-root[data-page=privacy] .page>.page-heading{background:var(--ui-surface)!important;color:var(--ui-ink)}
+#youxin-root[data-route="#privacy"] .checkline span{color:var(--ui-muted)}
+#youxin-root .visual-more-fields{background:var(--ui-surface);color:var(--ui-ink);border-color:var(--ui-line);border-radius:24px}
+#youxin-root .visual-more-filter summary>span{color:var(--ui-muted)}
+#youxin-root :is(.jx-service-heading p,.jx-service-footnote,.jx-service-empty){color:var(--ui-muted)}
+/* An opened recording option owns one complete row, with its fields underneath. */
+dialog.sx-capture .jx-compose-tools{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px}
+dialog.sx-capture .jx-compose-option{display:block;flex:0 1 auto;min-width:0;max-width:100%;order:0}
+dialog.sx-capture .jx-compose-option[open]{flex-basis:100%;width:100%;background:var(--ui-surface);border-radius:20px}
+dialog.sx-capture .jx-compose-option>summary{display:flex;align-items:center;min-height:44px;height:auto;padding:11px 14px;margin:0;border-radius:20px;line-height:1.5}
+dialog.sx-capture .jx-compose-option[open]>summary{justify-content:space-between;background:transparent}
+dialog.sx-capture .jx-compose-option[open]>summary::after{content:'−';font-size:18px;font-weight:400;margin-left:12px;color:var(--ui-muted)}
+dialog.sx-capture .jx-compose-option-body{display:block;width:100%;padding:4px 14px 16px;margin:0;min-width:0;box-sizing:border-box;background:transparent}
+dialog.sx-capture .jx-compose-option:not([open])>.jx-compose-option-body{display:none}
+dialog.sx-capture .jx-compose-option-body>.jx-field:last-child{margin-bottom:0}
+/* Sticky actions must paint an opaque surface; otherwise fields show through. */
+dialog.jx-dialog .jx-form-foot{background:var(--ui-bg)!important;border-top:1px solid var(--ui-line);isolation:isolate;z-index:6}
+dialog.jx-plan-dialog .dialog-body,dialog.jx-memory-dialog .dialog-body{scroll-padding-bottom:132px}
+dialog.jx-plan-dialog .jx-form-foot{bottom:0;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+dialog.jx-dialog .jx-form-grid{align-items:stretch;column-gap:14px}
+dialog.jx-dialog .jx-form-grid>.jx-field :is(input,select){margin-top:auto}
+#jx-plan-form>.jx-form-grid>.jx-field:has([name=budget]){grid-column:1/-1}
+dialog.jx-dialog.jx-plan-dialog[open]{display:flex;flex-direction:column;height:min(900px,calc(100dvh - 24px));max-height:calc(100dvh - 24px);overflow:hidden;padding:0}
+dialog.jx-dialog.jx-plan-dialog .dialog-head{flex:none;position:relative}
+dialog.jx-dialog.jx-plan-dialog .dialog-body{display:flex;flex:1;min-height:0;max-height:none;overflow:hidden;padding:0}
+#jx-plan-form{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0}
+#jx-plan-form>.jx-plan-form-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:20px 18px;scroll-padding-block:18px}
+#jx-plan-form>.jx-form-foot{position:relative;flex:none;margin:0;padding:14px 18px max(8px,env(safe-area-inset-bottom))}
+#jx-plan-form>.jx-form-error:not(:empty){flex:none;max-height:96px;overflow:auto;margin:0;padding:10px 18px;font-size:13px}
+#jx-plan-form .jx-plan-form-scroll>.jx-form-grid>.jx-field:has([name=budget]){grid-column:1/-1}
+#toast{background:var(--ui-solid);color:var(--ui-on-solid);border-color:var(--ui-line)}
+/* Legacy commerce screens share the app chrome, including populated details and
+   secondary actions. Their photographs and notebook paper keep their own ink. */
+#youxin-root[data-page] .page>.page-heading{background:var(--ui-surface)!important;color:var(--ui-ink);border-radius:24px}
+#youxin-root[data-page] .page>.page-heading h1{color:var(--ui-ink)!important}
+#youxin-root[data-page] .page>.page-heading p{color:var(--ui-muted)}
+#youxin-root .tour-detail{background:var(--ui-bg);color:var(--ui-ink)}
+#youxin-root .tour-detail-hero>div,#youxin-root .tour-detail-grid h2{color:var(--ui-ink)}
+#youxin-root .tour-detail-hero :is(p,.eyebrow),#youxin-root .tour-detail-grid .readable,#youxin-root .photo-credit{color:var(--ui-muted)}
+#youxin-root :is(.hint,.service-redemption,.departure-notes>div){background:var(--ui-field);color:var(--ui-ink);border-color:var(--ui-line)}
+#youxin-root .service-redemption small{color:var(--ui-muted)}
+#youxin-root .route-tabs button{background:var(--ui-field);color:var(--ui-muted);border-color:var(--ui-line)}
+#youxin-root .route-tabs button[aria-selected=true]{background:var(--ui-solid);color:var(--ui-on-solid);border-color:var(--ui-solid)}
+#youxin-root .route-facts{color:var(--ui-muted);border-color:var(--ui-line)}
+#youxin-root .route-day details,#youxin-root .departure-notes{border-color:var(--ui-line)}
+#youxin-root .route-map svg text{fill:var(--ui-muted)}
+#youxin-root :is(.tab,.btn.ghost,.text-link){color:var(--ui-muted);border-color:var(--ui-line)}
+#youxin-root .tab.active{background:var(--ui-solid);color:var(--ui-on-solid);border-color:var(--ui-solid)}
+#youxin-root .btn.ghost:hover,#youxin-root .text-link:hover{color:var(--ui-ink)}
+#youxin-root :is(.tag,.statusbadge){background:var(--ui-hover);color:var(--ui-ink);border-color:var(--ui-line)}
+#youxin-root :is(.tag.failed,.tag.exception,.tag.disputed,.tag.rejected,.tag.cancelled,.tag.expired){background:var(--ui-danger-bg);color:var(--ui-danger)}
+#youxin-root .empty :is(h2,h3),#youxin-root .empty .empty-icon{color:var(--ui-ink)}
+#youxin-root .steps .step{color:var(--ui-muted)}
+#youxin-root .steps .step b{background:var(--ui-surface);color:var(--ui-muted)}
+#youxin-root .steps .step.active{color:var(--ui-ink)}
+#youxin-root .steps .step.active b{background:var(--ui-solid);color:var(--ui-on-solid)}
+#youxin-root .steps .step::after{background:var(--ui-line)}
+#youxin-root .field>span>span,dialog .field>span>span{color:var(--ui-danger)!important}
+#youxin-root :is(.yx-travel-filters,.yx-travel-archive nav) a{color:var(--ui-muted)}
+#youxin-root .yx-experience>div{background:var(--ui-surface);color:var(--ui-ink)}
+#youxin-root .yx-experience h2{color:var(--ui-ink)}
+#youxin-root .yx-experience :is(p,div>span){color:var(--ui-muted);opacity:1}
+#youxin-root .journey-dashboard>article{background:var(--ui-surface);border-color:var(--ui-line)}
+#youxin-root .journey-dashboard strong{color:var(--ui-ink)}
+#youxin-root .journey-dashboard :is(small,strong>span),#youxin-root :is(.notebook-board-top a,.notebook-reader-top,.notebook-reader-top a){color:var(--ui-muted)}
+/* The reader is a material surface; its controls need paper ink even in dark UI. */
+#youxin-root .notebook-paper .btn.outline{color:#283d31;border-color:#7d7b60;background:transparent}
+#youxin-root .notebook-paper .btn.primary{color:#fbf5e4;background:#283d31}
+#youxin-root :is(.saved,.checkline span){color:var(--ui-muted)}
+/* Search results are selectable app rows; only the authored caption is paper. */
+#youxin-root .jx-memory-record,#youxin-root a.jx-memory-year-card,#youxin-root a.jx-memory-draft-card{background:var(--ui-surface);color:var(--ui-ink);border-color:var(--ui-line)}
+#youxin-root .jx-memory-record-copy :is(.jx-memory-record-date,small,.jx-memory-source-link){color:var(--ui-muted);opacity:1}
+#youxin-root .jx-memory-select{color:var(--ui-muted)!important}
+#youxin-root .jx-memory-select input{accent-color:var(--ui-solid)}
+#youxin-root .jx-memory-year-card span,#youxin-root .jx-memory-draft-card :is(span,p){color:var(--ui-muted)}
+#youxin-root .jx-memory-draft-card h3{color:var(--ui-ink)}
+#youxin-root .jx-memory-paper :is(header>span,header>p,.jx-memory-entry-number,.jx-memory-arranged a>span,.jx-memory-source-link,.jx-memory-missing-source){color:var(--ui-muted)}
+#youxin-root .jx-memory-paper :is(header,.jx-memory-arranged>li,.jx-memory-own-notes){border-color:var(--ui-line)}
+dialog .jx-memory-entry-editor{background:var(--ui-surface);color:var(--ui-ink)}
+dialog .jx-memory-entry-editor :is(legend,a){color:var(--ui-muted)}
+dialog.jx-memory-dialog .jx-form-foot>span{color:var(--ui-muted)}
+/* The search field and submit action share one focus boundary. A field outline
+   here would draw a second rectangular box inside the rounded search control. */
+#youxin-root .pt-commerce-search{min-height:58px;padding:6px 8px 6px 18px;gap:10px;border-radius:32px;box-shadow:none;outline:0}
+#youxin-root .pt-commerce-search:focus-within{border-color:transparent;outline:1px solid var(--ui-muted);outline-offset:0}
+#youxin-root .pt-commerce-search input,#youxin-root .pt-commerce-search input:focus-visible{min-height:44px;min-width:0;padding:8px 0;border:0;background:transparent;box-shadow:none;outline:0;border-radius:0;appearance:none;color:var(--ui-ink)}
+#youxin-root .pt-commerce-search button,#youxin-root .pt-commerce-search button:focus-visible{min-height:44px;min-width:60px;flex:none;padding:8px 16px;border:0;border-radius:24px;box-shadow:none;outline:0}
+#youxin-root .pt-commerce-search button:focus-visible{text-decoration:underline;text-underline-offset:4px}
+dialog .field>span{color:var(--ui-muted)}
+dialog :is(.hint,.tag){background:var(--ui-surface);color:var(--ui-ink);border-color:var(--ui-line)}
+dialog :is(.btn.outline,.btn.ghost,.text-link){color:var(--ui-ink);border-color:var(--ui-line);background:transparent}
+dialog .btn.rust{background:var(--ui-solid)!important;color:var(--ui-on-solid)!important}
+@media(max-width:600px){
+ .jx-main .jx-heading{flex-wrap:wrap;gap:16px}
+ .jx-main .jx-memory-selection-head{align-items:stretch}
+ .jx-memory-selection-head .jx-field{flex-basis:100%;max-width:none}
+ .jx-memory-selection-head>button{width:100%}
+ .jx-memory-settings .jx-form-grid,.jx-memory-today-form .jx-form-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

@@ -1,0 +1,267 @@
+/* 多巴胺配色：晴日黄、葡萄紫、活力橙、湖水蓝。 */
+:root,html[data-appearance]{
+  color-scheme:light;--paper:#faf9f5;--cream:#f2effb;--ink:#252640;
+  --pine:#7768aa;--green:#358967;--rust:#e0643c;--gold:#ead276;
+  --blue:#3587bd;--purple:#7768aa;--muted:#696a80;--line:#e5e3ef;
+  --surface:#fff;--surface-raised:#faf8ff;--surface-subtle:#f4f1fc;
+  --text-secondary:#54556d;--button-ink:#fff;
+}
+body{font-size:16px;line-height:1.65;background:var(--paper)}
+h1{font-size:35px;letter-spacing:-1px}h2{font-size:27px}h3{font-size:21px}
+p{font-size:16px;line-height:1.8}.small,small{font-size:13px}
+.topbar{height:76px;background:#faf9f5f0;border-bottom:1px solid var(--line);backdrop-filter:blur(16px)}
+.brand strong{font-size:24px;letter-spacing:1px}.brandmark{filter:none;width:36px;height:36px;border-radius:11px}
+.brand .eyebrow{font-size:10px}.toplinks{gap:20px}.toplinks a{font-size:14px}
+.toplinks a.active:after{background:var(--pine);height:3px;border-radius:3px}
+.topright .avatar{background:#f1ecff;color:var(--pine);border:0}
+.devbar{background:#f1edff;color:#5c5679}.devbar button{color:#5142b5}
+.btn,.btn.sm{font-size:15px;min-height:46px;border-radius:14px;padding:11px 19px;font-weight:600}
+.btn.primary,.btn.rust{background:var(--pine);border-color:var(--pine);color:#fff}
+.btn.outline{background:#f5f2ff;border-color:#ded7fa;color:#5345b2}
+.btn.ghost{background:transparent;color:#5345b2}.btn.danger{background:#ffebe6;color:#a33c2e;border-color:#f7c6bb}
+.btn:hover,.btn.primary:hover{background:#5443c1;color:#fff;transform:translateY(-1px)}
+.btn:active{transform:scale(.98)}.btn:disabled{transform:none}
+.panel,.listcard,.stat,.empty,.suggestion{border-radius:18px;background:#fff;box-shadow:0 5px 20px #29204204}
+.panel{padding:25px}.listcard{padding:23px}.listcard h3{font-size:22px}
+.field input,.field textarea,.field select,.catalog-filters input,input,select,textarea{background:#faf8ff;border-color:#ddd9ec;font-size:16px}
+.field>span{font-size:15px}.field textarea{min-height:110px}.hint,.alert{background:#f3efff;color:#514875;border-color:#e4dcfb}
+.form-error,.overdue-text{color:#b14631}.empty p,.catalog-heading p{font-size:15px}
+.tag{font-size:12px;background:#f2efff;color:#635495;border-color:#e4def6;padding:5px 10px}
+.tag.confirmed,.tag.active,.tag.published,.tag.delivered,.tag.agency_confirmed,.tag.fulfilled{background:#e4f5dc;color:#326340;border-color:#cce8be}
+.tag.failed,.tag.exception,.tag.stale,.tag.rejected{background:#ffe9e2;color:#a44832;border-color:#f8d5ca}
+.tag.processing,.tag.fulfilling,.tag.sending,.tag.accepted{background:#e3f2ff;color:#326080;border-color:#cce6f7}
+.tag.awaiting_response,.tag.awaiting_contract,.tag.unverified,.tag.awaiting_payment{background:#fff2bf;color:#7e6222;border-color:#f4e29e}
+.chip,.tab{font-size:14px;min-height:43px;border-radius:12px;background:#f4f0ff;color:#655886}
+.chip.active,.tab.active{background:var(--pine);color:#fff}.catalog-heading h1{font-size:39px}
+.catalog-filters{background:#f3f0fc;border-radius:17px}.page-heading h1{font-size:34px}
+.admin-side{background:#f3effc}.admin-side a{color:#53516d;font-size:15px}
+.admin-side a.active{color:#fff;background:var(--pine)}.admin-toolbar h1{font-size:32px!important}
+.stat{padding:23px}.stat strong{font-size:38px}.stat>span{font-size:15px}.stat small{font-size:12px}
+.studio-product-header{background:#fff}.route-panel{background:#f1effa;border-color:#e1dcef;border-radius:17px}
+.route-map{background:#fff}.route-map .route-draw{stroke:#8a71d9}.route-node circle{fill:#8a71d9}
+.route-node.selected circle{fill:#f1a43f}.route-map svg text{fill:var(--ink)}
+.route-tabs button{background:#fff;border-color:#e1dcef;color:#6b6285;box-shadow:none}
+.route-tabs button[aria-selected=true]{background:var(--pine);border-color:var(--pine);color:#fff}
+.route-day{background:#fff;border-color:#e2ddec}.route-heading h3{font-size:25px}
+.supplier-count{background:#f1edff}.deadline-grid>div,.deadline-grid>div:nth-child(2){background:#fff9df;border-color:#f2e7bd}
+.profile-link{background:#fff}.bubble.user{background:#efe9ff}.table-wrap th{background:#f5f1ff}
+.tour-duration{background:#fff6cc;color:#735a25;border-color:#f4df86}.tour-image,.tour-detail-hero{border-radius:18px}
+.tour-card-copy h3{font-size:24px}.tour-detail-hero h1{color:#fff}.tour-detail-hero .eyebrow,.tour-detail-hero p{color:#fff}
+.tour-card-arrow{background:#ead276;color:#443b28;border:0}.resource-copy{padding:21px}.resource h3{font-size:22px}
+dialog{background:#fff;border-color:#e2dcee;border-radius:22px;box-shadow:0 25px 75px #2a194833}
+dialog::backdrop{background:#30234d66}.dialog-head,.dialog-body{background:#fff}.dialog-close{background:#f2ecff}
+#toast{background:#332856;color:#fff;border:0;border-radius:14px}.mobile-nav{background:#ffffffed;border-color:#ebe5f2;color:#7a788e;backdrop-filter:blur(18px)}
+.mobile-nav a{color:#7a788e}.mobile-nav a.active{color:var(--pine)}.mobile-nav a.active svg{background:#efe9ff;border-radius:8px}
+
+/* 首页仅作为入口：两条产品线 + 四个常用功能 + 我的旅行。 */
+.app-home{max-width:800px;margin:auto;padding:32px 28px 42px}
+.app-welcome{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:20px}
+.app-welcome .eyebrow{font-size:12px;color:#7a728c;letter-spacing:.05em}.app-welcome h1{font-size:34px;line-height:1.25;margin:7px 0 0;letter-spacing:-1.2px;max-width:570px;white-space:pre-line}
+.destination-pill{display:flex;gap:5px;align-items:center;flex-shrink:0;font-size:12px;background:#fff;border:1px solid var(--line);padding:7px 11px;border-radius:30px;color:#625976}
+.app-banner{display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:102px;padding:17px 18px 17px 22px;border:1px solid #e6dffa;background:#efebf4;border-radius:20px;overflow:hidden;margin-bottom:20px}
+.app-banner>div{min-width:0}.app-banner strong{display:block;font-size:19px;font-weight:650;color:#44375f}.app-banner p{font-size:13px;color:#79658c;line-height:1.65;margin:7px 0 0;max-width:420px}
+.app-banner img{width:100px;height:80px;flex-shrink:0;object-fit:cover;border-radius:13px;transform:rotate(5deg);border:3px solid #fff;box-shadow:0 4px 10px #6c4d8215}
+.app-primary{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.entry-card{display:flex;flex-direction:column;position:relative;min-height:192px;padding:23px 23px 21px;border-radius:22px;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.entry-card:hover{transform:translateY(-3px);box-shadow:0 10px 25px #64513714}.entry-card:active{transform:scale(.98)}
+.entry-card:after{content:'';position:absolute;width:125px;height:125px;border:1px solid currentColor;border-radius:50%;right:-58px;top:-35px;opacity:.16;pointer-events:none}
+.entry-diy{background:#ead276;color:#483b2c}.entry-tour{background:#74649f;color:#fff}
+.entry-icon{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:15px;background:#ffffff59;margin-bottom:18px}
+.entry-tour .entry-icon{background:#ffffff24}.entry-text strong{font-size:25px;display:block;line-height:1.4;letter-spacing:-.5px;font-weight:700}
+.entry-text small{font-size:13px;display:block;margin-top:6px;line-height:1.7;color:inherit;opacity:.85}
+.entry-go{position:absolute;right:19px;top:22px;font-size:22px;line-height:30px}
+.app-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:26px 0 24px}
+.app-shortcuts a{display:flex;flex-direction:column;align-items:center;gap:10px;min-height:84px;text-align:center;border-radius:14px}
+.shortcut-icon{width:53px;height:53px;display:flex;align-items:center;justify-content:center;border-radius:18px;transition:transform .2s}
+.app-shortcuts a:hover .shortcut-icon{transform:translateY(-2px)}.app-shortcuts strong{font-size:13px;font-weight:500;color:#57536c;line-height:1.5}
+.mint{background:#e2e9c9;color:#4c6a3b}.peach{background:#efded1;color:#a55b43}.blue{background:#dfebf2;color:#4d7da4}.pink{background:#eddee6;color:#a75e87}
+.app-journeys{display:flex;align-items:center;gap:15px;border-radius:18px;background:#fff;border:1px solid #e9e3f0;padding:18px 20px}
+.journey-icon{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:14px;background:#ecf0ff;color:#7768aa;flex-shrink:0}
+.app-journeys strong{display:block;font-size:17px;color:var(--ink)}.app-journeys small{display:block;font-size:12px;color:#888195;margin-top:3px}
+.app-journeys>span:last-child{margin-left:auto;color:#7f6ba9;font-size:21px}.app-home-bottom{display:flex;justify-content:space-between;gap:15px;font-size:12px;padding:18px 3px 0;color:#91869c}
+.app-home-bottom a:first-child{color:#7a6d91}
+@media(max-width:800px){.topbar{height:66px;padding:0 20px}.topright .btn{font-size:12px;min-height:38px;padding:8px 11px}.page{padding-top:25px}.tour-detail-hero h1{font-size:32px}.admin-content{padding-top:25px}.app-home{padding-top:25px}}
+@media(max-width:520px){
+  .topbar{height:60px;padding:0 18px}.brand strong{font-size:21px}.brandmark{width:32px;height:32px}.brand .eyebrow{font-size:8px}.topright{gap:8px}
+  .app-home{padding:21px 18px 100px}.app-welcome{margin-bottom:17px;gap:10px}.app-welcome h1{font-size:29px;line-height:1.28;margin-top:7px}.app-welcome .eyebrow{font-size:11px}.destination-pill{font-size:11px;padding:6px 9px}
+  .app-banner{gap:10px;min-height:92px;padding:14px 14px 14px 17px;margin-bottom:16px;border-radius:18px}.app-banner strong{font-size:16px}.app-banner p{font-size:11px;line-height:1.7;margin-top:5px}.app-banner img{width:74px;height:67px;border-width:2px;border-radius:11px}
+  .app-primary{gap:12px}.entry-card{padding:18px 15px;min-height:176px;border-radius:20px}.entry-icon{width:43px;height:43px;margin-bottom:17px;border-radius:14px}.entry-icon svg{width:28px;height:28px}.entry-text strong{font-size:21px;letter-spacing:-.5px}.entry-text small{font-size:11px;line-height:1.8;max-width:130px;margin-top:5px}.entry-go{right:13px;top:17px;font-size:20px}
+  .app-shortcuts{gap:6px;padding:23px 0 21px}.shortcut-icon{width:48px;height:48px;border-radius:16px}.app-shortcuts strong{font-size:11px}.app-shortcuts a{gap:9px;min-height:75px}
+  .app-journeys{padding:15px;gap:12px;border-radius:17px}.journey-icon{width:42px;height:42px;border-radius:13px}.app-journeys strong{font-size:16px}.app-journeys small{font-size:10px}.app-home-bottom{font-size:10px;padding-top:16px}
+  .mobile-nav{padding-top:8px}.mobile-nav a{font-size:10px;min-height:43px}.mobile-nav svg{padding:2px;box-sizing:content-box}.studio .admin-toolbar h1{font-size:29px!important}.studio .stat small{font-size:11px}.studio .stat>span{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.entry-card,.shortcut-icon{transition:none}.entry-card:hover{transform:none}}
+
+/* 降低饱和度后，用细微高光与压感表达按钮层次。 */
+.btn,.btn.sm{border:1px solid #ffffff85;box-shadow:inset 0 1px 1px #ffffffb3,3px 4px 8px #b9adca26,-2px -2px 6px #ffffffb3;transition:transform .16s ease,box-shadow .16s ease,background .16s ease}
+.btn.primary,.btn.rust{background:linear-gradient(145deg,#8072ad,#7768aa);border-color:#ffffff45;box-shadow:inset 0 1px 1px #ffffff85,0 3px 0 #63558e,0 6px 12px #7768aa22}
+.btn.outline{background:linear-gradient(145deg,#fffdff,#eee9f5);border-color:#fdfaff;box-shadow:inset 0 1px 1px #fff,3px 4px 8px #bcb0ca26,-2px -2px 6px #fff}
+.btn.ghost{box-shadow:none;border-color:transparent;background:transparent}
+.btn.primary:hover,.btn.rust:hover{background:linear-gradient(145deg,#8577b0,#72629f);transform:translateY(-1px);box-shadow:inset 0 1px 1px #ffffff85,0 4px 0 #63558e,0 8px 15px #7768aa22}
+.btn:active,.btn.primary:active,.btn.rust:active,.btn.outline:active{transform:translateY(2px);box-shadow:inset 1px 2px 4px #4c3b761f,0 1px 0 #bcb0ca55}
+.entry-card{border:1px solid #ffffff75;box-shadow:inset 0 2px 2px #ffffff7a,0 4px 0 #c6b78d35,0 8px 18px #7667580c}
+.entry-diy{background:linear-gradient(140deg,#efdc91,#e5cb6d)}
+.entry-tour{background:linear-gradient(140deg,#8071ac,#74649f);box-shadow:inset 0 2px 2px #ffffff60,0 4px 0 #6d5c9440,0 8px 18px #68578c12}
+.entry-icon,.shortcut-icon,.journey-icon{box-shadow:inset 0 1px 1px #ffffffb3,2px 3px 6px #6c597910}
+.entry-card:active{transform:translateY(3px);box-shadow:inset 1px 2px 5px #6e56752b,0 1px 0 #a694b640}
+.btn:disabled{box-shadow:none;transform:none}
+@media(prefers-reduced-motion:reduce){.btn,.btn.sm{transition:none}}
+
+.entry-tour .entry-text small{opacity:1;color:#fff}
+.route-node[role=button]{cursor:pointer}.route-node[role=button]:focus-visible{outline:none}.route-node[role=button]:focus-visible circle:not(.route-hit){stroke:var(--pine);stroke-width:4}.route-node .route-hit{fill:transparent;pointer-events:all;stroke:none}
+
+/* 借鉴参考的图文层级：首页保持紧凑，文字与实景摄影叠层。 */
+.app-home{max-width:1000px;padding-top:26px}
+.entry-hero{position:relative;height:310px;overflow:hidden;border-radius:22px;background:#4c6366;margin-bottom:20px;isolation:isolate}
+.entry-hero-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:58% 47%;z-index:-2}
+.entry-hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,#1d3039e6 0%,#3143499e 47%,#43525912 100%),linear-gradient(0deg,#21373c55,transparent 70%);z-index:-1}
+.entry-hero-copy{padding:38px 42px;max-width:610px;color:#fff}
+.entry-hero-copy .eyebrow{color:#e8e8ef;font-size:11px;letter-spacing:.14em}
+.entry-hero-copy h1{font-size:48px;font-weight:650;line-height:1.23;letter-spacing:-1.5px;color:#fff;margin:22px 0 17px;white-space:pre-line}
+.entry-hero-copy p{font-size:14px;color:#f0eff4;max-width:340px;margin:0;line-height:1.85}
+.hero-text-link{display:inline-flex;align-items:center;gap:20px;font-size:12px;color:#fff;border-bottom:1px solid #ffffff65;padding:10px 0 8px;margin-top:16px;transition:border-color .2s}
+.hero-text-link:hover{border-color:#fff}.entry-hero-coordinate{position:absolute;right:28px;top:30px;text-align:right;font:10px/1.7 var(--font-data);letter-spacing:.1em;color:#f5f4f5}
+.entry-hero-credit{position:absolute;right:28px;bottom:22px;font-size:10px;color:#f6f5f7;letter-spacing:.02em}
+.entry-card{min-height:138px;padding:22px 24px;border-radius:18px}
+.entry-icon{position:absolute;right:20px;top:18px;width:34px;height:34px;border-radius:11px;margin:0}.entry-icon svg{width:21px;height:21px}
+.entry-text{padding-top:22px}.entry-text strong{font-size:23px}.entry-text small{margin-top:5px;font-size:12px;padding-right:28px}
+.entry-go{top:auto;bottom:18px;right:22px;font-size:20px}
+.app-shortcuts{padding-top:24px;padding-bottom:21px}.app-journeys{padding-top:15px;padding-bottom:15px}
+@media(max-width:520px){
+ .app-home{padding-top:18px;padding-bottom:84px}.entry-hero{height:231px;border-radius:18px;margin-bottom:16px}.entry-hero-photo{object-position:61% 45%}
+ .entry-hero-shade{background:linear-gradient(90deg,#1d3039df,#3143498c 67%,#43525921),linear-gradient(0deg,#21373c40,transparent)}
+ .entry-hero-copy{padding:24px 22px;max-width:310px}.entry-hero-copy .eyebrow{font-size:8px;letter-spacing:.09em}
+ .entry-hero-copy h1{font-size:33px;line-height:1.23;letter-spacing:-1px;margin:25px 0 15px;max-width:260px}.entry-hero-copy p{font-size:10px;max-width:230px;line-height:1.9}
+ .hero-text-link{font-size:10px;gap:12px;margin-top:12px;padding:7px 0}.entry-hero-coordinate{font-size:7px;right:17px;top:22px}.entry-hero-credit{font-size:7px;right:17px;bottom:16px}
+ .entry-card{padding:17px 16px;min-height:132px;border-radius:17px}.entry-icon{right:14px;top:14px;width:30px;height:30px;border-radius:10px}.entry-icon svg{width:20px;height:20px}
+ .entry-text{padding-top:24px}.entry-text strong{font-size:20px;line-height:1.45}.entry-text small{font-size:10px;line-height:1.8;padding-right:15px;max-width:135px}.entry-go{right:14px;bottom:14px;font-size:18px}
+ .app-shortcuts{padding-top:24px;padding-bottom:21px}.app-journeys{padding-top:14px;padding-bottom:14px}
+}
+
+/* 旅行入口使用真实底图，让山野与当地生活承接文字。 */
+.entry-hero-shade{background:linear-gradient(90deg,#3f3028db,#51453980 50%,#6554440a),linear-gradient(0deg,#3d362b48,transparent 70%)}
+.entry-card{isolation:isolate;min-height:175px;justify-content:flex-end;color:#fff;border:1px solid #ffffff8a;box-shadow:inset 0 1px 1px #ffffffb3,0 3px 0 #a28e752b,0 7px 18px #806e5912}
+.entry-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .65s ease}
+.entry-card:after{inset:0;width:100%;height:100%;border-radius:inherit;border:0;opacity:1;z-index:-1;pointer-events:none;background:linear-gradient(0deg,#4c382ce8,#5e493c86 52%,#806c4e12)}
+.entry-tour:after{background:linear-gradient(0deg,#40364de8,#4c485e70 55%,#6c608122)}
+.entry-card:hover .entry-bg{transform:scale(1.035)}.entry-text{position:relative;padding-top:38px}.entry-text strong{font-size:25px;text-shadow:0 1px 8px #332d2635}
+.entry-text small{color:#fff;opacity:1;font-size:12px}.entry-tour .entry-text small{color:#fff}.entry-go{color:#fff}
+.entry-icon{background:#ffffff25;color:#fff;border:1px solid #ffffff50;box-shadow:inset 0 1px 1px #ffffff40,0 2px 6px #332d2614;backdrop-filter:blur(6px)}
+.app-journeys{position:relative;overflow:hidden;isolation:isolate;background:#fff9ef;border-color:#eee3d2}
+.app-journeys:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#fffbf4 45%,#fffbf4a8 75%,#fffbf44d),url('/images/v13/shaxi-old-town.jpg') 75% 65%/cover;opacity:.85}
+.journey-icon{background:#eee4d6;color:#987b56}.app-journeys>span:last-child{color:#997c60}
+#youxin-root:is([data-page=trips],[data-page=discover],[data-page=diy],[data-page=assistant],[data-page=discovery],[data-page=tour-records]) .page>.page-heading,
+#youxin-root[data-page=tours] .catalog-heading{position:relative;isolation:isolate;overflow:hidden;min-height:190px;padding:30px 35px;margin:0 0 27px;border-radius:21px;color:#fff;background:#847561}
+#youxin-root:is([data-page=trips],[data-page=discover],[data-page=diy],[data-page=assistant],[data-page=discovery],[data-page=tour-records]) .page>.page-heading:before,
+#youxin-root[data-page=tours] .catalog-heading:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#4e382dcc,#5b4b3666 58%,#6d61402b),url('/images/v13/shaxi-old-town.jpg') center 59%/cover}
+#youxin-root:is([data-page=discover],[data-page=assistant],[data-page=tour-records]) .page>.page-heading:before,
+#youxin-root[data-page=tours] .catalog-heading:before{background-image:linear-gradient(90deg,#4e3e32cf,#66513766 60%,#745c3f22),url('/images/v13/blue-moon-valley.jpg')}
+#youxin-root:is([data-page=trips],[data-page=discover],[data-page=diy],[data-page=assistant],[data-page=discovery],[data-page=tour-records]) .page>.page-heading :is(h1,p,.eyebrow),
+#youxin-root[data-page=tours] .catalog-heading :is(h1,p,.eyebrow,em){color:#fff}
+#youxin-root .page>.page-heading p{max-width:630px;font-size:15px;line-height:1.75;margin-bottom:0}
+#youxin-root .page>.page-heading .eyebrow{font-size:10px;letter-spacing:.09em}
+.page>.empty{position:relative;text-align:left;padding:35px;border-color:#ede4d8;background:linear-gradient(90deg,#fffdf8 25%,#fffdf8eb 62%,#fffdf873),url('/images/v13/shaxi-old-town.jpg') center 60%/cover}
+.page>.empty p{margin:0 0 18px;max-width:580px}.page>.empty .empty-icon{margin-left:0}
+@media(max-width:520px){
+ .entry-hero{height:220px}.entry-hero-shade{background:linear-gradient(90deg,#3f3028cf,#51453975 68%,#65544416),linear-gradient(0deg,#3d362b35,transparent)}
+ .entry-card{min-height:145px}.entry-text{padding-top:33px}.entry-text strong{font-size:20px}.entry-text small{font-size:10px;max-width:135px}
+ .entry-card:after{background:linear-gradient(0deg,#4c382cec,#5e493c78 68%,#806c4e12)}.entry-tour:after{background:linear-gradient(0deg,#40364de8,#4c485e70 60%,#6c608122)}
+ #youxin-root:is([data-page=trips],[data-page=discover],[data-page=diy],[data-page=assistant],[data-page=discovery],[data-page=tour-records]) .page>.page-heading,
+ #youxin-root[data-page=tours] .catalog-heading{min-height:175px;padding:25px 24px;margin-bottom:23px;border-radius:18px}
+ #youxin-root .page>.page-heading h1{font-size:28px;line-height:1.45;margin:12px 0}
+ #youxin-root .page>.page-heading p{font-size:12px;line-height:1.75}.page>.empty{padding:27px}.page>.empty h3{font-size:22px}.page>.empty p{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.entry-bg{transition:none}.entry-card:hover .entry-bg{transform:none}}
+
+/* 明亮摄影呈现：用浅色文字衬底保留照片，而非整体压暗。 */
+.entry-hero-shade{background:linear-gradient(90deg,#fff7e8ed,#fff7e8a6 40%,#fff9eb0a 82%)}
+.entry-hero-copy,.entry-hero-copy h1{color:#3b3547}.entry-hero-copy .eyebrow{color:#75616b}.entry-hero-copy p{color:#584c58}
+.hero-text-link{color:#5b4b66;border-color:#8e788e88}.hero-text-link:hover{border-color:#5b4b66}
+.entry-hero-coordinate{color:#594f62;background:#fff7edb8;border:1px solid #ffffff80;padding:7px 9px;border-radius:8px;backdrop-filter:blur(8px)}
+.entry-hero-credit{color:#574a52;background:#fff8edd6;padding:4px 8px;border-radius:6px;font-size:9px}
+.entry-diy{color:#4b3a2e;border-color:#f2deb1}.entry-tour{color:#4b3f65;border-color:#e5d8f1}
+.entry-diy:after{background:linear-gradient(0deg,#fff1c9f5,#fff5dcca 43%,#fff7e73d 72%,transparent)}
+.entry-tour:after{background:linear-gradient(0deg,#efe7fcf5,#f4edffb8 43%,#f7f1ff2b 75%,transparent)}
+.entry-text strong{text-shadow:none}.entry-text small,.entry-tour .entry-text small,.entry-go{color:inherit}
+.entry-icon{background:#ffffffa6;color:inherit;border-color:#ffffffbc;box-shadow:inset 0 1px 1px #fff,0 2px 6px #6d59771a}
+#youxin-root:is([data-page=trips],[data-page=discover],[data-page=diy],[data-page=assistant],[data-page=discovery],[data-page=tour-records]) .page>.page-heading:before,
+#youxin-root[data-page=tours] .catalog-heading:before{background-image:linear-gradient(90deg,#fff8eae8,#fff8eaa3 55%,#fff8ea16),url('/images/v13/shaxi-old-town.jpg')}
+#youxin-root:is([data-page=discover],[data-page=assistant],[data-page=tour-records]) .page>.page-heading:before,
+#youxin-root[data-page=tours] .catalog-heading:before{background-image:linear-gradient(90deg,#fff5e9eb,#fff4e9a1 55%,#fff6ea16),url('/images/v13/blue-moon-valley.jpg')}
+#youxin-root:is([data-page=trips],[data-page=discover],[data-page=diy],[data-page=assistant],[data-page=discovery],[data-page=tour-records]) .page>.page-heading :is(h1,p,.eyebrow),
+#youxin-root[data-page=tours] .catalog-heading :is(h1,p,.eyebrow,em){color:#44394b}
+@media(max-width:520px){
+ .entry-hero-shade{background:linear-gradient(90deg,#fff7e8ed,#fff7e8a6 50%,#fff9eb0a)}
+ .entry-diy:after{background:linear-gradient(0deg,#fff1c9f5,#fff5dcc4 45%,#fff7e728 80%,transparent)}
+ .entry-tour:after{background:linear-gradient(0deg,#efe7fcf5,#f4edffb8 45%,#f7f1ff1a 80%,transparent)}
+ .entry-hero-credit{font-size:7px;bottom:12px;right:12px}.entry-hero-coordinate{font-size:7px;right:14px;top:15px}
+}
+
+/* 照片 + 独立色彩底板，让图像与文字各自清楚。 */
+.entry-hero{display:grid;grid-template-columns:47% 53%;height:300px;background:#f4eadb}
+.entry-hero-photo{position:static;grid-column:2;grid-row:1;width:100%;height:100%;min-width:0;object-fit:cover;object-position:50% 82%;z-index:auto}
+.entry-hero-shade{display:none}.entry-hero-copy{grid-column:1;grid-row:1;align-self:center;padding:30px 35px;max-width:none}
+.entry-hero-copy h1{font-size:44px;margin:18px 0;line-height:1.14;color:#41364b;letter-spacing:-1px}
+.entry-hero-copy p{font-size:13px;line-height:1.8;max-width:310px}.hero-text-link{margin-top:15px;font-size:11px;padding:8px 0}
+.entry-hero-coordinate{display:none}.entry-hero-credit{background:#ffffffd9;border:1px solid #ffffff7a;color:#506a67}
+.entry-card{display:flex;flex-direction:column;justify-content:flex-start;min-height:0;padding:0;isolation:auto;background:#f3e5cb;color:#4b3a2e;border:1px solid #eee1cc}
+.entry-tour{background:#ece5f4;color:#4b3f65;border-color:#e3d8ef}.entry-card:after{display:none}
+.entry-bg{position:relative;inset:auto;width:100%;height:120px;min-height:120px;object-fit:cover;z-index:auto}
+.entry-diy .entry-bg{object-position:86% 50%}.entry-tour .entry-bg{object-position:50% 82%}
+.entry-icon{display:none}.entry-text{padding:16px 22px 18px;min-height:84px}.entry-text strong{font-size:22px;line-height:1.35}
+.entry-text small,.entry-tour .entry-text small{color:inherit;opacity:.8;font-size:12px;line-height:1.7;max-width:none;margin-top:5px;padding-right:20px}
+.entry-go{bottom:20px;right:20px;color:inherit;font-size:18px}
+.account-page{max-width:900px;margin:auto;padding:28px 28px 50px}
+.account-cover{border:1px solid #eee3d8;border-radius:20px;background:#fffaf3;overflow:hidden}
+.account-cover>img{display:block;width:100%;height:112px;object-fit:cover;object-position:80% 50%}
+.account-identity{position:relative;display:flex;align-items:center;gap:17px;padding:0 25px;margin-top:-21px;min-height:72px}
+.account-avatar{display:grid;place-items:center;width:63px;height:63px;border-radius:20px;flex-shrink:0;background:linear-gradient(145deg,#e5dcef,#d4c7e3);color:#786192;font-size:27px;font-weight:600;border:4px solid #fffaf3;box-shadow:0 3px 10px #8b739818}
+.account-identity>div{min-width:0;padding-top:18px}.account-identity small{font-size:11px;color:#93808a}.account-identity h1{font-size:25px;font-weight:650;line-height:1.4;margin:2px 0 0;letter-spacing:-.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.account-settings{display:grid;place-items:center;width:35px;height:35px;flex-shrink:0;border-radius:12px;background:#f3eaf4;color:#8e7597;margin-left:auto;margin-top:17px;box-shadow:inset 0 1px 1px #fff,2px 3px 5px #8a709510}
+.account-greeting{font-size:12px;margin:3px 25px 20px;color:#998690;padding-left:80px}
+.account-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:20px 0 17px;gap:15px}
+.account-shortcuts a{display:flex;align-items:center;justify-content:center;gap:11px;padding:14px 7px;background:#fff;border:1px solid #ece5ef;border-radius:16px;transition:transform .16s}
+.account-shortcuts a:hover{transform:translateY(-2px)}.account-shortcut-icon{display:grid;place-items:center;width:37px;height:37px;border-radius:12px;box-shadow:inset 0 1px 1px #fff,2px 3px 5px #8a709508}
+.account-shortcuts strong{font-size:14px;font-weight:500;color:#61566d}
+.account-section{margin-bottom:17px}.account-section-heading{display:flex;align-items:center;justify-content:space-between;margin:0 2px 11px;gap:15px}
+.account-section-heading h2{font-size:15px;letter-spacing:0;line-height:1.5;margin:0;font-weight:600;color:#51455b}.account-section-heading>span{font-size:11px;color:#a395a4}
+.account-menu{background:#fff;border:1px solid #eae3ee;border-radius:17px;overflow:hidden;padding:2px 16px}
+.account-row{display:flex;align-items:center;gap:12px;min-height:55px;font-size:14px;color:#5a4e64;border-bottom:1px solid #f0eaf2}
+.account-row:last-child{border-bottom:0}.account-row>svg:last-child{margin-left:auto;color:#b3a3ba;width:14px;height:14px}
+.account-row-icon{display:grid;place-items:center;width:31px;height:31px;border-radius:10px;flex-shrink:0}.violet{background:#ebe2f4;color:#8b73a0}
+.account-row:hover{color:#8b6b9c}.account-details{font-size:11px;color:#a294a4;margin:17px 3px 0}.account-details summary{cursor:pointer}.account-details p{font-size:11px;line-height:1.9;margin:9px 0}
+.account-footer{display:flex;justify-content:space-between;gap:12px;font-size:10px;color:#b0a4af;padding:20px 3px 0}
+@media(max-width:520px){
+ .entry-hero{grid-template-columns:52% 48%;height:219px}.entry-hero-copy{padding:22px 19px}.entry-hero-copy .eyebrow{font-size:7px;letter-spacing:.04em}
+ .entry-hero-copy h1{font-size:30px;line-height:1.17;letter-spacing:-.5px;margin:13px 0 12px}.entry-hero-copy p{font-size:10px;line-height:1.7;max-width:150px}
+ .hero-text-link{font-size:9px;gap:7px;margin-top:8px;padding:6px 0}.hero-text-link svg{width:13px;height:13px}.entry-hero-credit{font-size:6px;right:6px;bottom:7px;padding:3px 5px}
+ .entry-bg{height:78px;min-height:78px}.entry-text{padding:12px 14px 13px;min-height:79px}.entry-text strong{font-size:19px;line-height:1.4;letter-spacing:-.5px}
+ .entry-text small,.entry-tour .entry-text small{font-size:10px;line-height:1.7;padding-right:12px;margin-top:4px;opacity:.8}.entry-go{font-size:16px;right:12px;bottom:16px}
+ .account-page{padding:18px 18px 90px}.account-cover{border-radius:18px}.account-cover>img{height:77px}.account-identity{padding:0 17px;gap:12px;min-height:66px;margin-top:-20px}
+ .account-avatar{width:53px;height:53px;border-radius:17px;font-size:23px}.account-identity>div{padding-top:17px}.account-identity h1{font-size:22px}.account-identity small{font-size:10px}
+ .account-settings{width:30px;height:30px;border-radius:10px;margin-top:16px}.account-greeting{padding-left:65px;margin:3px 17px 15px;font-size:10px}
+ .account-shortcuts{gap:9px;padding:16px 0}.account-shortcuts a{flex-direction:column;gap:8px;padding:11px 5px;border-radius:14px}.account-shortcut-icon{width:33px;height:33px;border-radius:11px}
+ .account-shortcuts strong{font-size:11px}.account-shortcut-icon svg{width:20px;height:20px}.account-section{margin-bottom:15px}.account-section-heading{margin-bottom:9px}.account-section-heading h2{font-size:14px}.account-section-heading>span{font-size:9px}
+ .account-menu{padding:2px 13px;border-radius:15px}.account-row{min-height:48px;font-size:13px;gap:11px}.account-row-icon{width:28px;height:28px;border-radius:9px}.account-row-icon svg{width:16px;height:16px}
+ .account-details{font-size:10px;margin-top:14px}.account-footer{padding-top:16px;font-size:9px}
+}
+
+/* 当前选定色系：奶油白、鼠尾草绿、深林绿、珊瑚粉，保留浅紫。 */
+:root,html[data-appearance]{--paper:#f7f4eb;--cream:#eeebe1;--ink:#283f36;--pine:#36584b;--green:#84927b;--rust:#d77682;--gold:#d8c99c;--blue:#648b94;--purple:#a995ba;--muted:#7b867b;--line:#e1e4d8;--surface:#fffdf8;--surface-raised:#f8f7f0;--surface-subtle:#eeebe3;--text-secondary:#687768;--button-ink:#fff}
+.topbar{background:#f7f4ebf2;border-color:#e3e5da}.brand strong{color:#283f36}.toplinks a,.toplinks a.active{color:#405c4e}.toplinks a.active:after{background:#ec8792}
+.topright .avatar{background:#e8e1ee;color:#665574}.devbar{background:#eae5ef;color:#70776c}.devbar button{color:#62745f}
+.btn.primary,.btn.rust{background:linear-gradient(145deg,#f3a3ab,#eb8793);color:#283f36;border-color:#ffffff7d;box-shadow:inset 0 1px 1px #ffffffa6,0 3px 0 #cf7481,0 6px 12px #be747f16}
+.btn.primary:hover,.btn.rust:hover{background:linear-gradient(145deg,#f4a7af,#e7828f);color:#283f36;box-shadow:inset 0 1px 1px #ffffff99,0 4px 0 #cf7481,0 8px 15px #be747f22}
+.btn.outline{background:linear-gradient(145deg,#fffdf8,#eeeae3);color:#526951;border-color:#fffdf8;box-shadow:inset 0 1px 1px #fff,3px 4px 8px #89917f20,-2px -2px 6px #fff}
+.btn.ghost{color:#58725e}.chip,.tab{background:#ebe4f0;color:#78648a}.chip.active,.tab.active{background:#84927b;color:#fff}
+.tag{background:#e9e2ef;color:#78658a;border-color:#e0d6e7}.entry-hero{background:#e9eddf;border-color:#dbe1cf}.entry-hero-copy h1{color:#2f4a3e}.entry-hero-copy .eyebrow{color:#77846e}.entry-hero-copy p{color:#6d7d68}.hero-text-link{color:#526e57;border-color:#a2ad95}
+.entry-diy{background:#f5d3d6;border-color:#efcbd0;color:#694951}.entry-tour{background:#e9e2f1;border-color:#e0d5eb;color:#675673}
+.shortcut-icon.mint,.account-shortcut-icon.mint,.account-row-icon.mint{background:#e2e8d7;color:#718267}.peach{background:#f5dadd;color:#b37680}.pink{background:#eedee9;color:#a87796}.blue{background:#e2e9e8;color:#718c86}
+.app-journeys{background:#eeece3;border-color:#e1e4d8}.app-journeys:after{background-image:linear-gradient(90deg,#f8f5ec 45%,#f8f5ecb3 75%,#f8f5ec66),url('/images/v13/shaxi-old-town.jpg')}
+.journey-icon{background:#e5dfeb;color:#8e7d9f}.app-journeys strong{color:#3b5548}.app-journeys small{color:#8b9183}.app-home-bottom{color:#9b9e90}
+.account-cover{background:#f8f5ed;border-color:#e4e5da}.account-avatar{background:linear-gradient(145deg,#eaddea,#d8cce1);border-color:#f8f5ed;color:#897096}.account-identity small{color:#909583}.account-identity h1{color:#345044}.account-greeting{color:#969c8c}
+.account-settings{background:#e9e3ee;color:#8e789a}.account-shortcuts a,.account-menu{background:#fffdf8;border-color:#e5e5da}.account-shortcuts strong,.account-row{color:#61745f}.account-section-heading h2{color:#50674f}.account-section-heading>span{color:#a0a695}.account-row{border-color:#edf0e5}.account-row>svg:last-child{color:#a8b39e}.account-row:hover{color:#334d3e}
+.account-details,.account-footer{color:#a1a897}.mobile-nav{background:#fffdf7f2;border-color:#e5e6db}.mobile-nav a{color:#99a28f}.mobile-nav a.active{color:#4d6a53}.mobile-nav a.active svg{background:#e9e2ef}
+.admin-side a.active{background:#84927b}.route-tabs button[aria-selected=true]{background:#84927b;border-color:#84927b}.route-map .route-draw{stroke:#a18eac}.route-node.selected circle:not(.route-hit){fill:#eb939b}
+#toast{background:#3e5b4c;color:#fff}.bubble.user{background:#e9e2f1}.profile-link{border-color:#e1e4d8}
+.entry-hero{grid-template-rows:minmax(0,1fr)}.entry-hero-photo{min-height:0;object-position:50% 100%}.entry-tour .entry-bg{object-position:50% 100%}
