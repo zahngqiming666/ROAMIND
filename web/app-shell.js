@@ -19,7 +19,7 @@ const paths={
  assistant:'M12 3c0 5-4 9-9 9 5 0 9 4 9 9 0-5 4-9 9-9-5 0-9-4-9-9Z',
 };
 export const shellIcon=(name,size=20)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]||paths.leaf}"/></svg>`;
-const destinations=[['moments','瞬间'],['services','游心服务'],['tours','跟团旅行'],['profile','我的']];
+const destinations=[['moments','回忆'],['tours','跟团'],['services','游心服务']];
 export function shellArea(page){if(['home','moments','moment','record-history'].includes(page))return 'moments';if(page==='journeys'||page.startsWith('journey-')||page==='journey'||page.startsWith('memor'))return 'journeys';if(['profile','profile-settings','my-orders','privacy','journal-settings'].includes(page))return 'profile';if(['admin','studio','operations','service-admin','content-admin','supplier'].includes(page))return 'work';if(page==='tours'||page.startsWith('tour-')||page==='tour')return 'tours';return 'services';}
 function routeLink(key,label,active,customer){return `<a class="yx-dock-item ${active===key?'is-current':''}" href="#${key}" aria-label="${label}" title="${label}" ${active===key?'aria-current="page"':''}>${key==='profile'?avatarMarkup(customer,'yx-dock-avatar'):dockIcon(key)}<span>${label}</span></a>`;}
 export function appHeader(page,state){
@@ -30,7 +30,7 @@ export function appHeader(page,state){
  const center=['home','moments','journeys','journey','record-history'].includes(page)||memory?tabs:'<span class="sx-header-title">'+title+'</span>';
  const menu='<a class="yx-brand" href="#memory-search" aria-label="游心 · 搜索记录"><img src="/brand/roamind-mark.svg" alt=""></a>';
  const unread=Number.isSafeInteger(state?.assistantUnreadCount)&&state.assistantUnreadCount>0?state.assistantUnreadCount:0;
- return '<header class="yx-topbar">'+menu+center+'<a class="yx-assistant-entry" href="#assistant" aria-label="问问游心'+(unread?'，有 '+unread+' 条未读消息':'')+'"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.4-4A8.5 8.5 0 1 1 20 11.5Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg>'+(unread?'<span class="sx-assistant-unread" aria-hidden="true"></span>':'')+'<span class="sr-only">问问游心</span></a></header>';
+ return '<header class="yx-topbar">'+menu+center+'<div class="roamind-header-tools"><a class="roamind-profile" href="#profile" aria-label="我的">'+avatarMarkup(state?.me?.customer,'yx-dock-avatar')+'</a><a class="yx-assistant-entry" href="#assistant" aria-label="问问游心'+(unread?'，有 '+unread+' 条未读消息':'')+'"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.4-4A8.5 8.5 0 1 1 20 11.5Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg>'+(unread?'<span class="sx-assistant-unread" aria-hidden="true"></span>':'')+'<span class="sr-only">问问游心</span></a></div></header>';
 }
 export function appMobileNav(page,state){
  const active=shellArea(page);if(['moment','assistant'].includes(page)||active==='work')return '';

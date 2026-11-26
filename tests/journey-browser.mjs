@@ -86,7 +86,7 @@ async function createJourney(values){
 }
 async function openComposer(journey){
  await goto(journey?'journey/'+(journey._local_id||journey.id):'moments',journey?'journey':'moments');
- const button=page.locator('.yx-record[data-action="jx-record"]');
+ const button=page.locator('.sx-record-button[data-action="jx-record"]');
  await button.click();const form=page.locator('#jx-moment-form');await form.waitFor();return form;
 }
 async function createMoment(journey,values){

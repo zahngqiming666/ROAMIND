@@ -12,8 +12,18 @@ const audio={name:'offline-ten-seconds.wav',mimeType:'audio/wav',buffer:tenSecon
 async function api(route,options={}){return (await f.api(route,options)).json();}
 async function poll(check,message){for(let i=0;i<100;i++){if(await check())return;await new Promise(resolve=>setTimeout(resolve,150));}assert.fail(message);}
 async function goto(hash,screen){if(await page.locator('dialog[open]').count())await page.locator('dialog[open] [aria-label="关闭"]').click();await page.goto(f.base+'/#'+hash);await waitForApplication(page,hash);await page.locator(`main[data-journey-screen="${screen}"]`).waitFor();}
-async function composer(){await goto('journey/'+localJourney,'journey');await page.locator('.yx-record[data-action="jx-record"]').click();await page.locator('#jx-moment-form').waitFor();return page.locator('#jx-moment-form');}
-async function save(form){await form.locator('button[type="submit"]').click();await page.locator('dialog[open]').waitFor({state:'hidden'});await page.locator('[data-journey-screen="moment"]').waitFor();return decodeURIComponent(new URL(page.url()).hash.split('/')[1]);}
+async function composer(){await goto('journey/'+localJourney,'journey');await page.locator('.jx-viewbar [data-action="jx-record"]:visible, .sx-record-button[data-action="jx-record"]:visible').first().click();await page.locator('#jx-moment-form').waitFor();return page.locator('#jx-moment-form');}
+async function save(form){
+ const editing=await form.getAttribute('data-id');
+ const before=await page.locator('main [data-action="jx-open-moment"]').evaluateAll(nodes=>nodes.map(node=>node.dataset.id));
+ await form.locator('button[type="submit"]').click();await page.locator('dialog[open]').waitFor({state:'hidden'});
+ if(!editing){
+  const handle=await page.waitForFunction(ids=>[...document.querySelectorAll('main [data-action="jx-open-moment"]')].map(node=>node.dataset.id).find(id=>!ids.includes(id)),before);
+  const created=await handle.jsonValue();
+  await page.locator('main [data-action="jx-open-moment"][data-id="'+created+'"]').first().click();
+ }
+ await page.locator('[data-journey-screen="moment"]').waitFor();return decodeURIComponent(new URL(page.url()).hash.split('/')[1]);
+}
 async function shot(name){await page.locator('#toast.show').waitFor({state:'hidden'});await page.screenshot({path:path.join(f.directory,name+'.png'),fullPage:true});f.report.screenshots.push(path.relative(f.root,path.join(f.directory,name+'.png')).replaceAll('\\','/'));}
 async function reopen(){await page.close();page=await f.context.newPage();page.on('pageerror',error=>f.report.page_errors.push(error.message));}
 let textId,photoId,audioId,cloudText;
@@ -23,7 +33,9 @@ try{
   await f.context.setOffline(true);
   await page.locator('[data-action="jx-new-journey"]').first().click();
   const form=page.locator('#jx-journey-form');await form.locator('[name="title"]').fill(title);await form.locator('[name="timezone"]').fill('Pacific/Auckland');
-  await form.locator('button[type="submit"]').click();await page.locator('dialog[open]').waitFor({state:'hidden'});await page.locator('[data-journey-screen="journey"]').waitFor();
+  await form.locator('button[type="submit"]').click();await page.locator('dialog[open]').waitFor({state:'hidden'});await page.locator('[data-action="dlg-back"]').waitFor();
+  await goto('journeys','journeys');await page.locator('a[href^="#journey/"]').filter({hasText:title}).first().click();
+  await page.locator('[data-journey-screen="journey"]').waitFor();
   localJourney=decodeURIComponent(new URL(page.url()).hash.split('/')[1]);assert.match(localJourney,/^local_/);
   const moment=await composer();await moment.locator('[name="text"]').fill('断网时写下的原话，不能丢。');await reveal(moment.locator('[name="place_name"]'));await moment.locator('[name="place_name"]').fill('手动标注的海边');
   await moment.locator('[name="latitude"]').evaluate(input=>{const details=input.closest('details');if(details)details.open=true;});

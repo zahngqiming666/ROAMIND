@@ -37,9 +37,9 @@ function fresh(id, epoch) { if (C.state.me?.customer?.id !== id) {
     paint();
     return false;
 } return C.state.dialogueEpoch === epoch; }
-function messageHTML() { return C.state.chat.map(x => `<article class="bubble ${x.role === 'user' ? 'user' : 'assistant'}" ${x.kind === 'welcome' ? 'data-welcome="true"' : ''}><span class="dialogue-speaker">${x.role === 'user' ? '你' : '游心'}</span><div>${C.esc(x.text)}</div>${x.pending ? '<small>等待回复</small>' : ''}</article>`).join(''); }
+function messageHTML() { return C.state.chat.map(x => `<article class="bubble ${x.role === 'user' ? 'user' : 'assistant'}" ${x.kind === 'welcome' ? 'data-welcome="true"' : ''}><span class="dialogue-speaker">${x.role === 'user' ? '你' : '游心'}</span><div>${C.esc(x.text)}</div>${(x.sources||[]).filter(v=>v.type==='moment').map((v,i)=>'<a class="memory-source" href="#moment/'+encodeURIComponent(v.id)+'">查看原始片刻 '+(i+1)+'</a>').join('')}${x.pending ? '<small>等待回复</small>' : ''}</article>`).join(''); }
 function historyMarkup(){const s=C.state,groups=new Map();for(const item of s.dialogueHistory){const key=item.journey_id||'general';if(!groups.has(key))groups.set(key,{title:item.journey_id?(item.journey_title||'未命名旅程'):'较早的对话',items:[]});groups.get(key).items.push(item);}return [...groups.values()].map(group=>'<section class="dialogue-history-group"><h3>'+C.esc(group.title)+'</h3>'+group.items.map(item=>'<button type="button" class="btn ghost" data-action="dlg-open" data-id="'+C.esc(item.id)+'" aria-current="'+(item.id===s.conversationId)+'"><span>'+C.esc(item.slots?.destination||'旅行对话')+'</span><small>'+C.esc((item.updated_at||'').slice(0,10))+(item.id===s.conversationId?' · 当前':'')+'</small></button>').join('')+'</section>').join('')||'<p class="dialogue-status">还没有历史对话。</p>';}
-function toolbar(){const s=C.state;return '<details class="dialogue-options"><summary aria-label="对话选项">•••</summary><div class="dialogue-menu"><div id="dialogue-consent">'+dialogueConsent()+'</div><p class="dialogue-status" id="dialogue-status">'+C.esc(s.dialogueNotice||'使用本地规则与已核验知识；天气和档期需要另行核实。')+'</p><p class="dialogue-status">不会自动读取位置或私人旅行素材。</p>'+C.btn('请人工客服协助','handoff','','ghost')+'<a href="#service-orders">我的服务进度</a><a href="#travel-records">我的旅行订单</a>'+(s.conversationId?C.btn('删除这段对话','dlg-delete',s.conversationId,'ghost'):'')+'</div></details>';}
+function toolbar(){const s=C.state;return '<details class="dialogue-options"><summary aria-label="对话选项">•••</summary><div class="dialogue-menu"><div id="dialogue-consent">'+dialogueConsent()+'</div><p class="dialogue-status" id="dialogue-status">'+C.esc(s.dialogueNotice||'使用本地规则与已核验知识；天气和档期需要另行核实。')+'</p><p class="dialogue-status">不会自动读取位置或私人旅行素材。</p>'+C.btn('请人工客服协助','handoff','','ghost')+'<a href="/companion.html">模型与记忆设置</a><a href="#service-orders">我的服务进度</a><a href="#travel-records">我的旅行订单</a>'+(s.conversationId?C.btn('删除这段对话','dlg-delete',s.conversationId,'ghost'):'')+'</div></details>';}
 function historyPanel(){return '<details class="dialogue-history"><summary aria-label="对话历史"><span aria-hidden="true">☰</span></summary><div class="dialogue-history-scrim" data-action="dlg-close-history"></div><aside class="dialogue-history-drawer" aria-label="按旅程整理的对话"><div class="dialogue-history-top"><h2>对话历史</h2><button type="button" data-action="dlg-close-history" aria-label="关闭对话历史">×</button></div>'+C.btn('开始新对话','dlg-new','','outline')+'<div id="dialogue-history-list">'+historyMarkup()+'</div><small>旅程对话与已归档对话保留至你删除；普通对话保存 30 天。</small></aside></details>';}
 function growInput(input){if(!input?.style)return;input.style.height='auto';input.style.height=Math.min(160,input.scrollHeight)+'px';}
 export function beginJourneyDialogue(journeyId,title=''){if(!C)return;owner();const s=C.state;if(s.dialogueJourneyId===journeyId)return;s.dialogueEpoch++;Object.assign(s,{dialogueJourneyId:journeyId,dialogueJourneyTitle:title,conversationId:null,dialogueNew:true,dialogueConsent:false,chat:[welcome(s)],dialogueDraft:'',dialogueScroll:null,dialogueSlots:{},dialoguePending:null,dialogueBusy:false,dialogueError:'',dialogueLoaded:false,dialogueLoading:false,dialogueRecommendations:[],dialogueRecommendationNotice:''});persist();}
@@ -110,7 +110,7 @@ export async function dialogueTools() { const id = owner(), s = C.state; if (!id
         if (!fresh(id, epoch) || (s.dialogueRevision || 0) !== revision)
             return toolbar();
         unread?.observe(r.item||current,r.messages);
-        s.chat = [welcome(s), ...r.messages.map(x => ({ id:x.id,role: x.role, text: x.content + (x.sources?.length ? '\n依据：' + x.sources.map(v => v.title || '业务记录').join('、') : '') }))];
+        s.chat = [welcome(s), ...r.messages.map(x => ({ id:x.id,role: x.role, sources:x.sources||[], text: x.content + (x.sources?.some(v=>v.type!=='moment') ? '\n依据：' + x.sources.map(v => v.title || '业务记录').join('、') : '') }))];
         s.dialogueJourneyId=r.item?.journey_id||current.journey_id||null;s.dialogueJourneyTitle=current.journey_title||'';
         s.dialogueSlots = r.item?.slots || current.slots || {};
         s.dialogueConsent = current.model_consent || false;
@@ -196,7 +196,7 @@ export async function dialogueSubmit(form) { if (form.id !== 'chat-form')
         return true;
     s.chat.forEach(x => { if (x.pending)
         x.pending = false; });
-    s.chat.push({ role: 'assistant', text: r.answer });
+    s.chat.push({ role: 'assistant', text: r.answer, sources:r.sources||[] });
     s.dialogueSlots = r.slots || {};
     s.dialogueNotice = r.model_used ? '本轮使用了你已授权的国内模型辅助整理。' : '本轮未调用外部模型，使用本地规则与已核验知识。';
     if (s.dialogueDraft === message)

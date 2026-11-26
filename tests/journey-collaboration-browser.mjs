@@ -18,7 +18,7 @@ async function invite(role='editor'){
 }
 async function accept(invite){await goto(b,'journey-invite/'+invite.id);await b.page.locator('[data-invitation-id="'+invite.id+'"]').waitFor();const response=b.page.waitForResponse(value=>value.url().endsWith('/journey-invitations/'+invite.id+'/accept')&&value.request().method()==='POST');await b.page.locator('[data-action="jx-invite-accept"]').click();assert.equal((await response).status(),200);await poll(()=>json(b,'/journeys/'+journey.id),data=>!!data.item,'Invitation becomes a real membership');}
 async function record(client,text,{shared=false,photo=false}={}){
- await goto(client,'journey/'+journey.id,'journey');await client.page.locator('.yx-record[data-action="jx-record"]').click();const form=client.page.locator('#jx-moment-form');await form.waitFor();
+ await goto(client,'journey/'+journey.id,'journey');await client.page.locator('.sx-record-button[data-action="jx-record"]').click();const form=client.page.locator('#jx-moment-form');await form.waitFor();
  await form.locator('[name="text"]').fill(text);assert.equal(await form.locator('[name="visibility"][value="private"]').isChecked(),true);
  if(shared){await reveal(form.locator('[name="visibility"][value="members"]'));await form.locator('[name="visibility"][value="members"]').check();}
  if(photo)await form.locator('#jx-media-files').setInputFiles({name:'shared-test-photo.jpg',mimeType:'image/jpeg',buffer:readFileSync(path.join(f.root,'public/images/v13/shaxi-old-town.jpg'))});

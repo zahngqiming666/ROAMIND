@@ -1,6 +1,5 @@
 import {fail,str,num,parse} from './core.js';
 import {normalizeMomentTime} from '../web/journey-model.js';
-import {requireAudioContext} from './journey-audio-rule.js';
 
 export const JOURNEY_COLORS=['paper','ocean','coral','sand','moss'];
 export const JOURNEY_FIELDS='title color destination start_date end_date timezone client_id';
@@ -69,9 +68,8 @@ export async function momentData(c,body,prior=null,fallbackTimezone='Asia/Shangh
  if(typeof item.location_pending!=='boolean')fail(422,'MOMENT_LOCATION_PENDING','待补地点标记必须为布尔值');
  if(!['private','members'].includes(item.visibility))fail(422,'MOMENT_VISIBILITY','记录可见范围无效');
  if(!Array.isArray(item.media_ids)||item.media_ids.length>50||new Set(item.media_ids).size!==item.media_ids.length)fail(422,'MOMENT_MEDIA','媒体列表无效');
- const mediaIds=item.media_ids.map(v=>str(v,'媒体编号',100));let hasAudio=false;
- for(const id of mediaIds){const media=await c.one("SELECT * FROM journey_media WHERE id=? AND customer_id=? AND status='ready' AND deleted_at IS NULL",id,c.user.id);if(!media)fail(404,'MOMENT_MEDIA','媒体不存在或尚未上传完成');if(media.mime.startsWith('audio/'))hasAudio=true;c.guard("SELECT version=? AND status='ready' AND deleted_at IS NULL FROM journey_media WHERE id=?",media.version,media.id);}
- requireAudioContext({hasAudio,text,place});
+ const mediaIds=item.media_ids.map(v=>str(v,'媒体编号',100));
+ for(const id of mediaIds){const media=await c.one("SELECT * FROM journey_media WHERE id=? AND customer_id=? AND status='ready' AND deleted_at IS NULL",id,c.user.id);if(!media)fail(404,'MOMENT_MEDIA','媒体不存在或尚未上传完成');c.guard("SELECT version=? AND status='ready' AND deleted_at IS NULL FROM journey_media WHERE id=?",media.version,media.id);}
  if(!text.trim()&&!emotion&&!place&&!companions.length&&!mediaIds.length&&!item.intentional_blank)fail(422,'MOMENT_EMPTY','记录一句话、地点、情绪或媒体，也可以明确保留空白');
  const timeInput={};for(const key of ['occurred_at','local_date','timezone','time_precision'])if(item[key]!==undefined)timeInput[key]=item[key];
  if(timeInput.timezone===undefined)timeInput.timezone=fallbackTimezone;

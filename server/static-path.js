@@ -1,5 +1,7 @@
 import path from 'node:path';
 export function staticFile(root,pathname){
+ if(pathname==='/ops'||pathname==='/ops/')return path.join(root,'operations/ui/index.html');
+ if(['/ops/desk.js','/ops/desk.css'].includes(pathname))return path.join(root,'operations/ui',path.basename(pathname));
  if(pathname==='/')return path.join(root,'web/index.html');
  if(pathname==='/capture-layout.js')return path.join(root,'web/capture-layout.js');
  if(['/dock-icons.js','/profile-avatar.js'].includes(pathname))return path.join(root,'web',pathname.slice(1));

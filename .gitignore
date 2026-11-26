@@ -73,3 +73,7 @@ yarn-error.log*
 # User-owned WeChat developer-tool configuration at repository root.
 /project.config.json
 /project.private.config.json
+
+# Historical migration digests are immutable test fixtures; browser captures are local.
+/docs/next-stage/evidence/*
+!/docs/next-stage/evidence/*-migration-before.json

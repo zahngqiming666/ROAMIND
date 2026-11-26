@@ -1,6 +1,6 @@
-# 游心 V1.3 API 参考
+# 游心 ROAMIND 2.0.1 API 参考
 
-基础地址 `/api/v1`。共有 411 项方法/路径组合。机器可读定义：[openapi.json](openapi.json)。
+基础地址 `/api/v1`。共有 432 项方法/路径组合。机器可读定义：[openapi.json](openapi.json)。
 
 ## 调用约定
 
@@ -1216,6 +1216,132 @@ status 为 draft/published。发布时需要人工核验和未来有效期；关
 | 请求字段 | 必填 | 类型 |
 |---|---|---|
 | `code` | 是 | string |
+
+响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
+
+### `POST /api/v1/auth/register`
+
+独立账号注册
+
+认证：公开读取或接口描述中指定的独立集成凭证/微信通知验签。
+
+| 请求字段 | 必填 | 类型 |
+|---|---|---|
+| `username` | 是 | string |
+| `password` | 是 | string |
+
+响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
+
+### `POST /api/v1/auth/login`
+
+独立账号登录
+
+认证：公开读取或接口描述中指定的独立集成凭证/微信通知验签。
+
+| 请求字段 | 必填 | 类型 |
+|---|---|---|
+| `username` | 是 | string |
+| `password` | 是 | string |
+
+响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
+
+### `POST /api/v1/companion/index`
+
+按用户授权在本地批量建立向量索引
+
+认证：客户会话；管理路径另须角色及业务范围校验。
+
+请求 JSON：`{}`（无请求字段的操作）；具体外部能力以服务端配置为准。
+
+响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
+
+### `GET /api/v1/companion/search`
+
+本人主动检索原始片刻，按相关度返回候选与出处。
+
+认证：客户会话；管理路径另须角色及业务范围校验。
+
+| 请求字段 | 必填 | 类型 |
+|---|---|---|
+| `q` | 是 | string |
+
+响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
+
+### `GET /api/v1/companion/settings`
+
+查看授权与模型状态
+
+认证：客户会话；管理路径另须角色及业务范围校验。
+
+响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
+
+### `PUT /api/v1/companion/settings`
+
+保存授权和加密凭据，只返回配置状态
+
+认证：客户会话；管理路径另须角色及业务范围校验。
+
+| 请求字段 | 必填 | 类型 |
+|---|---|---|
+| `memory_consent` | 否 | boolean |
+| `provider` | 否 | string |
+| `model` | 否 | string |
+| `api_key` | 否 | string |
+| `remove_key` | 否 | boolean |
+
+响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
+
+### `GET /api/v1/companion/aliases`
+
+本人确认的人物及地点别名
+
+认证：客户会话；管理路径另须角色及业务范围校验。
+
+响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
+
+### `PUT /api/v1/companion/aliases`
+
+确认别名对应的原始称呼
+
+认证：客户会话；管理路径另须角色及业务范围校验。
+
+| 请求字段 | 必填 | 类型 |
+|---|---|---|
+| `alias` | 是 | string |
+| `canonical` | 是 | string |
+
+响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
+
+### `DELETE /api/v1/companion/aliases/:id`
+
+移除本人别名
+
+认证：客户会话；管理路径另须角色及业务范围校验。
+
+请求 JSON：`{}`（无请求字段的操作）；具体外部能力以服务端配置为准。
+
+响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
+
+### `POST /api/v1/companion/connection`
+
+向所选供应商发送一条无私人内容的测试请求
+
+认证：客户会话；管理路径另须角色及业务范围校验。
+
+请求 JSON：`{}`（无请求字段的操作）；具体外部能力以服务端配置为准。
+
+响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
+
+### `POST /api/v1/companion/stream`
+
+按次发送用户输入，实时返回模型文字
+
+认证：客户会话；管理路径另须角色及业务范围校验。
+
+| 请求字段 | 必填 | 类型 |
+|---|---|---|
+| `message` | 是 | string |
+| `conversation_id` | 是 | string |
 
 响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
 
@@ -4861,6 +4987,108 @@ status 为 draft/published。发布时需要人工核验和未来有效期；关
 | `editorial_image` | 是 | string |
 | `modules` | 是 | array |
 | `reason` | 是 | string |
+
+响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
+
+### `GET /api/v1/desk/tenants`
+
+已授权企业和项目。平台管理员可见全部企业。
+
+认证：客户会话；管理路径另须角色及业务范围校验。
+
+响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
+
+### `GET /api/v1/desk/:id/profile`
+
+查看所属项目草稿和已发布版本。
+
+认证：客户会话；管理路径另须角色及业务范围校验。
+
+响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
+
+### `PUT /api/v1/desk/:id/profile`
+
+经理保存项目资料，保留已发布版本。
+
+认证：客户会话；管理路径另须角色及业务范围校验。
+
+| 请求字段 | 必填 | 类型 |
+|---|---|---|
+| `version` | 是 | integer |
+| `name` | 是 | string |
+| `destination` | 是 | string |
+
+响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
+
+### `POST /api/v1/desk/:id/review`
+
+提交审核、发布、退回、撤下已发布内容。
+
+认证：客户会话；管理路径另须角色及业务范围校验。
+
+| 请求字段 | 必填 | 类型 |
+|---|---|---|
+| `version` | 是 | integer |
+| `action` | 是 | string |
+| `note` | 否 | string |
+
+响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
+
+### `GET /api/v1/travel/projects`
+
+已发布且当前资质有效的项目介绍。
+
+认证：公开读取或接口描述中指定的独立集成凭证/微信通知验签。
+
+响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
+
+### `GET /api/v1/desk/:id/work`
+
+项目内业务检索、筛选、分页及业务统计。
+
+认证：客户会话；管理路径另须角色及业务范围校验。
+
+响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
+
+### `GET /api/v1/desk/:id/departures/:departure`
+
+已配置名额、占用情况和凭证。
+
+认证：客户会话；管理路径另须角色及业务范围校验。
+
+响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
+
+### `GET /api/v1/desk/:id/allocations`
+
+读取本项目最近一百个班期的配额编辑模板。
+
+认证：客户会话；管理路径另须角色及业务范围校验。
+
+响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
+
+### `POST /api/v1/desk/:id/allocations`
+
+将同一企业的多项配额变更在一个事务中保存。
+
+认证：客户会话；管理路径另须角色及业务范围校验。
+
+| 请求字段 | 必填 | 类型 |
+|---|---|---|
+| `rows` | 是 | array |
+
+响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
+
+### `PUT /api/v1/desk/:id/departures/:departure`
+
+根据企业确认配额维护容量，不能减少至实际占用以下。
+
+认证：客户会话；管理路径另须角色及业务范围校验。
+
+| 请求字段 | 必填 | 类型 |
+|---|---|---|
+| `capacity` | 是 | integer |
+| `evidence` | 是 | string |
+| `version` | 是 | integer |
 
 响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
 

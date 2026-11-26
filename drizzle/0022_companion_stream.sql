@@ -1,0 +1,1 @@
+CREATE TABLE companion_turns(id TEXT PRIMARY KEY,customer_id TEXT NOT NULL REFERENCES customers(id) ON DELETE CASCADE, conversation_id TEXT NOT NULL REFERENCES ai_conversations(id) ON DELETE CASCADE,turn_key TEXT NOT NULL,UNIQUE(customer_id,turn_key));

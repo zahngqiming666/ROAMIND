@@ -1,5 +1,5 @@
 import {hasAdministrativePlace,normalizeAdministrativePlace,localityFromProvider,compareLocations} from './journey-location-model.js';
-import {captureLocation,validateMediaAudioContext} from './journey-media.js';
+import {captureLocation} from './journey-media.js';
 let C;
 const captures=new WeakMap();
 const key=owner=>'youxin:city-lookup-consent:v1:'+owner;
@@ -78,7 +78,7 @@ export async function prepareTravelCapture(form,body){
  body.place=placeOf(form);refresh(s);s.place=body.place;s.change=compareLocations(s.context?.last_location?.place,body.place);
  body.location_pending=!hasAdministrativePlace(body.place);
  // Validate before any new container is created, including media-only audio.
- await validateMediaAudioContext(form,body);
+
  if(s.change.changed&&!s.decision){refresh(s);s.node.scrollIntoView({block:'nearest'});throw Error('这次跨了城市或省份，请选择开始新旅程，或加入已有旅程。');}
  if(s.change.changed&&s.decision?.type==='existing'){
   const id=get(form,'travel_existing')||s.decision.id;if(!s.journeys.some(j=>j.id===id))throw Error('请选择一个可以写入的旅程');selectJourney(form,id,s.journeys);return id;

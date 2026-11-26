@@ -10,7 +10,7 @@ let journey;const saved=[];
 async function composer(){
  if(await page.locator('dialog[open]').count())await page.locator('dialog[open] [aria-label="关闭"]').click();
  await page.goto(base+'/#journey/'+journey.id);await waitForApplication(page,'journey/'+journey.id);
- await page.locator('.yx-record[data-action="jx-record"]').click();await page.locator('#jx-moment-form').waitFor();
+ await page.locator('.sx-record-button[data-action="jx-record"]').click();await page.locator('#jx-moment-form').waitFor();
  return page.locator('#jx-moment-form');
 }
 function waitForCloudMoment(){

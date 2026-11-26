@@ -1,0 +1,62 @@
+[
+  {
+    "file": "0000_dear_havok.sql",
+    "hash": "fa881a0e4efe02880e3689e70b36cb810d024156ff9cee90484e77053ec776c0"
+  },
+  {
+    "file": "0001_windy_nuke.sql",
+    "hash": "47fdbd71556ffcc884bcda48a5d3b38b0996bbcfd8c44d07b4d717d6cf5d410d"
+  },
+  {
+    "file": "0002_local_services.sql",
+    "hash": "0f3e59cc3b19d18cdb5110149cf8da50438c3f70b502fea99b2fd341a111ae13"
+  },
+  {
+    "file": "0003_reservation_segments.sql",
+    "hash": "d2ec932825f9c68176138daa59268f503b31492dea0b2dba42fe20fc98bfa81f"
+  },
+  {
+    "file": "0004_service_reviews.sql",
+    "hash": "bc00db7678cbde14d232b5ef9c190abc17791fc109c727d9ee03d881d779468d"
+  },
+  {
+    "file": "0005_nostalgic_gambit.sql",
+    "hash": "021be8305f7444c8dca7ca93c5b7d4f4edf0ed33f8d8f3e6ced22e9fdaed49a3"
+  },
+  {
+    "file": "0006_petite_pyro.sql",
+    "hash": "a10f11e321f2bc2b20a3df202e0e8d7bb69a6c61fbd2cfdf03f3f4d43a7b45bd"
+  },
+  {
+    "file": "0007_dapper_bug.sql",
+    "hash": "0c2fcc548b3e741140ad96b812944ffa467b0894b965b366727c25cac7986373"
+  },
+  {
+    "file": "0008_married_whistler.sql",
+    "hash": "3bd68611e81861f929b4251bf5af8573524738bcb51cae9668c0f72e85f6d99b"
+  },
+  {
+    "file": "0009_journey.sql",
+    "hash": "0e844c6bb645e2e75575a72dc3b75275b9b386abd7ab453c7c314141c990ae47"
+  },
+  {
+    "file": "0010_journey_media.sql",
+    "hash": "3ee2e59ceab64c1b1cb582287dd7108590b34a4fe91bd649c613aa6a66dbc8dc"
+  },
+  {
+    "file": "0011_journey_collaboration.sql",
+    "hash": "e8fb674e02e225b207cdb48b41633e8b06af3dd6aa47598c01444ad4d3102511"
+  },
+  {
+    "file": "0012_journey_sharing.sql",
+    "hash": "a6b24b037b5e516468c100709eb2a2bdbc8b2b349f293cf07077708107f658a7"
+  },
+  {
+    "file": "0013_journey_services.sql",
+    "hash": "ab2c6ee581db44445aacb5f005c4de8f714a4ef94eea1884ed749ede9f234d0c"
+  },
+  {
+    "file": "0014_journey_copy.sql",
+    "hash": "8100a8c9f673e0a954e773d1c8477644470f4d1d9f1b9a5d90f8f5ccdcb74a44"
+  }
+]

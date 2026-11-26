@@ -1,0 +1,58 @@
+[
+  {
+    "Path": "C:\\Users\\鑫宝宝\\Documents\\Codex\\2026-11-05\\new-chat-3\\work\\youxin-platform-v1.5.1\\drizzle\\0000_dear_havok.sql",
+    "Hash": "FA881A0E4EFE02880E3689E70B36CB810D024156FF9CEE90484E77053EC776C0"
+  },
+  {
+    "Path": "C:\\Users\\鑫宝宝\\Documents\\Codex\\2026-11-05\\new-chat-3\\work\\youxin-platform-v1.5.1\\drizzle\\0001_windy_nuke.sql",
+    "Hash": "47FDBD71556FFCC884BCDA48A5D3B38B0996BBCFD8C44D07B4D717D6CF5D410D"
+  },
+  {
+    "Path": "C:\\Users\\鑫宝宝\\Documents\\Codex\\2026-11-05\\new-chat-3\\work\\youxin-platform-v1.5.1\\drizzle\\0002_local_services.sql",
+    "Hash": "0F3E59CC3B19D18CDB5110149CF8DA50438C3F70B502FEA99B2FD341A111AE13"
+  },
+  {
+    "Path": "C:\\Users\\鑫宝宝\\Documents\\Codex\\2026-11-05\\new-chat-3\\work\\youxin-platform-v1.5.1\\drizzle\\0003_reservation_segments.sql",
+    "Hash": "D2EC932825F9C68176138DAA59268F503B31492DEA0B2DBA42FE20FC98BFA81F"
+  },
+  {
+    "Path": "C:\\Users\\鑫宝宝\\Documents\\Codex\\2026-11-05\\new-chat-3\\work\\youxin-platform-v1.5.1\\drizzle\\0004_service_reviews.sql",
+    "Hash": "BC00DB7678CBDE14D232B5EF9C190ABC17791FC109C727D9EE03D881D779468D"
+  },
+  {
+    "Path": "C:\\Users\\鑫宝宝\\Documents\\Codex\\2026-11-05\\new-chat-3\\work\\youxin-platform-v1.5.1\\drizzle\\0005_nostalgic_gambit.sql",
+    "Hash": "021BE8305F7444C8DCA7CA93C5B7D4F4EDF0ED33F8D8F3E6CED22E9FDAED49A3"
+  },
+  {
+    "Path": "C:\\Users\\鑫宝宝\\Documents\\Codex\\2026-11-05\\new-chat-3\\work\\youxin-platform-v1.5.1\\drizzle\\0006_petite_pyro.sql",
+    "Hash": "A10F11E321F2BC2B20A3DF202E0E8D7BB69A6C61FBD2CFDF03F3F4D43A7B45BD"
+  },
+  {
+    "Path": "C:\\Users\\鑫宝宝\\Documents\\Codex\\2026-11-05\\new-chat-3\\work\\youxin-platform-v1.5.1\\drizzle\\0007_dapper_bug.sql",
+    "Hash": "0C2FCC548B3E741140AD96B812944FFA467B0894B965B366727C25CAC7986373"
+  },
+  {
+    "Path": "C:\\Users\\鑫宝宝\\Documents\\Codex\\2026-11-05\\new-chat-3\\work\\youxin-platform-v1.5.1\\drizzle\\0008_married_whistler.sql",
+    "Hash": "3BD68611E81861F929B4251BF5AF8573524738BCB51CAE9668C0F72E85F6D99B"
+  },
+  {
+    "Path": "C:\\Users\\鑫宝宝\\Documents\\Codex\\2026-11-05\\new-chat-3\\work\\youxin-platform-v1.5.1\\drizzle\\0009_journey.sql",
+    "Hash": "0E844C6BB645E2E75575A72DC3B75275B9B386ABD7AB453C7C314141C990AE47"
+  },
+  {
+    "Path": "C:\\Users\\鑫宝宝\\Documents\\Codex\\2026-11-05\\new-chat-3\\work\\youxin-platform-v1.5.1\\drizzle\\0010_journey_media.sql",
+    "Hash": "3EE2E59CEAB64C1B1CB582287DD7108590B34A4FE91BD649C613AA6A66DBC8DC"
+  },
+  {
+    "Path": "C:\\Users\\鑫宝宝\\Documents\\Codex\\2026-11-05\\new-chat-3\\work\\youxin-platform-v1.5.1\\drizzle\\0011_journey_collaboration.sql",
+    "Hash": "E8FB674E02E225B207CDB48B41633E8B06AF3DD6AA47598C01444AD4D3102511"
+  },
+  {
+    "Path": "C:\\Users\\鑫宝宝\\Documents\\Codex\\2026-11-05\\new-chat-3\\work\\youxin-platform-v1.5.1\\drizzle\\0012_journey_sharing.sql",
+    "Hash": "A6B24B037B5E516468C100709EB2A2BDBC8B2B349F293CF07077708107F658A7"
+  },
+  {
+    "Path": "C:\\Users\\鑫宝宝\\Documents\\Codex\\2026-11-05\\new-chat-3\\work\\youxin-platform-v1.5.1\\drizzle\\0013_journey_services.sql",
+    "Hash": "AB2C6EE581DB44445AACB5F005C4DE8F714A4EF94EEA1884ED749EDE9F234D0C"
+  }
+]

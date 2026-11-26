@@ -1,6 +1,6 @@
 {
-  "name": "youxin-platform",
-  "version": "1.5.1",
+  "name": "roamind-platform",
+  "version": "2.0.1-local.1",
   "private": true,
   "engines": {
     "node": ">=24.22.0"
@@ -25,7 +25,10 @@
     "test:browser:services": "node tests/services-browser.mjs",
     "test:browser:completion": "node tests/completion-browser.mjs",
     "test:browser:visual": "node tests/visual-browser.mjs",
-    "notebooks:sync": "node scripts/sync-notebook-model.mjs"
+    "notebooks:sync": "node scripts/sync-notebook-model.mjs",
+    "start:local": "node scripts/start-local.mjs",
+    "start:lan": "node scripts/start-local.mjs --lan",
+    "start:demo": "node scripts/demo.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

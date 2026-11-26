@@ -1,3 +1,4 @@
+import {memoryAllowed,memorySearch,providerEnv} from './companion.js';
 import {fail,str,parse,now,date} from './core.js';
 import {createJourneyConversation} from './journey-dialogue.js';
 import {journeyAccess,guardJourneyAccess} from './journey-core.js';
@@ -25,8 +26,14 @@ async function handoff(c,conversation,slots,message,context){if(conversation.han
 export async function runDialogue(c,b,fetcher=fetch){
  cleanup(c);const conversation=await owned(c,b.conversation_id);if(!conversation.journey_id&&!conversation.archived_at&&conversation.message_count>=100)fail(409,'DIALOGUE_LIMIT','此会话已达100轮，请新建会话');const message=str(b.message,'消息',2000),safe=redact(message);let context=parse(conversation.business_context);
  if(b.order_id)context=await business(c,str(b.order_id,'订单编号',100),b.line||'diy');else if(context.id)context=await business(c,context.id,context.line);
+ if(conversation.model_consent)c.env=await providerEnv(c);
  let slots=ruleSlots(safe,parse(conversation.slots)),answer,mode,sources=[],taskId=conversation.handoff_task_id,modelUsed=false;
- if(/退款|退费|变更|改期|合同|投诉|紧急|危险|受伤|救命/.test(safe)){taskId=await handoff(c,conversation,slots,safe,context);answer='这项问题需要人工核实，已建立客服跟进任务。紧急安全情况请立即联系当地紧急服务，请勿等待在线回复。退款、合同和履约以人工核验结果为准。';mode='human_handoff'}
+ if(/回忆|手账|我以前|那次旅行|上次和|过去的|录过|想起|帮我找|和妈妈一起旅行/.test(safe)){
+  slots=parse(conversation.slots);mode='memory_lookup';
+  if(!await memoryAllowed(c))answer='可以在「模型与记忆设置」授权我检索片刻，也可以直接在回忆页查找。';
+  else {const hit=await memorySearch(c,safe,conversation.journey_id);sources=hit.items.slice(0,8).map(m=>({type:'moment',id:m.id}));answer=hit.ambiguous_person?'你说的是哪位同行者？告诉我当时记录的称呼就好。':sources.length?'找到一些可能相关的原始片刻。你可以打开看看，哪一条更接近你想起的那次？':'还没有找到相符的原始片刻。你记得一个地点、称呼，或当时写下的几个字吗？';}
+ }else if(/故人|思念|舍不得|告别|错过|独处|为什么出发/.test(safe)){slots=parse(conversation.slots);mode='reflection';answer='如果愿意说，你最先想起的是一个地方、一句话，还是当时的某个细节？';}
+ else if(/退款|退费|变更|改期|合同|投诉|紧急|危险|受伤|救命/.test(safe)){taskId=await handoff(c,conversation,slots,safe,context);answer='这项问题需要人工核实，已建立客服跟进任务。紧急安全情况请立即联系当地紧急服务，请勿等待在线回复。退款、合同和履约以人工核验结果为准。';mode='human_handoff'}
  else if(context.id){answer='订单当前状态：'+context.status+'；订单金额 '+(context.total_cents/100).toFixed(2)+' 元。具体安排请查看原订单详情，当前对话没有确认付款、退款或修改订单。';mode='business_record';sources=[{type:context.line,id:context.id}]}
  else{
  const articles=await c.all("SELECT * FROM knowledge_articles WHERE status='published' AND verified_at IS NOT NULL AND verified_at<=? AND expires_at>? ORDER BY updated_at DESC LIMIT 100",now(),now()),matches=articles.map(a=>({...a,matching:parse(a.keywords,[]).filter(k=>typeof k==='string'&&k.length<=80&&safe.includes(k))})).filter(a=>a.matching.length).slice(0,10);

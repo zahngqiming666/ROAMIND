@@ -1,7 +1,7 @@
 import {beginJourneyDialogue} from './dialogue-ui.js';
 import {dateSpanPage} from './journey-model.js';
 import {createDraftStore, momentPayload, localTimeFields, ensureQuickJourney} from './journey-drafts.js';
-import {initJourneyMedia,mediaMarkup,localMediaMarkup,mediaComposerMarkup,mountJourneyMedia,unmountMedia,openMediaComposer,prepareMediaComposer,completeMediaComposer,validateMediaAudioContext,mediaDraftIds,hasMediaDraft,mediaAction,mediaChange} from './journey-media.js';
+import {initJourneyMedia,mediaMarkup,localMediaMarkup,mediaComposerMarkup,mountJourneyMedia,unmountMedia,openMediaComposer,prepareMediaComposer,completeMediaComposer,mediaDraftIds,hasMediaDraft,mediaAction,mediaChange} from './journey-media.js';
 import {initJourneyOffline,offlineRequest,offlineOwnerChanged,offlineStatus,syncJourneyOffline,resolveOfflineConflict,invalidateOfflineJourney,reauthorizeOfflineJourney} from './journey-offline.js';
 import {initJourneyCollaboration,isCollaborationPage,collaborationPage,collaborationAction,collaborationSubmit} from './journey-collaboration.js';
 import {initJourneySharing,isSharingPage,sharingPage,sharingAction,sharingSubmit,sharingInput,sharingChange,mountJourneySharing} from './journey-sharing.js';
@@ -339,7 +339,7 @@ export async function journeySubmit(form) {
       const body=momentPayload(value,{allowPendingMedia:!!media?.mediaPending});if(media)body._offline_media={mediaDraft:media.mediaDraft,mediaPending:media.mediaPending};
       if(id&&body.location_pending&&hasAdministrativePlace(body.place))body.location_pending=false;
       const captureJourney=id?value.journey_id:await prepareTravelCapture(form,body);
-      await validateMediaAudioContext(form,body);
+
       if(id){result=await request('/moments/'+url(id),'PATCH',{...body,version:Number(form.dataset.version)},owner);}
       else{const journeyId=captureJourney||value.journey_id||(await ensureQuickJourney((path,method='GET',body)=>request(path,method,body,owner),owner,drafts,()=>who()===owner)).id;assertOwner(owner);result=await request('/journeys/'+url(journeyId)+'/moments','POST',{...body,client_id:value.client_id},owner);}
     }else if(form.id==='jx-day-form'){

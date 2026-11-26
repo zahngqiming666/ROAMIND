@@ -21,10 +21,10 @@ async function photo(f,persona='traveler'){
  for(let i=0;i<Math.ceil(bytes.length/s.chunk_size);i++)await f.call('/journey-media/uploads/'+s.item.id+'/chunks/'+i,'PUT',{base64:bytes.subarray(i*s.chunk_size,(i+1)*s.chunk_size).toString('base64')},persona);
  return (await f.call('/journey-media/uploads/'+s.item.id+'/complete','POST',{},persona)).item.id;
 }
-test('four app destinations keep records first and the capture action separate',()=>{
+test('three navigation links keep recollection first and the capture action separate',()=>{
  const html=appMobileNav('moments');
- for(const [route,label] of [['moments','瞬间'],['services','游心服务'],['tours','跟团旅行'],['profile','我的']])assert.match(html,new RegExp('href="#'+route+'"[^>]*[\\s\\S]*?'+label));
- assert.match(html,/data-action="jx-record"/);
+ for(const [route,label] of [['moments','回忆'],['tours','跟团'],['services','游心服务']])assert.match(html,new RegExp('href="#'+route+'"[^>]*[\\s\\S]*?'+label));
+ assert.equal((html.match(/class="yx-dock-item /g)||[]).length,3);assert.doesNotMatch(html,/href="#profile"/);assert.match(html,/data-action="jx-record"/);
  for(const [page,area]of [['moment','moments'],['memory-year','journeys'],['journey','journeys'],['tour-order','tours'],['service-request','services']])assert.equal(shellArea(page),area);
  const header=appHeader('moments',{me:{customer:{name:'小林'}}});
  assert.match(header,/href="#assistant"/);assert.match(header,/问问游心/);assert.match(header,/href="#journeys"/);assert.match(header,/href="#memory-search"/);assert.match(header,/游心 · 搜索记录/);assert.doesNotMatch(header,/yx-section-switch/);

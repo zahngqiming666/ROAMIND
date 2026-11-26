@@ -223,3 +223,5 @@ dialog .btn.rust{background:var(--ui-solid)!important;color:var(--ui-on-solid)!i
  .jx-memory-settings .jx-form-grid,.jx-memory-today-form .jx-form-grid{grid-template-columns:minmax(0,1fr)}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.roamind-header-tools{display:flex;align-items:center;justify-content:flex-end;gap:6px}.roamind-profile{display:grid;place-items:center;width:44px;height:44px}.roamind-profile img{width:30px;height:30px;border-radius:50%}.sx-reference-dock .yx-bottom-nav{grid-template-columns:repeat(3,minmax(0,1fr))}.memory-source{display:block;min-height:44px;padding:10px 0;color:inherit;text-decoration:underline}
