@@ -1,4 +1,4 @@
-param([switch]$Lan,[int]$Port=4317)
+﻿param([switch]$Lan,[int]$Port=4317)
 $ErrorActionPreference='Stop'
 $root=$PSScriptRoot
 $runtimeRoot=Join-Path $env:USERPROFILE '.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe'

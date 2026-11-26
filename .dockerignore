@@ -7,3 +7,10 @@ work
 远程连接
 .wrangler
 .sites-runtime
+.next
+android
+miniprogram
+deliverables
+*.jks
+*.keystore
+*.key

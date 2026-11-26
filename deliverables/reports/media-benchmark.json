@@ -1,0 +1,223 @@
+{
+  "started_at": "2026-11-26T18:29:47.517Z",
+  "environment": {
+    "node": "v24.22.0",
+    "os": "win32",
+    "release": "10.0.26300",
+    "arch": "x64",
+    "cpu": "AMD Ryzen 9 7900X 12-Core Processor            ",
+    "logical_cpus": 24,
+    "system_memory_mib": 31850.24
+  },
+  "storage": [
+    {
+      "phase": "empty_after_migrations_and_accounts",
+      "private_object_files": 0,
+      "private_object_bytes": 0,
+      "sqlite_including_wal_shm_bytes": 3909696,
+      "rss": 78127104,
+      "high_water_rss": 83025920
+    },
+    {
+      "phase": "upload_batch_1",
+      "private_object_files": 588,
+      "private_object_bytes": 30228592,
+      "sqlite_including_wal_shm_bytes": 8277832,
+      "rss": 110555136,
+      "high_water_rss": 120238080
+    },
+    {
+      "phase": "upload_batch_2",
+      "private_object_files": 1176,
+      "private_object_bytes": 60449504,
+      "sqlite_including_wal_shm_bytes": 10289184,
+      "rss": 114917376,
+      "high_water_rss": 122560512
+    },
+    {
+      "phase": "upload_batch_3",
+      "private_object_files": 1564,
+      "private_object_bytes": 84752771,
+      "sqlite_including_wal_shm_bytes": 12345472,
+      "rss": 149696512,
+      "high_water_rss": 164409344
+    },
+    {
+      "phase": "upload_batch_4",
+      "private_object_files": 2152,
+      "private_object_bytes": 114970803,
+      "sqlite_including_wal_shm_bytes": 14274688,
+      "rss": 164302848,
+      "high_water_rss": 171180032
+    },
+    {
+      "phase": "after_logical_delete",
+      "private_object_files": 2152,
+      "private_object_bytes": 114970803,
+      "sqlite_including_wal_shm_bytes": 14782880,
+      "rss": 191180800,
+      "high_water_rss": 229445632
+    },
+    {
+      "phase": "after_physical_cleanup",
+      "private_object_files": 0,
+      "private_object_bytes": 0,
+      "sqlite_including_wal_shm_bytes": 14823840,
+      "rss": 197533696,
+      "high_water_rss": 229445632
+    }
+  ],
+  "batches": [
+    {
+      "concurrency": 1,
+      "files": 80,
+      "chunks": 508,
+      "elapsed_ms": 11289.8,
+      "upload_file_latency": {
+        "count": 80,
+        "p50_ms": 81.21,
+        "p95_ms": 619.2,
+        "max_ms": 725.43
+      }
+    },
+    {
+      "concurrency": 2,
+      "files": 80,
+      "chunks": 508,
+      "elapsed_ms": 10551.07,
+      "upload_file_latency": {
+        "count": 80,
+        "p50_ms": 155.11,
+        "p95_ms": 1185.26,
+        "max_ms": 1353.86
+      }
+    },
+    {
+      "concurrency": 4,
+      "files": 80,
+      "chunks": 508,
+      "elapsed_ms": 10194.24,
+      "upload_file_latency": {
+        "count": 80,
+        "p50_ms": 289.71,
+        "p95_ms": 2264.74,
+        "max_ms": 2627.03
+      }
+    },
+    {
+      "concurrency": 8,
+      "files": 80,
+      "chunks": 508,
+      "elapsed_ms": 9665.46,
+      "upload_file_latency": {
+        "count": 80,
+        "p50_ms": 560.82,
+        "p95_ms": 4121.58,
+        "max_ms": 4724.13
+      }
+    }
+  ],
+  "workload": {
+    "files": 320,
+    "unique_sha256": 320,
+    "accounts": 16,
+    "formatted_content": {
+      "image/png": {
+        "files": 192,
+        "bytes": 14599776,
+        "chunks": 576
+      },
+      "audio/wav": {
+        "files": 96,
+        "bytes": 9732224,
+        "chunks": 336
+      },
+      "video/mp4": {
+        "files": 32,
+        "bytes": 36108384,
+        "chunks": 1120
+      }
+    },
+    "original_bytes": 60440384,
+    "chunks": 2032,
+    "chunk_bytes": 32768,
+    "upload_wall_ms": 43024.93,
+    "read_and_verify_wall_ms": 545.93,
+    "read_delete_concurrency": 8
+  },
+  "results": {
+    "full_sha256_verified": 320,
+    "range_hashes_verified": 320,
+    "full_integrity_fraction": 1,
+    "owner_libraries_checked": 16,
+    "pages_checked": 48,
+    "post_delete_read_404": 320,
+    "accounts_with_zero_quota_and_empty_library": 16,
+    "explicit_cleanup_passes": 12,
+    "objects_cleaned_by_explicit_job": 2152,
+    "private_object_files_remaining": 0
+  },
+  "latency": {
+    "put_one_chunk": {
+      "count": 2032,
+      "p50_ms": 38.63,
+      "p95_ms": 121.18,
+      "max_ms": 188.9
+    },
+    "complete_file": {
+      "count": 320,
+      "p50_ms": 50.01,
+      "p95_ms": 237.04,
+      "max_ms": 1287.83
+    },
+    "upload_one_file": {
+      "count": 320,
+      "p50_ms": 259.3,
+      "p95_ms": 1289.68,
+      "max_ms": 4724.13
+    },
+    "list_library_page": {
+      "count": 48,
+      "p50_ms": 0.74,
+      "p95_ms": 1.96,
+      "max_ms": 6.2
+    },
+    "read_full_file": {
+      "count": 320,
+      "p50_ms": 5.99,
+      "p95_ms": 12.03,
+      "max_ms": 24.61
+    },
+    "read_4k_range": {
+      "count": 320,
+      "p50_ms": 5.61,
+      "p95_ms": 10.58,
+      "max_ms": 28.85
+    },
+    "delete_file": {
+      "count": 320,
+      "p50_ms": 30.58,
+      "p95_ms": 51.38,
+      "max_ms": 68.53
+    },
+    "maintenance_pass": {
+      "count": 12,
+      "p50_ms": 411.89,
+      "p95_ms": 438.16,
+      "max_ms": 438.16
+    }
+  },
+  "memory": {
+    "server_peak_rss_mib": 218.82,
+    "load_generator_peak_rss_mib": 174.47
+  },
+  "scope": [
+    "Real localhost HTTP and bearer accounts, server/local.mjs --production, application rate and size limits, SQLite WAL and private filesystem objects. No provider calls or external storage.",
+    "File bytes are synthetic. PNG pixels and PCM tones vary per item. MP4 items reuse the same bundled CC0 clip with a valid unique free box. All 320 files have distinct hashes.",
+    "Client file generation and SHA calculation are excluded from individual upload latency. Full-read and range timing includes response body consumption; the independent client digest check follows. Nearest-rank percentiles, no warm-up exclusion.",
+    "Storage snapshots count logical bytes in regular files, including original and retired chunk objects until maintenance runs. SQLite sizes include WAL and SHM; tombstones remain after logical deletion. Default service maintenance and extra calls to the same real cleanup job can both delete retired bytes.",
+    "The OS page cache is warm. These measurements cover this machine and workload; mobile decode/render, slow networks, maximum-size video, S3 and multi-host deployment need separate measurements."
+  ],
+  "temporary_directory_removed": true,
+  "completed_at": "2026-11-26T18:30:41.536Z"
+}

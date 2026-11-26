@@ -16,6 +16,7 @@ build/
 local.properties
 deliverables/*.zip
 deliverables/*.apk
+deliverables/SHA256SUMS.txt
 *.pid
 .DS_Store
 project.private.config.json

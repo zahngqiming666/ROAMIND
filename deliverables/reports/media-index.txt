@@ -1,0 +1,10 @@
+✔ 真实 PNG 上传、本人可见、手工确认与改正可检索，解绑和删除源片刻清除说明 (219.1843ms)
+✔ 单项同意、供应商故障、隔离的 Qwen 协议替身、草稿不入库 (139.1444ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 650.1649

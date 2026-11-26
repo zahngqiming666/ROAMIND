@@ -1,0 +1,12 @@
+✔ the Docker entrypoint ships every literal local runtime import without copying private/test directories (66.2035ms)
+✔ the container Node version is pinned to the verified minimum and the complete private store stays on its data volume (0.6379ms)
+✔ 默认超级管理员无授权；只在本人的进行中工单指定受理人和原始字段，每读留痕 (108.0232ms)
+✔ 授权对版本、撤销、过期、工单状态/负责人、工作人员停用和源删除实时生效 (66.8644ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 542.7549

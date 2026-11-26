@@ -1,0 +1,993 @@
+ok 1 - 项目资料审核、旧版发布快照、跨企业授权、撤权重放
+ok 2 - 跟团真实配额、并行争用、订单转换不重复占位、取消释放、旧人工班期兼容
+ok 3 - 项目经理送审封面，仅发布版本能读，企业失效或撤下立即关闭图片路径
+    ok 1 - 选择跟团而缺少出行日期时明确失败，不降级为无日期承诺
+    ok 2 - 原生表单确实传递产品线、日期、人数、自由度与预算，返回真实线路
+    ok 3 - 跟团反馈使用产品ID写入本次推荐记录，不误传SKU；详情进入正确页面
+    ok 4 - 首页只读取入口配置，体验目录失败不应拖垮首页
+    ok 5 - 住宿入口在已打开的发现标签中真正应用类别，不止切换页面
+    ok 6 - 首页跟团记录入口直接到报名合同列表，不误入线路目录
+    ok 7 - 体验接口实际支持预算、季节、人群、时长与预约状态组合过滤
+ok 4 - 文档对照：原生小程序推荐、入口与后端真实闭环
+ok 5 - 15 day schedule is private, optional reason, cancellable by exact version and never immediately deactivates
+ok 6 - due cleanup hard deletes personal prose/media/caches, preserves foreign authored records and can repeat safely
+ok 7 - storage failure retains cleanup metadata for retry while the expired account is unreadable
+ok 8 - an in-flight late put cannot leave an orphan after deletion or resurrect media
+ok 9 - a late put with failed immediate removal reopens cleanup and preserves its storage key until retry
+ok 10 - real active service and work identities block scheduling; completed financial rows are retained with prose minimized
+ok 11 - pending deletion blocks new commercial data and an external late obligation cancels deletion without locking the account
+ok 12 - commit-time guard rejects a slow write after its owner was purged
+ok 13 - WeChat public login cannot create a session after deletion wins its delayed commit
+ok 14 - completed custom and tour financial chains retain real amounts without identity, contracts, snapshots or uniqueness collisions
+ok 15 - old native Bearer receives only the deletion code even after normal session expiry; hash receipts expire 30 days after completion
+ok 16 - appearance defaults to live system mode, never the removed roamind override
+ok 17 - manual appearance survives system changes; system selection resumes them
+ok 18 - blocked storage does not prevent switching or applying the system choice
+ok 19 - cross-tab preference changes and removals update the active page; dispose releases listeners
+ok 20 - returning from a detail restores the collection position without carrying reading state across identities
+ok 21 - refresh keeps the current position and reading state has a bounded lifetime without storing private text
+    ok 1 - 空目录与接入状态真实
+    ok 2 - 未登录请求被拒绝，不能伪造生产开发身份
+    ok 3 - 非法日期和预算拒绝，错误可理解
+    ok 4 - 创建真实需求并保留主负责人
+    ok 5 - 重复提交相同幂等键返回同一记录；键不能换内容
+    ok 6 - 游客不能访问管理接口
+    ok 7 - 授予兼职角色，默认离线且无客户数据权限
+    ok 8 - 离线/暂停人员不能接单，在线授权按范围生效
+    ok 9 - 兼职可交接任务，原授权撤销，有审计
+    ok 10 - 建立供应商不会自动公开；资质是核验前置
+    ok 11 - 服务与供应商分开管理，只有核验发布后可见
+    ok 12 - 预约仅形成申请，重复键不重复预约
+    ok 13 - 不能跳过供应商确认状态机；不能为未确认服务报价
+    ok 14 - 容量未核实前，不能确认服务；之后真实占用容量
+    ok 15 - 报价版本及费用分项真实，其他用户不能查看
+    ok 16 - 拒绝未确认条款、过期报价及部分确认失败
+    ok 17 - 接受有效报价后创建正式订单，到店付不伪造付款
+    ok 18 - 用户只能访问自己的订单及行程，前端不能直接改状态
+    ok 19 - 微信付款及回调关闭时不能记入伪造付款
+    ok 20 - 服务安排变更保留新旧差异
+    ok 21 - 履约完成前不能评价；完成状态不得跳级
+    ok 22 - 真实完成订单才可评价，防止重复与跨用户评价
+    ok 23 - 投诉全链路、用户反馈与责任分开记录
+    ok 24 - 站内提醒幂等触发，送达不等于已读
+    ok 25 - 地脉事件幂等入库且没有客户个人信息
+    ok 26 - 外部同步失败保留错误，支持人工重试与恢复
+    ok 27 - 在地发现声明与重复资源检测
+    ok 28 - 发现者审核和奖励均须人工审核且防重复
+    ok 29 - 空知识库诚实降级并创建人工任务，关键交易不自动执行
+    ok 30 - 核验知识有来源及有效期
+    ok 31 - 推荐使用真实资源和手动目的地，不伪造定位
+    ok 32 - 撤销定位和行为反馈授权后，停止定位且清除历史
+    ok 33 - 核验过期、暂停、人数与日期限制硬性过滤推荐
+    ok 34 - 兼职权限到期即时失效
+    ok 35 - 跨站请求、缺失幂等键和敏感文件访问受限
+ok 22 - 游心真实业务闭环与异常验收（隔离内存库，不含生产种子数据）
+    ok 1 - 并发重复需求使用同一幂等键仅创建一条
+    ok 2 - 并发重复预约同一幂等键仅创建一条
+    ok 3 - 并发确认不会超卖；失败批次完整回滚
+    ok 4 - 报价并发接受只产生一个正式订单
+    ok 5 - 银行收款须有真实流水与凭证；金额不能重复、超收或越权
+    ok 6 - 供应商临时取消后标记异常并释放容量；不伪造替代服务
+    ok 7 - 取消与退款分别记账；退款总额不能超过原收款
+    ok 8 - 抢单原子认领、离线与暂停限制
+    ok 9 - 超时任务只升级一次并通知管理员
+    ok 10 - 私有文件受鉴权控制且拒绝伪装类型
+    ok 11 - 取消订单不发送服务提醒；报价过期作业保留审计且重复执行不重复
+    ok 12 - 数据库备份可在新实例恢复，外键与记录完整
+ok 23 - 并发、资金、异常履约与存储
+ok 24 - 所有实际写接口都有明确字段契约
+ok 25 - OpenAPI 路径、方法和请求幂等头与实际路由一致
+ok 26 - 小程序页面、模块语法和模板事件静态检查（不等同真机编译）
+ok 27 - 默认配置和部署包没有真实商户、默认生产会话或客户端密钥
+ok 28 - the Docker entrypoint ships every literal local runtime import without copying private/test directories
+ok 29 - the container Node version is pinned to the verified minimum and the complete private store stays on its data volume
+ok 30 - immediate send presents one welcome before user and reply and ignores duplicate submission
+ok 31 - failure retains original draft and retry reuses one pending message
+ok 32 - late history response cannot overwrite a sent turn
+ok 33 - response from prior account is discarded after account change
+ok 34 - web reload restores conversation, draft and read position in same account only
+ok 35 - web remotely deleted or expired conversation cannot remain visible from cached snapshot
+ok 36 - new web conversation starts with model consent off
+ok 37 - journey selection resets current chat and opens the matching private history
+ok 38 - compact composer contains only input, send and error; consent and history live in header controls
+ok 39 - assistant reentry discovers a newly created journey but preserves manually reopened archives on later entry
+ok 40 - first AI entry returns to exact origin \#service-request/single
+ok 41 - first AI entry returns to exact origin \#service-order/booking-1
+ok 42 - first AI entry returns to exact origin \#tour/tour-1
+ok 43 - direct AI entry and legacy bare Journey route fall back to valid records page
+ok 44 - recommended service return preserves original caller, subsequent independent service entry captures new origin
+ok 45 - tour recommendation return keeps original entry even after service page reload
+ok 46 - other account never inherits a previous account recommendation return marker
+ok 47 - service handoff rejects other-account draft before filling form
+ok 48 - service handoff validates selected actual SKU and preserves known user context
+ok 49 - service handoff rejects legacy draft with no known account owner
+ok 50 - real replies produce a dot and only the displayed assistant IDs clear it durably
+ok 51 - reading one conversation does not read another and deleted history clears its own dot
+ok 52 - late messages cannot enter another account and read state is partitioned
+ok 53 - persistent dialogue merges bounded slots, asks missing questions and remains owner-only
+ok 54 - risk handoff creates real staff task without any monetary action and is bounded per conversation
+ok 55 - verified knowledge renders source text, never model text or expired draft articles
+ok 56 - domestic inference requires consent and projects no raw contact, customer or business identity
+ok 57 - one-slot followup fills missing end date instead of replacing start; raw identity never leaves knowledge selector
+ok 58 - business context is strictly owned even for staff; tour identity never passed to model
+ok 59 - message history, turns and active sessions are bounded; deletion cascades messages
+ok 60 - knowledge withdrawn while model selects cannot be rendered as current evidence
+ok 61 - domestic provider configuration fails closed and refuses nonofficial URLs
+ok 62 - JSON request contains only projected redacted facts and no executable tools
+ok 63 - invented ids, free text, unknown keys, malformed JSON and truncated output reject
+ok 64 - retries only retryable HTTP errors, bounded oversized responses reject
+ok 65 - candidate reasons and extracted travel facts require server-known permitted values
+ok 66 - travel extraction rejects invented people, budget, date and input-injected unknown result fields
+ok 67 - budget extraction cannot match a suffix of a different amount
+ok 68 - three navigation links keep recollection first and the capture action separate
+ok 69 - the fourth tab resolves to the service gateway with reachable actual service modes
+ok 70 - unsynced local records respect media filters instead of leaking into every tab
+ok 71 - tour filter restores the stored cents budget in yuan for the next search
+ok 72 - gallery filters cover the complete private result set and paginate without losing scope
+ok 73 - collection covers and counts reveal only authorized visible moments and remove withdrawn content
+ok 74 - legacy audio records remain readable without inventing a location or remark
+ok 75 - a sound is a complete private Moment in direct and offline writes
+ok 76 - only confirmed deletion can target a cached owner for erasure; generic suspension only locks it
+ok 77 - review: cross-tab logout while offline invalidates a previously started identity refresh
+ok 78 - review: a delayed login response cannot restore private identity after the user already logged out
+ok 79 - review: explicit logout rejects a delayed identity verification without restoring local persistence
+ok 80 - review: different Bearer tabs keep separate verified profiles and never overwrite the shared Cookie identity
+ok 81 - review: a Bearer profile is bound to its token and cannot fall back to another token or Cookie account offline
+ok 82 - review: a Cookie storage event invalidates late verification without deleting the newly active profile
+ok 83 - review: changing a Bearer token while identity is in flight cannot persist the previous response
+ok 84 - review: unavailable tab storage cannot silently place a Bearer profile in shared localStorage
+ok 85 - copy login return is consumed once and cannot redirect to another origin or unrelated private route
+ok 86 - private Journey requests bind their expected owner without inventing authentication
+ok 87 - verified identity reopens locally with minimum profile and no staff powers or credentials
+ok 88 - 401/403 do not recover an old identity and logout invalidates a late successful load
+ok 89 - identity verification rejects account changes and never silently authorizes uploads as a new owner
+ok 90 - storage failure does not turn an unverified first visit into an offline signed-in session
+ok 91 - late verification of an offline restored account cannot replace a newly verified account on disk
+ok 92 - native review: the most recently opened card wins when detail requests finish out of order
+ok 93 - native review: hiding during Journey navigation prevents the late container response from opening
+ok 94 - native review: returning before an in-flight Moment resolves cancels its presentation
+ok 95 - native review: revocation clears the canvas and an old shared response cannot restore its content
+ok 96 - native review: a hidden retained composer remains scoped to its original account after presentation reset
+ok 97 - native canvas places only loaded real records and preserves photo proportions
+ok 98 - canvas controls and real scale events are bounded, restore per collection, clear across account
+ok 99 - opening authenticated detail and returning restores collection scroll and canvas mode
+ok 100 - hide during pending detail prevents late private detail from opening
+ok 101 - composer drawer closes through existing draft retention and reduced motion is explicit
+ok 102 - context menu calls existing destination and never creates another business action
+ok 103 - four native destinations and composer remain reachable from custom dock
+ok 104 - measured native image proportions update actual canvas without writing to source records
+ok 105 - canvas view does not duplicate full original history or attachment payloads into setData
+ok 106 - zoom keeps the chosen content point under the same viewport point
+ok 107 - packing contains exactly the real loaded cards and preserves their proportions
+ok 108 - camera clamp prevents losing a small collection outside the viewport
+ok 109 - canvas geometry restores within one account and clears immediately on identity changes
+ok 110 - releasing outside the canvas clears an uncaptured pointer and native image drag is prevented
+ok 111 - native member editor chooses visibility independently and defaults each new Moment private
+ok 112 - viewer cannot open a new Moment in a shared Journey or select it from the composer
+ok 113 - revocation drops remote shared cache, keeps personal originals and retains unsent own content
+ok 114 - offline personal archive does not mix another author cached from a shared timeline
+ok 115 - controller clears revoked remote display and downloads, while a personal original remains available
+ok 116 - lost membership queued text can be deliberately copied to a personal Journey without retrying the revoked operation
+ok 117 - collaboration module exists for explicit online invitations and bilateral identity links
+ok 118 - invitation retry preserves the mutation key, version and expected owner without pretending offline success
+ok 119 - a late collaboration response from another session never becomes an accepted invitation
+ok 120 - account association uses separate known-member request and mutual response APIs
+ok 121 - native member panel sends a target invitation only after ACK and keeps pending distinct from membership
+ok 122 - non-owner cannot manage another member and an owner cannot leave an ownerless container
+ok 123 - rejoining reopens only the Journey access gate and preserves genuine personal deletion tombstones
+ok 124 - revocation epoch rejects a late successful shared read even after another invitation was accepted
+ok 125 - 409 copy starts private rather than inheriting the source member visibility
+ok 126 - another native page revoking then reauthorizing access invalidates the first page in-flight read
+ok 127 - an expired invitation rejection does not mark it accepted or authorize its Journey
+ok 128 - a formerly shared Moment changed to private clears its open content after an authoritative 404
+ok 129 - review: 0000 through 0010 migration bytes still match the pre-Batch5 snapshot
+ok 130 - review: applying 0011 to an actual 0010 database preserves live and deleted legacy companions without fabricating consent
+ok 131 - review: 0011 snapshot columns, indexes, foreign keys and checks match the migrated database
+ok 132 - review: a removal receipt cannot claim the member is removed after that member rejoined
+ok 133 - review: old accepted receipt must not return its stale editor membership after downgrade
+ok 134 - review: leave revokes an in-flight media read and rejoin as viewer does not restore old sharing or creation rights
+ok 135 - Moment visibility is private unless its author explicitly chooses active Journey members
+ok 136 - revoking a Journey removes its other authors cached records and leaves personal originals available
+ok 137 - last-known editor role permits own records but cannot mutate the container or another author
+ok 138 - viewer cannot queue new records into a known shared container
+ok 139 - personal archive filtering excludes readable shared records without removing them from Journey timelines
+ok 140 - late shared timeline reads stay revoked until a freshly authorized Journey explicitly resets access
+ok 141 - a response started before revocation cannot refill shared text after explicit reauthorization
+ok 142 - reauthorization never clears the authors invalid personal recovery record
+ok 143 - saving a conflicted shared Moment as a new copy defaults the copy to private
+ok 144 - a foreground synchronization rechecks cached shared Journey access before processing the queue
+ok 145 - a revoked shared Journey does not make unrelated personal cached records unreadable offline
+ok 146 - collaboration writes are online, owner-scoped and retain an idempotency key for explicit retry
+ok 147 - targeted invitation detail offers explicit acceptance only to its target and escapes server text
+ok 148 - members panel explains roles and offers container management only to its owner
+ok 149 - invitation inbox exposes a private known account number without a stranger lookup form
+ok 150 - a cached shared Moment cannot open a delete confirmation through the readers account projection
+ok 151 - a departed author immediately loses all member-visible read grants including timeline, Day and media
+ok 152 - deactivated authors withdraw references and a deactivated container owner closes the shared container
+ok 153 - editors can write their own Moments but only the owner can edit the container
+ok 154 - direct invitations disclose no target profile, require their exact target, and expose no anonymous bearer access
+ok 155 - invitations validate known targets, finite roles and lifetime, and prevent pending duplicates
+ok 156 - expired, declined and revoked invitations cannot grant membership or replay pending previews
+ok 157 - concurrent accepted replay creates one membership and later removal invalidates that old receipt
+ok 158 - role changes are owner-managed and viewers cannot add records while authors retain their own edits
+ok 159 - leave withdraws prior sharing with versioned history and rejoining does not silently share it again
+ok 160 - removing an author revokes shared days and linked media while keeping personal originals
+ok 161 - companion labels remain private, and an account link is created only by the target accepting
+ok 162 - companion requests cannot add strangers or grant content access and either consenting party can revoke
+ok 163 - deleting a container cancels outstanding invitations and withdraws shared personal content
+ok 164 - new invitation and companion routes enforce expected account before any private projection
+ok 165 - old accept and removal receipts cannot describe a later membership generation
+ok 166 - departure committed while a Moment write is in flight prevents that write from restoring sharing
+ok 167 - container deletion committed during invitation acceptance cannot create a late membership
+ok 168 - disabling the owner closes shared reads without locking another authors archive edits
+ok 169 - copy request bodies never erase a plan via missing or null full plan; optional preview only defaults when omitted
+ok 170 - different HTTP idempotency keys with the same client operation still create a single draft atomically
+ok 171 - permission withdrawal immediately before copy commit rolls back Journey, owner membership, plan and source together
+ok 172 - new service references are checked at commit; previously selected references survive withdrawal without stale price or badge
+ok 173 - a newly added preview service cannot become a historical exception before the first private draft is created
+ok 174 - new authorization generations replace old preview access; draft-only author previews do not revoke the current generation
+ok 175 - published copy eligibility rejects removed, expired, deleted, deactivated and single-Moment sources
+ok 176 - new copies and explicitly chosen legacy inquiry writes enforce a captured account before creating another customer data
+ok 177 - explicit plan inquiry preserves the permitted destination and planning budget limits without widening transaction amounts
+ok 178 - 0014 generated model and actual incremental database match all new columns, defaults, indexes, predicates and foreign keys
+ok 179 - copy review: all fourteen old migrations and a legacy copy provenance row survive 0014
+ok 180 - copy review: public template and HTML cannot recover private records, node identifiers or unselected structure
+ok 181 - copy review: repeated confirmation creates one editable private plan and no Moments, days, links, media or orders
+ok 182 - copy review: revocation between preview and confirmation prevents creation and old receipts cannot restore source access
+ok 183 - copy review: a second generation has a new direct parent and preserves its original root without public lineage IDs or invented Moments
+ok 184 - copy review: revocation while a public template is being projected blocks the late response
+ok 185 - copy review: adding the Copy summary never allows an in-flight revoked publication to return its old content
+ok 186 - copy defaults retain the permitted plan but clear new dates and never carry memory or transaction fields
+ok 187 - plan normalization rejects order references and supports long sparse schedules without generating days
+ok 188 - plan date pairs and chronological span are explicit rather than silently invented
+ok 189 - only an authors published Journey link or public share can offer separate plan reuse authorization
+ok 190 - copy confirmation uses the exact server preview and a stable client ID across a lost response
+ok 191 - unavailable provenance never renders an old title or link even if the caller hands it stale fields
+ok 192 - public Copy entry comes only from the live authorized summary, never raw source IDs or arbitrary URLs
+ok 193 - plan form reads ordinary controls, preserves sparse service references and derives paired-date duration
+ok 194 - plan paper separates future arrangements from experience and never fabricates empty days
+ok 195 - pure plan publication first previews the public title and authorizes only the separately previewed selection
+ok 196 - client plan validation keeps unknown budget distinct and enforces real server capacity limits
+ok 197 - an anonymous Copy route is readable without customer identity and a withdrawn template never reuses its old title
+ok 198 - a pure authorized plan publication does not call its useful plan an empty or missing story
+ok 199 - an unfinished pure-plan share resumes title preview rather than entering the Moment selection editor
+ok 200 - private sparse plans are independent of recorded Days and Moments, strictly owner-only and long journeys are not truncated
+ok 201 - default sharing grants no copying; author preview explicitly selects plan fields and discloses no private archive identifiers
+ok 202 - copy creates one personal draft and provenance only, resets dates and supports edits without touching the source
+ok 203 - concurrent retries with one client operation create one draft while a new operation can copy the same source again
+ok 204 - revoking copy permission stops new confirmations and cached receipts while retained personal plans lose source display
+ok 205 - copied plan can be independently republished without inventing a Moment; second-generation parent changes and root remains
+ok 206 - private or member sharing cannot authorize copying; editing a private plan invalidates an unconfirmed preview but not an allowed snapshot
+ok 207 - new journey opens its independent conversation and previous journey messages stay archived
+ok 208 - journey history retains more than forty messages and survives old general conversation cleanup
+ok 209 - starting a journey archives earlier general chat without enabling model consent
+ok 210 - native export persists real authenticated JSON bytes only after task revalidation and exposes a readable summary
+ok 211 - export error JSON and wrong-format bytes never become successful downloadable archives
+ok 212 - revoked export after download deletes private bytes and never saves or shares them
+ok 213 - late export download across account change is unlinked and cannot appear in another account
+ok 214 - local ZIP file can be explicitly carried out only after checking live task and account again
+ok 215 - a truncated ZIP beginning with PK is rejected rather than reported as a complete export
+ok 216 - real SQLite native export downloads parsable own JSON and an actual ZIP64 with exact owned-media bytes
+ok 217 - structured export is valid JSON, preserves original dates/revisions and never includes another author or storage capability
+ok 218 - export jobs are author-only, expiring, explicitly revocable and cannot survive account switch or deactivation
+ok 219 - a shared container scope exports only own surviving records, even after leaving or deleting the container
+ok 220 - export reads beyond a page, and account deactivation during a stream prevents subsequent private bytes
+ok 221 - an actual media ZIP contains matching bytes and fails, rather than succeeding with empty files, on storage errors or late withdrawal
+ok 222 - adding new media to an existing exported Moment requires a fresh task before any HTTP body is emitted
+ok 223 - a new attachment added after export preflight aborts the stream rather than completing an archive with missing media
+ok 224 - administrative identity never derives from coordinates, address or vague region
+ok 225 - compare explicit country/province/city identity and retain uncertainty without city
+ok 226 - provider rejects IP fallback; China prefecture code wins over district or locality
+ok 227 - manual correction retains untouched administrative context and clears stale identities
+ok 228 - generated native location model has the exact web semantics
+ok 229 - manual place accepts zero coordinates, preserves annotations, and never invents missing coordinates
+ok 230 - place sketch separates unlocated notes, retains precision, and emits no invented distance
+ok 231 - native map helper matches the generated pure web source
+ok 232 - whitespace coordinate inputs are empty, never an invented zero
+ok 233 - review: untrusted EBML document type length fails with a bounded 422, not stack overflow
+ok 234 - review: MP4 stsd entry count must match the actual contained sample entries
+ok 235 - review: relabeling audio handler as video does not turn mp4a samples into a video
+ok 236 - review: a WebP frame containing only a lossless header has no image payload
+ok 237 - known JPEG/PNG/WebP original assets pass container parsing with actual dimensions
+ok 238 - real encoded audio and video containers retain their track kind and reject MIME swaps
+ok 239 - WAV validates PCM format, alignment and RIFF sizes, without accepting renamed text
+ok 240 - container fuzz and oversized length fields fail with controlled errors, not RangeError or hangs
+ok 241 - MPEG Layer III and ADTS require complete frame sequences instead of a sync-word disguise
+ok 242 - Ogg audio page framing validates CRC and rejects unsupported video identification
+ok 243 - media labels preserve year/month/day/unknown precision without treating uploads as the event
+ok 244 - exact time uses the recorded location timezone, including date crossings and DST
+ok 245 - location preserves useful source labels and never invents an address from GPS
+ok 246 - new recordings need explicit people and place; remarks never substitute for cassette labels
+ok 247 - native and web labels match and media metadata stays scoped to its owning moment
+ok 248 - review: delayed garbage deletion cannot erase a successfully retried chunk
+ok 249 - review: cancellation during object put rejects late chunk commit and GC eventually clears it
+ok 250 - review: shared media authorization is rechecked after a slow object read
+ok 251 - review: concurrent completion keeps one readable original after losing writes are collected
+ok 252 - audio card duration comes from decoded metadata and unknown duration is not fabricated
+ok 253 - media draft retains its Blob and stable identity, scopes every read to the account, and blocks unfinished media-only saves
+ok 254 - interrupted upload resumes persisted received chunks after rebuilding its controller and binds only verified ready assets
+ok 255 - account change after a late initialization does not upload another chunk or mark media ready
+ok 256 - cancellation removes local Blob and releases the unfinished server session without binding it
+ok 257 - cancelling an in-flight initialization waits for its session id and releases the server reservation
+ok 258 - removing a ready deduplicated attachment leaves its shared server asset intact
+ok 259 - lost initialization whose server session later expired retries with a new stable client generation
+ok 260 - private Blob URLs are revoked on scope change and unmount, never reused by another account
+ok 261 - transport uses the private contract and keeps resume and cancellation requests method-correct
+ok 262 - verified media alone can form a Moment while empty or invalid media identifiers cannot
+ok 263 - capture picker separates camera and existing file sources without requesting hardware access
+ok 264 - audio context requires a real remark or meaningful place and does not accept mood, source label or malformed coordinates
+ok 265 - coordinates manually entered while location permission is pending are preserved
+ok 266 - capture requests location while the media quota response is still pending
+ok 267 - recorder constructor and start failures release the acquired microphone stream
+ok 268 - audio payload retains a sound when its optional location is cleared
+ok 269 - capture location is automatic only in capture mode, preserves manual places, and denial keeps the form usable
+ok 270 - media quota declares actual format/size limits and starts without stored media
+ok 271 - a real ten-second PCM WAV with its location forms a private Moment and private original version
+ok 272 - chunk resume and owner-scoped dedupe do not reserve or store a second original
+ok 273 - invalid type, chunk length, chunk conflicts, missing chunks and false full hashes are rejected
+ok 274 - private content ranges work, while owners, strangers and operational administrators stay separate
+ok 275 - only explicitly member-visible bound Moments authorize media reads; revocation is immediate
+ok 276 - concurrent quota reservation cannot overspend; cancellation releases quota without blocking text
+ok 277 - transient object-storage failure never reports saved and retains resumable reservation
+ok 278 - expiry affects only incomplete uploads; terminal client ids do not resurrect old sessions
+ok 279 - deletion revokes access and releases logical quota while failed physical cleanup remains retryable
+ok 280 - cancel after complete never deletes deduplicated media already referenced by a Moment
+ok 281 - upload replay and further chunks are denied after shared Journey membership is removed
+ok 282 - chunk retries use the upload rate bucket and remain bounded by unchanged file integrity
+ok 283 - real bundled MP4 is accepted without claiming a fabricated transcode
+ok 284 - deleted media cannot be revived by cached upload replay or rebound to a Moment
+ok 285 - missing storage and oversized media fail before reservations, while a failed read stays resumable
+ok 286 - 0010 metadata matches migrated media tables and indexes, with a repeat migration leaving content intact
+ok 287 - quota and management reads never wait for remote physical deletion
+ok 288 - native Memory requests real local-date matches, paginates without duplicates, and links to the original Moment
+ok 289 - five-dimension Memory search uses escaped literal filters and preserves selected source ids for independent deterministic drafts
+ok 290 - organizing edits only notes and stale sources cannot be accepted or reconstructed from old snapshots
+ok 291 - independent settings require explicit consent and preserve quiet hours without changing commercial preferences
+ok 292 - native Memory drops hidden reads and clears previous owner rows and organizing notes on account changes
+ok 293 - native file handoff keeps the active file through onHide and disposes only after the callback
+ok 294 - account change during file handoff clears prior-owner data and never reports success from the late callback
+ok 295 - real native Memory control flow recalls actual leap dates, edits independent notes, observes source invalidation and saves separate consent
+ok 296 - media import requires an explicit date decision and never treats file modification time as occurrence
+ok 297 - reopening a media import preserves editable fields but always requires a fresh date confirmation
+ok 298 - an export download uses an exact same-origin task path and rechecks revocation before exposing a Blob
+ok 299 - export requests reject JSON media bundles and account switches cannot produce a downloadable file
+ok 300 - export task URLs cannot redirect an authenticated download to another origin or task
+ok 301 - five-condition search uses literal escaped parameters and does not invent dates for approximate records
+ok 302 - an arrangement shows current sources separately from author notes, while deleted sources never leak old prose
+ok 303 - annual counts describe recorded evidence instead of mileage, popularity or completed travel
+ok 304 - the current memories open directly while alternate date controls are disclosed on demand
+ok 305 - saving Memory settings explicitly sends independent consent and quiet time without old marketing preferences
+ok 306 - a refreshed independent arrangement cannot fall back to cached source prose after deletion
+ok 307 - switching the visible record collection clears hidden selections instead of silently arranging another page
+ok 308 - Memory routes remain part of the existing typed API contract registry
+ok 309 - anniversary uses actual local days, exact leap dates and own surviving records only
+ok 310 - year statistics count recorded evidence, approximate years separately, and distinct ready owned media
+ok 311 - five search conditions are literal, current or original text is searchable, pagination is stable and bounded
+ok 312 - arrangements are independent notes, source versions are revalidated, and deleted source prose never survives replay
+ok 313 - one client operation is truly idempotent, content mismatch conflicts, and accept/reject never changes originals
+ok 314 - memory preferences are separately opt-in, correctable and clearable without changing commercial preferences
+ok 315 - actual reminders require consent and a genuine anniversary, honor quiet hours, dedupe concurrent jobs and disclose no prose
+ok 316 - source deletion before arrangement acceptance commits is rejected atomically, including its stale receipt
+ok 317 - a note-save response cannot return withdrawn source prose after its transaction waits
+ok 318 - a settings read started before opting out never computes observed labels using a later revoked consent
+ok 319 - turning notification consent off while a job waits prevents actual delivery, as does deleting the anniversary source
+ok 320 - search has no one-page archive cap and UTC offsets do not replace stored occurrence dates
+ok 321 - 0015 preserves every released migration and legacy Memory value, matches generated metadata and restarts idempotently
+ok 322 - one instant belongs to the actual local day across the date line and year boundary
+ok 323 - local day conversion respects DST and rejects guessed timezone or invalid calendar instants
+ok 324 - local date never turns an out-of-range era into a plausible recorded year
+ok 325 - exact Moment time preserves the instant and rejects a conflicting user local day
+ok 326 - day month year and unknown precision never invent an instant or missing calendar components
+ok 327 - unknown or approximate time cannot retain concealed precise timestamps and impossible dates are rejected
+ok 328 - date paging reaches every day after day 60 without changing global day numbers
+ok 329 - calendar pages include leap days and years below 100 without timezone arithmetic
+ok 330 - date paging rejects invalid calendar and unsafe page inputs instead of normalizing them silently
+ok 331 - Moment content preserves user expression and clones annotations rather than modifying original input
+ok 332 - accidental empty content differs from explicit blank and each light annotation is meaningful
+ok 333 - shared content schema rejects annotations the server cannot safely persist
+ok 334 - native generation has the same time boundaries and original-text semantics
+ok 335 - remembering a newer moved Moment reconciles its local journey identity
+ok 336 - offlineRequest move maps local IDs, preserves explicit version, updates cache and rejects prior in-flight reads
+ok 337 - pending and offline Moments cannot be moved by falling through to a raw mutation
+ok 338 - move retains stale-version protection and does not silently send a newer cloud version
+ok 339 - author moves a record with immutable content/time/media into a target day and keeps it private
+ok 340 - only author can move into owned/editor targets; viewer, admin and inaccessible targets are hidden
+ok 341 - move idempotency does not duplicate revisions and stale versions or replay after another move fail
+ok 342 - move withdraws old share snapshots and author grants so moving back cannot revive old public access
+ok 343 - author can recover a record from a deleted container without inventing an unknown date
+ok 344 - destination access revoked before commit prevents move atomically
+ok 345 - moving a photo preserves real bytes for its author while withdrawing prior member media access
+ok 346 - native media persists actual bytes and uploads SHA256 chunks before reporting ready
+ok 347 - failed upload persists and restart resumes only missing server-confirmed chunks
+ok 348 - cancel stops pending chunks without a false cloud completion; retry retains client id
+ok 349 - identity switch rejects upload and cannot reveal the prior account descriptors or download
+ok 350 - private download uses Authorization header and never a token URL
+ok 351 - 10 second recording stops and persists MP3, supports playback and cancellation
+ok 352 - unsupported image formats are rejected without renaming content or claiming local recovery
+ok 353 - remove during initialization waits for the server id and cancels its reserved session
+ok 354 - expired session retries with a new client id and the same persisted bytes
+ok 355 - cached private download rechecks ACL and removes the cached path on revocation
+ok 356 - descriptor persistence failure removes the saved private blob
+ok 357 - a late private download after account switch is unlinked, never exposed
+ok 358 - non-ready complete response never allows media binding
+ok 359 - api retry=false neither signs in nor resends a private mutation without credentials
+ok 360 - native transport attaches captured customer id to prevent a switched session from accepting another owners payload
+ok 361 - extensionless native camera JPEG is recognized from real content bytes
+ok 362 - native media-only Moment waits for complete and binds the real media id
+ok 363 - quota or failed attachment can be unchecked so a text record still saves
+ok 364 - hiding the editor stops recording into a local draft without starting a background upload
+ok 365 - offline native photo and audio survive controller restart and synchronize after their text
+ok 366 - audio file import preserves bytes without treating file metadata as recorded time
+ok 367 - explicit historical import retains the draft until selected attachments are really uploaded even when text exists
+ok 368 - real native import uploads photo, video and audio bytes and saves only explicitly confirmed private dates
+ok 369 - inline native audio pauses and resumes one player and stops on leave
+ok 370 - native camera and album capture use distinct requested source types
+ok 371 - combined album upload selects real photos and videos while retaining MIME, bytes and capture limits
+ok 372 - native review: a newer local edit survives the delayed acknowledgement of its predecessor
+ok 373 - native review: deleting during an in-flight create eventually deletes the actual cloud record
+ok 374 - native review: edits queued behind this devices own write use its acknowledged version without a false conflict
+ok 375 - native review: delayed older reads cannot roll a cache back behind a newer server version
+ok 376 - native offline Journey and Moment survive restart, map dependencies, and synchronize only once
+ok 377 - text syncs before failed media; restart later attaches media without recreating the Moment
+ok 378 - media-only record stays local until its persistent photo or audio has finished uploading
+ok 379 - 401 pauses queue, while account change prevents prior private records and mutations
+ok 380 - 409 keeps local and cloud versions until explicit copy or cloud choice
+ok 381 - remote tombstone never recreates a record and a stale read cannot revive its cache
+ok 382 - deleting an unsynchronized local record leaves a tombstone without creating it remotely
+ok 383 - successful synchronization compacts full queued payloads while retaining stable receipts and id mappings
+ok 384 - reopened page waits for an old in-flight owner lock and then resumes its persisted operation
+ok 385 - web review: invalidation removes revoked remote body from projections and cached response data
+ok 386 - web review: a delayed read cannot revive an entity already invalidated by 404
+ok 387 - web review: old read responses cannot overwrite a newer cached server version
+ok 388 - web review: a lost create acknowledgement plus ready media becomes one create and a versioned attachment update
+ok 389 - web review: a never-sent local record deleted offline is not uploaded later
+ok 390 - local commit is durable before success and another identity sees no queue or cached text
+ok 391 - failed persistent commit never returns a saved record or leaves a phantom in memory
+ok 392 - reopening and retrying preserves local ids, maps Journey before Moment and never replays an applied operation
+ok 393 - text reaches the server even when an attachment fails, while a media-only Moment waits locally
+ok 394 - completed attachments create a media-only Moment and later attach to text with a fresh versioned update
+ok 395 - identity mismatch prevents all writes and 401 pauses without deleting the durable operation
+ok 396 - 409 retains local and cloud versions and explicit save-as-copy uses a new stable identity
+ok 397 - deleted or revoked cloud records become invalid and are never recreated by retry or copy
+ok 398 - applied operations release duplicated prose while keeping predecessor versions for later edits
+ok 399 - invalidation retains only the authors new unsent changes in a private recovery archive, never revoked remote prose
+ok 400 - profile edit changes only the authenticated name, is idempotent and rejects late account writes
+ok 401 - unified orders mix real sources, remove converted tour applications and page/filter privately
+ok 402 - published paper wear uses only the date already authorized in the public view
+ok 403 - native paper dates stay identical to the shared presentation source
+ok 404 - native wall, detail and canvas receive the same wear without mutating records or media geometry
+ok 405 - paper page adapter keeps setData callbacks and lifecycle ownership intact
+ok 406 - main archive pages retain gallery geometry and calculate actual paper age
+ok 407 - paper wear uses actual occurrence first and progressively increases without changing record data
+ok 408 - missing occurrence explicitly falls back to recording time while unknown and invalid dates remain unaged
+ok 409 - approximate years and months stay approximate and planned Journey dates do not masquerade as occurred records
+ok 410 - plan consultation explicitly maps editable basics while discarding private or unrelated plan data
+ok 411 - plan consultation keeps unknown budget distinct from zero and preserves explicitly chosen dates
+ok 412 - plan model: an empty plan stays undated and contains no invented memories or transactions
+ok 413 - plan model: nested privacy and transaction fields are rejected rather than silently copied
+ok 414 - plan model: dates validate real calendar spans including leap years and the full supported range without day expansion
+ok 415 - plan model: normalization copies nested values, preserves explicit stop order and never modifies its source
+ok 416 - plan model: named structure, budget and party counts have bounded explicit meanings
+ok 417 - plan model: stop and reference limits reject duplicates and overflow without truncating legitimate long plans
+ok 418 - plan model: UTF8 size is bounded and malformed non-JSON object shapes are rejected
+ok 419 - native copy form clears source dates and only emits independent plan fields, never experience or order data
+ok 420 - native ordered plan stops support long durations without materializing days or requiring technical identifiers
+ok 421 - failed native plan save retains preferences and its retry key, never emits recorded Moments or purchase calls
+ok 422 - anonymous template loading does not bootstrap private data and resets dates before copying
+ok 423 - copy preview uses the edited private whitelist and confirmation retries the same client and operation identities
+ok 424 - changing copy inputs invalidates the visible preview and hiding invalidates delayed responses
+ok 425 - author permission requires a separately selected full preview and explicit confirmation, not Moment sharing settings
+ok 426 - a switched account cannot confirm a private copy, and incomplete numeric counts are not silently zero
+ok 427 - plan demand prefill reads only the current own plan, does not submit, and never loads an unrelated legacy draft
+ok 428 - a delayed native copy confirmation is single-flight, hidden results are dropped, and reopening retries the persisted identity
+ok 429 - the first hidden template read resumes on show, and login retains an anonymously edited copy form
+ok 430 - the legacy demand controller clears a plan-derived draft when another account returns to the page
+ok 431 - account change during the identity refresh removes the previous plan before a late /me result can populate it
+ok 432 - real SQLite native plan publishing, author permission, anonymous template, personal copy and revoked provenance form one truthful flow
+ok 433 - new APIs are private and reject a queue or tab belonging to a different account
+ok 434 - legacy client create hashes remain replayable without duplicating or rewriting old records
+ok 435 - capture pending pagination is complete and unresolved administrative records never replace baseline
+ok 436 - treasure covers expose only currently visible media and never private notes
+ok 437 - treasure pages, concurrent replay and stale delete receipts retain current ownership
+ok 438 - additive migration preserves old rows/defaults and snapshot agrees with SQLite schema
+ok 439 - capture context is author-only, ordered by capture creation and excludes revoked/deleted scopes
+ok 440 - pending location survives sync and content edits; repair preserves time/media/original and requires version
+ok 441 - treasures are private accessible references, idempotent and versioned; deletion/revocation blocks cached disclosure
+ok 442 - service metrics: no observations means unknown, never zero complaints or perfect punctuality
+ok 443 - service metrics: explicitly attributed and resolved DIY complaints participate; unassigned or disputed cases do not
+ok 444 - service metrics: only actual terminal records count, low samples remain unknown, and all source text stays private
+ok 445 - service metrics: repeated event delivery never increases business review samples or exposes customer identity
+ok 446 - service metrics: timely responses require valid deadlines and genuine dispatched tasks, unresolved complaints do not become findings
+ok 447 - cancelled DIY item never inherits an active parent booking state, and real item reviews retain original dimensions
+ok 448 - verification withdrawn between service resolution and commit prevents creating a verified plan
+ok 449 - legacy DIY supply without an explicit service type never offers an enabled structured service inquiry
+ok 450 - elapsed confirmed booking retention is projected as expired with an explanation before the maintenance job runs
+ok 451 - same operation concurrency is idempotent; member revoke prevents old receipts but owned moment anchors remain manageable
+ok 452 - real tour orders and ended-trip reviews feed existing events and positive supplier metrics without private prose
+ok 453 - generated 0013 favorite and extended relation schema match actual columns, indexes and foreign key targets
+ok 454 - native real-order service review preserves the selected order item without turning a Moment into a review
+ok 455 - native on-demand review requires actual completion, validates five scores and keeps a failed independent draft
+ok 456 - native inquiry revalidates a selected SKU and carries only its explicit preference into the existing demand form
+ok 457 - native service panel is private to its current owner and cannot manage another authors Moment
+ok 458 - native service association sends only verified reference ids and waits for success without creating orders or ratings
+ok 459 - failed native service association preserves retry identity and never reports a local choice as booked
+ok 460 - native service actions map verified targets to existing purchase, booking and independently authored review pages
+ok 461 - native revalidates a service action and does not navigate using a stale bookable state
+ok 462 - native account change discards delayed private service nodes and sends no previous owner mutation
+ok 463 - all three native consumption-review writers bind the draft owner and refuse a switched account
+ok 464 - personal service archive remains reachable without an active Journey and a viewer cannot add a shared-Journey link
+ok 465 - native service evidence keeps unknown distinct from zero and formats rating versus ratio with source and sample counts
+ok 466 - a cancelled or disputed transaction is never relabelled as a newly planned service while current supply remains distinct
+ok 467 - real native controller associates and favorites verified services privately, then follows real fulfillment into an independent once-only review
+ok 468 - independent service review: all old migrations and legacy links survive the additive service migration
+ok 469 - independent service review: collaborators may privately link the same verified SKU without purchases or cross-author disclosure
+ok 470 - independent service review: author service references remain personal after leaving the container and cannot be forged from another customer booking
+ok 471 - independent service review: actual completion enables existing reviews and minimal outbox feedback retries without private archive leakage
+ok 472 - independent service review: a failing feedback gateway retries the same event identity and never sends private memory
+ok 473 - existing demand prefill carries only the selected public service and never private record fields
+ok 474 - unknown service types cannot silently prefill a different service category
+ok 475 - linking a verified reference sends only existing business IDs and cannot claim booking or fulfillment
+ok 476 - service responses arriving after an account switch are discarded and mutating retries reuse their key
+ok 477 - unverified names never render the service badge and unknown or unavailable data does not become a success claim
+ok 478 - structured service actions reach existing detail and review handlers and reject arbitrary destinations
+ok 479 - service metrics state their sample, period and source and never show insufficient data as zero
+ok 480 - the actual root click delegate may disable a button before the service action begins
+ok 481 - a closed service picker is not reopened by its delayed catalog response
+ok 482 - the personal services archive loads retained links and favorites without exposing them across accounts
+ok 483 - cancelled expired rejected and after-sales business references are not presented as new plans
+ok 484 - service catalog and reference use actual verified SKU and company offerings, not user supplied badges
+ok 485 - private service plans reject injected state and retain historical unavailable references without old badges or prices
+ok 486 - favorites are durable owner-scoped records, are idempotent and never create orders or share another account list
+ok 487 - real service booking status and review availability derive from the old fulfillment and review records
+ok 488 - tour product and booking references reuse current publication gates and do not confuse agency confirmation with paid orders
+ok 489 - new service links and legacy review mutations reject a captured owner that differs from authentication
+ok 490 - 0013 metadata, index ownership boundary and existing migration history match actual SQLite
+ok 491 - single HTML omits excluded text, structured personal data and unselected media bytes
+ok 492 - selected photo embeds exact verified bytes and does not require a published link
+ok 493 - HTML rejects stale preview, unsupported media and oversized selection explicitly
+ok 494 - media subset rejects foreign ids instead of silently dropping selected resources
+ok 495 - revocation while embedding media aborts the whole HTML response
+ok 496 - total-media budget rejects the whole export before reading any bytes
+ok 497 - selected missing media never becomes a successful partial HTML file
+ok 498 - HTML builder refuses mismatched projected assets instead of omitting the requested media
+ok 499 - explicit selected media cannot silently disappear when the global inclusion switch is off
+ok 500 - standalone share documents are uncached, isolated, and use only the authorized published view
+ok 501 - unavailable sharing does not leak internal errors and HEAD still rechecks access
+ok 502 - invalid paths and writes cannot invoke share reads or render injected login destinations
+ok 503 - Node and Worker send share requests to the same isolated handler before app rendering
+ok 504 - independent review: 0012 exact foreign-key targets and partial-index predicates match live SQLite
+ok 505 - independent review: author exit and explicit re-sharing after rejoin do not revive an old version grant or publication item
+ok 506 - independent review: withdrawing an author grant while a publication is removed remains withdrawn after an appeal restores the publication
+ok 507 - native share builder starts with explicit Moment selection, private scope and no raw originals
+ok 508 - changing a share choice invalidates its previous server preview and cannot publish without a fresh preview
+ok 509 - native published reader is a separate controller without private archive bootstrap
+ok 510 - strict sharing excludes source text and a confirmed public caption is an independent input
+ok 511 - using my original as a caption requires an explicit action and a fresh privacy confirmation, never copies another author
+ok 512 - native publishes only the hash from the latest real preview and does not report failed publish as success
+ok 513 - changing account clears private share captions, previews and grant drafts
+ok 514 - refreshing revoked received grants replaces old captions and prevents copying an unusable permission
+ok 515 - native single-Moment sharing uses the author endpoint even after its old Journey is gone
+ok 516 - anonymous token reader makes no profile or archive requests and does not auto-login restricted shares
+ok 517 - published media rechecks token access and rejects cross-origin injected paths without a download
+ok 518 - the published report UI waits for a submitted receipt and retries the same report identity
+ok 519 - a report draft cannot be submitted after its signed-in native account changes
+ok 520 - hiding during the first published read resumes one fresh read on show and discards the late first response
+ok 521 - hiding during a report clears busy and preserves its same-owner draft and idempotency key for retry
+ok 522 - explicit reporting resolves a restored session identity before attaching its owner, without automatic login
+ok 523 - real native signed-in report binds its captured owner and rejects a switched transport session while anonymous reporting still works
+ok 524 - a private Moment must not be silently made member-visible while granting a publisher permission
+ok 525 - real native controller creates a strict snapshot, publishes, reads anonymously, reports and revokes it
+ok 526 - a late share media download after session change removes its file and prior restricted content
+ok 527 - native management understands actual removed status and submits a real appeal while the share stays inaccessible
+ok 528 - native granular choices exclude individual fields and assets without changing originals
+ok 529 - native HTML file generation writes exact preview bytes and rejects account change before writing
+ok 530 - loading sharing candidates never consumes the collection reader cursor
+ok 531 - review: old migration bytes and existing archive/share rows survive the sharing migration and its repeat
+ok 532 - review: strict sharing HTML and JSON cannot recover private fields, and new or edited records never expand the snapshot
+ok 533 - review: preview changes require a fresh hash and cannot switch identity before publication
+ok 534 - review: authenticated report submissions cannot silently switch their captured owner to a different session
+ok 535 - review: private and members sharing remain unavailable to anonymous users and operational admins
+ok 536 - review: sharing media uses random scoped keys and a revocation during storage access prevents the bytes leaving
+ok 537 - published HTML and social metadata serialize only the publish view allowlist
+ok 538 - publication title and approved text are escaped in both visible HTML and social metadata
+ok 539 - unavailable and login-only share pages cannot inherit a hidden publication title or unsafe login URL
+ok 540 - a nondisclosing 404 may offer its safe authenticated app viewer without identifying the scope
+ok 541 - changing the selection or privacy controls invalidates an already displayed server preview
+ok 542 - strict redaction excludes original prose and media until every hidden channel is explicitly released
+ok 543 - publishing sends the exact version and hash returned by the server preview and never publishes a changed draft
+ok 544 - the real removed management status exposes the authors appeal and moderation reason
+ok 545 - editing an existing draft without changing its deadline omits expiry instead of making it unlimited
+ok 546 - private Moment sharing grants require a separate explicit visibility decision
+ok 547 - moderation re-entry reloads controlled publish views and a failed refresh never reuses old content
+ok 548 - starting a public caption from original prose is an author-only explicit copy, not a redaction claim
+ok 549 - a fully hidden selection with no public caption has no readable preview content
+ok 550 - only media belonging to this publication can appear as image or playback sources
+ok 551 - the standalone page discards retained DOM and revalidates when restored from history or returning to the foreground
+ok 552 - returning to a report form preserves unsent input while readonly moderation still revalidates
+ok 553 - report drafts survive page reconstruction per token with stable request identity and clear on account changes
+ok 554 - successful reports remain acknowledged after automatic reconstruction without a second submit
+ok 555 - strict default publication is a whitelist and HTML entry helper sees exactly the same view
+ok 556 - original text and files cannot pretend to satisfy strict hiding, while captions require explicit confirmation
+ok 557 - preview hash binds the inspected selection and a changed draft or source cannot publish an old preview
+ok 558 - published content is a static selection, while deleting a selected source withdraws it
+ok 559 - private and members scopes never act as anonymous bearer links and member exit immediately closes access
+ok 560 - another authors version requires that authors distinct grant and only their approved caption can be used
+ok 561 - leaving and rejoining cannot revive a former author grant
+ok 562 - bound original media supports real preview and Range but is never global public storage
+ok 563 - revocation while an original is being read defeats the delayed media response
+ok 564 - expiry and revocation apply to old publication receipts as well as public reads
+ok 565 - reports do not auto-punish, moderation sees only published projection, and appeals are durable
+ok 566 - own orphan Moment can be separately shared while prior container share stays unavailable
+ok 567 - author revocation also removes the published projection from the operations report view
+ok 568 - private Moments cannot create a misleading unusable external-author grant
+ok 569 - simultaneous anonymous report retry creates one durable report and one receipt
+ok 570 - rejoining never revives old container or members shares but a personal link remains separately owned
+ok 571 - a report whose commit was delayed is still idempotent after its retry commits first
+ok 572 - region, time and hotel controls independently project only the chosen fields
+ok 573 - expired grants and changed author versions remove old borrowed snapshots without affecting another selection
+ok 574 - 0012 generated metadata exactly matches sharing tables, constraints and incremental journal
+ok 575 - a grant recipient loses caption access after revocation, expiry or derived source invalidity while the author retains history
+ok 576 - account deactivation persistently revokes independently shared personal Moments as well as containers
+ok 577 - offline shell never intercepts API, originals, shares, auth, mutations or external resources
+ok 578 - offline navigation receives only the public authored shell, while static resources are exact allowlist matches
+ok 579 - installation omits credentials and cache upgrade removes only superseded public shells
+ok 580 - versioned styles use current network CSS online and the matching public revision offline
+ok 581 - sync creates independent Journey/Moment and reuses original content, time, privacy and revision rules
+ok 582 - operation identity and stable client identity prevent repeated inserts, including concurrent exact replay
+ok 583 - operation IDs and local IDs are isolated by authenticated account
+ok 584 - stale update/delete returns 409 while the latest cloud version and immutable original remain readable
+ok 585 - Moment tombstones defeat old create replay and new operation IDs, while delete retry remains idempotent
+ok 586 - Journey tombstones block new child creates but preserve the authors existing personal Moments
+ok 587 - revoked members cannot replay sync reads or mutations, and operational roles have no shortcut
+ok 588 - malformed operations and mismatched Idempotency-Key cannot bypass the six allowed mutations
+ok 589 - sync enforces shared validation and does not fake success for unready media
+ok 590 - unauthenticated and disabled accounts cannot consume or apply a queued operation
+ok 591 - a restart preserves operation receipts, stable mappings and tombstones without another schema
+ok 592 - an expected-owner header rejects cross-account cookie races before Journey reads, writes or media reservations
+ok 593 - content wall and fullscreen detail share a safe motion key while metadata stays in an inspector
+ok 594 - collection defaults to continuous reading and exposes canvas without expanding dates
+ok 595 - record composer initially shows prose and media while optional metadata is progressively disclosed
+ok 596 - new capture in a journey uses the same timezone for its current clock and offset
+ok 597 - invalid author records expose an escaped local recovery download without restoring edit or original cloud prose
+ok 598 - private drafts remain isolated by account and retain original whitespace on failed or cancelled work
+ok 599 - failed device writes keep the newest in-memory draft and failed removal cannot revive stale content
+ok 600 - composer payload preserves prose and approximate time without invented midnight or dates
+ok 601 - manual coordinates alone form a valid private place Moment without a made-up blank flag
+ok 602 - local media-only cards omit invented copy and coordinate-only cards show the entered coordinates
+ok 603 - wall time conversion respects selected timezone and rejects nonexistent or ambiguous DST times
+ok 604 - quick notes use a stable private Journey identity across retries and storage reloads
+ok 605 - account changes during quick Journey creation stop the continuation
+ok 606 - personal archive requires login and empty account contains no invented media or stats
+ok 607 - archive escapes recorded text and follows server cursors without duplicate cards
+ok 608 - overlapping renders await the same pending archive request instead of publishing a false empty state
+ok 609 - visibility choice updates the collapsed summary as well as the actual saved audience
+ok 610 - saving from a paged gallery retains the loaded reading window
+ok 611 - actual repeated quick-save path uses GET for its existing container and preserves failed draft for retry
+ok 612 - editing prose or place name retains existing place metadata while explicit clearing removes it
+ok 613 - a late input from the prior editor cannot copy media associations from the newly opened record
+ok 614 - discarded empty composer does not show a draft banner, but meaningful original text does
+ok 615 - ZIP64 stored archive has correct UTF-8 names, CRC, sizes and central directory offsets
+ok 616 - ZIP stream rejects unsafe paths and never closes a successful archive after a source fails
+ok 617 - native floating dock hides for a real retained draft and reappears after local text save
+ok 618 - actual private moment request completing after hide does not open or retain late detail
+ok 619 - native archive opens for a user without orders and exposes only actual private data
+ok 620 - light record creates one private default Journey and retry preserves operation ids and original text
+ok 621 - restart recovers account-scoped drafts and switching identity never shows previous content
+ok 622 - unknown and partial dates remain explicit and edits carry current version without overwriting original_text
+ok 623 - version conflict preserves the queued local version for deliberate recovery
+ok 624 - native timeline applies day filtering and appends cursor pages without duplicate moments
+ok 625 - container deletion uses its version and preserves access to personal orphan records
+ok 626 - native prevents editing another author and does not pretend a failed local draft write succeeded
+ok 627 - navigation follows current four tabs and preserves all former tab destinations
+ok 628 - editing an orphan Moment saves successfully without trying to reopen a deleted Journey
+ok 629 - a newly started action restores the pending draft instead of silently replacing it
+ok 630 - account changed before save blocks all mutations of the previous private draft
+ok 631 - text-only native edits preserve existing location metadata and coordinates
+ok 632 - late private detail response is discarded after the native account changes
+ok 633 - native controller saves offline, closes and reopens the account queue, then maps Journey before Moment
+ok 634 - offline restart refuses cached identity when the session is missing or belongs to another account
+ok 635 - import requires explicit time precision and confirmation and never substitutes today or file modification time
+ok 636 - import confirmation and unknown date survive an owner-scoped draft restart without affecting ordinary recording defaults
+ok 637 - native creating a journey opens its assistant while editing never resets the thread
+ok 638 - first launch offline preserves a guest Moment, draft and private archive across restart without any account requests
+ok 639 - native JPEG suggestions are inert until explicitly applied and an unselected photo cannot modify the draft
+ok 640 - Journey is independent, defaults private and rejects admin/cross-user access
+ok 641 - Journey client ids and request idempotency never create duplicates or replace content
+ok 642 - Days are lazy and paginated, with no 60-day Journey limit
+ok 643 - Moments preserve original text and exact local dates; edits require current versions
+ok 644 - Unknown/month/year precision and non-text Moments do not fabricate exact times
+ok 645 - Active members can contribute but cannot edit others or read private Moments
+ok 646 - Deleting Journey preserves each author personal archive; Moment tombstones obey versions
+ok 647 - Legacy dry-run and stable conversion preserve service plans without invented Moments
+ok 648 - Moment paging has no duplicates and hides other authors private records
+ok 649 - Journey migration survives database reopen and repeated migrate without losing history
+ok 650 - Idempotency replay rechecks revoked membership and deleted records
+ok 651 - Journey timeline orders backdated Moments by happened date across pages
+ok 652 - Journey dates reject year zero and shared normalized content is accepted by the API
+ok 653 - Viewer roles and old business admin privileges cannot create or expose personal records
+ok 654 - Private Moments do not leak dates or private Day notes to Journey members
+ok 655 - Legacy source kind rejects prototype keys and coercible non-string values
+ok 656 - Appended Drizzle snapshot and SQL agree on all new columns, indexes and constraints
+ok 657 - assigned staff need explicit active binding; unbind and staff revocation remove access immediately
+ok 658 - binding cannot transfer another customer media and business lists stay scope protected
+ok 659 - tour ticket access follows current order owner and permission instead of stale ticket owner
+ok 660 - DIY ticket binding requires exact assigned owner and tickets permission
+ok 661 - single-service case binding follows booking owner and orders permission
+ok 662 - aftercare UI binds only exact uploaded private IDs after the ticket exists
+ok 663 - 关闭或未配置模型时不发网络请求
+ok 664 - 模型网关仅收到关键词和知识标题，响应只允许真实知识 ID，记录用量
+ok 665 - 模型授权失效不重试；超时最多两次并返回可降级状态
+ok 666 - 模型临时故障重试后恢复；超大输出被拒绝
+ok 667 - native defaults to system, follows live changes and rejects invalid saved modes
+ok 668 - native manual choice persists, ignores system appearance and resumes latest OS on system
+ok 669 - native no-theme and unavailable storage remain usable with readable fallback
+ok 670 - native cold launch restores a manual device choice regardless of OS mode
+ok 671 - native older base library without app info or theme events degrades safely
+ok 672 - native lifecycle keeps existing methods, updates visible pages and releases subscriptions
+ok 673 - native chrome remains explicit in manual mode after OS theme events
+ok 674 - all native routes register appearance and have inherited page tokens including includes
+ok 675 - native DIY payment entry condition executes only for a loaded order
+ok 676 - company manager loads offerings workers and metrics; viewer sees no management actions
+ok 677 - failed company mutation preserves draft and idempotency for retry
+ok 678 - viewer cannot issue company mutations
+ok 679 - payment uses server signed parameters only and never marks business paid
+ok 680 - unconfigured payment exposes error without invoking wx payment
+ok 681 - catalog preserves all advanced filters and does not promote availability
+ok 682 - web catalog forwards budgets in cents, escapes server content and preserves consultation
+ok 683 - web home edit rejects external links before mutation and retains default nine entry identities
+ok 684 - web reminder sends typed conditions, channels, hours and active state
+ok 685 - native tour complaint uses exact aftercare contract
+ok 686 - native SHA256 hashes known video payload bytes exactly
+ok 687 - native video uploads exact chunks and resumes failed position with same chunk key
+ok 688 - native review sends one validated rating and retains draft on failure
+ok 689 - native month selector sends numeric month expected by catalog
+ok 690 - web payment deadline uses original business id and explicit China timezone
+ok 691 - web failed reminder retry keeps explicit review reason
+ok 692 - native home consumes shared layout, honors ordering/hidden modules and maps stay route
+ok 693 - native complaint binds own uploaded videos to the returned ticket before reporting success
+ok 694 - native dialogue restores latest conversation, sends owner context and keeps failed draft
+ok 695 - native dialogue creates with explicit default false and preserves chosen context on first send
+ok 696 - native video binding failure retries saved ticket without duplicate creation
+ok 697 - native discovery binds selected own video and retries binding without duplicate submission
+ok 698 - native immediate double send retains welcome and sends only one turn
+ok 699 - native typing next draft while response pending is preserved
+ok 700 - native stale account reply clears private previous account content
+ok 701 - native reload restores the selected conversation, draft and reading position
+ok 702 - native late history response cannot overwrite immediate new send
+ok 703 - native first authenticated entry resolves owner before simultaneous history and send
+ok 704 - native remotely deleted conversation clears cached private messages
+ok 705 - new native conversation starts with model consent off
+ok 706 - native journey entry opens separate conversation then can select archived history
+ok 707 - native next entry selects newly created journey once and keeps deliberate archive choice
+ok 708 - native AI back preserves actual detail page stack /pages/services/services?mode=request
+ok 709 - native AI back preserves actual detail page stack /pages/tours/tours?mode=detail&id=tour-1
+ok 710 - native recommendation visit returns via assistant to original page
+ok 711 - native direct AI launch falls back to configured records tab
+ok 712 - native tape waits for playback events and seeking a paused tape never starts it
+ok 713 - unknown durations disable seek and buffering or seeking stops the reel
+ok 714 - changing recordings resets timing and rejects stale slider events and player callbacks
+ok 715 - video metadata and scrubbing are scoped to the loaded video and preserve paused state
+ok 716 - audio and video replace each other without mixing or carrying progress across cards
+ok 717 - account changes prevent old seek and late events from exposing media state
+ok 718 - new unresolved native capture saves pending in same owner queue while preserving exact time
+ok 719 - cross-city cancel creates no empty journey; explicit new choice enqueues stable parent before child
+ok 720 - manual pending repair patches place only and never requests current GPS
+ok 721 - native provider is opt-in and a manual edit or account switch rejects late city
+ok 722 - editing/import/restored drafts never auto geocode historical coordinates
+ok 723 - repairing an unsynced local moment retains the original create payload and local media
+ok 724 - cross-city explicitly selecting an existing writable journey creates no extra journey
+ok 725 - fresh opt-in geocoder accepts reverseGeocoding only and never sends app authorization
+ok 726 - editing a provider city replaces its automatic label and drops only automatic coordinates
+ok 727 - admin edit preserves explicit address and complete manual coordinates with review guidance
+ok 728 - repeated city typing keeps generated label in step and province changes require a fresh city
+ok 729 - profile uses real totals, paged private treasures, versioned removal and real nickname update
+ok 730 - orders default to combined list, filter through API and retain unknown prices
+ok 731 - AI dot follows real assistant IDs; hidden pages and other accounts cannot mark history read
+ok 732 - deletion is optional-reason request, versioned cancellation and no ticket without explicit submission
+ok 733 - profile has top controls, an explicit appearance sheet and settings contain no feature navigation
+ok 734 - native profile controls use account settings and keep appearance sheet independent
+ok 735 - native avatar selection survives same-owner picker lifecycle and never saves for a switched account
+ok 736 - signed out native API does not silently reauthenticate; explicit login restores the session
+ok 737 - native treasure action is reachable through actual context-menu dispatch
+ok 738 - native pending count covers offpage edits and repairs without double counting
+ok 739 - terminal account state purges only the bound owner and prevents existing offline managers from reviving private data
+ok 740 - late terminal error for former account does not clear the new account session
+ok 741 - actual API terminal response invokes account-specific cache purge
+ok 742 - ordinary inactive accounts lock offline access but preserve unsynced draft and queue on disk
+ok 743 - a generated city label stays aligned after a previous manual administrative correction was saved
+ok 744 - pending repair clears device coordinates and updates the generic place label without changing original media or time
+ok 745 - inactive account clears visible native page while retaining its draft and can only unlock after real login approval
+ok 746 - every real DIY request and trip context forms one stable notebook; AI handoff does not
+ok 747 - calendar pages distinguish unconfirmed plans from actual bookings and do not invent activities
+ok 748 - undated notebooks keep real service dates and long notebooks remain reachable after day 60
+ok 749 - notebook pagination includes real dated events outside its declared date range
+ok 750 - native notebook uses the same projection and pages without creating orders or altering reservations
+ok 751 - native notebook rejects an id absent from the current personal collections
+ok 752 - shared native and web notebook models stay identical
+ok 753 - an actual ordered booking supersedes its draft plan entry rather than duplicating the day
+ok 754 - notebook day metadata reports complete year 9999 span while generating one selected day
+ok 755 - native year 9999 reader keeps bounded setData, absolute next/previous and picker navigation
+ok 756 - web year 9999 reader renders one day with absolute page count and stable legacy links
+ok 757 - empty unified operations report is honest and admin scoped
+ok 758 - tour reviews require real completion, protect owner and prevent duplicates
+ok 759 - explicit consent and allowlisted attribution; cross supplier report denied
+ok 760 - approved deductions close only after actual settlements; unified totals do not count approvals twice
+ok 761 - channel campaign contribution joins actual tour facts, visitor cannot claim conversions
+ok 762 - company report hides private evidence and only its managers can view it; quality and price review persists
+ok 763 - operator-reviewed policy snapshot and approval are immutable; actual payment changes invalidate quote
+ok 764 - unified facts include DIY and single-service legacy ledgers, pending refunds excluded
+ok 765 - shared refund allowance reserves approved retained allocation and subtracts all later refund facts
+ok 766 - refund baseline preserves earlier refunds and concurrent money changes invalidate allowance guards
+ok 767 - queued refunds reserve cash against new retained payouts and additional manual refund settlements
+ok 768 - a stopped isolated SQLite and private object store restore together with original text, source versions, media hashes and upload continuation
+ok 769 - 数据库迁移支持含中文、空格和百分号目录的file URL，并保持重复迁移幂等
+ok 770 - disabled configuration never authorizes payments
+ok 771 - request and client RSA signatures verify with independent node implementation
+ok 772 - exact body, serial and freshness are authenticated; AES-GCM rejects tampering
+ok 773 - durable intent retries stable merchant id; encrypted callback is atomic and replay safe
+ok 774 - official refund callback, late processing event, and duplicate delivery preserve one refund fact
+ok 775 - transport failure retains durable operation, stable external id and no money fact
+ok 776 - identity, currency and merchant mismatches never create financial facts
+ok 777 - closed service refund permits replacement while historical events cannot alter replacement
+ok 778 - automated tour refund respects approved allocation and pending reservations
+ok 779 - tour allowance is rechecked before dispatch and verified settlement when approval changes
+ok 780 - concurrent tour refund approvals cannot over-reserve the approved budget
+ok 781 - advanced catalog preserves verification, consultation and price/date filters
+ok 782 - home layout is bounded and cannot inject external links or executable images
+ok 783 - reminder rules validate safe triggers and channels with version conflict protection
+ok 784 - private chunked video enforces hash, ownership, completion and byte ranges
+ok 785 - scheduler trigger requires dedicated token and reports readiness without secrets
+ok 786 - video chunks do not consume general mutation quota needed for completion
+ok 787 - authorized unattended trigger runs without a customer session and preferences retain separate notice consent
+ok 788 - avatar markup defaults to the frog and escapes owner/file attributes
+ok 789 - profile and dock share one authenticated owner-scoped image; bad images fall back
+ok 790 - a late prior-account response cannot display or allocate a private avatar
+ok 791 - avatar replacement revokes old blobs and a failed network request retries next mount
+ok 792 - native avatar rejects late account downloads and removes old private temporary files
+ok 793 - the four primary navigation entries never request a private account avatar
+ok 794 - native account locking clears all visible dock avatars only for the active owner
+ok 795 - avatar upload persists privately, rejects foreign and PDF files, and preserves independent preferences
+ok 796 - profile counts use the full server collection and safely render authorized media
+ok 797 - zero and unavailable counts are distinct; a failed list never invents an empty collection
+ok 798 - load more preserves the visible window while following real server cursors
+ok 799 - later-page failure retains real loaded items and exposes a retry
+ok 800 - treasure picker posts the chosen Journey and removes only its versioned private bookmark
+ok 801 - settings keep account preferences while profile retains business entries outside settings
+ok 802 - account switches reject late results and stale actions before they can leak or mutate
+ok 803 - sign-out clears account state and does not request private data
+ok 804 - shared memories expose actual collaboration and sharing destinations
+ok 805 - unified orders preserve chronological server order, exact filters, and legacy detail actions
+ok 806 - profile editing saves the actual server name and checks the original account
+ok 807 - deletion reasons do not create support requests and a pending request is explicitly cancellable
+ok 808 - a failed support submission stays a failure rather than claiming delivered
+ok 809 - persistent service and tour searches use existing real query APIs and preserve filters
+ok 810 - assistant bubble uses only a supplied true unread count
+ok 811 - styles and appearance boot bypass a legacy worker cache with content revisions
+ok 812 - every authored shell style has its own revision and external URLs are untouched
+ok 813 - four main destinations preserve navigable commerce details and account/AI stacks
+ok 814 - gallery bounds extreme photo ratios without changing source, while text/audio have no invented image
+ok 815 - gallery adapter preserves setData callback and original detail data on all capture entry pages
+ok 816 - collection cover only downloads authorized image descriptors and drops late account responses
+ok 817 - returning from AI revalidates then restores loaded pages and reading position
+ok 818 - detail reading and retained composer cannot overwrite the gallery origin position
+ok 819 - AI service prefill is consumed only for the matching owner and remains a draft
+ok 820 - tour conditions use actual WXML data expressions, not truthy literal strings
+ok 821 - actual controller returns from record 45 to the complete previously loaded 60-row library
+ok 822 - actual fresh Journey opens continuous reading and reopens its own date, view and loaded pages
+ok 823 - actual new private Moment saves into the original collection reading context
+ok 824 - actual new Journey stays in the collection library after save
+ok 825 - actual library capture keeps its loaded records and returns to the prior reading position
+ok 826 - editing an actual open Moment returns to its original gallery rather than looping on itself
+ok 827 - actual move sheet syncs and resolves cloud IDs, keeps failed choice, then reconciles private ownership
+ok 828 - move reconciler pauses racing edits as explicit conflict and prevents old cloud reads from undoing the move
+ok 829 - move does not start offline or display a late prior-account mutation result
+ok 830 - new native capture records exact time and attempts location once, without touching microphone or camera
+ok 831 - location denial retains text and late prior-account location cannot enter another draft
+ok 832 - native audio can stand alone or carry optional place and remark
+ok 833 - existing audio can stand alone and deselecting it preserves text
+ok 834 - record adapter keeps keyboard bounded and history navigation preserves the same draft
+ok 835 - inline media remains on its gallery and rejects late account playback
+ok 836 - independent dock record opens the editor and the close and save actions stay in the input footer
+ok 837 - deep links and app launch do not open a second editor
+ok 838 - history projects only real records in descending save time and preserves original array
+ok 839 - changing collection view or opening the canvas clears inline playback state
+ok 840 - framework build and standalone preview load the same authored styles in order
+ok 841 - every relative import required by the browser shell is served from authored web files
+ok 842 - slow cold-start refresh cannot pull a visitor back into capture after they change destination
+ok 843 - payment reminders require an explicit deadline and pending schedule follows corrected service time
+ok 844 - rule scheduler delivers once across repeated/concurrent runs and suppresses cancelled service
+ok 845 - remote access requires the private link and cannot promote a visitor to a local administrator
+ok 846 - the remote demonstration rejects recording, uploads and purchases before reaching its backend
+ok 847 - private object adapter signs fixed path requests and handles absent media
+ok 848 - a local vector batch respects consent, edits, permissions and revocation
+ok 849 - independent accounts, indexed memories, consent, encryption and model streaming share one database
+ok 850 - 真实 PNG 上传、本人可见、手工确认与改正可检索，解绑和删除源片刻清除说明
+ok 851 - 单项同意、供应商故障、隔离的 Qwen 协议替身、草稿不入库
+ok 852 - platform-only policy, atomic per-account quota, minimal aggregated usage and revocable permission
+ok 853 - native companion settings, alias and recall controls use authenticated SQLite routes and never persist a model key on device
+ok 854 - assistant transcript restores moment links, opens only current-account sources and excludes grounded answers from device cache
+ok 855 - consented guest transfer resumes after file failure, preserves private audio and original bytes, rejects a switched owner and never duplicates rows
+ok 856 - native NDJSON renders split UTF-8, handles full-buffer clients and aborts without accepting late chunks
+ok 857 - native dialogue routes an explicitly opted-in turn to the stream and stop keeps user input available
+ok 858 - both clients parse only bounded JPEG time and position candidates in either byte order
+ok 859 - the local HTTP server exposes every relative module imported by the user shell
+ok 860 - 默认超级管理员无授权；只在本人的进行中工单指定受理人和原始字段，每读留痕
+ok 861 - 授权对版本、撤销、过期、工单状态/负责人、工作人员停用和源删除实时生效
+ok 862 - tour suitability, activity intensity and local free-time intervals survive review, legacy edits and public reads
+ok 863 - 静态文件限制在 public 目录，拒绝编码斜杠、反斜杠与畸形路径逃逸
+ok 864 - Sites 白名单初始化后，撤销和过期均不能被再次登录恢复
+ok 865 - 所有者首次初始化仅适用于 Sites 私有环境；本地已撤销管理员不自动恢复
+ok 866 - 同一客户的其他需求不随单个任务授权泄露；客户档案按范围过滤
+ok 867 - all service categories retain explicit current hotel and destination through submit, read and clear
+ok 868 - Web form submits its edited current place and destination for a photo service
+ok 869 - native service form sends current hotel and intended destination independently from city
+ok 870 - native request draft reload remains scoped to its owner and old-owner submit is blocked
+ok 871 - 跨日住宿须逐日登记并原子占用，核实失败同时释放全部日期
+ok 872 - 公司批量同意的容量不足时整个批次回滚，不产生半份承接
+ok 873 - 公司营业时间为硬条件，单独登记档期不会覆盖闭店时间
+ok 874 - 正式履约需正确核销码，完成后释放占用，评价仅限真实完成并同步必要字段
+ok 875 - 已有部分退款后更正为供应商爽约责任，只补足剩余退款且补偿礼品仅一份
+ok 876 - 独立助手聊天识别具体需求而不建立完整行程；无必要字段不虚构
+ok 877 - 次日提醒只针对未登记，明确无空不重复催填，重复调度不重复通知
+ok 878 - 撤销成员或只读成员不接单；正式联系人需阶段与单独授权且访问审计
+ok 879 - 独立妆造、旅拍、包车无需旅行背景或完整行程；初步需求可补充
+ok 880 - 酒店/景区按真实地点、能力、时间档期硬过滤；未登记与无空不同
+ok 881 - 未登记次日档期的个体不派单，历史接单/旧库存不会推断有空
+ok 882 - 默认单个候选依次邀请，拒绝后邀请下一位，供应商资料不含客户直接身份
+ok 883 - 并发同意与网络重试只能锁定一位；旧最终确认接口不能绕过人工核实
+ok 884 - 跨需求并发同意不能超卖或重复占用个体同一时间
+ok 885 - 改期建议不改变客户需求或生成预约，仍可依次寻找其他候选
+ok 886 - 电话核实失败释放容量继续派单，未逐项核实或未获客户同意不可确认
+ok 887 - 总SLA从首次有效派发计算，超过30分钟自动逾期与10分钟电话跟进
+ok 888 - 供应商同意后单独核实时限到期升级；不是预约成功
+ok 889 - 短信未授权失败留痕并立即电话跟进，不能改变正式确认事实
+ok 890 - 短信真实网关提交/送达结果分别留痕，不把accepted当送达
+ok 891 - 全部派发通知失败不会静默丢失，并释放当前邀请
+ok 892 - 公司批量班期、报价、人员分配、角色与履约能力使用同一预约模型
+ok 893 - 12小时普通取消限制与人工例外入口；分档退款严格用已审政策快照
+ok 894 - 近12小时必须可联系客服特殊取消；客户爽约与争议不自动不退款
+ok 895 - 核实供应商爽约：全额退款待办、山珍补偿、暂停派单、人工复核和实际成本闭环
+ok 896 - AI提取具体服务只追问必要字段，未核验及未登记供应商不推荐
+ok 897 - 跨客户/跨供应商权限、重复提交幂等与同步重试不泄露身份资料
+ok 898 - 重复调度不重复登记提醒、电话或邀请；迁移只追加新表不覆盖旧记录
+ok 899 - seek uses actual duration, clamps endpoints and never starts paused playback
+ok 900 - unknown length is not fabricated; an available seekable interval can still be used
+ok 901 - the hosted read-only preview cannot install the full-app offline worker
+ok 902 - Tencent preview never forwards API mutations or missing snapshots to a real backend
+ok 903 - query normalization preserves meaningful filters and pagination, rather than silently returning unrelated data
+ok 904 - sample media is served only from explicit bundled files, without forwarding owner credentials
+ok 905 - capture context does not count an off-page pending text edit twice
+ok 906 - capture context subtracts a manual location repair beyond its first 24 server rows
+ok 907 - an invalid shared journey never re-enters last-location baseline through own retained prose
+ok 908 - a deleted pending moment is not resurrected by the old capture-context snapshot
+ok 909 - an old snapshot cannot restore a last-location moment after its local deletion
+ok 910 - 追加迁移保持旧客户、订单关联及原迁移内容不变
+ok 911 - 原生模板条件和列表使用动态绑定，已保留原9页面
+    ok 1 - 后台默认策略真正用于新任务，旧任务保留时限快照
+    ok 2 - 电话跟进超过10分钟未开始，再次升级且不重复告警
+    ok 3 - 供应商表现无履约样本不伪造比率，响应与最终确认分别统计
+    ok 4 - 旅游期间授权到期的班期不能核验开放
+    ok 5 - 双产品线推荐反馈须属于本次推荐；日期精确匹配，不推荐其他班期
+ok 912 - 默认策略、电话升级、真实指标、授权范围与反馈约束
+    ok 1 - 空正式供给不生成虚构线路，原有 API 保留
+    ok 2 - 核验资质、授权、素材、完整行程与班期后发布
+    ok 3 - 线路产品、班期和报名申请独立，重复报名键只创建一次
+    ok 4 - 供应商身份只看到必要信息，跨供应商和旅客越权拒绝
+    ok 5 - 仅收到不算有效首响，处理中停止首响但不确认
+    ok 6 - 处理中后最终确认仍超时，自动升级并生成10分钟电话任务
+    ok 7 - 30分钟无有效首响自动逾期，重复调度不重复跟进
+    ok 8 - 普通任务遵循工作窗口，临近出行执行应急，边界无多算一夜
+    ok 9 - 电话人工代录标记清晰，既不冒充供应商也不自动创建订单
+    ok 10 - 供应商最终确认后可提交履约结果，不允许其他用户操作
+    ok 11 - 正式合同订单保留快照，旅客本人明确接受合同
+    ok 12 - 没有足额实际收款不得确认；人工资金幂等且防超收
+    ok 13 - 跨产品线日期冲突被过滤，缺少日期不编造行程适配
+    ok 14 - 海报引用当前真实产品和价格，并覆盖渠道授权与二维码目标
+    ok 15 - 价格变更使海报失效并清除班期核验；历史订单保留原快照
+    ok 16 - 取消、退款和服务取消分别记录，不能超额退款
+    ok 17 - 通知全部失败立即创建内部异常，不静默丢失，供应商账号撤销即时生效
+    ok 18 - 通知网关已接收不算送达；回执鉴权、重复回调和失败重试
+    ok 19 - 备用资源仍需重新确认，不创建假替换；离线人员不能接收转派
+    ok 20 - 路线使用实际停靠点和来源，无坐标时显示顺序不伪造地理位置
+    ok 21 - 地脉接收新事件、保持统一ID与隐私最小化，调度健康可追踪
+ok 913 - V1.1–1.2 双产品线、供应商 SLA 与海报闭环

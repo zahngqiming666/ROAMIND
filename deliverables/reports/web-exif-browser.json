@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "node": "v24.22.1",
+  "run_id": "2026-11-26T18-18-49-421Z-41920",
+  "checks": [
+    "Browser imported a real JPEG with EXIF. No auto-fill, independent date/location/clock selection, confirmed private save and SQLite readback."
+  ],
+  "page_errors": [],
+  "screenshots": [],
+  "isolation": "Fresh local SQLite; simulated identities; external network blocked; no purchases or external notifications.",
+  "server_stopped": true
+}

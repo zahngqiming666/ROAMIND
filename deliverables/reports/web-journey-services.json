@@ -1,0 +1,37 @@
+{
+  "passed": true,
+  "node": "v24.22.0",
+  "run_id": "2026-11-26T18-04-09-728Z-30092",
+  "checks": [
+    {
+      "name": "a verified catalog opens from the Journey with no orders or invented fulfillment",
+      "passed": true
+    },
+    {
+      "name": "a service is explicitly added to a private plan without placing an order",
+      "passed": true
+    },
+    {
+      "name": "favorites persist and the existing service detail and inquiry receive only the selected public service",
+      "passed": true
+    },
+    {
+      "name": "an actual confirmed booking is private to its buyer and becomes fulfilled only through existing supplier actions",
+      "passed": true
+    },
+    {
+      "name": "the existing review interface submits only separately written service feedback",
+      "passed": true
+    }
+  ],
+  "page_errors": [],
+  "screenshots": [
+    "deliverables/screenshots/journey-services/service-catalog-1440.png",
+    "deliverables/screenshots/journey-services/service-catalog-768.png",
+    "deliverables/screenshots/journey-services/service-catalog-390.png",
+    "deliverables/screenshots/journey-services/service-inquiry-390.png",
+    "deliverables/screenshots/journey-services/service-existing-review-390.png"
+  ],
+  "isolation": "Fresh local SQLite; simulated identities; external network blocked; no purchases or external notifications.",
+  "server_stopped": true
+}

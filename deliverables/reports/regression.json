@@ -1,0 +1,14 @@
+{
+  "node": "v24.22.1",
+  "os": "Windows x64",
+  "scope": "isolated local Node, SQLite and business acceptance checks",
+  "cmd": "node --test --test-concurrency=3 --test-reporter=tap tests/*.test.mjs operations/tests/*.test.mjs",
+  "tests": 993,
+  "passed": 993,
+  "failed": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "duration_ms": 28857.0159,
+  "includes_final_project_cover": true,
+  "includes_final_tour_fields": true
+}

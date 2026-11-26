@@ -1,0 +1,12 @@
+{
+  "node": "v24.22.1",
+  "synthetic_moments": 10001,
+  "backend": "in-memory SQLite, same triggers and search functions as service",
+  "indexing_ms": 232,
+  "query_count": 12,
+  "p50_ms": 12,
+  "max_ms": 14,
+  "process_peak_rss_mib": 84,
+  "database_mib": 9.6,
+  "scope": "Synthetic text archive. Real phone memory, video upload bandwidth and cloud latency measured separately."
+}

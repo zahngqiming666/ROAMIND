@@ -1,0 +1,31 @@
+{
+  "passed": true,
+  "node": "v24.22.0",
+  "run_id": "2026-11-26T18-25-44-550Z-11208",
+  "checks": [
+    {
+      "name": "受理人没有默认授权，另一位旅客不能进入工作人员查阅",
+      "passed": true
+    },
+    {
+      "name": "主人选择一条片刻和一个可见字段，在手机宽度预览并确认",
+      "passed": true
+    },
+    {
+      "name": "工作人员只能打开指定字段，主人查得到本次读取记录",
+      "passed": true
+    },
+    {
+      "name": "主人撤权，已打开页面自动收起原文，刷新后列表清空",
+      "passed": true
+    }
+  ],
+  "page_errors": [],
+  "screenshots": [
+    "deliverables/screenshots/support/01-owner-field-preview.png",
+    "deliverables/screenshots/support/02-staff-field-read.png",
+    "deliverables/screenshots/support/03-owner-read-audit.png"
+  ],
+  "isolation": "Fresh local SQLite; simulated identities; external network blocked; no purchases or external notifications.",
+  "server_stopped": true
+}

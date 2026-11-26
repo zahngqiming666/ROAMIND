@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "at": "2026-11-26T18:34:56.949Z",
+  "browser": "158.0.8127.88",
+  "viewports": [
+    "1440x960",
+    "390x844"
+  ],
+  "checks": [
+    "运营人员从线路资料写入适合人群",
+    "每日编辑器保存强度、两个时段和第二日无自由活动",
+    "游客手机宽度能读取核验发布的人群、每日强度和当地时段"
+  ],
+  "screenshots": [
+    "deliverables/screenshots/web/tour-activity.png"
+  ],
+  "scope": "真实 Chrome、隔离 SQLite、合成旅行社和本地测试身份，未向供应商发单。"
+}

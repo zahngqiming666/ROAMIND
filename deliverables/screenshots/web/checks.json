@@ -1,0 +1,31 @@
+{
+  "passed": true,
+  "node": "v24.22.1",
+  "run_id": "2026-11-26T18-35-10-268Z-39932",
+  "checks": [
+    {
+      "name": "新账号注册进入同一个私人档案",
+      "passed": true
+    },
+    {
+      "name": "记录抽屉和真实保存",
+      "passed": true
+    },
+    {
+      "name": "3+1 导航及各目的页，含窄屏与桌面",
+      "passed": true
+    },
+    {
+      "name": "已保存片刻按原文检索且可打开",
+      "passed": true
+    },
+    {
+      "name": "会话欢迎页",
+      "passed": true
+    }
+  ],
+  "page_errors": [],
+  "screenshots": [],
+  "isolation": "Fresh local SQLite; simulated identities; external network blocked; no purchases or external notifications.",
+  "server_stopped": true
+}

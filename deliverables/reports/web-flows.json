@@ -1,0 +1,452 @@
+{
+  "title": "游心本地浏览器流程实测汇总",
+  "client": "Google Chrome",
+  "status": "passed",
+  "method": "每个流程取本次重构工作区内最近成功的独立报告。计数单位为报告中的具名验收组，同一验收组内的多条内部断言仅计一次；同一套件重跑和截图均不重复计入。视口为本次测试程序使用的 CSS 像素宽高。",
+  "suite_count": 12,
+  "passed_named_checks": 70.0,
+  "scope": {
+    "verified": "本机 Chrome 运行真实前端，通过本地 HTTP、SQLite 和私有文件存储执行所列场景；HTML 场景比较下载与预览字节并离线读取。",
+    "fixtures": "使用隔离测试数据；多数历史业务套件使用模拟身份，3+1 用户入口套件实际注册本地账号。浏览器媒体测试使用合成媒体或浏览器测试设备。",
+    "outside_scope": [
+      "物理手机操作系统或微信真机",
+      "付费模型、支付、短信或供应商公网联调",
+      "生产数据库、云存储或正式部署"
+    ],
+    "reruns": "离线、服务目录、会话、首页等早期运行有失败记录；本表保留后续成功的独立证据。各套件于记录时间分别运行，不能据此宣称均在同一最终提交重新执行。"
+  },
+  "suites": [
+    {
+      "name": "用户入口与 3+1 导航",
+      "test_script": "tests/roamind-browser.mjs",
+      "evidence": "docs/next-stage/evidence/roamind-shell/latest-browser-report.json",
+      "evidence_sha256": "9acfaf3caea33c788977c8f49e9daa5251b5f78bed5c3a2c74eb98c3123bf001",
+      "corroborating_log": "roamind-browser-latest.log",
+      "run_id": "2026-11-26T18-35-10-268Z-39932",
+      "passed": true,
+      "viewports_css_px": [
+        "320x844",
+        "390x844",
+        "768x900",
+        "1440x900"
+      ],
+      "checks": [
+        "新账号注册进入同一个私人档案",
+        "记录抽屉和真实保存",
+        "3+1 导航及各目的页，含窄屏与桌面",
+        "已保存片刻按原文检索且可打开",
+        "会话欢迎页"
+      ],
+      "check_count": 5,
+      "page_errors": 0,
+      "source_screenshots": [],
+      "scope": "Fresh local SQLite; simulated identities; external network blocked; no purchases or external notifications."
+    },
+    {
+      "name": "离线、多窗口同步和冲突",
+      "test_script": "tests/journey-offline-browser.mjs",
+      "evidence": "docs/next-stage/evidence/batch4/latest-browser-report.json",
+      "evidence_sha256": "67c4060c74515bf77eb7133b068a154ea568aba7ebbe08a5b27ae3b7ae6b04b4",
+      "run_id": "2026-11-26T18-05-19-756Z-41624",
+      "passed": true,
+      "viewports_css_px": [
+        "1440x1000",
+        "768x1000",
+        "390x1000"
+      ],
+      "checks": [
+        "offline Journey and coordinate-only/text records are durable local entries",
+        "a photograph and a ten-second voice remain saveable while upload network is absent",
+        "closing and reopening fully offline restores text, original media blobs and the Journey",
+        "two browser tabs concurrently persist independent drafts without losing either queue",
+        "network recovery uploads text and media once and leaves no duplicated Moments",
+        "a conflicting offline edit preserves the cloud text and offers an explicit separate copy",
+        "remote deletion prevents an old offline edit from resurrecting the original record",
+        "manual place sketch and sync views fit desktop, tablet and phone without invented mileage",
+        "switching the authenticated account never uploads or displays the previous private queue"
+      ],
+      "check_count": 9,
+      "page_errors": 0,
+      "source_screenshots": [
+        "offline-reopened-journey.png",
+        "place-sketch-1440.png",
+        "place-sketch-768.png",
+        "place-sketch-390.png"
+      ],
+      "scope": "Fresh local SQLite; simulated identities; external network blocked; no purchases or external notifications."
+    },
+    {
+      "name": "定向同行、角色和撤权",
+      "test_script": "tests/journey-collaboration-browser.mjs",
+      "evidence": "docs/next-stage/evidence/batch5/latest-browser-report.json",
+      "evidence_sha256": "dd56558613e50558139619c6aea340ca6f2b2b76d8cc2843050720bd7b418531",
+      "corroborating_log": "journey-collaboration-browser-retest.log",
+      "run_id": "2026-11-26T18-01-00-249Z-42916",
+      "passed": true,
+      "viewports_css_px": [
+        "1440x1000",
+        "768x1000",
+        "390x1000"
+      ],
+      "checks": [
+        "a directed invitation is a scoped request, never a public pass to private records",
+        "each author chooses private or members visibility and owns their text and media",
+        "a companion name links to an account only after that person explicitly agrees",
+        "viewer roles block writes in both the interface and the service",
+        "removal withdraws shared text, media and companion access while preserving personal originals",
+        "rejoining cannot silently re-publish the authors previous shared records",
+        "member management and received invitations remain usable at three viewport widths"
+      ],
+      "check_count": 7,
+      "page_errors": 0,
+      "source_screenshots": [
+        "members-1440.png",
+        "members-768.png",
+        "members-390.png",
+        "directed-invitation-1440.png",
+        "directed-invitation-768.png",
+        "directed-invitation-390.png"
+      ],
+      "scope": "Fresh local SQLite; simulated identities; external network blocked; no purchases or external notifications."
+    },
+    {
+      "name": "服务目录、计划和询价",
+      "test_script": "tests/journey-services-browser.mjs",
+      "evidence": "docs/next-stage/evidence/batch7/latest-browser-report.json",
+      "evidence_sha256": "47c2b1a3a04ff629c5689e98c2a276ebd53c3fbb256dd834b92cb4ffc12e5eac",
+      "run_id": "2026-11-26T18-04-09-728Z-30092",
+      "passed": true,
+      "viewports_css_px": [
+        "1440x1000",
+        "768x1000",
+        "390x1000"
+      ],
+      "checks": [
+        "a verified catalog opens from the Journey with no orders or invented fulfillment",
+        "a service is explicitly added to a private plan without placing an order",
+        "favorites persist and the existing service detail and inquiry receive only the selected public service",
+        "an actual confirmed booking is private to its buyer and becomes fulfilled only through existing supplier actions",
+        "the existing review interface submits only separately written service feedback"
+      ],
+      "check_count": 5,
+      "page_errors": 0,
+      "source_screenshots": [
+        "service-catalog-1440.png",
+        "service-catalog-768.png",
+        "service-catalog-390.png",
+        "service-inquiry-390.png",
+        "service-existing-review-390.png"
+      ],
+      "scope": "Fresh local SQLite; simulated identities; external network blocked; no purchases or external notifications."
+    },
+    {
+      "name": "许可路线复制",
+      "test_script": "tests/journey-copy-browser.mjs",
+      "evidence": "docs/next-stage/evidence/batch8/latest-browser-report.json",
+      "evidence_sha256": "030732a66a4c46ffc2bffe06c0be348cf785acf0925830da7f60e81bcce14b6a",
+      "corroborating_log": "journey-copy-browser.log",
+      "run_id": "2026-11-26T17-59-28-689Z-42268",
+      "passed": true,
+      "viewports_css_px": [
+        "1440x1000",
+        "768x1000",
+        "390x1000"
+      ],
+      "checks": [
+        "an author creates a sparse hundred-day private plan through ordinary controls",
+        "pure-plan publication and a separate explicit allow-list consent never publish the private Moment",
+        "an anonymous publication offers Copy and successful credential login returns to that exact public plan",
+        "customizing and confirming creates a new private plan with no records or purchases",
+        "a copied plan prefills the original consultation without global draft leakage or an automatic purchase",
+        "revoking permission removes public Copy while preserving the other author personal plan and hiding withdrawn source metadata"
+      ],
+      "check_count": 6,
+      "page_errors": 0,
+      "source_screenshots": [
+        "private-plan-1440.png",
+        "private-plan-768.png",
+        "private-plan-390.png",
+        "copy-preview-1440.png",
+        "copy-preview-768.png",
+        "copy-preview-390.png",
+        "copied-private-plan-390.png",
+        "plan-consultation-390.png",
+        "source-withdrawn-390.png"
+      ],
+      "scope": "Fresh local SQLite; simulated identities; external network blocked; no purchases or external notifications."
+    },
+    {
+      "name": "多条件检索、整理稿与数据导出",
+      "test_script": "tests/journey-memory-browser.mjs",
+      "evidence": "docs/next-stage/evidence/batch9/latest-browser-report.json",
+      "evidence_sha256": "9500a6d2e90e16087690126c1b589fea303e08e1856920919e64651644d2442f",
+      "corroborating_log": "journey-memory-browser-retest.log",
+      "run_id": "2026-11-26T18-03-10-925Z-40128",
+      "passed": true,
+      "viewports_css_px": [
+        "1440x1000",
+        "768x1000",
+        "390x1000"
+      ],
+      "checks": [
+        "Memory uses recorded dates and precision instead of plan dates or another author archive",
+        "five-condition search returns the original matching Moment and literal wildcard characters stay literal",
+        "deterministic arrangement is independently editable and accept never replaces original prose",
+        "photo, video and audio imports require an explicit date decision and persist actual media",
+        "memory learning and reminders start off, are explicitly enabled and can be cleared independently",
+        "actual JSON and ZIP download through authenticated HTTP, and revocation blocks old URLs"
+      ],
+      "check_count": 6,
+      "page_errors": 0,
+      "source_screenshots": [
+        "memory-today-1440.png",
+        "memory-today-768.png",
+        "memory-today-390.png",
+        "memory-year-1440.png",
+        "memory-year-768.png",
+        "memory-year-390.png",
+        "memory-search-390.png",
+        "memory-arrangement-1440.png",
+        "memory-arrangement-768.png",
+        "memory-arrangement-390.png",
+        "imported-media-390.png",
+        "memory-settings-390.png",
+        "memory-exports-1440.png",
+        "memory-exports-768.png",
+        "memory-exports-390.png"
+      ],
+      "scope": "Fresh local SQLite; simulated identities; external network blocked; no purchases or external notifications."
+    },
+    {
+      "name": "裁剪预览与离线 HTML",
+      "test_script": "tests/journey-share-html-browser.mjs",
+      "evidence": "docs/next-stage/evidence/redesign-html/latest-browser-report.json",
+      "evidence_sha256": "3e7e890f9d911aa3f21ef28fb4c709722ac0612b769eb0abedce4b68a667dc92",
+      "corroborating_log": "journey-share-html-browser.log",
+      "run_id": "2026-11-26T17-59-38-811Z-40052",
+      "passed": true,
+      "viewports_css_px": [
+        "360x844",
+        "390x844",
+        "448x844",
+        "768x844",
+        "1440x844"
+      ],
+      "checks": [
+        "mobile selection excludes original text, place, people and one photo before exact HTML preview",
+        "download bytes exactly match preview, then a single local file reads and plays offline at five widths"
+      ],
+      "check_count": 2,
+      "page_errors": 0,
+      "source_screenshots": [
+        "html-preview-390.png",
+        "offline-html-360.png",
+        "offline-html-390.png",
+        "offline-html-448.png",
+        "offline-html-768.png",
+        "offline-html-1440.png"
+      ],
+      "scope": "Fresh local SQLite; simulated identities; external network blocked; no purchases or external notifications."
+    },
+    {
+      "name": "JPEG 拍摄信息候选确认",
+      "test_script": "tests/roamind-photo-exif-browser.mjs",
+      "evidence": "docs/next-stage/evidence/photo-exif/latest-browser-report.json",
+      "evidence_sha256": "2982d977e878e4f0443da5390a0cd3a103d61ca2120ad29e4f3d557089f15242",
+      "run_id": "2026-11-26T18-18-49-421Z-41920",
+      "passed": true,
+      "viewports_css_px": [
+        "1440x1000"
+      ],
+      "checks": [
+        "Browser imported a real JPEG with EXIF. No auto-fill, independent date/location/clock selection, confirmed private save and SQLite readback."
+      ],
+      "check_count": 1,
+      "page_errors": 0,
+      "source_screenshots": [],
+      "scope": "Fresh local SQLite; simulated identities; external network blocked; no purchases or external notifications."
+    },
+    {
+      "name": "工单限定授权查阅",
+      "test_script": "tests/roamind-support-browser.mjs",
+      "evidence": "docs/next-stage/evidence/support-access/latest-browser-report.json",
+      "evidence_sha256": "2078463298e2298eb0b9e83d324bdd21df07312a4f18ae0108c325cd1d8d7da5",
+      "run_id": "2026-11-26T18-25-44-550Z-11208",
+      "passed": true,
+      "viewports_css_px": [
+        "390x844"
+      ],
+      "checks": [
+        "受理人没有默认授权，另一位旅客不能进入工作人员查阅",
+        "主人选择一条片刻和一个可见字段，在手机宽度预览并确认",
+        "工作人员只能打开指定字段，主人查得到本次读取记录",
+        "主人撤权，已打开页面自动收起原文，刷新后列表清空"
+      ],
+      "check_count": 4,
+      "page_errors": 0,
+      "source_screenshots": [
+        "01-owner-field-preview.png",
+        "02-staff-field-read.png",
+        "03-owner-read-audit.png"
+      ],
+      "scope": "Fresh local SQLite; simulated identities; external network blocked; no purchases or external notifications."
+    },
+    {
+      "name": "伙伴会话、转接与导航恢复",
+      "test_script": "tests/dialogue-gallery-browser.mjs",
+      "evidence": "docs/next-stage/evidence/ai-gallery-2026-11-26T18-18-47-482Z/report.json",
+      "evidence_sha256": "15b3ff519e94ff32e52f253aea235acde2dc3da0e2a0dddcebf8782b72dd128a",
+      "corroborating_log": "dialogue-gallery-browser-latest.log",
+      "run_id": "2026-11-26T18-18-47-482Z",
+      "passed": true,
+      "viewports_css_px": [
+        "360x844",
+        "390x844",
+        "448x844",
+        "768x844",
+        "1440x844"
+      ],
+      "checks": [
+        "Immediate send renders welcome, user, separate reply and preserves next draft",
+        "Service handoff carries real conversation fields and back restores conversation, draft and reading position",
+        "Reload keeps selected conversation and unsent draft",
+        "Network failure retains draft with retry and creates no duplicate dialogue turn",
+        "Five mobile and desktop widths have no horizontal overflow or undersized send target",
+        "Switching local account cannot display previous messages or draft",
+        "Fresh AI entry from service request returns to the same real service form",
+        "Fresh AI entry from a published test tour returns to its real tour detail",
+        "AI service recommendation round trip retains the original memories caller"
+      ],
+      "check_count": 9,
+      "page_errors": 0,
+      "source_screenshots": [
+        "assistant-welcome-390.png",
+        "assistant-360.png",
+        "assistant-390.png",
+        "assistant-448.png",
+        "assistant-768.png",
+        "assistant-1440.png"
+      ],
+      "scope": "Local real API and Chrome; simulated test identities. No model or external provider integration, no payment, no WeChat real-device validation."
+    },
+    {
+      "name": "运营工作台",
+      "evidence": "deliverables/screenshots/operations/checks.json",
+      "evidence_sha256": "54f412917b760f5088ea4e47e7f0dcf04ee3850e1d57d86f4e74c61a05c30211",
+      "browser_version": "158.0.8127.88",
+      "viewports_css_px": [
+        "1440x960",
+        "390x844"
+      ],
+      "checks": [
+        "工作台展示",
+        "可写余位",
+        "批量配额",
+        "筛选保存恢复",
+        "CSV 下载",
+        "经理选择本地照片、填写署名与勾选授权",
+        "未公布草稿图片拒取",
+        "经理送审、管理员独立会话发布",
+        "顾客在地项目页实际解码 WebP 并显示摄影署名",
+        "管理员撤下后旧地址404且顾客刷新列表下架",
+        "深色显示",
+        "无页面级横溢",
+        "无脚本异常"
+      ],
+      "check_count": 13,
+      "scope": "临时隔离数据库与独立项目经理、管理员和旅客会话。全部供给仅用于测试，照片取自已有的 public/images/v13/shaxi-old-town.jpg 和 photo-credits.json。",
+      "cover_runs": [
+        {
+          "viewport": "1440x960",
+          "manager_confirmed_rights": true,
+          "draft_cover_status": 404,
+          "reviewer_published": true,
+          "public_credit": "Matthieu Lelievre · Wikimedia Commons · CC BY-SA 2.0",
+          "webp_bytes": 24766,
+          "decoded_width": 720,
+          "decoded_height": 149,
+          "withdrawn_old_url_status": 404,
+          "withdrawn_removed_from_customer_page": true
+        },
+        {
+          "viewport": "390x844",
+          "manager_confirmed_rights": true,
+          "draft_cover_status": 404,
+          "reviewer_published": true,
+          "public_credit": "Matthieu Lelievre · Wikimedia Commons · CC BY-SA 2.0",
+          "webp_bytes": 24766,
+          "decoded_width": 720,
+          "decoded_height": 149,
+          "withdrawn_old_url_status": 404,
+          "withdrawn_removed_from_customer_page": true
+        }
+      ]
+    },
+    {
+      "name": "团游活动字段编辑、复核与游客端展示",
+      "passed": true,
+      "at": "2026-11-26T18:34:56.949Z",
+      "browser_version": "158.0.8127.88",
+      "evidence": "deliverables/reports/tour-activity-browser.json",
+      "evidence_sha256": "5b95a7104d62eb90109193d498ecab517da38d31e0e8d722a5945d59de2b95e9",
+      "viewports_css_px": [
+        "1440x960",
+        "390x844"
+      ],
+      "checks": [
+        "运营人员从线路资料写入适合人群",
+        "每日编辑器保存强度、两个时段和第二日无自由活动",
+        "游客手机宽度能读取核验发布的人群、每日强度和当地时段"
+      ],
+      "check_count": 3,
+      "source_screenshots": [
+        "deliverables/screenshots/web/tour-activity.png"
+      ],
+      "scope": "真实 Chrome、隔离 SQLite、合成旅行社和本地测试身份，未向供应商发单。"
+    }
+  ],
+  "additional_evidence": {
+    "cross_browser": {
+      "browser": "Microsoft Edge",
+      "version": "158.0.4370.33",
+      "source": "deliverables/screenshots/operations/edge/checks.json",
+      "named_checks": 13,
+      "viewports_css_px": [
+        "1440x960",
+        "390x844"
+      ],
+      "in_chrome_total": false,
+      "evidence_sha256": "06d01176cd64689edc67bf54c1c9642c21a4a9b5cf9fc74b0da77d897eb24a12",
+      "cover_runs": [
+        {
+          "viewport": "1440x960",
+          "manager_confirmed_rights": true,
+          "draft_cover_status": 404,
+          "reviewer_published": true,
+          "public_credit": "Matthieu Lelievre · Wikimedia Commons · CC BY-SA 2.0",
+          "webp_bytes": 24766,
+          "decoded_width": 720,
+          "decoded_height": 149,
+          "withdrawn_old_url_status": 404,
+          "withdrawn_removed_from_customer_page": true
+        },
+        {
+          "viewport": "390x844",
+          "manager_confirmed_rights": true,
+          "draft_cover_status": 404,
+          "reviewer_published": true,
+          "public_credit": "Matthieu Lelievre · Wikimedia Commons · CC BY-SA 2.0",
+          "webp_bytes": 24766,
+          "decoded_width": 720,
+          "decoded_height": 149,
+          "withdrawn_old_url_status": 404,
+          "withdrawn_removed_from_customer_page": true
+        }
+      ]
+    },
+    "model_admin": {
+      "screenshot": "deliverables/screenshots/operations/model-policy.png",
+      "note": "单独运营页面实拍，与带具名验收组的套件分开，不计入上述汇总。"
+    }
+  }
+}

@@ -1,4 +1,4 @@
-param([int]$Port=4317)
+﻿param([int]$Port=4317)
 $pidfile=Join-Path $PSScriptRoot ('work/local-'+$Port+'.json')
 if(!(Test-Path -LiteralPath $pidfile)){Write-Output '没有记录的项目实例';return}
 $saved=Get-Content -Raw $pidfile|ConvertFrom-Json

@@ -1,0 +1,25 @@
+{
+  "at": "2026-11-26T18:33:32.614Z",
+  "compiler": "C:/Program Files (x86)/Tencent/微信web开发者工具/resources/app.asar.unpacked/node_modules/wcc-exec",
+  "scope": "Native WXML/WXSS compilation; not WeChat device, login or payment verification",
+  "results": [
+    {
+      "extension": "wxml",
+      "files": 43,
+      "status": 0,
+      "error": null,
+      "stdout": "",
+      "stderr": "",
+      "bytes": 623661
+    },
+    {
+      "extension": "wxss",
+      "files": 58,
+      "status": 0,
+      "error": null,
+      "stdout": "",
+      "stderr": "",
+      "bytes": 664555
+    }
+  ]
+}

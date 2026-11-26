@@ -1,0 +1,53 @@
+{
+  "passed": true,
+  "node": "v24.22.0",
+  "run_id": "2026-11-26T18-05-19-756Z-41624",
+  "checks": [
+    {
+      "name": "offline Journey and coordinate-only/text records are durable local entries",
+      "passed": true
+    },
+    {
+      "name": "a photograph and a ten-second voice remain saveable while upload network is absent",
+      "passed": true
+    },
+    {
+      "name": "closing and reopening fully offline restores text, original media blobs and the Journey",
+      "passed": true
+    },
+    {
+      "name": "two browser tabs concurrently persist independent drafts without losing either queue",
+      "passed": true
+    },
+    {
+      "name": "network recovery uploads text and media once and leaves no duplicated Moments",
+      "passed": true
+    },
+    {
+      "name": "a conflicting offline edit preserves the cloud text and offers an explicit separate copy",
+      "passed": true
+    },
+    {
+      "name": "remote deletion prevents an old offline edit from resurrecting the original record",
+      "passed": true
+    },
+    {
+      "name": "manual place sketch and sync views fit desktop, tablet and phone without invented mileage",
+      "passed": true
+    },
+    {
+      "name": "switching the authenticated account never uploads or displays the previous private queue",
+      "passed": true
+    }
+  ],
+  "page_errors": [],
+  "screenshots": [
+    "deliverables/screenshots/offline/offline-reopened-journey.png",
+    "deliverables/screenshots/offline/place-sketch-1440.png",
+    "deliverables/screenshots/offline/place-sketch-768.png",
+    "deliverables/screenshots/offline/place-sketch-390.png"
+  ],
+  "isolation": "Fresh local SQLite; simulated identities; external network blocked; no purchases or external notifications.",
+  "private_recovery_export": "Only the authors new unsent text; no revoked cloud prose or automatic upload.",
+  "server_stopped": true
+}
