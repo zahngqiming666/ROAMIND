@@ -6,3 +6,4 @@
 @import "styles/gallery-system.wxss";
 
 @import "styles/appearance.wxss";
+@import "./styles/travel-categories.wxss";

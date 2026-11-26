@@ -10,7 +10,7 @@ module.exports=api=>({
  data:{cityConsentOpen:false,crossCityOpen:false,crossCity:null,crossCityTargets:[],crossCityLabels:[],crossCityIndex:0,pendingLocationCount:0,pendingLocations:[],pendingLocationOpen:false,pendingLocationItem:null,pendingLocationForm:{},pendingLocationError:'',pendingLocationBusy:false,captureLocationReview:'',pendingLocationReview:''},
  cancelCaptureLocation(){this.captureLocationRequest=(this.captureLocationRequest||0)+1;this.captureCityTask?.abort?.();this.captureCityTask=null;this.setData({cityConsentOpen:false,crossCityOpen:false,captureLocationState:'idle'})},
  async captureLocation(){
-  if(!this.draft||this.draft.kind!=='moment'||this.draft.editing||this.draft.importMode||this.data.busy)return;
+  if(this.isHidden||this.data.view!=='moment-form'||!this.draft||this.draft.kind!=='moment'||this.draft.editing||this.draft.importMode||this.data.busy)return;
   const draft=this.draft,owner=this.data.accountId,request=this.captureLocationRequest=(this.captureLocationRequest||0)+1,before=fingerprint(this.data.form);
   const current=()=>this.draft===draft&&owner===this.data.accountId&&request===this.captureLocationRequest&&!this.isHidden&&(!getApp().globalData.customer?.id||getApp().globalData.customer.id===owner);
   this.setData({captureLocationState:'pending',cityConsentOpen:false});this.refreshCaptureContext();

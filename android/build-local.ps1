@@ -1,7 +1,7 @@
-param(
+﻿param(
  [string]$Sdk = $env:ANDROID_HOME, [string]$Jdk = $env:JAVA_HOME,
  [string]$BuildRoot = $env:ROAMIND_ANDROID_BUILD,
- [string]$Output = (Join-Path $PSScriptRoot '..\deliverables\ROAMIND-2.0.1-local-test.apk')
+ [string]$Output = (Join-Path $PSScriptRoot '..\deliverables\ROAMIND-2.0.2-rc1.apk')
 )
 $ErrorActionPreference='Stop'
 if (!$Sdk -and (Test-Path 'C:\devtools\android-sdk')) { $Sdk='C:\devtools\android-sdk' }
@@ -27,8 +27,11 @@ $xml.manifest.application.SetAttribute('usesCleartextTraffic','http://schemas.an
 $manifest=Join-Path $build 'AndroidManifest.xml'; $xml.Save($manifest)
 $resources=Join-Path $build 'resources.zip'
 $apk=Join-Path $build 'resources.apk'
+$assetDir=Join-Path $build 'visual-assets'
+$node=(Get-Command node -ErrorAction Stop).Source
+run $node @((Join-Path $PSScriptRoot 'sync-visual-assets.mjs'),'--output',$assetDir)
 run "$tool\aapt2.exe" @('compile','--dir',"$src\res",'-o',$resources)
-run "$tool\aapt2.exe" @('link','-o',$apk,'--manifest',$manifest,'-I',$platform,'--java',$gen,'--min-sdk-version','26','--target-sdk-version','34','--version-code','20001','--version-name','2.0.1-local',$resources)
+run "$tool\aapt2.exe" @('link','-o',$apk,'--manifest',$manifest,'-I',$platform,'--java',$gen,'--min-sdk-version','26','--target-sdk-version','36','--version-code','20002','--version-name','2.0.2-rc1',$resources)
 [string[]]$sources=Get-ChildItem "$src\java",$gen -Recurse -Filter '*.java' | ForEach-Object FullName
 run "$Jdk\bin\javac.exe" (@('-encoding','UTF-8','-source','8','-target','8','-bootclasspath',($platform+[IO.Path]::PathSeparator+"$tool\core-lambda-stubs.jar"),'-d',$classes)+$sources)
 $jar=Join-Path $build 'classes.jar'
@@ -36,7 +39,14 @@ run "$Jdk\bin\jar.exe" @('cf',$jar,'-C',$classes,'.')
 run "$Jdk\bin\java.exe" @('-cp',"$tool\lib\d8.jar",'com.android.tools.r8.D8','--min-api','26','--lib',$platform,'--output',$dex,$jar)
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $archive=[IO.Compression.ZipFile]::Open($apk,[IO.Compression.ZipArchiveMode]::Update)
-try { [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive,(Join-Path $dex 'classes.dex'),'classes.dex',[IO.Compression.CompressionLevel]::Optimal) | Out-Null } finally { $archive.Dispose() }
+try {
+  [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive,(Join-Path $dex 'classes.dex'),'classes.dex',[IO.Compression.CompressionLevel]::Optimal) | Out-Null
+  # Android AssetManager expects POSIX paths, including archives built on Windows.
+  foreach($file in Get-ChildItem -LiteralPath $assetDir -File -Recurse){
+    $relative=$file.FullName.Substring($assetDir.TrimEnd('\').Length+1).Replace('\','/')
+    [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive,$file.FullName,('assets/'+$relative),[IO.Compression.CompressionLevel]::Optimal) | Out-Null
+  }
+} finally { $archive.Dispose() }
 $aligned=Join-Path $build 'aligned.apk'
 run "$tool\zipalign.exe" @('-f','4',$apk,$aligned)
 # Test signing material is outside the source tree and never included in the APK handover.

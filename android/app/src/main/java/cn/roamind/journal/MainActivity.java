@@ -52,14 +52,17 @@ public final class MainActivity extends Activity {
     int wallLimit = 24;
     int generation = 0;
     Dialog sheet;
+    final WindowBack windowBack = new WindowBack();
     boolean darkTheme;
+    NativeWall visual;
 
     public void onCreate(Bundle b) {
         super.onCreate(b);
         db = new Store(this);
+        visual = new NativeWall(this);
         prefs = getSharedPreferences("device", MODE_PRIVATE);
         try {
-            if (!prefs.getString("session", "").isEmpty()) {
+            if (!prefs.getString("session", "").isEmpty() && (allowLocalConnection() || (!marketOrigin().isEmpty() && marketOrigin().equals(prefs.getString("base", ""))))) {
                 api =
                         new Gateway(
                                 prefs.getString("base", ""),
@@ -116,6 +119,7 @@ public final class MainActivity extends Activity {
     }
 
     public void onDestroy() {
+        windowBack.clear();
         network.unregisterNetworkCallback(callback);
         stopRecording(true);
         main.removeCallbacksAndMessages(null);
@@ -131,10 +135,10 @@ public final class MainActivity extends Activity {
                                 && (getResources().getConfiguration().uiMode & 48) == 32);
         darkTheme = dark;
         paper = col(dark ? "#161917" : "#FFFFFF");
-        ink = col(dark ? "#F5F2EB" : "#20251F");
-        muted = col(dark ? "#B7BDB4" : "#596356");
-        card = col(dark ? "#252C28" : "#FCFAF6");
-        line = col(dark ? "#424B43" : "#D9D9CF");
+        ink = col(dark ? "#F5F2EB" : "#161616");
+        muted = col(dark ? "#B7BDB4" : "#6D6C69");
+        card = col(dark ? "#252C28" : "#FFFFFF");
+        line = col(dark ? "#424B43" : "#E5E4E1");
         accent = col(dark ? "#F49486" : "#A33630");
         getWindow().setStatusBarColor(paper);
         getWindow().setNavigationBarColor(card);
@@ -234,38 +238,23 @@ public final class MainActivity extends Activity {
         generation++;
         palette();
         screen = "";
+        FrameLayout surface = new FrameLayout(this);
+        surface.setBackgroundColor(paper);
         frame = box(1);
-        frame.setBackgroundColor(paper);
-        setContentView(frame);
-        LinearLayout bar = box(0);
-        bar.setGravity(Gravity.CENTER_VERTICAL);
-        pad(bar, 18, 4, 0);
-        ImageView logo = new ImageView(this);
-        logo.setImageResource(R.drawable.roamind_mark);
-        bar.addView(logo, dp(30), dp(30));
-        TextView brand = text("   " + (tab.equals("记录") || tab.equals("回忆") ? "瞬间" : tab), 23, ink);
-        brand.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        bar.addView(brand, new LinearLayout.LayoutParams(0, dp(48), 1));
-        TextView ai = text("问游心", 14, accent);
-        pad(ai, 8, 0, 0);
-        ai.setMinHeight(dp(48));
-        ai.setOnClickListener(v -> assistant());
-        bar.addView(ai);
-        account = text(owner.equals("guest") ? "设置" : "我的", 14, ink);
-        pad(account, 8, 0, 0);
-        account.setMinHeight(dp(48));
-        account.setOnClickListener(v -> settings());
-        bar.addView(account);
-        frame.addView(bar);
+        surface.addView(frame, new FrameLayout.LayoutParams(-1,-1));
+        setContentView(surface);
+        visual.insets(surface);
+        boolean journal = tab.equals("记录") || tab.equals("回忆");
+        if (journal) visual.header(frame);
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(false);
         body = box(1);
-        pad(body, 22, 22, 24);
+        pad(body, journal ? 14 : 0, journal ? 14 : 0, 90);
         scroll.addView(body);
         frame.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
         nav = box(0);
         nav.setGravity(Gravity.CENTER_VERTICAL);
-        pad(nav, 18, 6, 16);
+        pad(nav, 12, 5, 10);
         LinearLayout tray = box(0);
         tray.setGravity(Gravity.CENTER);
         tray.setBackground(dockBackground(32));
@@ -275,12 +264,13 @@ public final class MainActivity extends Activity {
         View gap = new View(this);
         nav.addView(gap, dp(10), 1);
         dockItem(nav, "记录", true);
-        frame.addView(nav);
+        surface.addView(nav, new FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM));
         if (tab.equals("记录") || tab.equals("回忆")) {
             archive();
             if (tab.equals("记录")) showComposer();
         } else travel();
         drawing = false;
+        windowBack.update(getWindow(), hasInternalBack(), this::goBackWithinApp);
     }
 
     GradientDrawable dockBackground(int radius) {
@@ -327,6 +317,7 @@ public final class MainActivity extends Activity {
                         return;
                     }
                     tab = entry;
+                    if (entry.equals("回忆")) visual.section = "瞬间";
                     render();
                 });
         tray.addView(
@@ -342,7 +333,7 @@ public final class MainActivity extends Activity {
         shell.setFocusableInTouchMode(true);
         LinearLayout bar = box(0);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        pad(bar, 18, 8, 4);
+        pad(bar, 18, 10, 4);
         iconButton(
                 bar,
                 "历史",
@@ -352,47 +343,35 @@ public final class MainActivity extends Activity {
                     render();
                 });
         TextView privacy = text("仅自己可见", 13, muted);
-        privacy.setGravity(Gravity.CENTER);
+        privacy.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
         bar.addView(privacy, new LinearLayout.LayoutParams(0, dp(44), 1));
-        View balance = new View(this);
-        bar.addView(balance, dp(44), dp(44));
+
         shell.addView(bar);
         ScrollView scroll = new ScrollView(this);
         LinearLayout inside = box(1);
-        pad(inside, 30, 12, 10);
+        pad(inside, 20, 4, 12);
         scroll.addView(inside);
         shell.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
         draft = read(db.get(owner, "draft", "{}"));
         selectedFile = val(draft, "file");
         mime = val(draft, "mime");
         place = mood = companions = date = book = null;
-        space(inside, 26);
-        TextView title = text("留下\n这一刻", 43, ink);
-        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        space(inside, getResources().getConfiguration().screenHeightDp >= 710 ? 48 : 24);
+        TextView title = text("留下你的\n这一刻", 35, ink);
+        title.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
         title.setIncludeFontPadding(false);
         inside.addView(title);
-        space(inside, 27);
-        String[] labels = {"拍照", "上传影像", "拍视频", "录音"};
-        for (int i = 0; i < labels.length; i++) {
-            int index = i;
-            String label = labels[i];
-            LinearLayout row = box(0);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setContentDescription(label);
-            row.setFocusable(true);
-            row.addView(new ToolIcon(this, label, ink), dp(25), dp(25));
-            TextView t = text("    " + (i == 3 && recorder != null ? "结束录音" : label), 17, ink);
-            row.addView(t);
-            row.setMinimumHeight(dp(52));
-            row.setOnClickListener(
-                    v -> {
-                        if (index == 3) {
-                            if (recorder == null) startRecording();
-                            else stopRecording(false);
-                        } else mediaPick(index == 0 ? 1 : index == 1 ? 0 : 2);
-                    });
-            inside.addView(row);
-        }
+        space(inside, 18);
+        String dateLabel = val(draft,"date");
+        if(dateLabel.isEmpty()) dateLabel = LocalDate.now().toString() + " · " + java.time.format.DateTimeFormatter.ofPattern("HH:mm").format(LocalTime.now());
+        TextView context = text(dateLabel + "    " + (val(draft,"place").isEmpty() ? (draft.has("lat") ? "已保留地点" : "地点待补") : val(draft,"place")), 13, muted);
+        inside.addView(context);
+        space(inside, 22);
+        addMediaTools(inside);
+        space(inside, 12);
+        link(inside, "▸ 补充时间、地点与旅程", this::extras).setTextColor(muted);
+        inside.addView(text("草稿仅保留在当前设备、当前账号",12,muted));
+        NativeVideoPoster.add(this, inside, selectedFile, mime);
         if (!selectedFile.isEmpty())
             link(
                     inside,
@@ -447,7 +426,7 @@ public final class MainActivity extends Activity {
         d.setContentView(shell);
         Window window = d.getWindow();
         window.setGravity(Gravity.BOTTOM);
-        window.setBackgroundDrawable(bg(paper, 16));
+        window.setBackgroundDrawable(bg(paper, 0));
         window.setSoftInputMode(
                 WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
                         | WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
@@ -461,7 +440,63 @@ public final class MainActivity extends Activity {
                     }
                 });
         d.show();
-        window.setLayout(-1, (int) (getResources().getDisplayMetrics().heightPixels * .91));
+        window.setLayout(-1, -1);
+        window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+        window.setStatusBarColor(paper); window.setNavigationBarColor(paper);
+        window.getDecorView().setSystemUiVisibility(darkTheme ? 0 : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        visual.insets(shell);
+    }
+
+    private void addMediaTools(LinearLayout inside) {
+        LinearLayout panel = box(1);
+        int divider = col(darkTheme ? "#494C45" : "#E2E1DB");
+        android.graphics.drawable.GradientDrawable surface =
+                bg(col(darkTheme ? "#272A26" : "#FAFAF6"), 8);
+        surface.setStroke(dp(1), divider);
+        panel.setBackground(surface);
+        panel.setClipToOutline(true);
+        panel.setPadding(dp(1), dp(1), dp(1), dp(1));
+        inside.addView(panel, -1, -2);
+        LinearLayout upper = box(0), lower = box(0);
+        panel.addView(upper, -1, -2);
+        View rule = new View(this);
+        rule.setBackgroundColor(divider);
+        panel.addView(rule, -1, dp(1));
+        panel.addView(lower, -1, -2);
+        String[] icons = {"拍照", "上传影像", "拍视频", "录音"};
+        for (int i = 0; i < icons.length; i++) {
+            final int index = i;
+            LinearLayout row = i < 2 ? upper : lower;
+            if (i % 2 == 1) {
+                View middle = new View(this);
+                middle.setBackgroundColor(divider);
+                row.addView(middle, dp(1), -1);
+            }
+            boolean recording = i == 3 && recorder != null;
+            String label = recording ? "结束录音" : i == 2 ? "拍摄视频" : icons[i];
+            LinearLayout tile = box(1);
+            tile.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+            pad(tile, 18, 12, 12);
+            tile.setMinimumHeight(dp(82));
+            tile.setFocusable(true);
+            tile.setContentDescription(recording ? label : icons[i]);
+            tile.setBackground(new android.graphics.drawable.RippleDrawable(
+                    android.content.res.ColorStateList.valueOf(darkTheme ? 0x22FFFFFF : 0x16000000),
+                    null, null));
+            tile.addView(new ToolIcon(this, icons[i], recording ? col("#B84B40") : ink), dp(21), dp(21));
+            space(tile, 6);
+            TextView text = text(label, 16, ink);
+            text.setIncludeFontPadding(false);
+            tile.addView(text);
+            tile.setOnClickListener(v -> {
+                if (index == 3) {
+                    if (recorder == null) startRecording();
+                    else stopRecording(false);
+                } else mediaPick(index == 0 ? 1 : index == 1 ? 0 : 2);
+            });
+            row.addView(tile, new LinearLayout.LayoutParams(0, -2, 1));
+        }
     }
 
     void iconButton(LinearLayout dest, String label, boolean filled, Runnable fn) {
@@ -469,10 +504,12 @@ public final class MainActivity extends Activity {
         b.setContentDescription(label);
         b.setFocusable(true);
         b.setOnClickListener(v -> fn.run());
-        b.setBackground(filled ? bg(ink, 24) : dockBackground(24));
+        b.setBackground(filled ? bg(ink, 32) : label.equals("补充信息") ? null : label.equals("历史") ? bg(darkTheme ? card : col("#F6F6F5"), 32) : dockBackground(32));
+        if (label.equals("关闭")) b.setElevation(dp(2));
         ToolIcon icon = new ToolIcon(this, label, filled ? paper : ink);
         b.addView(icon, new FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(44), dp(44));
+        int size = label.equals("关闭") ? 56 : 44;
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(size), dp(size));
         lp.setMargins(dp(2), dp(2), dp(2), dp(2));
         dest.addView(b, lp);
     }
@@ -641,49 +678,7 @@ public final class MainActivity extends Activity {
     }
 
     void archive() {
-        EditText q = field(body, "搜索我的记忆", "文字、地点、同行者、年份", needle, false);
-        q.setSingleLine();
-        LinearLayout list = box(1);
-        space(body, 12);
-        body.addView(list);
-        Runnable show =
-                () -> {
-                    list.removeAllViews();
-                    List<JSONObject> rows = db.list(owner, needle);
-                    list.addView(text(rows.size() + " 个片刻", 13, muted));
-                    if (rows.isEmpty()) {
-                        space(list, 24);
-                        TextView empty = text(needle.isEmpty() ? "还没有留下片刻" : "没有找到匹配记录", 23, ink);
-                        empty.setTypeface(Typeface.SERIF);
-                        list.addView(empty);
-                        if (needle.isEmpty())
-                            link(
-                                    list,
-                                    "开始记录  ＋",
-                                    () -> {
-                                        tab = "记录";
-                                        render();
-                                    });
-                    } else {
-                        gallery(list, rows.subList(0, Math.min(wallLimit, rows.size())));
-                        if (rows.size() > wallLimit)
-                            link(
-                                    list,
-                                    "查看更多片刻",
-                                    () -> {
-                                        wallLimit += 24;
-                                        render();
-                                    });
-                    }
-                };
-        watch(
-                q,
-                () -> {
-                    needle = str(q);
-                    wallLimit = 24;
-                    show.run();
-                });
-        show.run();
+        visual.archive();
     }
 
     String kind(String m) {
@@ -701,55 +696,8 @@ public final class MainActivity extends Activity {
         return arr(d, "media_ids").length() > 0 ? "媒体片刻" : "同行片刻";
     }
 
-    void gallery(LinearLayout l, List<JSONObject> rows) {
-        LinearLayout columns = box(0);
-        l.addView(columns);
-        LinearLayout[] wall = {box(1), box(1)};
-        for (LinearLayout c : wall) {
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, -2, 1);
-            params.setMargins(dp(3), 0, dp(3), 0);
-            columns.addView(c, params);
-        }
-        for (int i = 0; i < rows.size(); i++) {
-            JSONObject d = rows.get(i);
-            LinearLayout cell = box(1);
-            pad(cell, 12, 14, 14);
-            cell.setMinimumHeight(dp(130 + (i % 3) * 15));
-            cell.setBackground(
-                    bg(
-                            darkTheme
-                                    ? card
-                                    : col(new String[] {"#F4F0E4", "#F3EAE3", "#E9EDE6"}[i % 3]),
-                            4));
-            TextView note = text(summary(d), 18, ink);
-            note.setTypeface(Typeface.SERIF);
-            note.setMaxLines(6);
-            note.setEllipsize(TextUtils.TruncateAt.END);
-            String f = val(d, "file");
-            if (val(d, "mime").startsWith("image") && !f.isEmpty()) {
-                BitmapFactory.Options opts = new BitmapFactory.Options();
-                opts.inJustDecodeBounds = true;
-                String path = new File(getFilesDir(), f).toString();
-                BitmapFactory.decodeFile(path, opts);
-                int sample = 1;
-                while (Math.max(opts.outWidth, opts.outHeight) / sample > 720) sample *= 2;
-                opts.inJustDecodeBounds = false;
-                opts.inSampleSize = sample;
-                ImageView photo = new ImageView(this);
-                photo.setImageBitmap(BitmapFactory.decodeFile(path, opts));
-                photo.setScaleType(ImageView.ScaleType.CENTER_CROP);
-                cell.addView(photo, -1, dp(112));
-            }
-            cell.addView(note);
-            cell.setOnClickListener(v -> detail(d));
-            wall[i % 2].addView(cell);
-            wall[i % 2].addView(
-                    text(
-                            val(d, "local_date").isEmpty() ? "日期未定" : val(d, "local_date"),
-                            12,
-                            muted));
-            space(wall[i % 2], 12);
-        }
+    void gallery(LinearLayout parent, List<JSONObject> rows) {
+        visual.gallery(parent, rows);
     }
 
     void momentRow(JSONObject d) {
@@ -777,6 +725,7 @@ public final class MainActivity extends Activity {
 
     void detail(JSONObject d) {
         LinearLayout panel = dialogBox();
+        NativeVideoPoster.add(this, panel, val(d, "file"), val(d,"mime"));
         TextView content = text(val(d, "text"), 19, ink);
         content.setTextIsSelectable(true);
         panel.addView(content);
@@ -895,8 +844,14 @@ public final class MainActivity extends Activity {
                                 .addCategory(Intent.CATEGORY_OPENABLE);
                 startActivityForResult(i, 12);
             } else {
+                if(w==1&&checkSelfPermission(Manifest.permission.CAMERA)!=PackageManager.PERMISSION_GRANTED){
+                    requestPermissions(new String[]{Manifest.permission.CAMERA},19);return;
+                }
                 captureMode = w;
                 captureFile = uuid() + (w == 1 ? ".jpg" : ".mp4");
+                if(w!=1){
+                    startActivityForResult(new Intent(this,PrivateVideoCapture.class).putExtra("file",captureFile),13);return;
+                }
                 Uri u = PrivateFileProvider.uri(captureFile);
                 Intent i =
                         new Intent(
@@ -1007,6 +962,7 @@ public final class MainActivity extends Activity {
 
     public void onRequestPermissionsResult(int code, String[] p, int[] result) {
         super.onRequestPermissionsResult(code, p, result);
+        if(code==19){if(result.length>0&&result[0]==PackageManager.PERMISSION_GRANTED)mediaPick(1);else toast("允许相机权限后可以拍照，也可以从文件导入。");return;}
         if (code == 17 && result.length > 0 && result[0] == 0) startRecording();
         else if (code == 17) toast("仍可从文件导入声音");
         if (code == 18) {
@@ -1271,10 +1227,12 @@ public final class MainActivity extends Activity {
                                     })
                             .show();
                 });
+        link(p, "翻阅示例手账", () -> { dialog.dismiss(); NativeExample.open(this); });
+        link(p, "隐私与数据", () -> { dialog.dismiss(); PrivacyPanel.show(this); });
         if (api == null)
             link(
                     p,
-                    "连接测试服务器 / 登录",
+                    allowLocalConnection() ? "连接测试服务器 / 登录" : "账号与同步",
                     () -> {
                         dialog.dismiss();
                         login();
@@ -1375,10 +1333,21 @@ public final class MainActivity extends Activity {
                 .show();
     }
 
+    boolean allowLocalConnection() { return getResources().getBoolean(R.bool.allow_local_connection); }
+    String marketOrigin() {
+        int id = getResources().getIdentifier("market_service_origin", "string", getPackageName());
+        return id == 0 ? "" : getString(id).replaceAll("/+$", "");
+    }
+
     void login() {
+        boolean local = allowLocalConnection();
+        if (!local && marketOrigin().isEmpty()) {
+            new AlertDialog.Builder(this).setTitle("账号与同步").setMessage("你可以继续在本机记录、回看和导出。本发行版本尚未配置在线同步服务。").setPositiveButton("知道了", null).show();
+            return;
+        }
         LinearLayout p = dialogBox();
         EditText
-                base =
+                base = !local ? null :
                         field(
                                 p,
                                 "测试服务器",
@@ -1402,7 +1371,7 @@ public final class MainActivity extends Activity {
                     mode,
                     mode.equals("登录"),
                     () -> {
-                        String b = str(base), n = str(name), password = pw.getText().toString();
+                        String b = local ? str(base) : marketOrigin(), n = str(name), password = pw.getText().toString();
                         task(
                                 () -> {
                                     Gateway g = new Gateway(b, "");
@@ -1454,10 +1423,24 @@ public final class MainActivity extends Activity {
         NativeServices.companion(this);
     }
 
-    public void onBackPressed() {
+    boolean hasInternalBack() {
+        return !tab.equals("回忆") || !screen.isEmpty() || !needle.isEmpty()
+                || (visual != null && !visual.section.equals("瞬间"));
+    }
+
+    void goBackWithinApp() {
         if (!tab.equals("回忆") || !screen.isEmpty()) {
             tab = "回忆";
-            render();
-        } else super.onBackPressed();
+        } else if (!needle.isEmpty()) {
+            needle = "";
+        } else {
+            visual.section = "瞬间";
+        }
+        render();
+    }
+
+    @Override public void onBackPressed() {
+        if (hasInternalBack()) goBackWithinApp();
+        else super.onBackPressed();
     }
 }

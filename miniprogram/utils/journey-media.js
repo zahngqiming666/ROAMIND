@@ -16,6 +16,42 @@ module.exports=function createMedia({api,getOwner,allowLocal=()=>false,onChange=
  function find(id){guard();const d=entries.find(x=>x.localId===id);if(!d)throw Error('本地媒体不存在');return d}
  async function request(path,method='GET',body,op){guard();const result=await api.request(path,method,body,true,false,op,{owner});guard();return result}
  async function verify(){const me=await request('/me');if(me.customer?.id!==owner)throw Error('账号已变化，请重新打开自己的媒体草稿');return owner}
+ const remoteCoverKey='youxin:journey-covers:v1:'+owner;
+ const coverJobs=new Map();
+ let coverQueue=Promise.resolve();
+ const ownerHash=sha256(Uint8Array.from(Array.from(owner||'').map(c=>c.charCodeAt(0)&255))).slice(0,16);
+ const remotePrefix=(wx.env?.USER_DATA_PATH||'')+'/journey-'+ownerHash+'-remote-';
+ async function saveCover(source,target,bytes){
+  const png=await require('./video-cover').firstFrame(source,guard,bytes);guard();
+  if(!png)return '';
+  await call(wx.getFileSystemManager(),'writeFile',{filePath:target,data:png});
+  if(!isOwner()){await call(wx.getFileSystemManager(),'unlink',{filePath:target}).catch(()=>{});guard()}
+  return target;
+ }
+ async function recoverOldCovers(){
+  for(const file of entries.filter(d=>d.mime?.startsWith('video/')&&!d.posterPath)){
+   if(!isOwner())return;
+   try{const target=await saveCover(file.path,file.path+'.cover.png');if(!target)continue;
+    if(!entries.includes(file)){await call(wx.getFileSystemManager(),'unlink',{filePath:target}).catch(()=>{});continue}
+    file.posterPath=target;persist();if(isOwner())onChange(items(),{recording,posterReady:file.localId});
+   }catch{}
+  }
+ }
+ async function fetchPoster(id){
+  guard();const registry=wx.getStorageSync(remoteCoverKey)||[],fs=wx.getFileSystemManager();
+  const path=remotePrefix+sha256(Uint8Array.from(Array.from(id).map(c=>c.charCodeAt(0)&255)))+'.png';
+  if(registry.includes(path)){try{fs.accessSync(path);return path}catch{}}
+  const source=await download(id);guard();const poster=await saveCover(source,path);if(!poster)return '';
+  try{const next=[path,...registry.filter(p=>p!==path&&p.startsWith(remotePrefix))];wx.setStorageSync(remoteCoverKey,next.slice(0,48));
+   for(const expired of next.slice(48))await call(fs,'unlink',{filePath:expired}).catch(()=>{});
+  }catch{await call(fs,'unlink',{filePath:path}).catch(()=>{});return ''}
+  return path;
+ }
+ function posterFor(id){
+  guard();const local=entries.find(row=>row.mediaId===id&&row.posterPath);if(local)return Promise.resolve(local.posterPath);
+  if(!coverJobs.has(id)){const job=coverQueue.then(()=>fetchPoster(id));coverQueue=job.catch(()=>{});coverJobs.set(id,job);job.finally(()=>coverJobs.delete(id)).catch(()=>{});}
+  return coverJobs.get(id);
+ }
  async function addFile(file){
   guard();const name=file.name||file.path.split('/').pop(),ext=name.split('.').pop().toLowerCase();
   const fs=wx.getFileSystemManager(),read=await call(fs,'readFile',{filePath:file.path});guard();const bytes=new Uint8Array(read.data),size=bytes.byteLength;
@@ -24,10 +60,16 @@ module.exports=function createMedia({api,getOwner,allowLocal=()=>false,onChange=
   if(!size||size>32*1024*1024)throw Error('文件为空或超过 32 MB，请选择更短的片段');
   const localId=api.key(),safeOwner=sha256(Uint8Array.from(Array.from(owner).map(c=>c.charCodeAt(0)&255))).slice(0,16),safeId=localId.replace(/[^a-zA-Z0-9_-]/g,'');
   const path=wx.env.USER_DATA_PATH+'/journey-'+safeOwner+'-'+safeId+'.'+(Object.keys(mimeByExt).find(k=>mimeByExt[k]===mime)||'bin');
-  await call(fs,'saveFile',{tempFilePath:file.path,filePath:path});if(!isOwner()){await call(fs,'unlink',{filePath:path}).catch(()=>{});guard()}
+  if(file.path.startsWith(wx.env.USER_DATA_PATH+'/')&&typeof fs.copyFile==='function')await call(fs,'copyFile',{srcPath:file.path,destPath:path});
+  else await call(fs,'saveFile',{tempFilePath:file.path,filePath:path});
+  if(!isOwner()){await call(fs,'unlink',{filePath:path}).catch(()=>{});guard()}
+  let posterPath='';
+  if(mime.startsWith('video/')){try{posterPath=await saveCover(path,path+'.cover.png',bytes)}catch{if(posterPath)await call(fs,'unlink',{filePath:posterPath}).catch(()=>{});posterPath=''}
+   if(!isOwner()){for(const filePath of [posterPath,path].filter(Boolean))await call(fs,'unlink',{filePath}).catch(()=>{});guard()}
+  }
   const photoCandidate=mime==='image/jpeg'?jpegCandidates(bytes):null;
-  const d={owner,localId,...(photoCandidate?{photoCandidate}:{}),clientId:api.key(),operationId:api.key(),path,name,mime,size,recorded_here:!!file.recorded_here,sha256:sha256(bytes),duration:file.duration||null,status:'local',mediaId:null,receivedBytes:0,error:''};
-  entries.push(d);try{persist()}catch(e){entries=entries.filter(x=>x!==d);await call(fs,'unlink',{filePath:path}).catch(()=>{});throw Error('本地媒体描述无法保存，请清理设备空间后重新选择')};return clone(d);
+  const d={owner,localId,...(posterPath?{posterPath}:{}),...(photoCandidate?{photoCandidate}:{}),clientId:api.key(),operationId:api.key(),path,name,mime,size,recorded_here:!!file.recorded_here,sha256:sha256(bytes),duration:file.duration||null,status:'local',mediaId:null,receivedBytes:0,error:''};
+  entries.push(d);try{persist()}catch(e){entries=entries.filter(x=>x!==d);if(posterPath)await call(fs,'unlink',{filePath:posterPath}).catch(()=>{});await call(fs,'unlink',{filePath:path}).catch(()=>{});throw Error('本地媒体描述无法保存，请清理设备空间后重新选择')};return clone(d);
  }
  async function choose(kind,source='album'){
   if(allowLocal())guard();else await verify();if(!['image','video','mixed'].includes(kind))throw Error('请选择照片或短视频');
@@ -70,7 +112,7 @@ module.exports=function createMedia({api,getOwner,allowLocal=()=>false,onChange=
   token.promise=run();return token.promise;
  }
  function pause(id){const d=find(id);const token=active.get(id);if(token)token.cancelled=true;if(!['ready','linked'].includes(d.status)){d.status='paused';persist()}}
- async function remove(id){const d=find(id),running=active.get(id)?.promise;pause(id);if(running)await running.catch(()=>{});guard();if(d.mediaId&&!['ready','linked'].includes(d.status)){await verify();await request('/journey-media/uploads/'+encodeURIComponent(d.mediaId),'DELETE',{},api.key())}entries=entries.filter(x=>x.localId!==id);persist();await call(wx.getFileSystemManager(),'unlink',{filePath:d.path}).catch(()=>{})}
+ async function remove(id){const d=find(id),running=active.get(id)?.promise;pause(id);if(running)await running.catch(()=>{});guard();if(d.mediaId&&!['ready','linked'].includes(d.status)){await verify();await request('/journey-media/uploads/'+encodeURIComponent(d.mediaId),'DELETE',{},api.key())}entries=entries.filter(x=>x.localId!==id);persist();for(const filePath of [d.path,d.posterPath===d.path+'.cover.png'?d.posterPath:null].filter(Boolean))await call(wx.getFileSystemManager(),'unlink',{filePath}).catch(()=>{})}
  function markLinked(ids){for(const d of entries)if(ids.includes(d.mediaId))d.status='linked';persist()}
  async function download(id){
   await verify();let result;try{result=await request('/journey-media/'+encodeURIComponent(id));if(result.item?.status!=='ready')throw Error('媒体尚不可查看')}catch(e){const path=cache.get(id);cache.delete(id);if(path)await call(wx.getFileSystemManager(),'unlink',{filePath:path}).catch(()=>{});throw e}if(cache.has(id))return cache.get(id);
@@ -105,5 +147,5 @@ module.exports=function createMedia({api,getOwner,allowLocal=()=>false,onChange=
  function stopRecording(cancel=false){if(!recorder||!recording)return Promise.resolve(null);cancelRecording=cancel;return new Promise((resolve,reject)=>{recordResolve=resolve;recordReject=reject;recorder.stop()})}
  function suspend(){for(const id of active.keys())pause(id);stopRecording(false).catch(()=>{});stopPlayback()}
  function dispose(){for(const token of active.values())token.cancelled=true;cancelRecording=true;dead=true;if(recording)recorder?.stop();for(const task of downloads)task?.abort?.();audio?.stop();audio?.destroy();for(const path of cache.values())call(wx.getFileSystemManager(),'unlink',{filePath:path}).catch(()=>{});cache.clear()}
- return {items,addFile,choose,chooseAudioFile,upload,pause,remove,markLinked,download,play,togglePlayback,seekPlayback,stopPlayback,startRecording,stopRecording,suspend,dispose};
+ return {items,addFile,posterFor,recoverOldCovers,choose,chooseAudioFile,upload,pause,remove,markLinked,download,play,togglePlayback,seekPlayback,stopPlayback,startRecording,stopRecording,suspend,dispose};
 };

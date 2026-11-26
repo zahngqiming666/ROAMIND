@@ -7,7 +7,6 @@
     "pages/journey-sharing/journey-sharing",
     "pages/journey-share/journey-share",
     "pages/journey-plan/journey-plan",
-    "pages/journey-memory/journey-memory",
     "pages/journey-record/journey-record",
     "pages/home/home",
     "pages/discover/discover",
@@ -78,5 +77,35 @@
     "scenic-banner": "/components/scenic-banner/scenic-banner"
   },
   "darkmode": true,
-  "themeLocation": "theme.json"
+  "themeLocation": "theme.json",
+  "subPackages": [
+    {
+      "root": "pages/journey-memory",
+      "name": "memory-archive",
+      "pages": [
+        "journey-memory"
+      ]
+    },
+    {
+      "root": "pages/example-book",
+      "name": "travel-library",
+      "pages": [
+        "example-book"
+      ]
+    }
+  ],
+  "preloadRule": {
+    "pages/journey/journey": {
+      "network": "all",
+      "packages": [
+        "pages/journey-memory"
+      ]
+    },
+    "pages/services-home/services-home": {
+      "network": "all",
+      "packages": [
+        "pages/example-book"
+      ]
+    }
+  }
 }

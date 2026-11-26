@@ -78,3 +78,7 @@ yarn-error.log*
 # Historical migration digests are immutable test fixtures; browser captures are local.
 /docs/next-stage/evidence/*
 !/docs/next-stage/evidence/*-migration-before.json
+
+/deliverables/*.aab
+/android/.gradle/
+/android/app/build/

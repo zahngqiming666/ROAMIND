@@ -62,9 +62,10 @@ async function transfer({owner,token,base,api}){
    try{
     guard();const saved=await fileCall(fs,'readFile',{filePath:path});guard();
     if(sha256(new Uint8Array(saved.data))!==file.sha256)throw Error('写入附件后校验失败。');
+    let posterPath='';if(file.posterPath===file.path+'.cover.png'){try{const frame=await fileCall(fs,'readFile',{filePath:file.posterPath});guard();await fileCall(fs,'writeFile',{filePath:path+'.cover.png',data:frame.data});posterPath=path+'.cover.png';guard()}catch{guard()}}
     const current=wx.getStorageSync(MEDIA+owner)||[];
-    if(!current.some(x=>x.localId===localId))wx.setStorageSync(MEDIA+owner,[...current,{...pick(file,['name','mime','size','sha256','duration','recorded_here']),owner,localId,path,clientId:shortId(scope,'media-client',id),operationId:shortId(scope,'media-op',id),status:'local',mediaId:null,receivedBytes:0,error:''}]);
-   }catch(error){await fileCall(fs,'unlink',{filePath:path}).catch(()=>{});throw error;}
+    if(!current.some(x=>x.localId===localId))wx.setStorageSync(MEDIA+owner,[...current,{...pick(file,['name','mime','size','sha256','duration','recorded_here']),owner,localId,path,...(posterPath?{posterPath}:{}),clientId:shortId(scope,'media-client',id),operationId:shortId(scope,'media-op',id),status:'local',mediaId:null,receivedBytes:0,error:''}]);
+   }catch(error){for(const filePath of [path,path+'.cover.png'])await fileCall(fs,'unlink',{filePath}).catch(()=>{});throw error;}
    return localId;
   };
   queue=makeQueue({api,getOwner:()=>getApp().globalData.customer?.id===owner?owner:'',media:()=>manager});

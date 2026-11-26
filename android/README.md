@@ -1,5 +1,7 @@
 # 游心 Android
 
+2.0.2 的可安装文件为 **ROAMIND-2.0.2-rc1.apk**。本版本优先翻阅本机相片、录像和示例，支持从下面记录的 2.0.1 测试包直接覆盖安装。新市场流水线、签名及服务源站见 [Android 分发说明](../docs/ANDROID-DISTRIBUTION.md)。
+
 应用包名为 `cn.roamind.journal`，最低 Android 8（API 26）。应用主体使用系统 Activity、SQLite、Android Keystore、录音机和播放器。分享预览使用关闭脚本、文件访问和网络请求的 WebView，展示后台已经裁剪的静态 HTML。
 
 ## 安装与使用

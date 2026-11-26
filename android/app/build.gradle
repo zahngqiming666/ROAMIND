@@ -1,16 +1,55 @@
 plugins { id 'com.android.application' }
+
+def serviceOrigin = providers.gradleProperty('roamindProductionOrigin').getOrElse('').trim()
+if (serviceOrigin) {
+    def url = new URI(serviceOrigin)
+    if (url.scheme != 'https' || !url.host || url.userInfo || url.query || url.fragment || !(url.path in ['', '/'])) {
+        throw new GradleException('roamindProductionOrigin must be a single HTTPS origin')
+    }
+}
+def signingEnv = ['ROAMIND_STORE_FILE','ROAMIND_STORE_PASSWORD','ROAMIND_KEY_ALIAS','ROAMIND_KEY_PASSWORD'].collectEntries { [(it): System.getenv(it)] }
+def wantsSigning = signingEnv.values().any { it }
+if (wantsSigning && (!signingEnv.values().every { it } || !serviceOrigin)) {
+    throw new GradleException('Market signing requires the four signing environment variables and the production HTTPS origin.')
+}
+def assetDir = layout.buildDirectory.dir('generated/roamindAssets')
+def prepareArt = tasks.register('syncVisualAssets', Exec) {
+    inputs.files(rootProject.file('sync-visual-assets.mjs'), rootProject.fileTree('native-fonts'), rootProject.file('../public/example/book.json'), rootProject.fileTree('../public/images'), rootProject.fileTree('../public/travel-icons'), rootProject.fileTree('../public/textures'), rootProject.file('../public/fonts/OFL-LongCang.txt'),rootProject.file('../docs/IMAGE-LICENSES.md'),rootProject.fileTree('../miniprogram/assets'))
+    outputs.dir(assetDir)
+    commandLine 'node',rootProject.file('sync-visual-assets.mjs'), '--output',assetDir.get().asFile
+}
 android {
     namespace 'cn.roamind.journal'
-    compileSdk 34
+    compileSdk 36
+    buildToolsVersion '36.0.0'
     defaultConfig {
         applicationId 'cn.roamind.journal'
         minSdk 26
-        targetSdk 34
-        versionCode 20001
-        versionName '2.0.1-local'
+        targetSdk 36
+        versionCode 20002
+        versionName '2.0.2'
     }
+    if (wantsSigning) {
+        signingConfigs {
+            market {
+                storeFile file(signingEnv.ROAMIND_STORE_FILE)
+                storePassword signingEnv.ROAMIND_STORE_PASSWORD
+                keyAlias signingEnv.ROAMIND_KEY_ALIAS
+                keyPassword signingEnv.ROAMIND_KEY_PASSWORD
+            }
+        }
+    }
+    buildTypes {
+        release {
+            resValue 'string', 'market_service_origin', serviceOrigin
+            if (wantsSigning) signingConfig signingConfigs.market
+        }
+    }
+    sourceSets.main.assets.srcDir(assetDir)
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
 }
+tasks.named('preBuild').configure { dependsOn prepareArt }
+

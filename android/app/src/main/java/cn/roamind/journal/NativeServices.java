@@ -12,60 +12,7 @@ import java.util.*;
 
 final class NativeServices {
     static void travel(MainActivity a) {
-        boolean tour = a.tab.equals("跟团");
-        a.header(tour ? "目的地与行程" : "旅行事务", tour ? "跟团出发" : "游心服务");
-        if (a.api == null) {
-            a.body.addView(
-                    a.text("连接服务器后查看" + (tour ? "在售团期、出发日期与余位。" : "可咨询的住宿、交通及当地体验。"), 16, a.muted));
-            a.space(a.body, 16);
-            a.action(a.body, "连接服务器", true, a::login);
-            return;
-        }
-        if (!tour) {
-            a.link(a.body, "行程、报价与售后", () -> NativeOrders.open(a));
-            a.link(a.body, "提交定制咨询", () -> inquire(a));
-            a.link(a.body, "我的需求及订单", () -> orders(a));
-            a.rule(a.body);
-        }
-        String path = tour ? "/tours" : "/experiences";
-        TextView status = a.text("正在读取可用资源…", 15, a.muted);
-        a.body.addView(status);
-        Gateway api = a.api;
-        a.task(
-                () -> api.get(path),
-                res -> {
-                    JSONArray items = arr(res, "items");
-                    status.setText(
-                            items.length() == 0
-                                    ? "当前没有可用" + (tour ? "团期" : "服务")
-                                    : "共 " + items.length() + " 项");
-                    for (int i = 0; i < items.length(); i++) {
-                        JSONObject item = items.optJSONObject(i);
-                        if (item == null) continue;
-                        LinearLayout row = a.box(1);
-                        a.pad(row, 0, 16, 12);
-                        row.addView(
-                                a.text(
-                                        val(item, "destination") + "   " + val(item, "category"),
-                                        13,
-                                        a.muted));
-                        String title = title(item);
-                        row.addView(a.text(title, 21, a.ink));
-                        row.setOnClickListener(
-                                v ->
-                                        a.task(
-                                                () ->
-                                                        api.get(
-                                                                path
-                                                                        + "/"
-                                                                        + Gateway.enc(
-                                                                                val(item, "id"))),
-                                                r -> offer(a, r.optJSONObject("item"), tour)));
-                        a.body.addView(row);
-                        a.rule(a.body);
-                    }
-                });
-        a.link(a.body, "刷新资源", a::render);
+        new NativeTravel(a).draw();
     }
 
     static String title(JSONObject p) {
@@ -81,6 +28,7 @@ final class NativeServices {
         for (String key : new String[] {"destination", "description"})
             if (!val(item, key).isEmpty()) p.addView(a.text(val(item, key), 16, a.ink));
         if (tour) {
+            if (!val(item, "suitable_for").isEmpty()) p.addView(a.text("适合人群 · "+val(item,"suitable_for"),15,a.ink));
             JSONObject agency = item.optJSONObject("agency");
             if (agency != null)
                 for (String[] field :
@@ -117,11 +65,17 @@ final class NativeServices {
                             {"transport", "交通"},
                             {"meals", "餐饮"},
                             {"accommodation", "住宿"},
-                            {"intensity", "活动强度"},
-                            {"free_time", "自由活动"}
+                            {"activity_intensity", "活动强度"},
+                            {"notes", "行程说明"}
                         })
                     if (!val(day, field[0]).isEmpty())
                         p.addView(a.text(field[1] + " · " + val(day, field[0]), 14, a.muted));
+                if (!day.isNull("free_time_windows")) {
+                    JSONArray windows=arr(day,"free_time_windows");
+                    java.util.ArrayList<String> slots=new java.util.ArrayList<>();
+                    for(int n=0;n<windows.length();n++){JSONObject slot=windows.optJSONObject(n);if(slot!=null)slots.add(val(slot,"start")+"–"+val(slot,"end"));}
+                    p.addView(a.text("自由活动 · "+(slots.isEmpty()?"无自由时段":String.join("、",slots)+"（当地时间）"),14,a.muted));
+                }
             }
             a.rule(p);
             for (String[] field :
@@ -217,6 +171,7 @@ final class NativeServices {
     }
 
     static void book(MainActivity a, String id, boolean tour) {
+        if (a.api == null) { a.login(); return; }
         LinearLayout p = a.dialogBox();
         EditText date = tour ? null : a.field(p, "使用日期", "YYYY-MM-DD", "", false);
         EditText count = a.field(p, "人数", "", "1", false);
@@ -247,6 +202,7 @@ final class NativeServices {
     }
 
     static void submit(MainActivity a, String path, JSONObject body, String label) {
+        if (a.api == null) { a.login(); return; }
         String key = "order-intent:" + path + ":" + body.toString();
         String old = a.db.get(a.owner, key, "");
         final String op = old.isEmpty() ? uuid() : old;

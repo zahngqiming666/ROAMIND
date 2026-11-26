@@ -52,15 +52,20 @@ final class ToolIcon extends View {
                 break;
             case "历史":
                 c.drawCircle(13, 13, 10, p);
-                path(c, 13, 6, 13, 13, 17, 15);
+                path(c, 13, 6, 13, 14, 8, 14);
                 break;
             case "写下此刻":
-                path(c, 13, 4, 13, 22);
-                path(c, 4, 13, 13, 4, 22, 13);
+                path(c, 3, 13, 22, 13);
+                path(c, 15, 6, 22, 13, 15, 20);
                 break;
             case "补充信息":
                 path(c, 13, 5, 13, 21);
                 path(c, 5, 13, 21, 13);
+                break;
+            case "问游心":
+                c.drawRoundRect(3, 3, 23, 21, 8, 8, p);
+                path(c, 6, 20, 5, 24, 12, 21);
+                for (int i=0;i<3;i++) c.drawCircle(8+5*i,12,.7f,p);
                 break;
             case "关闭":
                 path(c, 6, 6, 20, 20);
