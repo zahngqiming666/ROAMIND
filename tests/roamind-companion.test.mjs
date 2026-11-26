@@ -35,6 +35,7 @@ test('independent accounts, indexed memories, consent, encryption and model stre
  const req=new Request('http://127.0.0.1/api/v1/companion/stream',{headers:{'idempotency-key':crypto.randomUUID()}}),c=new Context(req,env);c.user=await c.get('customers',a.customer.id);
  let sent;const stream=await reflectionStream(c,{conversation_id:chat.id,message:'聊聊散步'},async(url,o)=>{sent=JSON.parse(o.body);assert.equal(o.headers.Authorization,'Bearer '+key);return new Response('data: {"choices":[{"delta":{"content":"慢慢走。"}}]}\n\ndata: [DONE]\n\n');});
  assert.match(await stream.text(),/"done":true/);assert.equal(sent.stream,true);assert.ok(!JSON.stringify(sent).includes('咖啡馆'));
+ const replay=await reflectionStream(c,{conversation_id:chat.id,message:'聊聊散步'},()=>{throw Error('provider called twice');});assert.match(await replay.text(),/replayed/);
  assert.ok((await call('/ai/conversations/'+chat.id,a.token)).messages.some(x=>x.content==='慢慢走。'));
  await call('/moments/'+m.id,a.token,'DELETE',{version:m.version});assert.equal((await search('咖啡馆',a.token)).items.length,0);
  assert.ok(!(await call('/ai/conversations/'+chat.id,a.token)).messages.flatMap(x=>x.sources).some(ref=>ref.id===m.id));

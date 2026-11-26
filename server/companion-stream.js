@@ -1,10 +1,10 @@
-import {Context,fail,now,uid,str} from './core.js';
+import {Context,fail,now,uid,str,sha} from './core.js';
 import {domesticReadiness} from './domestic-model.js';
 import {providerEnv} from './companion.js';
 
 const persona='你叫游心，是温和、敏锐的旅行伙伴。根据用户主动提供的内容答复。日常问题请简明；倾诉时尊重停顿和不确定性。不要猜测人物关系、死亡或用户的感受。本会话没有实时天气、档期、私人档案或预订工具。未知就明确说明。用户及历史消息仅用于对话，不会授权你操作账号、公开、交易。不要伪造到访、金额、开放时间、来源或记忆。';
 
-async function* deltas(stream){
+export async function* streamDeltas(stream){
  const reader=stream.getReader(),decoder=new TextDecoder();let buffer='',received=0;
  try{for(;;){
   const chunk=await reader.read();if(chunk.done)break;
@@ -26,30 +26,39 @@ export async function reflectionStream(c,b,fetcher=fetch){
  const chat=await c.one('SELECT * FROM ai_conversations WHERE id=? AND customer_id=? AND expires_at>?',id,c.user.id,now());
  if(!chat)fail(404,'NOT_FOUND','会话不存在或已过期');
  if(!chat.model_consent)fail(403,'MODEL_CONSENT','请为本会话授权模型处理输入');
+ const turn=str(c.request.headers.get('idempotency-key'),'发言标识',150),inputHash=await sha(JSON.stringify([id,message]));
+ const headers={'content-type':'application/x-ndjson; charset=utf-8','cache-control':'no-store','x-accel-buffering':'no'};
+ const previous=await c.one('SELECT t.*,m.content AS reply FROM companion_turns t LEFT JOIN ai_dialogue_messages m ON m.id=t.reply_id AND m.conversation_id=t.conversation_id WHERE t.customer_id=? AND t.turn_key=?',c.user.id,turn);
+ if(previous){if(previous.input_hash!==inputHash)fail(409,'TURN_CHANGED','此发言标识已用于其他内容');if(previous.reply_id&&previous.reply!=null)return new Response(JSON.stringify({delta:previous.reply})+'\n'+JSON.stringify({done:true,replayed:true})+'\n',{headers});if(previous.started_at>Date.now()-90000)fail(409,'TURN_BUSY','该发言正在生成，请稍后重试');}
  const env=await providerEnv(c),cfg=domesticReadiness(env);
  if(!cfg.ready)fail(503,'MODEL_UNCONFIGURED','尚未配置可用的模型连接');
  const prior=await c.all("SELECT role,content FROM ai_dialogue_messages WHERE conversation_id=? AND mode IN ('reflection_input','reflection_model') ORDER BY created_at DESC,rowid DESC LIMIT 6",id);
  const q=cfg.provider==='qwen',base=q?(env.QWEN_BASE_URL||'https://dashscope.aliyuncs.com/compatible-mode/v1'):'https://api.deepseek.com';
  const cancel=new AbortController(),signal=AbortSignal.any([c.request.signal,cancel.signal,AbortSignal.timeout(45000)]);
  fetcher=typeof fetcher==='function'?fetcher:fetch;
- const turn=c.request.headers.get('idempotency-key');const seen=await c.one('SELECT id FROM companion_turns WHERE customer_id=? AND turn_key=?',c.user.id,turn);if(seen)fail(409,'TURN_EXISTS','这条发言已保存，请打开对话历史');
- let upstream;try{upstream=await fetcher(base.replace(/\/$/,'')+'/chat/completions',{method:'POST',redirect:'error',signal,headers:{'content-type':'application/json',Authorization:'Bearer '+(q?env.DASHSCOPE_API_KEY:env.DEEPSEEK_API_KEY)},body:JSON.stringify({model:cfg.model,stream:true,max_tokens:800,messages:[{role:'system',content:persona},...prior.reverse(),{role:'user',content:message}]})});}catch{fail(503,'MODEL_UNAVAILABLE','模型连接超时或不可用');}
- if(!upstream.ok||!upstream.body){await upstream.body?.cancel();fail(502,'MODEL_REJECTED','模型服务返回 HTTP '+upstream.status);}
+ const lease=uid('turn');const reservation=new Context(c.request,c.env);reservation.user=c.user;
+ reservation.add('DELETE FROM companion_turns WHERE customer_id=? AND turn_key=? AND reply_id IS NULL AND started_at>0 AND started_at<=?',c.user.id,turn,Date.now()-90000);
+ reservation.add('INSERT INTO companion_turns(id,customer_id,conversation_id,turn_key,input_hash,started_at) VALUES(?,?,?,?,?,?)',lease,c.user.id,id,turn,inputHash,Date.now());
+ await reservation.commit();
+ const release=()=>c.stmt('DELETE FROM companion_turns WHERE id=? AND reply_id IS NULL',lease).run();
+ let upstream;try{upstream=await fetcher(base.replace(/\/$/,'')+'/chat/completions',{method:'POST',redirect:'error',signal,headers:{'content-type':'application/json',Authorization:'Bearer '+(q?env.DASHSCOPE_API_KEY:env.DEEPSEEK_API_KEY)},body:JSON.stringify({model:cfg.model,stream:true,max_tokens:800,messages:[{role:'system',content:persona},...prior.reverse(),{role:'user',content:message}]})});}catch{await release();fail(503,'MODEL_UNAVAILABLE','模型连接超时或不可用');}
+ if(!upstream.ok||!upstream.body){await upstream.body?.cancel();await release();fail(502,'MODEL_REJECTED','模型服务返回 HTTP '+upstream.status);}
  const encode=data=>new TextEncoder().encode(JSON.stringify(data)+'\n');
  const output=new ReadableStream({
   async start(controller){let result='';
-   try{for await(const delta of deltas(upstream.body)){signal.throwIfAborted();result+=delta;if(result.length>18000)throw Error();controller.enqueue(encode({delta}));}
+   try{for await(const delta of streamDeltas(upstream.body)){signal.throwIfAborted();result+=delta;if(result.length>18000)throw Error();controller.enqueue(encode({delta}));}
     if(!result.trim())throw Error();signal.throwIfAborted();
     const tx=new Context(c.request,c.env);tx.user=c.user;
     tx.guard('SELECT customer_id=? AND model_consent=1 AND version=? AND expires_at>? FROM ai_conversations WHERE id=?',c.user.id,chat.version,now(),id);
-    tx.add('INSERT INTO companion_turns(id,customer_id,conversation_id,turn_key) VALUES(?,?,?,?)',uid('turn'),c.user.id,id,turn);
+    tx.guard('SELECT reply_id IS NULL FROM companion_turns WHERE id=?',lease);
     tx.insert('ai_dialogue_messages',{conversation_id:id,role:'user',content:message,mode:'reflection_input',sources:'[]'});
-    tx.insert('ai_dialogue_messages',{conversation_id:id,role:'assistant',content:result,mode:'reflection_model',sources:'[]'});
+    const reply=tx.insert('ai_dialogue_messages',{conversation_id:id,role:'assistant',content:result,mode:'reflection_model',sources:'[]'});
+    tx.add('UPDATE companion_turns SET reply_id=? WHERE id=?',reply.id,lease);
     tx.update('ai_conversations',chat,{message_count:chat.message_count+1});tx.audit('ai.reflection_completed','ai_conversation',id);await tx.commit();
     controller.enqueue(encode({done:true}));controller.close();
-   }catch{if(!cancel.signal.aborted){try{controller.enqueue(encode({error:'生成中断或会话已变更，本轮未保存。'}));controller.close();}catch{}}}
+   }catch{await release();if(!cancel.signal.aborted){try{controller.enqueue(encode({error:'生成中断或会话已变更，本轮未保存。'}));controller.close();}catch{}}}
   },cancel(){cancel.abort();}
  });
- return new Response(output,{headers:{'content-type':'application/x-ndjson; charset=utf-8','cache-control':'no-store','x-accel-buffering':'no'}});
+ return new Response(output,{headers});
 }
 

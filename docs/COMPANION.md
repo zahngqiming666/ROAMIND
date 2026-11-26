@@ -11,3 +11,6 @@
 
 真实供应商与本机向量模型均需具备凭据或模型后实际联调。测试替身验证协议和权限路径。模型名称、区域及定价以供应商账户为准。[DeepSeek](https://api-docs.deepseek.com/) · [通义千问](https://www.alibabacloud.com/help/en/model-studio/compatibility-of-openai-with-dashscope) · [Ollama](https://docs.ollama.com/api/embed)
 
+
+## 检索媒体内容
+在伙伴设置中选择自己的附件，手动填写或修改检索说明。可按次授权把单个原件提交到千问多模态接口，明确告知包含元数据与费用可能。模型草稿不入库。用户确认的说明绑定本人片刻和附件，通过文字检索命中原始片刻。解绑或删除来源同步清除说明。多模态识别只支持面板列出的格式和大小；外部模型质量与网络未以真实 Key 验收。[Qwen Omni](https://www.alibabacloud.com/help/en/model-studio/qwen-omni)

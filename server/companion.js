@@ -66,7 +66,7 @@ export async function memorySearch(c,query,journeyId=null){
   for(const token of group){
    if([...token].length>=3){parts.push('m.rowid IN (SELECT rowid FROM _companion_fts WHERE _companion_fts MATCH ?)');args.push('"'+token.replaceAll('"','""')+'"');}
    else {parts.push('instr(lower(idx.body),lower(?))>0');args.push(token);}
-   parts.push("instr(lower(coalesce(j.title,'')),lower(?))>0");args.push(token);
+   parts.push("instr(lower(coalesce(j.title,'')),lower(?))>0",'EXISTS(SELECT 1 FROM companion_media_notes n WHERE n.moment_id=m.id AND n.customer_id=m.author_id AND instr(lower(n.description),lower(?))>0)');args.push(token,token);
   }
   scores.push('(CASE WHEN '+parts.join(' OR ')+' THEN 1 ELSE 0 END)');
  }
@@ -87,6 +87,7 @@ export const memoryAllowed=async c=>!!(await row(c))?.memory_consent;
 export function installCompanion(add){
  add('POST','/companion/index','','按用户授权在本地批量建立向量索引', (c,b)=>indexBatch(c,b));
  add('GET','/companion/search','q!:string','本人主动检索原始片刻，按相关度返回候选与出处。',c=>memorySearch(c,new URL(c.request.url).searchParams.get('q')));
+ add('GET','/companion/history','q!:string','搜索本人未删除的会话消息',async c=>{const term=str(new URL(c.request.url).searchParams.get('q'),'关键词',120);const items=await c.all("SELECT d.conversation_id,d.content,d.role,d.created_at FROM ai_dialogue_messages d JOIN ai_conversations a ON a.id=d.conversation_id WHERE a.customer_id=? AND a.expires_at>? AND instr(lower(d.content),lower(?))>0 ORDER BY d.created_at DESC LIMIT 40",c.user.id,new Date().toISOString(),term);return {items};});
  add('GET','/companion/settings','','查看授权与模型状态',async c=>view(await row(c)));
  add('PUT','/companion/settings','memory_consent:boolean provider:string model:string api_key:string remove_key:boolean','保存授权和加密凭据，只返回配置状态',updateSettings,{reauthorizeReplay:async(c,b,p,response)=>Object.assign(response,view(await row(c)))});
  add('GET','/companion/aliases','','本人确认的人物及地点别名',async c=>({items:await c.all('SELECT id,alias,canonical FROM companion_aliases WHERE customer_id=?',c.user.id)}));

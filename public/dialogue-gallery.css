@@ -41,3 +41,5 @@ body:has(#youxin-root[data-page="assistant"]){background:var(--ui-bg);padding-bo
 @media(max-width:600px){#youxin-root[data-page="assistant"]>main.dialogue-page{padding:0 14px max(10px,env(safe-area-inset-bottom))}#youxin-root[data-page="assistant"] .dialogue-heading h1{font-size:21px}.dialogue-heading .dialogue-journey-title{font-size:11px}}
 
 #youxin-root[data-page="assistant"] main.dialogue-page{padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+
+.dialogue-copy{display:block;border:0;background:transparent;color:inherit;opacity:.75;min-height:40px;font-size:12px}.chat-history-search{display:grid;gap:4px;padding:12px 0}.chat-history-search input{max-width:100%;min-height:44px}#roamind-history-hits:empty{display:none}

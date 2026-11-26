@@ -33,3 +33,8 @@ on('copy','click',async()=>{await navigator.clipboard.writeText(el('reply').text
 refresh().catch(e=>notice(e.message));
 
 on('index','click',async()=>{el('index').disabled=true;let total=0;try{for(;;){const r=await api('/companion/index','POST',{});total+=r.indexed;notice('本机已索引 '+total+' 条片刻');if(!r.more)break;}}finally{el('index').disabled=false;}});
+
+let mediaAfter="",mediaItems=[];
+on('loadMedia','click',async()=>{const r=await api('/companion/media?after='+encodeURIComponent(mediaAfter));mediaItems.push(...r.items);mediaAfter=r.next||'';const f=el('mediaNote'),list=f.elements.asset;list.replaceChildren();for(const [i,a] of mediaItems.entries()){const o=document.createElement('option');o.value=i;o.textContent=[a.local_date||'日期待定',a.name||a.mime].join(' · ');list.append(o);}el('loadMedia').hidden=!r.next;el('loadMedia').textContent='继续读取附件';f.hidden=!mediaItems.length;list.onchange=()=>{f.elements.description.value=mediaItems[Number(list.value)]?.description||'';};list.onchange();if(!mediaItems.length)notice('还没有已同步的附件');});
+on('suggestMedia','click',async()=>{const f=el('mediaNote').elements,a=mediaItems[Number(f.asset.value)];if(!confirm('将所选原始文件（可能含人像、声音、拍摄地点等元数据）发送至通义千问？供应商可能计费。生成的说明需由你确认保存。'))return;notice('正在识别选定原件…');const r=await api('/companion/media/suggest','POST',{moment_id:a.moment_id,media_id:a.media_id,confirm_original_to_qwen:true});f.description.value=r.draft;notice('请核对、修改后再保存说明');});
+on('mediaNote','submit',async e=>{const f=e.target.elements,a=mediaItems[Number(f.asset.value)];await api('/companion/media/description','PUT',{moment_id:a.moment_id,media_id:a.media_id,description:f.description.value});a.description=f.description.value;notice('检索说明已更新');});
