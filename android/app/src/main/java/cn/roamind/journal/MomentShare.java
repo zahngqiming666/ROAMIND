@@ -44,6 +44,7 @@ final class MomentShare {
                 .setTitle("分享这个片刻")
                 .setView(scroll)
                 .setNegativeButton("取消", null)
+                .setNeutralButton("组合分享", (di, w) -> MultiMomentShare.fromMoment(a, cloud))
                 .setPositiveButton(
                         "生成预览",
                         (di, w) -> {
@@ -111,30 +112,26 @@ final class MomentShare {
                                                                         privacy),
                                                                 null)
                                                         .getJSONObject("item");
-                                        String path =
-                                                "/journey-shares/"
-                                                        + Gateway.enc(draft.getString("id"));
-                                        JSONObject preview =
-                                                g.call(
-                                                        path + "/preview",
-                                                        "POST",
-                                                        obj("version", draft.getInt("version")),
-                                                        null);
-                                        JSONObject it = preview.getJSONObject("item");
-                                        JSONObject doc =
-                                                g.get(
-                                                        path
-                                                                + "/html?version="
-                                                                + it.getInt("version")
-                                                                + "&preview_hash="
-                                                                + Gateway.enc(
-                                                                        preview.getString(
-                                                                                "preview_hash")));
-                                        return obj("preview", preview, "doc", doc);
+                                        return loadPreview(g, draft);
                                     },
                                     r -> preview(a, r));
                         })
                 .show();
+    }
+
+    static JSONObject loadPreview(Gateway g, JSONObject draft) throws Exception {
+        String path = "/journey-shares/" + Gateway.enc(draft.getString("id"));
+        JSONObject preview =
+                g.call(path + "/preview", "POST", obj("version", draft.getInt("version")), null);
+        JSONObject item = preview.getJSONObject("item");
+        JSONObject doc =
+                g.get(
+                        path
+                                + "/html?version="
+                                + item.getInt("version")
+                                + "&preview_hash="
+                                + Gateway.enc(preview.getString("preview_hash")));
+        return obj("preview", preview, "doc", doc);
     }
 
     static void preview(MainActivity a, JSONObject r) {
@@ -271,6 +268,8 @@ final class MomentShare {
                     new AlertDialog.Builder(a)
                             .setTitle("我的在线分享")
                             .setView(scroll)
+                            .setNeutralButton(
+                                    "组合分享", (d, w) -> MultiMomentShare.chooseJourney(a, ""))
                             .setPositiveButton("关闭", null)
                             .show();
                 });

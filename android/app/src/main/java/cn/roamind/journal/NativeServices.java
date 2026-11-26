@@ -22,6 +22,7 @@ final class NativeServices {
             return;
         }
         if (!tour) {
+            a.link(a.body, "行程、报价与售后", () -> NativeOrders.open(a));
             a.link(a.body, "提交定制咨询", () -> inquire(a));
             a.link(a.body, "我的需求及订单", () -> orders(a));
             a.rule(a.body);
@@ -327,9 +328,13 @@ final class NativeServices {
         String welcome = val(thread, "welcome");
         if (welcome.isEmpty()) {
             int hour = java.time.LocalTime.now().getHour();
+            String[] openings = {"有什么想留下，或想找回的片刻？", "今天想从哪个地方聊起？", "想查一段行程，还是慢慢说说近况？"};
+            int index = Integer.parseInt(a.db.get(a.owner, "greeting-count", "0"));
             welcome =
                     (hour < 6 ? "夜深了" : hour < 12 ? "早上好" : hour < 18 ? "下午好" : "晚上好")
-                            + "。有什么想留下，或想找回的片刻？";
+                            + "。"
+                            + openings[Math.floorMod(index, openings.length)];
+            a.db.set(a.owner, "greeting-count", Integer.toString(index + 1));
             put(thread, "welcome", welcome);
             a.db.set(a.owner, "thread", thread.toString());
         }
@@ -450,6 +455,7 @@ final class NativeServices {
                                                         .getJSONObject("item")
                                                         .getString("id");
                                         put(thread, "id", id);
+                                        a.db.set(scope, "welcome:" + id, val(thread, "welcome"));
                                     } else if (allow != thread.optBoolean("consent"))
                                         api.call(
                                                 "/ai/conversations/" + Gateway.enc(id) + "/consent",
@@ -529,9 +535,23 @@ final class NativeServices {
                         .setView(scroll)
                         .setPositiveButton("关闭", null)
                         .create();
-        if(a.api!=null){
-            a.link(p,"历史对话",()->{if(!sending[0])ChatHistory.open(a,dlg);});
-            a.link(p,"开始新对话",()->{if(!sending[0]){a.db.set(a.owner,"thread","{}");dlg.dismiss();companion(a);}});
+        if (a.api != null) {
+            a.link(
+                    p,
+                    "历史对话",
+                    () -> {
+                        if (!sending[0]) ChatHistory.open(a, dlg);
+                    });
+            a.link(
+                    p,
+                    "开始新对话",
+                    () -> {
+                        if (!sending[0]) {
+                            a.db.set(a.owner, "thread", "{}");
+                            dlg.dismiss();
+                            companion(a);
+                        }
+                    });
         }
         a.link(
                 p,

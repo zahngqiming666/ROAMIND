@@ -1,6 +1,8 @@
 {
   "device": "emulator-5582",
   "android": "34",
+  "sha256": "9612f786609ffc3c032d72664c1acb55ca32cd64e643cff6580163b77c675f0d",
+  "bytes": 382979,
   "checks": [
     "三加一导航进入 Android 原生旅行事务",
     "设备创建日程和私人备注，按版本保存至本人计划 API",

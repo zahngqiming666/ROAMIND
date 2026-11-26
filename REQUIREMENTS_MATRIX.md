@@ -20,7 +20,7 @@
 | 本地持久媒体、分片/完整性/Range、进度/失败恢复、文字优先保存 | `journey-media*.js`、Web 与小程序媒体队列、Android Sync | 本地内容与权限用例覆盖部分损坏、重试、授权获取；另有本地 320 个媒体、2,032 个分片、全量与 Range 哈希及物理清零的压力测试。海量视频下的真机内存、耗电仍需量测。|
 | 时间/地点授权、EXIF 候选、相册导入、手动修正 | `journey-media-metadata.js`、`journey-location-model.js`、小程序相关工具 | 日期地点候选与用户选择有回归。历史天气没有可靠来源时留空。|
 | 时间轴、按日、封面、画廊、回忆卡片、声音播放、片刻编辑/移动/归并 | Web 和小程序旅程页面、`journey-gallery.js`、`journey-move.js`、纸张及录音播放器 | 共享模型、成员原件与离线移动有回归；逐页拖拽排序和任意跨旅程批量归并未逐端签收。|
-| 地图节点、实际采样轨迹、用户标记与示意线区分 | `web/journey-map.js`、小程序地图模块、跟团 `route-view.js` | 已有节点与示意模式及回归。轨迹、里程依赖真实采样数据；尚缺各设备持续实录、拒绝定位和长期能耗的完整证据。|
+| 地图节点、实际采样轨迹、用户标记与示意线区分 | `web/journey-map.js`、小程序地图模块、跟团 `route-view.js` | Web 已支持手动标记与主动导入的 GPX 轨迹分层显示、确认、分段与显式本机保存/清除。没有有效采样段时不计算距离。Chrome 在 390px 完成六组隔离、数据与权限检查。微信和 Android 的节点视图、后台 GPS 与真机长期能耗另计。|
 | 时间轴、日历、那年今日、年度档案、按年份/月份/人物/地点/心情/主题查询、收藏与珍藏 | `journey-memory.js`、`journey-profile.js`、`journey-treasures`、Web/小程序回忆页 | 年档案、闰日、周年提醒、来源、收藏和排序有模型/接口回归。各分类的组合查询以及 Android 三种视图的等价性待逐项验收。|
 | 共同旅行定向邀请、角色与作者标识、共同/私人视角、退组和撤权 | `journey-collaboration.js`、`journey-core.js`、原生/网页协作页面 | Android 的 JourneyDesk 对接同一接口。`journey-collaboration*` 覆盖邀请、撤权、所有权、不同用户可见范围；未将邀请变成对私有媒体的自动授权。|
 | 原始表达与 AI 衍生稿分开，用户可修改、接受、拒绝和删除 | `journey-memory.js`、`journey-memories/*` | 本地回归年度归档、原文和衍生稿边界，来源不足不生成确定事实。|
@@ -90,7 +90,7 @@
 | 环境配置、隔离存储、可替换 DB 与对象存储、CDN、缓存/队列、转码、监控及备份 | Node/SQLite、本地私有文件、D1/bucket 入口与部署文档 | 本地实现可运行；S3 兼容适配已有 SigV4 本地协议测试，真实云端读写/权限及生产恢复、CDN 鉴权、转码队列和告警仍需分别验证。|
 | 品牌、图标、开屏/加载、摄影、动效、字体、暖纸与深墨主题、弱动效与安全区 | 品牌资源、Web/原生主题模块、Android 资源、工作台 CSS、设计系统 | 工作台两种主题已截图。全页面字体放大、输入法、返回/手势、读屏和所有可交互控件仍需逐端逐页验收。|
 | 原生微信小程序源码、可导入、连本地后端、真机使用 | `miniprogram/`、`project.config.json`（见小程序交付说明） | 腾讯原生编译器成功编译 42 个 WXML、57 个 WXSS；DevTools 的 cli open 打开工程窗口。cli auto 受 AppID 鉴权阻塞，模拟器交互和微信真机未签收。见 `docs/WECHAT.md`。|
-| Android 独立应用、可配置局域网、离线重启/媒体、联网同步、用户凭据、跟团及服务 | `android/app/src/main/java/cn/roamind/journal/`、`android/build-local.ps1` | 发现本地构建 APK。安装启动、设备型号和版本/哈希以 Android 当次报告为准。原生 JourneyDesk 支持定向邀约/撤回/接受/谢绝、角色、退出撤权、授权路线的两段预览与私密计划创建；团期详情显示日程、费用与可核准名额。两个真实独立账号的 HTTP 流程通过，APK 内逐步成员角色和 Copy 确认仍需端侧证据。见 [原生流程 API 验收](deliverables/reports/android-journey-http.json)。|
+| Android 独立应用、可配置局域网、离线重启/媒体、联网同步、用户凭据、跟团及服务 | `android/app/src/main/java/cn/roamind/journal/`、`android/build-local.ps1` | Android 2.0.1-local 在本机签包。联合包通过 36 项本地服务/模拟器检查，含 DIY、订单、退款申请与 1–50 条本人片刻的白名单分享。安装启动、设备型号和版本/哈希以 Android 当次报告为准。原生 JourneyDesk 支持定向邀约/撤回/接受/谢绝、角色、退出撤权、授权路线的两段预览与私密计划创建；团期详情显示日程、费用与可核准名额。两个真实独立账号的 HTTP 流程通过，APK 内逐步成员角色和 Copy 确认仍需端侧证据。见 [原生流程 API 验收](deliverables/reports/android-journey-http.json)。|
 | Web/H5、独立 HTML、运营台的手机与电脑布局、浏览器兼容性 | `web/`、`public/`、`/s/`、`/ops/` | 地脉工作台 Chrome、Edge 已测 1440×960 和 390×844；移动视口与实际手机、其他浏览器兼容性分别记录。|
 | 独立工程、分段提交、私有 GitHub、main、标签、发布说明；排除密钥与私人资料 | 工作树、Git 历史与交付报告 | 用 git 实际提交、remote 和远端读回确认。仓库连接成功不等于已创建或已推送，具体状态见最终交付报告。|
 | 小程序包、APK、初始化与演示、启动/停止、配置、本地构建、部署说明、接口与数据库文档、证据和校验 | 根文档、`scripts/`、`operations/README.md`、`deliverables/` | 以交付目录清单、校验值和实际操作记录为准。回归使用隔离演示资料，不代表已有真实可售项目或真实收付款。|

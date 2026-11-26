@@ -22,11 +22,11 @@ final class Store extends SQLiteOpenHelper {
     public void onCreate(SQLiteDatabase db) {
         db.execSQL(
                 "CREATE TABLE moments(owner TEXT, id TEXT, cloud TEXT, version INTEGER DEFAULT 0,"
-                    + " hidden INTEGER DEFAULT 0, data TEXT NOT NULL, PRIMARY KEY(owner,id))");
+                        + " hidden INTEGER DEFAULT 0, data TEXT NOT NULL, PRIMARY KEY(owner,id))");
         db.execSQL("CREATE UNIQUE INDEX cloud_id ON moments(owner,cloud) WHERE cloud IS NOT NULL");
         db.execSQL(
                 "CREATE TABLE jobs(seq INTEGER PRIMARY KEY,owner TEXT,mid TEXT,op TEXT UNIQUE,kind"
-                    + " TEXT,data TEXT,error TEXT DEFAULT '')");
+                        + " TEXT,data TEXT,error TEXT DEFAULT '')");
         db.execSQL("CREATE INDEX owner_jobs ON jobs(owner,mid,seq)");
         db.execSQL("CREATE TABLE prefs(owner TEXT,k TEXT,v TEXT NOT NULL,PRIMARY KEY(owner,k))");
     }
@@ -225,7 +225,7 @@ final class Store extends SQLiteOpenHelper {
                 try (Cursor c =
                         db.rawQuery(
                                 "SELECT id,data,(SELECT count(*) FROM jobs WHERE owner=m.owner AND"
-                                    + " mid=m.id) FROM moments m WHERE owner=? AND cloud=?",
+                                        + " mid=m.id) FROM moments m WHERE owner=? AND cloud=?",
                                 new String[] {owner, cloud})) {
                     if (c.moveToFirst()) {
                         if (c.getInt(2) > 0) continue;
@@ -248,13 +248,13 @@ final class Store extends SQLiteOpenHelper {
                 put(r, "notebook", titles.get(val(r, "journey_id")));
                 db.execSQL(
                         "INSERT OR REPLACE INTO moments(owner,id,cloud,version,data)"
-                            + " VALUES(?,?,?,?,?)",
+                                + " VALUES(?,?,?,?,?)",
                         new Object[] {owner, id, cloud, r.optInt("version"), r.toString()});
             }
             db.execSQL(
                     "DELETE FROM moments WHERE owner=? AND cloud IS NOT NULL AND cloud NOT IN"
-                        + " (SELECT id FROM seen) AND NOT EXISTS (SELECT 1 FROM jobs WHERE"
-                        + " owner=moments.owner AND mid=moments.id)",
+                            + " (SELECT id FROM seen) AND NOT EXISTS (SELECT 1 FROM jobs WHERE"
+                            + " owner=moments.owner AND mid=moments.id)",
                     new Object[] {owner});
             db.setTransactionSuccessful();
         } finally {

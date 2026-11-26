@@ -6,6 +6,7 @@ import {initJourneyOffline,offlineRequest,offlineOwnerChanged,offlineStatus,sync
 import {initJourneyCollaboration,isCollaborationPage,collaborationPage,collaborationAction,collaborationSubmit} from './journey-collaboration.js';
 import {initJourneySharing,isSharingPage,sharingPage,sharingAction,sharingSubmit,sharingInput,sharingChange,mountJourneySharing} from './journey-sharing.js';
 import {buildPlaceSketch} from './journey-map.js';
+import {trackMarkup,mountTrack,clearTrackSession} from './journey-track.js';
 import {initJourneyServices,isJourneyServicePage,journeyServicesPage,journeyServiceNotes,journeyServicesAction,journeyServicesSubmit,mountJourneyServices} from './journey-services.js';
 import {initJourneyCopy,isJourneyCopyPage,journeyCopyPage,journeyCopyAction,journeyCopySubmit,journeyCopyInput,journeyCopyChange,mountJourneyCopy} from './journey-copy.js';
 import {initJourneyMemory,isJourneyMemoryPage,journeyMemoryPage,journeyMemoryAction,journeyMemorySubmit,journeyMemoryInput,journeyMemoryChange,mountJourneyMemory} from './journey-memory.js';
@@ -34,7 +35,7 @@ const q = (selector, root = globalThis.document) => root?.querySelector?.(select
 const button = (text, action, id = '', style = '', extra = '') => `<button type="button" class="jx-button ${style}" data-action="${action}" data-id="${e(id)}" ${extra}>${text}</button>`;
 
 export function initJourneys(context) {
-  clearCollectionPreview();C = context; scopedOwner = who(); lists.clear(); objects.clear(); modes.clear(); returnRoutes.clear(); listWindows.clear();editor = null;
+  clearCollectionPreview();clearTrackSession();C = context; scopedOwner = who(); lists.clear(); objects.clear(); modes.clear(); returnRoutes.clear(); listWindows.clear();editor = null;
   let storage; try { storage = globalThis.localStorage; } catch { /* use session memory */ }
   drafts = createDraftStore(storage);
   initJourneyMedia(context);
@@ -50,7 +51,7 @@ export function initJourneys(context) {
 function scope() {
   const owner = who();
   if (owner !== scopedOwner) {
-    scopedOwner = owner; lists.clear(); objects.clear(); modes.clear(); returnRoutes.clear(); listWindows.clear();editor = null; unmountJourneyCanvas();clearCollectionPreview();
+    scopedOwner = owner; clearTrackSession(); lists.clear(); objects.clear(); modes.clear(); returnRoutes.clear(); listWindows.clear();editor = null; unmountJourneyCanvas();clearCollectionPreview();
     q('dialog.jx-dialog')?.close();
   }
   return owner;
@@ -197,7 +198,7 @@ async function momentDetail(id) {
   const facts=`<dl class="jx-detail-facts"><div><dt>作者</dt><dd>${e(authorLabel(item))}</dd></div>${item.emotion?`<div><dt>心情</dt><dd>${e(item.emotion)}</dd></div>`:''}${item.place?`<div><dt>地点</dt><dd>${e((item.place.name||item.place.label||item.place.address||'手动标注地点')+(coordinates(item.place)?' · '+coordinates(item.place):''))}</dd></div>`:''}${item.companions?.length?`<div><dt>同行</dt><dd>${e(item.companions.join('、'))}</dd></div>`:''}<div><dt>发生时间</dt><dd>${e(item.time_precision==='exact'?stamp(item.occurred_at,item.timezone):dateLabel(item.local_date))}${item.timezone?' · '+e(item.timezone):''}</dd></div><div><dt>记录于</dt><dd>${e(stamp(item.recorded_at||item.created_at))}</dd></div><div><dt>所属旅程</dt><dd>${journey?`<a href="#journey/${url(journey.id)}">${e(nameOf(journey))}</a>`:'原旅程已归档或不可访问，记录仍归作者所有。'}</dd></div></dl>`;
   return screen('moment',`<article class="jx-moment-detail jx-focus-detail ${hasMedia?'jx-focus-media':'jx-focus-note'}"><header class="jx-focus-header"><a class="jx-back" href="${e(back)}" data-motion-return="moment-${e(id)}" aria-label="返回刚才的内容">←</a><h1>${e(dateLabel(item.local_date))}</h1><span>${item.visibility==='members'?'同行可见':'仅自己'}</span></header>${localStatus(item)}${conflictPanel(item,'moment')}<div class="jx-focus-stage" data-motion-key="moment-${e(id)}">${mediaMarkup(item,true)}${localMediaMarkup(item,true)}${journeyHooks.detail?.(item)||''}${prose?`<div class="jx-focus-paper jx-aged-paper jx-${noteColor(item)}" ${paperAttrs(item)}><div class="jx-full-prose"><span class="jx-label-paper">${e(prose)}</span></div>${!hasMedia&&item.emotion&&item.text?`<p class="jx-focus-emotion">${e(item.emotion)}</p>`:''}</div>`:''}</div><footer class="jx-focus-actions">${mine?button('编辑记录','jx-edit-moment',id,'jx-focus-edit')+button('移入旅程','jx-move-moment',id,'jx-quiet-button'):''}<details class="jx-detail-inspector"><summary>更多 <span aria-hidden="true">•••</span></summary><div class="jx-inspector-sheet"><h2>这一刻的细节</h2>${facts}${mine&&typeof item.original_text==='string'?`<details class="jx-original"><summary>查看最初的原文</summary><p>修改记录不会覆盖这份最初输入。</p><pre>${e(item.original_text||'最初未附加文字。')}</pre></details>`:''}<div class="jx-inspector-actions">${mine?(cloudId?button('选择分享','jx-share-moment',cloudId)+button('授权分享','jx-share-grant',cloudId):'')+button('删除','jx-delete-moment',id,'jx-text-button'):''}</div>${mine&&cloudId?journeyServiceNotes('moment',cloudId):''}</div></details></footer></article>`);
 }
-function placeSketch(items){const sketch=buildPlaceSketch(items);return `<section class="jx-place-sketch"><div class="jx-place-caption"><h2>走过的地点</h2><p>${e(sketch.caption)}</p><span>仅展示当前已加载记录中的手动地点。</span></div>${sketch.points.length?`<div class="jx-place-canvas" aria-label="手动坐标相对位置示意"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${sketch.points.map(point=>point.x+','+point.y).join(' ')}" fill="none" stroke="currentColor" stroke-width=".35" stroke-dasharray="1.2 1.6"/></svg>${sketch.points.map(point=>`<a class="jx-place-point" href="#moment/${url(point.id)}" style="left:${point.x}%;top:${point.y}%" data-place-id="${e(point.id)}" aria-label="${e(point.label)}"><span>${point.index}</span></a>`).join('')}</div>`:'<div class="jx-place-empty">还没有手动坐标。地点名称仍会保留在下面的列表中。</div>'}<ol class="jx-place-list">${sketch.points.map(point=>`<li><a href="#moment/${url(point.id)}"><span class="jx-place-number">${point.index}</span><div><strong>${e(point.label)}</strong><span>${e(dateLabel(point.local_date))} · ${point.latitude}, ${point.longitude}</span></div></a></li>`).join('')}${sketch.unlocated.map(point=>`<li><a href="#moment/${url(point.id)}"><span class="jx-place-number">·</span><div><strong>${e(point.label)}</strong><span>${e(dateLabel(point.local_date))} · 尚未填写坐标</span></div></a></li>`).join('')}</ol></section>`;}
+function placeSketch(items){const sketch=buildPlaceSketch(items);return `<section class="jx-place-sketch"><div class="jx-place-caption"><h2>走过的地点</h2><p>${e(sketch.caption)}</p><span>仅展示当前已加载记录中的手动地点。</span></div>${sketch.points.length?`<div class="jx-place-canvas" aria-label="手动坐标相对位置示意"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${sketch.points.map(point=>point.x+','+point.y).join(' ')}" fill="none" stroke="currentColor" stroke-width=".35" stroke-dasharray="1.2 1.6"/></svg>${sketch.points.map(point=>`<a class="jx-place-point" href="#moment/${url(point.id)}" style="left:${point.x}%;top:${point.y}%" data-place-id="${e(point.id)}" aria-label="${e(point.label)}"><span>${point.index}</span></a>`).join('')}</div>`:'<div class="jx-place-empty">还没有手动坐标。地点名称仍会保留在下面的列表中。</div>'}<ol class="jx-place-list">${sketch.points.map(point=>`<li><a href="#moment/${url(point.id)}"><span class="jx-place-number">${point.index}</span><div><strong>${e(point.label)}</strong><span>${e(dateLabel(point.local_date))} · ${point.latitude}, ${point.longitude}</span></div></a></li>`).join('')}${sketch.unlocated.map(point=>`<li><a href="#moment/${url(point.id)}"><span class="jx-place-number">·</span><div><strong>${e(point.label)}</strong><span>${e(dateLabel(point.local_date))} · 尚未填写坐标</span></div></a></li>`).join('')}</ol></section>`+trackMarkup(sketch.points);}
 
 export function isJourneyPage(page) { return ['home','moments','journeys','journey','moment','record-history','location-pending'].includes(page)||isCollaborationPage(page)||isSharingPage(page)||isJourneyServicePage(page)||isJourneyCopyPage(page)||isJourneyMemoryPage(page); }
 export async function journeyPage(page,parts=[]) {
@@ -304,7 +305,8 @@ export function mountJourneys() {
   mountJourneySharing();
   mountJourneyServices();
   mountJourneyCanvas();mountCollectionPreview();
-  scope();const dialog=q('dialog');if(!dialog||(!q('form[id^="jx-"]',dialog)&&!q('.jx-delete-confirm',dialog)))return;
+  const trackOwner=scope();mountTrack(trackOwner,current.page==='journey'?current.id:null,who);
+  const dialog=q('dialog');if(!dialog||(!q('form[id^="jx-"]',dialog)&&!q('.jx-delete-confirm',dialog)))return;
   dialog.classList.add('jx-dialog');
   if(q('#jx-moment-form',dialog))dialog.classList.add('jx-record-sheet');
   const close=q('.dialog-close',dialog);if(close)close.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
