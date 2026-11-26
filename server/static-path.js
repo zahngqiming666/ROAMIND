@@ -4,6 +4,7 @@ export function staticFile(root,pathname){
  if(['/ops/desk.js','/ops/desk.css','/ops/project-cover.js'].includes(pathname))return path.join(root,'operations/ui',path.basename(pathname));
  if(pathname==='/')return path.join(root,'web/index.html');
  if(pathname==='/journey-track.js')return path.join(root,'web/journey-track.js');
+ if(pathname==='/travel-sections.js')return path.join(root,'web/travel-sections.js');
  if(pathname==='/capture-layout.js')return path.join(root,'web/capture-layout.js');
  if(['/dock-icons.js','/profile-avatar.js','/photo-exif.js'].includes(pathname))return path.join(root,'web',pathname.slice(1));
  if(pathname==='/app-appearance.js')return path.join(root,'web/app-appearance.js');

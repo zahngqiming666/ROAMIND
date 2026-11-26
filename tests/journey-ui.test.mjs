@@ -122,7 +122,10 @@ test('personal archive requires login and empty account contains no invented med
   ui.initJourneys(context(async()=>({items:[],next_cursor:null})));
   const html=await ui.journeyPage('home',['home']);
   assert.match(html,/data-journey-screen="moments"/);assert.match(html,/jx-record/);
-  assert.doesNotMatch(html,/<img|10,000|成长|连续打卡/);
+  const demo = html.match(/<a class="jx-field-book"[^>]*>[\s\S]*?<\/a>/)?.[0];
+  assert.match(demo, /游心示例手账/);
+  assert.match(demo, /href="\/example\/index.html"/);
+  assert.doesNotMatch(html.replace(demo,"").replace(/<nav class="rm-section-bar"[\s\S]*?<\/nav>/,""),/<img|10,000|成长|连续打卡/);
 });
 
 test('archive escapes recorded text and follows server cursors without duplicate cards',async()=>{

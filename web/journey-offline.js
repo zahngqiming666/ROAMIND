@@ -1,6 +1,6 @@
 import {hasMomentContent} from './journey-model.js';
 import {hasAdministrativePlace} from './journey-location-model.js';
-import {syncDraftMedia,clearDraftMedia,localMediaKinds} from './journey-media.js';
+import {syncDraftMedia,clearDraftMedia,dropMomentVideos,localMediaKinds} from './journey-media.js';
 
 const clone=value=>structuredClone(value);
 const uuid=()=>globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -169,7 +169,11 @@ export async function offlineRequest(path,method='GET',body){
   let targetKind=kind,id=parts.length===2?parts[1]:null,journeyId=null;if(parts[0]==='journeys'&&parts[2]==='moments'){targetKind='moment';id=null;journeyId=parts[1];}
   if(parts[2]&&parts[2]!=='moments')return context.api(path,method,body);
   if(id){try{await engine.get(targetKind,id);}catch(error){if(error.status!==404)throw error;const item=(await rawRead(routeFor(targetKind,id),owner)).item;await engine.remember(targetKind,item);}}
-  if(method==='DELETE'){const result=await engine.remove(targetKind,id,body?.version);scheduleSync();return result;}
+  if(method==='DELETE'){
+   const prior=targetKind==='moment'?await engine.get(targetKind,id):null,result=await engine.remove(targetKind,id,body?.version);
+   if(prior){const remaining=await engine.list('moment');await dropMomentVideos(prior,owner,new Set(remaining.flatMap(item=>item.media_ids||[])));}
+   scheduleSync();return result;
+  }
   const payload={...body},attachments=payload._offline_media||{};delete payload._offline_media;
   const item=await engine.save({kind:targetKind,id,payload,journeyId,...attachments});scheduleSync();return {item,local_saved:true};
  }

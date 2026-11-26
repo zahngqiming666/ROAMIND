@@ -102,8 +102,10 @@ dialog.sx-capture #jx-moment-form{display:flex;flex-direction:column;height:100%
 .sx-capture-context{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px;font-size:11px;color:var(--ui-muted)}
 .sx-capture-location{background:none;border:0;padding:0;color:var(--ui-muted);font:inherit;max-width:100%;text-align:left}
 dialog.sx-capture .jx-media-composer{margin:0;border:0;background:transparent;padding:0}
-dialog.sx-capture .jx-media-tools,dialog.sx-capture .gx-capture-choices{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
-dialog.sx-capture .gx-capture-choice{display:flex;align-items:center;gap:12px;max-width:100%;min-height:52px;width:max-content;padding:9px 16px 9px 11px;background:var(--ui-bg);border:1px solid var(--ui-line);border-radius:16px;box-shadow:0 3px 10px #00000003;color:var(--ui-ink);font:15px/1.3 var(--font-body);text-align:left;cursor:pointer}
+dialog.sx-capture .jx-media-tools{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+dialog.sx-capture .gx-capture-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:1px;overflow:hidden;border:1px solid var(--ui-line);border-radius:8px;background:var(--ui-line)}
+dialog.sx-capture .gx-capture-choice{position:relative;box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;min-width:0;width:100%;min-height:79px;margin:0;padding:12px 16px;border:0;border-radius:0;box-shadow:none;background:var(--ui-bg);color:var(--ui-ink);font:15px/1.3 var(--font-body);text-align:left;cursor:pointer}
+dialog.sx-capture .gx-capture-chevron{display:none}dialog.sx-capture .gx-capture-choice:focus-within,dialog.sx-capture .gx-capture-choice:focus-visible{outline:2px solid var(--ui-ink);outline-offset:-3px}dialog.sx-capture .gx-capture-choice:active{background:var(--ui-surface)}
 .gx-capture-choice svg{width:25px;height:25px;flex:none}.gx-capture-choice input[type=file]{position:absolute!important;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
 .gx-capture-choice small{display:block;color:var(--ui-muted);font-size:12px;margin-top:3px}
 dialog.sx-capture .jx-media-status:empty,dialog.sx-capture .jx-media-quota,dialog.sx-capture .jx-media-storage{display:none}

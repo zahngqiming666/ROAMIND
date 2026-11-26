@@ -1,3 +1,4 @@
+import {memoriesBar} from './travel-sections.js';
 import {beginJourneyDialogue} from './dialogue-ui.js';
 import {dateSpanPage} from './journey-model.js';
 import {createDraftStore, momentPayload, localTimeFields, ensureQuickJourney} from './journey-drafts.js';
@@ -135,7 +136,7 @@ function journeyCard(item) {
  return '<a class="jx-journey-card gx-collection" data-motion-key="journey-'+e(item.id)+'" href="#'+(item.source_type==='copy'?'journey-plan':'journey')+'/'+url(item.id)+'"><div class="gx-collection-cover">'+cover+'<span class="gx-collection-count">'+Number(item.visible_moment_count||0)+' 个片刻</span></div><div class="gx-collection-caption"><h2>'+e(nameOf(item))+'</h2><p>'+e([item.destination,item.start_date?dateLabel(item.start_date):'日期待补充'].filter(Boolean).join(' · '))+'</p>'+localStatus(item)+'</div></a>';
 }
 function emptyArchive() {
- return '<section class="jx-empty gx-first-record"><div class="gx-empty-symbol">'+shellIcon('moments',34)+'</div><h2>从这一刻开始</h2><p>一张照片，一段声音，或一句话。<br>先留下，以后再慢慢整理。</p>'+button('记下这一刻','jx-record','','jx-primary')+'<small>仅自己可见</small></section>';
+ return '<section class="jx-empty gx-first-record"><div class="gx-empty-symbol">'+shellIcon('moments',34)+'</div><h2>从这一刻开始</h2><p>一张照片，一段声音，或一句话。<br>先留下，以后再慢慢整理。</p>'+button('记下这一刻','jx-record','','jx-primary')+'<small>仅自己可见</small></section><a class="jx-field-book" href="/example/index.html"><img src="/images/v13/blue-moon-valley.jpg" alt=""><span><small>游心示例手账</small><strong>山与水之间</strong><span>翻阅三个片刻 ›</span></span></a>';
 }
 async function draftNotice() {
   const draft=drafts.read(who(),'moment','new');if(!draft)return '';
@@ -147,11 +148,11 @@ async function archivePage() {
  const list=await getList(key,'/moments?limit=24'+(kind==='all'?'':'&kind='+kind));
  const filters=[['all','全部'],['image','照片'],['audio','声音'],['text','文字']].map(([value,label])=>'<a href="#moments'+(value==='all'?'':'?kind='+value)+'" class="'+(kind===value?'is-selected':'')+'" '+(kind===value?'aria-current="page"':'')+'>'+label+'</a>').join('');
  const title='<div class="jx-canvas-topline"><div><h1>记录</h1><p>把此刻，留给以后的自己。</p></div><a class="gx-search" href="#memory-search" aria-label="查找记录">'+shellIcon('search',22)+'</a></div><div class="gx-record-toolbar"><nav class="gx-filters" aria-label="记录类型">'+filters+'</nav>'+button(shellIcon('plus',18)+'<span>记一刻</span>','jx-record','','gx-add-record')+'</div>';
- return screen('moments',title+await pendingLocationBanner()+await draftNotice()+(list.error&&!list.items.length?errorBlock(list.error):list.items.length?'<section class="jx-masonry" aria-label="我的片刻">'+list.items.map(item=>momentCard(item)).join('')+'</section>':kind==='all'?emptyArchive():'<section class="gx-filter-empty"><h2>还没有这类记录</h2><p>随手留下，以后都能在这里找到。</p>'+button('记下这一刻','jx-record','','jx-primary')+'</section>')+more(list,key));
+ return screen('moments',memoriesBar('moments')+title+await pendingLocationBanner()+await draftNotice()+(list.error&&!list.items.length?errorBlock(list.error):list.items.length?'<section class="jx-masonry" aria-label="我的片刻">'+list.items.map(item=>momentCard(item)).join('')+'</section>':kind==='all'?emptyArchive():'<section class="gx-filter-empty"><h2>还没有这类记录</h2><p>随手留下，以后都能在这里找到。</p>'+button('记下这一刻','jx-record','','jx-primary')+'</section>')+more(list,key));
 }
 async function journeysPage() {
  const list=await getList('journeys','/journeys?limit=24');
- return screen('journeys','<div class="jx-canvas-topline"><div><h1>回忆</h1><p>有些时候，值得再走一遍。</p></div>'+button(shellIcon('plus',22),'jx-new-journey','','gx-search','aria-label="创建旅程"')+'</div><nav class="gx-memory-shortcuts" aria-label="回忆整理"><a href="#memories">'+shellIcon('memories',18)+'<span>那年今日</span></a><a href="#memory-search">'+shellIcon('search',18)+'<span>所有片刻</span></a><a href="#journey-shares">'+shellIcon('arrow',18)+'<span>我的分享</span></a></nav>'+(list.error?errorBlock(list.error):list.items.length?'<section class="jx-journey-grid" aria-label="我的旅程">'+list.items.map(journeyCard).join('')+'</section>':'<section class="jx-empty gx-first-record"><div class="gx-empty-symbol">'+shellIcon('journeys',34)+'</div><h2>留一段回忆，慢慢重温</h2><p>日常散步或远方旅行，都可以成为一段旅程。<br>未整理的记录仍在“所有片刻”中。</p>'+button('创建旅程','jx-new-journey','','jx-primary')+'</section>')+more(list,'journeys'));
+ return screen('journeys',memoriesBar('journeys')+'<div class="jx-canvas-topline"><div><h1>回忆</h1><p>有些时候，值得再走一遍。</p></div>'+button(shellIcon('plus',22),'jx-new-journey','','gx-search','aria-label="创建旅程"')+'</div><nav class="gx-memory-shortcuts" aria-label="回忆整理"><a href="#memories">'+shellIcon('memories',18)+'<span>那年今日</span></a><a href="#memory-search">'+shellIcon('search',18)+'<span>所有片刻</span></a><a href="#journey-shares">'+shellIcon('arrow',18)+'<span>我的分享</span></a></nav>'+(list.error?errorBlock(list.error):list.items.length?'<section class="jx-journey-grid" aria-label="我的旅程">'+list.items.map(journeyCard).join('')+'</section>':'<section class="jx-empty gx-first-record"><div class="gx-empty-symbol">'+shellIcon('journeys',34)+'</div><h2>留一段回忆，慢慢重温</h2><p>日常散步或远方旅行，都可以成为一段旅程。<br>未整理的记录仍在“所有片刻”中。</p>'+button('创建旅程','jx-new-journey','','jx-primary')+'</section><a class="jx-field-book" href="/example/index.html"><img src="/images/v13/blue-moon-valley.jpg" alt=""><span><small>游心示例手账</small><strong>山与水之间</strong><span>翻阅三个片刻 ›</span></span></a>')+more(list,'journeys'));
 }
 async function recordHistoryPage(){
  const list=await getList('record-history','/moments?limit=24');
