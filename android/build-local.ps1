@@ -1,7 +1,7 @@
-﻿param(
+param(
  [string]$Sdk = $env:ANDROID_HOME, [string]$Jdk = $env:JAVA_HOME,
- [string]$BuildRoot = $env:ROAMIND_ANDROID_BUILD,
- [string]$Output = (Join-Path $PSScriptRoot '..\deliverables\ROAMIND-2.0.2-rc1.apk')
+ [string]$BuildRoot = $env:ROAMIND_ANDROID_BUILD, [ValidateSet('true','false')][string]$ShowDemoContent = $(if ($env:SHOW_DEMO_CONTENT) { $env:SHOW_DEMO_CONTENT } else { 'true' }),
+ [string]$Output = (Join-Path $PSScriptRoot '..\deliverables\ROAMIND-2.0.3-rc1.apk')
 )
 $ErrorActionPreference='Stop'
 if (!$Sdk -and (Test-Path 'C:\devtools\android-sdk')) { $Sdk='C:\devtools\android-sdk' }
@@ -25,13 +25,14 @@ function run($Program, [string[]]$Arguments) { & $Program @Arguments; if ($LASTE
 $xml.manifest.SetAttribute('package','cn.roamind.journal')
 $xml.manifest.application.SetAttribute('usesCleartextTraffic','http://schemas.android.com/apk/res/android','true') | Out-Null
 $manifest=Join-Path $build 'AndroidManifest.xml'; $xml.Save($manifest)
+[IO.File]::WriteAllText((Join-Path $src 'res\values\demo_flag.xml'),('<resources><bool name="show_demo_content">'+$ShowDemoContent.ToLowerInvariant()+'</bool></resources>'))
 $resources=Join-Path $build 'resources.zip'
 $apk=Join-Path $build 'resources.apk'
 $assetDir=Join-Path $build 'visual-assets'
 $node=(Get-Command node -ErrorAction Stop).Source
 run $node @((Join-Path $PSScriptRoot 'sync-visual-assets.mjs'),'--output',$assetDir)
 run "$tool\aapt2.exe" @('compile','--dir',"$src\res",'-o',$resources)
-run "$tool\aapt2.exe" @('link','-o',$apk,'--manifest',$manifest,'-I',$platform,'--java',$gen,'--min-sdk-version','26','--target-sdk-version','36','--version-code','20002','--version-name','2.0.2-rc1',$resources)
+run "$tool\aapt2.exe" @('link','-o',$apk,'--manifest',$manifest,'-I',$platform,'--java',$gen,'--min-sdk-version','26','--target-sdk-version','36','--version-code','20003','--version-name','2.0.3-rc1',$resources)
 [string[]]$sources=Get-ChildItem "$src\java",$gen -Recurse -Filter '*.java' | ForEach-Object FullName
 run "$Jdk\bin\javac.exe" (@('-encoding','UTF-8','-source','8','-target','8','-bootclasspath',($platform+[IO.Path]::PathSeparator+"$tool\core-lambda-stubs.jar"),'-d',$classes)+$sources)
 $jar=Join-Path $build 'classes.jar'

@@ -21,7 +21,7 @@ function refresh(s){
  const status=s.node.querySelector('[data-tc-status]');if(status)status.textContent=s.message||'';
  const consentUI=s.consent==='allow'?'<small>城市识别：BigDataCloud</small>':s.consent==='deny'?'<span>城市识别已关闭</span>'+button('tc-city-enable','开启')+button('tc-manual','手动填写'):'<p>自动识别城市会将本次设备坐标和 IP 发送给 BigDataCloud。也可以只手动填写地点。</p>'+button('tc-city-enable','同意并识别城市')+button('tc-city-manual','手动填写');
  let choice='';
- if(s.change.changed){
+ if(s.change.changed&&!s.form.dataset.bookId){
   const newSelected=s.decision?.type==='new',existing=s.decision?.type==='existing';
   choice='<div class="tc-crossing"><h2>来到'+esc(s.change.current_label)+'了</h2><p>上一处是'+esc(s.change.previous_label)+'，这一刻放在哪里？</p><div class="tc-choices">'+button('tc-new-journey',(newSelected?'✓ ':'')+'开始新的旅程')+button('tc-existing-journey',(existing?'✓ ':'')+'加入已有旅程')+'</div>';
   if(newSelected)choice+='<label>旅程名字<input name="travel_title" maxlength="160" value="'+esc(s.newTitle||((place?.city||place?.province||'新')+'的旅行'))+'"></label>';
@@ -79,6 +79,7 @@ export async function prepareTravelCapture(form,body){
  body.location_pending=!hasAdministrativePlace(body.place);
  // Validate before any new container is created, including media-only audio.
 
+ if(form.dataset.bookId)return get(form,'journey_id')||form.dataset.bookId;
  if(s.change.changed&&!s.decision){refresh(s);s.node.scrollIntoView({block:'nearest'});throw Error('这次跨了城市或省份，请选择开始新旅程，或加入已有旅程。');}
  if(s.change.changed&&s.decision?.type==='existing'){
   const id=get(form,'travel_existing')||s.decision.id;if(!s.journeys.some(j=>j.id===id))throw Error('请选择一个可以写入的旅程');selectJourney(form,id,s.journeys);return id;

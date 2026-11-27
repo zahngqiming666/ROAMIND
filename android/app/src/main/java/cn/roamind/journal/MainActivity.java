@@ -25,6 +25,9 @@ import java.util.*;
 import java.util.concurrent.*;
 
 public final class MainActivity extends Activity {
+    boolean showDemoContent() {
+        return getResources().getBoolean(R.bool.show_demo_content);
+    }
     final ExecutorService io = Executors.newSingleThreadExecutor();
     final Handler main = new Handler(Looper.getMainLooper());
     Store db;
@@ -42,7 +45,7 @@ public final class MainActivity extends Activity {
     TextView account;
     EditText note, place, mood, companions, date, book;
     JSONObject draft;
-    boolean drawing, busy, details;
+    boolean drawing, busy, details, syncAgain;
     String pendingHtml = "", exportScope = "";
     String selectedFile = "", mime = "", captureFile = "";
     int captureMode;
@@ -75,6 +78,7 @@ public final class MainActivity extends Activity {
         }
         if (b != null) {
             tab = b.getString("tab", "回忆");
+            if(owner.equals(b.getString("bookOwner"))){visual.activeBook=b.getString("bookId","");visual.section=b.getString("bookSection","瞬间");}
             captureFile = b.getString("capture", "");
             captureMode = b.getInt("mode", 0);
             details = b.getBoolean("details");
@@ -113,6 +117,7 @@ public final class MainActivity extends Activity {
     public void onSaveInstanceState(Bundle b) {
         super.onSaveInstanceState(b);
         b.putString("tab", tab);
+        b.putString("bookOwner",owner);b.putString("bookId",visual.activeBook);b.putString("bookSection",visual.section);
         b.putString("capture", captureFile);
         b.putInt("mode", captureMode);
         b.putBoolean("details", details);
@@ -317,6 +322,7 @@ public final class MainActivity extends Activity {
                         return;
                     }
                     tab = entry;
+                    if(!entry.equals("记录"))visual.activeBook="";
                     if (entry.equals("回忆")) visual.section = "瞬间";
                     render();
                 });
@@ -326,6 +332,8 @@ public final class MainActivity extends Activity {
                         ? new LinearLayout.LayoutParams(dp(58), dp(58))
                         : new LinearLayout.LayoutParams(0, dp(48), 1));
     }
+
+    String draftKey(){return visual.activeBook.isEmpty()?"draft":"draft:"+visual.activeBook;}
 
     void showComposer() {
         LinearLayout shell = box(1);
@@ -352,7 +360,9 @@ public final class MainActivity extends Activity {
         pad(inside, 20, 4, 12);
         scroll.addView(inside);
         shell.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
-        draft = read(db.get(owner, "draft", "{}"));
+        draft = read(db.get(owner, draftKey(), "{}"));
+        JSONObject active=db.books.find(owner,visual.activeBook);
+        if(active!=null) { put(draft,"book",val(active,"title"));put(draft,"book_id",visual.activeBook); }
         selectedFile = val(draft, "file");
         mime = val(draft, "mime");
         place = mood = companions = date = book = null;
@@ -362,6 +372,7 @@ public final class MainActivity extends Activity {
         title.setIncludeFontPadding(false);
         inside.addView(title);
         space(inside, 18);
+        if(active!=null){TextView label=text("写入手账　"+val(active,"title"),15,accent);inside.addView(label);space(inside,8);}
         String dateLabel = val(draft,"date");
         if(dateLabel.isEmpty()) dateLabel = LocalDate.now().toString() + " · " + java.time.format.DateTimeFormatter.ofPattern("HH:mm").format(LocalTime.now());
         TextView context = text(dateLabel + "    " + (val(draft,"place").isEmpty() ? (draft.has("lat") ? "已保留地点" : "地点待补") : val(draft,"place")), 13, muted);
@@ -530,6 +541,7 @@ public final class MainActivity extends Activity {
                                 val(draft, "date"),
                                 false),
                 journal = field(p, "手账", "日常手账", val(draft, "book"), false);
+        if(!visual.activeBook.isEmpty())journal.setEnabled(false);
         link(p, "使用设备定位", () -> requestLocation());
         if (mime.equals("image/jpeg") && !selectedFile.isEmpty())
             link(p, "查看照片拍摄信息", () -> exifCandidate(when));
@@ -608,7 +620,7 @@ public final class MainActivity extends Activity {
             put(draft, "date", str(date));
             put(draft, "book", str(book));
         }
-        db.set(owner, "draft", draft.toString());
+        db.set(owner, draftKey(), draft.toString());
     }
 
     void saveMoment() {
@@ -668,8 +680,13 @@ public final class MainActivity extends Activity {
             toast("请核对日期格式，也可填写「未知」");
             return;
         }
+        if(!visual.activeBook.isEmpty()) {
+            JSONObject selected=db.books.find(owner,visual.activeBook);
+            if(selected==null || "viewer".equals(val(selected,"role"))){toast("当前手账不可写，草稿已保留");return;}
+            put(d,"book_id",visual.activeBook);
+        }
         db.save(owner, uuid(), d, true);
-        db.set(owner, "draft", "{}");
+        db.set(owner, draftKey(), "{}");
         details = false;
         tab = "回忆";
         render();
@@ -1132,7 +1149,8 @@ public final class MainActivity extends Activity {
     }
 
     void sync(boolean manual) {
-        if (api == null || busy) return;
+        if (api == null) return;
+        if (busy) {syncAgain=true;return;}
         busy = true;
         String scope = owner;
         Gateway conn = api;
@@ -1153,6 +1171,7 @@ public final class MainActivity extends Activity {
                                     if (manual) toast(s);
                                     if (tab.equals("回忆") && screen.isEmpty()) render();
                                 }
+                                if(syncAgain&&!isDestroyed()){syncAgain=false;sync(false);}
                             });
                 });
     }
@@ -1227,7 +1246,7 @@ public final class MainActivity extends Activity {
                                     })
                             .show();
                 });
-        link(p, "翻阅示例手账", () -> { dialog.dismiss(); NativeExample.open(this); });
+        if(showDemoContent())link(p, "翻阅示例手账", () -> { dialog.dismiss(); NativeExample.open(this); });
         link(p, "隐私与数据", () -> { dialog.dismiss(); PrivacyPanel.show(this); });
         if (api == null)
             link(
@@ -1297,6 +1316,7 @@ public final class MainActivity extends Activity {
         pendingHtml = "";
         api = null;
         owner = "guest";
+        if(visual!=null){visual.activeBook="";visual.section="瞬间";}
         userName = "";
         lastSync = "";
         needle = "";
@@ -1307,8 +1327,9 @@ public final class MainActivity extends Activity {
 
     void importGuest() {
         List<JSONObject> items = db.list("guest", "");
+        List<JSONObject> guestBooks=db.books.list("guest");
         new AlertDialog.Builder(this)
-                .setMessage("将本机访客手账中的 " + items.size() + " 个片刻复制到当前账号，并在联网时同步？")
+                .setMessage("将访客的 " + guestBooks.size() + " 本手账和 " + items.size() + " 个片刻复制到当前账号，并在联网时同步？")
                 .setNegativeButton("取消", null)
                 .setPositiveButton(
                         "确认复制",
@@ -1316,9 +1337,14 @@ public final class MainActivity extends Activity {
                             android.database.sqlite.SQLiteDatabase sql = db.getWritableDatabase();
                             sql.beginTransaction();
                             try {
+                                for(JSONObject b:guestBooks) {
+                                    String map="import-book:"+val(b,"id");
+                                    if(db.get(owner,map,"").isEmpty())db.set(owner,map,db.books.create(owner,val(b,"title"),val(b,"color")));
+                                }
                                 for (JSONObject d : items) {
                                     String k = "import:" + val(d, "_id");
                                     if (db.get(owner, k, "").isEmpty()) {
+                                        put(d,"book_id",db.get(owner,"import-book:"+val(d,"book_id"),""));
                                         db.save(owner, uuid(), d, true);
                                         db.set(owner, k, "1");
                                     }
@@ -1397,6 +1423,7 @@ public final class MainActivity extends Activity {
                                 },
                                 r -> {
                                     api = new Gateway(val(r, "base"), val(r, "token"));
+                                    visual.activeBook="";visual.section="瞬间";
                                     owner = api.base + "|" + val(r, "id");
                                     userName = n;
                                     prefs.edit()
@@ -1431,6 +1458,7 @@ public final class MainActivity extends Activity {
     void goBackWithinApp() {
         if (!tab.equals("回忆") || !screen.isEmpty()) {
             tab = "回忆";
+        } else if(!visual.activeBook.isEmpty()){visual.activeBook=""; visual.section="手账";
         } else if (!needle.isEmpty()) {
             needle = "";
         } else {

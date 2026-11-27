@@ -25,7 +25,7 @@ function routeLink(key,label,active,customer){return `<a class="yx-dock-item ${a
 export function appHeader(page,state){
  if(page==='moment'||page==='assistant'||page==='profile')return '<a class="yx-skip" href="#yx-main">跳到内容</a>';
  const memory=page==='journeys'||page==='journey'||page.startsWith('memory')||page==='memories';
- const tabs='<nav class="sx-header-tabs" aria-label="私人内容"><a href="#moments" class="'+(!memory?'is-current':'')+'">瞬间</a><a href="#journeys" class="'+(memory?'is-current':'')+'">回忆</a></nav>';
+ const tabs='<a href="#moments" class="rm-journal-signature" aria-label="游心，回到记录">游心 <small>ROAMIND</small></a>';
  const title=page==='profile'?'我的':page==='my-orders'?'我的订单':page==='profile-settings'?'设置':shellArea(page)==='tours'?'跟团旅行':'游心服务';
  const center=['home','moments','journeys','journey','record-history'].includes(page)||memory?tabs:'<span class="sx-header-title">'+title+'</span>';
  const menu='<a class="yx-brand" href="#memory-search" aria-label="游心 · 搜索记录"><img src="/brand/roamind-mark.svg" alt=""></a>';

@@ -34,5 +34,9 @@ function withAppearance(base,controller){
   chooseAppearance(event){const saved=current().setPreference(event.currentTarget.dataset.appearance);if(!saved&&typeof wx!=='undefined')wx.showToast?.({title:'已切换；当前设备暂时无法保存偏好',icon:'none'})}
  };
 }
-function registerPage(definition){return Page(withAppearance(definition))}
+function registerPage(definition){
+ const page=withAppearance(definition), onShow=page.onShow;
+ page.onShow=function(...args){this.setData({demoEnabled:require('./product-mode').demoEnabled()});return onShow.apply(this,args)};
+ return Page(page);
+}
 module.exports={createAppearanceController,getAppearance,withAppearance,registerPage,STORAGE_KEY};

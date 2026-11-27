@@ -138,12 +138,12 @@ export async function invalidateOfflineJourney(id){if(engine)await engine.invali
 export async function reauthorizeOfflineJourney(id){const owner=currentOwner();checkContext(owner);const result=await context.api('/journeys/'+encodeURIComponent(id));checkContext(owner);if(engine)await engine.authorizeJourney(result.item,result.role);return result;}
 export function offlineStatus(){return {...snapshot,online:globalThis.navigator?.onLine!==false};}
 export function subscribeOffline(fn){subscribers.add(fn);return()=>subscribers.delete(fn);}
-export async function syncJourneyOffline(){if(!engine||!currentOwner())return;await engine.flush();announce(currentOwner());}
+export async function syncJourneyOffline(){if(!engine||!currentOwner()||context.deviceGuest?.())return;await engine.flush();announce(currentOwner());}
 export async function resolveOfflineConflict(kind,id,choice){if(!engine)throw new Error('本机记录不可用');const item=await engine.resolveConflict(kind,id,choice);scheduleSync();return item;}
 
 async function rawRead(path,owner){checkContext(owner);const epoch=engine?await engine.readEpoch():0,value=await context.api(path);checkContext(owner);if(engine&&epoch!==await engine.readEpoch())throw staleRead();return {...value,_read_epoch:epoch};}
 async function source(path,owner){
- if(globalThis.navigator?.onLine!==false){try{const result=await rawRead(path,owner);return {data:result,offline:false};}catch(error){if(error.status&&error.status<500)throw error;}}
+ if(!context.deviceGuest?.()&&globalThis.navigator?.onLine!==false){try{const result=await rawRead(path,owner);return {data:result,offline:false};}catch(error){if(error.status&&error.status<500)throw error;}}
  const cached=await engine.cached(path,{withEpoch:true});return {data:cached,offline:true};
 }
 export async function offlineRequest(path,method='GET',body){
@@ -211,6 +211,18 @@ export async function offlineRequest(path,method='GET',body){
    const valid=await Promise.all(items.map(item=>item._local_status&&item._local_status!=='synced'?matches(item):true));items=items.filter((_,i)=>valid[i]);
   }
   if(!parsed.searchParams.has('cursor'))items=[...extras,...items];
+  if(actualKind==='journey'&&parts.length===1&&items.length){
+   const notes=await engine.list('moment',{activeJourney:true});
+   items=await Promise.all(items.map(async book=>{
+    const ids=[book.id,book._cloud_id].filter(Boolean),known=notes.filter(note=>ids.includes(note.journey_id));
+    const count=book._cloud_id?Math.max(known.length,Number(book.visible_moment_count||0)):known.length;
+    let localCover=null;
+    if(!book.cover_media?.length){
+     for(const note of known){if(note._media_draft&&(await localMediaKinds(note)).includes('image')){localCover=note;break;}}
+    }
+    return {...book,visible_moment_count:count,_cover_draft:localCover};
+   }));
+  }
   if(actualKind==='moment'&&parsed.searchParams.get('location_pending')==='1')items=items.filter(item=>item.location_pending===true);
   items.sort(parts[2]==='moments'?(a,b)=>(a.local_date||'9999').localeCompare(b.local_date||'9999')||String(a.created_at||'').localeCompare(b.created_at||''):(a,b)=>String(b.created_at||'').localeCompare(a.created_at||''));
   return {...(data||{}),items,next_cursor:offline?null:data?.next_cursor||null,_offline:offline};

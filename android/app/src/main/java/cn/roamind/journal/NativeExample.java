@@ -31,6 +31,7 @@ final class NativeExample {
     private JSONObject currentSource, shareSource;
 
     static void open(MainActivity activity) {
+        if(!activity.showDemoContent())return;
         try { new NativeExample(activity).show(); }
         catch (Exception error) { activity.toast("示例手账没有打开，请重新进入"); }
     }

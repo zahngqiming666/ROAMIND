@@ -1,3 +1,4 @@
+import {memoriesBar} from '../web/travel-sections.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -27,7 +28,7 @@ test('three navigation links keep recollection first and the capture action sepa
  assert.equal((html.match(/class="yx-dock-item /g)||[]).length,3);assert.doesNotMatch(html,/href="#profile"/);assert.match(html,/data-action="jx-record"/);
  for(const [page,area]of [['moment','moments'],['memory-year','journeys'],['journey','journeys'],['tour-order','tours'],['service-request','services']])assert.equal(shellArea(page),area);
  const header=appHeader('moments',{me:{customer:{name:'小林'}}});
- assert.match(header,/href="#assistant"/);assert.match(header,/问问游心/);assert.match(header,/href="#journeys"/);assert.match(header,/href="#memory-search"/);assert.match(header,/游心 · 搜索记录/);assert.doesNotMatch(header,/yx-section-switch/);
+ assert.match(header,/href="#assistant"/);assert.match(header,/问问游心/);assert.match(header,/href="#moments"/);assert.match(memoriesBar("moments"),/href="#journeys"/);assert.match(header,/href="#memory-search"/);assert.match(header,/游心 · 搜索记录/);assert.doesNotMatch(header,/yx-section-switch/);
 });
 test('the fourth tab resolves to the service gateway with reachable actual service modes',async()=>{
  initServices({esc:x=>String(x??''),icon:()=>'',state:{}});assert.ok(isServicePage('services'));

@@ -80,8 +80,9 @@ async function submit(form,method,pathname,button){
 async function createJourney(values){
  await goto('journeys','journeys');await page.locator('main [data-action="jx-new-journey"]').first().click();
  const form=page.locator('#jx-journey-form');await form.waitFor();
+ if(Object.keys(values).some(key=>['destination','timezone','start_date','end_date'].includes(key)))await form.locator('.rm-book-dates summary').click();
  for(const [key,value] of Object.entries(values))await fill(form,key,value);
- const result=await submit(form,'POST','/api/v1/journeys','创建旅程');
+ const result=await submit(form,'POST','/api/v1/journeys','创建手账');
  await goto('journey/'+result.item._local_id,'journey');return result.item;
 }
 async function openComposer(journey){

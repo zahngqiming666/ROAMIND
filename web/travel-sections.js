@@ -36,12 +36,15 @@ const places=[
     {key:'village',id:'shaxi',name:'沙溪古镇',caption:'云南 · 剑川',image:'/images/v13/shaxi-old-town.jpg'},
     {key:'mountain',id:'mountain',name:'玉龙雪山',caption:'云南 · 丽江',image:'/images/v12/yulong-snow-mountain.jpg'}
 ];
-export function photoDestinations(selected,q) {
+const credits={lake:['Liuxingy','4.0','https://commons.wikimedia.org/wiki/File:丽江玉龙蓝月谷_04.jpg'],shaxi:['Matthieu Lelievre','2.0','https://commons.wikimedia.org/wiki/File:Shaxi,_Yunnan,_China.jpg'],mountain:['钉钉','4.0','https://commons.wikimedia.org/wiki/File:Jade_Dragon_Snow_Mountain,_Yunnan.jpg']};
+export function photoDestinations(selected,q,sample=true) {
     const term=(q.get('q')||q.get('destination')||'').trim();
     const rows=places.filter(p=>(selected.key==='all'||p.key===selected.key)&&(!term||(p.name+p.caption).includes(term)));
     if(!rows.length)return '';
-    return '<section class="rm-destinations"><h2>目的地手记</h2><div class="rm-photo-strip">'+rows.map(row=>
-        '<a href="/example/index.html#'+row.id+'"><img src="'+row.image+'" alt="'+row.name+'"><strong>'+row.name+'</strong><small>'+row.caption+'</small></a>'
-    ).join('')+'</div></section>';
+    const cardHref=row=>sample?'/example/index.html#'+row.id:'#tours?category='+row.key+'&amp;destination='+encodeURIComponent(row.id==='shaxi'?'剑川':'丽江');
+    const heading=sample?'目的地手记':'按目的地找线路';
+    const sources=rows.map(row=>{const [author,version,url]=credits[row.id];return '<a href="'+url+'" target="_blank" rel="noopener">'+row.name+' · '+author+' · CC BY-SA '+version+'</a>';}).join('');
+    return '<section class="rm-destinations"><div class="rm-section-title"><h2>'+heading+'</h2>'+(sample?'<a href="/example/index.html" aria-label="翻开全部目的地手记">›</a>':'')+'</div><div class="rm-photo-strip">'+rows.map(row=>
+        '<a href="'+cardHref(row)+'"><img src="'+row.image+'" alt="'+row.name+'"><strong>'+row.name+'</strong><small>'+row.caption+'</small></a>'
+    ).join('')+'</div>'+(!sample?'<details class="rm-photo-rights"><summary>摄影来源</summary>'+sources+'</details>':'')+'</section>';
 }
-

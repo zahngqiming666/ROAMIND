@@ -41,7 +41,7 @@ module.exports=api=>({
  },
  refreshPendingLocation(){const context=this.offline().captureContext();this.setData({pendingLocationCount:context.pending_count,pendingLocations:context.pending.map(item=>({...item,pending_label:item.text||item.place?.name||'照片、声音或片刻',pending_date:item.local_date||item.recorded_at?.slice(0,10)||'日期不详'}))})},
  ensureTravelJourney(place){
-  const draft=this.draft;if(!draft||draft.editing||draft.importMode)return true;
+  const draft=this.draft;if(!draft||draft.editing||draft.importMode||draft.journeyId)return true;
   const context=this.offline().captureContext(),comparison=compareLocations(context.last_location?.place,place);
   const key=JSON.stringify([context.last_location?.moment_id,place]);if(!comparison.changed)return true;
   if(draft.travelChoice?.key===key)return true;

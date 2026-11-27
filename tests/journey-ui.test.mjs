@@ -119,10 +119,12 @@ test('personal archive requires login and empty account contains no invented med
   assert.equal(typeof ui.initJourneys,'function');
   let calls=0;ui.initJourneys(context(async()=>{calls++;return {items:[],next_cursor:null};},null));
   assert.match(await ui.journeyPage('home',['home']),/登录/);assert.equal(calls,0);
-  ui.initJourneys(context(async()=>({items:[],next_cursor:null})));
+  const config=context(async()=>({items:[],next_cursor:null}));ui.initJourneys(config);
+  assert.doesNotMatch(await ui.journeyPage('home',['home']),/example\/index\.html/);
+  config.state.config={demo_content_enabled:true};
   const html=await ui.journeyPage('home',['home']);
-  assert.match(html,/data-journey-screen="moments"/);assert.match(html,/jx-record/);
-  const demo = html.match(/<a class="jx-field-book"[^>]*>[\s\S]*?<\/a>/)?.[0];
+  assert.match(html,/data-journey-screen="moments"/);assert.match(html,/新建手账/);
+  const demo = html.match(/<a class="jx-field-book[^"]*"[^>]*>[\s\S]*?<\/a>/)?.[0];
   assert.match(demo, /游心示例手账/);
   assert.match(demo, /href="\/example\/index.html"/);
   assert.doesNotMatch(html.replace(demo,"").replace(/<nav class="rm-section-bar"[\s\S]*?<\/nav>/,""),/<img|10,000|成长|连续打卡/);

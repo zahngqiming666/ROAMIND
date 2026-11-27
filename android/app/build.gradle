@@ -7,6 +7,8 @@ if (serviceOrigin) {
         throw new GradleException('roamindProductionOrigin must be a single HTTPS origin')
     }
 }
+def demoOverride = providers.gradleProperty('roamindShowDemoContent').orElse(providers.environmentVariable('SHOW_DEMO_CONTENT')).getOrElse('').trim().toLowerCase()
+if (!(demoOverride in ['', 'true','false'])) throw new GradleException('SHOW_DEMO_CONTENT must be true or false')
 def signingEnv = ['ROAMIND_STORE_FILE','ROAMIND_STORE_PASSWORD','ROAMIND_KEY_ALIAS','ROAMIND_KEY_PASSWORD'].collectEntries { [(it): System.getenv(it)] }
 def wantsSigning = signingEnv.values().any { it }
 if (wantsSigning && (!signingEnv.values().every { it } || !serviceOrigin)) {
@@ -26,8 +28,8 @@ android {
         applicationId 'cn.roamind.journal'
         minSdk 26
         targetSdk 36
-        versionCode 20002
-        versionName '2.0.2'
+        versionCode 20003
+        versionName '2.0.3'
     }
     if (wantsSigning) {
         signingConfigs {
@@ -40,7 +42,9 @@ android {
         }
     }
     buildTypes {
+        debug { resValue 'bool','show_demo_content', demoOverride ?: 'true' }
         release {
+            resValue 'bool','show_demo_content', demoOverride ?: 'false'
             resValue 'string', 'market_service_origin', serviceOrigin
             if (wantsSigning) signingConfig signingConfigs.market
         }

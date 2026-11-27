@@ -17,6 +17,7 @@ final class NativeWall {
     private final MainActivity a;
     private final Map<String,Bitmap> art=new HashMap<>();
     private Typeface hand;
+    String activeBook="";
     String section = "瞬间";
     private final NativeCalendar calendar = new NativeCalendar();
     NativeWall(MainActivity a){this.a=a;}
@@ -64,7 +65,7 @@ final class NativeWall {
                 FrameLayout.LayoutParams rule=new FrameLayout.LayoutParams(a.dp(23),a.dp(2),Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
                 rule.bottomMargin=a.dp(4);tab.addView(underline,rule);
             }
-            clickable(tab,label,()->{section=label;a.needle="";a.wallLimit=24;a.render();});
+            clickable(tab,label,()->{activeBook="";section=label;a.needle="";a.wallLimit=24;a.render();});
             tab.setSelected(selected);tabs.addView(tab,a.dp(49),a.dp(76));
         }
         bar.addView(tabs,new FrameLayout.LayoutParams(-2,-1,Gravity.CENTER));
@@ -76,15 +77,15 @@ final class NativeWall {
         FrameLayout.LayoutParams end=new FrameLayout.LayoutParams(-2,-1,Gravity.RIGHT);end.rightMargin=a.dp(5);bar.addView(tools,end);
     }
     void archive(){
+        if(section.equals("手账")){
+            NativeBooks books=new NativeBooks(a);
+            if(!activeBook.isEmpty() && books.detail(activeBook))return;
+            activeBook="";books.shelf();return;
+        }
         final List<JSONObject> records=a.db.list(a.owner,a.needle);
         if(section.equals("日历")){calendar.show(a,records);return;}
-        boolean books=section.equals("手账");
-        if(books){
-            TextView title=a.text("我的手账",30,a.ink);title.setTypeface(Typeface.SERIF);a.body.addView(title);
-            LinearLayout actions=a.box(0);a.body.addView(actions);
-            a.action(actions,"查找片刻",false,this::search);a.action(actions,"日历与年度",false,()->ArchiveViews.show(a));
-            a.link(a.body,"旅程与同行  ›",()->JourneyDesk.open(a));a.space(a.body,8);
-        }else if(!a.needle.isEmpty())a.link(a.body,"清除搜索 · "+a.needle,()->{a.needle="";a.render();});
+        NativeBooks books=new NativeBooks(a);books.homeHeader();
+        if(!a.needle.isEmpty())a.link(a.body,"清除搜索 · "+a.needle,()->{a.needle="";a.render();});
         JSONObject pending=read(a.db.get(a.owner,"draft","{}"));
         if(!val(pending,"text").isEmpty()||!val(pending,"file").isEmpty()){
             TextView d=a.text("有一段尚未保存的记录。     继续写  ›",14,a.ink);a.pad(d,16,12,12);
@@ -92,13 +93,7 @@ final class NativeWall {
         }
         if(records.isEmpty()&&a.needle.isEmpty()){empty();return;}
         if(records.isEmpty()){a.body.addView(a.text("没有找到匹配记录",18,a.ink));return;}
-        if(books){
-            String year="";for(JSONObject row:records.subList(0,Math.min(a.wallLimit,records.size()))){
-                String day=val(row,"local_date"), stamp=day.length()>=4?day.substring(0,4):"日期未定";
-                if(!stamp.equals(year)){year=stamp;a.space(a.body,18);a.body.addView(a.text(stamp,23,a.ink));}
-                a.momentRow(a.body,row);
-            }
-        }else gallery(a.body,records.subList(0,Math.min(a.wallLimit,records.size())));
+        gallery(a.body,records.subList(0,Math.min(a.wallLimit,records.size())));
         if(records.size()>a.wallLimit)a.link(a.body,"查看更多片刻",()->{a.wallLimit+=24;a.render();});
         else {a.space(a.body,22);TextView end=a.text("这些是目前的全部记录。",12,a.muted);end.setGravity(Gravity.CENTER);a.body.addView(end);}
     }
@@ -109,6 +104,7 @@ final class NativeWall {
     void write(){a.tab="记录";a.render();}
     void empty(){
         a.space(a.body,6);
+        if(a.showDemoContent()){
         FrameLayout cover=new FrameLayout(a);cover.setBackground(a.bg(a.card,19));cover.setClipToOutline(true);
         ImageView shot=photo("images/v13/shaxi-old-town.jpg");cover.addView(shot,new FrameLayout.LayoutParams(-1,-1));
         View shade=new View(a);shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0x00000000,0x05000000,0xB91C180F}));cover.addView(shade,new FrameLayout.LayoutParams(-1,-1));
@@ -118,7 +114,8 @@ final class NativeWall {
         TextView open=a.text("打开  ↗",14,-1);a.pad(open,14,10,10);open.setBackground(a.bg(0x55333333,24));
         FrameLayout.LayoutParams b=new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.RIGHT);b.rightMargin=a.dp(16);b.bottomMargin=a.dp(20);cover.addView(open,b);
         clickable(cover,"打开示例手账",()->NativeExample.open(a));a.body.addView(cover,-1,a.dp(a.getResources().getConfiguration().screenWidthDp<350?176:210));
-        a.space(a.body,28);LinearLayout prompt=a.box(1);a.pad(prompt,8,0,0);a.body.addView(prompt);
+        a.space(a.body,28);}
+        LinearLayout prompt=a.box(1);a.pad(prompt,8,0,0);a.body.addView(prompt);
         TextView title=a.text("从这一刻开始",25,a.ink);title.setTypeface(Typeface.SERIF);prompt.addView(title);a.space(prompt,8);
         prompt.addView(a.text("一张照片，一段声音，或一句话。\n先留下，以后再慢慢整理。",15,a.muted));a.space(prompt,14);
         TextView begin=a.text("记下这一刻  ›",15,a.paper);begin.setGravity(Gravity.CENTER);a.pad(begin,16,8,8);begin.setMinHeight(a.dp(44));begin.setBackground(a.bg(a.ink,24));clickable(begin,"记下这一刻",this::write);prompt.addView(begin,-2,-2);

@@ -21,5 +21,5 @@ test('slow cold-start refresh cannot pull a visitor back into capture after they
  let release;const gate=new Promise(resolve=>{release=resolve}),actions=[];
  const location={hash:''},context={location,history:{replaceState(_a,_b,hash){location.hash=hash;}},state:{me:{customer:{id:'a'}}},installJourneyShell:async()=>({available:true}),refresh:()=>gate,journeyAction:async el=>actions.push(el.dataset.action)};
  vm.createContext(context);vm.runInContext(fn,context);const pending=context.start();location.hash='#services';release();await pending;assert.deepEqual(actions,[]);
- location.hash='';await context.start();assert.deepEqual(actions,['jx-record']);
+ assert.equal(location.hash,'#services');location.hash='';await context.start();assert.equal(location.hash,'#moments');assert.deepEqual(actions,[]);
 });

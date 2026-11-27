@@ -13,9 +13,17 @@ function normalizeBase(value) {
  return address;
 }
 function currentBase() {
+ const {productionApiBase}=require('./deployment');
+ let configured='';
+ if(productionApiBase){
+  try { configured=normalizeBase(productionApiBase); } catch { configured=''; }
+  if(!configured.startsWith('https://'))configured='';
+ }
+ const stage=wx.getAccountInfoSync?.()?.miniProgram?.envVersion;
+ if(configured&&(stage==='trial'||stage==='release'))return configured;
  const value=wx.getStorageSync(BASE_KEY);
- if(value){try{return normalizeBase(value);}catch{return '';}}
- return wx.getDeviceInfo?.().platform==='devtools'?'http://127.0.0.1:4317':'';
+ if(value){try{return normalizeBase(value);}catch{return configured;}}
+ return configured||(wx.getDeviceInfo?.().platform==='devtools'?'http://127.0.0.1:4317':'');
 }
 function guestOwner(){
  const session=getApp().globalData;

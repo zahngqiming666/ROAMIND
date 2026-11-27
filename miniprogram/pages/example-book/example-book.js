@@ -6,8 +6,9 @@ function readPhoto(path) {
   },fail:reject}));
 }
 require('../../utils/appearance').registerPage({
-  data:{book:model.book,rows:all,query:'',mode:'book',opened:null,choices:[],place:false,photos:false,preview:[],error:'',file:'',busy:false},
-  onLoad(options={}){const opened=all.find(m=>m.id===options.source);if(opened)this.setData({mode:"source",opened});},
+  data:{book:null,rows:[],query:'',mode:'book',opened:null,choices:[],place:false,photos:false,preview:[],error:'',file:'',busy:false},
+  onLoad(options={}){if(!require('../../utils/product-mode').demoEnabled())return;this.setData({demoEnabled:true,book:model.book,rows:all});const opened=all.find(m=>m.id===options.source);if(opened)this.setData({mode:"source",opened});},
+  onReady(){if(!this.data.demoEnabled)wx.switchTab({url:'/pages/journey/journey'});},
   changeQuery(e){const query=e.detail.value;this.setData({query,rows:model.search(query)});},
   suggest(){this.setData({query:"蓝色的湖",rows:model.search("蓝色的湖")});},
   clearQuery(){this.setData({query:'',rows:all});},

@@ -15,8 +15,9 @@ import java.util.*;
  * discards an entry.
  */
 final class Store extends SQLiteOpenHelper {
+    final BookStore books=new BookStore(this);
     Store(Context c) {
-        super(c, "private-archive.db", null, 1);
+        super(c, "private-archive.db", null, 2);
     }
 
     public void onCreate(SQLiteDatabase db) {
@@ -29,9 +30,11 @@ final class Store extends SQLiteOpenHelper {
                         + " TEXT,data TEXT,error TEXT DEFAULT '')");
         db.execSQL("CREATE INDEX owner_jobs ON jobs(owner,mid,seq)");
         db.execSQL("CREATE TABLE prefs(owner TEXT,k TEXT,v TEXT NOT NULL,PRIMARY KEY(owner,k))");
+        BookStore.install(db);
     }
 
     public void onUpgrade(SQLiteDatabase db, int from, int to) {
+        if(from==1 && to==2){ BookStore.install(db); new BookStore(this,db).migrate(db); return; }
         throw new IllegalStateException("数据结构版本不支持");
     }
 
@@ -53,6 +56,10 @@ final class Store extends SQLiteOpenHelper {
     }
 
     List<JSONObject> list(String owner, String query) {
+        return list(owner,query,null);
+    }
+
+    List<JSONObject> list(String owner,String query,String bookId) {
         List<JSONObject> rows = new ArrayList<>();
         String needle = query.trim().toLowerCase(Locale.ROOT);
         try (Cursor c =
@@ -60,10 +67,10 @@ final class Store extends SQLiteOpenHelper {
                         .rawQuery(
                                 "SELECT m.id,m.data,m.cloud,m.version,(SELECT count(*) FROM jobs"
                                     + " WHERE owner=m.owner AND mid=m.id),(SELECT error FROM jobs"
-                                    + " WHERE owner=m.owner AND mid=m.id ORDER BY seq LIMIT 1) FROM"
-                                    + " moments m WHERE m.owner=? AND hidden=0 ORDER BY"
+                                    + " WHERE owner=m.owner AND mid=m.id ORDER BY seq LIMIT 1),m.book_id FROM"
+                                    + " moments m WHERE m.owner=? AND hidden=0" + (bookId==null?"":" AND m.book_id=?") + " ORDER BY"
                                     + " json_extract(m.data,'$.local_date') DESC,m.rowid DESC",
-                                new String[] {owner})) {
+                                bookId==null?new String[]{owner}:new String[]{owner,bookId})) {
             while (c.moveToNext()) {
                 JSONObject d = read(c.getString(1));
                 if (!needle.isEmpty()
@@ -81,6 +88,7 @@ final class Store extends SQLiteOpenHelper {
                                 .toLowerCase(Locale.ROOT)
                                 .contains(needle)) continue;
                 put(d, "_id", c.getString(0));
+                put(d,"book_id",c.getString(6));
                 put(d, "_cloud", c.getString(2));
                 put(d, "_pending", c.getInt(4));
                 put(d, "_error", c.getString(5));
@@ -94,10 +102,14 @@ final class Store extends SQLiteOpenHelper {
         SQLiteDatabase db = getWritableDatabase();
         db.beginTransaction();
         try {
+            String bookId=val(doc,"book_id");
+            if(fresh && bookId.isEmpty() && !val(doc,"notebook").isEmpty())
+                bookId=books.legacy(owner,val(doc,"notebook"),"");
+            if(fresh)put(doc,"book_id",bookId);
             if (fresh)
                 db.execSQL(
-                        "INSERT INTO moments(owner,id,data) VALUES(?,?,?)",
-                        new Object[] {owner, id, doc.toString()});
+                        "INSERT INTO moments(owner,id,data,book_id) VALUES(?,?,?,?)",
+                        new Object[] {owner, id, doc.toString(),bookId});
             else
                 db.execSQL(
                         "UPDATE moments SET data=? WHERE owner=? AND id=?",
@@ -212,10 +224,12 @@ final class Store extends SQLiteOpenHelper {
 
     // Replace only clean rows after *all* archive pages were received, preserving unsent local
     // revisions.
-    void reconcile(String owner, List<JSONObject> items, Map<String, String> titles) {
+    void reconcile(String owner, List<JSONObject> items, List<JSONObject> journeys) {
         SQLiteDatabase db = getWritableDatabase();
         db.beginTransaction();
         try {
+            Map<String,String> ids=books.refresh(owner,journeys),titles=new HashMap<>();
+            for(JSONObject j:journeys)titles.put(val(j,"id"),val(j,"title"));
             db.execSQL("CREATE TEMP TABLE IF NOT EXISTS seen(id TEXT PRIMARY KEY)");
             db.execSQL("DELETE FROM seen");
             for (JSONObject r : items) {
@@ -247,9 +261,9 @@ final class Store extends SQLiteOpenHelper {
                 }
                 put(r, "notebook", titles.get(val(r, "journey_id")));
                 db.execSQL(
-                        "INSERT OR REPLACE INTO moments(owner,id,cloud,version,data)"
-                                + " VALUES(?,?,?,?,?)",
-                        new Object[] {owner, id, cloud, r.optInt("version"), r.toString()});
+                        "INSERT OR REPLACE INTO moments(owner,id,cloud,version,data,book_id)"
+                                + " VALUES(?,?,?,?,?,?)",
+                        new Object[] {owner, id, cloud, r.optInt("version"), r.toString(), ids.get(val(r,"journey_id"))});
             }
             db.execSQL(
                     "DELETE FROM moments WHERE owner=? AND cloud IS NOT NULL AND cloud NOT IN"

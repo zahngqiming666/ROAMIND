@@ -20,19 +20,16 @@ final class Sync {
         this.files = files;
     }
 
-    String notebook(String title) throws Exception {
-        String k = "journey:" + title, result = db.get(owner, k, "");
-        if (!result.isEmpty()) return result;
-        String op = db.get(owner, k + ":op", "");
-        if (op.isEmpty()) {
-            op = uuid();
-            db.set(owner, k + ":op", op);
-        }
-        JSONObject row =
-                api.call("/journeys", "POST", obj("title", title, "client_id", op), op)
-                        .getJSONObject("item");
-        db.set(owner, k, row.getString("id"));
-        return row.getString("id");
+    String notebook(String id) throws Exception {
+        JSONObject book=db.books.find(owner,id);
+        if(book==null)throw new IOException("原手账不可访问，片刻已保存在本机");
+        String cloud=val(book,"cloud");
+        if(!cloud.isEmpty())return cloud;
+        JSONObject data=obj("title",val(book,"title"),"client_id",id,"color",val(book,"color"));
+        if(!val(book,"timezone").isEmpty())put(data,"timezone",val(book,"timezone"));
+        JSONObject row=api.call("/journeys","POST",data,id).getJSONObject("item");
+        cloud=row.getString("id");db.books.link(owner,id,cloud);
+        return cloud;
     }
 
     void push(JSONObject job) throws Exception {
@@ -84,7 +81,7 @@ final class Sync {
         else put(payload, "version", remote.getInt("version"));
         String url =
                 create
-                        ? "/journeys/" + Gateway.enc(notebook(val(d, "notebook"))) + "/moments"
+                        ? "/journeys/" + Gateway.enc(notebook(db.books.forMoment(owner,mid))) + "/moments"
                         : "/moments/" + Gateway.enc(remote.getString("id"));
         JSONObject result = api.call(url, create ? "POST" : "PATCH", payload, op);
         db.ack(owner, job, result.getJSONObject("item"));
@@ -111,6 +108,10 @@ final class Sync {
     String run() throws Exception {
         Set<String> blocked = new HashSet<>();
         String error = "";
+        for (JSONObject book:db.books.list(owner)) {
+            if(!val(book,"cloud").isEmpty())continue;
+            try { notebook(val(book,"id")); } catch(Exception e) { blocked.add(val(book,"id"));error=e.getMessage(); }
+        }
         for (JSONObject job : db.jobs(owner)) {
             String id = val(job, "id");
             if (blocked.contains(id)) continue;
@@ -122,9 +123,8 @@ final class Sync {
                 db.error(job.getLong("seq"), error);
             }
         }
-        Map<String, String> titles = new HashMap<>();
-        for (JSONObject j : pages("/journeys")) titles.put(val(j, "id"), val(j, "title"));
-        db.reconcile(owner, pages("/moments"), titles);
+        List<JSONObject> journeys=pages("/journeys");
+        db.reconcile(owner, pages("/moments"), journeys);
         return blocked.isEmpty() ? "已同步" : blocked.size() + " 条保留本机，待处理 · " + error;
     }
 }

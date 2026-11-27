@@ -14,8 +14,8 @@ async function upload(file,mime){const bytes=typeof file==='string'?readFileSync
 let journey,audioId,tour;
 try{
  await f.context.setGeolocation({latitude:25.69,longitude:100.16});await f.context.grantPermissions(['geolocation']);
- await f.step('cold launch opens the white capture surface and history preserves a draft',async()=>{
-  await page.goto(f.base+'/');await page.locator('dialog.sx-capture').waitFor();
+ await f.step('explicit record opens the white capture surface and history preserves a draft',async()=>{
+  await page.goto(f.base+'/');await page.getByRole('button',{name:'新建手账',exact:true}).waitFor();await page.locator('.sx-record-button').click();await page.locator('dialog.sx-capture').waitFor();
   assert.equal(await page.locator('#jx-moment-form textarea[name=text]').evaluate(x=>document.activeElement===x),true);
   assert.equal(await page.locator('dialog.sx-capture').evaluate(x=>getComputedStyle(x).backgroundColor),'rgb(255, 255, 255)');
   assert.deepEqual(await page.locator('.gx-capture-choice>span:first-of-type').allTextContents(),['拍照','上传影像','拍摄视频','录音']);
@@ -29,7 +29,7 @@ try{
   await page.locator('[data-action=jx-record]').first().click();await page.locator('dialog.sx-capture').waitFor();
   assert.equal(await page.locator('#jx-moment-form textarea[name=text]').inputValue(),'先留在这里，等会儿继续。');
   await page.locator('#jx-moment-form textarea[name=text]').fill('');await page.locator('.sx-capture-close').click();
-  await page.locator('dialog').waitFor({state:'hidden'});await page.waitForURL('**/#moments');await page.locator('[data-journey-screen=moments]').waitFor();assert.equal(await page.locator('.jx-draft-notice').count(),0,'Automatic metadata alone is not an unfinished personal record');
+  await page.locator('dialog').waitFor({state:'hidden'});await page.waitForURL('**/#record-history');await page.locator('.yx-dock-item[href="#moments"]').click();await page.locator('[data-journey-screen=moments]').waitFor();assert.equal(await page.locator('.jx-draft-notice').count(),0,'Automatic metadata alone is not an unfinished personal record');
  });
  await f.step('a new user saves only one sentence privately without purchase, title or chosen journey',async()=>{
   await go('moments');await page.locator('.gx-first-record').waitFor();await shot('empty-records');

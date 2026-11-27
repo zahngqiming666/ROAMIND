@@ -1,14 +1,14 @@
 # 游心 Android
 
-2.0.2 的可安装文件为 **ROAMIND-2.0.2-rc1.apk**。本版本优先翻阅本机相片、录像和示例，支持从下面记录的 2.0.1 测试包直接覆盖安装。新市场流水线、签名及服务源站见 [Android 分发说明](../docs/ANDROID-DISTRIBUTION.md)。
+2.0.3 的演示安装包为 `deliverables/ROAMIND-2.0.3-rc1.apk`，版本号 20003。已装相同测试签名 2.0.2 的设备可以原位覆盖升级。市场 APK 和 AAB 使用 API 36 release 构建。服务源站与正式签名见 [Android 分发说明](../docs/ANDROID-DISTRIBUTION.md)。
 
 应用包名为 `cn.roamind.journal`，最低 Android 8（API 26）。应用主体使用系统 Activity、SQLite、Android Keystore、录音机和播放器。分享预览使用关闭脚本、文件访问和网络请求的 WebView，展示后台已经裁剪的静态 HTML。
 
 ## 安装与使用
 
-1. 从工程的 `deliverables` 目录安装 `ROAMIND-2.0.1-local-test.apk`。这是本地测试签名，首次安装需允许对应文件管理器或浏览器安装应用。
+1. 从工程的 `deliverables` 目录安装 `ROAMIND-2.0.3-rc1.apk`。这是本地测试签名，首次安装需允许对应文件管理器或浏览器安装应用。
 2. 打开后点右下角独立记录按钮。输入文字、选取照片视频、拍摄或录音。输入栏左侧可补地点、心情、同行者、日期与手账名称，右侧箭头保存。空白日期按当前设备时区及时间保存，明确填“未知”则保留不确定性。访客状态无需服务器。
-3. 默认首页是「瞬间」。纸张内容墙保留本机片刻；左侧悬浮胶囊依次进入回忆、跟团、游心服务。页头提供游心伙伴、设置与账号。
+3. 点首页或「手账」右侧的「＋ 新建手账」，填写名称、选封面颜色、点创建。进入手账后点「写第一条记录」。保存即回到这本手账。空册可以离线保留，顶部「手账」可随时重新打开；同名手账分别保存。默认首页是「瞬间」。纸张内容墙保留本机片刻；左侧悬浮胶囊依次进入回忆、跟团、游心服务。页头提供游心伙伴、设置与账号。
 4. 启动统一后端后，在「设置 → 连接测试服务器 / 登录」输入地址和账号。可创建独立测试账号。已有访客片刻可从「我的 → 导入本机访客片刻」明确复制到当前账号。不同地址或不同账号拥有各自的本地队列。
 5. 模拟器连接开发电脑回环服务可填写 `http://10.0.2.2:4317`。USB 调试下也可使用 `adb reverse tcp:4317 tcp:4317`，再填写 `http://127.0.0.1:4317`。实体手机通过 Wi-Fi 时需填开发电脑的局域网地址，并使用已开启个人账号认证的局域网监听模式。默认仅绑定回环的开发服务不能直接供同网手机访问。
 6. 在可信 LAN 测试个人账号时，服务端可设置 `LOCAL_ACCOUNT_ENABLED=true`、`LISTEN_HOST=<电脑局域网IP>` 并使用 `node server/local.mjs --production` 启动，使用单独的测试数据库和文件目录。此启动模式禁用开发身份模拟。账号会话和请求在 HTTP LAN 中没有传输加密；真实用户数据须接入 HTTPS。客户端仅允许对回环或 RFC1918 地址使用明文 HTTP，模型 Key 只接受 HTTPS。
@@ -28,7 +28,13 @@
 
 脚本将本项目源码复制至独立 staging 目录，依次运行 aapt2、javac、D8、zipalign 与 apksigner。测试签名存于 BuildRoot，不要将它提交仓库。每次构建使用独立的 build 目录，允许诊断以及人工清理已结束的构建。已安装相同签名 APK 可用 `adb install -r <APK>` 升级。新机器重新生成的签名与原机器不同。卸载将丢失未导出的访客记录。
 
-也可用 Android Studio 打开此目录，使用 Android Gradle Plugin 8.3.0 / Gradle 8.6 并构建 app。Gradle 模块的正式变体默认拒绝所有明文连接，测试变体支持局域网 HTTP。本项目验收包由上述本地 SDK 工具脚本生成。
+也可用 Android Studio 打开此目录，使用 Android Gradle Plugin 8.9.2 / Gradle 8.11.1 并构建 app。Gradle 模块的正式变体默认拒绝所有明文连接，测试变体支持局域网 HTTP。本项目验收包由上述本地 SDK 工具脚本生成。
+
+## 演示内容与正式服务
+
+独立演示包和 Gradle debug 默认显示样书。Gradle release 默认关闭样书。可使用 `SHOW_DEMO_CONTENT=true|false` 覆盖构建默认值，也可给 Gradle 传入 `-ProamindShowDemoContent=false`。原生各入口共用运行开关，覆盖回忆空页、书架、设置及跟团中的示例书。正式模式保留个人手账与有授权的目的地摄影手记。
+
+`android/build-market.ps1` 接受 `-ProductionOrigin https://你的正式域名` 或 `ROAMIND_PRODUCTION_ORIGIN`。市场签名由运营方提供 `ROAMIND_STORE_FILE`、`ROAMIND_STORE_PASSWORD`、`ROAMIND_KEY_ALIAS`、`ROAMIND_KEY_PASSWORD`。带业务身份的上线构建还需完成 HTTPS 后端、账号方式及对外服务的正式参数配置。已交付的市场 APK 和 AAB 待正式签名。演示 APK 使用项目既有的内部测试签名。
 
 ## 发布签名
 

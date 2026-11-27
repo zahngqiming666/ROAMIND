@@ -24,7 +24,14 @@ final class NativeServices {
         if (item == null) return;
         LinearLayout p = a.dialogBox();
         ScrollView scroll = new ScrollView(a);
-        scroll.addView(p);
+        LinearLayout sheet=a.box(1);scroll.addView(sheet);
+        int width=a.getResources().getDisplayMetrics().widthPixels;
+        String cover=tour?val(item,"cover_url"):val(item.optJSONObject("details"),"image_url");
+        CatalogueCover.Picture image=NativeTravelPhoto.image(a,cover,title(item),width,Math.round(width*.84f),0);
+        if(!cover.trim().isEmpty()){image.bind(image);sheet.addView(image,-1,Math.round(width*.84f));}
+        sheet.addView(p);TextView headline=a.text(title(item),25,a.ink);
+        headline.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);p.addView(headline);a.space(p,12);
+        View bookingAnchor=new View(a);
         for (String key : new String[] {"destination", "description"})
             if (!val(item, key).isEmpty()) p.addView(a.text(val(item, key), 16, a.ink));
         if (tour) {
@@ -87,6 +94,7 @@ final class NativeServices {
                     })
                 if (!val(item, field[0]).isEmpty())
                     p.addView(a.text(field[1] + " · " + val(item, field[0]), 15, a.ink));
+            p.addView(bookingAnchor,-1,1);p.addView(a.text("可选班期",20,a.ink));a.space(p,8);
             JSONArray dates = arr(item, "departures");
             if (dates.length() == 0) p.addView(a.text("目前没有开放报名的班期", 15, a.muted));
             for (int i = 0; i < dates.length(); i++) {
@@ -163,11 +171,23 @@ final class NativeServices {
                                     .show();
                         });
         }
-        new AlertDialog.Builder(a)
-                .setTitle(title(item))
-                .setView(scroll)
-                .setPositiveButton("关闭", null)
-                .show();
+        Dialog dialog=new Dialog(a);dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        LinearLayout root=a.box(1);root.setBackgroundColor(a.paper);root.setFitsSystemWindows(true);
+        FrameLayout content=new FrameLayout(a);content.addView(scroll,-1,-1);root.addView(content,new LinearLayout.LayoutParams(-1,0,1));
+        TextView back=a.text("‹",30,0xFF222222);back.setGravity(Gravity.CENTER);back.setBackground(a.bg(0xF7FFFFFF,24));
+        FrameLayout.LayoutParams top=new FrameLayout.LayoutParams(a.dp(44),a.dp(44),Gravity.TOP|Gravity.START);
+        top.setMargins(a.dp(12),a.dp(12),0,0);content.addView(back,top);NativeTravel.activate(back,"返回",dialog::dismiss);
+        if(image.getDrawable()==null)p.setPadding(p.getPaddingLeft(),a.dp(62),p.getPaddingRight(),p.getPaddingBottom());
+        if(tour&&arr(item,"departures").length()>0){
+            LinearLayout bar=a.box(0);a.pad(bar,18,10,12);bar.setGravity(Gravity.CENTER_VERTICAL);
+            JSONObject first=arr(item,"departures").optJSONObject(0);
+            bar.addView(a.text(first!=null&&!first.isNull("price_cents")?NativeTravel.money(first.optLong("price_cents"))+" / 人":"班期价格待核实",16,a.ink),new LinearLayout.LayoutParams(0,-2,1));
+            TextView dates=a.text("查看班期",15,0xFFFFFFFF);dates.setBackground(a.bg(0xFF923D36,13));dates.setGravity(Gravity.CENTER);
+            NativeTravel.activate(dates,"查看班期",()->scroll.smoothScrollTo(0,p.getTop()+bookingAnchor.getTop()-a.dp(12)));
+            bar.addView(dates,a.dp(124),a.dp(48));root.addView(bar);
+        }
+        dialog.setContentView(root);dialog.show();Window win=dialog.getWindow();
+        if(win!=null){win.setBackgroundDrawableResource(android.R.color.transparent);win.setLayout(-1,-1);}
     }
 
     static void book(MainActivity a, String id, boolean tour) {

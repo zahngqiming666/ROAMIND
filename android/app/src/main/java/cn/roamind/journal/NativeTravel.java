@@ -1,7 +1,5 @@
 package cn.roamind.journal;
-
 import static cn.roamind.journal.Json.*;
-
 import android.app.AlertDialog;
 import android.content.Context;
 import android.graphics.Canvas;
@@ -16,7 +14,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-
 /** Native layouts of the original November travel and local-service pages. */
 final class NativeTravel {
     final MainActivity a;
@@ -36,71 +33,69 @@ final class NativeTravel {
         {"安排其中的一天","保留自己的节奏，补上一段体验"},
         {"规划一整段旅行","目的地、日期与想做的事，一起理清"}
     };
-
     NativeTravel(MainActivity a) {
         this.a=a;
         tours="跟团".equals(a.tab);
         String saved=a.prefs.getString("base","");
-        readApi=a.api!=null?a.api:saved.isEmpty()?null:new Gateway(saved,"");
+        String origin=a.allowLocalConnection()?saved:a.marketOrigin();
+        readApi=a.api!=null?a.api:origin.isEmpty()?null:new Gateway(origin,"");
         page=a.box(1);
     }
-
     void draw() {
-        String label=tours?"跟团旅行":"游心服务";
-        LinearLayout bar=a.box(0);
-        bar.setGravity(Gravity.CENTER_VERTICAL);
-        a.pad(bar,4,0,0);
-        ImageView logo=new ImageView(a);
-        logo.setImageResource(R.drawable.roamind_mark);
-        logo.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-        int pad=a.dp(12);logo.setPadding(pad,pad,pad,pad);
-        activate(logo,a.owner.equals("guest")?"设置":"我的",a::settings);
-        bar.addView(logo,a.dp(50),a.dp(50));
-        TextView center=a.text(label,16,a.ink);center.setGravity(Gravity.CENTER);
-        bar.addView(center,new LinearLayout.LayoutParams(0,-2,1));
-        icon(bar,"bolt","问游心",a::assistant,48);
-        a.body.addView(bar,-1,a.dp(66));
-        a.pad(page,14,18,18);a.body.addView(page);
-        LinearLayout heading=a.box(0);
-        heading.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout intro=a.box(1);
-        TextView title=a.text(tours?"跟团":"游心服务",28,a.ink);title.setIncludeFontPadding(false);
-        intro.addView(title);
-        a.space(intro,12);
-        intro.addView(a.text(tours?"去看新的风景，也遇见同行的人。":"旅途中的小事，有人认真回应。",13,a.muted));
-        heading.addView(intro,new LinearLayout.LayoutParams(0,-2,1));
-        icon(heading,"ticket","行程、报价与售后",()->account(()->NativeOrders.open(a)),44);
-        page.addView(heading);
-        {
-            a.space(page,12);
-            LinearLayout filter=a.box(0);filter.setGravity(Gravity.CENTER_VERTICAL);
-            a.pad(filter,12,0,0);filter.setBackground(a.bg(surface(),13));
-            symbol(filter,"search",22,a.muted);
-            queryLabel=a.text(tours?"  目的地、日期与预算":"  搜索住宿、交通或体验",14,a.muted);
-            filter.addView(queryLabel,new LinearLayout.LayoutParams(0,-2,1));
-            if(tours)filter.addView(a.text("筛选",13,a.ink));
-            activate(filter,tours?"筛选跟团线路":"搜索服务",()->{if(tours)filters();else searchServices();});
-            page.addView(filter,-1,a.dp(48));
-        }
-        categoryBar=a.box(0);page.addView(categoryBar,-1,a.dp(82));categories();
+        a.pad(page,18,0,22);
+        LinearLayout top=a.box(1);a.pad(top,18,9,4);top.setBackgroundColor(a.paper);
+        a.frame.addView(top,0,new LinearLayout.LayoutParams(-1,-2));
+        a.body.addView(page);
+        LinearLayout searchButton=a.box(0);
+        searchButton.setGravity(Gravity.CENTER);
+        searchButton.setBackground(surfaceShape(a.darkTheme?a.card:0xFFFFFFFF,30,false));
+        searchButton.setElevation(a.dp(3));
+        symbol(searchButton,"search",19,a.ink);
+        queryLabel=a.text(tours?"搜索目的地与线路":"搜索游心服务",16,a.ink);
+        queryLabel.setTypeface(Typeface.DEFAULT,Typeface.BOLD);queryLabel.setSingleLine(true);
+        queryLabel.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        LinearLayout.LayoutParams searchText=new LinearLayout.LayoutParams(-2,-2);
+        searchText.leftMargin=a.dp(7);searchButton.addView(queryLabel,searchText);
+        searchButton.setPadding(a.dp(16),0,a.dp(16),0);
+        activate(searchButton,tours?"筛选跟团线路":"搜索服务",()->{if(tours)filters();else searchServices();});
+        top.addView(searchButton,-1,a.dp(52));
+        a.space(top,5);
+        HorizontalScrollView categoryScroll=new HorizontalScrollView(a);
+        categoryScroll.setHorizontalScrollBarEnabled(false);categoryScroll.setClipToPadding(false);
+        categoryBar=a.box(0);categoryBar.setGravity(Gravity.CENTER_VERTICAL);categoryScroll.addView(categoryBar);
+        top.addView(categoryScroll,-1,a.dp(51));categories();
         sections=a.box(1);page.addView(sections);
         results=a.box(1);page.addView(results);
         load();
     }
-
     void categories(){
         categoryBar.removeAllViews();
         String[] labels=tours?new String[]{"全部","山野","古镇","湖畔"}:new String[]{"全部","住宿","交通","体验","定制"};
         String[] icons=tours?new String[]{"compass","mountain","house","lake"}:new String[]{"compass","house","van","lantern","map"};
         for(int i=0;i<labels.length;i++){String label=labels[i];
-            boolean selected=category.equals(label);LinearLayout hit=a.box(1);hit.setGravity(Gravity.CENTER);hit.setSelected(selected);
-            ImageView object=a.visual.photo("travel-icons/"+icons[i]+".png");object.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            object.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);hit.addView(object,a.dp(38),a.dp(37));
-            TextView text=a.text(label,13,selected?a.ink:a.muted);text.setGravity(Gravity.CENTER);if(selected)text.setTypeface(Typeface.DEFAULT,Typeface.BOLD);hit.addView(text);
-            a.space(hit,4);View line=new View(a);if(selected)line.setBackgroundColor(a.ink);hit.addView(line,a.dp(19),a.dp(2));
+            boolean selected=category.equals(label);
+            LinearLayout hit=a.box(0);hit.setGravity(Gravity.CENTER);hit.setSelected(selected);
+            hit.setBackground(surfaceShape(selected?surface():a.card,26,selected));hit.setElevation(a.dp(selected?0:1));
+            hit.setPadding(a.dp(12),0,a.dp(13),0);
+            ImageView object=a.visual.photo("travel-icons/"+icons[i]+".png");
+            object.setScaleType(ImageView.ScaleType.FIT_CENTER);object.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            hit.addView(object,a.dp(24),a.dp(25));
+            TextView labelView=a.text(label,14,a.ink);
+            if(selected)labelView.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
+            LinearLayout.LayoutParams caption=new LinearLayout.LayoutParams(-2,-2);caption.leftMargin=a.dp(6);hit.addView(labelView,caption);
             activate(hit,label,()->{category=label;categories();renderResults(latest,latestStatus);});
-            categoryBar.addView(hit,new LinearLayout.LayoutParams(0,-1,1));
+            LinearLayout.LayoutParams slot=new LinearLayout.LayoutParams(-2,a.dp(44));slot.rightMargin=a.dp(8);categoryBar.addView(hit,slot);
         }
+    }
+    android.graphics.drawable.GradientDrawable surfaceShape(int color,int corner,boolean selected){
+        android.graphics.drawable.GradientDrawable shape=new android.graphics.drawable.GradientDrawable();
+        shape.setColor(color);shape.setCornerRadius(a.dp(corner));shape.setStroke(a.dp(1),selected?a.muted:a.line);
+        return shape;
+    }
+    void sectionTitle(LinearLayout parent,String label){
+        a.space(parent,18);TextView heading=a.text(label,22,a.ink);
+        heading.setTypeface(Typeface.DEFAULT,Typeface.BOLD);heading.setIncludeFontPadding(false);
+        parent.addView(heading);a.space(parent,12);
     }
     void searchServices(){
         LinearLayout fields=a.dialogBox();EditText text=a.field(fields,"服务关键词","例如：住宿、包车、向导",search,false);
@@ -134,30 +129,32 @@ final class NativeTravel {
         boolean focusedMode=!category.equals("全部")||!search.isEmpty();
         ArrayList<Integer> choices=new ArrayList<>();
         for(int i=0;i<services.length;i++){
-            String[] s=focusedMode?focused[i]:services[i];
+            String[] s=focused[i];
             boolean matchesCategory=category.equals("全部")||category.equals(labels[i]);
             if(!focusedMode||matchesCategory&&(labels[i]+s[0]+s[1]).contains(search))choices.add(i);
         }
         if(!choices.isEmpty()){
-            a.space(page,7);
+            sectionTitle(page,category.equals("全部")?"旅途中的服务":category+"服务");
             LinearLayout strip=a.box(0);HorizontalScrollView scroll=new HorizontalScrollView(a);
             scroll.setHorizontalScrollBarEnabled(false);scroll.addView(strip);page.addView(scroll);
-            int full=a.getResources().getDisplayMetrics().widthPixels-a.dp(28);
-            int width=choices.size()==1?full:Math.round(full*.80f),height=Math.round(width*.74f);
+            int width=Math.min(a.dp(236),Math.round(a.getResources().getDisplayMetrics().widthPixels*.414f)),height=Math.round(width*.96f);
             for(int i:choices){
-                String[] s=focusedMode?focused[i]:services[i];
-                int mode=focusedMode?(i==3?3:0):i,kind=focusedMode?serviceKinds[i]:0;
+                String[] s=focused[i];
+                int mode=i==3?3:0,kind=serviceKinds[i];
                 NativeTravelPhoto photo=NativeTravelPhoto.places[photoIndices[i]];
                 LinearLayout card=a.box(1);
                 card.addView(NativeTravelPhoto.image(a,photo.file,photo.title,width,height,15),width,height);
-                a.space(card,10);card.addView(a.text(s[0],19,a.ink));
+                a.space(card,7);TextView serviceTitle=a.text(s[0],16,a.ink);serviceTitle.setTypeface(Typeface.DEFAULT,Typeface.BOLD);card.addView(serviceTitle);
                 a.space(card,5);card.addView(a.text(s[1],13,a.muted));
-                a.space(card,7);card.addView(a.text("了解与咨询  →",13,a.ink));a.space(card,17);
+                a.space(card,12);
                 activate(card,s[0],()->service(mode,kind,s[0],s[1],photo));
                 LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(width,-2);lp.rightMargin=a.dp(12);strip.addView(card,lp);
             }
         }else{page.addView(a.text("没有匹配的咨询项目，可清除搜索或选择其他类别。",14,a.muted));}
         if(!focusedMode){
+            sectionTitle(page,"按行程安排");
+            a.link(page,services[1][0],()->service(1,0,services[1][0],services[1][1],NativeTravelPhoto.places[1]));
+            a.link(page,services[2][0],()->service(2,0,services[2][0],services[2][1],NativeTravelPhoto.places[0]));
             a.rule(page);LinearLayout chat=a.box(0);chat.setGravity(Gravity.CENTER_VERTICAL);
             symbol(chat,"chat",26,a.col(a.darkTheme?"#ACBE9D":"#92AB87"));
             LinearLayout copy=a.box(1);a.pad(copy,10,0,0);
@@ -169,10 +166,8 @@ final class NativeTravel {
         }
         a.link(page,"我的需求及订单",()->account(()->NativeOrders.open(a)));
     }
-
     int surface(){return a.col(a.darkTheme?"#252624":"#F4F3F1");}
     void account(Runnable after){if(a.api==null)a.login();else after.run();}
-
     void filters(){
         LinearLayout p=a.dialogBox();
         EditText dest=a.field(p,"目的地或线路","如：丽江",search,false);
@@ -183,6 +178,7 @@ final class NativeTravel {
         AlertDialog dlg=new AlertDialog.Builder(a).setTitle("筛选跟团线路").setView(scroll)
             .setNegativeButton("取消",null).setNeutralButton("清除",(d,w)->{search=depart=budget="";load();})
             .setPositiveButton("查看结果",null).create();dlg.show();
+        android.view.Window win=dlg.getWindow();if(win!=null){win.setGravity(Gravity.BOTTOM);win.setLayout(-1,-2);}
         dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
             String day=a.str(date),money=a.str(amount);
             if(!day.isEmpty())try{LocalDate.parse(day);}catch(Exception ex){date.setError("请输入 YYYY-MM-DD 格式的日期");return;}
@@ -199,7 +195,7 @@ final class NativeTravel {
             if(!search.isEmpty())labels.add(search);
             if(!depart.isEmpty())labels.add(depart);
             if(!budget.isEmpty())labels.add("¥"+budget+"以内");
-            queryLabel.setText(labels.isEmpty()?"  目的地、日期与预算":"  "+String.join(" · ",labels));
+            queryLabel.setText(labels.isEmpty()?"搜索目的地与线路":String.join(" · ",labels));
             List<String> query=new ArrayList<>();
             if(!search.isEmpty())query.add("q="+Gateway.enc(search));
             if(!depart.isEmpty())query.add("date="+Gateway.enc(depart));
@@ -214,10 +210,9 @@ final class NativeTravel {
             catch(Exception error){return obj("offline",true);}
         },res->{if(ticket==request)renderResults(arr(res,"items"),res.optBoolean("offline")?"目录暂不可用，稍后可以重试":"");});
     }
-
     void renderResults(JSONArray items,String state){
         latest=items;latestStatus=state;results.removeAllViews();
-        if(!tours){queryLabel.setText(search.isEmpty()?"  搜索住宿、交通或体验":"  "+search);drawServices();}
+        if(!tours){queryLabel.setText(search.isEmpty()?"搜索游心服务":search);drawServices();}
         if(!tours && items.length()>0){
             a.space(results,20);results.addView(a.text("已核验的在地体验",20,a.ink));a.space(results,12);
         }
@@ -226,49 +221,63 @@ final class NativeTravel {
                 if(categoryMatch(words)&&(tours||words.contains(search)))resultCard(row);}
         }
         if(tours){
-            if(items.length()>0){a.space(results,12);results.addView(a.text("目的地手记",19,a.ink));a.space(results,14);}
+            sections.removeAllViews();
             ArrayList<NativeTravelPhoto> matches=new ArrayList<>();
-            for(NativeTravelPhoto place:NativeTravelPhoto.places)if(place.matches(search)&&categoryMatch(place.title+place.description))matches.add(place);
-            boolean found=!matches.isEmpty();
-            if(found){
-                a.space(results,7);LinearLayout strip=a.box(0);
-                HorizontalScrollView scroll=new HorizontalScrollView(a);scroll.setHorizontalScrollBarEnabled(false);scroll.addView(strip);results.addView(scroll);
-                int width=a.getResources().getDisplayMetrics().widthPixels-a.dp(matches.size()>1?59:28);
-                for(NativeTravelPhoto place:matches)story(place,strip,width);
+            for(NativeTravelPhoto place:NativeTravelPhoto.places)
+                if(place.matches(search)&&categoryMatch(place.title+place.description))matches.add(place);
+            if(!matches.isEmpty()){
+                sectionTitle(sections,"目的地手记");
+                LinearLayout strip=a.box(0);
+                HorizontalScrollView scroll=new HorizontalScrollView(a);
+                scroll.setHorizontalScrollBarEnabled(false);scroll.addView(strip);sections.addView(scroll);
+                int compactWidth=Math.min(a.dp(236),Math.round(a.getResources().getDisplayMetrics().widthPixels*.414f));
+                for(NativeTravelPhoto place:matches)story(place,strip,compactWidth);
+            }else if(items.length()==0)sections.addView(a.text("没有找到相符的目的地或线路",15,a.muted));
+            if(a.showDemoContent()&&search.isEmpty()&&category.equals("全部")){
+                sectionTitle(sections,"翻开旅行手账");
+                int width=a.getResources().getDisplayMetrics().widthPixels-a.dp(40);
+                FrameLayout cover=new FrameLayout(a);cover.setBackground(a.bg(surface(),18));cover.setClipToOutline(true);
+                cover.addView(NativeTravelPhoto.image(a,"images/v12/yulong-snow-mountain.jpg","玉龙雪山",width,a.dp(172),18),-1,-1);
+                android.graphics.drawable.GradientDrawable shade=new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0x00000000,0x10000000,0xBB101814});
+                LinearLayout copy=a.box(1);copy.setGravity(Gravity.BOTTOM);copy.setBackground(shade);a.pad(copy,16,12,13);
+                TextView headline=a.text("山与水之间",25,0xffffffff);headline.setTypeface(Typeface.SERIF,Typeface.BOLD);copy.addView(headline);
+                copy.addView(a.text("沙溪与丽江 · 示例手账",13,0xffffffff));cover.addView(copy,-1,-1);
+                activate(cover,"翻开山与水之间示例手账",()->NativeExample.open(a));sections.addView(cover,-1,a.dp(172));
             }
-            if(!found&&items.length()==0)results.addView(a.text("没有找到与当前条件相符的线路或手记。",15,a.muted));
+            sectionTitle(sections,"跟团线路");
         }
         if(tours || !state.isEmpty()){
             a.space(results,9);
             String status=state.isEmpty()?(items.length()==0?"当前没有已核验的可报名班期。":"班期、价格与成团由旅行社核实。"):state;
             if(!tours && readApi==null)status="连接后可以查看当地可预约的体验。";
             results.addView(a.text(status,13,a.muted));
-            if(readApi==null)a.link(results,"连接服务器",a::login);
+            if(readApi==null)a.link(results,"账号与同步",a::login);
             else a.link(results,"刷新资源",this::load);
         }
+        if(tours)a.link(results,"我的跟团订单",()->account(()->NativeOrders.open(a)));
+        a.link(results,"问游心",a::assistant);
     }
     void story(NativeTravelPhoto place,LinearLayout strip,int width){
         LinearLayout panel=a.box(1);
-        picture(panel,place.file,"目的地手记",place.title);
-        a.space(panel,11);panel.addView(a.text(place.location,13,a.muted));
-        a.space(panel,5);panel.addView(a.text(place.title,22,a.ink));
-        a.space(panel,4);panel.addView(a.text("查看风景与摄影手记  →",13,a.muted));
-        a.space(panel,22);activate(panel,place.title,()->place.open(a));
+        panel.addView(NativeTravelPhoto.image(a,place.file,place.title,width,width,15),width,width);
+        a.space(panel,6);TextView name=a.text(place.shortName(),15,a.ink);
+        name.setTypeface(Typeface.DEFAULT,Typeface.BOLD);panel.addView(name);
+        panel.addView(a.text(place.location,12,a.muted));activate(panel,place.title,()->place.open(a));
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(width,-2);lp.rightMargin=a.dp(12);strip.addView(panel,lp);
     }
     void picture(LinearLayout panel,String file,String tag,String alt){
         FrameLayout region=new FrameLayout(a);
         int width=Math.max(a.dp(220),a.getResources().getDisplayMetrics().widthPixels-a.dp(28));
         int height=Math.min(a.dp(355),Math.round(width*.70f));
-        ImageView image=NativeTravelPhoto.image(a,file,alt,width,height,13);
-        if(image.getDrawable()!=null){
+        CatalogueCover.Picture image=NativeTravelPhoto.image(a,file,alt,width,height,13);
+        if(!file.trim().isEmpty()){
             region.addView(image,-1,-1);
             if(!tag.isEmpty()){
                 TextView note=a.text(tag,12,android.graphics.Color.WHITE);a.pad(note,8,4,4);
                 note.setBackground(a.bg(0xA832352F,6));FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(-2,-2,Gravity.TOP|Gravity.START);
                 lp.setMargins(a.dp(12),a.dp(12),0,0);region.addView(note,lp);
             }
-            panel.addView(region,-1,height);
+            image.bind(region);panel.addView(region,-1,height);
         }
     }
     void resultCard(JSONObject row){
@@ -293,9 +302,8 @@ final class NativeTravel {
         results.addView(panel);a.rule(results);a.space(results,14);
     }
     static String money(long fen){return "¥"+BigDecimal.valueOf(fen,2).toPlainString();}
-
     void service(int mode,int kind,String title,String subtitle,NativeTravelPhoto photo){
-        if(mode==3){if(a.api!=null){NativeOrders.open(a);return;}}
+        if(mode==3&&a.api!=null){NativeOrders.open(a);return;}
         LinearLayout p=a.dialogBox();
         p.addView(a.text(subtitle,15,a.muted));a.space(p,16);
         if(mode==3){

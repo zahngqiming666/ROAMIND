@@ -11,7 +11,7 @@ try{
   await page.locator('#account [name=register]').click();await page.waitForFunction(()=>document.getElementById('identity')?.textContent.includes('测试旅客'));await shot('companion');
  });
  await f.step('记录抽屉和真实保存',async()=>{
-  await page.goto(f.base+'/');await page.locator('dialog.sx-capture').waitFor();await shot('record-390');
+  await page.goto(f.base+'/');await page.getByRole('button',{name:'新建手账',exact:true}).waitFor();await page.locator('.sx-record-button').click();await page.locator('dialog.sx-capture').waitFor();await shot('record-390');
   await page.locator('#jx-moment-form textarea[name=text]').fill('站在桥上听了一会儿雨。');await page.locator('.sx-capture-save').click();
   await page.waitForSelector('dialog.sx-capture',{state:'hidden'});
  });

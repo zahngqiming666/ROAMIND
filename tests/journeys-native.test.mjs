@@ -80,8 +80,8 @@ test('editing an orphan Moment saves successfully without trying to reopen a del
  p.data.selectedMoment={id:'orphan',journey_id:'deleted',author_id:'u1',version:3,text:'仍属于我',time_precision:'unknown',local_date:null,timezone:'UTC',companions:[]};
  p.editMoment();input(p,'text','退出以后仍能补记');await p.saveMoment();assert.equal(p.data.error,'');assert.equal(p.data.view,'library');assert.equal(f.calls.some(x=>x.path==='/journeys/deleted'),false);
 });
-test('a newly started action restores the pending draft instead of silently replacing it',async()=>{
- const f=fixture(),p=f.mount();await p.load();p.newMoment();input(p,'text','不能被另一个新建动作覆盖');await p.back();p.newJourney();assert.equal(p.data.view,'moment-form');assert.equal(p.data.form.text,'不能被另一个新建动作覆盖');assert.match(p.data.notice,/恢复/);
+test('new book can be created while a different draft stays recoverable',async()=>{
+ const f=fixture(),p=f.mount();await p.load();p.newMoment();input(p,'text','不能被另一个新建动作覆盖');await p.back();p.newJourney();assert.equal(p.data.view,'journey-form');input(p,'title','给今天的手账');await p.saveJourney();assert.equal(p.data.view,'detail');await p.back();p.restoreDraft();assert.equal(p.data.view,'moment-form');assert.equal(p.data.form.text,'不能被另一个新建动作覆盖');
 });
 test('account changed before save blocks all mutations of the previous private draft',async()=>{
  const f=fixture(),p=f.mount();await p.load();p.newMoment();input(p,'text','账号一的记录');f.setOwner('u2');await p.saveMoment();assert.equal(p.data.accountId,'u2');assert.match(p.data.error,/账号已切换/);assert.equal(f.calls.filter(x=>x.method!=='GET').length,0);assert.notEqual(p.data.form.text,'账号一的记录');
@@ -97,7 +97,7 @@ test('late private detail response is discarded after the native account changes
 });
 
 test('native controller saves offline, closes and reopens the account queue, then maps Journey before Moment',async()=>{
- const f=fixture(),p=f.mount();await p.load();f.setOffline(true);await p.load();assert.equal(p.data.offline,true);p.newJourney();input(p,'title','没有网络的一程');await p.saveJourney();assert.match(p.data.notice,/本机/);assert.equal(p.data.view,'library');const localJourney=p.offline().items('journey').find(x=>x.title==='没有网络的一程').id;await p.openJourney({currentTarget:{dataset:{id:localJourney}}});p.newMoment();input(p,'text','  离线写的原话  ');await p.saveMoment();assert.equal(p.offline().status().pending,2);
+ const f=fixture(),p=f.mount();await p.load();f.setOffline(true);await p.load();assert.equal(p.data.offline,true);p.newJourney();input(p,'title','没有网络的一程');await p.saveJourney();assert.match(p.data.notice,/本机/);assert.equal(p.data.view,'detail');const localJourney=p.offline().items('journey').find(x=>x.title==='没有网络的一程').id;await p.openJourney({currentTarget:{dataset:{id:localJourney}}});p.newMoment();input(p,'text','  离线写的原话  ');await p.saveMoment();assert.equal(p.offline().status().pending,2);
  const reopened=f.mount();await reopened.load();assert.equal(reopened.data.offline,true);assert.equal(reopened.data.moments[0].text,'  离线写的原话  ');assert.equal(reopened.data.moments[0].journey_id,localJourney);f.setOffline(false);reopened.setData({offline:false});await reopened.syncQueue();assert.equal(reopened.offline().status().pending,0);assert.equal(reopened.offline().items('moment')[0].journey_id,'j1');
 });
 test('offline restart refuses cached identity when the session is missing or belongs to another account',async()=>{
@@ -109,7 +109,7 @@ test('import requires explicit time precision and confirmation and never substit
 test('import confirmation and unknown date survive an owner-scoped draft restart without affecting ordinary recording defaults',async()=>{const f=fixture(),p=f.mount();await p.load();p.newImportMoment();input(p,'text','导入时间不详');p.confirmImportTime({detail:{value:['confirmed']}});const restored=f.mount();await restored.load();restored.restoreDraft();assert.equal(restored.data.importMode,true);assert.equal(restored.data.importConfirmed,true);assert.equal(restored.data.form.time_precision,'unknown');await restored.saveMoment();const body=f.calls.find(x=>x.method==='POST'&&x.path.endsWith('/moments')).body;assert.equal(body.local_date,null);assert.equal(body.time_precision,'unknown');restored.newMoment();assert.equal(restored.data.importMode,false);assert.equal(restored.data.form.time_precision,'exact')});
 
 
-test('native creating a journey opens its assistant while editing never resets the thread',async()=>{const f=fixture(),p=f.mount();await p.load();p.newJourney();input(p,'title','新的一程');await p.saveJourney();assert.deepEqual(f.routes.at(-1),['page','/pages/assistant/assistant?journey_id=j1']);const count=f.routes.length;await p.openJourney({currentTarget:{dataset:{id:'j1'}}});p.editJourney();input(p,'title','改个名字');await p.saveJourney();assert.equal(f.routes.length,count);p.setData({journey:{id:'j1',customer_id:'u1'}});p.openJourneyDialogue();assert.equal(f.routes.at(-1)[1],'/pages/assistant/assistant?journey_id=j1');});
+test('native creating a book opens its detail, and the assistant can be entered explicitly',async()=>{const f=fixture(),p=f.mount();await p.load();p.newJourney();input(p,'title','新的一程');await p.saveJourney();assert.equal(p.data.view,'detail');assert.equal(p.data.journey.id,'j1');assert.equal(f.routes.length,0);const count=f.routes.length;await p.openJourney({currentTarget:{dataset:{id:'j1'}}});p.editJourney();input(p,'title','改个名字');await p.saveJourney();assert.equal(f.routes.length,count);p.setData({journey:{id:'j1',customer_id:'u1'}});p.openJourneyDialogue();assert.equal(f.routes.at(-1)[1],'/pages/assistant/assistant?journey_id=j1');});
 
 test('first launch offline preserves a guest Moment, draft and private archive across restart without any account requests', async()=>{
  const f=fixture();
@@ -141,4 +141,50 @@ test('native JPEG suggestions are inert until explicitly applied and an unselect
  p.usePhotoCandidate(event('day'));assert.equal(p.data.form.local_date,'2024-02-29');assert.equal(p.data.form.latitude,'');
  p.data.form.timezone='Asia/Shanghai';p.usePhotoCandidate(event('clock'));assert.equal(p.data.form.occurred_at,'2024-02-29T03:22:33.000Z');
  p.usePhotoCandidate(event('gps'));assert.equal(p.data.form.longitude,'-30.25');assert.equal(p.data.form.companions,'自己');assert.equal(p.draft.importConfirmed,false);
+});
+test('guest books with identical names remain separate after restart and keep their selected attachments scoped', async()=>{
+ const f=fixture();
+ f.wx.__app.globalData={token:'',customer:null};
+ const p=f.mount();
+ await p.load();
+ p.newJourney();
+ input(p,'title','  ');
+ await p.saveJourney();
+ assert.equal(p.data.view,'journey-form');
+ assert.equal(p.data.bookTitleValid,false);
+ assert.match(p.data.error,/名称/);
+ input(p,'title','春天');
+ await p.saveJourney();
+ const first=p.data.journey.id;
+ p.newMoment();
+ input(p,'text','第一本的片刻');
+ await p.saveMoment();
+ assert.equal(p.data.view,'detail');
+ assert.equal(p.data.journey.id,first);
+ assert.equal(p.data.moments[0].journey_id,first);
+ await p.back();
+ p.newJourney();
+ input(p,'title','春天');
+ await p.saveJourney();
+ const second=p.data.journey.id;
+ assert.notEqual(second,first);
+ assert.equal(p.data.moments.length,0);
+ const reopened=f.mount();
+ await reopened.load();
+ await reopened.fetchJourney(first);
+ assert.equal(reopened.data.moments.length,1);
+ assert.equal(reopened.data.moments[0].text,'第一本的片刻');
+ await reopened.fetchJourney(second);
+ assert.equal(reopened.data.moments.length,0);
+});
+
+test('development demonstration settings are local, opt-in and inactive in trial and release builds',()=>{
+ const {demoEnabled,LOCAL_DEMO_KEY}=load('product-mode',{});
+ for(const stage of ['develop','trial','release']){
+  for(const opted of [true,false,'true',undefined]){
+   const wx={getAccountInfoSync:()=>({miniProgram:{envVersion:stage}}),getStorageSync:key=>key===LOCAL_DEMO_KEY&&opted};
+   assert.equal(demoEnabled(wx),stage==='develop'&&opted===true);
+  }
+ }
+ assert.equal(demoEnabled({}),false);
 });

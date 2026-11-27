@@ -1,6 +1,10 @@
 # Android 本地构建与验收记录
 
-## 安装包
+## 2.0.3 手账与发行包
+
+`deliverables/ROAMIND-2.0.3-rc1.apk` 是同签名演示安装包，包含本机书架、独立命名手账、选择封面、入册记录及离线同步。升级及账号回传见 [Android 手账实测结果](../deliverables/reports/android-2.0.3-books.json)。市场变体采用 API 36、Gradle 8.11.1 和 AGP 8.9.2。两种分发的默认配置见 [Android 构建说明](README.md)。
+
+## 2.0.1 安装包历史记录
 
 | 项目 | 本次结果 |
 |---|---|

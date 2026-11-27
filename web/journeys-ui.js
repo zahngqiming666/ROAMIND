@@ -1,5 +1,6 @@
+import {jacket,createBookButton,exampleLink,emptyBooks,bookToolbarLink} from './journal-design.js';
 import {memoriesBar} from './travel-sections.js';
-import {beginJourneyDialogue} from './dialogue-ui.js';
+import {deviceJournalContext} from './journey-bootstrap.js';
 import {dateSpanPage} from './journey-model.js';
 import {createDraftStore, momentPayload, localTimeFields, ensureQuickJourney} from './journey-drafts.js';
 import {initJourneyMedia,mediaMarkup,localMediaMarkup,mediaComposerMarkup,mountJourneyMedia,unmountMedia,openMediaComposer,prepareMediaComposer,completeMediaComposer,mediaDraftIds,hasMediaDraft,mediaAction,mediaChange} from './journey-media.js';
@@ -21,6 +22,7 @@ import {hasAdministrativePlace} from './journey-location-model.js';
 let C, scopedOwner, drafts, editor = null, current = {page:'home',id:null};
 let detailKeysInstalled=false;
 let collectionPreview=null;
+const recentlyWritten=new Map();
 const lists = new Map(), objects = new Map(), modes = new Map(), returnRoutes=new Map(), listWindows=new Map();
 const colors = ['paper','ocean','coral','sand','moss'];
 const noteColors=['coral','ocean','sand','moss','lilac'];
@@ -36,23 +38,25 @@ const q = (selector, root = globalThis.document) => root?.querySelector?.(select
 const button = (text, action, id = '', style = '', extra = '') => `<button type="button" class="jx-button ${style}" data-action="${action}" data-id="${e(id)}" ${extra}>${text}</button>`;
 
 export function initJourneys(context) {
-  clearCollectionPreview();clearTrackSession();C = context; scopedOwner = who(); lists.clear(); objects.clear(); modes.clear(); returnRoutes.clear(); listWindows.clear();editor = null;
+  const accountContext=context;
+  if(context.allowDeviceJournal) context=deviceJournalContext(context);
+  clearCollectionPreview();clearTrackSession();C = context; scopedOwner = who(); lists.clear(); objects.clear(); modes.clear(); recentlyWritten.clear(); returnRoutes.clear(); listWindows.clear();editor = null;
   let storage; try { storage = globalThis.localStorage; } catch { /* use session memory */ }
   drafts = createDraftStore(storage);
   initJourneyMedia(context);
   initTravelContext({...context,who,request,saveDraft,invalidate,redraw});
   initJourneyOffline(context,{onChange:()=>{invalidate();if(globalThis.document&&!q('dialog[open]'))void redraw();}});
-  initJourneyCollaboration(context,{changed:async()=>{invalidate();unmountMedia();await redraw();},revoked:invalidateOfflineJourney,accepted:reauthorizeOfflineJourney});
-  initJourneySharing(context);
-  initJourneyServices(context);
-  initJourneyCopy(context);
-  initJourneyMemory(context);
+  initJourneyCollaboration(accountContext,{changed:async()=>{invalidate();unmountMedia();await redraw();},revoked:invalidateOfflineJourney,accepted:reauthorizeOfflineJourney});
+  initJourneySharing(accountContext);
+  initJourneyServices(accountContext);
+  initJourneyCopy(accountContext);
+  initJourneyMemory(accountContext);
   initJourneyCanvas(context);
 }
 function scope() {
   const owner = who();
   if (owner !== scopedOwner) {
-    scopedOwner = owner; clearTrackSession(); lists.clear(); objects.clear(); modes.clear(); returnRoutes.clear(); listWindows.clear();editor = null; unmountJourneyCanvas();clearCollectionPreview();
+    scopedOwner = owner; clearTrackSession(); lists.clear(); objects.clear(); modes.clear(); recentlyWritten.clear(); returnRoutes.clear(); listWindows.clear();editor = null; unmountJourneyCanvas();clearCollectionPreview();
     q('dialog.jx-dialog')?.close();
   }
   return owner;
@@ -68,8 +72,8 @@ async function redraw(keepPosition = true) {
 }
 function invalidate() { for(const [key,list]of lists)if(list.items.length)listWindows.set(key,list.items.length);lists.clear(); objects.clear(); }
 function screen(kind, body) { return `<main class="jx-main" data-journey-screen="${kind}"${kind==='journey'?` data-journey-id="${e(current.id)}"`:''}>${syncBanner()}${body}</main>`; }
-function localStatus(item){const state=item._local_status;if(!state||state==='synced')return '';const label=state==='invalid'?'云端已删除或权限失效':state==='conflict'?'存在版本冲突，请选择保留方式':state==='attachments'?(item._cloud_id?'文字已保存 · 附件待同步':'已保存在本机 · 附件待同步'):'已保存在本机 · 待同步';return `<p class="jx-local-status" data-local-status="${e(state)}" data-cloud-id="${e(item._cloud_id||'')}">${label}${item._local_error?`<span>${e(item._local_error)}</span>`:''}</p>`;}
-function syncBanner(){if(!who()||C.offline===false)return '';const s=offlineStatus(),state=s.auth_required?'auth':s.conflicts?'conflict':s.invalid?'invalid':!s.online?'offline':s.pending||s.attachments?'pending':'synced';if(state==='synced')return '';const text=state==='auth'?'登录状态需要确认，本机记录仍保留。':state==='invalid'?'有记录已删除或权限失效，旧缓存已停止展示。':state==='conflict'?'有本机版本与云端不同，请在记录中明确选择。':!s.online?'当前离线，记录先保存在本机。':'本机记录正在等待同步，附件会单独补传。';return `<section class="jx-sync-banner" data-sync-state="${state}" role="status"><div class="jx-sync-copy">${text}${s.recoveries?.length?`<details class="jx-recovery-links"><summary>查看本机未提交内容（${s.recoveries.length}）</summary>${s.recoveries.map((row,index)=>`<a href="#${row.kind}/${url(row.id)}">${row.kind==='journey'?'旅程':'片刻'} ${index+1} · 查看并下载</a>`).join('')}</details>`:''}</div>${state==='auth'?'<a class="jx-button" href="#login">重新登录</a>':button('重试同步','jx-sync-retry')}</section>`;}
+function localStatus(item){if(C.deviceGuest?.())return '';const state=item._local_status;if(!state||state==='synced')return '';const label=state==='invalid'?'云端已删除或权限失效':state==='conflict'?'存在版本冲突，请选择保留方式':state==='attachments'?(item._cloud_id?'文字已保存 · 附件待同步':'已保存在本机 · 附件待同步'):'已保存在本机 · 待同步';return `<p class="jx-local-status" data-local-status="${e(state)}" data-cloud-id="${e(item._cloud_id||'')}">${label}${item._local_error?`<span>${e(item._local_error)}</span>`:''}</p>`;}
+function syncBanner(){if(C.deviceGuest?.()||!who()||C.offline===false)return '';const s=offlineStatus(),state=s.auth_required?'auth':s.conflicts?'conflict':s.invalid?'invalid':!s.online?'offline':s.pending||s.attachments?'pending':'synced';if(state==='synced')return '';const text=state==='auth'?'登录状态需要确认，本机记录仍保留。':state==='invalid'?'有记录已删除或权限失效，旧缓存已停止展示。':state==='conflict'?'有本机版本与云端不同，请在记录中明确选择。':!s.online?'当前离线，记录先保存在本机。':'本机记录正在等待同步，附件会单独补传。';return `<section class="jx-sync-banner" data-sync-state="${state}" role="status"><div class="jx-sync-copy">${text}${s.recoveries?.length?`<details class="jx-recovery-links"><summary>查看本机未提交内容（${s.recoveries.length}）</summary>${s.recoveries.map((row,index)=>`<a href="#${row.kind}/${url(row.id)}">${row.kind==='journey'?'旅程':'片刻'} ${index+1} · 查看并下载</a>`).join('')}</details>`:''}</div>${state==='auth'?'<a class="jx-button" href="#login">重新登录</a>':button('重试同步','jx-sync-retry')}</section>`;}
 function conflictPanel(item,kind){if(!item._conflict)return '';const value=item._conflict.local,cloud=item._conflict.cloud,describe=body=>kind==='journey'?[body?.title,body?.destination,body?.start_date,body?.end_date].filter(Boolean).join('\n'):[body?.text,body?.emotion,body?.place?.name].filter(Boolean).join('\n')||'保留了注记或附件';return `<section class="jx-conflict" aria-label="版本冲突"><h2>两份内容都保留，由你决定。</h2><div><section><h3>本机版本</h3><pre>${e(describe(value))}</pre></section><section><h3>云端版本</h3><pre>${e(cloud?describe(cloud):'暂时无法读取')}</pre></section></div><p>使用云端版本会停止提交本机改动；另存会建立一条独立记录。</p>${button('使用云端版本','jx-conflict-cloud',item.id,'',`data-kind="${kind}"`)}${button('将本机版本另存','jx-conflict-copy',item.id,'jx-primary',`data-kind="${kind}"`)}</section>`;}
 function heading(title, subtitle = '', action = '') {
   return `<div class="jx-heading"><div><h1>${e(title)}</h1>${subtitle?`<p>${e(subtitle)}</p>`:''}</div>${action}</div>`;
@@ -90,7 +94,7 @@ function stamp(value, timezone) {
   try { return new Intl.DateTimeFormat('zh-CN',{dateStyle:'medium',timeStyle:'short',...(timezone?{timeZone:timezone}:{})}).format(new Date(value)); }
   catch { return '时间无法显示'; }
 }
-function nameOf(item) { return item.title || item.destination || '未命名旅程'; }
+function nameOf(item) { return item.title || item.destination || '未命名手账'; }
 function colorOf(value) { return colors.includes(value) ? value : 'paper'; }
 function paperAttrs(item){const age=paperAge(item);return `data-paper-source="${age.source}" data-paper-age="${age.level}" data-paper-approximate="${age.approximate}" style="--paper-wear:${age.wear};--paper-warm:${Math.round(age.wear*26)}%" title="${e(age.label)}"`;}
 function noteColor(item) { return noteColors[[...item.id].reduce((n,c)=>n+c.charCodeAt(0),0)%noteColors.length]; }
@@ -99,7 +103,7 @@ function clearCollectionPreview(){if(!collectionPreview)return;collectionPreview
 function mountCollectionPreview(){const target=q('[data-collection-preview]');if(collectionPreview?.target===target)return;clearCollectionPreview();if(!target||!who())return;const source=q('.jx-masonry,.jx-canvas-world,.jx-timeline'),value={target,source,owner:who(),observer:null,signature:''};collectionPreview=value;if(!source)return;const update=()=>{if(collectionPreview!==value||value.owner!==who()||!target.isConnected)return;const photos=[...source.querySelectorAll('img[data-media-loaded="true"]')].filter(node=>node.src.startsWith('blob:')).slice(0,3),signature=photos.map(photo=>photo.src).join('|');if(signature===value.signature)return;value.signature=signature;target.replaceChildren(...photos.map(photo=>{const img=document.createElement('img');img.src=photo.src;img.alt='';img.draggable=false;return img;}));target.classList.toggle('has-photos',photos.length>0);};update();if(globalThis.MutationObserver){value.observer=new MutationObserver(update);value.observer.observe(source,{childList:true,subtree:true});}}
 function authorLabel(item){return item.author_id===who()?'我写下的':item.author_name||'作者 · '+(item.author_id||'未知账号');}
 function journeyRole(item){return item.customer_id===who()?'owner':item.role||item._journey_role||'viewer';}
-function visibilityFields(value){const selected=value.visibility||'private';return `<fieldset class="jx-visibility-field"><legend>谁可以看这条记录</legend><label><input type="radio" name="visibility" value="private"${selected==='private'?' checked':''}><span><strong>仅自己</strong><small>保存在私人档案，不对同行展示</small></span></label><label><input type="radio" name="visibility" value="members"${selected==='members'?' checked':''}><span><strong>对同行可见</strong><small>仅这段旅程当前有效成员可读</small></span></label></fieldset>`;}
+function visibilityFields(value){if(C.deviceGuest?.())return '<input type="hidden" name="visibility" value="private"><p>本机手账仅自己可见。</p>';const selected=value.visibility||'private';return `<fieldset class="jx-visibility-field"><legend>谁可以看这条记录</legend><label><input type="radio" name="visibility" value="private"${selected==='private'?' checked':''}><span><strong>仅自己</strong><small>保存在私人档案，不对同行展示</small></span></label><label><input type="radio" name="visibility" value="members"${selected==='members'?' checked':''}><span><strong>对同行可见</strong><small>仅这段旅程当前有效成员可读</small></span></label></fieldset>`;}
 
 async function getList(key, endpoint) {
   let list = lists.get(key);
@@ -132,11 +136,13 @@ function momentCard(item, timeline = false) {
   return `<article class="jx-note jx-${noteColor(item)} ${hasMedia?'jx-note-with-media':'jx-note-paper jx-aged-paper'} ${timeline?'jx-note-timeline':''}" ${paperAttrs(item)} data-moment-id="${e(item.id)}" data-local-date="${e(item.local_date||'')}" data-motion-key="moment-${e(item.id)}">${mediaMarkup(item)}${localMediaMarkup(item)}${journeyHooks.card?.(item)||''}<a href="#moment/${url(item.id)}" data-action="jx-open-moment" data-id="${e(item.id)}" class="jx-note-link" aria-label="${e((text||'打开这一刻').slice(0,80))}"><div class="jx-note-content ${hasMedia&&item.text?'jx-paper-caption jx-aged-paper':''}">${copy}${annotation?`<p class="jx-note-annotation">${e(annotation)}</p>`:''}${localStatus(item)}<div class="jx-note-foot"><span>${e(dateLabel(item.local_date))}</span>${item.author_id&&item.author_id!==who()?`<span class="jx-author-label">${e(authorLabel(item))}</span>`:item.visibility==='members'?'<span>同行可见</span>':''}</div></div></a></article>`;
 }
 function journeyCard(item) {
- const covers=item.cover_media||[],cover=covers.length?mediaMarkup({media_ids:[covers[0].id]}):'<div class="gx-collection-empty">'+shellIcon('journeys',32)+'<span>等一段故事发生</span></div>';
- return '<a class="jx-journey-card gx-collection" data-motion-key="journey-'+e(item.id)+'" href="#'+(item.source_type==='copy'?'journey-plan':'journey')+'/'+url(item.id)+'"><div class="gx-collection-cover">'+cover+'<span class="gx-collection-count">'+Number(item.visible_moment_count||0)+' 个片刻</span></div><div class="gx-collection-caption"><h2>'+e(nameOf(item))+'</h2><p>'+e([item.destination,item.start_date?dateLabel(item.start_date):'日期待补充'].filter(Boolean).join(' · '))+'</p>'+localStatus(item)+'</div></a>';
+
+ const covers=item.cover_media||[],title=nameOf(item),info=[item.destination,item.start_date?dateLabel(item.start_date):''].filter(Boolean);
+ const cover=covers.length?mediaMarkup({media_ids:[covers[0].id]}):item._cover_draft?localMediaMarkup(item._cover_draft):jacket(item.color,title,e);
+ return '<a class="jx-journey-card rm-shelf-book" data-motion-key="journey-'+e(item.id)+'" href="#'+(item.source_type==='copy'?'journey-plan':'journey')+'/'+url(item.id)+'"><div class="rm-shelf-cover" data-has-photo="'+!!(covers.length||item._cover_draft)+'">'+cover+'</div><div class="rm-book-caption"><h2>'+e(title)+'</h2><p>'+e([...info,Number(item.visible_moment_count||0)+' 个片刻'].join(' · '))+'</p>'+localStatus(item)+'</div></a>';
 }
 function emptyArchive() {
- return '<section class="jx-empty gx-first-record"><div class="gx-empty-symbol">'+shellIcon('moments',34)+'</div><h2>从这一刻开始</h2><p>一张照片，一段声音，或一句话。<br>先留下，以后再慢慢整理。</p>'+button('记下这一刻','jx-record','','jx-primary')+'<small>仅自己可见</small></section><a class="jx-field-book" href="/example/index.html"><img src="/images/v13/blue-moon-valley.jpg" alt=""><span><small>游心示例手账</small><strong>山与水之间</strong><span>翻阅三个片刻 ›</span></span></a>';
+ return emptyBooks(e)+(C.state.config?.demo_content_enabled===true?exampleLink():'');
 }
 async function draftNotice() {
   const draft=drafts.read(who(),'moment','new');if(!draft)return '';
@@ -147,12 +153,24 @@ async function archivePage() {
  const query=new URLSearchParams(globalThis.location?.hash?.split('?')[1]||''),kind=['image','audio','text','video'].includes(query.get('kind'))?query.get('kind'):'all',key='moments:'+kind;
  const list=await getList(key,'/moments?limit=24'+(kind==='all'?'':'&kind='+kind));
  const filters=[['all','全部'],['image','照片'],['audio','声音'],['text','文字']].map(([value,label])=>'<a href="#moments'+(value==='all'?'':'?kind='+value)+'" class="'+(kind===value?'is-selected':'')+'" '+(kind===value?'aria-current="page"':'')+'>'+label+'</a>').join('');
- const title='<div class="jx-canvas-topline"><div><h1>记录</h1><p>把此刻，留给以后的自己。</p></div><a class="gx-search" href="#memory-search" aria-label="查找记录">'+shellIcon('search',22)+'</a></div><div class="gx-record-toolbar"><nav class="gx-filters" aria-label="记录类型">'+filters+'</nav>'+button(shellIcon('plus',18)+'<span>记一刻</span>','jx-record','','gx-add-record')+'</div>';
+ const title='<div class="jx-canvas-topline rm-books-topline"><div><h1>记录</h1><p>我的片刻与旅行手账</p></div>'+createBookButton(shellIcon('plus',17))+'</div><div class="gx-record-toolbar"><nav class="gx-filters" aria-label="记录类型">'+filters+'</nav><a class="gx-search" href="#memory-search" aria-label="查找记录">'+shellIcon('search',20)+'</a></div>';
  return screen('moments',memoriesBar('moments')+title+await pendingLocationBanner()+await draftNotice()+(list.error&&!list.items.length?errorBlock(list.error):list.items.length?'<section class="jx-masonry" aria-label="我的片刻">'+list.items.map(item=>momentCard(item)).join('')+'</section>':kind==='all'?emptyArchive():'<section class="gx-filter-empty"><h2>还没有这类记录</h2><p>随手留下，以后都能在这里找到。</p>'+button('记下这一刻','jx-record','','jx-primary')+'</section>')+more(list,key));
 }
 async function journeysPage() {
  const list=await getList('journeys','/journeys?limit=24');
- return screen('journeys',memoriesBar('journeys')+'<div class="jx-canvas-topline"><div><h1>回忆</h1><p>有些时候，值得再走一遍。</p></div>'+button(shellIcon('plus',22),'jx-new-journey','','gx-search','aria-label="创建旅程"')+'</div><nav class="gx-memory-shortcuts" aria-label="回忆整理"><a href="#memories">'+shellIcon('memories',18)+'<span>那年今日</span></a><a href="#memory-search">'+shellIcon('search',18)+'<span>所有片刻</span></a><a href="#journey-shares">'+shellIcon('arrow',18)+'<span>我的分享</span></a></nav>'+(list.error?errorBlock(list.error):list.items.length?'<section class="jx-journey-grid" aria-label="我的旅程">'+list.items.map(journeyCard).join('')+'</section>':'<section class="jx-empty gx-first-record"><div class="gx-empty-symbol">'+shellIcon('journeys',34)+'</div><h2>留一段回忆，慢慢重温</h2><p>日常散步或远方旅行，都可以成为一段旅程。<br>未整理的记录仍在“所有片刻”中。</p>'+button('创建旅程','jx-new-journey','','jx-primary')+'</section><a class="jx-field-book" href="/example/index.html"><img src="/images/v13/blue-moon-valley.jpg" alt=""><span><small>游心示例手账</small><strong>山与水之间</strong><span>翻阅三个片刻 ›</span></span></a>')+more(list,'journeys'));
+ const header='<div class="jx-canvas-topline rm-books-topline"><div><h1>我的手账</h1><p>'+ (C.deviceGuest?.()?'保存在此浏览器':'私人书架') +'</p></div>'+createBookButton(shellIcon('plus',17))+'</div>';
+ const shelves=list.items.length?'<section class="jx-journey-grid rm-shelf" aria-label="我的旅程">'+list.items.map(journeyCard).join('')+'</section>':emptyBooks(e)+(C.state.config?.demo_content_enabled===true?exampleLink():'');
+ const shortcuts='<nav class="rm-books-shortcuts" aria-label="回忆整理"><a href="#memory-search">'+shellIcon('search',17)+'所有片刻</a><a href="#memories">'+shellIcon('memories',17)+'那年今日</a><a href="#journey-shares">'+shellIcon('arrow',17)+'我的分享</a></nav>';
+ return screen('journeys',memoriesBar('journeys')+header+(list.error?errorBlock(list.error):shelves)+more(list,'journeys')+shortcuts);
+}
+async function guestArchivePage(page){
+ const list=await getList('guest-archive','/moments?limit=100'),recall=page==='memories';
+ const today=new Date(),monthDay=String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+ const query=new URLSearchParams(globalThis.location?.hash?.split('?')[1]||'').get('q')||'';
+ const term=query.trim().toLocaleLowerCase();
+ const visible=list.items.filter(note=>recall?note.local_date?.slice(5)===monthDay&&Number(note.local_date.slice(0,4))<today.getFullYear():[note.text,note.original_text,note.emotion,note.place?.name,note.place?.city,...(note.companions||[])].some(value=>String(value||'').toLocaleLowerCase().includes(term)));
+ const search=recall?'':'<form id="jx-device-search" class="rm-device-search"><label for="rm-guest-query">关键词</label><div><input id="rm-guest-query" name="q" type="search" placeholder="文字、地点或心情" value="'+e(query)+'"><button type="submit" class="rm-book-create">查找</button></div></form>';
+ return screen(page,bookToolbarLink()+heading(recall?'那年今日':'查找记录','保存在此浏览器的片刻')+search+(list.error?errorBlock(list.error):visible.length?'<section class="jx-masonry">'+visible.map(item=>momentCard(item)).join('')+'</section>':'<section class="jx-journey-empty"><p>'+(recall?'往年今天还没有留下片刻。':term?'没有找到相符的片刻。':'这里将显示你的本机记录。')+'</p></section>'));
 }
 async function recordHistoryPage(){
  const list=await getList('record-history','/moments?limit=24');
@@ -186,9 +204,13 @@ async function journeyDetail(id) {
   const writable=['owner','editor'].includes(data.role||journeyRole(item)), owner=item.customer_id===who(),cloudId=item._cloud_id||(!String(item.id).startsWith('local_')?id:null);
   const list=await getList('timeline:'+id,'/journeys/'+url(id)+'/moments?limit=24');
   const cards=list.items.map(row=>momentCard(row)).join('');
-  const content=state.mode==='days'?await daysView(item,state,writable):state.mode==='map'?placeSketch(list.items)+more(list,'timeline:'+id):list.error?errorBlock(list.error):list.items.length?(state.mode==='canvas'?canvasMarkup(id,cards):state.mode==='timeline'?timeline(list.items):`<section class="jx-masonry" aria-label="这段旅程的片刻">${cards}</section>`)+more(list,'timeline:'+id):`<section class="jx-journey-empty"><h2>这一程，还是空白。</h2><p>发生了什么，就留下一刻。</p>${writable?button('记下一刻','jx-record',id,'jx-primary'):''}</section>`;
+  const content=state.mode==='days'?await daysView(item,state,writable):state.mode==='map'?placeSketch(list.items)+more(list,'timeline:'+id):list.error?errorBlock(list.error):list.items.length?(state.mode==='canvas'?canvasMarkup(id,cards):state.mode==='timeline'?timeline(list.items):`<section class="jx-masonry" aria-label="这段旅程的片刻">${cards}</section>`)+more(list,'timeline:'+id):`<section class="jx-journey-empty rm-first-page"><span aria-hidden="true">✎</span><div><h2>第一页还空着</h2><p>写入的照片、声音和文字，会按日期排在这里。</p></div></section>`;
   const menu=`<details class="jx-collection-menu"><summary aria-label="旅程选项">•••</summary><div class="jx-context-panel">${cloudId?button('共同成员','jx-members',cloudId)+button('选择分享','jx-share-journey',cloudId):''}${owner?`<a class="jx-button" href="#assistant?journey=${url(id)}">聊聊这段旅程</a><a class="jx-button" href="#journey-plan/${url(cloudId||id)}">私人计划</a>`+button('编辑旅程','jx-edit-journey',id)+button('删除旅程','jx-delete-journey',id,'jx-text-button'):''}${cloudId?journeyServiceNotes('journey',cloudId,{writable}):''}<p>${e(item.timezone||'')} · ${owner?'我的旅程':'同行旅程'}</p></div></details>`;
-  return screen('journey',`<div class="jx-collection-head"><a class="jx-back" href="#journeys" aria-label="返回所有旅程">←</a><div class="jx-collection-identity" data-motion-key="journey-${e(id)}"><div class="jx-collection-preview jx-${colorOf(item.color)}" data-collection-preview aria-hidden="true"><span>▤</span></div><div><h1>${e(nameOf(item))}</h1><p>${e([item.destination,item.start_date?dateLabel(item.start_date):''].filter(Boolean).join(' · '))}</p></div></div>${menu}</div>${localStatus(item)}${conflictPanel(item,'journey')}<div class="jx-viewbar"><div class="jx-tabs" role="tablist" aria-label="阅读方式">${[['timeline','阅读'],['wall','画廊'],['days','日期'],['map','地点'],['canvas','空间']].map(([mode,label])=>button(label,'jx-view-'+mode,id,state.mode===mode?'is-selected':'',`role="tab" aria-selected="${state.mode===mode}"`)).join('')}</div>${writable?button('＋ 记一刻','jx-record',id,'jx-quiet-button'):''}</div>${content}`);
+  const count=Math.max(Number(item.visible_moment_count)||0,list.items.length);
+  const newest=recentlyWritten.get(id),recent=newest&&!list.items.some(note=>note.id===newest)?'<p class="rm-recent-note">刚写入手账 <a href="#moment/'+url(newest)+'">查看这一刻 ›</a></p>':'';
+  const meta=[item.destination,item.start_date?dateLabel(item.start_date):'',count+' 个片刻'].filter(Boolean).join(' · ');
+  const intro=`<header class="rm-book-detail"><div class="rm-book-top-actions">${bookToolbarLink()}${menu}</div><div class="rm-book-hero"><div data-collection-preview class="rm-book-photo" aria-hidden="true"></div><div class="rm-detail-jacket" data-motion-key="journey-${e(id)}">${jacket(item.color,nameOf(item),e)}</div><div class="rm-book-intro"><small>${owner?'我的手账':'同行手账'}</small><h1>${e(nameOf(item))}</h1><p>${e(meta)}</p>${writable?button(shellIcon('plus',16)+'写入片刻','jx-record',id,'rm-book-create'):''}</div></div></header>`;
+  return screen('journey',intro+localStatus(item)+conflictPanel(item,'journey')+`<div class="jx-viewbar rm-book-view"><div class="jx-tabs" role="tablist" aria-label="阅读方式">${[['timeline','阅读'],['wall','画廊'],['days','日期'],['map','地点'],['canvas','空间']].map(([mode,label])=>button(label,'jx-view-'+mode,id,state.mode===mode?'is-selected':'',`role="tab" aria-selected="${state.mode===mode}"`)).join('')}</div></div>${recent}${content}`);
 }
 async function momentDetail(id) {
   const {item}=await getObject('moments',id),mine=item.author_id===who();
@@ -205,6 +227,8 @@ export function isJourneyPage(page) { return ['home','moments','journeys','journ
 export async function journeyPage(page,parts=[]) {
   if(!isJourneyPage(page)) return '';
   const owner=scope(),id=parts[1]?decodeURIComponent(parts[1]):null;current={page,id};
+  if(C.deviceGuest?.()&&['memory-search','memories'].includes(page))return guestArchivePage(page);
+  if(C.deviceGuest?.()&&(isCollaborationPage(page)||isSharingPage(page)||isJourneyServicePage(page)))return screen(page,C.needLogin());
   if(isJourneyMemoryPage(page))return screen(page,await journeyMemoryPage(page,parts));
   if(isJourneyCopyPage(page))return screen(page,await journeyCopyPage(page,parts));
   if(!owner&&page==='journey-share-moderation'&&C.state.me?.staff)return screen(page,await sharingPage(page,parts));
@@ -229,15 +253,16 @@ function showDialog(title,body,details) {
   editor={...details,saved:false};C.dialog(title,body);mountJourneys();
 }
 function formFoot(label,notice='保存到你的私人档案，不会自动分享。') {
-  return `<p class="jx-privacy-notice">${e(notice)}</p><div class="jx-form-error" role="alert" aria-live="polite"></div><div class="jx-form-foot"><span class="jx-draft-state" aria-live="polite">草稿仅保留在当前设备、当前账号</span><button type="submit" class="jx-button jx-primary">${label}</button></div>`;
+  return `<p class="jx-privacy-notice">${e(notice)}</p><div class="jx-form-error" role="alert" aria-live="polite"></div><div class="jx-form-foot"><span class="jx-draft-state" aria-live="polite">自动保存草稿</span><button type="submit" class="jx-button jx-primary">${label}</button></div>`;
 }
 async function openJourney(id) {
   const owner=scope();assertOwner(owner);
-  const item=id?(await getObject('journeys',id)).item:{timezone:zone(),color:'paper'};
+  const item=id?(await getObject('journeys',id)).item:{timezone:zone(),color:'moss'};
   if(id&&item.customer_id!==owner)throw new Error('只有创建者可以编辑旅程信息');
   const saved=drafts.read(owner,'journey',id||'new'),value={...item,...saved};
-  const body=`<form id="jx-journey-form" data-owner="${e(owner)}" data-id="${e(id||'')}" data-version="${e(value.version||item.version||'')}" data-client-id="${e(value.client_id||uniqueId())}">${input('title','旅程名称（可以稍后命名）',value.title,'text','maxlength="160" placeholder="比如：沿着海岸慢慢走"')}<fieldset class="jx-color-field"><legend>封面的颜色</legend>${colors.map(color=>`<label class="jx-swatch jx-${color}"><input type="radio" name="color" value="${color}" ${value.color===color?'checked':''}><span>${colorNames[color]}</span></label>`).join('')}</fieldset><div class="jx-form-grid">${input('destination','目的地（可选）',value.destination,'text','maxlength="200"')}${input('timezone','旅程时区',value.timezone,'text','required list="jx-zones"')}${input('start_date','出发日期（可选）',value.start_date,'date')}${input('end_date','结束日期（可选）',value.end_date,'date')}</div>${zoneOptions()}${formFoot(id?'保存修改':'创建旅程')}</form>`;
-  showDialog(id?'编辑旅程':'创建旅程',body,{owner,kind:'journey',id:id||'new'});
+  const body=`<form id="jx-journey-form" class="rm-book-form" data-owner="${e(owner)}" data-id="${e(id||'')}" data-version="${e(value.version||item.version||'')}" data-client-id="${e(value.client_id||uniqueId())}"><div class="rm-cover-editor">${jacket(value.color,value.title,e)}<div>${input('title','手账名称',value.title,'text','required maxlength="160" autocomplete="off" placeholder="比如：沿着海岸慢慢走"')}</div></div><fieldset class="jx-color-field"><legend>封面的颜色</legend>${colors.map(color=>`<label class="jx-swatch jx-${color}"><input type="radio" name="color" value="${color}" ${value.color===color?'checked':''}><span>${colorNames[color]}</span></label>`).join('')}</fieldset><details class="rm-book-dates"><summary>日期与地点 <span>选填</span></summary><div class="jx-form-grid">${input('destination','目的地（可选）',value.destination,'text','maxlength="200"')}${input('timezone','旅程时区',value.timezone,'text','required list="jx-zones"')}${input('start_date','出发日期（可选）',value.start_date,'date')}${input('end_date','结束日期（可选）',value.end_date,'date')}</div></details>${zoneOptions()}${formFoot(id?'保存修改':'创建手账',C.deviceGuest?.()?'仅自己可见 · 保存在此浏览器。':'仅自己可见')}</form>`;
+  showDialog(id?'编辑手账':'新建手账',body,{owner,kind:'journey',id:id||'new'});
+  const form=q('#jx-journey-form');updateBookCover(form);form?.elements?.namedItem('title')?.focus();
 }
 async function openMove(id) {
   const owner=scope();assertOwner(owner);await syncJourneyOffline();invalidate();
@@ -258,14 +283,15 @@ async function openMoment(id='',journeyId='',date='') {
   const owner=scope();assertOwner(owner);
   const item=id?(await getObject('moments',id)).item:{};
   if(id&&item.author_id!==owner)throw new Error('只能修改自己写下的记录');
-  const draft=drafts.read(owner,'moment',id||'new'),known=objects.get('journeys:'+journeyId)?.item;
+  const draftKey=id||(journeyId?'book:'+journeyId:'new'),draft=drafts.read(owner,'moment',draftKey),known=objects.get('journeys:'+journeyId)?.item;
   if(!id&&known&&journeyRole(known)==='viewer')throw new Error('你在这段旅程中只有查看权限，可以从片刻页面记录自己的内容');
   const nowFields=!id&&!date&&!draft?{time_precision:'exact',...localTimeFields(new Date().toISOString(),item.timezone||known?.timezone||zone())}:{};
   const value={text:'',emotion:'',place_name:item.place?.name||item.place?.label||item.place?.address||'',companions:(item.companions||[]).join('、'),timezone:item.timezone||known?.timezone||zone(),time_precision:date?'day':'unknown',local_date:date,journey_id:journeyId,...item,...(item.occurred_at?localTimeFields(item.occurred_at,item.timezone):{}),...nowFields,...draft};
+  if(journeyId&&!id)value.journey_id=journeyId;
   value.province??=item.place?.province||'';value.city??=item.place?.city||'';value.location_pending??=id?!!item.location_pending:true;
   if(Array.isArray(value.companions))value.companions=value.companions.join('、');value.latitude??=item.place?.latitude??'';value.longitude??=item.place?.longitude??'';
   const choices=lists.get('journeys')||{items:[]};
-  const body=`<form id="jx-moment-form" data-owner="${e(owner)}" data-id="${e(id)}" data-version="${e(value.version||item.version||'')}" data-client-id="${e(value.client_id||uniqueId())}" data-visibility="${e(item.visibility||'private')}"><input type="hidden" name="location_pending" value="${value.location_pending}">${mediaComposerMarkup({compact:true,capture:!id})}<label class="jx-field jx-prose-field"><span class="jx-sr-only">想留下什么？</span><textarea name="text" rows="3" maxlength="20000" placeholder="此刻，想留下什么？">${e(value.text)}</textarea></label><div class="jx-compose-tools"><details class="jx-compose-option" data-compose-field="emotion" ${value.emotion?'open':''}><summary>心情${value.emotion?' · '+e(value.emotion):''}</summary><div class="jx-compose-option-body"><div class="jx-emotion-row" aria-label="心情快捷选择">${emotions.map(emotion=>button(emotion,'jx-emotion','','',`data-value="${emotion}"`)).join('')}</div>${input('emotion','也可以自己写',value.emotion,'text','maxlength="80"')}</div></details><details class="jx-compose-option" data-compose-field="place" ${value.place_name||value.latitude!==''?'open':''}><summary>地点${value.place_name?' · '+e(value.place_name):''}</summary><div class="jx-compose-option-body">${input('province','省 / 州',value.province,'text','maxlength="120" placeholder="例如：云南省"')}${input('city','城市',value.city,'text','maxlength="120" placeholder="例如：大理市"')}${input('place_name','在哪里',value.place_name,'text','maxlength="300" placeholder="手动记下一个地点"')}<div class="jx-form-grid">${input('latitude','纬度（可选）',value.latitude,'number','step="any" min="-90" max="90"')}${input('longitude','经度（可选）',value.longitude,'number','step="any" min="-180" max="180"')}</div></div></details><details class="jx-compose-option jx-more-fields" data-compose-field="time" ${value.time_precision!=='unknown'?'open':''}><summary>时间${value.local_date?' · '+e(dateLabel(value.local_date)):''}</summary><div class="jx-compose-option-body jx-form-grid"><label class="jx-field"><span>记得多准确？</span><select name="time_precision">${[['unknown','日期不详'],['day','记得哪一天'],['month','大约哪个月'],['year','大约哪一年'],['exact','记得具体时间']].map(([key,label])=>`<option value="${key}" ${value.time_precision===key?'selected':''}>${label}</option>`).join('')}</select></label><div class="jx-date-field">${input('local_date','发生日期',value.local_date,value.time_precision==='month'?'month':value.time_precision==='year'?'text':'date')}</div><div class="jx-exact-field">${input('local_time','当地时间',value.local_time,'time','step="0.001"')}</div>${input('timezone','发生地点的时区',value.timezone,'text','list="jx-zones"')}<div class="jx-exact-field">${input('utc_offset','时差（时间重复时填写）',value.utc_offset,'text','placeholder="例如 -04:00"')}</div></div></details><details class="jx-compose-option" data-compose-field="companions" ${value.companions?'open':''}><summary>同行${value.companions?' · '+e(value.companions):''}</summary><div class="jx-compose-option-body">${input('companions','同行的人（顿号或逗号分隔）',value.companions,'text')}</div></details><details class="jx-compose-option" data-compose-field="collection"><summary>放入旅程</summary><div class="jx-compose-option-body"><label class="jx-field"><span>放进哪段旅程</span><select name="journey_id" ${id?'disabled':''}>${journeyOptions(value,choices.items,known)}</select></label>${!id?'<div class="jx-picker-more"></div>':''}</div></details><details class="jx-compose-option" data-compose-field="visibility"><summary>${value.visibility==='members'?'对同行可见':'仅自己'} · 可见范围</summary><div class="jx-compose-option-body">${visibilityFields(value)}<label class="jx-check"><input type="checkbox" name="intentional_blank" ${value.intentional_blank?'checked':''}><span>特意留白，不补上文字</span></label></div></details></div>${zoneOptions()}${journeyHooks.composer?.(value)||''}${formFoot(id?'保存修改':value.visibility==='members'?'保存给同行':'私密保存',value.visibility==='members'?'只对这段旅程的当前成员可见。':'仅自己 · 保存不会自动分享。')}</form>`;
+  const body=`<form id="jx-moment-form" data-owner="${e(owner)}" data-id="${e(id)}" data-version="${e(value.version||item.version||'')}" data-client-id="${e(value.client_id||uniqueId())}" data-draft-key="${e(draftKey)}" data-book-id="${e(journeyId)}" data-book-title="${e(known?nameOf(known):'')}" data-visibility="${e(item.visibility||'private')}"><input type="hidden" name="location_pending" value="${value.location_pending}">${mediaComposerMarkup({compact:true,capture:!id})}<label class="jx-field jx-prose-field"><span class="jx-sr-only">想留下什么？</span><textarea name="text" rows="3" maxlength="20000" placeholder="此刻，想留下什么？">${e(value.text)}</textarea></label><div class="jx-compose-tools"><details class="jx-compose-option" data-compose-field="emotion" ${value.emotion?'open':''}><summary>心情${value.emotion?' · '+e(value.emotion):''}</summary><div class="jx-compose-option-body"><div class="jx-emotion-row" aria-label="心情快捷选择">${emotions.map(emotion=>button(emotion,'jx-emotion','','',`data-value="${emotion}"`)).join('')}</div>${input('emotion','也可以自己写',value.emotion,'text','maxlength="80"')}</div></details><details class="jx-compose-option" data-compose-field="place" ${value.place_name||value.latitude!==''?'open':''}><summary>地点${value.place_name?' · '+e(value.place_name):''}</summary><div class="jx-compose-option-body">${input('province','省 / 州',value.province,'text','maxlength="120" placeholder="例如：云南省"')}${input('city','城市',value.city,'text','maxlength="120" placeholder="例如：大理市"')}${input('place_name','在哪里',value.place_name,'text','maxlength="300" placeholder="手动记下一个地点"')}<div class="jx-form-grid">${input('latitude','纬度（可选）',value.latitude,'number','step="any" min="-90" max="90"')}${input('longitude','经度（可选）',value.longitude,'number','step="any" min="-180" max="180"')}</div></div></details><details class="jx-compose-option jx-more-fields" data-compose-field="time" ${value.time_precision!=='unknown'?'open':''}><summary>时间${value.local_date?' · '+e(dateLabel(value.local_date)):''}</summary><div class="jx-compose-option-body jx-form-grid"><label class="jx-field"><span>记得多准确？</span><select name="time_precision">${[['unknown','日期不详'],['day','记得哪一天'],['month','大约哪个月'],['year','大约哪一年'],['exact','记得具体时间']].map(([key,label])=>`<option value="${key}" ${value.time_precision===key?'selected':''}>${label}</option>`).join('')}</select></label><div class="jx-date-field">${input('local_date','发生日期',value.local_date,value.time_precision==='month'?'month':value.time_precision==='year'?'text':'date')}</div><div class="jx-exact-field">${input('local_time','当地时间',value.local_time,'time','step="0.001"')}</div>${input('timezone','发生地点的时区',value.timezone,'text','list="jx-zones"')}<div class="jx-exact-field">${input('utc_offset','时差（时间重复时填写）',value.utc_offset,'text','placeholder="例如 -04:00"')}</div></div></details><details class="jx-compose-option" data-compose-field="companions" ${value.companions?'open':''}><summary>同行${value.companions?' · '+e(value.companions):''}</summary><div class="jx-compose-option-body">${input('companions','同行的人（顿号或逗号分隔）',value.companions,'text')}</div></details><details class="jx-compose-option" data-compose-field="collection"><summary>放入旅程</summary><div class="jx-compose-option-body"><label class="jx-field"><span>放进哪段旅程</span><select name="journey_id" ${id||journeyId?'disabled':''}>${journeyOptions(value,choices.items,known)}</select></label>${!id?'<div class="jx-picker-more"></div>':''}</div></details><details class="jx-compose-option" data-compose-field="visibility"><summary>${value.visibility==='members'?'对同行可见':'仅自己'} · 可见范围</summary><div class="jx-compose-option-body">${visibilityFields(value)}<label class="jx-check"><input type="checkbox" name="intentional_blank" ${value.intentional_blank?'checked':''}><span>特意留白，不补上文字</span></label></div></details></div>${zoneOptions()}${journeyHooks.composer?.(value)||''}${formFoot(id?'保存修改':value.visibility==='members'?'保存给同行':'私密保存',value.visibility==='members'?'只对这段旅程的当前成员可见。':'仅自己 · 保存不会自动分享。')}</form>`;
   showDialog(id?'编辑这一刻':'记下一刻',body,{owner,kind:'moment',id:id||'new',source:item});
   if(value.auto_place&&q('#jx-moment-form'))q('#jx-moment-form').dataset.autoPlace='true';
   if(!id){mountCaptureLayout(q('#jx-moment-form'));mountTravelCapture(q('#jx-moment-form'),value);}
@@ -292,11 +318,17 @@ function saveDraft(form) {
   const owner=form.dataset.owner;if(owner!==who())return;
   const kind=form.id==='jx-moment-form'?'moment':'journey';
   const value={...readForm(form),auto_place:form.dataset.autoPlace==='true',version:Number(form.dataset.version)||undefined};
-  const persistent=drafts.write(owner,kind,form.dataset.id||'new',value);
+  const persistent=drafts.write(owner,kind,form.dataset.draftKey||form.dataset.id||'new',value);
   const status=q('.jx-draft-state',form);if(status)status.textContent=persistent?'草稿已留在当前设备 · 尚未保存到档案':'草稿暂留在本页，设备存储不可用';
 }
-export function journeyInput(el){if(journeyMemoryInput(el)||journeyCopyInput(el)||sharingInput(el))return;const form=el?.closest?.('form');saveDraft(form);}
-export async function journeyChange(el){if(journeyCopyChange(el))return true;if(sharingChange(el))return true;if(await mediaChange(el))return true;if(journeyMemoryChange(el))return true;const form=el?.closest?.('form');if(!form?.id?.startsWith('jx-'))return false;if(el.name==='time_precision')configureTime(form);if(el.name==='timezone'){const offset=form.elements.namedItem('utc_offset');if(offset)offset.value='';}if(el.name==='visibility'){const shared=fieldValue(form,'visibility')==='members',notice=q('.jx-privacy-notice',form),submit=q('button[type="submit"]',form),summary=q('[data-compose-field="visibility"] > summary',form);if(summary)summary.textContent=(shared?'对同行可见':'仅自己')+' · 可见范围';if(notice)notice.textContent=shared?'你已明确选择对这段旅程的当前有效成员可见。':'保存到你的私人档案，不会自动分享。';if(submit&&!form.dataset.id&&!form.dataset.captureMounted)submit.textContent=shared?'保存给同行':'私密保存';updateCapturePrivacy(form);}saveDraft(form);return true;}
+function updateBookCover(form){
+ if(form?.id!=='jx-journey-form')return;
+ const title=fieldValue(form,'title').trim(),cover=q('.rm-book-jacket',form),save=q('[type=submit]',form);
+ if(cover){cover.dataset.coverTone=fieldValue(form,'color')||'paper';cover.querySelector('strong').textContent=title||'游心';}
+ if(save)save.disabled=!title;
+}
+export function journeyInput(el){if(journeyMemoryInput(el)||journeyCopyInput(el)||sharingInput(el))return;const form=el?.closest?.('form');updateBookCover(form);saveDraft(form);}
+export async function journeyChange(el){if(journeyCopyChange(el))return true;if(sharingChange(el))return true;if(await mediaChange(el))return true;if(journeyMemoryChange(el))return true;const form=el?.closest?.('form');if(!form?.id?.startsWith('jx-'))return false;updateBookCover(form);if(el.name==='time_precision')configureTime(form);if(el.name==='timezone'){const offset=form.elements.namedItem('utc_offset');if(offset)offset.value='';}if(el.name==='visibility'){const shared=fieldValue(form,'visibility')==='members',notice=q('.jx-privacy-notice',form),submit=q('button[type="submit"]',form),summary=q('[data-compose-field="visibility"] > summary',form);if(summary)summary.textContent=(shared?'对同行可见':'仅自己')+' · 可见范围';if(notice)notice.textContent=shared?'你已明确选择对这段旅程的当前有效成员可见。':'保存到你的私人档案，不会自动分享。';if(submit&&!form.dataset.id&&!form.dataset.captureMounted)submit.textContent=shared?'保存给同行':'私密保存';updateCapturePrivacy(form);}saveDraft(form);return true;}
 export function mountJourneys() {
   if(!detailKeysInstalled&&globalThis.document?.addEventListener){detailKeysInstalled=true;document.addEventListener('keydown',event=>{if(event.key!=='Escape'||q('dialog[open]')||!q('.jx-focus-detail'))return;event.preventDefault();const inspector=q('.jx-detail-inspector[open]');if(inspector){inspector.open=false;q('summary',inspector)?.focus();}else q('.jx-focus-header .jx-back')?.click();});}
   mountJourneyMemory();
@@ -315,6 +347,7 @@ export function mountJourneys() {
 }
 
 export async function journeySubmit(form) {
+  if(form?.id==='jx-device-search'&&C.deviceGuest?.()){const value=fieldValue(form,'q').trim();globalThis.location.hash='#memory-search'+(value?'?q='+url(value):'');return true;}
   if(await travelContextSubmit(form))return true;
   if(await journeyMemorySubmit(form))return true;
   if(await journeyCopySubmit(form))return true;
@@ -332,7 +365,7 @@ export async function journeySubmit(form) {
       await request('/moments/'+url(id)+'/move','POST',{version:Number(form.dataset.version),journey_id:value.journey_id},owner);
       if(editor)editor.saved=true;q('dialog.jx-dialog')?.close();invalidate();C.toast('已移入旅程，仅自己可见');await redraw();return true;
     }else if(form.id==='jx-journey-form'){
-      kind='journey';const body={title:value.title,destination:value.destination||null,start_date:value.start_date||null,end_date:value.end_date||null,timezone:value.timezone,color:value.color||'paper'};
+      kind='journey';if(!value.title.trim())throw Error('请填写手账名称');const body={title:value.title.trim(),destination:value.destination||null,start_date:value.start_date||null,end_date:value.end_date||null,timezone:value.timezone,color:value.color||'paper'};
       if(body.start_date&&body.end_date)dateSpanPage(body.start_date,body.end_date,{limit:1});
       result=await request('/journeys'+(id?'/'+url(id):''),id?'PATCH':'POST',{...body,...(id?{version:Number(form.dataset.version)}:{client_id:value.client_id})},owner);
     }else if(form.id==='jx-moment-form'){
@@ -349,9 +382,10 @@ export async function journeySubmit(form) {
       await request('/journeys/'+url(id)+'/days','POST',{local_date:value.local_date,note:value.note,intentional_blank:true},owner);
       editor.saved=true;q('dialog.jx-dialog')?.close();invalidate();C.toast('已私密保留这个日期');await redraw();return true;
     }else return false;
-    drafts.remove(owner,kind,id||'new');if(editor)editor.saved=true;q('dialog.jx-dialog')?.close();invalidate();
-    C.toast(result.local_saved?'已保存在本机，联网后同步':id?'修改已保存':result.item?.visibility==='members'?'已保存，对同行可见':'已保存到私人档案');await journeyHooks.afterSave?.(kind,result.item);assertOwner(owner);
-    if(kind==='journey'&&!id){beginJourneyDialogue(result.item._cloud_id||result.item.id,result.item.title);location.hash='#assistant';return true;}
+    drafts.remove(owner,kind,form.dataset.draftKey||id||'new');if(editor)editor.saved=true;q('dialog.jx-dialog')?.close();invalidate();
+    C.toast(C.deviceGuest?.()?'已保存在此浏览器':result.local_saved?'已保存在本机，联网后同步':id?'修改已保存':result.item?.visibility==='members'?'已保存，对同行可见':'已保存到私人档案');await journeyHooks.afterSave?.(kind,result.item);assertOwner(owner);
+    if(kind==='journey'&&!id){location.hash='#journey/'+url(result.item.id);return true;}
+    if(kind==='moment'&&!id&&form.dataset.bookId){const book=result.item.journey_id||form.dataset.bookId;recentlyWritten.set(book,result.item.id);location.hash='#journey/'+url(book);}
     await redraw();
   }catch(error){formError(form,error);}
   finally{form.dataset.busy='false';controls.forEach(control=>control.disabled=false);}

@@ -4,6 +4,17 @@ export const JOURNEY_SESSION_KEY='youxin:offline-session:v1';
 const BEARER_SESSION_KEY='youxin:offline-bearer-session:v1';
 const CONFIG_KEY='youxin:public-config:v1';
 const emptyConfig=()=>({home:{destinations:[],modules:[],reward_rules:{}},local_dev:false});
+// A device journal is an IndexedDB partition, never an identity sent to the server.
+export function deviceJournalContext(context) {
+ const guestProfile={customer:{id:'device:roamind:journal',name:'本机访客'},permissions:[],staff:null};
+ const deviceGuest=()=>!context.state.me?.customer && !context.state.me?.staff;
+ const view=Object.create(context.state);
+ Object.defineProperty(view,'me',{get:()=>deviceGuest()?guestProfile:context.state.me});
+ return {...context,state:view,deviceGuest,api:(...args)=>{
+   if(deviceGuest())return Promise.reject(new Error('此服务需要登录。你的本机手账仍可记录和阅读。'));
+   return context.api(...args);
+ }};
+}
 const minimal=me=>me?.customer?.id&&typeof me.customer.id==='string'
   ? {owner:me.customer.id,name:typeof me.customer.name==='string'?me.customer.name:'旅人'} : null;
 const localMe=value=>value?.owner&&typeof value.owner==='string'

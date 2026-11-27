@@ -21,7 +21,7 @@ try{
   await page.locator('#service-demand-form').waitFor();assert.equal(await page.locator('[name=service_type]').inputValue(),'stay');
  });
  await f.step('三档手机宽度上的实际媒体面板和底部触控区',async()=>{
-  await page.goto(f.base+'/');await page.locator('dialog.sx-capture').waitFor();
+  await page.goto(f.base+'/');await page.getByRole('button',{name:'新建手账',exact:true}).waitFor();await page.locator('.sx-record-button').click();await page.locator('dialog.sx-capture').waitFor();
   for(const width of [320,390,430]){
     await page.setViewportSize({width,height:844});const dims=await page.locator('.gx-capture-choice').evaluateAll(ns=>ns.map(n=>{const r=n.getBoundingClientRect();return [r.x,r.y,r.width,r.height];}));
     assert.equal(dims.length,4);assert.equal(dims[0][1],dims[1][1]);assert.equal(dims[0][0],dims[2][0]);assert.ok(dims.every(d=>d[2]>100&&d[3]>=64));const close=await page.locator('.sx-capture-close').boundingBox();assert.ok(Math.abs(close.width-close.height)<2);measure.push({width,controls:dims,close});await shot('capture-'+width);

@@ -125,7 +125,7 @@ test('a failed support submission stays a failure rather than claiming delivered
 
 test('persistent service and tour searches use existing real query APIs and preserve filters',async()=>withHash('#services?q=旅拍',async()=>{
  const calls=[],C={esc:value=>String(value??''),icon:()=>'',money:String,api:async path=>{calls.push(path);return {items:[],total:0};}};
- const html=await serviceGateway(C);assert.equal(calls[0],'/catalog/search?q=%E6%97%85%E6%8B%8D');assert.match(html,/pt-commerce-sticky/);assert.match(html,/id="pt-service-search"/);assert.match(html,/暂时没有符合条件/);
+ const html=await serviceGateway(C);assert.equal(calls[0],'/catalog/search?q=%E6%97%85%E6%8B%8D');assert.match(html,/rm-discovery-top/);assert.match(html,/id="pt-service-search"/);assert.match(html,/暂时没有符合条件/);
  globalThis.location.hash='#tours?q=湖泊&destination=大理&budget_cents=100000';const tours=await tourBrowse(C);assert.match(tours,/id="pt-tour-search"/);assert.match(tours,/name="budget"[^>]*value="1000"/);
  await withFormData(async()=>{await profileTravelSubmit({id:'pt-tour-search',values:{q:'山谷'}},{render:async()=>{}});});
  const q=new URLSearchParams(globalThis.location.hash.split('?')[1]);assert.equal(q.get('q'),'山谷');assert.equal(q.get('destination'),'大理');assert.equal(q.get('budget_cents'),'100000');
