@@ -30,7 +30,7 @@ $resources=Join-Path $build 'resources.zip'
 $apk=Join-Path $build 'resources.apk'
 $assetDir=Join-Path $build 'visual-assets'
 $node=(Get-Command node -ErrorAction Stop).Source
-run $node @((Join-Path $PSScriptRoot 'sync-visual-assets.mjs'),'--output',$assetDir)
+run $node @((Join-Path $PSScriptRoot 'sync-visual-assets.mjs'),'--output',$assetDir,'--include-example',$ShowDemoContent.ToLowerInvariant())
 run "$tool\aapt2.exe" @('compile','--dir',"$src\res",'-o',$resources)
 run "$tool\aapt2.exe" @('link','-o',$apk,'--manifest',$manifest,'-I',$platform,'--java',$gen,'--min-sdk-version','26','--target-sdk-version','36','--version-code','20003','--version-name','2.0.3-rc1',$resources)
 [string[]]$sources=Get-ChildItem "$src\java",$gen -Recurse -Filter '*.java' | ForEach-Object FullName

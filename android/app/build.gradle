@@ -14,12 +14,18 @@ def wantsSigning = signingEnv.values().any { it }
 if (wantsSigning && (!signingEnv.values().every { it } || !serviceOrigin)) {
     throw new GradleException('Market signing requires the four signing environment variables and the production HTTPS origin.')
 }
-def assetDir = layout.buildDirectory.dir('generated/roamindAssets')
+def assetDir = layout.buildDirectory.dir('generated/roamindCommonArtwork')
 def prepareArt = tasks.register('syncVisualAssets', Exec) {
-    inputs.files(rootProject.file('sync-visual-assets.mjs'), rootProject.fileTree('native-fonts'), rootProject.file('../public/example/book.json'), rootProject.fileTree('../public/images'), rootProject.fileTree('../public/travel-icons'), rootProject.fileTree('../public/textures'), rootProject.file('../public/fonts/OFL-LongCang.txt'),rootProject.file('../docs/IMAGE-LICENSES.md'),rootProject.fileTree('../miniprogram/assets'))
+    inputs.files(rootProject.file('sync-visual-assets.mjs'), rootProject.fileTree('native-fonts'), rootProject.fileTree('../public/images'), rootProject.fileTree('../public/travel-icons'), rootProject.fileTree('../public/textures'), rootProject.file('../public/fonts/OFL-LongCang.txt'),rootProject.file('../docs/IMAGE-LICENSES.md'),rootProject.fileTree('../miniprogram/assets'))
     outputs.dir(assetDir)
-    commandLine 'node',rootProject.file('sync-visual-assets.mjs'), '--output',assetDir.get().asFile
+    commandLine 'node',rootProject.file('sync-visual-assets.mjs'), '--output',assetDir.get().asFile,'--include-example','false'
 }
+def sampleDir = layout.buildDirectory.dir('generated/roamindSampleBook')
+def sampleAssets = tasks.register('syncExampleBook', Copy) {
+    from(rootProject.file('../public')) { include 'example/book.json' }
+    into(sampleDir)
+}
+def demoByVariant = [debug: demoOverride ?: 'true', release: demoOverride ?: 'false']
 android {
     namespace 'cn.roamind.journal'
     compileSdk 36
@@ -42,9 +48,9 @@ android {
         }
     }
     buildTypes {
-        debug { resValue 'bool','show_demo_content', demoOverride ?: 'true' }
+        debug { resValue 'bool','show_demo_content', demoByVariant.debug }
         release {
-            resValue 'bool','show_demo_content', demoOverride ?: 'false'
+            resValue 'bool','show_demo_content', demoByVariant.release
             resValue 'string', 'market_service_origin', serviceOrigin
             if (wantsSigning) signingConfig signingConfigs.market
         }
@@ -56,4 +62,10 @@ android {
     }
 }
 tasks.named('preBuild').configure { dependsOn prepareArt }
+demoByVariant.each { variant, enabled ->
+    if (enabled == 'true') {
+        android.sourceSets.getByName(variant).assets.srcDir(sampleDir)
+        tasks.matching { it.name == "merge${variant.capitalize()}Assets" }.configureEach { dependsOn sampleAssets }
+    }
+}
 

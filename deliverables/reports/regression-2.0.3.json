@@ -1,0 +1,29 @@
+{
+  "tests": 997,
+  "passed": 997,
+  "failed": 0,
+  "skipped": 0,
+  "cancelled": 0,
+  "runtime": "Node 24.22.1",
+  "scope": "tests/*.test.mjs 与 operations/tests/*.test.mjs",
+  "browser": {
+    "chrome": "158.0.8127.88",
+    "edge": "158.0.4370.33"
+  },
+  "webBuild": true,
+  "operatorJourney": {
+    "tourProducts": 3,
+    "departureChoicesPerTour": 2,
+    "openDeparturesInDesk": 6,
+    "checkedRoutes": [
+      "#admin",
+      "#studio/tours",
+      "#service-admin"
+    ],
+    "viewports": [
+      390,
+      1320
+    ],
+    "pageErrors": 0
+  }
+}

@@ -1,17 +1,19 @@
-﻿param([int]$Port=4317,[switch]$NoBrowser)
+﻿param([int]$Port=4318,[switch]$NoBrowser)
 $ErrorActionPreference='Stop'
 $origin="http://127.0.0.1:$Port"
 $root=Split-Path $PSScriptRoot
 function Test-Demo {
     try {
         $health=Invoke-RestMethod "$origin/api/v1/health" -TimeoutSec 2
-        $book=Invoke-RestMethod "$origin/example/book.json" -TimeoutSec 2
-        return $health.status -eq 'ok' -and $book.moments.Count -eq 3
+        $config=Invoke-RestMethod "$origin/api/v1/config" -TimeoutSec 2
+        $tours=Invoke-RestMethod "$origin/api/v1/tours" -TimeoutSec 2
+        return $health.status -eq 'ok' -and $config.demo_content_enabled -and $tours.items.Count -ge 3 -and ($tours.items.title -match '沙溪')
     } catch { return $false }
 }
-if (!(Test-Demo)) { & (Join-Path $root '启动游心.ps1') -Port $Port }
+if (!(Test-Demo)) { & (Join-Path $root '启动游心.ps1') -Demo -Port $Port }
 if (!(Test-Demo)) { throw '本机演示服务尚未就绪。请核对启动日志和端口。' }
-if (!$NoBrowser) { Start-Process "$origin/#tours" }
+if (!$NoBrowser) { Start-Process "$origin/#journeys" }
+Write-Host "我的手账　$origin/#journeys"
 Write-Host "跟团与栏目　$origin/#tours"
 Write-Host "游心服务　$origin/#services"
 Write-Host "摄影手账　$origin/example/index.html"

@@ -1,0 +1,64 @@
+{
+  "beforeHash": "abf2d1effb6b777a37177c15c562c3560c12c6e9d319c6874e629272b8298e18",
+  "repeatPreservesDatabase": true,
+  "marker": "roamind-showcase-v203",
+  "privateMoments": 0,
+  "privateBooks": 0,
+  "demoFlag": true,
+  "tours": [
+    {
+      "title": "白水河畔看雪山（演示）",
+      "photo": "/images/v12/yulong-snow-mountain.jpg",
+      "days": 2,
+      "departures": [
+        {
+          "start": "2026-12-17",
+          "seats": 8
+        },
+        {
+          "start": "2027-01-06",
+          "seats": 8
+        }
+      ]
+    },
+    {
+      "title": "沙溪巷口的晚光（演示）",
+      "photo": "/images/v13/shaxi-old-town.jpg",
+      "days": 2,
+      "departures": [
+        {
+          "start": "2026-12-14",
+          "seats": 8
+        },
+        {
+          "start": "2027-01-03",
+          "seats": 8
+        }
+      ]
+    },
+    {
+      "title": "湖水里的倒影（演示）",
+      "photo": "/images/v13/blue-moon-valley.jpg",
+      "days": 2,
+      "departures": [
+        {
+          "start": "2026-12-11",
+          "seats": 8
+        },
+        {
+          "start": "2026-12-31",
+          "seats": 8
+        }
+      ]
+    }
+  ],
+  "project": "沙溪巷口影像室（演示）",
+  "skus": [
+    "屋檐与木窗导览（演示）",
+    "巷口人像散步（演示）"
+  ],
+  "visitorCanCreate": true,
+  "visitorPrivateApi": 401,
+  "demoProjectManager": "游心影像旅行社（演示）",
+  "passed": true
+}

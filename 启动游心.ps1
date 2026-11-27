@@ -1,4 +1,4 @@
-﻿param([switch]$Lan,[int]$Port=4317)
+﻿param([switch]$Lan,[switch]$Demo,[int]$Port=4317)
 $ErrorActionPreference='Stop'
 $root=$PSScriptRoot
 $runtimeRoot=Join-Path $env:USERPROFILE '.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe'
@@ -8,7 +8,8 @@ if([version]$version -lt [version]'24.22.0'){throw '需要 Node.js 24.22.0 或�
 $runtime=Join-Path $root 'work'
 New-Item -Type Directory -Path $runtime -Force | Out-Null
 $env:PORT=$Port
-$arguments=@('scripts/start-local.mjs')
+[string[]]$arguments=if($Demo){@('scripts/demo.mjs')}else{@('scripts/start-local.mjs')}
+if($Demo -and $Lan){throw '演示身份仅绑定本机，局域网请使用普通账号服务。'}
 if($Lan){$arguments+='--lan'}
 $pidfile=Join-Path $runtime ('local-'+$Port+'.json')
 if(Test-Path -LiteralPath $pidfile){$saved=Get-Content -Raw $pidfile|ConvertFrom-Json;$old=Get-Process -Id $saved.id -ErrorAction SilentlyContinue;if($old -and $old.StartTime.ToUniversalTime().Ticks.ToString() -eq $saved.start){throw '此端口的项目实例已在运行'}}

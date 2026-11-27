@@ -1,0 +1,54 @@
+{
+  "platform": "API 36 / Android 16",
+  "device": "roamind-203-market-qa",
+  "temporary_test_signature_only": true,
+  "input_unsigned_apk_sha256": "38f86b0781029d364874c60b1686e0b93c446ddb30be6e90c1efd753a9387f05",
+  "checks": [
+    "覆盖安装并启动；该隔离测试设备无业务数据",
+    "回忆、手账、设置、跟团均无样书入口",
+    "正式账号入口隐藏开发地址",
+    "无生产来源时明确提示，仍可本机新建",
+    "平台签名密钥未接入"
+  ],
+  "package_assets": [
+    {
+      "file": "ROAMIND-2.0.3-rc1.apk",
+      "sha256": "c95ea2c5279aa1061d90fc4a11e3c4dfe4230640a9b173e8a3c12167d642d66c",
+      "bytes": 10512423,
+      "example_book_json": true,
+      "sample_body_or_private_note_strings": 6,
+      "licensed_destination_photos": [
+        "images/v13/blue-moon-valley.jpg",
+        "images/v13/shaxi-old-town.jpg",
+        "images/v12/yuanyang-terraces.jpg",
+        "images/v12/songzanlin-monastery.jpg"
+      ]
+    },
+    {
+      "file": "ROAMIND-2.0.3-market-unsigned.apk",
+      "sha256": "38f86b0781029d364874c60b1686e0b93c446ddb30be6e90c1efd753a9387f05",
+      "bytes": 10612902,
+      "example_book_json": false,
+      "sample_body_or_private_note_strings": 0,
+      "licensed_destination_photos": [
+        "images/v13/blue-moon-valley.jpg",
+        "images/v13/shaxi-old-town.jpg",
+        "images/v12/yuanyang-terraces.jpg",
+        "images/v12/songzanlin-monastery.jpg"
+      ]
+    },
+    {
+      "file": "ROAMIND-2.0.3-market-unsigned.aab",
+      "sha256": "6507b02c3dea03e59195461d641c7a5b8890ff40e3c2325331639568690c5c77",
+      "bytes": 10548598,
+      "example_book_json": false,
+      "sample_body_or_private_note_strings": 0,
+      "licensed_destination_photos": [
+        "images/v13/blue-moon-valley.jpg",
+        "images/v13/shaxi-old-town.jpg",
+        "images/v12/yuanyang-terraces.jpg",
+        "images/v12/songzanlin-monastery.jpg"
+      ]
+    }
+  ]
+}

@@ -32,7 +32,7 @@
 
 ## 演示内容与正式服务
 
-独立演示包和 Gradle debug 默认显示样书。Gradle release 默认关闭样书。可使用 `SHOW_DEMO_CONTENT=true|false` 覆盖构建默认值，也可给 Gradle 传入 `-ProamindShowDemoContent=false`。原生各入口共用运行开关，覆盖回忆空页、书架、设置及跟团中的示例书。正式模式保留个人手账与有授权的目的地摄影手记。
+独立演示包和 Gradle debug 默认显示样书。Gradle release 默认关闭样书，并从 APK 和 AAB 的资源清单中排除样书 JSON 与三条演示手记正文。可使用 `SHOW_DEMO_CONTENT=true|false` 覆盖构建默认值，也可给 Gradle 传入 `-ProamindShowDemoContent=false`。原生各入口共用运行开关，覆盖回忆空页、书架、设置及跟团中的示例书。正式模式保留个人手账与有授权的目的地摄影手记。
 
 `android/build-market.ps1` 接受 `-ProductionOrigin https://你的正式域名` 或 `ROAMIND_PRODUCTION_ORIGIN`。市场签名由运营方提供 `ROAMIND_STORE_FILE`、`ROAMIND_STORE_PASSWORD`、`ROAMIND_KEY_ALIAS`、`ROAMIND_KEY_PASSWORD`。带业务身份的上线构建还需完成 HTTPS 后端、账号方式及对外服务的正式参数配置。已交付的市场 APK 和 AAB 待正式签名。演示 APK 使用项目既有的内部测试签名。
 

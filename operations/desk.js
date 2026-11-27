@@ -127,7 +127,8 @@ export function installOperationsDesk(route) {
     const query=new URL(c.request.url).searchParams, kind=query.get('kind'),status=query.get('status'),q=query.get('q');
     const where=['supplier_id=?'],args=[p.id];
     if(kind){if(!kinds.has(kind))fail(422,'KIND','无效分类');where.push('kind=?');args.push(kind);}
-    if(status){where.push('status=?');args.push(str(status,'状态',80));}
+    if(status==='pending_tasks' && kind==='task'){where.push("status IN ('awaiting_response','escalated','received')");}
+    else if(status){where.push('status=?');args.push(str(status,'状态',80));}
     if(q){const term=str(q,'关键词',120);where.push('(instr(title,?)>0 OR instr(id,?)>0 OR instr(note,?)>0)');args.push(term,term,term);}
     const from=' FROM ('+feed+') WHERE '+where.join(' AND ');
     const offset=num(Number(query.get('offset')||0),'分页位置',0,10000000);

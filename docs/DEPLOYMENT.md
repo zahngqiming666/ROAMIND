@@ -1,11 +1,17 @@
 # 部署与迁移
 
+## 2.0.3 独立运行包
+
+解压 ROAMIND-2.0.3-server.zip 后进入 ROAMIND 目录，使用 Node 24。包内有 Web、运营后台、API、数据库迁移和媒体服务。操作系统的运行账户须能写入工作目录。示例手账、测试数据库和测试账号没有装入该运行包。正式启动不提供演示身份，误用带演示标记的数据库会在迁移前停止。
+
+新装使用 deploy.env.example。已有服务继续使用原 DATABASE_PATH 和 PRIVATE_STORAGE_PATH，升级前一起备份数据库与媒体。PUBLIC_HTTPS_ORIGIN 填写反向代理公开的 HTTPS 源。微信登录需要同一 AppID 的服务端凭据。启用模型密钥托管时设置持久的 ROAMIND_MASTER_KEY。手机缓存的调试地址须由正式版配置取代。
+
 ## 独立 Node 服务
 
 推荐先使用单实例 Node 24 + SQLite + 私有文件目录完成真实业务试运行。需要多实例、高并发或 PostgreSQL/MySQL 时，先实现适配与一致性迁移，不要把多个独立 SQLite 文件当作共享生产数据库。
 
 ```powershell
-Copy-Item .env.example .env
+Copy-Item deploy.env.example .env
 # 在本机安全地编辑 .env；密钥只留在服务端
 node --env-file=.env scripts/bootstrap-staff.mjs --external-id staff:owner --name 游心管理员 --issue-session
 node --env-file=.env server/local.mjs --production

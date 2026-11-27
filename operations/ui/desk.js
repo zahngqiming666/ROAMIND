@@ -4,7 +4,7 @@ const esc=value=>String(value??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;
 const views={work:'业务工作台',profile:'项目资料',visit:'到访与核销',departure:'团期与名额',review:'服务反馈'};
 const kinds={task:'供应商待办',visit:'到访核销',departure:'团期',resource:'体验资源',review:'服务反馈',inquiry:'预约咨询',enrollment:'跟团报名'};
 const statuses={awaiting_response:'待回复',submitted:'已提交',open:'开放报名',closed:'已关闭',confirmed:'已确认',fulfilling:'履约中',completed:'已完成',cancelled:'已取消',reviewed:'已评价',pending_inquiry:'待询价',awaiting_supplier:'待供应商确认',bookable:'可申请预订',consultation:'可咨询',draft:'草稿',review:'待审核',returned:'已退回',published:'已发布',hidden:'已隐藏',processing:'处理中',agency_confirmed:'旅行社已确认',ordered:'已建单',active:'已核验',pending:'待核验',suspended:'已暂停',rejected:'已拒绝',unverified:'待核验',available:'可用',needs_info:'待补充'};
-const statusText=x=>statuses[x]||x;
+const statusText=x=>x==='pending_tasks'?'待处理':statuses[x]||x;
 const state={view:'work',tenant:'',me:null,work:null,profile:null,q:'',kind:'',status:'',offset:0,serial:0,cols:{day:true,amount:true,status:true},theme:localStorage.getItem('roamind.ops.theme')||'system'};
 const pending=new Map();
 function theme(){
@@ -100,13 +100,17 @@ function drawWork(){
  const labels={day:'日期',amount:'金额',status:'状态'};
  function cell(r,k){if(k==='amount')return fmtMoney(r.amount);if(k==='status')return statusText(r.status);return (r.day||'—').slice(0,10)}
  const metrics=[['待处理任务',summary('task',['awaiting_response','escalated','received'])],['待到访预约',summary('visit',['confirmed'])],['开放班期',summary('departure',['open'])]];
- $('#content').innerHTML='<section class="metrics" aria-label="项目概览">'+metrics.map(([l,n])=>'<div class="metric"><strong>'+n+'</strong><small>'+l+'</small></div>').join('')+'</section><section><div class="row-tools"><h2>业务明细</h2><div class="actions"><button id="saveFilter">保存筛选</button><button id="restoreFilter">恢复筛选</button><button id="export">导出 CSV</button>'+(state.view==='departure'&&['manager','admin'].includes(state.work.role)?'<button id="batch">批量维护名额</button>':'')+'</div></div>'+
+ $('#content').innerHTML='<section class="metrics" aria-label="项目概览">'+metrics.map(([l,n],i)=>'<button type="button" class="metric" data-work-queue="'+i+'"><small>'+l+'</small><strong>'+n+'</strong><span aria-hidden="true">↗</span></button>').join('')+'</section><section><div class="row-tools"><h2>业务明细</h2><div class="actions"><button id="saveFilter">保存筛选</button><button id="restoreFilter">恢复筛选</button><button id="export">导出 CSV</button>'+(state.view==='departure'&&['manager','admin'].includes(state.work.role)?'<button id="batch">批量维护名额</button>':'')+'</div></div>'+
  '<form class="filters" id="filters"><label>搜索<input type="search" name="q" placeholder="名称、业务编号或备注" value="'+esc(state.q)+'" maxlength="120"></label>'+
  (state.view==='work'?'<label>业务类型<select name="kind">'+options([['','全部类型'],...Object.entries(kinds)],state.kind)+'</select></label>':'')+
  '<label>状态<select name="status">'+options([['','全部状态'],...Array.from(statusesForView,s=>[s,statusText(s)])],state.status)+'</select></label><button class="primary">筛选</button></form>'+
  '<details class="columns"><summary>显示字段</summary>'+Object.entries(labels).map(([k,v])=>'<label><input type="checkbox" data-col="'+k+'" '+(state.cols[k]?'checked':'')+'>'+v+'</label>').join('')+'</details>'+
  (items.length?'<div class="scroll"><table><thead><tr><th scope="col">业务名称</th><th scope="col">类型</th>'+columns.map(k=>'<th scope="col">'+labels[k]+'</th>').join('')+'</tr></thead><tbody>'+items.map((r,i)=>'<tr><td><button class="record" data-row="'+i+'">'+esc(r.title)+'</button></td><td>'+esc(kinds[r.kind])+'</td>'+columns.map(k=>'<td class="'+(k==='status'?'status':'')+'" data-label="'+labels[k]+'">'+esc(cell(r,k))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'<div class="empty"><h3>没有符合条件的业务</h3><p>可修改筛选，或前往相应业务入口登记资源和接收需求。</p></div>')+
  '<div class="pager"><span class="meta">共 '+total+' 条 · 第 '+(Math.floor(state.offset/30)+1)+' 页</span><button id="prev" '+(!state.offset?'disabled':'')+'>上一页</button><button id="next" '+(state.offset+30>=total?'disabled':'')+'>下一页</button></div></section>';
+ document.querySelectorAll('[data-work-queue]').forEach(el=>el.onclick=()=>{
+   const queue=[['task','pending_tasks'],['visit','confirmed'],['departure','open']][Number(el.dataset.workQueue)];
+   resetFilters();state.view='work';[state.kind,state.status]=queue;load();
+ });
  bindForm('#filters',async v=>{state.q=v.q;state.status=v.status;state.kind=v.kind||'';state.offset=0;await load()});
  $('#saveFilter').onclick=()=>{remember('filter.'+state.view,{q:state.q,status:state.status,kind:state.kind});message('已保存本项目当前筛选。')};
  $('#restoreFilter').onclick=()=>{const f=recall('filter.'+state.view);if(!f){message('还没有保存过筛选。');return}Object.assign(state,{q:f.q,status:f.status,kind:f.kind,offset:0});load()};

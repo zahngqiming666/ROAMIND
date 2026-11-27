@@ -5,3 +5,22 @@
 @media(max-width:840px){body{grid-template-columns:177px minmax(0,1fr)}aside{padding:25px 12px}.split{display:block}.split section+section{border:0;padding:22px 0}}
 @media(max-width:650px){body{display:block}aside{display:grid;grid-template-columns:1fr 1.28fr;gap:12px;align-items:center;padding:14px 16px}.brand b{font-size:25px}.brand span{font-size:10px}.context label{display:none}.context select{margin:0}nav{grid-column:1/-1;display:flex;overflow:auto}nav button{white-space:nowrap;width:auto;flex:none;min-height:44px}.links,.account{grid-column:1/-1}.links{display:flex;flex-wrap:wrap;gap:4px;padding-top:8px}.links a{width:auto;padding:4px 8px}.account{display:flex;gap:6px;align-items:center}.account button{margin:0;padding:4px 8px}main{padding:20px 16px 38px}header{padding-bottom:15px;align-items:flex-start}.tools button{padding:8px}.filters label{flex:1 1 100px}.filters label:first-child{flex:1 1 100%}.metrics{margin-bottom:20px}.metric{padding:14px 0}td,th{padding:8px 5px}.record{min-height:44px}#more{grid-column:1/-1}nav{overflow:visible;flex-wrap:wrap;gap:2px}nav button{min-height:40px;padding:6px 8px;font-size:14px}#more .links{margin-top:8px}.scroll table,.scroll tbody{display:block}.scroll thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.scroll tr{display:flex;flex-wrap:wrap;gap:3px 12px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)}.scroll td{padding:0;border:none;font-size:13px}.scroll td:first-child{width:100%}.scroll td .record{font-size:15px;line-height:1.55;min-height:34px}.scroll td[data-label=日期],.scroll td[data-label=金额]{white-space:nowrap}.scroll td[data-label=金额]::before{content:'金额 ';color:var(--soft)}.optional{display:none}.row-tools{align-items:flex-start}}
 
+
+:root{--paper:#fbfaf8;--surface:#fff;--side:#f4f3ef;--sidefg:#272b26;--sel:#e7e7de;--line:#dadbd4}
+:root[data-theme=dark]{--paper:#171a18;--surface:#222723;--side:#1e241f;--sidefg:#f2f2eb;--sel:#354139;--line:#485148}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--paper:#171a18;--surface:#222723;--side:#1e241f;--sidefg:#f2f2eb;--sel:#354139;--line:#485148}}
+aside{border-right:1px solid var(--line);padding:27px 17px;gap:19px}
+.brand{align-items:center;gap:8px}.brand b{font-size:23px}.brand span{color:var(--soft);font-size:10px;letter-spacing:.14em}
+.context label,.account,.links a{color:var(--soft)}.context select{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+nav button,.links a{min-height:42px;border-radius:10px}nav button[aria-current=page]{box-shadow:none;color:var(--ink);font-weight:650}
+.links{border-color:var(--line);padding-top:8px}.account{border-top:1px solid var(--line);padding-top:14px}
+button,.button,input,select,textarea{border-radius:9px}button:hover:not(:disabled){text-decoration:none;background:var(--sel)}button.primary:hover{background:var(--red);color:var(--surface)}
+main>header{border:0;margin-bottom:8px}header h1{font-family:inherit;font-weight:650;letter-spacing:-.045em}#location{font-size:13px;margin-bottom:6px}
+.metrics{border:0;gap:14px;margin:6px 0 30px}
+.metric{position:relative;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:16px 19px;box-shadow:0 2px 6px #1f302006}
+.metric small{font-size:13px}.metric strong{display:block;margin-top:5px;font-family:inherit;font-size:32px;font-weight:600;letter-spacing:-.045em}
+.metric span{position:absolute;right:14px;top:13px;color:var(--soft)}
+.filters{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0 8px}
+.scroll{background:var(--surface);border:1px solid var(--line);border-radius:13px}table{border-collapse:collapse}.row-tools h2{font-size:20px}.record{font-weight:600}.status{font-variant-numeric:tabular-nums}
+dialog{border:1px solid var(--line);border-radius:18px;box-shadow:0 16px 60px #10181028}::backdrop{background:#17241a50}
+@media(max-width:650px){aside{padding:14px 16px;gap:9px;border-right:0;border-bottom:1px solid var(--line)}aside nav{flex-wrap:nowrap;overflow-x:auto}aside nav button{flex:none;width:auto}main{padding:18px 15px 40px}.metrics{gap:7px;margin-bottom:21px}.metric{padding:10px 8px}.metric span{display:none}.metric strong{font-size:24px}.metric small{font-size:12px}.filters{padding:10px}.brand img{width:25px;height:25px}dialog{margin:auto auto 0;width:100%;max-width:100%;max-height:85dvh;border-radius:19px 19px 0 0}}

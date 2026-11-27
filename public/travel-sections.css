@@ -53,3 +53,13 @@ body:has(.tour-detail) .yx-topbar{display:none}
 #youxin-root .rm-discovery>.rm-shelf,#youxin-root .rm-discovery>.rm-destinations{display:block;min-width:0;width:100%;box-sizing:border-box;grid-template-columns:none;padding:0;background:transparent;box-shadow:none;border:0}
 #youxin-root .rm-discovery>.rm-shelf>h2{display:block;margin:21px 0 10px;text-align:start}
 #youxin-root .rm-discovery .rm-photo-strip,#youxin-root .rm-discovery .rm-service-rail{width:auto}
+
+#youxin-root .admin-shell{background:var(--ui-bg,#fbfaf8);color:var(--ui-ink,#242824);align-items:start}
+#youxin-root .admin-side{background:var(--ui-surface,#f3f3ef);color:var(--ui-ink,#242824);box-shadow:none;border:1px solid var(--ui-line,#dcdcd6);border-radius:16px;padding:11px}
+#youxin-root .admin-side a{display:flex;align-items:center;color:var(--ui-muted,#62655f);min-height:42px;padding:7px 12px;border-radius:9px;text-decoration:none;border:0}
+#youxin-root .admin-side a.active,#youxin-root .admin-side .rm-desk-start{background:var(--ui-field,#eee);color:var(--ui-ink,#242824);font-weight:650}
+#youxin-root .admin-content{min-width:0;color:var(--ui-ink,#242824)}
+#youxin-root .admin-content .admin-toolbar h1{font:650 clamp(23px,3vw,36px)/1.25 var(--font-body,sans-serif);letter-spacing:-.03em}
+#youxin-root .admin-content .stat,#youxin-root .admin-content .listcard{border:1px solid var(--ui-line,#ddd);border-radius:14px;background:var(--ui-surface,#fff);color:var(--ui-ink,#242824);box-shadow:none}
+#youxin-root .admin-content .stat .label{color:var(--ui-muted,#62655f)}#youxin-root .admin-content .stat strong{font-variant-numeric:tabular-nums;font-family:inherit}
+@media(max-width:700px){#youxin-root .admin-shell{display:block}#youxin-root .admin-side{display:flex;flex-direction:row;overflow-x:auto;gap:5px;position:relative;inset:auto;height:auto;width:100%;margin:0 auto 12px;scrollbar-width:thin}#youxin-root .admin-side>a,#youxin-root .admin-side>span{flex:none;white-space:nowrap}#youxin-root .admin-content{width:100%;padding:12px 14px 100px}}

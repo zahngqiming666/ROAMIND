@@ -1,4 +1,4 @@
-import {cp, mkdir, readFile, writeFile} from 'node:fs/promises';
+import {cp, mkdir, readFile, writeFile, rm} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url));
@@ -6,8 +6,16 @@ const arg=process.argv.indexOf('--output');
 const dir=path.resolve(arg<0?path.join(root,'android/app/build/generated/roamindAssets'):process.argv[arg+1]);
 await mkdir(dir,{recursive:true});
 for(const group of ['images','textures','travel-icons'])await cp(path.join(root,'public',group),path.join(dir,group),{recursive:true});
-await mkdir(path.join(dir,'example'),{recursive:true});
-await cp(path.join(root,'public/example/book.json'),path.join(dir,'example/book.json'));
+const exampleArg=process.argv.indexOf('--include-example');
+const includeExample=exampleArg<0?'true':process.argv[exampleArg+1];
+if(!['true','false'].includes(includeExample))throw new Error('--include-example must be true or false');
+const sample=path.join(dir,'example/book.json');
+if(includeExample==='true'){
+    await mkdir(path.dirname(sample),{recursive:true});
+    await cp(path.join(root,'public/example/book.json'),sample);
+}else{
+    await rm(sample,{force:true});
+}
 for(const sub of ['fonts','brand','credits'])await mkdir(path.join(dir,sub),{recursive:true});
 await cp(path.join(root,'android/native-fonts/LongCang-Regular.ttf'),path.join(dir,'fonts/LongCang-Regular.ttf'));
 await cp(path.join(root,'public/fonts/OFL-LongCang.txt'),path.join(dir,'fonts/OFL-LongCang.txt'));

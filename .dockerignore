@@ -14,3 +14,5 @@ deliverables
 *.jks
 *.keystore
 *.key
+
+public/example

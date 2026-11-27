@@ -1,0 +1,92 @@
+{
+  "version": "2.0.3",
+  "distribution": "独立正式版源码",
+  "artifact": "ROAMIND-WeChat-2.0.3-production.zip",
+  "sha256": "00657c98907023552aad6bb16551f9eba12495609a69574f0261dc38734846e0",
+  "byteLength": 1840187,
+  "zipFileCount": 353,
+  "sourceArchiveUntouchedSha256": "c28e51adaced4523455dbc40647ae301c5fc604c42b2252870c83ddaa6c67e3f",
+  "checkedFrom": "解压 ZIP 至独立的微信项目目录，然后使用微信开发者工具启动",
+  "allLocalJsImportsResolve": true,
+  "all30NativeRoutesResolve": true,
+  "demoPageDataAndModulesPhysicallyRemoved": true,
+  "nativeCompilers": {
+    "wxmlFiles": 44,
+    "wxssFiles": 62,
+    "bothPassed": true
+  },
+  "productionCompile": {
+    "engine": "Tencent miniprogram-ci 2.1.31 WebProject/getCompiledResult(prod) & pack",
+    "defaultMainLimit": 2097152,
+    "packages": [
+      {
+        "name": "main",
+        "fileCount": 351,
+        "validBytes": 2072700,
+        "packedBytes": 2076930,
+        "gzipBytes": 1210921
+      },
+      {
+        "name": "memory-archive",
+        "fileCount": 6,
+        "validBytes": 127619,
+        "packedBytes": 127709,
+        "gzipBytes": 110880
+      },
+      {
+        "name": "travel-library",
+        "fileCount": 9,
+        "validBytes": 88063,
+        "packedBytes": 88189,
+        "gzipBytes": 86343
+      }
+    ],
+    "count": 366,
+    "validBytes": 2288382,
+    "packedBytes": 2292792,
+    "gzipBytes": 1409788,
+    "sha256": "0abad4be0bf7e1392296b0874f8f305502fd4a491178847512c88ac873ae0ab1"
+  },
+  "simulator": {
+    "credits": [
+      [
+        "蓝月谷",
+        "Liuxingy",
+        "CC BY-SA 4.0"
+      ],
+      [
+        "沙溪古镇",
+        "Matthieu Lelievre",
+        "CC BY-SA 2.0"
+      ],
+      [
+        "玉龙雪山",
+        "钉钉",
+        "CC BY-SA 4.0"
+      ]
+    ],
+    "transport": true,
+    "bookRoundtrip": true,
+    "cleanup": true,
+    "legacySwitchCannotEnableDemo": true,
+    "runtime": {
+      "sdk": "3.7.12",
+      "platform": "devtools",
+      "width": 390,
+      "height": 753
+    }
+  },
+  "evidence": {
+    "book.png": "275afcc4ddb3ffc1250baa7eab609726cf2cb12364862107747ecbc3c48199ed",
+    "credits.png": "00deb120d5012e7b024749e9558402aa85ff0b3ea710b06dd07c564b89524170",
+    "home.png": "407fc4ac2da0c1678d942951cd338cda7bc73578c4b2184f37c95d307e5c0609",
+    "services.png": "2d009b43757d6224b1aa05c562264ecdb853e44da3658179c57e6c31c0739d5a",
+    "tours.png": "69335f0d3ef53f471fe92cb5de9ba6153b92d658cae4e9015bd8bc493b5aa39d"
+  },
+  "remaining": [
+    "productionApiBase 待配置",
+    "生产域名及微信登录支付接入",
+    "物理手机摄像头和麦克风实录",
+    "体验版上传、微信审核和上架"
+  ]
+}

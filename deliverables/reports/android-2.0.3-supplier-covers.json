@@ -1,0 +1,40 @@
+{
+  "device": "Android 14 API 34",
+  "test": "独立 SQLite 正式模式后端 /tours → 同源相对 API 封面；原始 APK 未内置该路径；运行时同 URL 替换摄影后重新进入看见新图",
+  "synthetic_offer": true,
+  "public_route": "/api/v1/catalogue/cover-shaxi-1795741504.jpg",
+  "distinct_fetched_sha256": [
+    "578a1d53fe141a77f47b2562b99d2ce19627f7c235af1fe1f89ba6868a2fbb7e",
+    "c5dd858fd244e3a11f2f3cf7f1f10621bf7616beed3389e445d267d3277abf40"
+  ],
+  "screens": [
+    {
+      "screen": "22-后台新封面详情",
+      "bounds": [
+        0,
+        66,
+        1080,
+        973
+      ],
+      "mean_pixel_error_rgb": [
+        0.3940533151059467,
+        0.3677375256322625,
+        0.36910457963089544
+      ]
+    },
+    {
+      "screen": "23-运营替换后详情",
+      "bounds": [
+        0,
+        66,
+        1080,
+        973
+      ],
+      "mean_pixel_error_rgb": [
+        0.27648667122351334,
+        0.2713602187286398,
+        0.27648667122351334
+      ]
+    }
+  ]
+}

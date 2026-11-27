@@ -1,0 +1,133 @@
+{
+  "version": "2.0.3",
+  "verifiedWith": "微信开发者工具模拟器与 miniprogram-ci 官方生产编译",
+  "native": {
+    "bookId": "wx_1795740804068_0klw67ciye1",
+    "guest": true,
+    "momentId": "wx_1795740911329_ic2aydqgr5i",
+    "coverUsesSelectedPhoto": true,
+    "reopened": true,
+    "sameNameDistinct": "wx_1795740992981_zho566vnnep",
+    "releaseDefaultHidden": true,
+    "tours": {
+      "path": "pages/tours-home/tours-home",
+      "demoEnabled": false,
+      "category": "lake",
+      "destination": "丽江",
+      "curatedDestinationFilter": "大理",
+      "resetAll": true,
+      "realPhotoCredits": [
+        {
+          "title": "蓝月谷",
+          "author": "Liuxingy",
+          "license": "CC BY-SA 4.0"
+        },
+        {
+          "title": "沙溪古镇",
+          "author": "Matthieu Lelievre",
+          "license": "CC BY-SA 2.0"
+        },
+        {
+          "title": "玉龙雪山",
+          "author": "钉钉",
+          "license": "CC BY-SA 4.0"
+        }
+      ]
+    },
+    "services": {
+      "path": "pages/services-home/services-home",
+      "demoEnabled": false,
+      "category": "transport",
+      "results": [
+        "接送用车",
+        "包车出发"
+      ]
+    },
+    "video": {
+      "fixture": "3-second H.264 file, red first second, blue for two seconds, injected media picker only",
+      "sourceSha256": "1891c2271b9b283403571a80c45bf9ffd3bba3415c7449b91480bb368277f6c9",
+      "posterExistsInDraft": true,
+      "posterSurvivesReload": true,
+      "posterSha256": "d7dc0484987ca872b2c471b21304ba7233f2efa284013b9052bb56054cf63414",
+      "moment": "wx_1795741225771_enjutlja7v",
+      "firstFrameDimensions": [
+        320,
+        240
+      ],
+      "centerPixel": [
+        255,
+        0,
+        0
+      ]
+    },
+    "runtime": {
+      "baseLibrary": "3.7.12",
+      "platform": "devtools",
+      "devtoolsVersion": "8.0.5",
+      "screen": [
+        390,
+        753
+      ]
+    },
+    "developOptInExample": true,
+    "qaCleanup": {
+      "books": 2,
+      "moments": 2,
+      "attachments": 2,
+      "remainingVerified": true
+    }
+  },
+  "regressionTests": 105,
+  "routes": 30,
+  "sources": 353,
+  "productionCompile": {
+    "engine": "Tencent miniprogram-ci 2.1.31 WebProject/getCompiledResult(prod) & pack",
+    "defaultMainLimit": 2097152,
+    "packages": [
+      {
+        "name": "main",
+        "fileCount": 353,
+        "validBytes": 2077980,
+        "packedBytes": 2082234,
+        "gzipBytes": 1213346
+      },
+      {
+        "name": "memory-archive",
+        "fileCount": 6,
+        "validBytes": 127619,
+        "packedBytes": 127709,
+        "gzipBytes": 110880
+      },
+      {
+        "name": "travel-library",
+        "fileCount": 9,
+        "validBytes": 96534,
+        "packedBytes": 96660,
+        "gzipBytes": 89589
+      }
+    ],
+    "count": 368,
+    "validBytes": 2302133,
+    "packedBytes": 2306567,
+    "gzipBytes": 1413998,
+    "sha256": "0a3e5dee708651282bf3074b63097b56aa3c510f57004ada88e937888f287ca1"
+  },
+  "screenshots": {
+    "create.png": "7852b97097756bbf13204da38f1b9fcad69722527f565ebe15fe792dc19c72b4",
+    "empty-book.png": "89a877e5d717f4443e35ed92673c806ff246014e72a72fdf0a10accc256b0c2d",
+    "home-with-record.png": "2e1df13d707874ce9e40eb687418b0cf60b3fbc37edb1874f3018b6df624639a",
+    "home.png": "0f7c340221000f11222eb6dee367b1f4d1a4ad282c29879b41d157e3abe488ed",
+    "opt-in-example.png": "8676ca4f10f3359260e7686d62cb19353e88580a8857d13b9a118745d9f601ab",
+    "saved-book.png": "b9f59b8b1f7474bcb05e96676974847e58b4b18c9796b25109c05cf40fea2e63",
+    "services.png": "0f2d4eaab5e645cdfe0c611bda5f13bd5f6c3d661fd1bf4a7980ed997aa4f4ef",
+    "shelf.png": "cc3b1f1b40e68119fd6f06b4c6eecb79ab01006536af5471603ea596a119e5fa",
+    "tours.png": "67e1a882405e951cdccfb3c983da37292fcceb78cd79a1d4d25b02a64ecb5839",
+    "video-reopened.png": "b8ea6e25bca7a180974e8d61712960c5d2c67737b806627d01c2eccfad1eb1c6",
+    "write.png": "2334c3a2e4f7fcaa67805fbbf48e22c08517b64e30ad828dceb79ea7b4a8e648"
+  },
+  "openValidation": [
+    "实体手机录制和实际授权",
+    "生产 HTTPS 源站及微信合法域名",
+    "真实微信登录、支付、体验版上传和审核"
+  ]
+}
