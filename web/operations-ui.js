@@ -1,3 +1,4 @@
+import {staffWorkspace} from './staff-workspace.js';
 let C;
 export const initOperations=c=>{C=c};
 const e=x=>C.esc(x??''),money=x=>x==null?'暂无样本':C.money(x),percent=x=>x==null?'暂无样本':(x*100).toFixed(1)+'%';
@@ -5,7 +6,7 @@ const btn=(text,action,id='',extra='')=>C.btn(text,'ops-'+action,id,'outline',ex
 const link=(name,path)=>'<a class="btn outline" href="#'+path+'">'+name+'</a>';
 const panel=(title,body)=>'<section class="panel"><h2>'+e(title)+'</h2>'+body+'</section>';
 const table=(heads,rows)=>'<div style="overflow-x:auto"><table><thead><tr>'+heads.map(x=>'<th>'+e(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+(rows.length?'':'<p class="muted">暂无真实记录。</p>');
-const shell=(title,body)=>'<main class="page"><div class="page-heading"><span class="eyebrow">ROAMIND · 游心</span><h1>'+e(title)+'</h1></div>'+body+'</main>';
+const shell=(title,body)=>location.hash.startsWith('#operations')&&C.state.me?.staff?staffWorkspace({area:'经营分析',title:e(title),body,links:'<a href="#operations">经营总览</a><a href="#operations-channels">渠道与归因</a><a href="#operations-policies">退改政策</a><a href="#admin">平台业务</a>'}):'<main class="page"><div class="page-heading"><span class="eyebrow">ROAMIND · 游心</span><h1>'+e(title)+'</h1></div>'+body+'</main>';
 const field=(name,label,type='text',required=true)=>'<label class="field '+(type==='textarea'?'full':'')+'"><span>'+e(label)+'</span>'+(type==='textarea'?'<textarea name="'+name+'" '+(required?'required':'')+'></textarea>':'<input name="'+name+'" type="'+type+'" '+(required?'required':'')+'>')+'</label>';
 const select=(name,label,options)=>'<label class="field"><span>'+label+'</span><select name="'+name+'">'+options.map(x=>'<option value="'+e(Array.isArray(x)?x[0]:x)+'">'+e(Array.isArray(x)?x[1]:x)+'</option>').join('')+'</select></label>';
 const why=()=>field('reason','审核事实与操作说明','textarea');

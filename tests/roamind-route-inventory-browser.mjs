@@ -12,7 +12,7 @@ import {fixture as createTour} from './v12-fixture.mjs';
 import {planBody} from './journey-copy-fixture.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
-const reportFile=path.join(root,'deliverables/reports/route-inventory.json');
+const reportFile=path.join(root,'deliverables/reports/route-inventory-2.0.4.json');
 const appCode=async file=>readFile(path.join(root,'web',file),'utf8');
 const routeSources=new Map();
 function register(route,file){if(!routeSources.has(route))routeSources.set(route,new Set());routeSources.get(route).add('web/'+file)}

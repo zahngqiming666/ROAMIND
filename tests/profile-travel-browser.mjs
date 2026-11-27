@@ -64,7 +64,7 @@ try{
     await go(route);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,route+' overflows '+width);assert.equal(await page.getByText('暂时无法获取最新信息',{exact:true}).count(),0,route+' failed');
     if(route==='profile'){assert.equal(await page.locator('.pt-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),2);assert.ok(await page.locator('.pt-cover').first().evaluate(el=>parseFloat(getComputedStyle(el).borderRadius)>=24));}
     if(route==='services'||route==='tours'){
-     await page.evaluate(()=>scrollTo(0,450));await settle();const bounds=await page.locator('.pt-commerce-sticky').boundingBox(),header=await page.locator('.yx-topbar').boundingBox();assert.ok(bounds.y>=header.y+header.height-1,route+' overlaps header '+width);assert.ok(bounds.y<=header.y+header.height+20,route+' search is not sticky '+width);await page.evaluate(()=>scrollTo(0,0));
+     await page.evaluate(()=>scrollTo(0,450));await settle();const sticky=page.locator('.rm-discovery-top'),bounds=await sticky.boundingBox(),topbar=page.locator('.yx-topbar'),header=await topbar.isVisible()?await topbar.boundingBox():null;const top=header?header.y+header.height:0;assert.ok(bounds.y>=top-1,route+' overlaps header '+width);assert.ok(bounds.y<=top+20,route+' search is not sticky '+width);await page.evaluate(()=>scrollTo(0,0));
     }
     if(width===390||width===1280&&['profile','services','tours','my-orders'].includes(route)||route==='profile'&&[320,375,768].includes(width))await shot(route.replaceAll('?','-').replaceAll('=','-')+'-'+width);
     checks.push({route,width,overflow:false});

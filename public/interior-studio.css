@@ -1,0 +1,153 @@
+/* Contextual chrome is shared by the private archive and travel service screens. */
+.rm-interior-bar,.rm-reader-bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:var(--ui-bg);color:var(--ui-ink);font-size:14px;font-weight:650;max-width:1080px;margin:auto;padding:8px clamp(16px,4vw,36px);border-bottom:1px solid var(--ui-line);min-height:58px}
+.rm-interior-bar>a,.rm-reader-bar>a{color:inherit;text-decoration:none}.rm-interior-bar>a:last-child{justify-self:end;display:grid;place-items:center;width:44px;height:44px}
+.rm-return{display:inline-flex;align-items:center;gap:6px;justify-self:start;min-height:44px;font-size:13px;font-weight:520}.rm-return>span{font:30px/1 system-ui}
+.rm-interior-bar ~ main,.rm-reading-column{min-width:0}
+#youxin-root :is(.rm-book-command,.rm-note-command){display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:15px 0 12px}
+#youxin-root .rm-book-command .jx-button,#youxin-root .rm-note-command .jx-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;margin:0;border:1px solid var(--ui-line);border-radius:11px;color:var(--ui-ink);background:var(--ui-surface);box-shadow:none;font:600 14px/1.25 var(--font-body,sans-serif)}
+#youxin-root .rm-book-command .rm-book-create,#youxin-root .rm-note-command .jx-focus-edit{background:#a54243;color:white;border-color:transparent}
+#youxin-root .rm-book-view{border-bottom:1px solid var(--ui-line);padding:0;margin:0 0 20px}
+#youxin-root .rm-book-view .jx-tabs{display:flex;align-items:center;justify-content:space-between;gap:5px;border:0;box-shadow:none;border-radius:0}
+#youxin-root .rm-book-view .jx-tabs .jx-button{flex:1 0 auto;min-height:48px;padding:0 4px;color:var(--ui-muted);border-radius:0;border:0;border-bottom:3px solid transparent;background:transparent;font:550 14px var(--font-body,sans-serif);margin:0}
+#youxin-root .rm-book-view .jx-tabs .is-selected{color:var(--ui-ink);border-bottom-color:currentColor}
+#youxin-root[data-page=moment] main.jx-main{padding:0!important;width:100%;max-width:none;min-height:100dvh;background:var(--ui-bg)}
+#youxin-root .rm-reader{min-height:100dvh;max-width:none;padding:0;margin:0;border:0;border-radius:0;color:var(--ui-ink);background:var(--ui-bg);display:block}
+.rm-reader-bar{max-width:760px}.rm-reader-bar>small{justify-self:end;color:var(--ui-muted);font-size:12px;font-weight:500}
+.rm-reading-column{max-width:680px;margin:auto;padding:clamp(28px,6vw,62px) clamp(20px,5vw,38px) 80px}
+.rm-dateline{display:flex;align-items:flex-start;justify-content:space-between;margin:0 0 18px}
+.rm-note-source{display:inline-flex;align-items:center;gap:7px;padding:0 0 4px;font-size:13px;font-weight:600;color:var(--ui-muted);text-decoration:none}
+#youxin-root .rm-dateline h1{margin:7px 0;color:var(--ui-ink);font:640 clamp(25px,6vw,38px)/1.3 var(--font-body,sans-serif);letter-spacing:-.05em}
+.rm-dateline p{font-size:13px;color:var(--ui-muted);margin:0}
+#youxin-root .rm-note-stage{display:grid;gap:14px;min-width:0}
+#youxin-root .rm-reading-leaf.jx-focus-paper{position:relative;box-sizing:border-box;width:100%;min-height:0;max-width:none;order:initial;margin:0;padding:clamp(22px,6vw,40px);color:var(--ui-ink);background:var(--ui-field,var(--ui-surface));border-radius:4px 16px 16px 4px;border:1px solid var(--ui-line);border-left:3px solid #9e6958;box-shadow:none;transform:none}
+#youxin-root .rm-reading-leaf .jx-full-prose{color:var(--ui-ink);font:450 clamp(18px,4.5vw,22px)/1.85 Georgia,"Songti SC","SimSun",serif;white-space:pre-wrap;overflow-wrap:anywhere;padding:0;margin:0;max-width:none}
+#youxin-root .rm-reading-leaf:before,#youxin-root .rm-reading-leaf:after{content:none}
+.rm-emotion{margin:22px 0 0;font-size:12px;color:var(--ui-muted)}
+.rm-note-stage :is(img,video){border-radius:13px;max-width:100%;height:auto;max-height:70dvh;object-fit:contain}
+#youxin-root .rm-note-inspector{position:static;display:block;max-width:none;background:transparent;border:0;border-top:1px solid var(--ui-line);padding:0;margin:6px 0}
+#youxin-root .rm-note-inspector>summary,.rm-filters>summary,.rm-tour-fold>summary{display:flex;align-items:center;gap:8px;padding:14px 0;min-height:48px;cursor:pointer;color:var(--ui-ink);font:600 15px/1.4 var(--font-body,sans-serif);list-style:none}
+.rm-note-inspector>summary>span,.rm-filters>summary>span,.jx-share-privacy>summary>span{margin-left:auto;color:var(--ui-muted);font-size:12px;font-weight:400}
+.rm-note-inspector>summary:after,.rm-filters>summary:after,.rm-tour-fold>summary:after{content:'⌄';font:20px/1 system-ui;color:var(--ui-muted)}
+.rm-note-inspector[open]>summary:after,.rm-filters[open]>summary:after,.rm-tour-fold[open]>summary:after{transform:rotate(180deg)}
+.rm-note-facts h2{font-size:18px}.rm-note-facts pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#youxin-root .jx-memory-nav{display:flex;flex-wrap:nowrap;gap:16px;overflow-x:auto;padding:0 0 4px;border-bottom:1px solid var(--ui-line);scrollbar-width:thin}
+#youxin-root .jx-memory-nav a{flex:none;display:inline-flex;align-items:center;min-height:44px;border:0;border-radius:0;background:none;color:var(--ui-muted);font-size:13px;padding:0}
+#youxin-root .jx-memory-nav [aria-current=page]{color:var(--ui-ink);font-weight:650;border-bottom:2px solid currentColor}
+#youxin-root .jx-memory-search{padding:0;border:0;border-radius:0;box-shadow:none;background:none}
+.rm-search-line{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px}
+.rm-search-line .jx-field{min-width:0}.rm-search-line .jx-field span{font-size:13px}
+#youxin-root .rm-search-line .jx-button{height:48px;min-width:66px;margin:0;padding:0 13px;color:#fff;background:#a54243;border:0;border-radius:12px;font-size:14px}
+#youxin-root .rm-search-line input{width:100%;height:48px;padding-inline:13px;background:var(--ui-field);border-radius:12px;border:1px solid var(--ui-line)}
+#youxin-root .rm-filters{padding:0;margin:12px 0 0;border-block:1px solid var(--ui-line);background:transparent;border-radius:0}
+#youxin-root .rm-filters>summary{padding:8px 0;display:flex}
+#youxin-root .jx-memory-result-count{font-size:18px;font-weight:650;color:var(--ui-ink);margin:25px 0 12px}
+#youxin-root .jx-memory-selection-tools{border:0;border-radius:9px;padding:12px;background:var(--ui-field)}
+.rm-profile-shortcuts{margin:30px 0 12px;padding:18px 0;border-block:1px solid var(--ui-line)}
+.rm-profile-shortcuts h2{margin:0 0 12px;font-size:19px;color:var(--ui-ink)}.rm-profile-shortcuts nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.rm-profile-shortcuts a{display:grid;justify-items:center;gap:4px;text-decoration:none;color:var(--ui-ink);font-size:12px}
+.rm-profile-shortcuts img{width:44px;height:44px;object-fit:contain}
+#youxin-root .rm-order-empty{text-align:center;margin:5vh auto 30px;padding:20px 12px;color:var(--ui-ink)}
+.rm-order-empty img{width:94px;height:94px;object-fit:contain}.rm-order-empty h2{margin:14px 0 4px;font-size:21px}.rm-order-empty p{font-size:14px;color:var(--ui-muted)}
+.rm-order-empty a{display:inline-flex;align-items:center;min-height:44px;color:var(--ui-ink);font-weight:600}
+#youxin-root :is(.pt-settings-page,.pt-orders) .pt-section-heading>a[href="#profile"]{display:none}
+#youxin-root .pt-settings-page .pt-settings>section,#youxin-root .pt-account-management{padding-block:20px;border-block-start:1px solid var(--ui-line)}
+#youxin-root .service-page .page-heading{background:transparent;border:0;box-shadow:none;border-radius:0;padding:0;margin:0 0 20px}
+#youxin-root .service-page .page-heading h1{font:650 clamp(26px,5vw,38px)/1.25 var(--font-body,sans-serif);color:var(--ui-ink);letter-spacing:-.045em}
+#youxin-root .service-page .page-heading p{color:var(--ui-muted);font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+#youxin-root .service-page .service-context{position:static;box-shadow:none;background:var(--ui-field);border:1px solid var(--ui-line);border-radius:14px;padding:2px 6px;margin:0 0 14px}
+#youxin-root #service-demand-form{margin:0;padding:0;background:transparent;border:0;box-shadow:none}
+.rm-service-group{padding:18px 0;border-bottom:1px solid var(--ui-line)}
+#youxin-root .rm-service-group h2,.rm-reservations h2{font:650 18px/1.4 var(--font-body,sans-serif);color:var(--ui-ink);margin:0 0 12px}
+#youxin-root #service-demand-form .service-type-pills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0}
+#youxin-root #service-demand-form .service-type-pills>button{height:44px;min-width:0;padding:0 4px;margin:0;background:var(--ui-surface);border:1px solid var(--ui-line);color:var(--ui-ink);border-radius:10px;font-size:13px}
+#youxin-root #service-demand-form .service-type-pills>.active{border-color:#a54243;background:color-mix(in srgb,#aa5050 10%,var(--ui-bg));color:var(--ui-ink);box-shadow:inset 0 0 0 1px #a54243}
+#youxin-root #service-demand-form .service-details{background:transparent;border:0;border-bottom:1px solid var(--ui-line);border-radius:0;padding:0}
+#youxin-root #service-demand-form .service-details>summary{min-height:52px;padding:14px 0;font-size:15px;font-weight:600}
+.service-details summary small{font-weight:400;color:var(--ui-muted);margin-inline-start:5px}.service-details[open]>.formgrid{padding:4px 0 18px}
+.rm-tour-contents{display:flex;gap:18px;align-items:center;border-block:1px solid var(--ui-line);margin:0 0 22px}
+#youxin-root .rm-tour-contents button{min-height:48px;border:0;background:transparent;color:var(--ui-ink);padding:0 2px;margin:0;font:600 14px var(--font-body,sans-serif)}
+.rm-tour-fold{border-top:1px solid var(--ui-line);border-radius:0;scroll-margin:18px;padding:0;box-shadow:none;background:transparent}
+.rm-tour-fold>summary{justify-content:space-between;font-size:18px}.rm-tour-fold>div{padding-bottom:15px}.rm-tour-fold h4{margin:16px 0 4px}.rm-tour-fold p{margin:4px 0;line-height:1.75}
+#youxin-root .rm-chat-starters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:560px;margin:24px auto}
+#youxin-root .rm-chat-starters button{position:relative;display:flex;flex-flow:column;align-items:flex-start;gap:9px;min-width:0;padding:12px 8px 12px 11px;margin:0;background:var(--ui-field);color:var(--ui-ink);border:1px solid var(--ui-line);border-radius:14px;box-shadow:none;text-align:left;font:550 13px/1.4 var(--font-body,sans-serif)}
+.rm-chat-starters img{width:40px;height:40px;object-fit:contain}.rm-chat-starters b{position:absolute;right:9px;top:9px;color:var(--ui-muted);font-size:12px}
+.rm-share-intro{display:flex;align-items:center;gap:12px;padding:14px;background:var(--ui-field);color:var(--ui-ink);border-radius:14px}
+.rm-share-intro img{width:48px;height:48px;object-fit:contain}.rm-share-intro h3,.rm-share-intro p{margin:2px 0}.rm-share-intro p{font-size:13px;color:var(--ui-muted)}
+#jx-share-form .rm-form-section,#jx-share-form .jx-share-selection-heading h3{margin:20px 0 8px;font:650 17px/1.5 var(--font-body,sans-serif)}
+#jx-share-form .jx-share-privacy{padding:4px 0;background:transparent;border:0;border-block:1px solid var(--ui-line);border-radius:0}
+#jx-share-form .jx-share-privacy>summary{display:flex;align-items:center;min-height:48px;gap:6px;font-weight:600}
+#jx-share-form .jx-share-select-row{border:1px solid var(--ui-line);border-radius:12px;padding:14px;background:var(--ui-surface)}
+#jx-share-form .jx-share-select-row:has(input[name=selected]:checked){border-color:#a54243}
+@media(max-width:420px){.rm-interior-bar,.rm-reader-bar{padding-block:3px;min-height:50px}.rm-chat-starters{gap:6px}.rm-note-stage video{width:100%}.rm-reading-column{padding-inline:16px}.rm-search-line{grid-template-columns:minmax(0,1fr) auto}}
+@media(min-width:700px){#youxin-root .service-page:has(#service-demand-form),#youxin-root .pt-settings-page{max-width:780px;margin-inline:auto}#youxin-root #service-demand-form .service-type-pills{grid-template-columns:repeat(7,1fr)}.rm-service-group .field:has(textarea){grid-column:1/-1}}
+@media(prefers-reduced-motion:no-preference){.rm-note-command button,.rm-book-command button,.rm-chat-starters button{transition:background-color .16s,border-color .16s}.rm-note-command button:active,.rm-book-command button:active,.rm-chat-starters button:active{transform:translateY(1px)}}
+#youxin-root .rm-reader .rm-reader-bar{position:static;inset:auto;height:auto;display:grid;background:var(--ui-bg);padding:7px clamp(16px,4vw,36px);border-bottom:1px solid var(--ui-line)}
+#youxin-root .rm-reader .rm-reader-bar .rm-return{border:0;border-radius:0;background:none;color:var(--ui-ink);width:auto;height:auto;min-width:44px;margin:0;padding:0}
+#youxin-root .rm-reader .rm-note-stage{display:grid;padding:0;min-height:0;justify-content:stretch;background:transparent}
+#youxin-root .rm-reader .rm-reading-leaf .jx-full-prose{color:var(--ui-ink);font:450 clamp(18px,4.5vw,22px)/1.85 Georgia,"Songti SC","SimSun",serif}
+#youxin-root .rm-reader .rm-note-command{position:static;inset:auto;transform:none;width:100%;border:0;border-radius:0;box-shadow:none;background:transparent;padding:14px 0 10px}
+dialog.jx-dialog #jx-moment-form[data-id]:not([data-id=""]){display:block}
+.rm-edit-intro{display:flex;justify-content:space-between;align-items:baseline;gap:12px;color:var(--ui-ink);margin:2px 0 9px}
+.rm-edit-intro span,.rm-edit-group{font:650 16px/1.4 var(--font-body,sans-serif)}
+.rm-edit-intro small{font-size:11px;color:var(--ui-muted)}
+.rm-edit-group{margin:20px 0 8px;color:var(--ui-ink)}
+dialog.jx-dialog #jx-moment-form:not([data-id=""]) .jx-prose-field textarea{width:100%;min-height:112px;border:1px solid var(--ui-line);border-radius:12px;background:var(--ui-field);color:var(--ui-ink);padding:13px;font:400 16px/1.8 var(--font-body,sans-serif)}
+dialog.jx-dialog #jx-moment-form:not([data-id=""]) .jx-compose-tools{display:flex;flex-flow:column;align-items:stretch;gap:0;padding:0;border-top:1px solid var(--ui-line)}
+dialog.jx-dialog #jx-moment-form:not([data-id=""]) .jx-compose-option{border:0;border-bottom:1px solid var(--ui-line);border-radius:0;padding:0;background:transparent;box-shadow:none}
+dialog.jx-dialog #jx-moment-form:not([data-id=""]) .jx-compose-option>summary{display:flex;align-items:center;justify-content:space-between;min-height:47px;padding:8px 0;background:none;border:0;border-radius:0;list-style:none;color:var(--ui-ink);font-size:14px}
+dialog.jx-dialog #jx-moment-form:not([data-id=""]) .jx-compose-option>summary:after{content:'⌄';color:var(--ui-muted);font:17px/1 system-ui}
+dialog.jx-dialog #jx-moment-form:not([data-id=""]) .jx-compose-option[open]>summary:after{transform:rotate(180deg)}
+dialog.jx-dialog #jx-moment-form:not([data-id=""]) .jx-compose-option-body{padding:5px 0 14px}
+dialog.jx-dialog #jx-moment-form:not([data-id=""]) .jx-media-tools{display:flex;gap:8px;padding:0;flex-wrap:wrap}
+dialog.jx-dialog #jx-moment-form:not([data-id=""]) .jx-media-tools .jx-button{min-height:44px;margin:0;border:1px solid var(--ui-line);border-radius:10px;background:var(--ui-field);color:var(--ui-ink);padding:8px 12px;font-size:13px}
+#youxin-root .dialogue-reading:has(.rm-chat-starters){width:min(100%,640px);margin:0 auto;padding:clamp(16px,4vh,36px) 22px 100px}
+#youxin-root .dialogue-reading .bubble[data-welcome=true]:has(.rm-assistant-object){display:block;max-width:100%;padding:0;margin:0 auto 22px;background:transparent;border:0;box-shadow:none;color:var(--ui-ink)}
+.rm-assistant-object{width:56px;height:56px;object-fit:contain;margin:2px 0 10px}
+#youxin-root .bubble[data-welcome=true]:has(.rm-assistant-object) .dialogue-speaker{display:none}
+#youxin-root .bubble[data-welcome=true]:has(.rm-assistant-object)>div{font:630 clamp(21px,5vw,30px)/1.48 var(--font-body,sans-serif);max-width:19em;letter-spacing:-.035em}
+#youxin-root .rm-chat-starters{display:block;max-width:none;margin:16px 0}
+#youxin-root .rm-chat-starters button{display:grid;grid-template-columns:38px minmax(0,1fr) 24px;align-items:center;width:100%;min-height:65px;padding:8px 0;margin:0;gap:11px;border:0;border-bottom:1px solid var(--ui-line);box-shadow:none;background:transparent;border-radius:0}
+.rm-chat-starters button small{display:block;color:var(--ui-muted);font-weight:400;font-size:12px;margin-top:3px}
+.rm-chat-starters button b{position:static;justify-self:end;font-size:16px}
+#youxin-root .rm-settings-identity{display:flex;align-items:center;gap:14px;text-align:left;width:100%;margin:0 0 22px;padding:16px 14px;border:1px solid var(--ui-line);border-radius:16px;background:var(--ui-field);color:var(--ui-ink)}
+.rm-settings-identity .rm-identity-avatar{width:48px;height:48px;object-fit:cover;border-radius:50%}
+.rm-settings-identity>svg:last-child{margin-left:auto;color:var(--ui-muted)}.rm-settings-identity strong,.rm-settings-identity small{display:block}
+.rm-settings-identity strong{font-size:17px}.rm-settings-identity small{font-size:12px;color:var(--ui-muted);margin-top:4px}
+#youxin-root .service-page:has(#service-demand-form)>.page-heading{position:relative;margin:4px 0 16px;background:transparent}
+#youxin-root #service-demand-form .service-type-pills>button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;height:auto;min-height:65px;padding:5px}
+.service-type-pills>button img{width:30px;height:30px;object-fit:contain}
+#youxin-root [data-journey-screen=journey] .jx-timeline .jx-note-paper{min-height:0;aspect-ratio:auto;transform:none;box-shadow:none;clip-path:none;mask:none;background:var(--ui-field);border:1px solid var(--ui-line);border-left:2px solid #a56d59;border-radius:4px 13px 13px 4px;color:var(--ui-ink)}
+#youxin-root [data-journey-screen=journey] .jx-timeline .jx-note-paper::before,#youxin-root [data-journey-screen=journey] .jx-timeline .jx-note-paper::after{display:none}
+#youxin-root [data-journey-screen=journey] .jx-timeline .jx-note-paper .jx-note-content{min-height:0;padding:16px 18px;color:var(--ui-ink)}
+#youxin-root [data-journey-screen=journey] .jx-timeline .jx-note-paper .jx-label-paper{font:450 16px/1.8 Georgia,"Songti SC","SimSun",serif;background:none;box-shadow:none;color:var(--ui-ink)}
+#youxin-root [data-journey-screen=journey] .jx-time-group>h3{color:var(--ui-muted);font-size:13px;letter-spacing:0;margin:0 0 9px}
+#youxin-root.yx-shell:has(>.rm-interior-bar){padding-top:env(safe-area-inset-top,0px)!important}
+#youxin-root[data-page=service-request] main.service-page>.page-heading{padding:6px 0!important;background:transparent!important;box-shadow:none!important;border:0!important}
+#youxin-root .rm-reader .rm-reader-bar .rm-return.jx-back{display:inline-flex;align-items:center;justify-content:flex-start;gap:6px;min-height:44px;white-space:nowrap;position:static;font:550 13px/1.2 var(--font-body,sans-serif)}
+#youxin-root .rm-reader .rm-reader-bar .rm-return.jx-back span{display:inline;font:26px/1 var(--font-body,sans-serif)}
+#youxin-root #service-demand-form.panel{background:transparent!important;border:0!important;box-shadow:none!important}
+#youxin-root[data-page=service-request] main.service-page>.page-heading .form-actions{margin-top:8px}
+#youxin-root[data-page=service-request] main.service-page>.page-heading .form-actions a{display:inline-flex;align-items:center;min-height:44px;padding:0;background:none!important;border:0!important;border-radius:0;color:var(--ui-ink);font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.rm-order-summary{padding:18px 0;border-bottom:1px solid var(--ui-line)}.rm-order-summary h1{font:650 clamp(24px,5vw,36px)/1.35 var(--font-body,sans-serif);margin:12px 0;color:var(--ui-ink)}
+.rm-order-summary dl,.rm-booking-facts{display:grid;gap:8px;margin:16px 0}.rm-order-summary dl>div,.rm-booking-facts>div{display:grid;grid-template-columns:66px minmax(0,1fr);gap:8px;font-size:14px;line-height:1.5}
+.rm-order-summary dt,.rm-booking-facts dt{color:var(--ui-muted)}.rm-order-summary dd,.rm-booking-facts dd{margin:0;color:var(--ui-ink);font-weight:550;overflow-wrap:anywhere}
+.rm-order-tools{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 22px}.rm-order-tools a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--ui-line);border-radius:10px;color:var(--ui-ink);text-decoration:none;font-size:14px}
+#youxin-root [data-journey-screen=journey-plan] .jx-plan-paper{background:var(--ui-bg);color:var(--ui-ink);box-shadow:none;border:1px solid var(--ui-line);border-radius:16px;overflow:hidden}
+#youxin-root [data-journey-screen=journey-plan] .jx-plan-paper>header{padding:22px;border-bottom:1px solid var(--ui-line);background:var(--ui-field);color:var(--ui-ink)}
+#youxin-root [data-journey-screen=journey-plan] .jx-plan-paper>header h1{font:650 clamp(23px,4.7vw,34px)/1.4 var(--font-body,sans-serif);color:var(--ui-ink)}
+#youxin-root [data-journey-screen=journey-plan] .jx-plan-stop,#youxin-root [data-journey-screen=journey-plan] .jx-plan-stops>li{padding:15px 0;margin:0;border:0;border-top:1px solid var(--ui-line);background:none;border-radius:0}
+#youxin-root :is([data-journey-screen=journey-invites],[data-journey-screen=journey-services],[data-journey-screen=journey-shares]) .jx-heading{padding-top:8px;margin-bottom:20px}
+#youxin-root :is([data-journey-screen=journey-invites],[data-journey-screen=journey-services],[data-journey-screen=journey-shares]) .jx-heading h1{font:640 clamp(25px,5vw,36px)/1.3 var(--font-body,sans-serif);color:var(--ui-ink)}
+#youxin-root :is(.jx-account-id,.jx-share-card,.jx-grant-row,.jx-plan-preferences,.jx-account-card){overflow-wrap:anywhere}
+#youxin-root .rm-interior-bar>.yx-assistant-entry{position:relative;inset:auto;display:grid;place-items:center;width:44px;height:44px;margin:0;padding:0;border:0;background:transparent;color:var(--ui-ink);box-shadow:none}
+dialog.jx-dialog[open]:has(.rm-edit-scroll){display:flex;flex-direction:column;max-height:94dvh;overflow:hidden}
+dialog.jx-dialog:has(.rm-edit-scroll) .dialog-head{position:static;flex:none}
+dialog.jx-dialog:has(.rm-edit-scroll) .dialog-body{min-height:0;display:flex;flex-direction:column;overflow:hidden}
+dialog.jx-dialog #jx-moment-form:not([data-id=""]):has(.rm-edit-scroll){display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.rm-edit-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:3px 2px 16px;scroll-padding-block:10px}
+dialog.jx-dialog #jx-moment-form .rm-edit-foot{position:static;inset:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;min-height:62px;border-top:1px solid var(--ui-line);padding:7px 0 max(7px,env(safe-area-inset-bottom));margin:0;background:var(--ui-bg)}
+dialog.jx-dialog #jx-moment-form .rm-edit-foot .jx-privacy-notice{padding:0;margin:0 0 2px;border:0;background:none;color:var(--ui-ink);font-size:12px;line-height:1.45}
+dialog.jx-dialog #jx-moment-form .rm-edit-foot .jx-draft-state{font-size:11px;color:var(--ui-muted)}
+dialog.jx-dialog #jx-moment-form .rm-edit-foot button{flex:none;margin:0;min-height:44px}
+dialog.jx-dialog #jx-moment-form:has(.rm-edit-scroll)>.jx-form-error:empty{display:none}
+#youxin-root .tour-detail-hero>.rm-tour-assistant{position:absolute;inset:12px 12px auto auto;display:inline-flex;align-items:center;justify-content:center;width:auto;height:44px;padding:0 14px;margin:0;border:0;border-radius:22px;z-index:3;background:rgba(255,255,255,.94);color:#272321;text-decoration:none;font-size:13px;font-weight:600}

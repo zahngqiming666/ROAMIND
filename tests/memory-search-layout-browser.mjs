@@ -62,7 +62,7 @@ try{
   await f.shot('search-mobile-results');
  });
  await f.step('Invalid date range gives visible feedback; clearing restores every filter',async()=>{
-  await form.locator('[name=from]').fill('2024-03-01');
+  await form.locator('.rm-filters > summary').click(); await form.locator('[name=from]').fill('2024-03-01');
   await form.locator('button[type=submit]').click();
   await page.getByText('结束日期不能早于开始日期',{exact:true}).waitFor();
   assert.ok(await form.locator('button[type=submit]').isEnabled());

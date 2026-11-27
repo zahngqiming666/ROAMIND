@@ -2,8 +2,8 @@ import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {browserFixture} from './journey-browser-fixture.mjs';
-const f=await browserFixture('journal-create-2.0.3',14873,{viewport:{width:390,height:844}});
-const {page}=f,shots=new URL('../deliverables/screenshots/web-2.0.3/',import.meta.url);
+const f=await browserFixture('journal-create-2.0.4',14873,{viewport:{width:390,height:844}});
+const {page}=f,shots=new URL('../deliverables/screenshots/web-2.0.4/',import.meta.url);
 fs.mkdirSync(shots,{recursive:true});
 const shot=async(name)=>{if(!await page.locator('dialog[open]').count())await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await page.locator('#toast.show').waitFor({state:'hidden'});fs.writeFileSync(new URL(name+'.png',shots),await page.screenshot({animations:'disabled'}));};
 const ensureWidth=async(width)=>{await page.setViewportSize({width,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'no horizontal page overflow at '+width);};
@@ -74,5 +74,5 @@ try{
   await page.reload();await page.getByText('湖边的晚霞',{exact:true}).first().waitFor();
  });
  await f.finish();
-}catch(error){console.error("UI:",(await page.locator("body").innerText()).slice(-2200));throw error;}finally{await f.close();fs.mkdirSync(new URL('../deliverables/reports/',import.meta.url),{recursive:true});fs.writeFileSync(new URL('../deliverables/reports/journal-web-2.0.3.json',import.meta.url),JSON.stringify(f.report,null,2));}
+}catch(error){console.error("UI:",(await page.locator("body").innerText()).slice(-2200));throw error;}finally{await f.close();fs.mkdirSync(new URL('../deliverables/reports/',import.meta.url),{recursive:true});fs.writeFileSync(new URL('../deliverables/reports/journal-web-2.0.4.json',import.meta.url),JSON.stringify(f.report,null,2));}
 

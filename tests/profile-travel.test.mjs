@@ -19,7 +19,7 @@ test('profile counts use the full server collection and safely render authorized
  const html=await profilePage(C);
  assert.match(html,/<strong>125<\/strong> 段旅行/);assert.match(html,/<strong>52<\/strong> 份珍藏/);
  assert.match(html,/旅人 &lt;林&gt;/);assert.match(html,/&lt;script&gt;trip&lt;\/script&gt;/);assert.doesNotMatch(html,/<script>|粉丝|正在关注/);
- assert.match(html,/data-media-id="media&quot;&lt;id&gt;"/);assert.match(html,/3 个片刻/);assert.doesNotMatch(html.replace(/<img[^>]*data-profile-avatar[^>]*>/g,''),/<img[^>]*src=/);
+ assert.match(html,/data-media-id="media&quot;&lt;id&gt;"/);assert.match(html,/3 个片刻/);assert.doesNotMatch(html.replace(/<img[^>]*data-profile-avatar[^>]*>/g,'').replace(/<img src="\/travel-icons\/(?:calendar|bell|compass|van)\.png" alt="">/g,''),/<img[^>]*src=/);
  assert.match(html,/href="#memories">我的回忆/);assert.match(html,/href="#profile\?view=ours" aria-label="分享与同行"/);assert.doesNotMatch(html,/>我们的回忆</);assert.match(html,/data-action="pt-edit-profile"/);assert.match(html,/href="#profile-settings" aria-label="设置"/);assert.match(html,/data-action="pt-open-appearance"/);assert.match(html,/data-action="pt-more"/);assert.match(html,/data-journey-screen="profile"/);assert.doesNotMatch(html,/pt-toolbar|pt-brand-search/);
  assert.doesNotMatch(appHeader('profile',C.state),/yx-topbar/);
 }));

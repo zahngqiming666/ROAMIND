@@ -23,13 +23,33 @@ const destinations=[['moments','回忆'],['tours','跟团'],['services','游心�
 export function shellArea(page){if(['home','moments','moment','record-history'].includes(page))return 'moments';if(page==='journeys'||page.startsWith('journey-')||page==='journey'||page.startsWith('memor'))return 'journeys';if(['profile','profile-settings','my-orders','privacy','journal-settings'].includes(page))return 'profile';if(['admin','studio','operations','service-admin','content-admin','supplier'].includes(page))return 'work';if(page==='tours'||page.startsWith('tour-')||page==='tour')return 'tours';return 'services';}
 function routeLink(key,label,active,customer){return `<a class="yx-dock-item ${active===key?'is-current':''}" href="#${key}" aria-label="${label}" title="${label}" ${active===key?'aria-current="page"':''}>${key==='profile'?avatarMarkup(customer,'yx-dock-avatar'):dockIcon(key)}<span>${label}</span></a>`;}
 export function appHeader(page,state){
- if(page==='moment'||page==='assistant'||page==='profile')return '<a class="yx-skip" href="#yx-main">跳到内容</a>';
+ if(page==='moment'||page==='assistant'||page==='profile'||page==='tour')return '<a class="yx-skip" href="#yx-main">跳到内容</a>';
+ const unread=Number.isSafeInteger(state?.assistantUnreadCount)&&state.assistantUnreadCount>0?state.assistantUnreadCount:0;
+ const contextual={
+  'profile-settings':['profile','我的','设置'], 'profile-support':['profile','我的','联系与帮助'], 'my-orders':['profile','我的','我的订单'],
+  'privacy':['profile-settings','设置','隐私授权'], 'messages':['profile','我的','消息'], 'tickets':['profile-support','联系与帮助','投诉与建议'],
+  'reviews':['profile','我的','我的评价'], 'trips':['profile','我的','行程档案'], 'service-orders':['profile','我的','在地预约'],
+  'tour-records':['profile','我的','跟团记录'], 'tour-order':['tour-records','跟团记录','跟团订单'], 'service-order':['service-orders','在地预约','预约详情'],
+  'service-request':['services','游心服务','预约需求'], 'travel-records':['profile','我的','旅行安排'], 'journey-shares':['journeys','手账','分享管理'],
+  'memories':['profile','我的','我的回忆'], 'memory':['memories','我的回忆','整理稿'], 'memory-search':['memories','我的回忆','查找片刻'],
+  'memory-settings':['memories','我的回忆','回忆偏好'], 'memory-year':['memories','我的回忆','年度回望'], 'memory-exports':['memories','我的回忆','我的导出'],
+  'memory-import':['memories','我的回忆','导入片刻'], 'journey-invites':['profile?view=ours','分享与同行','共同旅程'],
+  'journey-invite':['journey-invites','共同旅程','邀请详情'], 'journey-services':['profile','我的','服务关联与收藏'],
+  'journey-plan':['journeys','手账','私人计划'], 'journey-copy':['journeys','手账','复用计划'],
+  'journey-share-view':['journey-shares','分享管理','分享内容'], 'journey-share-report':['journey-shares','分享管理','内容反馈'],
+  'catalog':['services','游心服务','在地体验'], 'media-library':['profile','我的','业务附件'],
+  'payment':['my-orders','我的订单','支付与核验'], 'tour-aftercare':['tour-records','跟团记录','跟团售后'],
+  'my-discoveries':['profile','我的','我的发现'], 'rewards':['profile','我的','奖励记录']
+ }[page];
+ if(contextual){
+  const [href,parent,label]=contextual;
+  return '<header class="rm-interior-bar"><a class="rm-return" href="#'+href+'" aria-label="返回'+parent+'"><span aria-hidden="true">‹</span>'+parent+'</a><span>'+label+'</span><a class="yx-assistant-entry" href="#assistant" aria-label="问问游心'+(unread?'，有 '+unread+' 条未读消息':'')+'">'+shellIcon('message',21)+(unread?'<span class="sx-assistant-unread" aria-hidden="true"></span>':'')+'</a></header>';
+ }
  const memory=page==='journeys'||page==='journey'||page.startsWith('memory')||page==='memories';
  const tabs='<a href="#moments" class="rm-journal-signature" aria-label="游心，回到记录">游心 <small>ROAMIND</small></a>';
  const title=page==='profile'?'我的':page==='my-orders'?'我的订单':page==='profile-settings'?'设置':shellArea(page)==='tours'?'跟团旅行':'游心服务';
  const center=['home','moments','journeys','journey','record-history'].includes(page)||memory?tabs:'<span class="sx-header-title">'+title+'</span>';
  const menu='<a class="yx-brand" href="#memory-search" aria-label="游心 · 搜索记录"><img src="/brand/roamind-mark.svg" alt=""></a>';
- const unread=Number.isSafeInteger(state?.assistantUnreadCount)&&state.assistantUnreadCount>0?state.assistantUnreadCount:0;
  return '<header class="yx-topbar">'+menu+center+'<div class="roamind-header-tools"><a class="roamind-profile" href="#profile" aria-label="我的">'+avatarMarkup(state?.me?.customer,'yx-dock-avatar')+'</a><a class="yx-assistant-entry" href="#assistant" aria-label="问问游心'+(unread?'，有 '+unread+' 条未读消息':'')+'"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.4-4A8.5 8.5 0 1 1 20 11.5Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg>'+(unread?'<span class="sx-assistant-unread" aria-hidden="true"></span>':'')+'<span class="sr-only">问问游心</span></a></div></header>';
 }
 export function appMobileNav(page,state){
@@ -47,6 +67,17 @@ export async function profilePage(C){ return renderProfileTravel(C); }
 let installed=false;
 export function installAppMotion(){
  if(installed||typeof window==='undefined')return;installed=true;
+ document.addEventListener('click',event=>{
+  const button=event.target.closest?.('[data-action="rm-tour-section"]');
+  if(!button)return;
+  const target=document.getElementById(button.dataset.id);
+  if(!target)return;
+  if(target.tagName==='DETAILS')target.open=true;
+  target.scrollIntoView({block:'start',behavior:'instant'});
+  (target.querySelector('summary')||target).focus({preventScroll:true});
+ });
+
+
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  document.addEventListener('click',event=>{for(const menu of document.querySelectorAll('.yx-account-menu[open]'))if(!menu.contains(event.target))menu.open=false;});
  document.addEventListener('keydown',event=>{if(event.key==='Escape')for(const menu of document.querySelectorAll('.yx-account-menu[open]'))menu.open=false;});
