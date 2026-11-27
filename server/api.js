@@ -1,3 +1,4 @@
+import metadata from '../package.json' with {type:'json'};
 import {meteredEnvironment} from './model-meter.js';
 import {cancelBlockedDeletion} from './account-deletion-state.js';
 import {verifiedServiceSku} from './services-core.js';
@@ -29,7 +30,7 @@ async function ownedOrder(c,id){return c.own(await c.get('orders',id))}
 async function usableSku(c,id){const r=await verifiedServiceSku(c,id);if(!r)fail(409,'RESOURCE_UNAVAILABLE','资源尚未核验、核验已过期或当前不可用');return r}
 async function staffDirectory(c){return (await c.all('SELECT s.*,c.name FROM staff s JOIN customers c ON c.id=s.customer_id')).map(r=>({...view(r),external_id:undefined}))}
 const HOME={title:'去发现，\n不一样的云南。',subtitle:'从在地体验到特色旅居，让每一次出发都更接近真实的当地生活。',hero:'/images/erhai.jpg',destination:'云南 · 大理',modules:['journey','inspiration','experiences','discovery'],support_phone:'',categories:['手工艺','地方饮食','自然体验','文化体验','特色旅居','摄影','包车向导','地方物产'],destinations:['大理','丽江','香格里拉','西双版纳','腾冲','普洱','建水'],reward_rules:{enabled:false,description:'线索核验后人工审核，当前暂未开放奖励活动。'}};
-route('GET','/health',async c=>{await c.one('SELECT id FROM customers LIMIT 1');return {status:'ok',version:'2.0.1',database:'connected'}},{public:true});
+route('GET','/health',async c=>{await c.one('SELECT id FROM customers LIMIT 1');return {status:'ok',version:metadata.version,database:'connected'}},{public:true});
 route('GET','/config',async c=>{const row=await c.one("SELECT * FROM content_config WHERE key='home'");return {home:row?{...HOME,...parse(row.value)}:HOME,integrations:integrationStatus(c.env),demo_content_enabled:c.env.ROAMIND_DEMO_CONTENT==='true',auth_mode:c.env.AUTH_MODE||'sites',local_dev:c.env.LOCAL_DEV==='true'}},{public:true});
 function integrationStatus(env){return {wechat_login:env.WECHAT_APP_ID&&env.WECHAT_APP_SECRET?'configured_unverified':'pending_authorization',wechat_pay:'pending_merchant_authorization',wechat_subscription:'pending_template_authorization',social_channels:'manual_registration',ai_model:env.AI_MODEL_ENABLED==='true'&&env.AI_MODEL_URL&&env.AI_MODEL_TOKEN?'configured_unverified':'not_connected',recommendations:'verified_rules',di_mai:env.DIMAI_URL?'configured_unverified':'internal_module',files:env.BUCKET?'connected':'unavailable'}}
 route('GET','/me',async c=>({customer:view(c.user),staff:view(c.staff),permissions:c.staff?Array.from(new Set(parse(c.staff.roles,[]).flatMap(x=>ROLES[x]||[]))):[],integration_status:integrationStatus(c.env)}));
