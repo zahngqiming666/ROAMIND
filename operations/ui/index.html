@@ -3,8 +3,8 @@
 <body><a class="skip" href="#main">跳到工作台</a>
 <aside><a class="brand" href="/"><img alt="" src="/brand/roamind-mark.svg" width="34" height="34"><b>游心</b><span>ROAMIND</span></a><div class="context"><label for="tenant">当前项目</label><select id="tenant" disabled><option>读取中…</option></select></div>
 <nav aria-label="工作区"><button data-view="work" aria-current="page">业务工作台</button><button data-view="profile">项目资料</button><button data-view="visit">到访与核销</button><button data-view="departure">团期与名额</button><button data-view="review">服务反馈</button></nav>
-<details id="more" open><summary>更多业务入口</summary><div id="links" class="links"></div></details><div class="account" id="account"></div></aside>
+<details id="more" open><summary aria-label="更多业务入口">更多入口</summary><div id="links" class="links"></div></details><div class="account" id="account"></div></aside>
 <main id="main"><header><div><p id="location">游心 · 地脉</p><h1 id="heading">业务工作台</h1></div><div class="tools"><button id="theme" aria-label="切换主题">跟随系统</button><button id="refresh">刷新</button></div></header>
 <div id="feedback" role="status" aria-live="polite"></div><div id="content" aria-busy="true"></div></main>
-<dialog id="panel"><div class="dialoghead"><h2 id="panelTitle">详情</h2><button type="button" id="close" aria-label="关闭详情">关闭</button></div><div id="panelBody"></div><div id="panelStatus" role="status"></div></dialog>
+<dialog id="panel" aria-labelledby="panelTitle"><div class="dialoghead"><h2 id="panelTitle">详情</h2><button type="button" id="close" aria-label="关闭详情">关闭</button></div><div id="panelBody"></div><div id="panelStatus" role="status"></div></dialog>
 <script type="module" src="/ops/desk.js"></script></body></html>

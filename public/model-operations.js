@@ -21,14 +21,16 @@ function count(total,known,count){return known==null?'未知':known.toLocaleStri
 async function report(){
   const ticket=++sequence;try{
     const res=await request('model-usage?days='+encodeURIComponent($('days').value));if(ticket!==sequence)return;
-    $('period').textContent=res.from+' 至 '+res.to+' · '+res.items.reduce((n,r)=>n+r.requests,0)+' 次请求';
+    const requests=res.items.reduce((sum,item)=>sum+item.requests,0);
+    $('request-count').textContent=requests.toLocaleString();
+    $('period').textContent=res.from+' 至 '+res.to+' · '+requests+' 次请求';
     const rows=$('rows');rows.replaceChildren();for(const r of res.items){
       const row=rows.insertRow();
       for(const value of [r.utc_day,providers[r.provider],operations[r.operation],r.requests,
         count(r.requests,r.known_input_tokens,r.input_metered_requests),count(r.requests,r.known_output_tokens,r.output_metered_requests)])row.insertCell().textContent=value;
     }
     if(!res.items.length){const cell=rows.insertRow().insertCell();cell.colSpan=6;cell.textContent='所选日期内没有模型请求';}
-  }catch(e){if(ticket===sequence){$('rows').replaceChildren();$('period').textContent=e.message;}}
+  }catch(e){if(ticket===sequence){$('rows').replaceChildren();$('request-count').textContent='—';$('period').textContent=e.message;}}
 }
 $('days').addEventListener('change',report);
 $('policy').addEventListener('submit',async e=>{

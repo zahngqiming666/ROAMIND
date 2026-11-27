@@ -10,7 +10,7 @@ const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const browserLabel=process.env.OPERATIONS_BROWSER_LABEL||'chrome';
 if(!['chrome','edge'].includes(browserLabel))throw Error('Unsupported browser label');
-const artifact=path.join(root,'deliverables','screenshots','operations',...(browserLabel==='chrome'?[]:['edge']));
+const artifact=path.join(root,'deliverables','screenshots','operations-2.0.4',...(browserLabel==='chrome'?[]:['edge']));
 const scratch=path.resolve(process.env.OPERATIONS_TEST_DIR||path.join(root,'work','desk-browser'));
 await mkdir(scratch,{recursive:true});await mkdir(artifact,{recursive:true});
 const temp=await mkdtemp(path.join(scratch,'run-'));
@@ -28,6 +28,8 @@ let browser;
 try{
  for(let i=0;i<90;i++){if(server.exitCode!=null)throw Error(log);try{if((await fetch(base+'/api/v1/health')).ok)break}catch{}await new Promise(r=>setTimeout(r,100))}
  const tour=await fixture(call),id=tour.supplier.id;
+ const catalog=await call('/admin/tours');
+ assert.equal(catalog.items.find(item=>item.id===tour.product.id)?.cover_url,tour.asset.url);
  await call('/admin/supplier-members/'+tour.membership.id+'/service-role','POST',{role:'manager',reason:'明确隔离项目资料维护角色'});
  const coverFile=path.join(root,'public/images/v13/shaxi-old-town.jpg');
  const credit='Matthieu Lelievre · Wikimedia Commons · CC BY-SA 2.0';
@@ -46,6 +48,9 @@ try{
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await page.screenshot({path:path.join(artifact,(mobile?'mobile':'desktop')+'-desk.png'),fullPage:true});
   await page.getByRole('button',{name:'团期与名额',exact:true}).click();await page.locator('[data-row]').first().click();
+  await page.locator('#capacityForm').waitFor();
+  assert.equal(await page.locator('.seat-ledger strong').count(),3);
+  assert.equal(await page.locator('.record-reference').getAttribute('open'),null);
   await page.getByLabel('旅行社核准的平台名额').fill(mobile?'15':'14');
   await page.getByLabel('配额确认依据').fill('演示配额复核');
   await page.screenshot({path:path.join(artifact,(mobile?'mobile':'desktop')+'-allocation.png')});
@@ -69,6 +74,13 @@ try{
   for(const tab of [editor,visitor]){tab.setDefaultTimeout(10000);tab.on('pageerror',e=>recorded.push(e.message))}
   await editor.goto(base+'/ops/');
   await editor.getByRole('button',{name:'项目资料',exact:true}).click();
+  const previous=(await call('/desk/'+id+'/profile')).item.draft.name;
+  await editor.getByLabel('项目名称').fill('未保存的旅客预览');
+  await editor.getByRole('button',{name:'旅客视图预览'}).click();
+  await editor.locator('#guest-preview').getByRole('heading',{name:'未保存的旅客预览'}).waitFor();
+  assert.equal((await call('/desk/'+id+'/profile')).item.draft.name,previous);
+  await editor.getByRole('button',{name:'项目档案'}).click();
+  assert.equal(await editor.getByLabel('项目名称').inputValue(),'未保存的旅客预览');
   await editor.getByLabel('项目名称').fill(src.name);
   const preview=editor.getByAltText('草稿封面预览'),rights=editor.getByLabel('已获授权在项目介绍中公开此图');
   if(await preview.isVisible())await editor.getByRole('button',{name:'清除上传封面'}).click();

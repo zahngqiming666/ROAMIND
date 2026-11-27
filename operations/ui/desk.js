@@ -1,3 +1,4 @@
+import {projectEditor,wireProjectPreview} from './project-editor.js';
 import {editCover} from './project-cover.js';
 const $=s=>document.querySelector(s);
 const esc=value=>String(value??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
@@ -34,7 +35,7 @@ async function api(path,method='GET',body){
 const endpoint=s=>'/desk/'+encodeURIComponent(state.tenant)+'/'+s;
 const message=t=>{$('#feedback').textContent=t};
 const panelMessage=t=>{$('#panelStatus').textContent=t};
-function openPanel(title,html){$('#panelTitle').textContent=title;$('#panelBody').innerHTML=html;panelMessage('');if(!$('#panel').open)$('#panel').showModal()}
+function openPanel(title,html){$('#panel').dataset.kind=title.includes('详情')?'detail':'form';$('#panelTitle').textContent=title;$('#panelBody').innerHTML=html;panelMessage('');if(!$('#panel').open)$('#panel').showModal()}
 $('#close').onclick=()=>$('#panel').close();
 $('#panel').addEventListener('close',()=>{$('#panelBody').replaceChildren();panelMessage('')});
 function bindForm(selector,fn){
@@ -77,6 +78,7 @@ function newSupplier(){
 async function load(){
  const serial=++state.serial;message('');
  document.querySelectorAll('[data-view]').forEach(el=>{if(el.dataset.view===state.view)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
+ document.body.dataset.view=state.view;
  $('#heading').textContent=views[state.view];$('#location').textContent=state.me?.items.find(t=>t.id===state.tenant)?.destination||'游心 · 地脉';
  if(!state.tenant){$('#content').innerHTML='<section class="empty"><h2>暂无已授权项目</h2><p>'+(state.me?.is_admin?'先登记企业，再核验资质和配置可供服务。':'获得项目成员授权后，即可在这里处理业务。')+'</p>'+(state.me?.is_admin?'<button class="primary" id="createTenant">登记企业</button>':'')+'</section>';$('#content').setAttribute('aria-busy','false');$('#createTenant')?.addEventListener('click',newSupplier);return}
  $('#content').setAttribute('aria-busy','true');
@@ -100,12 +102,12 @@ function drawWork(){
  const labels={day:'日期',amount:'金额',status:'状态'};
  function cell(r,k){if(k==='amount')return fmtMoney(r.amount);if(k==='status')return statusText(r.status);return (r.day||'—').slice(0,10)}
  const metrics=[['待处理任务',summary('task',['awaiting_response','escalated','received'])],['待到访预约',summary('visit',['confirmed'])],['开放班期',summary('departure',['open'])]];
- $('#content').innerHTML='<section class="metrics" aria-label="项目概览">'+metrics.map(([l,n],i)=>'<button type="button" class="metric" data-work-queue="'+i+'"><small>'+l+'</small><strong>'+n+'</strong><span aria-hidden="true">↗</span></button>').join('')+'</section><section><div class="row-tools"><h2>业务明细</h2><div class="actions"><button id="saveFilter">保存筛选</button><button id="restoreFilter">恢复筛选</button><button id="export">导出 CSV</button>'+(state.view==='departure'&&['manager','admin'].includes(state.work.role)?'<button id="batch">批量维护名额</button>':'')+'</div></div>'+
+ $('#content').innerHTML=(state.view==='work'?'<section class="metrics" aria-label="项目概览">'+metrics.map(([l,n],i)=>'<button type="button" class="metric" data-work-queue="'+i+'"><small>'+l+'</small><strong>'+n+'</strong><span aria-hidden="true">↗</span></button>').join('')+'</section>':'')+'<section class="work-list"><div class="row-tools"><h2>业务明细</h2><div class="actions"><button id="saveFilter">保存筛选</button><button id="restoreFilter">恢复筛选</button><button id="export">导出 CSV</button>'+(state.view==='departure'&&['manager','admin'].includes(state.work.role)?'<button id="batch">批量维护名额</button>':'')+'</div></div>'+
  '<form class="filters" id="filters"><label>搜索<input type="search" name="q" placeholder="名称、业务编号或备注" value="'+esc(state.q)+'" maxlength="120"></label>'+
  (state.view==='work'?'<label>业务类型<select name="kind">'+options([['','全部类型'],...Object.entries(kinds)],state.kind)+'</select></label>':'')+
  '<label>状态<select name="status">'+options([['','全部状态'],...Array.from(statusesForView,s=>[s,statusText(s)])],state.status)+'</select></label><button class="primary">筛选</button></form>'+
  '<details class="columns"><summary>显示字段</summary>'+Object.entries(labels).map(([k,v])=>'<label><input type="checkbox" data-col="'+k+'" '+(state.cols[k]?'checked':'')+'>'+v+'</label>').join('')+'</details>'+
- (items.length?'<div class="scroll"><table><thead><tr><th scope="col">业务名称</th><th scope="col">类型</th>'+columns.map(k=>'<th scope="col">'+labels[k]+'</th>').join('')+'</tr></thead><tbody>'+items.map((r,i)=>'<tr><td><button class="record" data-row="'+i+'">'+esc(r.title)+'</button></td><td>'+esc(kinds[r.kind])+'</td>'+columns.map(k=>'<td class="'+(k==='status'?'status':'')+'" data-label="'+labels[k]+'">'+esc(cell(r,k))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'<div class="empty"><h3>没有符合条件的业务</h3><p>可修改筛选，或前往相应业务入口登记资源和接收需求。</p></div>')+
+ (items.length?'<div class="scroll"><table><thead><tr><th scope="col">业务名称</th><th scope="col">类型</th>'+columns.map(k=>'<th scope="col">'+labels[k]+'</th>').join('')+'</tr></thead><tbody>'+items.map((r,i)=>'<tr><td><button class="record" data-row="'+i+'">'+esc(r.title)+'</button></td><td>'+esc(kinds[r.kind])+'</td>'+columns.map(k=>'<td class="'+(k==='status'?'status':'')+'" data-label="'+labels[k]+'">'+(k==='status'?'<span class="state-label">'+esc(cell(r,k))+'</span>':esc(cell(r,k)))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'<div class="empty"><h3>没有符合条件的业务</h3><p>可修改筛选，或前往相应业务入口登记资源和接收需求。</p></div>')+
  '<div class="pager"><span class="meta">共 '+total+' 条 · 第 '+(Math.floor(state.offset/30)+1)+' 页</span><button id="prev" '+(!state.offset?'disabled':'')+'>上一页</button><button id="next" '+(state.offset+30>=total?'disabled':'')+'>下一页</button></div></section>';
  document.querySelectorAll('[data-work-queue]').forEach(el=>el.onclick=()=>{
    const queue=[['task','pending_tasks'],['visit','confirmed'],['departure','open']][Number(el.dataset.workQueue)];
@@ -159,11 +161,9 @@ async function exportCsv(){
 }
 function drawProfile(){
  const {item,supplier,role}=state.profile;const values=item?.draft||{name:supplier.name,destination:supplier.destination};
- const editable=['admin','manager'].includes(role),stage=item?.status||'draft';
- const fields=[['name','项目名称'],['destination','目的地'],['overview','项目介绍','textarea'],['address','营业地址'],['hours','营业时间'],['experiences','可提供的体验','textarea'],['transport','到访交通'],['image','已有站内图片路径（可选）']];
- $('#content').innerHTML='<div class="summary"><p class="sub">'+esc(supplier.name)+' · '+esc(statusText(supplier.status))+'</p><h2>'+esc(statusText(stage))+'</h2></div><div class="split"><section><h3>项目档案</h3><form id="profile" class="fields"><fieldset class="fields" '+(editable?'':'disabled')+'>'+fields.map(([k,l,t])=>formField(k,l,values[k]||'',t||'text',['destination','name'].includes(k))).join('')+'<label>上传项目封面<input type="file" accept="image/jpeg,image/png,image/webp" data-cover-file></label><img data-cover-preview alt="草稿封面预览" style="max-width:100%;max-height:180px;object-fit:contain"><label>摄影者或授权来源<input data-cover-credit maxlength="200"></label><label><input type="checkbox" data-cover-rights>已获授权在项目介绍中公开此图</label><button type="button" data-cover-remove>清除上传封面</button></fieldset>'+(editable?'<button class="primary">保存草稿</button>':'')+'</form></section><section><h3>发布管理</h3><p>'+ (item?.published?'有已审核的公开版本。':'暂未对外展示。')+'</p>'+(item?.review_note?'<p>'+esc(item.review_note)+'</p>':'')+
- (item&&editable?'<div class="actions">'+(['draft','returned'].includes(stage)?'<button data-review="submit">送审已保存资料</button>':'')+(role==='admin'&&stage==='review'?'<button data-review="publish">审核发布</button><button data-review="return">退回修改</button>':'')+(role==='admin'&&item.published?'<button data-review="withdraw">撤下公开版本</button>':'')+'</div>':'')+
- (role==='admin'?'<p><button id="newSupplier">新增企业</button></p>':'')+'</section></div>';
+
+ $('#content').innerHTML=projectEditor(state.profile,{esc,statusText,formField});
+ wireProjectPreview({esc});
  const cover=editCover($('#profile'),values.cover);
  bindForm('#profile',async v=>{await api(endpoint('profile'),'PUT',{...v,...cover(),version:item?.version||0});await load();message('已保存项目草稿。')});
  document.querySelectorAll('[data-review]').forEach(el=>el.onclick=()=>{const action=el.dataset.review;
@@ -173,11 +173,14 @@ function drawProfile(){
 }
 async function detail(row){
  const serial=state.serial;
- let html='<dl class="detail">'+[['业务编号',row.id],['业务类型',kinds[row.kind]],['名称',row.title],['状态',statusText(row.status)],['日期',row.day],['金额',fmtMoney(row.amount)],['备注',row.note]].map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v??'—')+'</dd>').join('')+'</dl>';
+ const dataRows=(pairs)=>pairs.filter(([,value])=>value!=null&&value!=="").map(([label,value])=>"<div><dt>"+esc(label)+"</dt><dd>"+esc(value)+"</dd></div>").join("");
+ let html=`<div class="record-hero"><p>${esc(kinds[row.kind])} · ${esc(statusText(row.status))}</p><h3>${esc(row.title)}</h3><div class="record-facts">${row.day?"<span>"+esc(row.day.slice(0,10))+"</span>":""}${row.amount!=null?"<span>"+esc(fmtMoney(row.amount))+"</span>":""}</div></div>`;
+ const reference=`<details class="record-reference"><summary>业务凭据与编号</summary><dl>${dataRows([["业务编号",row.id],["备注",row.note],["最近更新",row.updated_at?.slice(0,10)]])}</dl></details>`;
  let allocation;
  if(row.kind==='departure'){
   allocation=(await api(endpoint('departures/'+encodeURIComponent(row.id)))).item;
-  html+='<p>已占用 '+allocation.occupied+' 位</p>';
+  const available=allocation.capacity==null?'待核准':String(Math.max(0,allocation.capacity-allocation.occupied));
+  html+='<div class="seat-ledger"><div><strong>'+esc(available)+'</strong><span>可用名额</span></div><div><strong>'+esc(allocation.occupied)+'</strong><span>已占用</span></div><div><strong>'+esc(allocation.capacity??'—')+'</strong><span>核准配额</span></div></div>';
   if(['admin','manager'].includes(state.work.role))html+='<form class="fields" id="capacityForm">'+formField('capacity','旅行社核准的平台名额',allocation.capacity??'','number',true)+formField('evidence','配额确认依据',allocation.evidence,'textarea',true)+'<button class="primary">保存名额</button></form>';
  }else if(row.kind==='visit'&&['confirmed','fulfilling'].includes(row.status)&&!['admin','viewer'].includes(state.work.role)){
   html+='<form id="visitForm" class="fields">'+(row.status==='confirmed'?formField('code','旅客出示的核销码','','text',true):formField('evidence','服务完成凭证','','textarea',true))+'<button class="primary">'+(row.status==='confirmed'?'核销并开始服务':'确认完成服务')+'</button></form>';
@@ -186,7 +189,7 @@ async function detail(row){
   if(paths[row.kind]&&(state.me.staff||row.kind==='task'))html+='<a class="button" href="'+paths[row.kind]+'">进入业务处理</a>';
  }
  if(serial!==state.serial)return;
- openPanel(kinds[row.kind]+'详情',html);
+ openPanel(kinds[row.kind]+'详情',html+reference);
  bindForm('#capacityForm',async v=>{await api(endpoint('departures/'+row.id),'PUT',{capacity:Number(v.capacity),evidence:v.evidence,version:allocation.version});$('#panel').close();await load();message('已保存平台配额。')});
  bindForm('#visitForm',async v=>{await api('/supplier/service-bookings/'+row.id+'/fulfill','POST',{action:row.status==='confirmed'?'start':'complete',...v});$('#panel').close();await load();message('履约状态已更新。')});
 }

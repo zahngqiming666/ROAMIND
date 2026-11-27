@@ -1,6 +1,10 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>模型策略与用量 · 游心运营</title><link rel="stylesheet" href="/model-operations.css"><script type="module" src="/model-operations.js"></script></head>
-<body><main><header><a href="/ops">← 返回运营工作台</a><h1>模型策略与用量</h1></header><p id="notice" role="status" aria-live="polite">正在读取平台权限…</p>
-<div id="workspace" hidden><section><h2>请求策略</h2><form id="policy"><fieldset><legend>允许的供应商</legend><label><input type="checkbox" name="provider" value="deepseek">DeepSeek</label><label><input type="checkbox" name="provider" value="qwen">通义千问</label></fieldset>
-<label for="limit">每个账号每日可发起的模型请求</label><input id="limit" type="number" min="0" max="100000" step="1" required><p>按 UTC 自然日重置。填 0 暂停新请求。供应商接收请求后，即使生成失败也会占用一次。</p><button type="submit">保存策略</button></form></section>
-<section><div class="usage-head"><h2>用量</h2><label for="days">统计范围</label><select id="days"><option value="1">今日</option><option value="7" selected>近 7 天</option><option value="30">近 30 天</option><option value="90">近 90 天</option></select></div><p id="period"></p><div class="table-wrap"><table><thead><tr><th>日期（UTC）</th><th>供应商</th><th>功能</th><th>发起次数</th><th>输入 token</th><th>输出 token</th></tr></thead><tbody id="rows"></tbody></table></div><p>Token 仅汇总供应商实际返回的计量。实际金额须以供应商账单核对。</p></section></div>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>模型策略与用量 · 游心运营</title><link rel="stylesheet" href="/model-operations.css"><script type="module" src="/model-operations.js"></script></head>
+<body><main><header><a href="/ops/">地脉工作台</a><span aria-hidden="true"> / </span>平台设置</header><h1>模型策略与用量</h1>
+<p id="notice" role="status" aria-live="polite">正在读取平台权限…</p>
+<div id="workspace" hidden><section class="usage"><div class="usage-head"><h2>请求用量</h2><label for="days">统计范围 <select id="days"><option value="1">今日</option><option value="7" selected>近 7 天</option><option value="30">近 30 天</option><option value="90">近 90 天</option></select></label></div>
+<p id="period"></p><div class="meter"><strong id="request-count">—</strong><span>次请求</span></div><div class="table-wrap" tabindex="0" aria-label="模型调用明细"><table><thead><tr><th>日期（UTC）</th><th>供应商</th><th>功能</th><th>发起次数</th><th>输入 token</th><th>输出 token</th></tr></thead><tbody id="rows"></tbody></table></div><p class="note">Token 仅汇总供应商实际返回的计量，费用以供应商账单为准。</p></section>
+<section class="settings"><h2>请求策略</h2><form id="policy"><fieldset><legend>允许的供应商</legend><label><input type="checkbox" name="provider" value="deepseek">DeepSeek</label><label><input type="checkbox" name="provider" value="qwen">通义千问</label></fieldset>
+<label for="limit">每个账号每日可发起的模型请求</label><div class="number"><input id="limit" type="number" min="0" max="100000" step="1" required aria-describedby="limit-note"><span>次 / 日</span></div>
+<p id="limit-note" class="note">按 UTC 自然日重置。填 0 可暂停新请求。供应商接收后，即使生成失败也会占用一次。</p><button type="submit">保存策略</button></form></section></div>
 </main></body></html>
