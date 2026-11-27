@@ -7,3 +7,15 @@
 .native-search-bar{position:sticky;top:0;z-index:20;margin:14px 0 22px;padding:8px 10px 8px 18px;border-radius:30px;background:var(--ui-surface);display:flex;align-items:center;gap:12px;box-shadow:0 0 0 6px var(--ui-bg);box-sizing:border-box}.native-search-bar input{flex:1;min-width:0;background:transparent;padding:0;border:0;font-size:14px;height:36px}.native-search-bar button{flex-shrink:0;border:0;border-radius:22px;background:var(--ui-surface);color:var(--ui-text);font-size:12px;line-height:44px;min-height:44px;padding:0 15px;margin:0}.native-search-bar button::after{border:0}.native-catalog-results{margin-bottom:24px}
 
 @import "service-context.wxss";
+
+.service-screen.ri-service{max-width:680px;margin:auto;padding:24px 21px calc(38px + env(safe-area-inset-bottom))}.ri-service .service-heading{font:600 31px/1.23 sans-serif;letter-spacing:-1px;margin:5px 0 8px}.ri-service .muted{font-size:14px;line-height:1.6}
+.ri-service .service-card{border:0;border-top:1px solid var(--ui-line);background:transparent;border-radius:0;box-shadow:none;padding:18px 0;margin:20px 0}
+.ri-service .service-field{margin:0 0 17px}.ri-service .service-field>text{display:block;font-size:14px;font-weight:550;margin-bottom:7px}
+.ri-service .service-field input,.ri-service .service-field textarea,.ri-service .service-input{border-radius:10px;background:var(--ui-raised);border:1px solid var(--ui-line);box-sizing:border-box;padding:11px 12px;min-height:44px;width:100%;font-size:15px}.ri-service .service-field textarea{height:100px;line-height:1.6}
+.ri-service .primary{border-radius:12px;min-height:46px;font:600 16px/1.4 sans-serif;padding:13px}
+.ri-service .service-context{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0;background:transparent;margin:0 0 14px}.ri-service .service-context button{min-width:0;padding:9px 10px;margin:0;border-radius:8px;font-size:12px}.ri-service .service-context button text{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.ri-service .service-hint{margin-top:12px}
+
+
+.service-screen.ri-service button.primary{width:100%;max-width:none;display:block;margin:12px 0 0;box-sizing:border-box;border:0;box-shadow:none}
+.service-screen.ri-service button.ri-expander{width:100%;max-width:none;border:0;border-top:1px solid var(--ui-line);border-radius:0;background:transparent;padding:15px 0;text-align:left}
+.ri-service .ri-status-cover{background:var(--ui-raised);padding:17px;border:1px solid var(--ui-line);border-radius:14px;margin:18px 0}.ri-status-cover .ri-sub{margin-top:7px}.ri-service .ri-event{position:relative;margin-left:5px;padding:0 0 20px 19px;border-left:2px solid var(--ui-line);font-size:15px;line-height:1.65}.ri-service .ri-event::before{content:"";position:absolute;width:8px;height:8px;border-radius:50%;left:-5px;top:8px;background:var(--ui-accent)}.ri-event .ri-sub{font-size:13px}

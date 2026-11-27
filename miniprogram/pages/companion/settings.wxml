@@ -1,6 +1,6 @@
 <page-meta page-style="{{appearanceStyle}}"/>
-<view class="companion" style="{{appearanceStyle}}">
- <view class="tabs"><button class="{{mode==='search'?'active':''}}" data-mode="search" bindtap="tab">找回记忆</button><button class="{{mode==='settings'?'active':''}}" data-mode="settings" bindtap="tab">模型与授权</button></view>
+<view class="companion ri-companion" style="{{appearanceStyle}}">
+ <text class="ri-kicker">问问游心</text><text class="ri-display">{{mode==='search'?'查找我的回忆':'模型与授权'}}</text><view class="tabs"><button class="{{mode==='search'?'active':''}}" data-mode="search" bindtap="tab">找回记忆</button><button class="{{mode==='settings'?'active':''}}" data-mode="settings" bindtap="tab">模型与授权</button></view>
  <block wx:if="{{!ready}}"><text class="hint">{{busy?'正在读取账号设置…':notice}}</text><navigator wx:if="{{!busy}}" url="/pages/connection/settings">账号与连接 →</navigator></block>
  <block wx:elif="{{mode==='search'}}"><text class="title">你还记得什么？</text><label>描述一段记忆<input value="{{query}}" data-field="query" bindinput="field" placeholder="前年在云南写的手账" maxlength="300" bindconfirm="search" confirm-type="search"/></label><button class="primary" bindtap="search" disabled="{{busy}}">查找原始记录</button>
  <text class="hint">只检索你本人保存的记录，由本地业务后端完成。</text>

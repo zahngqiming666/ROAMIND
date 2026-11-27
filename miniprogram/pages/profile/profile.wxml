@@ -1,10 +1,10 @@
 <page-meta page-style="{{appearanceStyle}}"/>
-<view class="pt-page">
- <view wx:if="{{error}}" class="pt-error">{{error}}<button bindtap="load">重试</button></view>
+<view class="pt-page ri-profile">
+ <view wx:if="{{error&&profile}}" class="pt-error">{{error}}<button bindtap="load">重试</button></view>
  <view wx:if="{{loading}}" class="pt-loading">正在读取你的旅行…</view>
  <view wx:if="{{!settingsOpen&&!sharedOpen}}" class="pt-top-controls"><button wx:if="{{!signedOut}}" class="pt-share-top" bindtap="openSharedMemories" aria-label="分享与同行"><view class="pt-share-icon"><view/></view></button><view class="pt-top-right"><button class="pt-top-button" bindtap="openAppearance" aria-label="外观">外观</button><button class="pt-top-button" bindtap="openProfileSettings" aria-label="设置">设置</button></view></view>
- <view wx:if="{{signedOut&&!settingsOpen}}" class="pt-empty"><text>已退出登录</text><button bindtap="loginProfile" loading="{{busy}}">登录自己的账号</button></view><block wx:if="{{!settingsOpen&&!sharedOpen&&!signedOut}}">
-  <view class="pt-identity"><button class="pt-avatar pt-avatar-button" bindtap="chooseProfileAvatar" loading="{{busy}}" disabled="{{busy}}" aria-label="更换头像"><image src="{{avatarPath||'/assets/avatar-frog.png'}}" mode="aspectFill" binderror="profileAvatarError"/><text>更换头像</text></button><view class="pt-name"><text>{{profile.name||'旅行者'}}</text><text class="pt-caption">记录旅途，也记录日常</text><button class="pt-edit-small" bindtap="editProfileName" disabled="{{!profile}}">编辑个人资料</button></view></view>
+ <view wx:if="{{signedOut&&!settingsOpen}}" class="pt-empty"><text>我的旅行空间</text><navigator class="ri-primary" url="/pages/connection/settings">连接自己的账号</navigator></view><block wx:if="{{!settingsOpen&&!sharedOpen&&!signedOut}}">
+  <view class="pt-identity"><button class="pt-avatar pt-avatar-button" bindtap="chooseProfileAvatar" loading="{{busy}}" disabled="{{busy||!profile}}" aria-label="更换头像"><image src="{{avatarPath||'/assets/avatar-frog.png'}}" mode="aspectFill" binderror="profileAvatarError"/><text wx:if="{{profile}}">更换头像</text></button><view class="pt-name"><text>{{profile.name||'旅行者'}}</text><text class="pt-caption">记录旅途，也记录日常</text><navigator wx:if="{{!profile}}" class="ri-guest-login" url="/pages/connection/settings">登录或注册 →</navigator><button wx:else class="pt-edit-small" bindtap="editProfileName" disabled="{{!profile}}">编辑个人资料</button></view></view>
   <view class="pt-inline-tools"><navigator url="/pages/journey-orders/journey-orders">我的订单</navigator></view>
   <view class="pt-totals"><text>{{journeyCount===null?'—':journeyCount}}</text> 段旅行 <text class="pt-dot">·</text> <text>{{treasureCount===null?'—':treasureCount}}</text> 份珍藏</view>
   <view class="pt-actions"><navigator class="pt-primary" url="/pages/journey-memory/journey-memory">我的回忆</navigator></view>

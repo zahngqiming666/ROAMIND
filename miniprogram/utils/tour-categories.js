@@ -11,6 +11,7 @@ module.exports=(base)=>({...base,
  togglePhotoCredits(){this.setData({guideCredits:!this.data.guideCredits});},
  copyPhotoSource(e){const entry=destinations.find(d=>d.id===e.currentTarget.dataset.id);if(entry)wx.setClipboardData({data:entry.source});},
  toggleFilters(){this.setData({filtersOpen:!this.data.filtersOpen});},
+ jumpTour(event){const section=event.currentTarget.dataset.section;if(['itinerary','fees','booking'].includes(section))wx.pageScrollTo({selector:'#tour-'+section,duration:220});},
  toBooking(){wx.pageScrollTo({selector:"#tour-booking",duration:250});},
  pickTourCategory(e){
    const id=e.currentTarget.dataset.id,category=categories.find(c=>c.id===id);if(!category)return;

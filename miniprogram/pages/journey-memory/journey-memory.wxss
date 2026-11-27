@@ -20,3 +20,5 @@ page,.jm-page{background:var(--ui-bg);color:var(--ui-text)}.jm-page{padding:20rp
 @import "../journey/journey-tactile.wxss";
 .jm-page .jx-note-paper{font-family:RoamindPaperNotes,KaiTi,serif;font-size:36rpx;line-height:1.65;padding:30rpx 24rpx;margin:24px 0 16px}
 .companion-search-link{display:block;min-height:44px;line-height:44px;color:var(--ui-accent);font-size:15px}
+
+.jm-page.ri-archive{max-width:680px;margin:auto}.ri-archive .jm-title{font:600 32px/1.3 sans-serif;letter-spacing:-1px}.ri-archive .jm-tabs{margin:17px 0;border-bottom:1px solid var(--ui-line)}.ri-archive .jm-tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--ui-muted);padding:10px 8px}.ri-archive .jm-tabs button.jm-active{border-bottom-color:var(--ui-text);color:var(--ui-text)}.ri-archive .jm-paper{border:0;border-top:1px solid var(--ui-line);border-radius:0;box-shadow:none;padding:17px 0;background:transparent}.ri-archive .jm-search .jm-primary{margin-top:10px}.ri-archive .jm-primary{border-radius:10px}

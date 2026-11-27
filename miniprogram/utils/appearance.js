@@ -26,11 +26,17 @@ function withAppearance(base,controller){
  const current=()=>controller||getAppearance();
  function attach(){if(this.appearanceUnsubscribe)return;const appearance=current();appearance.start();this.appearanceUnsubscribe=appearance.subscribe(state=>{this.setData(state);this.getTabBar?.()?.setData(state)})}
  function detach(){this.appearanceUnsubscribe?.();this.appearanceUnsubscribe=null}
- return {...base,data:{...base.data,...current().snapshot()},
+ return {...base,data:{interiorGroups:{},...base.data,...current().snapshot()},
   onLoad(...args){attach.call(this);return base.onLoad?.apply(this,args)},
   onShow(...args){attach.call(this);current().refresh();return base.onShow?.apply(this,args)},
   onHide(...args){detach.call(this);return base.onHide?.apply(this,args)},
   onUnload(...args){detach.call(this);return base.onUnload?.apply(this,args)},
+  toggleInteriorGroup(event){
+   const group=event.currentTarget.dataset.group;
+   if(['preferences','filters','location','dates','password','endpoint','terms'].includes(group)){
+    this.setData({['interiorGroups.'+group]:!this.data.interiorGroups?.[group]});
+   }
+  },
   chooseAppearance(event){const saved=current().setPreference(event.currentTarget.dataset.appearance);if(!saved&&typeof wx!=='undefined')wx.showToast?.({title:'已切换；当前设备暂时无法保存偏好',icon:'none'})}
  };
 }

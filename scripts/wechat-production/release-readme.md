@@ -1,4 +1,4 @@
-# 游心 ROAMIND 微信小程序 2.0.3 正式源码
+# 游心 ROAMIND 微信小程序 2.0.4 正式源码
 
 解压后在微信开发者工具导入 `miniprogram` 文件夹，该目录包含 app.json 和 project.config.json。
 

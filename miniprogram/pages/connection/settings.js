@@ -33,6 +33,7 @@ registerPage({
   finally{if(this.visible&&app.token===token){this.setData({busy:false});await this.refreshGuest();}}
  },
  input(e){this.setData({[e.currentTarget.dataset.key]:e.detail.value,status:''});},
+ accountMode(event){this.setData({registering:event.currentTarget.dataset.mode==='register',password:'',status:''});},
  async saveBase() {
   let address;try{address=normalizeBase(this.data.base);}catch(e){this.setData({status:e.message});return false;}
   const app=getApp().globalData;

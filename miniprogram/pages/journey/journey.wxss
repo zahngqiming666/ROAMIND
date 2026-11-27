@@ -37,3 +37,14 @@ page{background:var(--ui-bg);color:var(--ui-text);font-family:system-ui,-apple-s
 .jx-app .jx-exif{margin:12px 0;padding:8px 0;border-top:1px solid var(--ui-line);display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}.jx-exif text{width:100%;line-height:1.6}.jx-app .jx-exif button{min-height:44px;padding:0 10px;font-size:14px}
 @import "journey-capture-controls.wxss";
 @import "journal-books.wxss";
+
+.ri-reading-head{margin:0 4px}.jx-view-switch.book-views.ri-book-tabs{display:flex;width:100%;background:none;border:0;border-radius:0;box-shadow:none;padding:0;margin:4px 0 16px;border-bottom:1px solid var(--ui-line)}
+.jx-view-switch.book-views.ri-book-tabs button{flex:1;min-width:0;border:0;background:none;color:var(--ui-muted);border-radius:0;border-bottom:2px solid transparent;box-shadow:none;font:500 14px/1.4 sans-serif;padding:12px 0;margin:0}
+.jx-view-switch.book-views.ri-book-tabs button.is-active{color:var(--ui-text);border-bottom-color:var(--ui-text)}
+.jx-moment-detail.jx-memory-tile{background:var(--ui-raised);border:1px solid var(--ui-line);box-shadow:none;border-radius:16px;margin:15px 0 24px;padding:20px;color:var(--ui-text)}
+.jx-moment-detail.jx-memory-tile .jx-scope,.jx-moment-detail.jx-memory-tile .jx-meta{color:var(--ui-muted);border:0}.jx-moment-detail.jx-memory-tile .jx-note-paper{margin:16px 0;padding:0;background:transparent;box-shadow:none;transform:none;color:var(--ui-text);border:0;font:400 19px/1.9 serif}.jx-moment-detail.jx-memory-tile .jx-note-paper:before,.jx-moment-detail.jx-memory-tile .jx-note-paper:after{display:none}
+.jx-moment-detail .jx-facts-toggle{font-size:14px;text-align:left;color:var(--ui-muted)}.jx-detail-dock.ri-moment-dock{display:flex;gap:8px}.jx-detail-dock.ri-moment-dock button:first-child{flex:1;width:auto;background:var(--ui-text);color:var(--ui-bg);border-radius:12px;font:600 15px/1.5 sans-serif;padding:12px}
+.ri-writer{display:block;background:var(--ui-raised);padding:16px;margin:16px 0 18px;border:1px solid var(--ui-line);border-radius:12px;color:var(--ui-text)}.ri-writer>text{display:block;font-size:12px;color:var(--ui-muted);margin-bottom:9px}.ri-writer textarea{width:100%;min-height:115px;line-height:1.8;font-size:16px}.jx-composer-footer .ri-save-edit{flex:1;width:auto}
+
+
+.jx-app .jx-composer-sheet .jx-composer-footer button.ri-save-edit{display:flex;align-items:center;justify-content:center;background:var(--ui-accent);color:var(--ui-on-accent);border:0;border-radius:12px;padding:12px;min-height:46px;font:600 16px/1.5 sans-serif}

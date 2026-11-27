@@ -1,7 +1,6 @@
 {
   "pages": [
     "pages/journey/journey",
-    "pages/connection/settings",
     "pages/journeys/journeys",
     "pages/journey-invitations/journey-invitations",
     "pages/journey-sharing/journey-sharing",
@@ -19,15 +18,10 @@
     "pages/records/records",
     "pages/tours/tours",
     "pages/services/services",
-    "pages/business/business",
-    "pages/completion/completion",
-    "pages/notebook/notebook",
     "pages/travel-records/travel-records",
     "pages/tours-home/tours-home",
     "pages/services-home/services-home",
-    "pages/record-history/record-history",
-    "pages/journey-orders/journey-orders",
-    "pages/companion/settings"
+    "pages/record-history/record-history"
   ],
   "window": {
     "navigationBarTitleText": "游心",
@@ -92,6 +86,48 @@
       "pages": [
         "example-book"
       ]
+    },
+    {
+      "root": "pages/business",
+      "pages": [
+        "business"
+      ],
+      "name": "business"
+    },
+    {
+      "root": "pages/completion",
+      "pages": [
+        "completion"
+      ],
+      "name": "completion"
+    },
+    {
+      "root": "pages/notebook",
+      "pages": [
+        "notebook"
+      ],
+      "name": "notebook"
+    },
+    {
+      "root": "pages/journey-orders",
+      "pages": [
+        "journey-orders"
+      ],
+      "name": "journey-orders"
+    },
+    {
+      "root": "pages/companion",
+      "pages": [
+        "settings"
+      ],
+      "name": "companion"
+    },
+    {
+      "root": "pages/connection",
+      "pages": [
+        "settings"
+      ],
+      "name": "connection"
     }
   ],
   "preloadRule": {
