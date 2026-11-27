@@ -1,0 +1,102 @@
+{
+  "passed": true,
+  "node": "v24.22.1",
+  "run_id": "2026-11-27T02-33-14-187Z-25848",
+  "checks": [
+    {
+      "screen": "01-draft",
+      "first_frame_rgb": [
+        254,
+        0,
+        0
+      ]
+    },
+    {
+      "screen": "01b-reopened-draft",
+      "first_frame_rgb": [
+        254,
+        0,
+        0
+      ]
+    },
+    "A previous-version draft containing only the original was reopened and backfilled with a real first frame.",
+    {
+      "screen": "02-wall",
+      "first_frame_rgb": [
+        254,
+        0,
+        0
+      ]
+    },
+    {
+      "screen": "03-detail",
+      "first_frame_rgb": [
+        254,
+        0,
+        0
+      ]
+    },
+    {
+      "screen": "playback at 1.3 seconds",
+      "actual_rgb": [
+        0,
+        0,
+        255
+      ]
+    },
+    {
+      "device_cache": {
+        "original": 3713,
+        "poster": 1212
+      },
+      "other_owner_access": false
+    },
+    {
+      "screen": "05-reopened-offline-wall",
+      "first_frame_rgb": [
+        254,
+        0,
+        0
+      ]
+    },
+    {
+      "screen": "06-reopened-offline-detail",
+      "first_frame_rgb": [
+        254,
+        0,
+        0
+      ]
+    },
+    "Deleting the Moment removed its own on-device original and poster.",
+    {
+      "screen": "07-recorded-webm-draft",
+      "input": "Live canvas + MediaRecorder VP8 WebM through the camera-result file input",
+      "width": 320,
+      "height": 240,
+      "range": 216,
+      "meanError": 0.5677083333333334
+    },
+    {
+      "screen": "08-recorded-webm-reload",
+      "input": "Live canvas + MediaRecorder VP8 WebM through the camera-result file input",
+      "width": 320,
+      "height": 240,
+      "range": 216,
+      "meanError": 0.5677083333333334
+    }
+  ],
+  "page_errors": [],
+  "screenshots": [
+    "01-draft.png",
+    "01b-reopened-draft.png",
+    "02-wall.png",
+    "03-detail.png",
+    "04-playing.png",
+    "05-reopened-offline-wall.png",
+    "06-reopened-offline-detail.png",
+    "07-recorded-webm-draft.png",
+    "08-recorded-webm-reload.png"
+  ],
+  "isolation": "Fresh local SQLite; simulated identities; external network blocked; no purchases or external notifications.",
+  "server_stopped": true
+}

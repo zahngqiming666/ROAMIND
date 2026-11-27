@@ -1,0 +1,41 @@
+[
+  {
+    "file": "ROAMIND-2.0.4-rc1.apk",
+    "sha256": "9683f67c3a38dca7fcf15f2c52e6c9c71c11b5708b1f516da30b966b5c2830b3",
+    "bytes": 10516519,
+    "example_book_json": true,
+    "sample_body_or_private_note_strings": 6,
+    "licensed_destination_photos": [
+      "images/v13/blue-moon-valley.jpg",
+      "images/v13/shaxi-old-town.jpg",
+      "images/v12/yuanyang-terraces.jpg",
+      "images/v12/songzanlin-monastery.jpg"
+    ]
+  },
+  {
+    "file": "ROAMIND-2.0.4-market-unsigned.apk",
+    "sha256": "852f393755166b42e5fc2976f47f3795d3e080d40bab296dc303a314560cf8d7",
+    "bytes": 10619018,
+    "example_book_json": false,
+    "sample_body_or_private_note_strings": 0,
+    "licensed_destination_photos": [
+      "images/v13/blue-moon-valley.jpg",
+      "images/v13/shaxi-old-town.jpg",
+      "images/v12/yuanyang-terraces.jpg",
+      "images/v12/songzanlin-monastery.jpg"
+    ]
+  },
+  {
+    "file": "ROAMIND-2.0.4-market-unsigned.aab",
+    "sha256": "ad22912f557a9a676388ad2cb1d001c92842e21217a1e4c196f9a97746761ccc",
+    "bytes": 10554715,
+    "example_book_json": false,
+    "sample_body_or_private_note_strings": 0,
+    "licensed_destination_photos": [
+      "images/v13/blue-moon-valley.jpg",
+      "images/v13/shaxi-old-town.jpg",
+      "images/v12/yuanyang-terraces.jpg",
+      "images/v12/songzanlin-monastery.jpg"
+    ]
+  }
+]

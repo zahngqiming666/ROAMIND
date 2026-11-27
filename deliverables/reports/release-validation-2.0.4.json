@@ -1,0 +1,27 @@
+{
+  "version": "2.0.4-rc.1",
+  "node": "24.22.1",
+  "unit_and_integration": {
+    "tests": 997,
+    "passed": 997,
+    "failed": 0,
+    "skipped": 0,
+    "command": "node --test --test-concurrency=3 --test-reporter=tap tests/*.test.mjs operations/tests/*.test.mjs"
+  },
+  "browser_routes": {
+    "visits": 248,
+    "distinct_concrete_routes": 109,
+    "clicked": 190,
+    "gates": 8,
+    "unfinished": 0,
+    "page_errors": 0,
+    "issues": 0
+  },
+  "framework_build": "completed",
+  "framework_note": "vinext cannot statically classify every dynamic route; the packaged Node runtime and live routes are tested separately.",
+  "staff_browsers": [
+    "Chrome",
+    "Edge"
+  ],
+  "scoped_tests": "WeChat 283 are a targeted set, not additive to the full test count."
+}

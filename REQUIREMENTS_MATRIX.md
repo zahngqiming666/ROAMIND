@@ -1,5 +1,14 @@
 # 游心需求与工程证据矩阵
 
+## 2.0.4 · 内页验收增补
+
+| 路径 | 核验记录 |
+| --- | --- |
+| 私人片刻、编辑保存、账户与软键盘 | [Android](deliverables/reports/android-2.0.4-interiors.json) · [H5](deliverables/reports/consumer-interiors-2.0.4.json) |
+| 实选视频、离线保存与重开 | [浏览器三阶段解码](deliverables/reports/journal-web-2.0.4.json) |
+| 地脉项目预览、运营线路目录、名额和撤下 | [运营](deliverables/reports/operations-interiors-2.0.4.json) · [浏览器流程](deliverables/screenshots/operations-2.0.4/checks.json) |
+| 四种身份的手机和桌面导航、权限与返回 | [路由盘点](deliverables/reports/route-inventory-2.0.4.json) |
+
 ## 2.0.3 验收增补
 
 | 需求 | 证据 |

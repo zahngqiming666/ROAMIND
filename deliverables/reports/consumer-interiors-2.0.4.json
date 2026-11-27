@@ -1,0 +1,44 @@
+{
+  "passed": true,
+  "viewport": [
+    320,
+    390,
+    768
+  ],
+  "checks": [
+    "390×420 可用高度下最后一项可完整滚出，保存按钮可见且完成提交，私密提示常驻操作栏。",
+    "从手账打开实际片刻，核对正文、编辑字段和原始输入。",
+    "分享默认私密且无勾选，明确选择并确认后预览独立文案。私人原文未进入预览。",
+    "关键词和地点组合筛选返回原始片刻。",
+    "助手快捷提问填写输入框，等待用户发送。",
+    "跨栏目定位并补充地点，提交单项服务；在我的服务列表读回。",
+    "实际跟团目录展开费用，底部操作聚焦班期选择。",
+    "390px 个人页刷新后保持订单链接焦点，键盘 Enter 实际打开订单。",
+    "8 个内页在 320、390、768 像素下无横向溢出。暗色设置持久到实际片刻，阅读纸张与文字颜色不同。"
+  ],
+  "errors": [],
+  "privacy": "外部网络在浏览器侧拦截。录屏操作仅在独立本机样例库发生。",
+  "screenshots": [
+    "after/book.png",
+    "after/note.png",
+    "after/note-edit.png",
+    "after/note-edit-compact.png",
+    "after/note-original.png",
+    "after/share-choose.png",
+    "after/share-preview.png",
+    "after/search.png",
+    "after/assistant.png",
+    "after/service.png",
+    "after/tour.png",
+    "after/tour-fees.png",
+    "after/orders.png",
+    "after/settings.png",
+    "after/settings-dark.png",
+    "after/note-dark.png"
+  ],
+  "darkReader": {
+    "text": "rgb(244, 234, 208)",
+    "paper": "rgb(25, 25, 25)"
+  },
+  "recording": "consumer-interiors.webm"
+}

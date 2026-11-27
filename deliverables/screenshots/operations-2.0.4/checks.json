@@ -1,0 +1,50 @@
+{
+  "browser": "chrome",
+  "version": "158.0.8127.88",
+  "viewports": [
+    "1440x960",
+    "390x844"
+  ],
+  "checks": [
+    "工作台展示",
+    "可写余位",
+    "批量配额",
+    "筛选保存恢复",
+    "CSV 下载",
+    "经理选择本地照片、填写署名与勾选授权",
+    "未公布草稿图片拒取",
+    "经理送审、管理员独立会话发布",
+    "顾客在地项目页实际解码 WebP 并显示摄影署名",
+    "管理员撤下后旧地址404且顾客刷新列表下架",
+    "深色显示",
+    "无页面级横溢",
+    "无脚本异常"
+  ],
+  "cover_runs": [
+    {
+      "viewport": "1440x960",
+      "manager_confirmed_rights": true,
+      "draft_cover_status": 404,
+      "reviewer_published": true,
+      "public_credit": "Matthieu Lelievre · Wikimedia Commons · CC BY-SA 2.0",
+      "webp_bytes": 24766,
+      "decoded_width": 720,
+      "decoded_height": 149,
+      "withdrawn_old_url_status": 404,
+      "withdrawn_removed_from_customer_page": true
+    },
+    {
+      "viewport": "390x844",
+      "manager_confirmed_rights": true,
+      "draft_cover_status": 404,
+      "reviewer_published": true,
+      "public_credit": "Matthieu Lelievre · Wikimedia Commons · CC BY-SA 2.0",
+      "webp_bytes": 24766,
+      "decoded_width": 720,
+      "decoded_height": 149,
+      "withdrawn_old_url_status": 404,
+      "withdrawn_removed_from_customer_page": true
+    }
+  ],
+  "fixture": "临时隔离数据库与独立项目经理、管理员和旅客会话。全部供给仅用于测试，照片取自已有的 public/images/v13/shaxi-old-town.jpg 和 photo-credits.json。"
+}

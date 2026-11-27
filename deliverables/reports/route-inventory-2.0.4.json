@@ -1,0 +1,3145 @@
+{
+  "started_at": "2026-11-27T02:34:23.515Z",
+  "environment": {
+    "node": "v24.22.1",
+    "engine": "Chrome",
+    "network": "仅回环服务；独立 SQLite；使用仓库支持的开发身份，从未访问第三方。",
+    "viewports": [
+      "1440x960",
+      "390x844"
+    ],
+    "version": "158.0.8127.88"
+  },
+  "source_inventory": {
+    "hash_routes": {
+      "admin": [
+        "web/client.js"
+      ],
+      "assistant": [
+        "web/client.js"
+      ],
+      "catalog": [
+        "web/completion-ui.js"
+      ],
+      "content-admin": [
+        "web/completion-ui.js"
+      ],
+      "discover": [
+        "web/client.js"
+      ],
+      "discovery": [
+        "web/client.js"
+      ],
+      "diy": [
+        "web/services-ui.js"
+      ],
+      "diy-full": [
+        "web/client.js"
+      ],
+      "home": [
+        "web/client.js",
+        "web/journeys-ui.js"
+      ],
+      "journey": [
+        "web/journeys-ui.js"
+      ],
+      "journey-copy": [
+        "web/journey-copy.js"
+      ],
+      "journey-invite": [
+        "web/journey-collaboration.js"
+      ],
+      "journey-invites": [
+        "web/journey-collaboration.js"
+      ],
+      "journey-plan": [
+        "web/journey-copy.js"
+      ],
+      "journey-services": [
+        "web/journey-services.js"
+      ],
+      "journey-share-moderation": [
+        "web/journey-sharing.js"
+      ],
+      "journey-share-report": [
+        "web/journey-sharing.js"
+      ],
+      "journey-share-view": [
+        "web/journey-sharing.js"
+      ],
+      "journey-shares": [
+        "web/journey-sharing.js"
+      ],
+      "journeys": [
+        "web/journeys-ui.js"
+      ],
+      "location-pending": [
+        "web/journeys-ui.js"
+      ],
+      "login": [
+        "web/client.js"
+      ],
+      "media-library": [
+        "web/completion-ui.js"
+      ],
+      "memories": [
+        "web/journey-memory.js"
+      ],
+      "memory": [
+        "web/journey-memory.js"
+      ],
+      "memory-exports": [
+        "web/journey-memory.js"
+      ],
+      "memory-import": [
+        "web/journey-memory.js"
+      ],
+      "memory-search": [
+        "web/journey-memory.js"
+      ],
+      "memory-settings": [
+        "web/journey-memory.js"
+      ],
+      "memory-year": [
+        "web/journey-memory.js"
+      ],
+      "messages": [
+        "web/client.js"
+      ],
+      "moment": [
+        "web/journeys-ui.js"
+      ],
+      "moments": [
+        "web/journeys-ui.js"
+      ],
+      "my-discoveries": [
+        "web/client.js"
+      ],
+      "my-orders": [
+        "web/profile-travel.js"
+      ],
+      "notebook": [
+        "web/client.js"
+      ],
+      "operations": [
+        "web/client.js"
+      ],
+      "operations-channels": [
+        "web/client.js"
+      ],
+      "operations-company": [
+        "web/client.js"
+      ],
+      "operations-policies": [
+        "web/client.js"
+      ],
+      "operations-supplier": [
+        "web/client.js"
+      ],
+      "payment": [
+        "web/completion-ui.js"
+      ],
+      "privacy": [
+        "web/client.js"
+      ],
+      "profile": [
+        "web/client.js"
+      ],
+      "profile-settings": [
+        "web/profile-travel.js"
+      ],
+      "profile-support": [
+        "web/profile-travel.js"
+      ],
+      "record-history": [
+        "web/journeys-ui.js"
+      ],
+      "reviews": [
+        "web/client.js"
+      ],
+      "rewards": [
+        "web/client.js"
+      ],
+      "service-admin": [
+        "web/services-ui.js"
+      ],
+      "service-order": [
+        "web/services-ui.js"
+      ],
+      "service-orders": [
+        "web/services-ui.js"
+      ],
+      "service-provider": [
+        "web/services-ui.js"
+      ],
+      "service-request": [
+        "web/services-ui.js"
+      ],
+      "services": [
+        "web/services-ui.js"
+      ],
+      "share": [
+        "web/client.js"
+      ],
+      "studio": [
+        "web/client.js"
+      ],
+      "supplier": [
+        "web/client.js"
+      ],
+      "tickets": [
+        "web/client.js"
+      ],
+      "tour": [
+        "web/client.js"
+      ],
+      "tour-aftercare": [
+        "web/client.js"
+      ],
+      "tour-order": [
+        "web/client.js"
+      ],
+      "tour-records": [
+        "web/client.js"
+      ],
+      "tours": [
+        "web/client.js"
+      ],
+      "travel": [
+        "web/client.js"
+      ],
+      "travel-records": [
+        "web/client.js"
+      ],
+      "trips": [
+        "web/client.js"
+      ]
+    },
+    "submenu_routes": [
+      "admin/dashboard",
+      "admin/requests",
+      "admin/leads",
+      "admin/tasks",
+      "admin/suppliers",
+      "admin/skus",
+      "admin/bookings",
+      "admin/quotes",
+      "admin/orders",
+      "admin/tickets",
+      "admin/discoveries",
+      "admin/rewards",
+      "admin/staff",
+      "admin/knowledge",
+      "admin/content",
+      "admin/sync",
+      "admin/audit",
+      "studio/tours",
+      "studio/agencies",
+      "studio/assets",
+      "studio/bookings",
+      "studio/orders",
+      "studio/response",
+      "studio/calls",
+      "studio/policies",
+      "studio/members",
+      "studio/home",
+      "service-admin/queue",
+      "service-admin/calls",
+      "service-admin/availability",
+      "service-admin/aftercare",
+      "service-admin/providers",
+      "service-admin/policies",
+      "service-admin/settings",
+      "service-admin/metrics",
+      "service-admin/bundles",
+      "content-admin/home",
+      "content-admin/reminders",
+      "service-request/single",
+      "service-request/day",
+      "service-request/place"
+    ],
+    "public_html": [
+      "companion.html",
+      "model-operations.html",
+      "offline.html",
+      "support.html"
+    ],
+    "ops_page": "/ops/"
+  },
+  "runs": [
+    {
+      "identity": "traveler",
+      "viewport": "1440x960",
+      "pages": [
+        {
+          "route": "moments",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "记录"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "journeys",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "我的手账",
+            "路由验收的沙溪之旅"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "profile",
+          "entry": "点击链接",
+          "from": "journeys",
+          "state": "页面已渲染",
+          "headings": [
+            "本地旅行者",
+            "路由验收的沙溪之旅",
+            "旅行服务"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "profile-settings",
+          "entry": "点击链接",
+          "from": "profile",
+          "state": "页面已渲染",
+          "headings": [
+            "设置",
+            "隐私与授权",
+            "账号管理"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "my-orders",
+          "entry": "点击链接",
+          "from": "profile",
+          "state": "页面已渲染",
+          "headings": [
+            "我的订单",
+            "还没有订单"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "travel",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "走出去。\n遇见生活。",
+            "半天，\n也可以是一趟旅行。",
+            "好的安排，\n从认真核实开始。"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "services",
+          "entry": "点击链接",
+          "from": "travel",
+          "state": "页面已渲染",
+          "headings": [
+            "旅途中的服务",
+            "住宿咨询",
+            "接送与交通"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "tours",
+          "entry": "点击链接",
+          "from": "services",
+          "state": "页面已渲染",
+          "headings": [
+            "目的地手记",
+            "跟团线路",
+            "自动验收测试线路 · 非真实供给"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "home",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "记录"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "discover",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "走进云南的日常。",
+            "还没有符合条件的已核验资源"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "diy-full",
+          "entry": "点击链接",
+          "from": "travel",
+          "state": "页面已渲染",
+          "headings": [
+            "让旅行，合你心意。",
+            "从一个想法，\n到一段好旅行。",
+            "你的信息受到保护"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "trips",
+          "entry": "点击链接",
+          "from": "profile",
+          "state": "页面已渲染",
+          "headings": [
+            "每一程，都值得收藏。",
+            "我的旅行手账",
+            "沙溪\n旅行手账"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "notebook/:fixture",
+          "entry": "点击链接",
+          "from": "trips",
+          "state": "页面已渲染",
+          "headings": [
+            "沙溪\n旅行手账",
+            "先把期待，\n写进这一程。",
+            "出发前的想法"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "travel-records",
+          "entry": "点击链接",
+          "from": "profile",
+          "state": "页面已渲染",
+          "headings": [
+            "我的旅行",
+            "沙溪 · 旅行需求"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "discovery",
+          "entry": "点击链接",
+          "from": "travel",
+          "state": "页面已渲染",
+          "headings": [
+            "把你的发现，带给云南。",
+            "每个好发现，\n都值得认真对待。"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "privacy",
+          "entry": "点击链接",
+          "from": "profile-settings",
+          "state": "页面已渲染",
+          "headings": [
+            "隐私与授权",
+            "管理你的偏好",
+            "外部服务提醒授权"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "assistant",
+          "entry": "点击链接",
+          "from": "privacy",
+          "state": "页面已渲染",
+          "headings": [
+            "问问游心"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "login",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "登录游心"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "share",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "山野很近，\n生活很慢。",
+            "跟着心意，去云南。",
+            "定制旅行"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "tour/:fixture",
+          "entry": "点击链接",
+          "from": "tours",
+          "state": "页面已渲染",
+          "headings": [
+            "自动验收测试线路 · 非真实供给",
+            "行程安排",
+            "让旅程，慢慢展开。"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "tour-records",
+          "entry": "点击链接",
+          "from": "profile",
+          "state": "页面已渲染",
+          "headings": [
+            "我的跟团旅行",
+            "报名申请",
+            "还没有报名记录"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "my-discoveries",
+          "entry": "点击链接",
+          "from": "profile",
+          "state": "页面已渲染",
+          "headings": [
+            "我的在地发现",
+            "这里暂时还没有记录"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "tickets",
+          "entry": "点击链接",
+          "from": "profile",
+          "state": "页面已渲染",
+          "headings": [
+            "投诉与建议",
+            "这里暂时还没有记录"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "rewards",
+          "entry": "点击链接",
+          "from": "profile",
+          "state": "页面已渲染",
+          "headings": [
+            "我的奖励",
+            "这里暂时还没有记录"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "reviews",
+          "entry": "点击链接",
+          "from": "profile",
+          "state": "页面已渲染",
+          "headings": [
+            "我的评价",
+            "这里暂时还没有记录"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "messages",
+          "entry": "点击链接",
+          "from": "profile",
+          "state": "页面已渲染",
+          "headings": [
+            "消息中心",
+            "需求 tri_e0fc5a21c8494b8898e03e2f7be45e25 已提交，等待游心确认"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "catalog",
+          "entry": "点击链接",
+          "from": "travel",
+          "state": "页面已渲染",
+          "headings": [
+            "找到适合的在地体验"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "media-library",
+          "entry": "点击链接",
+          "from": "profile",
+          "state": "页面已渲染",
+          "headings": [
+            "受保护视频",
+            "播放已授权视频",
+            "我的视频"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "diy",
+          "entry": "点击链接",
+          "from": "discover",
+          "state": "页面已渲染",
+          "headings": [
+            "旅途中的服务",
+            "住宿咨询",
+            "接送与交通"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "service-request",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "预约一项服务",
+            "服务类别",
+            "你的需求"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "service-orders",
+          "entry": "点击链接",
+          "from": "service-request",
+          "state": "页面已渲染",
+          "headings": [
+            "我的在地服务"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "profile-support",
+          "entry": "点击链接",
+          "from": "profile",
+          "state": "页面已渲染",
+          "headings": [
+            "联系与帮助",
+            "我们愿意听你说"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "journey/:fixture",
+          "entry": "点击链接",
+          "from": "journeys",
+          "state": "页面已渲染",
+          "headings": [
+            "路由验收的沙溪之旅",
+            "2024年5月3日"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "moment/:fixture",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "2024年5月3日"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "record-history",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "记录顺序"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "location-pending",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "把地点补上",
+            "地点都补好了"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "journey-services",
+          "entry": "点击链接",
+          "from": "profile",
+          "state": "页面已渲染",
+          "headings": [
+            "服务关联与收藏",
+            "已关联的服务",
+            "我的收藏"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "memories",
+          "entry": "点击链接",
+          "from": "moments",
+          "state": "页面已渲染",
+          "headings": [
+            "过去的某一天，又遇见。",
+            "一年的记录，放在一起。",
+            "我留下的整理稿"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "memory-year/:fixture",
+          "entry": "点击链接",
+          "from": "memories",
+          "state": "页面已渲染",
+          "headings": [
+            "2024\n有记录的一年"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "memory-search",
+          "entry": "点击链接",
+          "from": "memory-year/:fixture",
+          "state": "页面已渲染",
+          "headings": [
+            "查找片刻"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "memory-settings",
+          "entry": "点击链接",
+          "from": "memory-search",
+          "state": "页面已渲染",
+          "headings": [
+            "由你决定，怎样回看。",
+            "偏好整理",
+            "回忆提醒"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "memory-import",
+          "entry": "点击链接",
+          "from": "memory-settings",
+          "state": "页面已渲染",
+          "headings": [
+            "把旧照片，放回记忆里。",
+            "文件的修改时间，\n不是旅行发生的时间。"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "memory-exports",
+          "entry": "点击链接",
+          "from": "memory-import",
+          "state": "页面已渲染",
+          "headings": [
+            "把记录，完整带走。"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "memory/:fixture",
+          "entry": "点击链接",
+          "from": "memories",
+          "state": "页面已渲染",
+          "headings": [
+            "街巷"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "journey-plan/:fixture",
+          "entry": "点击链接",
+          "from": "journey/:fixture",
+          "state": "页面已渲染",
+          "headings": [
+            "可以重新安排的下一程",
+            "最后一日的计划"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "journey-copy/:fixture",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "可以重新安排的下一程",
+            "最后一日的计划",
+            "下一程，由你来写。"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "journey-shares",
+          "entry": "点击链接",
+          "from": "journeys",
+          "state": "页面已渲染",
+          "headings": [
+            "分享与作者授权",
+            "公开预览路由样本",
+            "作者授权"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "journey-share-view/:fixture",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "公开预览路由样本",
+            "把这一份想法，写成自己的下一程。"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "journey-share-report/:fixture",
+          "entry": "点击链接",
+          "from": "journey-share-view/:fixture",
+          "state": "页面已渲染",
+          "headings": [
+            "举报这份分享"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "journey-invites",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "共同旅程与邀请",
+            "旅程邀请",
+            "同行账号关联"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "journey-invite/:fixture",
+          "entry": "点击链接",
+          "from": "journey-invites",
+          "state": "页面已渲染",
+          "headings": [
+            "约好一起走"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "service-request/single",
+          "entry": "点击链接",
+          "from": "travel",
+          "state": "页面已渲染",
+          "headings": [
+            "预约一项服务",
+            "服务类别",
+            "你的需求"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "service-request/day",
+          "entry": "点击链接",
+          "from": "services",
+          "state": "页面已渲染",
+          "headings": [
+            "把这一天，安排得刚刚好。",
+            "服务类别",
+            "你的需求"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "service-request/place",
+          "entry": "点击链接",
+          "from": "services",
+          "state": "页面已渲染",
+          "headings": [
+            "从一个地点，找到服务。",
+            "服务类别",
+            "你的需求"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "companion.html",
+          "entry": "点击链接",
+          "from": "assistant",
+          "state": "页面已渲染",
+          "headings": [
+            "我的旅行伙伴",
+            "查找原始片刻",
+            "记忆授权"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "support.html",
+          "entry": "点击链接",
+          "from": "companion.html",
+          "state": "页面已渲染",
+          "headings": [
+            "客服支持授权",
+            "授权一条片刻",
+            "受理人与工单"
+          ],
+          "horizontal_overflow_px": 0
+        }
+      ],
+      "back_keyboard": [
+        {
+          "from": "profile",
+          "to": "my-orders",
+          "focus_at_start": true,
+          "keyboard_activated": true,
+          "back_returned": true,
+          "tab_moves_focus_to_control": true
+        }
+      ],
+      "page_errors": []
+    },
+    {
+      "identity": "admin",
+      "viewport": "1440x960",
+      "pages": [
+        {
+          "route": "admin",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "工作概览",
+            "需要关注的任务",
+            "当前没有超时任务"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "admin/dashboard",
+          "entry": "点击链接",
+          "from": "admin",
+          "state": "页面已渲染",
+          "headings": [
+            "工作概览",
+            "需要关注的任务",
+            "当前没有超时任务"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "admin/requests",
+          "entry": "点击链接",
+          "from": "admin/dashboard",
+          "state": "页面已渲染",
+          "headings": [
+            "需求与客户",
+            "沙溪 · 本地旅行者"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "admin/leads",
+          "entry": "点击链接",
+          "from": "admin/requests",
+          "state": "页面已渲染",
+          "headings": [
+            "渠道线索",
+            "暂无渠道线索记录"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "admin/tasks",
+          "entry": "点击链接",
+          "from": "admin/leads",
+          "state": "页面已渲染",
+          "headings": [
+            "任务协同",
+            "暂无任务协同记录"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "admin/suppliers",
+          "entry": "点击链接",
+          "from": "admin/tasks",
+          "state": "页面已渲染",
+          "headings": [
+            "地脉供应商",
+            "V1.2 隔离测试旅行社（非真实商家）"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "admin/skus",
+          "entry": "点击链接",
+          "from": "admin/suppliers",
+          "state": "页面已渲染",
+          "headings": [
+            "服务与档期",
+            "暂无服务与档期记录"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "admin/bookings",
+          "entry": "点击链接",
+          "from": "admin/skus",
+          "state": "页面已渲染",
+          "headings": [
+            "供应商确认",
+            "暂无供应商确认记录"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "admin/quotes",
+          "entry": "点击链接",
+          "from": "admin/bookings",
+          "state": "页面已渲染",
+          "headings": [
+            "报价管理",
+            "暂无报价管理记录"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "admin/orders",
+          "entry": "点击链接",
+          "from": "admin/quotes",
+          "state": "页面已渲染",
+          "headings": [
+            "订单与履约",
+            "暂无订单与履约记录"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "admin/tickets",
+          "entry": "点击链接",
+          "from": "admin/orders",
+          "state": "页面已渲染",
+          "headings": [
+            "服务工单",
+            "暂无服务工单记录"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "admin/discoveries",
+          "entry": "点击链接",
+          "from": "admin/tickets",
+          "state": "页面已渲染",
+          "headings": [
+            "发现者审核",
+            "暂无发现者审核记录"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "admin/rewards",
+          "entry": "点击链接",
+          "from": "admin/discoveries",
+          "state": "页面已渲染",
+          "headings": [
+            "奖励记录",
+            "暂无奖励记录记录"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "admin/staff",
+          "entry": "点击链接",
+          "from": "admin/rewards",
+          "state": "页面已渲染",
+          "headings": [
+            "人员与权限",
+            "本地运营管理员"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "admin/knowledge",
+          "entry": "点击链接",
+          "from": "admin/staff",
+          "state": "页面已渲染",
+          "headings": [
+            "知识库",
+            "暂无知识库记录"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "admin/content",
+          "entry": "点击链接",
+          "from": "admin/knowledge",
+          "state": "页面已渲染",
+          "headings": [
+            "内容与规则",
+            "首页与运营规则"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "admin/sync",
+          "entry": "点击链接",
+          "from": "admin/content",
+          "state": "页面已渲染",
+          "headings": [
+            "地脉同步"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "admin/audit",
+          "entry": "点击链接",
+          "from": "admin/sync",
+          "state": "页面已渲染",
+          "headings": [
+            "操作审计"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "studio",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "旅行团管理",
+            "自动验收测试线路 · 非真实供给"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "studio/tours",
+          "entry": "点击链接",
+          "from": "studio",
+          "state": "页面已渲染",
+          "headings": [
+            "旅行团管理",
+            "自动验收测试线路 · 非真实供给"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "studio/agencies",
+          "entry": "点击链接",
+          "from": "studio/tours",
+          "state": "页面已渲染",
+          "headings": [
+            "旅行社与授权",
+            "旅行社与责任主体",
+            "V1.2 隔离测试旅行社（非真实商家）"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "studio/assets",
+          "entry": "点击链接",
+          "from": "studio/agencies",
+          "state": "页面已渲染",
+          "headings": [
+            "授权素材",
+            "钉钉 · image"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "studio/bookings",
+          "entry": "点击链接",
+          "from": "studio/assets",
+          "state": "页面已渲染",
+          "headings": [
+            "跟团报名",
+            "暂无跟团报名"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "studio/orders",
+          "entry": "点击链接",
+          "from": "studio/bookings",
+          "state": "页面已渲染",
+          "headings": [
+            "跟团订单",
+            "暂无正式跟团订单"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "studio/response",
+          "entry": "点击链接",
+          "from": "studio/orders",
+          "state": "页面已渲染",
+          "headings": [
+            "供应商响应",
+            "暂无供应商任务"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "studio/calls",
+          "entry": "点击链接",
+          "from": "studio/response",
+          "state": "页面已渲染",
+          "headings": [
+            "电话跟进",
+            "暂无电话跟进任务"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "studio/policies",
+          "entry": "点击链接",
+          "from": "studio/calls",
+          "state": "页面已渲染",
+          "headings": [
+            "响应策略",
+            "系统默认规则"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "studio/members",
+          "entry": "点击链接",
+          "from": "studio/policies",
+          "state": "页面已渲染",
+          "headings": [
+            "供应商账号",
+            "V1.2 隔离测试旅行社（非真实商家）"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "studio/home",
+          "entry": "点击链接",
+          "from": "studio/members",
+          "state": "页面已渲染",
+          "headings": [
+            "首页视觉维护",
+            "首页入口与主视觉"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "service-admin",
+          "entry": "点击链接",
+          "from": "studio/home",
+          "state": "页面已渲染",
+          "headings": [
+            "按需服务 · 派单与核实"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "service-admin/queue",
+          "entry": "点击链接",
+          "from": "service-admin",
+          "state": "页面已渲染",
+          "headings": [
+            "按需服务 · 派单与核实"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "service-admin/calls",
+          "entry": "点击链接",
+          "from": "service-admin/queue",
+          "state": "页面已渲染",
+          "headings": [
+            "电话跟进与逾期"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "service-admin/availability",
+          "entry": "点击链接",
+          "from": "service-admin/calls",
+          "state": "页面已渲染",
+          "headings": [
+            "次日档期",
+            "V1.2 隔离测试旅行社（非真实商家）"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "service-admin/aftercare",
+          "entry": "点击链接",
+          "from": "service-admin/availability",
+          "state": "页面已渲染",
+          "headings": [
+            "取消、退款与责任处理",
+            "待核实案件",
+            "待实际退款"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "service-admin/providers",
+          "entry": "点击链接",
+          "from": "service-admin/aftercare",
+          "state": "页面已渲染",
+          "headings": [
+            "供应商服务模式",
+            "V1.2 隔离测试旅行社（非真实商家）"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "service-admin/policies",
+          "entry": "点击链接",
+          "from": "service-admin/providers",
+          "state": "页面已渲染",
+          "headings": [
+            "取消与退款政策"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "service-admin/settings",
+          "entry": "点击链接",
+          "from": "service-admin/policies",
+          "state": "页面已渲染",
+          "headings": [
+            "派单与提醒策略",
+            "后端计时与提醒"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "service-admin/metrics",
+          "entry": "点击链接",
+          "from": "service-admin/settings",
+          "state": "页面已渲染",
+          "headings": [
+            "供应商表现",
+            "V1.2 隔离测试旅行社（非真实商家）"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "service-admin/bundles",
+          "entry": "点击链接",
+          "from": "service-admin/metrics",
+          "state": "页面已渲染",
+          "headings": [
+            "组合可执行服务",
+            "只有核验通过后，才把独立服务连成一天。"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "operations",
+          "entry": "点击链接",
+          "from": "admin",
+          "state": "页面已渲染",
+          "headings": [
+            "统一经营分析",
+            "三条业务线",
+            "累计合计"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "operations-policies",
+          "entry": "点击链接",
+          "from": "operations",
+          "state": "页面已渲染",
+          "headings": [
+            "跟团退改政策"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "operations-channels",
+          "entry": "点击链接",
+          "from": "operations-policies",
+          "state": "页面已渲染",
+          "headings": [
+            "渠道、成本与归因",
+            "来源漏斗",
+            "活动成交贡献"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "operations-supplier/:fixture",
+          "entry": "点击链接",
+          "from": "operations",
+          "state": "页面已渲染",
+          "headings": [
+            "V1.2 隔离测试旅行社（非真实商家） · 经营表现",
+            "真实样本",
+            "当前SKU参考价"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "content-admin",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "首页入口编排"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "journey-share-moderation",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "公开分享处理",
+            "举报记录",
+            "作者申诉"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "content-admin/home",
+          "entry": "点击链接",
+          "from": "admin",
+          "state": "页面已渲染",
+          "headings": [
+            "首页入口编排"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "content-admin/reminders",
+          "entry": "点击链接",
+          "from": "content-admin/home",
+          "state": "页面已渲染",
+          "headings": [
+            "提醒规则",
+            "最近提醒投递",
+            "已核实付款截止时间"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "/ops/",
+          "entry": "点击链接",
+          "from": "admin",
+          "state": "页面已渲染",
+          "headings": [
+            "业务工作台",
+            "业务明细"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "support.html?desk=1",
+          "entry": "点击链接",
+          "from": "/ops/",
+          "state": "页面已渲染",
+          "headings": [
+            "工单授权查阅",
+            "有效授权 0"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "model-operations.html",
+          "entry": "点击链接",
+          "from": "/ops/",
+          "state": "页面已渲染",
+          "headings": [
+            "模型策略与用量",
+            "请求用量",
+            "请求策略"
+          ],
+          "horizontal_overflow_px": 0
+        }
+      ],
+      "back_keyboard": [
+        {
+          "from": "admin",
+          "to": "admin/orders",
+          "focus_at_start": true,
+          "keyboard_activated": true,
+          "back_returned": true,
+          "tab_moves_focus_to_control": true
+        }
+      ],
+      "page_errors": [],
+      "transient_error_recovery": {
+        "route": "admin/suppliers",
+        "injected_http_status": 503,
+        "error_displayed": true,
+        "real_retry_recovered": true
+      }
+    },
+    {
+      "identity": "parttime",
+      "viewport": "1440x960",
+      "pages": [
+        {
+          "route": "/ops/",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "业务工作台",
+            "业务明细"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "service-provider",
+          "entry": "点击链接",
+          "from": "/ops/",
+          "state": "页面已渲染",
+          "headings": [
+            "供应商服务工作台",
+            "V1.2 隔离测试旅行社（非真实商家）"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "supplier",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "每一次回应，\n都让出发更安心。",
+            "当前没有分配给你的有效任务"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "operations-company/:fixture",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "V1.2 隔离测试旅行社（非真实商家） · 经营表现",
+            "真实样本",
+            "当前SKU参考价"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "support.html?desk=1",
+          "entry": "直接访问",
+          "state": "权限或登录提示",
+          "headings": [
+            "工单授权查阅"
+          ],
+          "horizontal_overflow_px": 0
+        }
+      ],
+      "back_keyboard": [
+        {
+          "from": "/ops/",
+          "to": "service-provider",
+          "focus_at_start": true,
+          "keyboard_activated": true,
+          "back_returned": true,
+          "tab_moves_focus_to_control": true
+        }
+      ],
+      "page_errors": []
+    },
+    {
+      "identity": "visitor",
+      "viewport": "1440x960",
+      "pages": [
+        {
+          "route": "home",
+          "entry": "直接访问",
+          "canonical_route": "moments",
+          "state": "页面已渲染",
+          "headings": [
+            "记录",
+            "第一本手账，\n从这里开始。"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "moments",
+          "entry": "点击链接",
+          "from": "home",
+          "state": "页面已渲染",
+          "headings": [
+            "记录",
+            "第一本手账，\n从这里开始。"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "journeys",
+          "entry": "点击链接",
+          "from": "moments",
+          "state": "页面已渲染",
+          "headings": [
+            "我的手账",
+            "第一本手账，\n从这里开始。"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "travel",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "走出去。\n遇见生活。",
+            "半天，\n也可以是一趟旅行。",
+            "好的安排，\n从认真核实开始。"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "tours",
+          "entry": "点击链接",
+          "from": "travel",
+          "state": "页面已渲染",
+          "headings": [
+            "目的地手记",
+            "跟团线路",
+            "自动验收测试线路 · 非真实供给"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "tour/:fixture",
+          "entry": "点击链接",
+          "from": "tours",
+          "state": "页面已渲染",
+          "headings": [
+            "自动验收测试线路 · 非真实供给",
+            "行程安排",
+            "让旅程，慢慢展开。"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "services",
+          "entry": "点击链接",
+          "from": "tour/:fixture",
+          "state": "页面已渲染",
+          "headings": [
+            "旅途中的服务",
+            "住宿咨询",
+            "接送与交通"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "catalog",
+          "entry": "点击链接",
+          "from": "services",
+          "state": "页面已渲染",
+          "headings": [
+            "找到适合的在地体验"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "privacy",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "隐私与授权",
+            "管理你的偏好",
+            "信息如何用于服务"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "login",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "登录游心"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "admin",
+          "entry": "直接访问",
+          "state": "权限或登录提示",
+          "headings": [
+            "工作台仅向授权人员开放"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "supplier",
+          "entry": "直接访问",
+          "state": "权限或登录提示",
+          "headings": [
+            "登录后，接着留下你的旅行"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "companion.html",
+          "entry": "直接访问",
+          "state": "权限或登录提示",
+          "headings": [
+            "我的旅行伙伴",
+            "档案账号"
+          ],
+          "horizontal_overflow_px": 0
+        }
+      ],
+      "back_keyboard": [
+        {
+          "from": "services",
+          "to": "catalog",
+          "focus_at_start": true,
+          "keyboard_activated": true,
+          "back_returned": true,
+          "tab_moves_focus_to_control": true
+        }
+      ],
+      "page_errors": []
+    },
+    {
+      "identity": "traveler",
+      "viewport": "390x844",
+      "pages": [
+        {
+          "route": "moments",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "记录"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "journeys",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "我的手账",
+            "路由验收的沙溪之旅"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "profile",
+          "entry": "点击链接",
+          "from": "journeys",
+          "state": "页面已渲染",
+          "headings": [
+            "本地旅行者",
+            "路由验收的沙溪之旅",
+            "旅行服务"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "profile-settings",
+          "entry": "点击链接",
+          "from": "profile",
+          "state": "页面已渲染",
+          "headings": [
+            "设置",
+            "隐私与授权",
+            "账号管理"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "my-orders",
+          "entry": "点击链接",
+          "from": "profile",
+          "state": "页面已渲染",
+          "headings": [
+            "我的订单",
+            "还没有订单"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "travel",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "走出去。\n遇见生活。",
+            "半天，\n也可以是一趟旅行。",
+            "好的安排，\n从认真核实开始。"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "services",
+          "entry": "点击链接",
+          "from": "travel",
+          "state": "页面已渲染",
+          "headings": [
+            "旅途中的服务",
+            "住宿咨询",
+            "接送与交通"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "tours",
+          "entry": "点击链接",
+          "from": "services",
+          "state": "页面已渲染",
+          "headings": [
+            "目的地手记",
+            "跟团线路",
+            "自动验收测试线路 · 非真实供给"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "home",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "记录"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "discover",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "走进云南的日常。",
+            "还没有符合条件的已核验资源"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "diy-full",
+          "entry": "点击链接",
+          "from": "travel",
+          "state": "页面已渲染",
+          "headings": [
+            "让旅行，合你心意。",
+            "从一个想法，\n到一段好旅行。",
+            "你的信息受到保护"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "trips",
+          "entry": "点击链接",
+          "from": "profile",
+          "state": "页面已渲染",
+          "headings": [
+            "每一程，都值得收藏。",
+            "我的旅行手账",
+            "沙溪\n旅行手账"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "notebook/:fixture",
+          "entry": "点击链接",
+          "from": "trips",
+          "state": "页面已渲染",
+          "headings": [
+            "沙溪\n旅行手账",
+            "先把期待，\n写进这一程。",
+            "出发前的想法"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "travel-records",
+          "entry": "点击链接",
+          "from": "profile",
+          "state": "页面已渲染",
+          "headings": [
+            "我的旅行",
+            "沙溪 · 旅行需求"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "discovery",
+          "entry": "点击链接",
+          "from": "travel",
+          "state": "页面已渲染",
+          "headings": [
+            "把你的发现，带给云南。",
+            "每个好发现，\n都值得认真对待。"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "privacy",
+          "entry": "点击链接",
+          "from": "profile-settings",
+          "state": "页面已渲染",
+          "headings": [
+            "隐私与授权",
+            "管理你的偏好",
+            "外部服务提醒授权"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "assistant",
+          "entry": "点击链接",
+          "from": "privacy",
+          "state": "页面已渲染",
+          "headings": [
+            "问问游心"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "login",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "登录游心"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "share",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "山野很近，\n生活很慢。",
+            "跟着心意，去云南。",
+            "定制旅行"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "tour/:fixture",
+          "entry": "点击链接",
+          "from": "tours",
+          "state": "页面已渲染",
+          "headings": [
+            "自动验收测试线路 · 非真实供给",
+            "行程安排",
+            "让旅程，慢慢展开。"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "tour-records",
+          "entry": "点击链接",
+          "from": "profile",
+          "state": "页面已渲染",
+          "headings": [
+            "我的跟团旅行",
+            "报名申请",
+            "还没有报名记录"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "my-discoveries",
+          "entry": "点击链接",
+          "from": "profile",
+          "state": "页面已渲染",
+          "headings": [
+            "我的在地发现",
+            "这里暂时还没有记录"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "tickets",
+          "entry": "点击链接",
+          "from": "profile",
+          "state": "页面已渲染",
+          "headings": [
+            "投诉与建议",
+            "这里暂时还没有记录"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "rewards",
+          "entry": "点击链接",
+          "from": "profile",
+          "state": "页面已渲染",
+          "headings": [
+            "我的奖励",
+            "这里暂时还没有记录"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "reviews",
+          "entry": "点击链接",
+          "from": "profile",
+          "state": "页面已渲染",
+          "headings": [
+            "我的评价",
+            "这里暂时还没有记录"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "messages",
+          "entry": "点击链接",
+          "from": "profile",
+          "state": "页面已渲染",
+          "headings": [
+            "消息中心",
+            "需求 tri_e0fc5a21c8494b8898e03e2f7be45e25 已提交，等待游心确认"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "catalog",
+          "entry": "点击链接",
+          "from": "travel",
+          "state": "页面已渲染",
+          "headings": [
+            "找到适合的在地体验"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "media-library",
+          "entry": "点击链接",
+          "from": "profile",
+          "state": "页面已渲染",
+          "headings": [
+            "受保护视频",
+            "播放已授权视频",
+            "我的视频"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "diy",
+          "entry": "点击链接",
+          "from": "discover",
+          "state": "页面已渲染",
+          "headings": [
+            "旅途中的服务",
+            "住宿咨询",
+            "接送与交通"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "service-request",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "预约一项服务",
+            "服务类别",
+            "你的需求"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "service-orders",
+          "entry": "点击链接",
+          "from": "service-request",
+          "state": "页面已渲染",
+          "headings": [
+            "我的在地服务"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "profile-support",
+          "entry": "点击链接",
+          "from": "profile",
+          "state": "页面已渲染",
+          "headings": [
+            "联系与帮助",
+            "我们愿意听你说"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "journey/:fixture",
+          "entry": "点击链接",
+          "from": "journeys",
+          "state": "页面已渲染",
+          "headings": [
+            "路由验收的沙溪之旅",
+            "2024年5月3日"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "moment/:fixture",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "2024年5月3日"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "record-history",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "记录顺序"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "location-pending",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "把地点补上",
+            "地点都补好了"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "journey-services",
+          "entry": "点击链接",
+          "from": "profile",
+          "state": "页面已渲染",
+          "headings": [
+            "服务关联与收藏",
+            "已关联的服务",
+            "我的收藏"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "memories",
+          "entry": "点击链接",
+          "from": "moments",
+          "state": "页面已渲染",
+          "headings": [
+            "过去的某一天，又遇见。",
+            "一年的记录，放在一起。",
+            "我留下的整理稿"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "memory-year/:fixture",
+          "entry": "点击链接",
+          "from": "memories",
+          "state": "页面已渲染",
+          "headings": [
+            "2024\n有记录的一年"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "memory-search",
+          "entry": "点击链接",
+          "from": "memory-year/:fixture",
+          "state": "页面已渲染",
+          "headings": [
+            "查找片刻"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "memory-settings",
+          "entry": "点击链接",
+          "from": "memory-search",
+          "state": "页面已渲染",
+          "headings": [
+            "由你决定，怎样回看。",
+            "偏好整理",
+            "回忆提醒"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "memory-import",
+          "entry": "点击链接",
+          "from": "memory-settings",
+          "state": "页面已渲染",
+          "headings": [
+            "把旧照片，放回记忆里。",
+            "文件的修改时间，\n不是旅行发生的时间。"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "memory-exports",
+          "entry": "点击链接",
+          "from": "memory-import",
+          "state": "页面已渲染",
+          "headings": [
+            "把记录，完整带走。"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "memory/:fixture",
+          "entry": "点击链接",
+          "from": "memories",
+          "state": "页面已渲染",
+          "headings": [
+            "街巷"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "journey-plan/:fixture",
+          "entry": "点击链接",
+          "from": "journey/:fixture",
+          "state": "页面已渲染",
+          "headings": [
+            "可以重新安排的下一程",
+            "最后一日的计划"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "journey-copy/:fixture",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "可以重新安排的下一程",
+            "最后一日的计划",
+            "下一程，由你来写。"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "journey-shares",
+          "entry": "点击链接",
+          "from": "journeys",
+          "state": "页面已渲染",
+          "headings": [
+            "分享与作者授权",
+            "公开预览路由样本",
+            "作者授权"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "journey-share-view/:fixture",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "公开预览路由样本",
+            "把这一份想法，写成自己的下一程。"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "journey-share-report/:fixture",
+          "entry": "点击链接",
+          "from": "journey-share-view/:fixture",
+          "state": "页面已渲染",
+          "headings": [
+            "举报这份分享"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "journey-invites",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "共同旅程与邀请",
+            "旅程邀请",
+            "同行账号关联"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "journey-invite/:fixture",
+          "entry": "点击链接",
+          "from": "journey-invites",
+          "state": "页面已渲染",
+          "headings": [
+            "约好一起走"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "service-request/single",
+          "entry": "点击链接",
+          "from": "travel",
+          "state": "页面已渲染",
+          "headings": [
+            "预约一项服务",
+            "服务类别",
+            "你的需求"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "service-request/day",
+          "entry": "点击链接",
+          "from": "services",
+          "state": "页面已渲染",
+          "headings": [
+            "把这一天，安排得刚刚好。",
+            "服务类别",
+            "你的需求"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "service-request/place",
+          "entry": "点击链接",
+          "from": "services",
+          "state": "页面已渲染",
+          "headings": [
+            "从一个地点，找到服务。",
+            "服务类别",
+            "你的需求"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "companion.html",
+          "entry": "点击链接",
+          "from": "assistant",
+          "state": "页面已渲染",
+          "headings": [
+            "我的旅行伙伴",
+            "查找原始片刻",
+            "记忆授权"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "support.html",
+          "entry": "点击链接",
+          "from": "companion.html",
+          "state": "页面已渲染",
+          "headings": [
+            "客服支持授权",
+            "授权一条片刻",
+            "受理人与工单"
+          ],
+          "horizontal_overflow_px": 0
+        }
+      ],
+      "back_keyboard": [
+        {
+          "from": "profile",
+          "to": "my-orders",
+          "focus_at_start": true,
+          "keyboard_activated": true,
+          "back_returned": true,
+          "tab_moves_focus_to_control": true
+        }
+      ],
+      "page_errors": []
+    },
+    {
+      "identity": "admin",
+      "viewport": "390x844",
+      "pages": [
+        {
+          "route": "admin",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "工作概览",
+            "需要关注的任务",
+            "当前没有超时任务"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "admin/dashboard",
+          "entry": "点击链接",
+          "from": "admin",
+          "state": "页面已渲染",
+          "headings": [
+            "工作概览",
+            "需要关注的任务",
+            "当前没有超时任务"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "admin/requests",
+          "entry": "点击链接",
+          "from": "admin/dashboard",
+          "state": "页面已渲染",
+          "headings": [
+            "需求与客户",
+            "沙溪 · 本地旅行者"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "admin/leads",
+          "entry": "点击链接",
+          "from": "admin/requests",
+          "state": "页面已渲染",
+          "headings": [
+            "渠道线索",
+            "暂无渠道线索记录"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "admin/tasks",
+          "entry": "点击链接",
+          "from": "admin/leads",
+          "state": "页面已渲染",
+          "headings": [
+            "任务协同",
+            "暂无任务协同记录"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "admin/suppliers",
+          "entry": "点击链接",
+          "from": "admin/tasks",
+          "state": "页面已渲染",
+          "headings": [
+            "地脉供应商",
+            "V1.2 隔离测试旅行社（非真实商家）"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "admin/skus",
+          "entry": "点击链接",
+          "from": "admin/suppliers",
+          "state": "页面已渲染",
+          "headings": [
+            "服务与档期",
+            "暂无服务与档期记录"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "admin/bookings",
+          "entry": "点击链接",
+          "from": "admin/skus",
+          "state": "页面已渲染",
+          "headings": [
+            "供应商确认",
+            "暂无供应商确认记录"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "admin/quotes",
+          "entry": "点击链接",
+          "from": "admin/bookings",
+          "state": "页面已渲染",
+          "headings": [
+            "报价管理",
+            "暂无报价管理记录"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "admin/orders",
+          "entry": "点击链接",
+          "from": "admin/quotes",
+          "state": "页面已渲染",
+          "headings": [
+            "订单与履约",
+            "暂无订单与履约记录"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "admin/tickets",
+          "entry": "点击链接",
+          "from": "admin/orders",
+          "state": "页面已渲染",
+          "headings": [
+            "服务工单",
+            "暂无服务工单记录"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "admin/discoveries",
+          "entry": "点击链接",
+          "from": "admin/tickets",
+          "state": "页面已渲染",
+          "headings": [
+            "发现者审核",
+            "暂无发现者审核记录"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "admin/rewards",
+          "entry": "点击链接",
+          "from": "admin/discoveries",
+          "state": "页面已渲染",
+          "headings": [
+            "奖励记录",
+            "暂无奖励记录记录"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "admin/staff",
+          "entry": "点击链接",
+          "from": "admin/rewards",
+          "state": "页面已渲染",
+          "headings": [
+            "人员与权限",
+            "本地运营管理员"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "admin/knowledge",
+          "entry": "点击链接",
+          "from": "admin/staff",
+          "state": "页面已渲染",
+          "headings": [
+            "知识库",
+            "暂无知识库记录"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "admin/content",
+          "entry": "点击链接",
+          "from": "admin/knowledge",
+          "state": "页面已渲染",
+          "headings": [
+            "内容与规则",
+            "首页与运营规则"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "admin/sync",
+          "entry": "点击链接",
+          "from": "admin/content",
+          "state": "页面已渲染",
+          "headings": [
+            "地脉同步"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "admin/audit",
+          "entry": "点击链接",
+          "from": "admin/sync",
+          "state": "页面已渲染",
+          "headings": [
+            "操作审计"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "studio",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "旅行团管理",
+            "自动验收测试线路 · 非真实供给"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "studio/tours",
+          "entry": "点击链接",
+          "from": "studio",
+          "state": "页面已渲染",
+          "headings": [
+            "旅行团管理",
+            "自动验收测试线路 · 非真实供给"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "studio/agencies",
+          "entry": "点击链接",
+          "from": "studio/tours",
+          "state": "页面已渲染",
+          "headings": [
+            "旅行社与授权",
+            "旅行社与责任主体",
+            "V1.2 隔离测试旅行社（非真实商家）"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "studio/assets",
+          "entry": "点击链接",
+          "from": "studio/agencies",
+          "state": "页面已渲染",
+          "headings": [
+            "授权素材",
+            "钉钉 · image"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "studio/bookings",
+          "entry": "点击链接",
+          "from": "studio/assets",
+          "state": "页面已渲染",
+          "headings": [
+            "跟团报名",
+            "暂无跟团报名"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "studio/orders",
+          "entry": "点击链接",
+          "from": "studio/bookings",
+          "state": "页面已渲染",
+          "headings": [
+            "跟团订单",
+            "暂无正式跟团订单"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "studio/response",
+          "entry": "点击链接",
+          "from": "studio/orders",
+          "state": "页面已渲染",
+          "headings": [
+            "供应商响应",
+            "暂无供应商任务"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "studio/calls",
+          "entry": "点击链接",
+          "from": "studio/response",
+          "state": "页面已渲染",
+          "headings": [
+            "电话跟进",
+            "暂无电话跟进任务"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "studio/policies",
+          "entry": "点击链接",
+          "from": "studio/calls",
+          "state": "页面已渲染",
+          "headings": [
+            "响应策略",
+            "系统默认规则"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "studio/members",
+          "entry": "点击链接",
+          "from": "studio/policies",
+          "state": "页面已渲染",
+          "headings": [
+            "供应商账号",
+            "V1.2 隔离测试旅行社（非真实商家）"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "studio/home",
+          "entry": "点击链接",
+          "from": "studio/members",
+          "state": "页面已渲染",
+          "headings": [
+            "首页视觉维护",
+            "首页入口与主视觉"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "service-admin",
+          "entry": "点击链接",
+          "from": "studio/home",
+          "state": "页面已渲染",
+          "headings": [
+            "按需服务 · 派单与核实"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "service-admin/queue",
+          "entry": "点击链接",
+          "from": "service-admin",
+          "state": "页面已渲染",
+          "headings": [
+            "按需服务 · 派单与核实"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "service-admin/calls",
+          "entry": "点击链接",
+          "from": "service-admin/queue",
+          "state": "页面已渲染",
+          "headings": [
+            "电话跟进与逾期"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "service-admin/availability",
+          "entry": "点击链接",
+          "from": "service-admin/calls",
+          "state": "页面已渲染",
+          "headings": [
+            "次日档期",
+            "V1.2 隔离测试旅行社（非真实商家）"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "service-admin/aftercare",
+          "entry": "点击链接",
+          "from": "service-admin/availability",
+          "state": "页面已渲染",
+          "headings": [
+            "取消、退款与责任处理",
+            "待核实案件",
+            "待实际退款"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "service-admin/providers",
+          "entry": "点击链接",
+          "from": "service-admin/aftercare",
+          "state": "页面已渲染",
+          "headings": [
+            "供应商服务模式",
+            "V1.2 隔离测试旅行社（非真实商家）"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "service-admin/policies",
+          "entry": "点击链接",
+          "from": "service-admin/providers",
+          "state": "页面已渲染",
+          "headings": [
+            "取消与退款政策"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "service-admin/settings",
+          "entry": "点击链接",
+          "from": "service-admin/policies",
+          "state": "页面已渲染",
+          "headings": [
+            "派单与提醒策略",
+            "后端计时与提醒"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "service-admin/metrics",
+          "entry": "点击链接",
+          "from": "service-admin/settings",
+          "state": "页面已渲染",
+          "headings": [
+            "供应商表现",
+            "V1.2 隔离测试旅行社（非真实商家）"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "service-admin/bundles",
+          "entry": "点击链接",
+          "from": "service-admin/metrics",
+          "state": "页面已渲染",
+          "headings": [
+            "组合可执行服务",
+            "只有核验通过后，才把独立服务连成一天。"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "operations",
+          "entry": "点击链接",
+          "from": "admin",
+          "state": "页面已渲染",
+          "headings": [
+            "统一经营分析",
+            "三条业务线",
+            "累计合计"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "operations-policies",
+          "entry": "点击链接",
+          "from": "operations",
+          "state": "页面已渲染",
+          "headings": [
+            "跟团退改政策"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "operations-channels",
+          "entry": "点击链接",
+          "from": "operations-policies",
+          "state": "页面已渲染",
+          "headings": [
+            "渠道、成本与归因",
+            "来源漏斗",
+            "活动成交贡献"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "operations-supplier/:fixture",
+          "entry": "点击链接",
+          "from": "operations",
+          "state": "页面已渲染",
+          "headings": [
+            "V1.2 隔离测试旅行社（非真实商家） · 经营表现",
+            "真实样本",
+            "当前SKU参考价"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "content-admin",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "首页入口编排"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "journey-share-moderation",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "公开分享处理",
+            "举报记录",
+            "作者申诉"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "content-admin/home",
+          "entry": "点击链接",
+          "from": "admin",
+          "state": "页面已渲染",
+          "headings": [
+            "首页入口编排"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "content-admin/reminders",
+          "entry": "点击链接",
+          "from": "content-admin/home",
+          "state": "页面已渲染",
+          "headings": [
+            "提醒规则",
+            "最近提醒投递",
+            "已核实付款截止时间"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "/ops/",
+          "entry": "点击链接",
+          "from": "admin",
+          "state": "页面已渲染",
+          "headings": [
+            "业务工作台",
+            "业务明细"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "support.html?desk=1",
+          "entry": "点击链接",
+          "from": "/ops/",
+          "state": "页面已渲染",
+          "headings": [
+            "工单授权查阅",
+            "有效授权 0"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "model-operations.html",
+          "entry": "点击链接",
+          "from": "/ops/",
+          "state": "页面已渲染",
+          "headings": [
+            "模型策略与用量",
+            "请求用量",
+            "请求策略"
+          ],
+          "horizontal_overflow_px": 0
+        }
+      ],
+      "back_keyboard": [
+        {
+          "from": "admin",
+          "to": "admin/orders",
+          "focus_at_start": true,
+          "keyboard_activated": true,
+          "back_returned": true,
+          "tab_moves_focus_to_control": true
+        }
+      ],
+      "page_errors": [],
+      "transient_error_recovery": {
+        "route": "admin/suppliers",
+        "injected_http_status": 503,
+        "error_displayed": true,
+        "real_retry_recovered": true
+      }
+    },
+    {
+      "identity": "parttime",
+      "viewport": "390x844",
+      "pages": [
+        {
+          "route": "/ops/",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "业务工作台",
+            "业务明细"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "service-provider",
+          "entry": "点击链接",
+          "from": "/ops/",
+          "state": "页面已渲染",
+          "headings": [
+            "供应商服务工作台",
+            "V1.2 隔离测试旅行社（非真实商家）"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "supplier",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "每一次回应，\n都让出发更安心。",
+            "当前没有分配给你的有效任务"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "operations-company/:fixture",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "V1.2 隔离测试旅行社（非真实商家） · 经营表现",
+            "真实样本",
+            "当前SKU参考价"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "support.html?desk=1",
+          "entry": "直接访问",
+          "state": "权限或登录提示",
+          "headings": [
+            "工单授权查阅"
+          ],
+          "horizontal_overflow_px": 0
+        }
+      ],
+      "back_keyboard": [
+        {
+          "from": "/ops/",
+          "to": "service-provider",
+          "focus_at_start": true,
+          "keyboard_activated": true,
+          "back_returned": true,
+          "tab_moves_focus_to_control": true
+        }
+      ],
+      "page_errors": []
+    },
+    {
+      "identity": "visitor",
+      "viewport": "390x844",
+      "pages": [
+        {
+          "route": "home",
+          "entry": "直接访问",
+          "canonical_route": "moments",
+          "state": "页面已渲染",
+          "headings": [
+            "记录",
+            "第一本手账，\n从这里开始。"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "moments",
+          "entry": "点击链接",
+          "from": "home",
+          "state": "页面已渲染",
+          "headings": [
+            "记录",
+            "第一本手账，\n从这里开始。"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "journeys",
+          "entry": "点击链接",
+          "from": "moments",
+          "state": "页面已渲染",
+          "headings": [
+            "我的手账",
+            "第一本手账，\n从这里开始。"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "travel",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "走出去。\n遇见生活。",
+            "半天，\n也可以是一趟旅行。",
+            "好的安排，\n从认真核实开始。"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "tours",
+          "entry": "点击链接",
+          "from": "travel",
+          "state": "页面已渲染",
+          "headings": [
+            "目的地手记",
+            "跟团线路",
+            "自动验收测试线路 · 非真实供给"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "tour/:fixture",
+          "entry": "点击链接",
+          "from": "tours",
+          "state": "页面已渲染",
+          "headings": [
+            "自动验收测试线路 · 非真实供给",
+            "行程安排",
+            "让旅程，慢慢展开。"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "services",
+          "entry": "点击链接",
+          "from": "tour/:fixture",
+          "state": "页面已渲染",
+          "headings": [
+            "旅途中的服务",
+            "住宿咨询",
+            "接送与交通"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "catalog",
+          "entry": "点击链接",
+          "from": "services",
+          "state": "页面已渲染",
+          "headings": [
+            "找到适合的在地体验"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "privacy",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "隐私与授权",
+            "管理你的偏好",
+            "信息如何用于服务"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "login",
+          "entry": "直接访问",
+          "state": "页面已渲染",
+          "headings": [
+            "登录游心"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "admin",
+          "entry": "直接访问",
+          "state": "权限或登录提示",
+          "headings": [
+            "工作台仅向授权人员开放"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "supplier",
+          "entry": "直接访问",
+          "state": "权限或登录提示",
+          "headings": [
+            "登录后，接着留下你的旅行"
+          ],
+          "horizontal_overflow_px": 0
+        },
+        {
+          "route": "companion.html",
+          "entry": "直接访问",
+          "state": "权限或登录提示",
+          "headings": [
+            "我的旅行伙伴",
+            "档案账号"
+          ],
+          "horizontal_overflow_px": 0
+        }
+      ],
+      "back_keyboard": [
+        {
+          "from": "services",
+          "to": "catalog",
+          "focus_at_start": true,
+          "keyboard_activated": true,
+          "back_returned": true,
+          "tab_moves_focus_to_control": true
+        }
+      ],
+      "page_errors": []
+    }
+  ],
+  "issues": [],
+  "skipped": {
+    "entity_or_token_required": {
+      "service-order": "已确认服务订单",
+      "tour-order": "已签署团游订单",
+      "payment": "真实业务线和待支付意图",
+      "tour-aftercare": "已建订单与对应售后流程"
+    },
+    "offline_document": "offline.html 为 Service Worker 离线后备文档，另见 web-offline.json。"
+  },
+  "scope": [
+    "只计入实际渲染和页面内观察到的结果。点击记录针对真实可见且点击中心未被遮挡的原有链接；其他登记路由单列直接访问。",
+    "浏览器后退和键盘样本单独列出。横向溢出测量页面根滚动宽度，不包含每个弹层、每个按钮或滚动表格内部。",
+    "本轮使用桌面 Chrome 两个视口，本机测试账号与合成数据，敏感提交、资金变更、外部分享、全部业务状态组合与移动真机不在本轮范围。"
+  ],
+  "summary": {
+    "visits": 248,
+    "distinct_concrete_routes": 109,
+    "clicked": 190,
+    "gates": 8,
+    "unfinished": 0,
+    "page_errors": 0,
+    "issues": 0
+  },
+  "passed": true,
+  "finished_at": "2026-11-27T02:34:50.988Z"
+}

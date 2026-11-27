@@ -1,0 +1,30 @@
+[
+  {
+    "file": "游心-2.0.4-Android内页实录.mp4",
+    "bytes": 10900313,
+    "width": 720,
+    "height": 1560,
+    "seconds": 49.7
+  },
+  {
+    "file": "游心-2.0.4-微信线路与服务进度实录.webm",
+    "bytes": 164049,
+    "width": 192,
+    "height": 412,
+    "seconds": 31.5
+  },
+  {
+    "file": "screenshots/web-2.0.4/consumer-interiors.webm",
+    "bytes": 2444418,
+    "width": 390,
+    "height": 844,
+    "seconds": 18.5
+  },
+  {
+    "file": "screenshots/operations-2.0.4/运营内页实录.webm",
+    "bytes": 2787138,
+    "width": 1152,
+    "height": 768,
+    "seconds": 14.6
+  }
+]

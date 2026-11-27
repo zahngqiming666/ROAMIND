@@ -1,0 +1,13 @@
+{
+  "platform": "API 36 / Android 16",
+  "device": "roamind-203-market-qa",
+  "temporary_test_signature_only": true,
+  "input_unsigned_apk_sha256": "852f393755166b42e5fc2976f47f3795d3e080d40bab296dc303a314560cf8d7",
+  "checks": [
+    "覆盖安装并启动；该隔离测试设备无业务数据",
+    "回忆、手账、设置、跟团均无样书入口",
+    "正式账号入口隐藏开发地址",
+    "无生产来源时明确提示，仍可本机新建",
+    "平台签名密钥未接入"
+  ]
+}

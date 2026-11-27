@@ -1,0 +1,224 @@
+{
+  "version": "2.0.4",
+  "routes": 30,
+  "devtools": {
+    "baseLibrary": "3.7.12",
+    "platform": "devtools",
+    "viewport": [
+      390,
+      753
+    ]
+  },
+  "screenshots": 25,
+  "tests": {
+    "runtime": "Node 24.22.1",
+    "passed": 283,
+    "failed": 0
+  },
+  "deviceNotebook": {
+    "book": "wx_1795745860828_w91geh0ef3f",
+    "editedAndReopened": true,
+    "service": true,
+    "archive": true,
+    "assistant": true,
+    "account": true,
+    "runtime": {
+      "baseLibrary": "3.7.12",
+      "platform": "devtools",
+      "viewport": [
+        390,
+        753
+      ]
+    }
+  },
+  "localAccountFlow": {
+    "registered": true,
+    "tourId": "tou_daf2ead514c8412980b2e25722e58170",
+    "tourApplied": true,
+    "demandId": "ser_32e66e65a93f4f639d8384a9e7a74d83",
+    "orderRows": 1,
+    "chat": true,
+    "archive": true,
+    "titleNoLongerOccluded": true,
+    "progressEvents": 2
+  },
+  "fromExtractedProductionZip": {
+    "bookCreated": true,
+    "momentPersisted": true,
+    "productionService": true,
+    "authEntry": true
+  },
+  "videoFrame": {
+    "fixture": "3-second H.264 file, red first second, blue for two seconds, injected media picker only",
+    "sourceSha256": "1891c2271b9b283403571a80c45bf9ffd3bba3415c7449b91480bb368277f6c9",
+    "posterExistsInDraft": true,
+    "posterSurvivesReload": true,
+    "posterSha256": "d7dc0484987ca872b2c471b21304ba7233f2efa284013b9052bb56054cf63414",
+    "moment": "wx_1795746068392_1nsejy74nut",
+    "centerPixel": [
+      255,
+      0,
+      0
+    ]
+  },
+  "sourceBundles": {
+    "engine": "Tencent miniprogram-ci 2.1.31 WebProject/getCompiledResult(prod) & pack",
+    "defaultMainLimit": 2097152,
+    "packages": [
+      {
+        "name": "main",
+        "fileCount": 328,
+        "validBytes": 2050963,
+        "packedBytes": 2054917,
+        "gzipBytes": 1204326
+      },
+      {
+        "name": "memory-archive",
+        "fileCount": 5,
+        "validBytes": 127258,
+        "packedBytes": 127336,
+        "gzipBytes": 110161
+      },
+      {
+        "name": "travel-library",
+        "fileCount": 9,
+        "validBytes": 96534,
+        "packedBytes": 96660,
+        "gzipBytes": 89589
+      },
+      {
+        "name": "business",
+        "fileCount": 4,
+        "validBytes": 7147,
+        "packedBytes": 7213,
+        "gzipBytes": 2462
+      },
+      {
+        "name": "completion",
+        "fileCount": 4,
+        "validBytes": 6186,
+        "packedBytes": 6252,
+        "gzipBytes": 2290
+      },
+      {
+        "name": "notebook",
+        "fileCount": 4,
+        "validBytes": 4773,
+        "packedBytes": 4839,
+        "gzipBytes": 1756
+      },
+      {
+        "name": "journey-orders",
+        "fileCount": 4,
+        "validBytes": 4747,
+        "packedBytes": 4813,
+        "gzipBytes": 1854
+      },
+      {
+        "name": "companion",
+        "fileCount": 4,
+        "validBytes": 14243,
+        "packedBytes": 14309,
+        "gzipBytes": 5224
+      },
+      {
+        "name": "connection",
+        "fileCount": 4,
+        "validBytes": 10762,
+        "packedBytes": 10828,
+        "gzipBytes": 3906
+      }
+    ],
+    "count": 366,
+    "validBytes": 2322613,
+    "packedBytes": 2327023,
+    "gzipBytes": 1417095,
+    "sha256": "9dff52c41098d74a088b6793bc84974c3bb1848419522ce53e076b73a54d2b3a"
+  },
+  "productionBundles": {
+    "engine": "Tencent miniprogram-ci 2.1.31 WebProject/getCompiledResult(prod) & pack",
+    "defaultMainLimit": 2097152,
+    "packages": [
+      {
+        "name": "main",
+        "fileCount": 326,
+        "validBytes": 2045683,
+        "packedBytes": 2049613,
+        "gzipBytes": 1201942
+      },
+      {
+        "name": "memory-archive",
+        "fileCount": 5,
+        "validBytes": 127258,
+        "packedBytes": 127336,
+        "gzipBytes": 110161
+      },
+      {
+        "name": "travel-library",
+        "fileCount": 9,
+        "validBytes": 88063,
+        "packedBytes": 88189,
+        "gzipBytes": 86343
+      },
+      {
+        "name": "business",
+        "fileCount": 4,
+        "validBytes": 7147,
+        "packedBytes": 7213,
+        "gzipBytes": 2462
+      },
+      {
+        "name": "completion",
+        "fileCount": 4,
+        "validBytes": 6186,
+        "packedBytes": 6252,
+        "gzipBytes": 2290
+      },
+      {
+        "name": "notebook",
+        "fileCount": 4,
+        "validBytes": 4773,
+        "packedBytes": 4839,
+        "gzipBytes": 1756
+      },
+      {
+        "name": "journey-orders",
+        "fileCount": 4,
+        "validBytes": 4747,
+        "packedBytes": 4813,
+        "gzipBytes": 1854
+      },
+      {
+        "name": "companion",
+        "fileCount": 4,
+        "validBytes": 14243,
+        "packedBytes": 14309,
+        "gzipBytes": 5224
+      },
+      {
+        "name": "connection",
+        "fileCount": 4,
+        "validBytes": 10762,
+        "packedBytes": 10828,
+        "gzipBytes": 3906
+      }
+    ],
+    "count": 364,
+    "validBytes": 2308862,
+    "packedBytes": 2313248,
+    "gzipBytes": 1412633,
+    "sha256": "b983a011363d7661cc9c9fdd521bff2b4af03237fab60b26a0b2d6ffe5c112c8"
+  },
+  "productionArchiveSha256": "49b1f69e6af10302f30987bd11ae4f9ba7d4da7da112ea0617182fb8546a9d38",
+  "recording": {
+    "actualDevtoolsScreens": 22,
+    "format": "VP8/WebM",
+    "seconds": 31.5,
+    "sha256": "ace68486ac029b7c2f1121331c96c6cbfc889ef822318e5eb84558d9b2cb20bb"
+  },
+  "limitations": [
+    "Developer Tools simulator. No physical phone camera, microphone or OS permission interaction tested.",
+    "Photo/video file selection supplied fixed media; decoding, saving, reopening and pixel comparison use real mini-program paths.",
+    "Business data lived in isolated local SQLite. WeChat OAuth, payment, production hosts and review require real credentials."
+  ]
+}
