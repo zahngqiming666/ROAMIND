@@ -12,7 +12,11 @@ const serial = process.env.ANDROID_QA_SERIAL || 'emulator-5582';
 const device = (...args) => execFileSync(adb, ['-s', serial, ...args], {encoding:'utf8', timeout:35000});
 const sh = (...args) => device('shell', ...args);
 assert.match(serial, /^emulator-/);
-assert.equal(sh('getprop','ro.boot.qemu.avd_name').trim(), 'roamind-test');
+const avd=sh('getprop','ro.boot.qemu.avd_name').trim();
+assert.ok(['roamind-test','roamind-203-market-qa'].includes(avd),'需要游心隔离验收模拟器');
+const testUser=process.env.ANDROID_QA_USER || sh('am','get-current-user').trim();
+assert.equal(sh('am','get-current-user').trim(),testUser);
+assert.match(testUser,/^\d+$/);
 fs.mkdirSync(scratch, {recursive:true});
 const id = randomUUID().slice(0,8);
 const env = {...process.env, PORT:'14318', DATABASE_PATH:path.join(scratch,'travel-'+id+'.sqlite'),
@@ -24,9 +28,9 @@ const checks = [];
 const pass = msg => { checks.push(msg); console.log('PASS',msg); };
 const username = 'travel'+id, password = 'QaTravel'+id;
 const origin = 'http://127.0.0.1:14318';
-const shots = path.join(root,'deliverables/screenshots');
+const shots = path.join(root,'deliverables/screenshots/android-2.0.4');
 fs.mkdirSync(shots,{recursive:true});
-const shot = name => fs.writeFileSync(path.join(shots,'android-travel-'+name+'.png'),
+const shot = name => fs.writeFileSync(path.join(shots,'21-旅行事务-'+name+'.png'),
     execFileSync(adb,['-s',serial,'exec-out','screencap','-p'],{maxBuffer:12e6}));
 let buyer, admin;
 async function api(endpoint,body,token = buyer) {
@@ -55,8 +59,8 @@ async function fixture(request) {
     return (await boss('/admin/quotes',{request_id:request.id,expires_at:future(5),payment_mode:'pay_on_arrival',items:[{booking_id:booking.id}],terms:'合成条款，现场付款，退款申请须核对。',reason})).item;
 }
 function ui() {
-    sh('uiautomator','dump','/sdcard/roamind-travel-ui.xml');
-    const xml = sh('cat','/sdcard/roamind-travel-ui.xml');
+    sh('uiautomator','dump','/data/local/tmp/roamind204-orders.xml');
+    const xml = sh('cat','/data/local/tmp/roamind204-orders.xml');
     return [...xml.matchAll(/<node\b([^>]+)>/g)].map(m =>
         Object.fromEntries([...m[1].matchAll(/([\w-]+)="([^"]*)"/g)].map(x=>[x[1],x[2]])));
 }
@@ -99,17 +103,21 @@ async function fill(hint,value) {
     await wait(350);
 }
 async function signin() {
-    sh('pm','clear','cn.roamind.journal');
-    sh('am','start','-W','-n','cn.roamind.journal/.MainActivity'); await wait(700);
-    await tap('设置'); await tap('连接测试服务器 / 登录');
+    sh('am','force-stop','--user',testUser,'cn.roamind.journal');
+    sh('am','start','-W','--user',testUser,'-n','cn.roamind.journal/.MainActivity'); await wait(700);
+    await tap(n=>['设置','我的'].includes(n['content-desc']));
+    if (!ui().some(asPredicate('连接测试服务器 / 登录'))) {
+        await tap('退出当前账号'); await tap('设置');
+    }
+    await tap('连接测试服务器 / 登录');
     for (const [i,text] of [origin,username,password].entries()) {
         const fields=ui().filter(n=>n.class==='android.widget.EditText');
         const node=fields[i]; assert.ok(node,'登录输入 '+i);
         const r=node.bounds.match(/\d+/g).map(Number);
         sh('input','tap',String((r[0]+r[2])>>1),String((r[1]+r[3])>>1));
-        sh('input','text',text); sh('input','keyevent','4'); await wait(280);
+        sh('input','keycombination','113','29'); sh('input','text',text); sh('input','keyevent','4'); await wait(280);
     }
-    await tap('登录'); await wait(700); await tap('游心服务'); await tap('行程、报价与售后');
+    await tap('登录'); await wait(700); await tap('游心服务'); await tap('我的需求及订单');
 }
 async function run() {
     for(let i=0;i<60;i++) {try {await fetch(origin+'/api/v1/health');break;}catch {await wait(300);}}
@@ -144,6 +152,10 @@ async function run() {
     const quote=await fixture(request);
     await tap('返回'); await tap('返回'); await tap('返回');
     await tap('我的报价'); await tap(n=>n.text?.includes(quote.id)); await locate('退改政策 · 按验收条款核对');
+    const zone=sh('getprop','persist.sys.timezone').trim() || 'UTC';
+    const stamp=new Intl.DateTimeFormat('sv-SE',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(quote.expires_at));
+    await locate('有效至 · '+stamp);
+    pass('报价有效至与服务端同一时刻精确匹配设备时区 '+zone);
     shot('quote'); await tap('阅读并确认报价'); await tap('确认生成订单');
     await locate('定制订单详情');
     const order=(await api('/me/orders')).items[0]; assert.equal(order.quote_id,quote.id); assert.equal(order.status,'confirmed');
@@ -151,6 +163,7 @@ async function run() {
     assert.equal(orderData.payments.length,0);
     await api('/admin/order-items/'+orderData.items[0].id+'/status',{status:'preparing',reason:'合成备货进度'},admin);
     await tap('刷新进度'); await locate(n=>n.text?.includes('preparing')||n.text?.includes('准备中'));
+    await locate(n=>/^登记时间 · \d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(n['content-desc']));
     shot('order'); pass('设备阅读条款并确认报价，新建正式订单、回读履约，付款笔数为零');
     await tap('申请退款'); await fill('填写原因或需要协助的情况','RefundQA'); await tap('提交申请');
     await locate('定制售后工单详情');
@@ -162,10 +175,10 @@ async function run() {
     await tap('提交申请'); await locate('当前状态 · 取消办理中');
     assert.equal((await api('/orders/'+order.id)).item.status,'cancelling');
     shot('cancel'); pass('设备申请取消并显示取消办理中，服务端确认同一状态');
-    const artifact=fs.readFileSync(path.join(root,'deliverables/ROAMIND-2.0.1-local-test.apk'));
+    const artifact=fs.readFileSync(path.join(root,'deliverables/ROAMIND-2.0.4-rc1.apk'));
     const sha256=createHash('sha256').update(artifact).digest('hex');
-    const installed=sh('pm','path','cn.roamind.journal').trim().replace(/^package:/,'');
+    const installed=sh('pm','path','--user',testUser,'cn.roamind.journal').trim().replace(/^package:/,'');
     assert.equal(sh('toybox','sha256sum',installed).split(/\s/)[0],sha256);
-    fs.writeFileSync(path.join(root,'deliverables/reports/android-orders-emulator.json'),JSON.stringify({device:serial,android:sh('getprop','ro.build.version.sdk').trim(),sha256,bytes:artifact.length,checks,external_payment:false,synthetic_supply:true},null,2));
+    fs.writeFileSync(path.join(root,'deliverables/reports/android-2.0.4-orders.json'),JSON.stringify({device:serial,android:sh('getprop','ro.build.version.sdk').trim(),sha256,bytes:artifact.length,checks,external_payment:false,synthetic_supply:true},null,2));
 }
 try { await run(); } finally { try{device('reverse','--remove','tcp:14318');}catch{} server.kill(); fs.closeSync(fd); }

@@ -217,8 +217,9 @@ public final class MainActivity extends Activity {
     }
 
     TextView link(LinearLayout l, String label, Runnable fn) {
-        TextView t = text(label, 14, accent);
-        t.setMinHeight(dp(44));
+        TextView t = text(label, 15, ink);
+        t.setCompoundDrawablesRelativeWithIntrinsicBounds(null,null,new InteriorChevron(this),null);
+        t.setMinHeight(dp(52));
         t.setFocusable(true);
         t.setOnClickListener(v -> fn.run());
         l.addView(t);
@@ -388,7 +389,7 @@ public final class MainActivity extends Activity {
                     inside,
                     "已附" + kind(mime) + "  ·  查看或移除",
                     () ->
-                            new AlertDialog.Builder(this)
+                            new InteriorDialog(this)
                                     .setItems(
                                             new String[] {"查看原件", "从草稿移除"},
                                             (dd, w) -> {
@@ -545,7 +546,7 @@ public final class MainActivity extends Activity {
         link(p, "使用设备定位", () -> requestLocation());
         if (mime.equals("image/jpeg") && !selectedFile.isEmpty())
             link(p, "查看照片拍摄信息", () -> exifCandidate(when));
-        new AlertDialog.Builder(this)
+        new InteriorDialog(this)
                 .setTitle("整理片刻")
                 .setView(wrap)
                 .setNegativeButton("取消", null)
@@ -567,7 +568,8 @@ public final class MainActivity extends Activity {
     }
 
     EditText field(LinearLayout dest, String name, String hint, String value, boolean multi) {
-        TextView l = text(name, 13, muted);
+        TextView l = text(name, 14, ink);
+        l.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
         pad(l, 0, 12, 2);
         dest.addView(l);
         EditText e = new EditText(this);
@@ -582,10 +584,14 @@ public final class MainActivity extends Activity {
         e.setHintTextColor(muted);
         e.setHint(hint);
         e.setText(value);
-        e.setBackground(bg(card, 6));
+        GradientDrawable active=bg(InteriorDialog.surface(this),12);active.setStroke(dp(2),accent);
+        GradientDrawable idle=bg(InteriorDialog.surface(this),12);idle.setStroke(dp(1),line);
+        android.graphics.drawable.StateListDrawable states=new android.graphics.drawable.StateListDrawable();
+        states.addState(new int[]{android.R.attr.state_focused},active);states.addState(new int[]{},idle);e.setBackground(states);
         pad(e, 12, 10, 10);
         e.setMinHeight(dp(multi ? 108 : 48));
-        e.setGravity(Gravity.TOP | Gravity.START);
+        e.setGravity((multi?Gravity.TOP:Gravity.CENTER_VERTICAL) | Gravity.START);
+        e.setId(View.generateViewId());l.setLabelFor(e.getId());
         dest.addView(e);
         return e;
     }
@@ -742,28 +748,30 @@ public final class MainActivity extends Activity {
 
     void detail(JSONObject d) {
         LinearLayout panel = dialogBox();
-        NativeVideoPoster.add(this, panel, val(d, "file"), val(d,"mime"));
-        TextView content = text(val(d, "text"), 19, ink);
-        content.setTextIsSelectable(true);
-        panel.addView(content);
-        String info =
-                val(d, "local_date")
-                        + "  "
-                        + val(d, "timezone")
-                        + "\n"
-                        + val(d.optJSONObject("place"), "name")
-                        + "   "
-                        + val(d, "emotion");
-        JSONArray people = arr(d, "companions");
-        for (int i = 0; i < people.length(); i++) info += "   " + people.optString(i);
-        panel.addView(text(info.trim(), 15, muted));
-        panel.addView(
-                text(
-                        d.optInt("_pending") > 0
-                                ? (owner.equals("guest") ? "仅保存在此设备" : "待同步  " + val(d, "_error"))
-                                : "已同步",
-                        13,
-                        muted));
+        String file=val(d,"file"), mime=val(d,"mime");
+        if(mime.startsWith("image/") && !file.isEmpty()){
+            Bitmap image=NativeBooks.coverPhoto(this,file);
+            if(image!=null){
+                ImageView hero=new ImageView(this);hero.setImageBitmap(image);
+                hero.setScaleType(ImageView.ScaleType.CENTER_CROP);hero.setBackground(bg(card,18));hero.setClipToOutline(true);
+                NativeTravel.activate(hero,"查看照片原图",()->viewFile(file,mime));panel.addView(hero,-1,dp(242));
+            }
+        }
+        NativeVideoPoster.add(this,panel,file,mime);
+        space(panel,16);
+        String bodyText=val(d,"text");
+        if(!bodyText.isEmpty()){
+            TextView note=text(bodyText,22,ink);note.setLineSpacing(dp(4),1f);note.setTextIsSelectable(true);panel.addView(note);
+        }
+        InteriorDialog.group(this,panel,"记录信息");
+        InteriorDialog.fact(this,panel,"发生日期",val(d,"local_date"));
+        InteriorDialog.fact(this,panel,"时区",val(d,"timezone"));
+        InteriorDialog.fact(this,panel,"地点",val(d.optJSONObject("place"),"name"));
+        InteriorDialog.fact(this,panel,"心情",val(d,"emotion"));
+        List<String> names=new ArrayList<>();JSONArray people=arr(d,"companions");
+        for(int i=0;i<people.length();i++)names.add(people.optString(i));
+        InteriorDialog.fact(this,panel,"同行",String.join("、",names));
+        InteriorDialog.fact(this,panel,"保存状态",d.optInt("_pending")>0?(owner.equals("guest")?"仅保存在此设备":"待同步 "+val(d,"_error")):"已同步");
         if (!val(d, "file").isEmpty())
             link(
                     panel,
@@ -779,7 +787,7 @@ public final class MainActivity extends Activity {
                     panel,
                     "处理版本冲突",
                     () ->
-                            new AlertDialog.Builder(this)
+                            new InteriorDialog(this)
                                     .setTitle("云端记录已变化")
                                     .setItems(
                                             new String[] {"保留云端，撤销本机改动", "将本机内容保存为新片刻"},
@@ -792,15 +800,15 @@ public final class MainActivity extends Activity {
                                     .show());
         if (api != null) link(panel, "制作分享页 / 导出 HTML", () -> MomentShare.choose(this, d));
         AlertDialog dialog =
-                new AlertDialog.Builder(this)
-                        .setTitle(val(d, "notebook"))
+                new InteriorDialog(this)
+                        .setTitle(val(d,"notebook").isEmpty()?"片刻详情":val(d,"notebook"))
                         .setView(panel)
-                        .setPositiveButton("关闭", null)
-                        .setNeutralButton("编辑", (x, w) -> edit(d))
+                        .setNeutralButton("关闭", null)
+                        .setPositiveButton("编辑", (x, w) -> edit(d))
                         .setNegativeButton(
                                 "删除",
                                 (x, w) ->
-                                        new AlertDialog.Builder(this)
+                                        new InteriorDialog(this)
                                                 .setMessage("删除这个片刻？联网后将同步至其他设备。")
                                                 .setNegativeButton("保留", null)
                                                 .setPositiveButton(
@@ -817,25 +825,34 @@ public final class MainActivity extends Activity {
 
     void edit(JSONObject d) {
         LinearLayout p = dialogBox();
+        JSONObject originalPlace=d.optJSONObject("place");
+        String previousPlace=val(originalPlace,"name");
+        InteriorDialog.group(this,p,"这一刻");
         EditText e = field(p, "片刻文字", "写下片刻", val(d, "text"), true);
-        new AlertDialog.Builder(this)
-                .setView(p)
-                .setPositiveButton(
-                        "保存",
-                        (dlg, w) -> {
-                            put(d, "text", str(e));
-                            if (!Store.hasWords(d)
-                                    && val(d, "file").isEmpty()
-                                    && arr(d, "media_ids").length() == 0) {
-                                toast("片刻至少需要一项内容");
-                                return;
-                            }
-                            db.save(owner, val(d, "_id"), d, false);
-                            render();
-                            sync(false);
-                        })
-                .setNegativeButton("取消", null)
-                .show();
+        e.setMinHeight(dp(138));
+        InteriorDialog.group(this,p,"补充细节");
+        EditText placeName=field(p,"地点名称","记录发生的地方",previousPlace,false);
+        EditText feeling=field(p,"心情","当时的感受",val(d,"emotion"),false);
+        p.setFocusableInTouchMode(true);p.requestFocus();
+        AlertDialog editDialog=new InteriorDialog(this).setTitle("编辑片刻").setView(p)
+                .setPositiveButton("保存",null).setNegativeButton("取消",(dlg,w)->detail(d)).create();
+        editDialog.setOnCancelListener(dlg->detail(d));
+        editDialog.show();
+        editDialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
+            JSONObject updated=read(d.toString());
+            put(updated,"text",str(e));
+            if(!previousPlace.equals(str(placeName))){
+                JSONObject updatedPlace=updated.optJSONObject("place");
+                if(updatedPlace==null)updatedPlace=new JSONObject();
+                if(str(placeName).isEmpty())updatedPlace.remove("name");else put(updatedPlace,"name",str(placeName));
+                if(updatedPlace.length()==0)updated.remove("place");else put(updated,"place",updatedPlace);
+            }
+            if(str(feeling).isEmpty())updated.remove("emotion");else put(updated,"emotion",str(feeling));
+            if(!Store.hasWords(updated)&&val(updated,"file").isEmpty()&&arr(updated,"media_ids").length()==0){
+                e.setError("片刻至少需要一项内容");return;
+            }
+            db.save(owner,val(d,"_id"),updated,false);editDialog.dismiss();render();detail(updated);sync(false);
+        });
     }
 
     LinearLayout dialogBox() {
@@ -1004,7 +1021,7 @@ public final class MainActivity extends Activity {
                 toast("照片没有可读取的日期或坐标");
                 return;
             }
-            new AlertDialog.Builder(this)
+            new InteriorDialog(this)
                     .setTitle("确认照片中的候选信息")
                     .setMessage(
                             (day.isEmpty() ? "" : "日期 " + day)
@@ -1079,7 +1096,7 @@ public final class MainActivity extends Activity {
 
     void confirmLocation(android.location.Location location) {
         double lat = location.getLatitude(), lon = location.getLongitude();
-        new AlertDialog.Builder(this)
+        new InteriorDialog(this)
                 .setTitle("记录这个位置？")
                 .setMessage(String.format(Locale.ROOT, "%.5f, %.5f", lat, lon))
                 .setNegativeButton("忽略", null)
@@ -1213,10 +1230,16 @@ public final class MainActivity extends Activity {
             return;
         }
         LinearLayout p = dialogBox();
-        p.addView(text(owner.equals("guest") ? "本机私人手账" : "当前账号 · " + userName, 19, ink));
-        p.addView(text(lastSync, 14, muted));
+        LinearLayout identity=box(0);pad(identity,16,18,18);identity.setGravity(Gravity.CENTER_VERTICAL);
+        identity.setBackground(bg(InteriorDialog.surface(this),18));p.addView(identity);
+        ImageView bookIcon=visual.photo("travel-icons/book.png");identity.addView(bookIcon,dp(58),dp(58));
+        LinearLayout identityCopy=box(1);pad(identityCopy,12,0,0);identity.addView(identityCopy,new LinearLayout.LayoutParams(0,-2,1));
+        TextView accountName=text(owner.equals("guest")?"本机私人手账":userName,22,ink);
+        accountName.setTypeface(Typeface.DEFAULT,Typeface.BOLD);identityCopy.addView(accountName);
+        identityCopy.addView(text(lastSync.isEmpty()?(owner.equals("guest")?"保存在此设备":"已登录"):lastSync,13,muted));
+        InteriorDialog.group(this,p,"手账与偏好");
         AlertDialog dialog =
-                new AlertDialog.Builder(this)
+                new InteriorDialog(this)
                         .setTitle("我的游心")
                         .setView(p)
                         .setNegativeButton("返回", null)
@@ -1233,7 +1256,7 @@ public final class MainActivity extends Activity {
                 "外观  ·  " + prefs.getString("theme", "系统"),
                 () -> {
                     dialog.dismiss();
-                    new AlertDialog.Builder(this)
+                    new InteriorDialog(this)
                             .setTitle("外观")
                             .setItems(
                                     new String[] {"系统", "浅色", "深色"},
@@ -1247,7 +1270,8 @@ public final class MainActivity extends Activity {
                             .show();
                 });
         if(showDemoContent())link(p, "翻阅示例手账", () -> { dialog.dismiss(); NativeExample.open(this); });
-        link(p, "隐私与数据", () -> { dialog.dismiss(); PrivacyPanel.show(this); });
+        link(p, "隐私与数据", () -> { PrivacyPanel.show(this); });
+        InteriorDialog.group(this,p,"账号服务");
         if (api == null)
             link(
                     p,
@@ -1328,7 +1352,7 @@ public final class MainActivity extends Activity {
     void importGuest() {
         List<JSONObject> items = db.list("guest", "");
         List<JSONObject> guestBooks=db.books.list("guest");
-        new AlertDialog.Builder(this)
+        new InteriorDialog(this)
                 .setMessage("将访客的 " + guestBooks.size() + " 本手账和 " + items.size() + " 个片刻复制到当前账号，并在联网时同步？")
                 .setNegativeButton("取消", null)
                 .setPositiveButton(
@@ -1368,7 +1392,7 @@ public final class MainActivity extends Activity {
     void login() {
         boolean local = allowLocalConnection();
         if (!local && marketOrigin().isEmpty()) {
-            new AlertDialog.Builder(this).setTitle("账号与同步").setMessage("你可以继续在本机记录、回看和导出。本发行版本尚未配置在线同步服务。").setPositiveButton("知道了", null).show();
+            new InteriorDialog(this).setTitle("账号与同步").setMessage("你可以继续在本机记录、回看和导出。本发行版本尚未配置在线同步服务。").setPositiveButton("知道了", null).show();
             return;
         }
         LinearLayout p = dialogBox();
@@ -1384,7 +1408,7 @@ public final class MainActivity extends Activity {
                 pw = field(p, "密码", "输入密码", "", false);
         pw.setInputType(129);
         AlertDialog dialog =
-                new AlertDialog.Builder(this)
+                new InteriorDialog(this)
                         .setTitle("连接私人手账")
                         .setView(p)
                         .setNegativeButton("取消", null)

@@ -14,7 +14,7 @@ import java.util.*;
 
 final class ArchiveViews {
     static void show(MainActivity a) {
-        new AlertDialog.Builder(a)
+        new InteriorDialog(a)
                 .setTitle("回看自己的片刻")
                 .setItems(
                         new String[] {"日历", "那年今日", "年度手账", "地点标记"},
@@ -48,7 +48,7 @@ final class ArchiveViews {
                                     return;
                                 }
                                 String[] y = years.toArray(new String[0]);
-                                new AlertDialog.Builder(a)
+                                new InteriorDialog(a)
                                         .setTitle("年度手账")
                                         .setItems(
                                                 y,
@@ -84,7 +84,7 @@ final class ArchiveViews {
             }
         }
         if (n == 0) p.addView(a.text("这个日期没有已记录的片刻", 16, a.muted));
-        new AlertDialog.Builder(a)
+        new InteriorDialog(a)
                 .setTitle(title)
                 .setView(scroll)
                 .setPositiveButton("关闭", null)
@@ -109,7 +109,7 @@ final class ArchiveViews {
             if (place != null)
                 a.link(p, val(place, "name") + "   " + val(r, "local_date"), () -> a.detail(r));
         }
-        new AlertDialog.Builder(a)
+        new InteriorDialog(a)
                 .setTitle("地点标记")
                 .setView(scroll)
                 .setPositiveButton("关闭", null)

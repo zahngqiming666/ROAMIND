@@ -94,7 +94,7 @@ final class MultiMomentShare {
     private static AlertDialog.Builder panel(MainActivity a, String label, LinearLayout box) {
         ScrollView scroll = new ScrollView(a);
         scroll.addView(box);
-        return new AlertDialog.Builder(a).setTitle(label).setView(scroll);
+        return new InteriorDialog(a).setTitle(label).setView(scroll);
     }
 
     private static String label(JSONObject item) {

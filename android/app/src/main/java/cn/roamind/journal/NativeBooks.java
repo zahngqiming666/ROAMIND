@@ -75,15 +75,43 @@ final class NativeBooks {
         if(moments.isEmpty())a.body.addView(a.text("这本手账还没有片刻。",15,a.muted));
         else{
             int end=Math.min(moments.size(),a.wallLimit);
-            a.visual.gallery(a.body,moments.subList(0,end));
+            timeline(moments.subList(0,end));
             if(end<moments.size())a.link(a.body,"更多片刻",()->{a.wallLimit+=24;a.render();});
         }
         return true;
     }
+    private void timeline(List<JSONObject> moments) {
+        String lastDay=null;
+        for(JSONObject moment:moments){
+            String day=val(moment,"local_date");
+            if(!day.equals(lastDay)){
+                a.space(a.body,10);
+                TextView date=title(day.isEmpty()?"日期未定":day.replace("-"," / "),14);
+                date.setLetterSpacing(.04f);date.setTextColor(a.muted);a.body.addView(date);
+                lastDay=day;
+            }
+            String mime=val(moment,"mime"),file=val(moment,"file");
+            LinearLayout entry=a.box(0);a.pad(entry,0,12,12);entry.setGravity(Gravity.CENTER_VERTICAL);
+            LinearLayout copy=a.box(1);entry.addView(copy,new LinearLayout.LayoutParams(0,-2,1));
+            TextView headline=title(a.summary(moment),18);headline.setMaxLines(3);
+            headline.setEllipsize(TextUtils.TruncateAt.END);copy.addView(headline);
+            String place=val(moment.optJSONObject("place"),"name");
+            String type=mime.isEmpty()?"文字":a.kind(mime);
+            copy.addView(a.text(place.isEmpty()?type:type+"  ·  "+place,13,a.muted));
+            if(!file.isEmpty() && (mime.startsWith("image/")||mime.startsWith("video/"))){
+                ImageView preview=new ImageView(a);preview.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                preview.setBackground(a.bg(a.card,10));preview.setClipToOutline(true);
+                LinearLayout.LayoutParams thumb=new LinearLayout.LayoutParams(a.dp(74),a.dp(64));thumb.leftMargin=a.dp(12);entry.addView(preview,thumb);
+                if(mime.startsWith("video/"))NativeVideoPoster.show(a,preview,new java.io.File(a.getFilesDir(),file));
+                else preview.setImageBitmap(coverPhoto(a,file,360));
+            }
+            a.visual.clickable(entry,a.summary(moment),()->a.detail(moment));a.body.addView(entry);a.rule(a.body);
+        }
+    }
     private FrameLayout cover(String name,String color,int count,boolean wide,String coverFile){
         int idx=index(color);
         FrameLayout sheet=new FrameLayout(a);sheet.setBackground(a.bg(INKS[idx],10));sheet.setClipToOutline(true);
-        Bitmap personal=coverPhoto(coverFile);
+        Bitmap personal=coverPhoto(a,coverFile);
         if(personal!=null){
             ImageView picture=new ImageView(a);picture.setScaleType(ImageView.ScaleType.CENTER_CROP);picture.setImageBitmap(personal);sheet.addView(picture,-1,-1);
             View overlay=new View(a);overlay.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0x04000000,0x08000000,0xd6181712}));sheet.addView(overlay,-1,-1);
@@ -102,14 +130,15 @@ final class NativeBooks {
         words.leftMargin=a.dp(wide?25:15);words.rightMargin=a.dp(10);words.bottomMargin=a.dp(wide?16:13);sheet.addView(type,words);
         return sheet;
     }
-    private Bitmap coverPhoto(String file) {
+    static Bitmap coverPhoto(MainActivity a,String file) {return coverPhoto(a,file,960);}
+    private static Bitmap coverPhoto(MainActivity a,String file,int bound) {
         if(file.isEmpty())return null;
         java.io.File source=new java.io.File(a.getFilesDir(),file);
         try{
             if(!source.getCanonicalPath().startsWith(a.getFilesDir().getCanonicalPath()+java.io.File.separator)||!source.isFile())return null;
             BitmapFactory.Options options=new BitmapFactory.Options();options.inJustDecodeBounds=true;
             String p=source.getPath();BitmapFactory.decodeFile(p,options);
-            int scale=1;while(Math.max(options.outWidth,options.outHeight)/scale>960)scale*=2;
+            int scale=1;while(Math.max(options.outWidth,options.outHeight)/scale>bound)scale*=2;
             options.inJustDecodeBounds=false;options.inSampleSize=scale;return BitmapFactory.decodeFile(p,options);
         }catch(java.io.IOException ignored){return null;}
     }

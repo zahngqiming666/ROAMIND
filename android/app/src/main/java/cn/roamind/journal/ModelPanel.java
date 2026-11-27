@@ -50,7 +50,7 @@ final class ModelPanel {
                     consent.setChecked(r.optBoolean("memory_consent"));
                     box.addView(consent);
                     AlertDialog dlg =
-                            new AlertDialog.Builder(a)
+                            new InteriorDialog(a)
                                     .setTitle("模型与记忆授权")
                                     .setView(scroll)
                                     .setNegativeButton("关闭", null)
@@ -106,7 +106,7 @@ final class ModelPanel {
                                 box,
                                 "移除账号凭据",
                                 () ->
-                                        new AlertDialog.Builder(a)
+                                        new InteriorDialog(a)
                                                 .setMessage("确认移除服务器保存的模型密钥？")
                                                 .setNegativeButton("取消", null)
                                                 .setPositiveButton(

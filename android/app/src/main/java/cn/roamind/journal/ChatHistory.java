@@ -21,7 +21,7 @@ final class ChatHistory {
                     EditText query = a.field(p, "查找历史对话", "按对话内容搜索", "", false);
                     JSONArray rows = arr(r, "items");
                     AlertDialog dlg =
-                            new AlertDialog.Builder(a)
+                            new InteriorDialog(a)
                                     .setTitle("历史对话")
                                     .setView(sc)
                                     .setNegativeButton("返回", null)

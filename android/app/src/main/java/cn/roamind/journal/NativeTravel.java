@@ -99,7 +99,7 @@ final class NativeTravel {
     }
     void searchServices(){
         LinearLayout fields=a.dialogBox();EditText text=a.field(fields,"服务关键词","例如：住宿、包车、向导",search,false);
-        new AlertDialog.Builder(a).setTitle("搜索服务").setView(fields).setNegativeButton("取消",null)
+        new InteriorDialog(a).setTitle("搜索服务").setView(fields).setNegativeButton("取消",null)
             .setNeutralButton("清除",(d,w)->{search="";category="全部";categories();renderResults(latest,latestStatus);})
             .setPositiveButton("搜索",(d,w)->{search=a.str(text);renderResults(latest,latestStatus);}).show();
     }
@@ -175,10 +175,10 @@ final class NativeTravel {
         EditText amount=a.field(p,"人均预算上限（元）","不限",budget,false);
         amount.setInputType(android.text.InputType.TYPE_CLASS_NUMBER|android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL);
         ScrollView scroll=new ScrollView(a);scroll.addView(p);
-        AlertDialog dlg=new AlertDialog.Builder(a).setTitle("筛选跟团线路").setView(scroll)
+        AlertDialog dlg=new InteriorDialog(a).setTitle("筛选跟团线路").setView(scroll)
             .setNegativeButton("取消",null).setNeutralButton("清除",(d,w)->{search=depart=budget="";load();})
             .setPositiveButton("查看结果",null).create();dlg.show();
-        android.view.Window win=dlg.getWindow();if(win!=null){win.setGravity(Gravity.BOTTOM);win.setLayout(-1,-2);}
+        android.view.Window win=dlg.getWindow();if(win!=null){win.setGravity(Gravity.CENTER);}
         dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
             String day=a.str(date),money=a.str(amount);
             if(!day.isEmpty())try{LocalDate.parse(day);}catch(Exception ex){date.setError("请输入 YYYY-MM-DD 格式的日期");return;}
@@ -305,7 +305,9 @@ final class NativeTravel {
     void service(int mode,int kind,String title,String subtitle,NativeTravelPhoto photo){
         if(mode==3&&a.api!=null){NativeOrders.open(a);return;}
         LinearLayout p=a.dialogBox();
-        p.addView(a.text(subtitle,15,a.muted));a.space(p,16);
+        int coverWidth=a.getResources().getDisplayMetrics().widthPixels-a.dp(40);
+        p.addView(NativeTravelPhoto.image(a,photo.file,photo.shortName(),coverWidth,a.dp(134),15),-1,a.dp(134));
+        a.space(p,9);p.addView(a.text(subtitle,15,a.muted));
         if(mode==3){
             p.addView(a.text("在私人行程中添加日期、停靠点和备注。准备好后，可以单独提交希望工作人员协助的内容。",15,a.ink));
         }else{
@@ -313,14 +315,14 @@ final class NativeTravel {
             String[] typeLabels={"包车","接送","向导","旅拍","妆造","住宿","在地体验"};
             Spinner select=new Spinner(a);
             ArrayAdapter<String> opts=new ArrayAdapter<>(a,android.R.layout.simple_spinner_dropdown_item,typeLabels);
-            select.setAdapter(opts);select.setSelection(kind);p.addView(a.text("希望了解的服务",13,a.muted));p.addView(select,-1,a.dp(48));
+            select.setAdapter(opts);select.setSelection(kind);InteriorDialog.group(a,p,"服务需求");p.addView(a.text("希望了解的服务",13,a.muted));p.addView(select,-1,a.dp(48));
             EditText dest=a.field(p,"目的地","例如大理", "",false);
             EditText detail=a.field(p,mode==1?"出发地点":"碰面地点（可选）","酒店、民宿、景区或其他地点","",false);
             EditText date=mode==2?a.field(p,"日期","YYYY-MM-DD，可稍后补充","",false):null;
             EditText wishes=a.field(p,"需要什么帮助","希望怎么走、想做什么…","",true);
             a.link(p,"查看封面摄影来源",()->photo.open(a));
             ScrollView scroll=new ScrollView(a);scroll.addView(p);
-            AlertDialog dlg=new AlertDialog.Builder(a).setTitle(title).setView(scroll).setNegativeButton("关闭",null)
+            AlertDialog dlg=new InteriorDialog(a).setTitle(title).setView(scroll).setNegativeButton("关闭",null)
                .setPositiveButton(a.api==null?"连接账号后咨询":"提交咨询",null).create();dlg.show();
             dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
                 if(a.api==null){a.login();return;}
@@ -334,11 +336,11 @@ final class NativeTravel {
                 Gateway current=a.api;
                 a.task(()->current.call("/service-demands","POST",payload,idempotency),r->{
                     a.db.set(a.owner,draftKey,"");dlg.dismiss();
-                    new AlertDialog.Builder(a).setTitle("咨询已提交").setMessage(val(r,"message")).setPositiveButton("完成",null).show();
+                    new InteriorDialog(a).setTitle("咨询已提交").setMessage(val(r,"message")).setPositiveButton("完成",null).show();
                 });
             });return;
         }
-        new AlertDialog.Builder(a).setTitle(title).setView(p).setNegativeButton("返回",null)
+        new InteriorDialog(a).setTitle(title).setView(p).setNegativeButton("返回",null)
             .setPositiveButton("连接账号后规划",(d,w)->a.login()).show();
     }
     static void activate(View view,String description,Runnable action){

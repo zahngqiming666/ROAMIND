@@ -40,7 +40,7 @@ final class MomentShare {
         p.addView(location);
         p.addView(a.text("此预览只含所选日期、地点和公开文案。在线链接可撤销，已下载的 HTML 无法远程收回。", 14, a.muted));
         EditText hours = a.field(p, "有效时间（小时）", "168", "168", false);
-        new AlertDialog.Builder(a)
+        new InteriorDialog(a)
                 .setTitle("分享这个片刻")
                 .setView(scroll)
                 .setNegativeButton("取消", null)
@@ -146,7 +146,7 @@ final class MomentShare {
         page.getSettings().setBlockNetworkLoads(true);
         page.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
         AlertDialog dlg =
-                new AlertDialog.Builder(a)
+                new InteriorDialog(a)
                         .setTitle("发布前预览")
                         .setView(page)
                         .setPositiveButton(
@@ -192,7 +192,7 @@ final class MomentShare {
     }
 
     static void link(MainActivity a, String url) {
-        new AlertDialog.Builder(a)
+        new InteriorDialog(a)
                 .setTitle("在线回忆页")
                 .setMessage(url)
                 .setNegativeButton("关闭", null)
@@ -222,7 +222,7 @@ final class MomentShare {
                                 p,
                                 val(item, "title") + "  ·  管理链接",
                                 () ->
-                                        new AlertDialog.Builder(a)
+                                        new InteriorDialog(a)
                                                 .setTitle(val(item, "title"))
                                                 .setItems(
                                                         new String[] {"查看地址", "撤销在线访问"},
@@ -230,7 +230,7 @@ final class MomentShare {
                                                             if (w == 0)
                                                                 link(a, g.base + val(item, "url"));
                                                             else
-                                                                new AlertDialog.Builder(a)
+                                                                new InteriorDialog(a)
                                                                         .setMessage(
                                                                                 "确认撤销此链接？已保存到他人设备的文件无法收回。")
                                                                         .setNegativeButton(
@@ -265,7 +265,7 @@ final class MomentShare {
                                                 .show());
                     }
                     if (n == 0) p.addView(a.text("暂无已发布的在线链接", 15, a.muted));
-                    new AlertDialog.Builder(a)
+                    new InteriorDialog(a)
                             .setTitle("我的在线分享")
                             .setView(scroll)
                             .setNeutralButton(

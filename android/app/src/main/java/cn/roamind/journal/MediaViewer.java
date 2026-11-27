@@ -34,7 +34,7 @@ final class MediaViewer {
             image.setImageBitmap(b);
             image.setScaleType(ImageView.ScaleType.FIT_CENTER);
             image.setAdjustViewBounds(true);
-            new AlertDialog.Builder(a)
+            new InteriorDialog(a)
                     .setTitle("照片")
                     .setView(image)
                     .setPositiveButton("关闭", null)
@@ -47,7 +47,7 @@ final class MediaViewer {
             video.setMediaController(controls);
             controls.setAnchorView(video);
             AlertDialog dlg =
-                    new AlertDialog.Builder(a)
+                    new InteriorDialog(a)
                             .setTitle("旅行影像")
                             .setView(video)
                             .setPositiveButton("关闭", null)
@@ -112,7 +112,7 @@ final class MediaViewer {
                 };
         handler.post(tick);
         AlertDialog dlg =
-                new AlertDialog.Builder(a)
+                new InteriorDialog(a)
                         .setTitle("那时的声音")
                         .setView(p)
                         .setPositiveButton("关闭", null)

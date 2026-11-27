@@ -7,6 +7,10 @@ import android.widget.ScrollView;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.nio.charset.StandardCharsets;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.Locale;
 import java.util.UUID;
 import static cn.roamind.journal.Json.*;
@@ -34,7 +38,7 @@ final class NativeOrders {
         page.setFocusableInTouchMode(true);
         ScrollView scroll = new ScrollView(a);
         scroll.addView(page);
-        AlertDialog.Builder builder = new AlertDialog.Builder(a).setTitle(title).setView(scroll);
+        AlertDialog.Builder builder = new InteriorDialog(a).setTitle(title).setView(scroll);
         builder.setNegativeButton(back == null ? "关闭" : "返回", null);
         dialog = builder.show();
         AlertDialog current = dialog;
@@ -52,8 +56,10 @@ final class NativeOrders {
 
     void home() {
         show("我的旅行事务", null);
+        InteriorDialog.group(a,page,"行程与计划");
         link("编辑私人行程", () -> new NativePlan(this).journeys(""));
-        for (Section section : Section.values()) link(section.label, () -> list(section));
+        InteriorDialog.group(a,page,"需求与预订");
+        for (Section section : Section.values()) {if(section==Section.TICKETS)InteriorDialog.group(a,page,"服务跟进");link(section.label, () -> list(section));}
     }
 
     void link(String text, Runnable run) { a.link(page, text, run); }
@@ -123,7 +129,15 @@ final class NativeOrders {
 
     void field(JSONObject row, String key, String label) {
         String value = key.endsWith("_cents") ? amount(row, key) : val(row, key);
-        if (!value.isEmpty()) line(label + " · " + state(value));
+        if (key.endsWith("_at") && value.contains("T")) {
+            try {
+                value = OffsetDateTime.parse(value).atZoneSameInstant(ZoneId.systemDefault())
+                        .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm", Locale.CHINA));
+            } catch (DateTimeParseException ignored) {
+                // Keep unrecognized historical values visible for reconciliation.
+            }
+        }
+        InteriorDialog.fact(a,page,label,state(value));
     }
 
     void list(Section section) {
@@ -149,9 +163,18 @@ final class NativeOrders {
             JSONObject item = data.optJSONObject("item");
             if (item == null) return;
             show(section.label + "详情", () -> list(section));
+            LinearLayout summary=a.box(1);a.pad(summary,16,15,17);
+            summary.setBackground(a.bg(InteriorDialog.surface(a),16));page.addView(summary);
+            String current=state(val(item,"status"));
+            android.widget.TextView statusText=a.text(current,17,a.ink);statusText.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);summary.addView(statusText);
+            statusText.setContentDescription("当前状态 · "+current);
+            String total=amount(item,"total_cents");
+            if(!total.isEmpty()){
+                a.space(summary,5);android.widget.TextView fee=a.text(total,27,a.ink);
+                fee.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);fee.setContentDescription("总价 · "+total);summary.addView(fee);
+            }
+            InteriorDialog.group(a,page,"事务资料");
             field(item, "id", "编号");
-            field(item, "status", "当前状态");
-            field(item, "total_cents", "总价");
             field(item, "payment_mode", "付款安排");
             field(item, "expires_at", "有效至");
             field(item, "terms", "服务、付款与退改条款");
@@ -206,7 +229,7 @@ final class NativeOrders {
         JSONArray rows = arr(data, key);
         if (rows.length() == 0) return;
         a.rule(page);
-        line(title);
+        InteriorDialog.group(a,page,title);
         for (int i = 0; i < rows.length(); i++) {
             JSONObject item = rows.optJSONObject(i);
             if (item == null) continue;
@@ -227,7 +250,7 @@ final class NativeOrders {
     }
 
     void accept(String id, JSONObject quote) {
-        new AlertDialog.Builder(a).setTitle("确认报价并生成订单")
+        new InteriorDialog(a).setTitle("确认报价并生成订单")
                 .setMessage("确认已阅读费用、付款与退改条款，接受本版报价 " + amount(quote, "total_cents") + "？")
                 .setNegativeButton("再看看", null)
                 .setPositiveButton("确认生成订单", (d,w) ->

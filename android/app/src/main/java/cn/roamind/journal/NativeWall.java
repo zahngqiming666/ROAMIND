@@ -99,7 +99,7 @@ final class NativeWall {
     }
     void search(){
         LinearLayout p=a.dialogBox();EditText field=a.field(p,"搜索我的记忆","文字、地点、同行者、年份",a.needle,false);
-        new AlertDialog.Builder(a).setView(p).setPositiveButton("查找",(d,w)->{a.needle=field.getText().toString().trim();a.wallLimit=24;a.render();}).setNegativeButton("取消",null).show();
+        new InteriorDialog(a).setView(p).setPositiveButton("查找",(d,w)->{a.needle=field.getText().toString().trim();a.wallLimit=24;a.render();}).setNegativeButton("取消",null).show();
     }
     void write(){a.tab="记录";a.render();}
     void empty(){

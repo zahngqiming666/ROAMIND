@@ -21,7 +21,7 @@ final class JourneyDesk {
             a.login();
             return;
         }
-        new AlertDialog.Builder(a)
+        new InteriorDialog(a)
                 .setTitle("旅程与同行")
                 .setItems(
                         new String[] {"我的旅程与私密计划", "收到的邀请", "发出的邀请", "分享我的同行编号", "从分享链接创建计划"},
@@ -50,7 +50,7 @@ final class JourneyDesk {
     private static AlertDialog panel(MainActivity a, String title, LinearLayout body) {
         ScrollView scroll = new ScrollView(a);
         scroll.addView(body);
-        return new AlertDialog.Builder(a)
+        return new InteriorDialog(a)
                 .setTitle(title)
                 .setView(scroll)
                 .setNegativeButton("关闭", null)
@@ -80,7 +80,7 @@ final class JourneyDesk {
         a.task(
                 () -> g.get("/me").getJSONObject("customer").getString("id"),
                 id ->
-                        new AlertDialog.Builder(a)
+                        new InteriorDialog(a)
                                 .setTitle("我的同行编号")
                                 .setMessage(id + "\n\n把编号发给认识的人，以便对方向你定向发出邀请。")
                                 .setNegativeButton("关闭", null)
@@ -212,7 +212,7 @@ final class JourneyDesk {
                     box,
                     label,
                     () ->
-                            new AlertDialog.Builder(a)
+                            new InteriorDialog(a)
                                     .setTitle(label)
                                     .setItems(
                                             new String[] {"改为" + role(changed), "撤销成员访问权"},
@@ -280,7 +280,7 @@ final class JourneyDesk {
         Gateway g = a.api;
         String scope = a.owner,
                 stamp = "journey-operation:" + method + ":" + path + ":" + data.toString();
-        new AlertDialog.Builder(a)
+        new InteriorDialog(a)
                 .setTitle(title)
                 .setMessage(note)
                 .setNegativeButton("取消", null)

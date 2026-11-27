@@ -148,7 +148,7 @@ final class NativeServices {
                         () -> {
                             LinearLayout form = a.dialogBox();
                             EditText note = a.field(form, "想了解什么", "向运营人员说明需求", "", true);
-                            new AlertDialog.Builder(a)
+                            new InteriorDialog(a)
                                     .setTitle(title(item))
                                     .setView(form)
                                     .setNegativeButton("取消", null)
@@ -195,7 +195,7 @@ final class NativeServices {
         LinearLayout p = a.dialogBox();
         EditText date = tour ? null : a.field(p, "使用日期", "YYYY-MM-DD", "", false);
         EditText count = a.field(p, "人数", "", "1", false);
-        new AlertDialog.Builder(a)
+        new InteriorDialog(a)
                 .setTitle(tour ? "登记跟团报名" : "提交服务询价")
                 .setView(p)
                 .setNegativeButton("取消", null)
@@ -240,7 +240,7 @@ final class NativeServices {
         LinearLayout p = a.dialogBox();
         EditText dest = a.field(p, "目的地", "想去哪里", "", false),
                 text = a.field(p, "旅行需求", "交通、日期或其他需要", "", true);
-        new AlertDialog.Builder(a)
+        new InteriorDialog(a)
                 .setTitle("定制咨询")
                 .setView(p)
                 .setNegativeButton("取消", null)
@@ -284,7 +284,7 @@ final class NativeServices {
                                     .append("\n");
                         }
                     }
-                    new AlertDialog.Builder(a)
+                    new InteriorDialog(a)
                             .setTitle("我的旅行事务")
                             .setMessage(b.toString())
                             .setPositiveButton("关闭", null)
@@ -298,8 +298,11 @@ final class NativeServices {
             return;
         }
         LinearLayout p = a.dialogBox();
-        ScrollView scroll = new ScrollView(a);
-        scroll.addView(p);
+        LinearLayout surface=a.box(1);surface.setBackgroundColor(a.paper);
+        ScrollView scroll = new ScrollView(a);scroll.setFillViewport(true);
+        scroll.addView(p);surface.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
+        LinearLayout composer=a.box(1);a.pad(composer,16,5,8);composer.setFocusableInTouchMode(true);surface.addView(composer);
+        LinearLayout tools=a.box(1);tools.setVisibility(View.GONE);
         JSONObject thread = read(a.db.get(a.owner, "thread", "{}"));
         String welcome = val(thread, "welcome");
         if (welcome.isEmpty()) {
@@ -314,19 +317,25 @@ final class NativeServices {
             put(thread, "welcome", welcome);
             a.db.set(a.owner, "thread", thread.toString());
         }
-        TextView intro = a.text(welcome, 17, a.ink);
+        ImageView mark=a.visual.photo("travel-icons/compass.png");mark.setScaleType(ImageView.ScaleType.FIT_CENTER);p.addView(mark,a.dp(66),a.dp(66));a.space(p,12);
+        TextView intro = a.text(welcome, 23, a.ink);
+        intro.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);intro.setLineSpacing(a.dp(3),1f);
         intro.setTextIsSelectable(true);
-        p.addView(intro);
+        p.addView(intro);a.space(p,20);
         LinearLayout history = a.box(1);
         p.addView(history);
         for (int i = 0; i < arr(thread, "turns").length(); i++)
             message(a, history, arr(thread, "turns").optString(i));
-        EditText e = a.field(p, "问游心", "输入问题或回忆线索", "", true);
+        TextView settings=a.text("对话选项　⌄",14,a.muted);settings.setMinHeight(a.dp(44));settings.setFocusable(true);
+        composer.addView(settings);settings.setOnClickListener(v->{boolean open=tools.getVisibility()!=View.VISIBLE;tools.setVisibility(open?View.VISIBLE:View.GONE);settings.setText(open?"收起选项　⌃":"对话选项　⌄");if(open)scroll.post(()->scroll.fullScroll(View.FOCUS_DOWN));});
+        EditText e=new EditText(a);e.setHint("输入问题或回忆线索");e.setContentDescription("问游心");e.setTextColor(a.ink);e.setHintTextColor(a.muted);
+        e.setSingleLine(false);e.setMaxLines(3);e.setMinHeight(a.dp(48));e.setTextSize(16);e.setBackground(a.bg(InteriorDialog.surface(a),15));a.pad(e,12,9,9);composer.addView(e);
+        LinearLayout composeActions=a.box(0);composer.addView(composeActions);
         TextView status = a.text("", 13, a.muted);
         p.addView(status);
-        a.link(
-                p,
-                "在我的片刻中查找",
+        a.action(
+                composeActions,
+                "在我的片刻中查找",false,
                 () -> {
                     String q = a.str(e);
                     if (q.isEmpty()) return;
@@ -366,7 +375,7 @@ final class NativeServices {
                                                             src -> {
                                                                 JSONObject m =
                                                                         src.optJSONObject("item");
-                                                                new AlertDialog.Builder(a)
+                                                                new InteriorDialog(a)
                                                                         .setTitle("原始记录")
                                                                         .setMessage(
                                                                                 val(m, "text")
@@ -391,14 +400,14 @@ final class NativeServices {
         consent.setText("允许本会话将必要问题字段发送给配置的模型");
         consent.setTextColor(a.ink);
         consent.setChecked(thread.optBoolean("consent"));
-        p.addView(consent);
+        tools.addView(consent);
         final ModelPanel.Stream[] active = {null};
         final boolean[] sending = {false};
         TextView response = a.text("", 16, a.ink);
         response.setTextIsSelectable(true);
-        p.addView(response);
+        p.addView(response);p.addView(tools);
         a.action(
-                p,
+                composeActions,
                 "发送问题",
                 true,
                 () -> {
@@ -494,7 +503,7 @@ final class NativeServices {
                             });
                 });
         a.link(
-                p,
+                tools,
                 "停止生成",
                 () -> {
                     if (active[0] != null) {
@@ -504,22 +513,21 @@ final class NativeServices {
                         status.setText("已停止显示。请核对会话历史确认服务器保存状态。");
                     }
                 });
-        if (a.api != null) a.link(p, "模型与记忆授权", () -> ModelPanel.settings(a));
+        if (a.api != null) a.link(tools, "模型与记忆授权", () -> ModelPanel.settings(a));
         AlertDialog dlg =
-                new AlertDialog.Builder(a)
-                        .setTitle("游心")
-                        .setView(scroll)
-                        .setPositiveButton("关闭", null)
+                new InteriorDialog(a)
+                        .setTitle("问游心")
+                        .fixed(surface)
                         .create();
         if (a.api != null) {
             a.link(
-                    p,
+                    tools,
                     "历史对话",
                     () -> {
                         if (!sending[0]) ChatHistory.open(a, dlg);
                     });
             a.link(
-                    p,
+                    tools,
                     "开始新对话",
                     () -> {
                         if (!sending[0]) {
@@ -530,10 +538,10 @@ final class NativeServices {
                     });
         }
         a.link(
-                p,
+                tools,
                 "删除当前会话",
                 () ->
-                        new AlertDialog.Builder(a)
+                        new InteriorDialog(a)
                                 .setMessage("删除本次对话及已保存的消息？")
                                 .setNegativeButton("保留", null)
                                 .setPositiveButton(
@@ -571,9 +579,10 @@ final class NativeServices {
     }
 
     static void message(MainActivity a, LinearLayout p, String s) {
-        TextView v = a.text(s, 16, a.ink);
-        v.setTextIsSelectable(true);
-        a.pad(v, 0, 6, 8);
-        p.addView(v);
+        boolean mine=s.startsWith("我 · ");String value=mine?s.substring(4):s.startsWith("游心 · ")?s.substring(5):s;
+        TextView v = a.text(value,16,a.ink);v.setTextIsSelectable(true);v.setLineSpacing(a.dp(3),1f);
+        a.pad(v,14,11,11);v.setBackground(a.bg(mine?(a.darkTheme?0xFF4C3733:0xFFF4E7E0):InteriorDialog.surface(a),16));
+        LinearLayout.LayoutParams pos=new LinearLayout.LayoutParams(-2,-2);pos.gravity=mine?Gravity.END:Gravity.START;
+        pos.setMargins(a.dp(mine?32:0),a.dp(5),a.dp(mine?0:32),a.dp(5));p.addView(v,pos);
     }
 }
