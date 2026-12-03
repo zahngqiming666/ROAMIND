@@ -163,6 +163,13 @@ public final class ClientActivity extends Activity {
                     File f=new File(getFilesDir(),match.getString("file"));int offset=a.getInt(1);if(offset<0||offset>f.length())throw new IOException("超出原件长度");
                     byte[] buf=new byte[(int)Math.min(65536,f.length()-offset)];try(RandomAccessFile in=new RandomAccessFile(f,"r")){in.seek(offset);in.readFully(buf);}
                     result=obj("data",android.util.Base64.encodeToString(buf,android.util.Base64.NO_WRAP),"length",f.length());
+                }else if(action.equals("credit-link")){
+                    String url=a.getString(0);
+                    try(BufferedReader reader=new BufferedReader(new InputStreamReader(getAssets().open("client/credit-links.json"),StandardCharsets.UTF_8))){
+                        JSONArray sources=new JSONArray(reader.readLine());boolean found=false;for(int n=0;n<sources.length();n++)if(url.equals(sources.getString(n)))found=true;
+                        if(!found)throw new IOException("素材来源地址无效");
+                    }
+                    runOnUiThread(()->{try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url)));}catch(ActivityNotFoundException ignored){android.widget.Toast.makeText(ClientActivity.this,"当前设备未安装浏览器",android.widget.Toast.LENGTH_SHORT).show();}});result=true;
                 }else if(action.equals("share")){
                     String link=a.getString(0);if(base.isEmpty()||!link.startsWith(base+"/s/")||!link.substring((base+"/s/").length()).matches("[a-zA-Z0-9_-]{6,200}"))throw new IOException("分享地址无效");
                     Intent send=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,link);runOnUiThread(()->startActivity(Intent.createChooser(send,"分享旅行手账")));result=true;

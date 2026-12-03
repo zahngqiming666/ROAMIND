@@ -121,6 +121,21 @@ const Client=(()=>{
    try{const all=(await Promise.all(targets.map(p=>api(p)))).flatMap(v=>v.items||[]);section.querySelector('p').textContent=all.length?'':'暂无记录';for(const row of all){const b=document.createElement('button');b.textContent=row.title||row.description||row.service_type||row.id;b.onclick=()=>openSheet('记录详情','<section class="client-form"><h3>'+clean(b.textContent)+'</h3><p>'+clean(row.status||'')+'</p><small>'+clean(row.id)+'</small></section>');section.append(b)}}catch(e){section.querySelector('p').textContent=e.message}
  }
  function ready(){
+   document.addEventListener('click',async event=>{
+     const link=event.target.closest('a[href]');if(!link)return;
+     const url=new URL(link.href,location.href);
+     if(url.origin!==location.origin||decodeURIComponent(url.pathname)!=='/旅行影像来源.html')return;
+     event.preventDefault();event.stopPropagation();
+     try{
+       const response=await fetch('/credits.html');if(!response.ok)throw Error('素材署名暂时无法读取');
+       const doc=new DOMParser().parseFromString(await response.text(),'text/html');
+       const article=doc.getElementById(decodeURIComponent(url.hash.slice(1)))||doc.querySelector('main');
+       article.querySelectorAll('button,script').forEach(n=>n.remove());
+       openSheet('影像与声音','<section class="client-form" data-client-credits>'+article.outerHTML+'</section>',h=>{
+         for(const a of h.querySelectorAll('a[href]'))a.onclick=e=>{e.preventDefault();request('credit-link',a.href).catch(err=>toast(err.message))};
+       });
+     }catch(e){toast(e.message)}
+   },true);
    new MutationObserver(()=>decorate()).observe(main,{childList:true,subtree:true});
    TourCatalog.refresh();refreshOffers().catch(()=>{});refresh().catch(()=>{});migrate().catch(e=>toast('旧资料仍保存在本机。'+e.message));
    window.addEventListener('roamind:shared',async e=>{try{const {revision:r}=e.detail;const res=await api('/travel/featured-journal?revision='+encodeURIComponent(r));if(!res.item)throw Error('该分享已撤下');showEdition(localEdition(res.item,false),'featured-'+res.revision)}catch(err){toast(err.message)}});

@@ -57,7 +57,7 @@ function appComponent(name,text){
       text=replace(text,"const reviewKey=","function paintHomePlace()","");
       return text.replace(",review=lt('rvDialog')","")
         .replace(/^.*if\((lt\('(?:sourceDialog|deckDialog)'\)|review)\.open\).*$/gm,'')
-        .replace('window.phoneReviewBack=stepBack','window.clientBack=()=>{if(document.documentElement.dataset.wxFolio){FolioReceiver.close();return true}return stepBack()}')
+        .replace('window.phoneReviewBack=stepBack','window.clientBack=()=>{if(panel.open&&paper.querySelector("[data-client-credits]"))return stepBack();if(document.documentElement.dataset.wxFolio){FolioReceiver.close();return true}return stepBack()}')
         .replace("lt('ask').onclick=ask","lt('ask').onclick=()=>Client.ask(ask)")
         .replace("homeSettings.onclick=()=>window.JournalStorage?.settings();","homeSettings.onclick=()=>window.JournalStorage?.settings();");
     }
@@ -68,6 +68,10 @@ function appComponent(name,text){
 export async function stageClient(dir){
   const dest=path.join(dir,'client');
   await mkdir(path.join(dest,'art'),{recursive:true});
+  const credits=await read('art/旅行影像来源.html');
+  await writeFile(path.join(dest,'credits.html'),credits);
+  const sources=[...new Set([...credits.matchAll(/href="(https:\/\/[^"]+)"/g)].map(m=>m[1].replaceAll('&amp;','&')))];
+  await writeFile(path.join(dest,'credit-links.json'),JSON.stringify(sources));
   const art=JSON.parse(await read('art/manifest.json'));
   for(const filename of new Set(Object.values(art))){
     if(path.basename(filename)!==filename)throw Error('Invalid artwork filename');
