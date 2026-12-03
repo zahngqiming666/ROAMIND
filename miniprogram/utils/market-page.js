@@ -53,7 +53,7 @@ module.exports=function market(area){
  back(){if(this.data.sheetBusy)return;if(this.stack.length<=1)return this.dismiss();const prev=this.stack.pop();this.setData({...prev,playing:false,sheetError:''})},
  close(){if(!this.data.sheetBusy)this.dismiss()},
  openSearch(){this.show('search',isTour?'搜索线路':'搜索在地项目',{query:'',matches:this.rows})},
- query(e){const query=e.detail.value;const matches=this.rows.filter(o=>[o.title,o.provider,o.area,o.summary].join(' ').toLowerCase().includes(query.trim().toLowerCase()));this.setData({query,matches})},
+ query(e){const query=e.detail.value;const matches=this.rows.filter(o=>[o.title,o.provider,o.area,o.summary,o.categoryLabel].join(' ').toLowerCase().includes(query.trim().toLowerCase()));this.setData({query,matches})},
  about(){this.show('about','为什么选在地行家')},settings(){wx.navigateTo({url:'/studio-tools/settings'})},assistant(){wx.navigateTo({url:'/pages/assistant/assistant'})},
  place(e){const id=dataset(e).id,project=find(this.data.projects,id);const known=this.data.cities;const choices=known.filter(c=>!project||this.rows.some(o=>o.type===id&&o.city===c.id));this.show('place',project?'为'+project.title+'选地点':'选择位置',{project:project||null,placeQuery:'',placeChoices:choices,allChoices:choices});if(dataset(e).gps)this.locate()},
  placeInput(e){const v=e.detail.value.trim();this.setData({placeQuery:v,placeChoices:this.data.allChoices.filter(c=>c.label.includes(v)||v.includes(c.label))})},
