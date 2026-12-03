@@ -56,6 +56,22 @@ async function records(area){
  const groups=await Promise.all((area==='tour'?['/me/tour-bookings','/me/tour-orders']:['/me/service-demands','/me/trip-requests','/me/service-bookings']).map(url=>api.request(url)));
  return groups.flatMap((r,i)=>(r.items||[]).map(x=>({...x,kind:area==='tour'?(i?'order':'booking'):['demand','custom','serviceBooking'][i],group:catalogue.projects.find(p=>p.id===x.service_type)?.group||(i===1?'custom':''),area:x.destination||x.place||'',title:x.title||x.snapshot?.product?.title||x.description||(i===1?x.destination+' · 定制行程':'在地服务需求'),stage:x.status,stageText:status[x.status]||x.status})));
 }
+function previewQuote(record,offer){
+ const values=record.values||{},people=Number(values.people)||1;
+ const span=values.date&&values.end?Math.max(1,Math.round((Date.parse(values.end)-Date.parse(values.date))/86400000)):1;
+ const count=offer.type==='stay'?(values.rooms||1)*span:offer.unit==='人'?people:1;
+ const lines=[{title:offer.type==='custom'?'路线设计':offer.title,quantity:count,unit:offer.unit||'份',price:offer.price||0}];
+ const stops=[];
+ if(offer.type==='custom'){
+  for(const type of values.extras||[]){const service=catalogue.services.find(o=>o.type===type&&o.area===values.origin)||catalogue.services.find(o=>o.type===type);if(!service)continue;
+   const quantity=type==='stay'?Math.ceil(people/2)*span:service.unit==='人'?people:Math.max(1,Math.ceil(people/(service.capacity||1)));
+   lines.push({title:service.title,quantity,unit:service.unit,price:service.price});stops.push(service.title);
+  }
+ }
+ const days=offer.type==='custom'?Array.from({length:Math.min(60,offer.id==='custom-day'?1:span+1)},(_,i)=>({number:i+1,title:i===0?(values.origin||offer.area)+'集合':i===span?'返程与自由安排':'当地自由安排',items:[]})):[];
+ stops.forEach((name,i)=>days[Math.floor(i*days.length/stops.length)].items.push(name));
+ return {lines:lines.map(l=>({...l,total:l.quantity*l.price})),total:lines.reduce((a,l)=>a+l.quantity*l.price,0),days};
+}
 function projectPlan(owner,area,o,id){
  const plans=library.list(owner), existing=plans.find(p=>p.id===id);
  const ref='market-'+area+'-'+o.id,kind=area==='tour'?'route':'service';
@@ -67,5 +83,5 @@ function projectPlan(owner,area,o,id){
  const plan={title:o.area+'行程',destinations:[o.area],routes:[],services:[],[key]:[addition],itinerary:{days,entries:[entry]}};
  return library.copy({key:'market-plan/'+area+'/'+o.id,book:{plan}},owner);
 }
-module.exports={catalogue,art,pair,pairs,scope,saved,store,edition,iso,shortDate,status,demo,liveTour,live,records,projectPlan};
+module.exports={catalogue,art,pair,pairs,scope,saved,store,edition,iso,shortDate,status,demo,liveTour,live,records,previewQuote,projectPlan};
 
