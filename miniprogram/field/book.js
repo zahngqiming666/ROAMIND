@@ -25,7 +25,8 @@ Page({
     this.book=book;const journeyIds=new Set([id,journey?.id,journey?.local_id,journey?.server_id].filter(Boolean));
     const moments=this.cached.items('moment').filter(x=>journeyIds.has(x.journey_id));
     const home=getCurrentPages().find(p=>p.route==='pages/journey/journey'),files=home?.media?.().items()||[];
-    const linked=moments.map(x=>{const file=files.find(f=>(x.local_media_ids||[]).includes(f.localId)||(x.media_ids||[]).includes(f.mediaId));return {momentId:x.id,id:'moment-'+x.id,title:x.place?.name||'旅行片刻',text:x.text||'',photo:file?.mime?.startsWith('image')?file.path:file?.posterPath||'',clip:file?.mime?.startsWith('video')?file.path:'',audio:file?.mime?.startsWith('audio')?file.path:'',layout:'ruled'};});
+    const placed=new Set(book.pages.map(p=>require('../utils/publish-field').pageId(book.id,p.id)));
+    const linked=moments.filter(x=>!placed.has(x.local_id)).map(x=>{const file=files.find(f=>(x.local_media_ids||[]).includes(f.localId)||(x.media_ids||[]).includes(f.mediaId));return {momentId:x.id,id:'moment-'+x.id,title:x.place?.name||'旅行片刻',text:x.text||'',photo:file?.mime?.startsWith('image')?file.path:file?.posterPath||'',clip:file?.mime?.startsWith('video')?file.path:'',audio:file?.mime?.startsWith('audio')?file.path:'',layout:'ruled'};});
     const markers=moments.filter(x=>Number.isFinite(x.place?.latitude)&&Number.isFinite(x.place?.longitude)).map((x,i)=>({id:i+1,latitude:x.place.latitude,longitude:x.place.longitude,title:x.place.name||'旅行地点'}));
     const pages=[...book.pages,...linked];this.setData({mode:'read',title:book.title,date:book.date,theme:book.theme,places:book.places,markers,sample,pages,error:'',page:Math.min(this.data.page,Math.max(0,pages.length-1))});this.paint();
    }catch(e){this.setData({error:e.message});}

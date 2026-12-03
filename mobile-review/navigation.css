@@ -47,11 +47,18 @@
 #liteApp #liteDock .lt-tray{height:62px;--dock-inset:4px;box-sizing:border-box}
 #liteApp #liteDock .lt-tray button{padding:3px 5px;gap:2px;box-sizing:border-box;line-height:14px}
 #liteApp #liteDock .dk-object{flex:0 0 27px;height:27px;scale:.88;transform-origin:center}
-#liteApp #liteDock #liteAdd{
- border:1px solid #9caa87;background:radial-gradient(ellipse at 34% 20%,#f2edcf,#d5d7b7 56%,#a9b494 89%,#85977e);
- box-shadow:inset 0 2px 1px #fffbe9,inset 0 -3px 2px #98a082,0 3px 0 #677e65,0 6px 8px #07190d66
-}
-#liteApp #liteDock #liteAdd:active{transform:translateY(2px);box-shadow:inset 0 1px 2px #9da386,0 1px 0 #627764}
+#liteApp #liteDock #liteAdd{position:relative;isolation:isolate;display:grid;place-items:center;width:52px;height:52px;min-width:52px;min-height:52px;flex:0 0 52px;border:0;border-radius:50%;background:transparent;box-shadow:none;transform:none}
+#liteApp #liteDock #liteAdd::before{content:"";position:absolute;inset:3px;border-radius:50%;box-sizing:border-box;background-color:#c8c8bb;
+  background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.08) 0 1px,rgba(52,68,56,.055) 1px 2px,transparent 2px 4px),linear-gradient(108deg,#b4b5a8,#e1dfd0 30%,#c6c7ba 55%,#dcdbce 77%,#b9bdaf);
+  border:1px solid #92988a;
+  box-shadow:inset 0 1px 0 rgba(255,249,229,.66),0 1px 1px rgba(9,23,14,.33);}
+#liteApp #liteDock #liteAdd span{width:18px;height:18px;z-index:1}
+#liteApp #liteDock #liteAdd span:before,#liteApp #liteDock #liteAdd span:after{background:#364236;border-radius:1px;box-shadow:0 1px 0 rgba(255,255,244,.68)}
+#liteApp #liteDock #liteAdd span:before{inset:8px 0}
+#liteApp #liteDock #liteAdd span:after{inset:0 8px}
+#liteApp #liteDock #liteAdd:active::before{transform:translateY(1px);filter:brightness(.95);box-shadow:inset 0 1px 2px rgba(67,72,60,.3)}
+#liteApp #liteDock #liteAdd:active span{transform:translateY(1px)}
+@media (orientation:landscape) and (max-height:520px){#liteApp #liteDock #liteAdd::before{inset:4px}}
 @media (orientation:landscape) and (max-height:520px){#liteApp #liteDock .lt-tray{height:50px;--dock-inset:3px}#liteApp #liteDock .lt-tray button{padding:2px 5px;gap:3px;min-height:40px}}
 
 @media (orientation:portrait){

@@ -8,8 +8,12 @@
 .dock-item image{flex:none;width:26px;height:24px;display:block}
 .dock-item text{max-width:100%;font-size:11px;line-height:14px;white-space:nowrap;text-align:center}
 .dock-item.selected{color:#fff1cf;font-weight:600}.is-pressed{opacity:.8}
-.dock-record{flex:none;width:53px;height:53px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid #acb599;background:radial-gradient(ellipse at 34% 18%,#f4efd1,#d7d9bd 55%,#a6b596 88%,#879a80);box-shadow:inset 0 2px 1px #fff9e5,inset 0 -3px 2px #99a386,0 3px 0 #6a8169,0 6px 9px #0a1c1359}
-.plus{position:relative;width:21px;height:21px}.plus:before,.plus:after{content:"";position:absolute;border-radius:2px;background:#344b3d;box-shadow:0 1px 0 #fff6d7}
-.plus:before{left:0;right:0;top:9px;height:3px}.plus:after{top:0;bottom:0;left:9px;width:3px}
-.pressed-key{transform:translateY(2px);box-shadow:inset 0 1px 2px #a4ab8a,0 1px 0 #63785d}
+.dock-record{flex:0 0 52px;width:52px;height:52px;display:flex;align-items:center;justify-content:center;background:transparent}
+.record-cap{width:46px;height:46px;box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;background-color:#c8c8bb;
+  background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.08) 0 1px,rgba(52,68,56,.055) 1px 2px,transparent 2px 4px),linear-gradient(108deg,#b4b5a8,#e1dfd0 30%,#c6c7ba 55%,#dcdbce 77%,#b9bdaf);
+  border:1px solid #92988a;
+  box-shadow:inset 0 1px 0 rgba(255,249,229,.66),0 1px 1px rgba(9,23,14,.33);}
+.plus{position:relative;width:18px;height:18px}.plus:before,.plus:after{content:"";position:absolute;border-radius:1px;background:#364236;box-shadow:0 1px 0 rgba(255,255,244,.68)}.plus:before{left:0;right:0;top:8px;height:2px}.plus:after{top:0;bottom:0;left:8px;width:2px}
+.pressed-key .record-cap{transform:translateY(1px);box-shadow:inset 0 1px 2px rgba(67,72,60,.3);filter:brightness(.95)}
+@media (orientation:landscape) and (max-height:520px){.record-cap{width:44px;height:44px}}
 @media (prefers-reduced-motion:reduce){.dock-bubble{transition:none}}
