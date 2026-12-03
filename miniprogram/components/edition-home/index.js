@@ -2,7 +2,7 @@ const library=require('../../utils/edition-library');
 const books=require('../../utils/field-books');
 const art='/field/';
 const sample=[
- {id:'sunset',kind:'video',date:'2026-11-27',time:'17:42',place:'洱海 · 才村',title:'落日停在洱海',text:'岸边的人站了一会儿。山的颜色一层层淡下去，湖面还在动。',poster:'/components/edition-home/erhai.png',duration:'0:07',media:'video',leaf:0},
+ {id:'sunset',kind:'video',date:'2026-11-27',time:'17:42',place:'洱海 · 才村',title:'落日停在洱海',text:'岸边的人站了一会儿。山的颜色一层层淡下去，湖面还在动。',poster:'/components/edition-home/erhai.jpg',duration:'0:07',media:'video',leaf:0},
  {id:'boat',kind:'photo',date:'2026-11-27',time:'16:28',place:'洱海西岸',title:'一艘船的留白',text:'沿岸慢慢地走，让小船留在这一页。',poster:art+'demo-erhai-boat.jpg',portrait:true,leaf:3},
  {id:'birds',kind:'audio',date:'2026-11-26',time:'08:15',place:'云南 · 林间',title:'把云南的鸟鸣也留下',text:'按下播放，重新听见清晨。',duration:'0:09',media:'birds',leaf:1},
  {id:'bridge',kind:'live',date:'2026-11-25',time:'10:32',place:'喜洲 · 古镇',title:'喜洲，桥下有另一座桥',text:'水面轻轻一晃，倒影也跟着走了。',poster:art+'demo-bridge-live-first.jpg',duration:'LIVE',media:'live',leaf:2},
