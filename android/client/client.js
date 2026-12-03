@@ -55,7 +55,9 @@ const Client=(()=>{
    decorate();
  }
  function decorate(){
-   if(!featured||area!=='memory'||(tab!=='books'&&tab!=='latest')||bookView==='detail'&&tab==='books'||main.querySelector('.client-edition,.rr-room,.jr-coverform,.jr-host[data-view=detail],.jr-host[data-view=create],.jr-host[data-view=edit]'))return;
+   const existing=main.querySelector('.client-edition');
+   if(!featured||area!=='memory'||(tab!=='books'&&tab!=='latest')||main.querySelector('.rr-room,.jr-coverform,.jr-host[data-view=detail],.jr-host[data-view=create],.jr-host[data-view=edit]')){existing?.remove();return}
+   if(existing)return;
    const tile=document.createElement('button');tile.type='button';tile.className='client-edition';
    tile.innerHTML='<b></b><small>阅读手账 · 播放书页影音 · 复制行程安排　›</small>';tile.querySelector('b').textContent=featured.plan.title;tile.onclick=()=>showEdition(featured,'featured-'+revision);main.append(tile);
  }
@@ -119,7 +121,7 @@ const Client=(()=>{
    try{const all=(await Promise.all(targets.map(p=>api(p)))).flatMap(v=>v.items||[]);section.querySelector('p').textContent=all.length?'':'暂无记录';for(const row of all){const b=document.createElement('button');b.textContent=row.title||row.description||row.service_type||row.id;b.onclick=()=>openSheet('记录详情','<section class="client-form"><h3>'+clean(b.textContent)+'</h3><p>'+clean(row.status||'')+'</p><small>'+clean(row.id)+'</small></section>');section.append(b)}}catch(e){section.querySelector('p').textContent=e.message}
  }
  function ready(){
-   new MutationObserver(()=>decorate()).observe(main,{childList:true});
+   new MutationObserver(()=>decorate()).observe(main,{childList:true,subtree:true});
    TourCatalog.refresh();refreshOffers().catch(()=>{});refresh().catch(()=>{});migrate().catch(e=>toast('旧资料仍保存在本机。'+e.message));
    window.addEventListener('roamind:shared',async e=>{try{const {revision:r}=e.detail;const res=await api('/travel/featured-journal?revision='+encodeURIComponent(r));if(!res.item)throw Error('该分享已撤下');showEdition(localEdition(res.item,false),'featured-'+res.revision)}catch(err){toast(err.message)}});
    window.addEventListener('online',flush);if(localStorage.getItem(dirty))setTimeout(flush,1800);bridge.ready();

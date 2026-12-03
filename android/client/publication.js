@@ -33,7 +33,7 @@ window.ClientPublication=(()=>{
                ids.push(media);
              }
              const m=(await call('/journeys/'+journey.id+'/moments',{text:page.title||'旅行手账',media_ids:ids,time_precision:'unknown',visibility:'private',client_id:'folio-page-'+id.slice(0,28)+'-'+i},'page-'+i)).item;
-             selection.push({moment_id:m.id,public_caption:page.title||'旅行书页',media_ids:ids});
+             selection.push({moment_id:m.id,version:m.version,public_caption:page.title||'旅行书页',media_ids:ids});
            }
            const usePlan=!!f.elements.plan?.checked;let planResult=null;
            if(usePlan)planResult=(await call('/journeys/'+journey.id+'/plan',{version:0,plan:schedule},'plan')).item;
@@ -84,5 +84,6 @@ window.ClientPublication=(()=>{
  }
  return {prepare,receive};
 })();
+
 
 
