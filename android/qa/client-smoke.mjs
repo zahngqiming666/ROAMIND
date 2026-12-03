@@ -1,11 +1,23 @@
-import {connect,sleep} from './device-cdp.mjs';
+import {execFileSync} from 'node:child_process';
+import {connect,sleep,adb,device} from './device-cdp.mjs';
 const q=await connect();
 try{
  const screen=(name)=>q.shot(name);
  await screen('01-回忆首页');
- const pt=await q.evaluate('(()=>{const r=liteAdd.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}})()');
- await q.call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[pt]});await screen('01b-金属键按下');
- await q.call('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});await sleep(250);
+ const shell=(...args)=>execFileSync(adb,['-s',device,'shell',...args],{encoding:'utf8'});
+ shell('uiautomator','dump','--compressed','/data/local/tmp/roamind-app.xml');
+ const node=shell('cat','/data/local/tmp/roamind-app.xml').match(/<node[^>]*class="android\.webkit\.WebView"[^>]*>/)?.[0];
+ const bounds=node?.match(/bounds="\[(\d+),(\d+)\]/);
+ if(!bounds)throw Error('Cannot locate the device WebView');
+ const [cx,cy]=await q.evaluate('(()=>{const r=liteAdd.getBoundingClientRect();return[(r.x+r.width/2)*devicePixelRatio,(r.y+r.height/2)*devicePixelRatio]})()');
+ const point=[String(Math.round(cx+Number(bounds[1]))),String(Math.round(cy+Number(bounds[2])))];
+ shell('input','touchscreen','motionevent','DOWN',...point);
+ try{
+   await sleep(180);
+   if(!await q.evaluate('liteAdd.matches(":active")&&getComputedStyle(liteAdd,"::before").transform==="matrix(1, 0, 0, 1, 0, 1)"'))throw Error('Android did not depress the record key');
+   await screen('01b-金属键按下');
+ }finally{shell('input','touchscreen','motionevent','UP',...point)}
+ await sleep(250);if(await q.evaluate('panel.open'))await q.tap('#ltClose');
  await q.tap('[data-area="service"]');await screen('02-在地行家');
  await q.tap('[data-svc-project="stay"]');await screen('03-住宿选址');await q.tap('[data-place-id="dianxi"]');await q.tap('[data-svc-offer]');await screen('04-住宿详情');await q.tap('#ltClose');
  await q.tap('[data-area="tour"]');await screen('05-旅行社线路');await q.tap('[data-tour="lake-story"]');await screen('06-线路图文详情');await q.tap('#ltClose');
