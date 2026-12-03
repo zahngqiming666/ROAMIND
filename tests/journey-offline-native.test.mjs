@@ -14,3 +14,15 @@ test('remote tombstone never recreates a record and a stale read cannot revive i
 test('deleting an unsynchronized local record leaves a tombstone without creating it remotely',async()=>{const f=fixture(),q=f.mount();q.enqueue('moment',textBody('撤回本机记录'),{localId:'m-local',journeyRef:'j'});q.remove('moment',q.items('moment')[0]);await q.sync();assert.equal(q.items('moment').length,0);assert.equal(f.calls.some(x=>x.path==='/journeys/sync'),false)});
 test('successful synchronization compacts full queued payloads while retaining stable receipts and id mappings',async()=>{const f=fixture(),q=f.mount();q.enqueue('moment',textBody('完成后无需无限保存请求副本'),{localId:'m-local',opId:'one-op',journeyRef:'j'});await q.sync();assert.equal(f.storage.get('youxin:journey-offline:v1:u1').jobs.length,0);q.enqueue('moment',textBody('完成后无需无限保存请求副本'),{localId:'m-local',opId:'one-op',journeyRef:'j'});await q.sync();assert.equal(f.calls.filter(x=>x.path==='/journeys/sync').length,1);assert.equal(q.items('moment')[0].id,'server-m-local')});
 test('reopened page waits for an old in-flight owner lock and then resumes its persisted operation',async()=>{let release,entered;const gate=new Promise(r=>release=r),started=new Promise(r=>entered=r);let first=true;const f=fixture({request:async path=>{if(path==='/journeys/sync'&&first){first=false;entered();await gate}}}),old=f.mount();old.enqueue('moment',textBody('关闭页面不丢失'),{localId:'pending',opId:'pending-op',journeyRef:'j'});const earlier=old.sync();await started;old.dispose();const next=f.mount(),resumed=next.sync();release();await earlier;await resumed;assert.equal(next.status().pending,0);assert.equal(next.items('moment')[0].sync_status,'synced')});
+
+test('publishing a book synchronizes only its selected private records',async()=>{
+ const f=fixture(),queue=f.mount();
+ const book=queue.enqueue('journey',{title:'远行',timezone:'Asia/Shanghai'});
+ const privateNote=queue.enqueue('moment',textBody('仅留在本机的另一条'));
+ const leaf=queue.enqueue('moment',textBody('可以进入分享预览'),{journeyRef:book});
+ await queue.sync(new Set([book,leaf]));
+ const writes=f.calls.filter(call=>call.path==='/journeys/sync');
+ assert.ok(writes.some(call=>call.body.payload.client_id===leaf));
+ assert.ok(!writes.some(call=>call.body.payload.client_id===privateNote));
+ assert.equal(queue.status().jobs[0].localId,privateNote);
+});

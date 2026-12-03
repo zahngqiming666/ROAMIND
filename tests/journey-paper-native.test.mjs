@@ -50,7 +50,7 @@ test('main archive pages retain gallery geometry and calculate actual paper age'
   const page=loadNativePage(`pages/${name}/${name}`);page.data=JSON.parse(JSON.stringify(page.data));
   page.setData=function(patch){Object.assign(this.data,patch);};
   page.load=function(){this.setData({moments:[{id:'a',local_date:'2000-01-01'}],selectedMoment:{id:'a',local_date:'2000-01-01'}});};
-  page.onLoad({});
+  page.onLoad(name==='journeys'?{journey_id:'j1'}:{});
   assert.equal(page.data.moments[0].gallery_ratio,115,name);assert.equal(page.data.selectedMoment.paper.level,4,name);
  }
 });
