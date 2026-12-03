@@ -37,7 +37,7 @@ module.exports=function entry(scope,business){
   }
   this.redirectMarket=msg;this.followMarket();
  };
- page.onShow=function(...args){if(this.data.marketAlias)return current.onShow.apply(this,args);if(this.data.businessPage)return business.onShow?.apply(this,args)};
+ page.onShow=function(...args){wx.setNavigationBarColor?.({frontColor:'#ffffff',backgroundColor:'#172b23'});wx.setBackgroundColor?.({backgroundColor:'#172b23'});if(this.data.marketAlias)return current.onShow.apply(this,args);if(this.data.businessPage)return business.onShow?.apply(this,args)};
  page.followMarket=function(){if(!this.redirectMarket)return;const msg=this.redirectMarket;wx.setStorageSync(handoff,msg);wx.switchTab({url:tab,fail:()=>{if(wx.getStorageSync(handoff)?.requestId===msg.requestId)wx.removeStorageSync(handoff);this.setData({bridgeError:'栏目暂时未能打开，请重试。'})}})};
  return page;
 };
