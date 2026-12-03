@@ -1,3 +1,4 @@
+@import "./field-record.wxss";
 @import "journey-services.wxss";
 
 @import "journey-sharing.wxss";

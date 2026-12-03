@@ -3,7 +3,7 @@ const media = require('./media');
 require('../utils/appearance').registerPage({
  data:{loading:true,error:'',mediaError:'',index:0,total:0,title:'',caption:'',photo:'',ratio:0.8,kind:'',src:'',busy:false,playing:false,dayCount:0,entryCount:0},
  onLoad(query){
-  this.query=query;this.pageTicket=0;this.temp={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),files:new Set()};
+  this.query=query;this.pendingPage=Math.max(0,parseInt(query.page,10)||0);this.setData({top:(wx.getWindowInfo?.().statusBarHeight||24)+36,spread:false,sheet:'',noteOpen:false});this.pageTicket=0;this.temp={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),files:new Set()};
   this.load();
  },
  async load(){
@@ -18,18 +18,26 @@ require('../utils/appearance').registerPage({
     const book=bundle?require('./seed'):response.book;
     this.source={book,local:bundle,base:response.base,key:bundle?'dianxi:1':response.key};
     this.card=response.card;
-    this.setData({title:book.plan.title,total:book.pages.length,dayCount:book.plan.itinerary.days.length,entryCount:book.plan.itinerary.entries.length,local:!!bundle,loading:false});
+    this.setData({shareStops:book.plan.destinations||[],title:book.plan.title,total:book.pages.length,dayCount:book.plan.itinerary.days.length,entryCount:book.plan.itinerary.entries.length,local:!!bundle,loading:false});
     this.turn(this.pendingPage == null ? 0 : Math.min(this.pendingPage,book.pages.length-1));
     this.pendingPage=null;
   }catch(e){if(!this.temp.closed)this.setData({loading:false,error:e.message});}
  },
  async turn(index){
+  this.setData({side:'',sheet:''});
+  this.readSide(index);
   this.stop();const token=++this.pageTicket;
   const p=this.source.book.pages[index];
   this.setData({index,caption:p.title,photo:'',ratio:0.8,hasAudio:!!p.audio,kind:p.motion?.kind||(p.audio?'audio':''),frame:media.frameStyle(p.motion?.frame),mediaError:'',elapsed:0});
   try{const photo=await media.asset(p.image,this.source,'p'+index,this.temp);if(token===this.pageTicket)this.setData({photo});}
   catch(e){if(token===this.pageTicket)this.setData({mediaError:e.message});}
  },
+ async readSide(index){const ticket=this.sideTicket=(this.sideTicket||0)+1, p=this.source?.book?.pages[index+1];if(!this.data.spread||!p)return;try{const side=await media.asset(p.image,this.source,'p'+(index+1),this.temp);if(ticket===this.sideTicket)this.setData({side,sideTitle:p.title});}catch(e){if(ticket===this.sideTicket)this.setData({mediaError:e.message});}},
+ layoutMode(e){this.setData({spread:e.currentTarget.dataset.mode==='spread',side:''});this.readSide(this.data.index);},
+ coverExit(){wx.setStorageSync('roamind:memory:section','shelf');wx.switchTab({url:'/pages/journey/journey',success:()=>{const p=getCurrentPages().slice(-1)[0],c=p?.selectComponent?.('#edition-home');if(c){wx.removeStorageSync('roamind:memory:section');c.choose({currentTarget:{dataset:{key:'books'}}});}}});},
+ menu(){this.setData({sheet:this.data.sheet?'':'share'});},
+ openMap(){this.setData({sheet:'map'});},showShare(){this.setData({sheet:'share'});},
+ addNote(){wx.navigateTo({url:'/field/book?create=1&from=folio'});},
  pageSized(e){const {width,height}=e.detail;if(width&&height)this.setData({ratio:width/height});},
  previous(){if(this.data.index>0)this.turn(this.data.index-1);},
  navigationSnapshot(){return {index:this.data.index};},
