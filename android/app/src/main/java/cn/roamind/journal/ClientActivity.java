@@ -33,7 +33,8 @@ public final class ClientActivity extends Activity {
     private String geoOrigin;
     private final Map<String,File> backups=new HashMap<>();
     private File exportFile;
-    private String exportId;
+    private String exportId,exportScope;
+    private boolean rememberExport;
     private Uri incoming;
     private SharedPreferences prefs;
     private static final int FILES=7301, PERMS=7302, LOCATION=7303, EXPORT=7304,CAPTURE_PERMS=7305,CAPTURE=7306;
@@ -148,7 +149,7 @@ public final class ClientActivity extends Activity {
                 if(generation!=epoch)return;JSONArray a=new JSONArray(args);Object result;
                 if(action.equals("api")){
                     String path=a.getString(0);JSONObject data=a.optJSONObject(1);
-                    boolean permit=data==null?path.matches("/(?:travel/featured-journal(?:\\?revision=[0-9]+)?|tours|catalog/search|me/(?:tour-bookings|tour-orders|service-demands|service-bookings)|journey-shares/[a-zA-Z0-9_-]+|published-journeys/[a-zA-Z0-9_-]+(?:/copy-template)?)"):
+                    boolean permit=data==null?path.matches("/(?:travel/featured-journal(?:\\?revision=[0-9]+)?|tours|catalog/search|journey-media/quota|me/(?:tour-bookings|tour-orders|service-demands|service-bookings)|journey-shares/[a-zA-Z0-9_-]+|published-journeys/[a-zA-Z0-9_-]+(?:/copy-template)?)"):
                         path.matches("/(?:service-demands|tour-bookings|ai/(?:conversations|dialogue)|journeys|journeys/[a-zA-Z0-9_-]+/(?:moments|plan|shares|plan/shares)|journey-shares/[a-zA-Z0-9_-]+/(?:preview|publish|revoke|copy-template/(?:preview|allow)))");
                     if(!permit||base.isEmpty())throw new IOException("尚未连接这项服务");
                     String method=data==null?"GET":path.matches("/journeys/[a-zA-Z0-9_-]+/plan")?"PUT":"POST";
@@ -177,7 +178,8 @@ public final class ClientActivity extends Activity {
                 }else if(action.startsWith("backup-")){
                     File f=backups.get(a.getString(0));if(f==null)throw new IOException("备份未开始");
                     if(action.equals("backup-write")){try(FileOutputStream out=new FileOutputStream(f,true)){out.write(android.util.Base64.decode(a.getString(1),0));}}
-                    else if(action.equals("backup-save")){if(exportFile!=null)throw new IOException("已有备份等待保存");exportFile=f;exportId=id;runOnUiThread(()->{Intent save=new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE,"游心旅行手账.roamind").addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(save,EXPORT);});return;}
+                    else if(action.equals("backup-save")||action.equals("backup-choose")){if(exportFile!=null)throw new IOException("已有备份等待保存");exportFile=f;exportId=id;exportScope=host;rememberExport=action.equals("backup-choose");runOnUiThread(()->{Intent save=new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE,"游心旅行手账.roamind").addCategory(Intent.CATEGORY_OPENABLE);save.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);startActivityForResult(save,EXPORT);});return;}
+                    else if(action.equals("backup-update")){String target=prefs.getString("backup-uri:"+host,"");if(target.isEmpty())throw new IOException("请重新选择备份文件");copyBackup(f,Uri.parse(target));backups.remove(a.getString(0));f.delete();}
                     else if(action.equals("backup-upload")){if(token.isEmpty())throw new IOException("请先登录");String mime=a.getString(1);if(!mime.matches("(image/(jpeg|png|webp)|audio/(wav|mpeg|mp4|webm)|video/(mp4|webm))"))throw new IOException("暂不支持这份媒体");String mediaId=new Gateway(base,token).upload(archive,owner,obj("mime",mime),f);backups.remove(a.getString(0));f.delete();respond(generation,id,true,mediaId);return;}
                     else if(action.equals("backup-cancel")){backups.remove(a.getString(0));f.delete();}else throw new IOException("未知操作");result=true;
                 }else throw new IOException("未知操作");
@@ -191,8 +193,9 @@ public final class ClientActivity extends Activity {
         if(req==CAPTURE&&picker!=null){File file=captureName==null?null:new File(getFilesDir(),captureName);Uri u=file!=null&&file.length()>0?PrivateFileProvider.uri(captureName):data==null?null:data.getData();picker.onReceiveValue(code==RESULT_OK&&u!=null&&"content".equals(u.getScheme())?new Uri[]{u}:null);if(file!=null&&(code!=RESULT_OK||file.length()==0))file.delete();picker=null;captureName=null;return;}
         if(req==FILES&&picker!=null){List<Uri> all=new ArrayList<>();if(code==RESULT_OK&&data!=null){if(data.getClipData()!=null){ClipData clip=data.getClipData();for(int i=0;i<clip.getItemCount();i++)all.add(clip.getItemAt(i).getUri());}else if(data.getData()!=null)all.add(data.getData());}
             all.removeIf(u->u==null||!"content".equals(u.getScheme()));picker.onReceiveValue(all.isEmpty()?null:all.toArray(new Uri[0]));picker=null;}
-        if(req==EXPORT&&exportFile!=null){final File f=exportFile;final String id=exportId;final int gen=epoch;exportFile=null;io.execute(()->{try{if(code!=RESULT_OK||data==null||data.getData()==null)throw new IOException("已取消保存");try(InputStream in=new FileInputStream(f);OutputStream out=getContentResolver().openOutputStream(data.getData())){byte[] b=new byte[32768];int n;while((n=in.read(b))!=-1)out.write(b,0,n);}respond(gen,id,true,true);}catch(Exception e){respond(gen,id,false,e.getMessage());}finally{backups.values().remove(f);f.delete();}});}
+        if(req==EXPORT&&exportFile!=null){final File f=exportFile;final String id=exportId,scope=exportScope;final boolean persist=rememberExport;final int gen=epoch;exportFile=null;io.execute(()->{try{if(code!=RESULT_OK||data==null||data.getData()==null)throw new IOException("已取消保存");Uri uri=data.getData();if(persist)getContentResolver().takePersistableUriPermission(uri,Intent.FLAG_GRANT_WRITE_URI_PERMISSION);copyBackup(f,uri);if(persist)prefs.edit().putString("backup-uri:"+scope,uri.toString()).commit();respond(gen,id,true,true);}catch(Exception e){respond(gen,id,false,e.getMessage());}finally{backups.values().remove(f);f.delete();}});}
     }
+    private void copyBackup(File source,Uri target)throws IOException{try(InputStream in=new FileInputStream(source);OutputStream out=getContentResolver().openOutputStream(target,"wt")){if(out==null)throw new IOException("文件位置不可写");byte[] b=new byte[32768];int n;while((n=in.read(b))!=-1)out.write(b,0,n);}}
     private Uri readIntent(Intent i){if(i==null)return null;String text=Intent.ACTION_SEND.equals(i.getAction())?i.getStringExtra(Intent.EXTRA_TEXT):null;return text==null?i.getData():Uri.parse(text.trim());}
     @Override protected void onNewIntent(Intent i){super.onNewIntent(i);setIntent(i);incoming=readIntent(i);dispatchIncoming();}
     private void dispatchIncoming(){if(!ready||incoming==null)return;Uri u=incoming;incoming=null;String rev=u.isHierarchical()?u.getQueryParameter("revision"):null;if(!base.isEmpty()&&u.toString().startsWith(base+"/")){

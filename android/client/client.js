@@ -73,7 +73,25 @@ const Client=(()=>{
    if(featured&&book.id==='dianxi'){showEdition(featured,'featured-'+revision);return}
    try{const edition=await JourneyShare.edition(book);showEdition(edition,'local-'+book.id)}catch(e){toast(e.message)}
  }
- async function backup(blob){const bytes=new Uint8Array(await blob.arrayBuffer());const key=await request('backup-start');try{for(let pos=0;pos<bytes.length;pos+=32768)await request('backup-write',key,btoa(String.fromCharCode(...bytes.subarray(pos,pos+32768))));await request('backup-save',key)}catch(e){await request('backup-cancel',key);throw e}}
+ async function backup(blob,mode='save'){const key=await request('backup-start');try{for(let pos=0;pos<blob.size;pos+=128*1024){const bytes=new Uint8Array(await blob.slice(pos,pos+128*1024).arrayBuffer());await request('backup-write',key,btoa(Array.from({length:Math.ceil(bytes.length/16384)},(_,i)=>String.fromCharCode(...bytes.subarray(i*16384,(i+1)*16384))).join('')))}await request('backup-'+mode,key)}catch(e){await request('backup-cancel',key);throw e}}
+ const syncPref='roamind.file-autobackup',dirty='roamind.file-backup-pending';
+ let timer=null,writing=false;
+ function changed(){if(localStorage.getItem(syncPref)!=='on')return;localStorage.setItem(dirty,'1');clearTimeout(timer);timer=setTimeout(flush,1800)}
+ async function flush(){if(writing||localStorage.getItem(syncPref)!=='on'||!localStorage.getItem(dirty)||!window.JournalStorage)return;
+   writing=true;localStorage.removeItem(dirty);
+   try{await backup(await JournalStorage.archive(()=>{}),'update');localStorage.setItem('roamind.backup-at',new Date().toISOString())}
+   catch(e){localStorage.setItem(dirty,'1');toast('自动备份未完成。'+e.message)}
+   finally{writing=false}
+ }
+ async function storage(d){
+   const btn=d.querySelector('[data-js-sync]'),desc=d.querySelector('#jsSyncDesc'),quota=d.querySelector('.js-quota'),badge=d.querySelector('.js-cloud-title small');
+   const paint=()=>{const on=localStorage.getItem(syncPref)==='on';btn.setAttribute('aria-checked',String(on));desc.textContent=on?'手账更改后自动更新你选择的文件。上次保存 '+(localStorage.getItem('roamind.backup-at')||'').slice(0,16).replace('T',' '):'可选择手机或云盘文件，在修改手账后自动保存完整可还原的副本。';};
+   paint();btn.onclick=async()=>{if(localStorage.getItem(syncPref)==='on'){localStorage.removeItem(syncPref);localStorage.removeItem(dirty);clearTimeout(timer);paint();return}
+     btn.disabled=true;try{desc.textContent='正在整理书页，请选择备份文件的存放位置。';await backup(await JournalStorage.archive(()=>{}),'choose');localStorage.setItem(syncPref,'on');localStorage.setItem('roamind.backup-at',new Date().toISOString());paint()}catch(e){desc.textContent=e.message}finally{btn.disabled=false}
+   };
+   if(!settings().signed){badge.textContent='未登录';quota.textContent='本机手账可离线保存。登录后可查询账号的媒体云空间。';return}
+   try{const q=await api('/journey-media/quota'),v=q.quota;badge.textContent=q.storage_configured?'已连接':'未开通';quota.textContent='账号媒体空间：已用 '+(v.used_bytes/1048576).toFixed(1)+' MB / '+Math.round(v.limit_bytes/1048576)+' MB。备份文件使用所选文件提供方的存储空间。'}catch(e){badge.textContent='未连接';quota.textContent=e.message}
+ }
  function account(){
    const state=settings();
    openSheet('账号与服务连接','<form class="client-form"><p>'+clean(state.name||'本机访客')+'</p><label>服务地址<input name="base" type="url" required placeholder="https://"></label><label>账号<input name="email" type="text" autocomplete="username" required></label><label>密码<input name="password" type="password" autocomplete="current-password" required></label><button type="submit">连接并登录</button>'+(state.signed?'<button type="button" data-logout>退出账号</button>':'')+'<small role="status"></small></form>',h=>{
@@ -104,12 +122,12 @@ const Client=(()=>{
    new MutationObserver(()=>decorate()).observe(main,{childList:true});
    TourCatalog.refresh();refreshOffers().catch(()=>{});refresh().catch(()=>{});migrate().catch(e=>toast('旧资料仍保存在本机。'+e.message));
    window.addEventListener('roamind:shared',async e=>{try{const {revision:r}=e.detail;const res=await api('/travel/featured-journal?revision='+encodeURIComponent(r));if(!res.item)throw Error('该分享已撤下');showEdition(localEdition(res.item,false),'featured-'+res.revision)}catch(err){toast(err.message)}});
-   bridge.ready();
+   window.addEventListener('online',flush);if(localStorage.getItem(dirty))setTimeout(flush,1800);bridge.ready();
  }
  function shareBook(book,button,status){if(!settings().signed){account();return}ClientPublication.prepare(book,button,status);}
  async function upload(blob){const key=await request('backup-start');try{const bytes=new Uint8Array(await blob.arrayBuffer());for(let pos=0;pos<bytes.length;pos+=32768)await request('backup-write',key,btoa(String.fromCharCode(...bytes.subarray(pos,pos+32768))));return await request('backup-upload',key,blob.type.split(';')[0])}catch(err){await request('backup-cancel',key);throw err}}
  function openLink(id){ClientPublication.receive(id);}
- return {get demo(){return settings().demo},get origin(){return settings().base},api,media,account,backup,ask,inquire,bookTour,readCopy,commercialList,ready,showEdition,shareBook,registerOffers,upload,openLink,share:link=>request('share',link)};
+ return {get demo(){return settings().demo},get origin(){return settings().base},api,media,account,backup,storage,changed,ask,inquire,bookTour,readCopy,commercialList,ready,showEdition,shareBook,registerOffers,upload,openLink,share:link=>request('share',link)};
 })();
 
 
