@@ -48,3 +48,9 @@ page{background:var(--ui-bg);color:var(--ui-text);font-family:system-ui,-apple-s
 
 
 .jx-app .jx-composer-sheet .jx-composer-footer button.ri-save-edit{display:flex;align-items:center;justify-content:center;background:var(--ui-accent);color:var(--ui-on-accent);border:0;border-radius:12px;padding:12px;min-height:46px;font:600 16px/1.5 sans-serif}
+
+.edition-back{background:#1a3027;color:#f1d9b4;padding:18rpx 30rpx;text-align:left;font-size:26rpx;border-radius:0}
+
+.jx-place-dot.pin-on{box-shadow:0 0 0 5rpx var(--ui-surface),0 0 0 8rpx var(--ui-text)}
+.jx-place-item.pin-on{border-inline-start:4rpx solid var(--ui-text)}
+.jx-place-item .map-link{margin:0;padding:10rpx 14rpx;min-height:72rpx;line-height:1.35;background:var(--ui-raised);color:var(--ui-text);border-radius:14rpx;font-size:24rpx}

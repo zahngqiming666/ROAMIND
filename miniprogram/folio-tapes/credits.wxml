@@ -1,0 +1,2 @@
+<page-meta page-style="{{appearanceStyle}}"/>
+<view class="all"><view wx:for="{{credits}}" wx:key="title" class="card"><text class="title">{{item.title}}</text><text>{{item.by}}</text><view><button bindtap="copy" data-url="{{item.url}}">复制原作链接</button><button wx:if="{{item.license}}" bindtap="copy" data-url="{{item.license}}">复制许可链接</button></view></view></view>

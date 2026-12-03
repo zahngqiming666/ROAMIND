@@ -17,6 +17,22 @@ test('real encoded audio and video containers retain their track kind and reject
   assert.equal(result.kind,kind);assert.equal(result.mime,`${kind}/${ext}`);invalid(bytes,`${kind==='audio'?'video':'audio'}/${ext}`);invalid(bytes.subarray(0,Math.min(28,bytes.length)),`${kind}/${ext}`);
  }
 });
+
+test('declared JPEG motion photos require a complete still, an exact XMP boundary and a valid video track',()=>{
+ const jpg=readFileSync(new URL('../public/images/v13/shaxi-old-town.jpg',import.meta.url));
+ const clip=readFileSync(new URL('fixtures/journey-media/video.mp4.bin',import.meta.url));
+ const audio=readFileSync(new URL('fixtures/journey-media/audio.mp4.bin',import.meta.url));
+ function join(still,tail,length=tail.length){
+  const xmp=Buffer.from('http://ns.adobe.com/xap/1.0/\0<x:xmpmeta><rdf:Description GCamera:MicroVideoOffset="'+length+'"/></x:xmpmeta>');
+  const marker=Buffer.alloc(4);marker.writeUInt16BE(0xffe1);marker.writeUInt16BE(xmp.length+2,2);
+  return Buffer.concat([still.subarray(0,2),marker,xmp,still.subarray(2),tail]);
+ }
+ const full=inspect(join(jpg,clip),'image/jpeg');
+ assert.equal(full.metadata.motion_photo,true);assert.equal(full.metadata.motion_bytes,clip.length);
+ invalid(join(jpg,audio),'image/jpeg');invalid(join(jpg,clip,clip.length-1),'image/jpeg');
+ invalid(Buffer.concat([jpg,clip]),'image/jpeg');invalid(join(jpg.subarray(0,jpg.length-2),clip),'image/jpeg');
+ invalid(join(jpg,clip.subarray(0,24)),'image/jpeg');
+});
 test('WAV validates PCM format, alignment and RIFF sizes, without accepting renamed text',()=>{
  const bytes=wav(),result=inspect(bytes,'audio/wav');assert.equal(result.metadata.sample_rate,8000);assert.equal(result.metadata.channels,1);assert.equal(result.metadata.duration_seconds,.001);
  for(const mutate of [b=>b.writeUInt32LE(100000,40),b=>b.writeUInt16LE(0,22),b=>b.writeUInt32LE(5,4)]){const broken=Buffer.from(bytes);mutate(broken);invalid(broken,'audio/wav');}

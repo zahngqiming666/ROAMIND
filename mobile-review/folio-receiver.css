@@ -90,3 +90,10 @@ html[data-wx-folio=open] #liteApp,html[data-wx-folio=open] .rv-launch,html[data-
 .wxc-channel .wxf-mark{width:19px;height:18px;overflow:hidden}.wxc-channel .wxf-mark img{width:42px;height:18px;max-width:none;object-fit:contain}
 @media(max-height:640px){.wxf-head{padding-top:calc(env(safe-area-inset-top,0px) + 5px);padding-bottom:4px}.wxf-title{padding-block:5px}.wxf-title h1{font-size:22px}.wxf-pager{margin-bottom:3px}.wxf-switch button{min-height:35px}}
 @media(orientation:landscape) and (max-height:520px){.wxf-shell{grid-template-columns:minmax(180px,.68fr) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);max-width:100%;column-gap:10px}.wxf-head,.wxf-title,.wxf-switch,.wxf-foot{grid-column:1}.wxf-foot{align-self:end}.wxf-reading,.wxf-plan.jsv{grid-column:2;grid-row:1/5}.wxf-feedback{font-size:10px}}
+@media (orientation:portrait){
+ .wxf-shell{--page-left:max(12px,env(safe-area-inset-left));--page-right:max(12px,env(safe-area-inset-right))}
+ .wxf-slide{overflow:auto;scrollbar-width:none;justify-content:flex-start;padding:12px var(--page-right) 17px var(--page-left);container-type:normal}
+ .wxf-slide .wxf-leaf,.wxf-slide:has(audio) .wxf-leaf,.wxf-slide .wxf-sound{width:100%;max-width:none;flex-shrink:0}
+ .wxf-pager,.wxf-switch{margin-inline:var(--page-left) var(--page-right)}
+ .wxf-title{padding-inline:var(--page-left) var(--page-right)}
+}

@@ -41,6 +41,10 @@ final class NativeTravel {
         readApi=a.api!=null?a.api:origin.isEmpty()?null:new Gateway(origin,"");
         page=a.box(1);
     }
+    int categoryOffset;
+    HorizontalScrollView categoryScroll;
+    String[] snapshot(){return new String[]{category,search,depart,budget,String.valueOf(categoryScroll==null?0:categoryScroll.getScrollX())};}
+    void restore(String[] state){if(state!=null){category=state[0];search=state[1];depart=state[2];budget=state[3];categoryOffset=Integer.parseInt(state[4]);}}
     void draw() {
         a.pad(page,18,0,22);
         LinearLayout top=a.box(1);a.pad(top,18,9,4);top.setBackgroundColor(a.paper);
@@ -51,7 +55,7 @@ final class NativeTravel {
         searchButton.setBackground(surfaceShape(a.darkTheme?a.card:0xFFFFFFFF,30,false));
         searchButton.setElevation(a.dp(3));
         symbol(searchButton,"search",19,a.ink);
-        queryLabel=a.text(tours?"搜索目的地与线路":"搜索游心服务",16,a.ink);
+        queryLabel=a.text(tours?"搜索目的地与线路":"搜索在地行家",16,a.ink);
         queryLabel.setTypeface(Typeface.DEFAULT,Typeface.BOLD);queryLabel.setSingleLine(true);
         queryLabel.setEllipsize(android.text.TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams searchText=new LinearLayout.LayoutParams(-2,-2);
@@ -60,10 +64,10 @@ final class NativeTravel {
         activate(searchButton,tours?"筛选跟团线路":"搜索服务",()->{if(tours)filters();else searchServices();});
         top.addView(searchButton,-1,a.dp(52));
         a.space(top,5);
-        HorizontalScrollView categoryScroll=new HorizontalScrollView(a);
+        categoryScroll=new HorizontalScrollView(a);
         categoryScroll.setHorizontalScrollBarEnabled(false);categoryScroll.setClipToPadding(false);
         categoryBar=a.box(0);categoryBar.setGravity(Gravity.CENTER_VERTICAL);categoryScroll.addView(categoryBar);
-        top.addView(categoryScroll,-1,a.dp(51));categories();
+        top.addView(categoryScroll,-1,a.dp(51));categories();categoryScroll.post(()->categoryScroll.scrollTo(categoryOffset,0));
         sections=a.box(1);page.addView(sections);
         results=a.box(1);page.addView(results);
         load();
@@ -212,7 +216,8 @@ final class NativeTravel {
     }
     void renderResults(JSONArray items,String state){
         latest=items;latestStatus=state;results.removeAllViews();
-        if(!tours){queryLabel.setText(search.isEmpty()?"搜索游心服务":search);drawServices();}
+        if(!tours){queryLabel.setText(search.isEmpty()?"搜索在地行家":search);drawServices();}
+        if(!tours)JournalOffers.show(this,sections);
         if(!tours && items.length()>0){
             a.space(results,20);results.addView(a.text("已核验的在地体验",20,a.ink));a.space(results,12);
         }
@@ -233,18 +238,8 @@ final class NativeTravel {
                 int compactWidth=Math.min(a.dp(236),Math.round(a.getResources().getDisplayMetrics().widthPixels*.414f));
                 for(NativeTravelPhoto place:matches)story(place,strip,compactWidth);
             }else if(items.length()==0)sections.addView(a.text("没有找到相符的目的地或线路",15,a.muted));
-            if(a.showDemoContent()&&search.isEmpty()&&category.equals("全部")){
-                sectionTitle(sections,"翻开旅行手账");
-                int width=a.getResources().getDisplayMetrics().widthPixels-a.dp(40);
-                FrameLayout cover=new FrameLayout(a);cover.setBackground(a.bg(surface(),18));cover.setClipToOutline(true);
-                cover.addView(NativeTravelPhoto.image(a,"images/v12/yulong-snow-mountain.jpg","玉龙雪山",width,a.dp(172),18),-1,-1);
-                android.graphics.drawable.GradientDrawable shade=new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0x00000000,0x10000000,0xBB101814});
-                LinearLayout copy=a.box(1);copy.setGravity(Gravity.BOTTOM);copy.setBackground(shade);a.pad(copy,16,12,13);
-                TextView headline=a.text("山与水之间",25,0xffffffff);headline.setTypeface(Typeface.SERIF,Typeface.BOLD);copy.addView(headline);
-                copy.addView(a.text("沙溪与丽江 · 示例手账",13,0xffffffff));cover.addView(copy,-1,-1);
-                activate(cover,"翻开山与水之间示例手账",()->NativeExample.open(a));sections.addView(cover,-1,a.dp(172));
-            }
-            sectionTitle(sections,"跟团线路");
+            JournalOffers.show(this,sections);
+            sectionTitle(sections,"旅行社线路");
         }
         if(tours || !state.isEmpty()){
             a.space(results,9);

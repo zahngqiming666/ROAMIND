@@ -31,6 +31,20 @@ function withAppearance(base,controller){
   onShow(...args){attach.call(this);current().refresh();return base.onShow?.apply(this,args)},
   onHide(...args){detach.call(this);return base.onHide?.apply(this,args)},
   onUnload(...args){detach.call(this);return base.onUnload?.apply(this,args)},
+  resetNavigationHome(){
+   if(this.route==='pages/journey/journey'){
+    if(this.draft)this.persistDraft?.();
+    this.stopInlineMedia?.();
+    this.setData({view:'library',privateLibrary:false,selectedMoment:null,journey:null,contextOpen:false},
+      ()=>this.selectComponent?.('#edition-home')?.reset());
+   }else if(this.route==='pages/services-home/services-home'){
+    this.setData({mode:'gateway',catalogQuery:'',notice:'',error:''});
+    this.pickServiceCategory({currentTarget:{dataset:{id:'all'}}});
+   }else if(this.route==='pages/tours-home/tours-home'){
+    this.setData({mode:'list',id:'',item:null,search:'',destination:'',filtersOpen:false,error:''});
+    this.pickTourCategory({currentTarget:{dataset:{id:'all'}}});
+   }
+  },
   toggleInteriorGroup(event){
    const group=event.currentTarget.dataset.group;
    if(['preferences','filters','location','dates','password','endpoint','terms'].includes(group)){

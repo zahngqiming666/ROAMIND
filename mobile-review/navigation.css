@@ -40,3 +40,22 @@
  #liteApp #liteDock .lt-tray button{flex-direction:row;gap:6px;padding:0 1px}
  #liteApp #liteDock #liteAdd{width:45px;height:45px;min-width:45px;min-height:45px;flex-basis:45px}
 }
+#liteApp[data-view] #liteDock{
+ background:transparent;border:0;box-shadow:none;pointer-events:none
+}
+#liteApp #liteDock .lt-tray,#liteApp #liteDock #liteAdd{pointer-events:auto}
+#liteApp #liteDock .lt-tray{height:62px;--dock-inset:4px;box-sizing:border-box}
+#liteApp #liteDock .lt-tray button{padding:3px 5px;gap:2px;box-sizing:border-box;line-height:14px}
+#liteApp #liteDock .dk-object{flex:0 0 27px;height:27px;scale:.88;transform-origin:center}
+#liteApp #liteDock #liteAdd{
+ border:1px solid #9caa87;background:radial-gradient(ellipse at 34% 20%,#f2edcf,#d5d7b7 56%,#a9b494 89%,#85977e);
+ box-shadow:inset 0 2px 1px #fffbe9,inset 0 -3px 2px #98a082,0 3px 0 #677e65,0 6px 8px #07190d66
+}
+#liteApp #liteDock #liteAdd:active{transform:translateY(2px);box-shadow:inset 0 1px 2px #9da386,0 1px 0 #627764}
+@media (orientation:landscape) and (max-height:520px){#liteApp #liteDock .lt-tray{height:50px;--dock-inset:3px}#liteApp #liteDock .lt-tray button{padding:2px 5px;gap:3px;min-height:40px}}
+
+@media (orientation:portrait){
+ #liteApp:not(:has(.rr-room)) #liteDock{position:absolute;z-index:12;bottom:var(--device-bottom,0px);left:var(--device-left,0px);right:var(--device-right,0px)}
+ #liteApp:not(:has(.rr-room)) #ltMain{padding-bottom:84px;scroll-padding-bottom:84px}
+ #liteApp:not(:has(.rr-room)) #ltRail{padding-bottom:84px}
+}

@@ -1,0 +1,4 @@
+page{background:#101f1b;color:#f7ead5}.all{padding:26rpx 28rpx calc(36rpx + env(safe-area-inset-bottom))}.card{padding:25rpx 0;border-bottom:1px solid #52624f}.card text{display:block;font-size:25rpx;line-height:1.7}.card .title{font-size:38rpx;font-weight:600}.card view{display:flex}.card button{margin:10rpx 18rpx 0 0;background:#223b2e;color:#e0c59b;font-size:23rpx}
+
+
+.all{background:#101f1b;color:#f6f0e3;min-height:100vh}

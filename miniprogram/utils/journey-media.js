@@ -1,5 +1,8 @@
 const sha256=require('./sha256');
 const {jpegCandidates}=require('./photo-exif');
+const {range:motionRange}=require('./motion-photo');
+let motionSequence=0;
+const activeMotionFiles=new Set();
 const mimeByExt={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',mp4:'video/mp4',webm:'video/webm',mp3:'audio/mpeg',m4a:'audio/mp4',wav:'audio/wav',ogg:'audio/ogg',aac:'audio/aac'};
 const labels={local:'已保存在此设备',uploading:'正在上传',paused:'已暂停，可继续',failed:'上传未完成',ready:'已上传，等待保存片刻',linked:'已关联片刻'};
 const clone=value=>JSON.parse(JSON.stringify(value));
@@ -14,13 +17,52 @@ module.exports=function createMedia({api,getOwner,allowLocal=()=>false,onChange=
  function persist(){guard();wx.setStorageSync(key,entries);emit()}
  function items(){return isOwner()?entries.map(x=>({...x,statusLabel:labels[x.status]||x.status,kind:x.mime.split('/')[0],progress:Math.min(100,Math.floor((x.receivedBytes||0)/x.size*100))})):[]}
  function find(id){guard();const d=entries.find(x=>x.localId===id);if(!d)throw Error('本地媒体不存在');return d}
- async function request(path,method='GET',body,op){guard();const result=await api.request(path,method,body,true,false,op,{owner});guard();return result}
+ async function request(path,method='GET',body,op){
+  guard();
+  try{const result=await api.request(path,method,body,true,false,op,{owner});guard();return result}
+  catch(error){if([401,403,404].includes(error.status)&&motionPaths.size){releaseMotion();if(isOwner())onChange(items(),{motionRevoked:true})}throw error}
+ }
  async function verify(){const me=await request('/me');if(me.customer?.id!==owner)throw Error('账号已变化，请重新打开自己的媒体草稿');return owner}
  const remoteCoverKey='youxin:journey-covers:v1:'+owner;
  const coverJobs=new Map();
  let coverQueue=Promise.resolve();
  const ownerHash=sha256(Uint8Array.from(Array.from(owner||'').map(c=>c.charCodeAt(0)&255))).slice(0,16);
  const remotePrefix=(wx.env?.USER_DATA_PATH||'')+'/journey-'+ownerHash+'-remote-';
+ const motionPrefix=(wx.env?.USER_DATA_PATH||'')+'/journey-'+ownerHash+'-motion-';
+ const motionPaths=new Set();
+ let motionEpoch=0;
+ // A hard process exit may skip onHide. Never sweep another live page's file.
+ const files=wx.getFileSystemManager?.(),root=wx.env?.USER_DATA_PATH;
+ if(root&&files?.readdir)files.readdir({dirPath:root,success:({files:names})=>{
+  for(const name of names||[]){
+   const path=root+'/'+name;
+   if(path.startsWith(motionPrefix)&&/^[a-z0-9]+-[a-z0-9]+\.mp4$/.test(path.slice(motionPrefix.length))&&!activeMotionFiles.has(path))void dropMotion(path);
+  }
+ },fail(){}});
+ function dropMotion(path){return call(wx.getFileSystemManager(),'unlink',{filePath:path}).catch(()=>{})}
+ function releaseMotion(){
+  motionEpoch++;
+  for(const path of motionPaths){activeMotionFiles.delete(path);void dropMotion(path)}
+  motionPaths.clear();
+ }
+ async function embeddedMotion(id,expectedLength){
+  guard();
+  releaseMotion();
+  const epoch=motionEpoch;
+  const check=()=>{guard();if(epoch!==motionEpoch)throw Error('动态照片播放已取消')};
+  // Only this owner's offline originals or the authorized download path can be opened.
+  const local=allowLocal()?entries.find(entry=>entry.owner===owner&&(entry.localId===id||entry.mediaId===id)&&entry.mime==='image/jpeg'):null;
+  const source=local?local.path:await download(id);check();
+  const fs=wx.getFileSystemManager(),file=await call(fs,'readFile',{filePath:source});check();
+  const data=new Uint8Array(file.data),part=motionRange(data,expectedLength);
+  if(!part)throw Error('未能读取动态片段，已保留原照片');
+  const path=motionPrefix+Date.now().toString(36)+'-'+(++motionSequence).toString(36)+'.mp4';
+  motionPaths.add(path);activeMotionFiles.add(path);
+  try {
+   await call(fs,'writeFile',{filePath:path,data:data.slice(part.offset).buffer});check();
+   return path;
+  }catch(error){motionPaths.delete(path);activeMotionFiles.delete(path);await dropMotion(path);throw error}
+ }
  async function saveCover(source,target,bytes){
   const png=await require('./video-cover').firstFrame(source,guard,bytes);guard();
   if(!png)return '';
@@ -68,7 +110,8 @@ module.exports=function createMedia({api,getOwner,allowLocal=()=>false,onChange=
    if(!isOwner()){for(const filePath of [posterPath,path].filter(Boolean))await call(fs,'unlink',{filePath}).catch(()=>{});guard()}
   }
   const photoCandidate=mime==='image/jpeg'?jpegCandidates(bytes):null;
-  const d={owner,localId,...(posterPath?{posterPath}:{}),...(photoCandidate?{photoCandidate}:{}),clientId:api.key(),operationId:api.key(),path,name,mime,size,recorded_here:!!file.recorded_here,sha256:sha256(bytes),duration:file.duration||null,status:'local',mediaId:null,receivedBytes:0,error:''};
+  const motion=mime==='image/jpeg'?motionRange(bytes):null;
+  const d={owner,localId,...(motion?{metadata:{motion_photo:true,motion_bytes:motion.length}}:{}),...(posterPath?{posterPath}:{}),...(photoCandidate?{photoCandidate}:{}),clientId:api.key(),operationId:api.key(),path,name,mime,size,recorded_here:!!file.recorded_here,sha256:sha256(bytes),duration:file.duration||null,status:'local',mediaId:null,receivedBytes:0,error:''};
   entries.push(d);try{persist()}catch(e){entries=entries.filter(x=>x!==d);if(posterPath)await call(fs,'unlink',{filePath:posterPath}).catch(()=>{});await call(fs,'unlink',{filePath:path}).catch(()=>{});throw Error('本地媒体描述无法保存，请清理设备空间后重新选择')};return clone(d);
  }
  async function choose(kind,source='album'){
@@ -115,7 +158,7 @@ module.exports=function createMedia({api,getOwner,allowLocal=()=>false,onChange=
  async function remove(id){const d=find(id),running=active.get(id)?.promise;pause(id);if(running)await running.catch(()=>{});guard();if(d.mediaId&&!['ready','linked'].includes(d.status)){await verify();await request('/journey-media/uploads/'+encodeURIComponent(d.mediaId),'DELETE',{},api.key())}entries=entries.filter(x=>x.localId!==id);persist();for(const filePath of [d.path,d.posterPath===d.path+'.cover.png'?d.posterPath:null].filter(Boolean))await call(wx.getFileSystemManager(),'unlink',{filePath}).catch(()=>{})}
  function markLinked(ids){for(const d of entries)if(ids.includes(d.mediaId))d.status='linked';persist()}
  async function download(id){
-  await verify();let result;try{result=await request('/journey-media/'+encodeURIComponent(id));if(result.item?.status!=='ready')throw Error('媒体尚不可查看')}catch(e){const path=cache.get(id);cache.delete(id);if(path)await call(wx.getFileSystemManager(),'unlink',{filePath:path}).catch(()=>{});throw e}if(cache.has(id))return cache.get(id);
+  let result;try{await verify();result=await request('/journey-media/'+encodeURIComponent(id));if(result.item?.status!=='ready')throw Error('媒体尚不可查看')}catch(e){const path=cache.get(id);cache.delete(id);if(path)await call(wx.getFileSystemManager(),'unlink',{filePath:path}).catch(()=>{});throw e}if(cache.has(id))return cache.get(id);
   const app=getApp(),url=app.globalData.apiBase.replace(/\/$/,'')+'/api/v1/journey-media/'+encodeURIComponent(id)+'/content',token=app.globalData.token;
   if(!token)throw Error('登录已过期，请重新连接');
   const response=await new Promise((resolve,reject)=>{let task;task=wx.downloadFile({url,header:{Authorization:'Bearer '+token,'X-Journey-Owner':owner},success:resolve,fail:e=>reject(Error(e.errMsg||'私有媒体下载失败')),complete:()=>downloads.delete(task)});downloads.add(task)});
@@ -145,7 +188,7 @@ module.exports=function createMedia({api,getOwner,allowLocal=()=>false,onChange=
  function initRecorder(){if(recorder)return;recorder=wx.getRecorderManager();recorder.onStart(()=>{recording=true;emit()});recorder.onStop(async result=>{recording=false;emit();try{if(cancelRecording||!isOwner()){recordResolve?.(null);return}const d=await addFile({path:result.tempFilePath,name:'录音-'+Date.now()+'.mp3',mime:'audio/mpeg',duration:result.duration,recorded_here:true});recordResolve?.(d);if(isOwner())onChange(items(),{recording,recorded:d})}catch(e){recordReject?.(e);if(isOwner())onChange(items(),{recording,error:e.message})}finally{recordResolve=null;recordReject=null}});recorder.onError(e=>{recording=false;recordReject?.(Error(e.errMsg||'录音失败'));recordResolve=null;recordReject=null;if(isOwner())onChange(items(),{recording,error:e.errMsg||'请检查麦克风权限后重试'})});recorder.onInterruptionBegin?.(()=>stopRecording(false).catch(()=>{}))}
  async function startRecording(){if(allowLocal())guard();else await verify();initRecorder();if(recording)return;cancelRecording=false;recorder.start({duration:60000,sampleRate:44100,numberOfChannels:1,encodeBitRate:96000,format:'mp3'})}
  function stopRecording(cancel=false){if(!recorder||!recording)return Promise.resolve(null);cancelRecording=cancel;return new Promise((resolve,reject)=>{recordResolve=resolve;recordReject=reject;recorder.stop()})}
- function suspend(){for(const id of active.keys())pause(id);stopRecording(false).catch(()=>{});stopPlayback()}
- function dispose(){for(const token of active.values())token.cancelled=true;cancelRecording=true;dead=true;if(recording)recorder?.stop();for(const task of downloads)task?.abort?.();audio?.stop();audio?.destroy();for(const path of cache.values())call(wx.getFileSystemManager(),'unlink',{filePath:path}).catch(()=>{});cache.clear()}
- return {items,addFile,posterFor,recoverOldCovers,choose,chooseAudioFile,upload,pause,remove,markLinked,download,play,togglePlayback,seekPlayback,stopPlayback,startRecording,stopRecording,suspend,dispose};
+ function suspend(){releaseMotion();for(const id of active.keys())pause(id);stopRecording(false).catch(()=>{});stopPlayback()}
+ function dispose(){releaseMotion();for(const token of active.values())token.cancelled=true;cancelRecording=true;dead=true;if(recording)recorder?.stop();for(const task of downloads)task?.abort?.();audio?.stop();audio?.destroy();for(const path of cache.values())call(wx.getFileSystemManager(),'unlink',{filePath:path}).catch(()=>{});cache.clear()}
+ return {items,addFile,posterFor,recoverOldCovers,choose,chooseAudioFile,upload,pause,remove,markLinked,download,embeddedMotion,releaseMotion,play,togglePlayback,seekPlayback,stopPlayback,startRecording,stopRecording,suspend,dispose};
 };

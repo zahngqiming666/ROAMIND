@@ -174,3 +174,22 @@ test('quota and management reads never wait for remote physical deletion',async(
   await runMaintenance(f.env);assert.ok(deletionCalls>0);assert.equal(f.objects.size,0);
  }finally{f.close();}
 });
+
+test('private Motion Photo uploads preserve the still, validated MP4 tail and owner-only access',async()=>{
+ const f=fixture();try{
+  const still=readFileSync(new URL('../public/images/v13/shaxi-old-town.jpg',import.meta.url));
+  const movie=readFileSync(new URL('./fixtures/journey-media/video.mp4.bin',import.meta.url));
+  const xmp=Buffer.from('http://ns.adobe.com/xap/1.0/\0<xmp GCamera:MicroVideoOffset="'+movie.length+'"/>');
+  const marker=Buffer.from([255,225,0,0]);marker.writeUInt16BE(xmp.length+2,2);
+  const source=Buffer.concat([still.subarray(0,2),marker,xmp,still.subarray(2),movie]);
+  const saved=await upload(f,source,'image/jpeg');
+  const info=(await f.call('/journey-media/'+saved.id)).item;
+  assert.equal(info.metadata.motion_photo,true);assert.equal(info.metadata.motion_bytes,movie.length);
+  const path='/journey-media/'+saved.id+'/content';
+  const original=await f.raw(path);assert.equal(original.status,200);
+  assert.deepEqual(Buffer.from(await original.arrayBuffer()),source);
+  const segment=await f.raw(path,{headers:{Range:'bytes=-'+movie.length}});assert.equal(segment.status,206);
+  assert.deepEqual(Buffer.from(await segment.arrayBuffer()),movie);
+  assert.equal((await f.raw(path,{persona:'other'})).status,404);
+ }finally{f.close()}
+});

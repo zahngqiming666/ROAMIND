@@ -21,7 +21,7 @@
  display:block;padding:0;overflow:hidden;min-width:0;isolation:isolate;
  background:linear-gradient(155deg,#21332c,#182922 70%);color:#f8efda
 }
-.rm-mounted[data-rm-shape=portrait]{margin-inline:auto;width:min(100%,max(84%,calc(var(--portrait-height) * var(--rm-image-ratio,0.5625))));border-radius:7px;border:1px solid #b9a37550;box-shadow:0 6px 14px -10px #040b07}
+.rm-mounted[data-rm-shape=portrait]{margin-inline:auto;width:100%;box-sizing:border-box;border-radius:7px;border:1px solid #b9a37550;box-shadow:0 6px 14px -10px #040b07}
 .rm-mounted[data-rm-shape=portrait] .rm-frame,.cine-card[data-cine-format=portrait] .cine-projection{
  position:relative;width:100%;margin:0;background:#15221e;padding:0;border:0;border-radius:0;box-shadow:none
 }
@@ -53,4 +53,9 @@
 @media(orientation:landscape) and (max-height:560px){
  .rm-mounted[data-rm-shape=portrait],.cine-card[data-cine-format=portrait]{--portrait-height:72dvh}
  .rm-mounted[data-rm-shape=portrait]{width:min(100%,max(215px,calc(var(--portrait-height) * var(--rm-image-ratio,.5625))))}
+}
+@media (orientation:portrait){
+ .rm-mounted[data-rm-shape=portrait] .rm-filmface,.cine-card[data-cine-format=portrait] .cine-projection{max-height:none}
+ .rm-timeline .rm-entry.cine-feature{margin-inline:0}
+ #ltSheetBody .pc-proof>[data-rm-preview=portrait],#ltSheetBody :is(.original-photo,.lt-original)[data-rm-preview=portrait]{display:block;width:100%;height:auto;max-height:none}
 }

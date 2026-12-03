@@ -19,3 +19,4 @@
 .service-screen.ri-service button.primary{width:100%;max-width:none;display:block;margin:12px 0 0;box-sizing:border-box;border:0;box-shadow:none}
 .service-screen.ri-service button.ri-expander{width:100%;max-width:none;border:0;border-top:1px solid var(--ui-line);border-radius:0;background:transparent;padding:15px 0;text-align:left}
 .ri-service .ri-status-cover{background:var(--ui-raised);padding:17px;border:1px solid var(--ui-line);border-radius:14px;margin:18px 0}.ri-status-cover .ri-sub{margin-top:7px}.ri-service .ri-event{position:relative;margin-left:5px;padding:0 0 20px 19px;border-left:2px solid var(--ui-line);font-size:15px;line-height:1.65}.ri-service .ri-event::before{content:"";position:absolute;width:8px;height:8px;border-radius:50%;left:-5px;top:8px;background:var(--ui-accent)}.ri-event .ri-sub{font-size:13px}
+@import "../../styles/market-journal.wxss";

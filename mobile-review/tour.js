@@ -422,6 +422,6 @@ window.CommerceTours=(()=>{
   }else panel.addEventListener('close',()=>{if(document.querySelector('[data-area=tour][aria-current=true]'))ctx.refresh()},{once:true});
  });
  const baseDepartures=id=>{const p=baseProducts().find(item=>item.id===id);return p?departures(p):[]};
- return {baseProducts,baseDepartures,axes,select,render,search,openItem};
+ return {baseProducts,baseDepartures,axes,select,render,search,openItem,resetBrowse(){Object.assign(filter,{primary:'all',secondary:'all',rail:'all',minePlace:'all',mineGroup:'all'})}};
 })();
 

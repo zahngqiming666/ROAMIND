@@ -46,8 +46,8 @@ final class NativeWall {
         ImageView mark=new ImageView(a);mark.setImageResource(R.drawable.roamind_mark);mark.setColorFilter(a.ink);mark.setScaleType(ImageView.ScaleType.FIT_CENTER);
         FrameLayout.LayoutParams pos=new FrameLayout.LayoutParams(a.dp(26),a.dp(26),Gravity.LEFT|Gravity.CENTER_VERTICAL);pos.leftMargin=a.dp(20);bar.addView(mark,pos);
         LinearLayout tabs=a.box(0);tabs.setGravity(Gravity.CENTER);
-        String[] assets={"moments","book","calendar"};
-        String[] labels={"瞬间","手账","日历"};
+        String[] assets={"moments","book","compass"};
+        String[] labels={"瞬间","手账","行程"};
         for(int index=0;index<labels.length;index++){
             String label=labels[index];
             boolean selected=section.equals(label);
@@ -56,7 +56,7 @@ final class NativeWall {
             ImageView object=photo("travel-icons/"+assets[index]+".png");
             object.setScaleType(ImageView.ScaleType.FIT_CENTER);
             glyph.addView(object,a.dp(36),a.dp(36));
-            TextView t=a.text(label,13,selected?a.ink:a.muted);
+            TextView t=a.text(label,13,selected?a.ink:a.muted);t.setSingleLine();t.setIncludeFontPadding(false);
             if(selected)t.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
             t.setGravity(Gravity.CENTER);glyph.addView(t);
             tab.addView(glyph,new FrameLayout.LayoutParams(-1,-1));
@@ -82,9 +82,20 @@ final class NativeWall {
             if(!activeBook.isEmpty() && books.detail(activeBook))return;
             activeBook="";books.shelf();return;
         }
+        if(section.equals("行程")){
+            a.body.addView(a.text("我的行程",26,a.ink));a.space(a.body,12);
+            boolean any=false;
+            for(JSONObject book:a.db.books.list(a.owner)){
+                String id=val(book,"id");JSONObject plan=LocalItinerary.load(a,id);if(plan==null)continue;
+                any=true;a.link(a.body,val(plan,"title")+"   ·   "+arr(LocalItinerary.schedule(plan),"entries").length()+" 项安排",()->{activeBook=id;section="手账";a.render();});
+            }
+            if(!any)a.body.addView(a.text("从旅行手账复制喜欢的安排后，在这里查看和修改。",15,a.muted));
+            a.space(a.body,18);a.featured.tile(a.body,true);a.link(a.body,"旅程与同行",()->JourneyDesk.open(a));return;
+        }
         final List<JSONObject> records=a.db.list(a.owner,a.needle);
         if(section.equals("日历")){calendar.show(a,records);return;}
         NativeBooks books=new NativeBooks(a);books.homeHeader();
+        if(a.needle.isEmpty())a.featured.tile(a.body,false);
         if(!a.needle.isEmpty())a.link(a.body,"清除搜索 · "+a.needle,()->{a.needle="";a.render();});
         JSONObject pending=read(a.db.get(a.owner,"draft","{}"));
         if(!val(pending,"text").isEmpty()||!val(pending,"file").isEmpty()){
@@ -101,20 +112,27 @@ final class NativeWall {
         LinearLayout p=a.dialogBox();EditText field=a.field(p,"搜索我的记忆","文字、地点、同行者、年份",a.needle,false);
         new InteriorDialog(a).setView(p).setPositiveButton("查找",(d,w)->{a.needle=field.getText().toString().trim();a.wallLimit=24;a.render();}).setNegativeButton("取消",null).show();
     }
-    void write(){a.tab="记录";a.render();}
+    void write(){a.selectDock("记录");}
     void empty(){
         a.space(a.body,6);
-        if(a.showDemoContent()){
-        FrameLayout cover=new FrameLayout(a);cover.setBackground(a.bg(a.card,19));cover.setClipToOutline(true);
-        ImageView shot=photo("images/v13/shaxi-old-town.jpg");cover.addView(shot,new FrameLayout.LayoutParams(-1,-1));
-        View shade=new View(a);shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0x00000000,0x05000000,0xB91C180F}));cover.addView(shade,new FrameLayout.LayoutParams(-1,-1));
-        LinearLayout label=a.box(1);a.pad(label,21,0,17);TextView small=a.text("示例手账　·　沙溪与丽江",12,0xfff1ede3),headline=a.text("山与水之间",33,-1);
-        headline.setTypeface(Typeface.SERIF);label.addView(small);label.addView(headline);
-        cover.addView(label,new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.LEFT));
-        TextView open=a.text("打开  ↗",14,-1);a.pad(open,14,10,10);open.setBackground(a.bg(0x55333333,24));
-        FrameLayout.LayoutParams b=new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.RIGHT);b.rightMargin=a.dp(16);b.bottomMargin=a.dp(20);cover.addView(open,b);
-        clickable(cover,"打开示例手账",()->NativeExample.open(a));a.body.addView(cover,-1,a.dp(a.getResources().getConfiguration().screenWidthDp<350?176:210));
-        a.space(a.body,28);}
+        if(a.featured.item!=null){
+            JSONObject edition=a.featured.item;org.json.JSONArray pages=arr(edition,"pages");
+            if(pages.length()>1){
+                a.body.addView(a.text("同程片刻",20,a.ink));a.space(a.body,9);
+                HorizontalScrollView strip=new HorizontalScrollView(a);strip.setHorizontalScrollBarEnabled(false);a.body.addView(strip);
+                LinearLayout cards=a.box(0);strip.addView(cards);
+                for(int n=1;n<pages.length();n++){
+                    final int index=n;JSONObject page=pages.optJSONObject(n);if(page==null)continue;
+                    LinearLayout panel=a.box(1);panel.setBackground(a.bg(a.card,13));panel.setClipToOutline(true);
+                    LinearLayout.LayoutParams box=new LinearLayout.LayoutParams(a.dp(152),-2);box.rightMargin=a.dp(10);cards.addView(panel,box);
+                    ImageView image=new ImageView(a);image.setScaleType(ImageView.ScaleType.CENTER_CROP);panel.addView(image,-1,a.dp(131));
+                    a.featured.media.image(a,val(page,"image"),a.featured.origin,a.featured.revision,b->{if(b!=null)image.setImageBitmap(b);});
+                    TextView caption=a.text(val(page,"title"),13,a.ink);caption.setMaxLines(2);a.pad(caption,9,4,7);panel.addView(caption);
+                    clickable(panel,"翻阅 · "+val(page,"title"),()->a.featured.open(index));
+                }
+            }
+            return;
+        }
         LinearLayout prompt=a.box(1);a.pad(prompt,8,0,0);a.body.addView(prompt);
         TextView title=a.text("从这一刻开始",25,a.ink);title.setTypeface(Typeface.SERIF);prompt.addView(title);a.space(prompt,8);
         prompt.addView(a.text("一张照片，一段声音，或一句话。\n先留下，以后再慢慢整理。",15,a.muted));a.space(prompt,14);

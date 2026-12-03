@@ -4,6 +4,7 @@ import {Readable} from 'node:stream';
 import {pipeline} from 'node:stream/promises';
 import {readFile,mkdir,writeFile,unlink} from 'node:fs/promises';
 import {readFileSync} from 'node:fs';
+import {serveFeaturedMedia} from './featured-media.mjs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {SQLiteD1} from './sqlite.js';
@@ -30,7 +31,7 @@ const env={LOCAL_ACCOUNT_ENABLED:production?'false':'true',...process.env,ROAMIN
 if(process.env.STORAGE_DRIVER==='s3')env.BUCKET=s3Storage(process.env);
 if(!production)await authenticate(new Context(new Request('http://127.0.0.1',{headers:{'x-local-persona':'admin'}}),env));
 await runAccountDeletionMaintenance(env);
-const types={'.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2','.html':'text/html; charset=utf-8'};
+const types={'.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2','.html':'text/html; charset=utf-8','.mp4':'video/mp4','.m4a':'audio/mp4','.wav':'audio/wav'};
 const port=Number(process.env.PORT||4317);
 async function sendResponse(res,response){res.writeHead(response.status,Object.fromEntries(response.headers));if(!response.body){res.end();return;}await pipeline(Readable.fromWeb(response.body),res);}
 const server=http.createServer(async(req,res)=>{try{
@@ -50,7 +51,9 @@ const server=http.createServer(async(req,res)=>{try{
  const filename=staticFile(root,url.pathname);
  if(!filename){res.writeHead(403);res.end();return}
  if(!demoContent && (filename===path.join(root,'public','example') || filename.startsWith(path.join(root,'public','example')+path.sep))){res.writeHead(404,{'Cache-Control':'no-store'});res.end();return}
- try{let data=await readFile(filename);if(filename===path.join(root,'web/index.html'))data=revisionShellAssets(data.toString('utf8'),url=>readFileSync(path.join(root,'public',url)));res.writeHead(200,{'Content-Type':types[path.extname(filename)]||'application/octet-stream','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; img-src 'self' https: data: blob:; media-src 'self' blob: data:; frame-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://api.bigdatacloud.net; frame-ancestors 'self'",'Cache-Control':'no-cache'});res.end(data)}catch{res.writeHead(404);res.end('Not found')}
+ if(demoContent&&/^\/example\/featured\/[a-z0-9-]+\.(?:mp4|wav)$/.test(url.pathname)){await serveFeaturedMedia(req,res,filename,types[path.extname(filename)]);return}
+ const mediaSources=url.pathname==='/ops'||url.pathname.startsWith('/ops/')?"'self' https: blob: data:":"'self' blob: data:";
+ try{let data=await readFile(filename);if(filename===path.join(root,'web/index.html'))data=revisionShellAssets(data.toString('utf8'),url=>readFileSync(path.join(root,'public',url)));res.writeHead(200,{'Content-Type':types[path.extname(filename)]||'application/octet-stream','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; img-src 'self' https: data: blob:; media-src "+mediaSources+"; frame-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://api.bigdatacloud.net; frame-ancestors 'self'",'Cache-Control':'no-cache'});res.end(data)}catch{res.writeHead(404);res.end('Not found')}
  }catch(e){console.error(String(e));if(res.headersSent){res.destroy();return;}res.writeHead(500);res.end('服务暂时不可用')}});
 const timer=setInterval(()=>runMaintenance({...env,JOB_SOURCE:'node_interval'}).catch(e=>console.error('Maintenance error',e.message)),30000);timer.unref();
 server.listen(port,production?(process.env.LISTEN_HOST||'0.0.0.0'):'127.0.0.1',()=>console.log(`游心 ${production?'独立服务':'本地开发模式（身份为模拟，业务数据真实持久化）'} http://127.0.0.1:${port}`));

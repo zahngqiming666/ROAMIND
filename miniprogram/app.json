@@ -41,16 +41,16 @@
         "selectedIconPath": "assets/ui-icons/home.png"
       },
       {
-        "pagePath": "pages/tours-home/tours-home",
-        "text": "跟团",
-        "iconPath": "assets/ui-icons/compass-muted.png",
-        "selectedIconPath": "assets/ui-icons/compass.png"
-      },
-      {
         "pagePath": "pages/services-home/services-home",
-        "text": "游心服务",
+        "text": "在地行家",
         "iconPath": "assets/ui-icons/layers-muted.png",
         "selectedIconPath": "assets/ui-icons/layers.png"
+      },
+      {
+        "pagePath": "pages/tours-home/tours-home",
+        "text": "旅行社线路",
+        "iconPath": "assets/ui-icons/compass-muted.png",
+        "selectedIconPath": "assets/ui-icons/compass.png"
       }
     ],
     "borderStyle": "@borderStyle",
@@ -58,7 +58,7 @@
   },
   "permission": {
     "scope.userLocation": {
-      "desc": "用于为新记录保留当前地点，以及在你选择附近推荐时匹配在地体验；可拒绝定位并手动填写备注"
+      "desc": "用于记录地点与推荐附近的在地服务"
     }
   },
   "requiredPrivateInfos": [
@@ -128,6 +128,21 @@
         "settings"
       ],
       "name": "connection"
+    },
+    {
+      "root": "folio",
+      "name": "travel-folio",
+      "pages": [
+        "read",
+        "plan"
+      ]
+    },
+    {
+      "root": "folio-tapes",
+      "name": "travel-films",
+      "pages": [
+        "credits"
+      ]
     }
   ],
   "preloadRule": {

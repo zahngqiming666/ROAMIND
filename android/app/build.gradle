@@ -16,14 +16,20 @@ if (wantsSigning && (!signingEnv.values().every { it } || !serviceOrigin)) {
 }
 def assetDir = layout.buildDirectory.dir('generated/roamindCommonArtwork')
 def prepareArt = tasks.register('syncVisualAssets', Exec) {
-    inputs.files(rootProject.file('sync-visual-assets.mjs'), rootProject.fileTree('native-fonts'), rootProject.fileTree('../public/images'), rootProject.fileTree('../public/travel-icons'), rootProject.fileTree('../public/textures'), rootProject.file('../public/fonts/OFL-LongCang.txt'),rootProject.file('../docs/IMAGE-LICENSES.md'),rootProject.fileTree('../miniprogram/assets'))
+    inputs.files(rootProject.file('sync-visual-assets.mjs'), rootProject.file('stage-journal.mjs'), rootProject.fileTree('../mobile-review/fonts'), rootProject.fileTree('../mobile-review/art') { include 'nav-*.webp','tour-poster-xizhou.webp','tour-poster-lake.webp','svc-room.webp','svc-car.webp' }, rootProject.fileTree('native-fonts'), rootProject.fileTree('../public/images'), rootProject.fileTree('../public/travel-icons'), rootProject.fileTree('../public/textures'), rootProject.file('../public/fonts/OFL-LongCang.txt'),rootProject.file('../docs/IMAGE-LICENSES.md'),rootProject.fileTree('../miniprogram/assets'))
     outputs.dir(assetDir)
     commandLine 'node',rootProject.file('sync-visual-assets.mjs'), '--output',assetDir.get().asFile,'--include-example','false'
 }
 def sampleDir = layout.buildDirectory.dir('generated/roamindSampleBook')
+def editionDir = layout.buildDirectory.dir('generated/roamindSampleEdition')
 def sampleAssets = tasks.register('syncExampleBook', Copy) {
     from(rootProject.file('../public')) { include 'example/book.json' }
     into(sampleDir)
+}
+def journalAssets = tasks.register('syncFeaturedJournal', Exec) {
+    inputs.files(rootProject.file('stage-journal.mjs'),rootProject.file('../mobile-review/demo-share.json'),rootProject.file('../mobile-review/art/旅行影像来源.html'),rootProject.file('../mobile-review/art/demo-erhai-film-first.webp'))
+    outputs.dir(editionDir)
+    commandLine 'node',rootProject.file('stage-journal.mjs'),editionDir.get().asFile
 }
 def demoByVariant = [debug: demoOverride ?: 'true', release: demoOverride ?: 'false']
 android {
@@ -34,8 +40,8 @@ android {
         applicationId 'cn.roamind.journal'
         minSdk 26
         targetSdk 36
-        versionCode 20004
-        versionName '2.0.4'
+        versionCode 20006
+        versionName '2.0.6'
     }
     if (wantsSigning) {
         signingConfigs {
@@ -48,7 +54,7 @@ android {
         }
     }
     buildTypes {
-        debug { resValue 'bool','show_demo_content', demoByVariant.debug }
+        debug { resValue 'bool','show_demo_content', demoByVariant.debug; resValue 'string','market_service_origin',serviceOrigin }
         release {
             resValue 'bool','show_demo_content', demoByVariant.release
             resValue 'string', 'market_service_origin', serviceOrigin
@@ -65,7 +71,8 @@ tasks.named('preBuild').configure { dependsOn prepareArt }
 demoByVariant.each { variant, enabled ->
     if (enabled == 'true') {
         android.sourceSets.getByName(variant).assets.srcDir(sampleDir)
-        tasks.matching { it.name == "merge${variant.capitalize()}Assets" }.configureEach { dependsOn sampleAssets }
+        android.sourceSets.getByName(variant).assets.srcDir(editionDir)
+        tasks.matching { it.name == "merge${variant.capitalize()}Assets" }.configureEach { dependsOn sampleAssets,journalAssets }
     }
 }
 

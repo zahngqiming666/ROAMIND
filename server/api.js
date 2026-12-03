@@ -11,6 +11,7 @@ import {startLegacyPayment,paymentCallback} from './payment-routes.js';
 import {explainRecommendations} from './recommendation-model.js';
 import {legacySkuAllowed,parseServiceText} from './services-core.js';
 import {installSupport} from '../operations/support.js';
+import {installFeaturedJournal} from './featured-journal.js';
 import {installOperationsDesk} from '../operations/desk.js';
 import {registerV12} from './v12.js';
 import {makeSupplierTask} from './sla.js';
@@ -149,6 +150,7 @@ route('POST','/auth/wechat',async(c,b)=>{if(c.env.AUTH_MODE!=='standalone')fail(
 
 registerV12(route);
 installOperationsDesk(route);
+installFeaturedJournal(route);
 installSupport(route);
 export const apiManifest=()=>routes.map(({method,path,public:isPublic})=>({method,path:`/api/v1${path}`,auth:isPublic?'none_or_integration_token':'authenticated',idempotency:!['GET','HEAD'].includes(method)&&!isPublic?'required':'optional'}));
 route('POST','/auth/logout',async c=>{const token=c.request.headers.get('authorization')?.replace(/^Bearer /,'');if(token)c.add('DELETE FROM sessions WHERE token_hash=?',await sha(token));c.audit('session.revoked','customer',c.user.id);return {revoked:true}});
@@ -167,7 +169,7 @@ export async function handleApi(request,env,execution={}){
   const found=routes.find(r=>r.method===request.method&&(match=path.match(r.regex)));
   if(!found)fail(404,'ROUTE_NOT_FOUND','接口不存在');
   const origin=request.headers.get('origin');if(origin&&origin!==new URL(request.url).origin&&origin!==env.ALLOWED_ORIGIN)fail(403,'ORIGIN_DENIED','不允许的请求来源');
-  let b={};if(!['GET','HEAD'].includes(request.method)){if(!request.headers.get('content-type')?.includes('application/json'))fail(415,'JSON_REQUIRED','请使用 application/json');const limit=path==='/files'?1600000:/^\/desk\/[^/]+\/profile$/.test(path)?131072:65536;if(Number(request.headers.get('content-length')||0)>limit)fail(413,'BODY_TOO_LARGE','请求数据过大');const raw=await request.text();c.rawBody=raw;if(new TextEncoder().encode(raw).length>limit)fail(413,'BODY_TOO_LARGE','请求数据过大');try{b=JSON.parse(raw||'{}')}catch{fail(400,'INVALID_JSON','JSON 格式不正确')}if(!b||typeof b!=='object'||Array.isArray(b))fail(422,'VALIDATION','请求必须为 JSON 对象')}
+  let b={};if(!['GET','HEAD'].includes(request.method)){if(!request.headers.get('content-type')?.includes('application/json'))fail(415,'JSON_REQUIRED','请使用 application/json');const limit=path==='/files'?1600000:path==='/desk/featured-journal'?262144:/^\/desk\/[^/]+\/profile$/.test(path)?131072:65536;if(Number(request.headers.get('content-length')||0)>limit)fail(413,'BODY_TOO_LARGE','请求数据过大');const raw=await request.text();c.rawBody=raw;if(new TextEncoder().encode(raw).length>limit)fail(413,'BODY_TOO_LARGE','请求数据过大');try{b=JSON.parse(raw||'{}')}catch{fail(400,'INVALID_JSON','JSON 格式不正确')}if(!b||typeof b!=='object'||Array.isArray(b))fail(422,'VALIDATION','请求必须为 JSON 对象')}
   if(!found.public)await authenticate(c);
   // A tab or durable queue can still belong to account A after the browser
   // session switches to B. This header only narrows the authenticated identity;

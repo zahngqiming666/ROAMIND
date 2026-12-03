@@ -1,0 +1,11 @@
+<view class="home">
+ <view class="mast"><text>游心</text><button class="archive" bindtap="archive">我的记录</button></view>
+ <view class="heading">回忆</view>
+ <view class="tabs" role="tablist"><button class="{{tab==='all'?'active':''}}" data-key="all" bindtap="choose">最近片刻</button><button class="{{tab==='books'?'active':''}}" data-key="books" bindtap="choose">手账</button><button class="{{tab==='plans'?'active':''}}" data-key="plans" bindtap="choose">行程</button></view>
+ <view wx:if="{{tab!=='plans'}}" class="stream">
+  <view class="rail"><text>{{tab==='books'?'书架':'最近'}}</text><view class="rule"></view></view>
+  <view class="content"><button wx:if="{{card}}" id="edition-open-book" class="hero" bindtap="openBook"><image wx:if="{{card.photo}}" src="{{card.photo}}" mode="aspectFill"/><view class="shade"></view><view class="caption"><text class="eyebrow">{{card.place}}</text><text class="title">{{card.title}}</text><view class="book-link"><text>翻开手账</text><text>{{card.count}} 页　→</text></view></view></button>
+   <view wx:elif="{{error}}" class="empty">{{error}}<button bindtap="refresh">重新加载</button></view><view wx:else class="empty">{{loading?'正在打开手账…':'暂时没有公开手账'}}</view></view>
+ </view>
+ <view wx:if="{{tab!=='books'}}" class="plans"><text class="section">我的行程</text><button wx:for="{{plans}}" wx:key="id" class="plan" data-id="{{item.id}}" bindtap="openPlan"><view><text>{{item.title}}</text><text class="meta">{{item.days}} 天 · {{item.count}} 项安排</text></view><text>查看</text></button><text wx:if="{{!plans.length}}" class="hint">翻开手账，可以把喜欢的行程安排存到这里。</text></view>
+</view>

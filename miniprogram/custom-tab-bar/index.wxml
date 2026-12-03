@@ -1,10 +1,14 @@
-<view wx:if="{{!hidden}}" class="dock-wrap dock-{{appearance}}" style="{{appearanceStyle}}">
+<view wx:if="{{!hidden}}" class="dock-wrap">
   <view class="dock">
-    <view wx:for="{{destinations}}" wx:key="path" class="dock-item {{selected===index?'selected':''}}" data-index="{{index}}" bindtap="choose" hover-class="is-pressed" aria-role="button" aria-label="{{item.label}}" aria-current="{{selected===index?'page':''}}">
-      <image src="/assets/dock/{{item.icon}}-{{appearance}}{{selected===index?'-active':''}}.png" mode="aspectFit" aria-hidden="true"/>
+    <view class="dock-lanes">
+      <view class="dock-bubble" style="transform:translateX({{bubble * 100}}%)" aria-hidden="true"></view>
+      <view wx:for="{{destinations}}" wx:key="path" class="dock-item {{selected===index?'selected':''}}" data-index="{{index}}" bindtap="choose" hover-class="is-pressed" aria-role="button" aria-label="{{item.label}}" aria-current="{{selected===index?'page':''}}">
+        <image src="/assets/dock/{{item.icon}}-enamel.png" mode="aspectFit" aria-hidden="true"/>
+        <text>{{item.label}}</text>
+      </view>
     </view>
   </view>
-  <view class="dock-record" bindtap="record" hover-class="is-pressed" aria-role="button" aria-label="记录">
-    <image src="/assets/dock/record-{{appearance}}-active.png" mode="aspectFit" aria-hidden="true"/>
+  <view class="dock-record" bindtap="record" hover-class="pressed-key" aria-role="button" aria-label="记录片刻">
+    <view class="plus" aria-hidden="true"></view>
   </view>
 </view>

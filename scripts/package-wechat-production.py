@@ -43,6 +43,14 @@ def collect_application():
         if source.suffix.lower() in {'.pem', '.key', '.p12', '.pfx'}:
             continue
         name = rel.as_posix()
+        if name.startswith('folio/art/') or name == 'components/edition-home/erhai.jpg':
+            continue
+        if name in {'folio/seed.js','folio/sound.js','folio-tapes/live.js','folio-tapes/video.js'}:
+            files[name] = b'module.exports = null;\n'
+            continue
+        if name == 'utils/edition-preview.js':
+            files[name] = b'module.exports = false;\n'
+            continue
         if source.name == 'project.private.config.json' or name in EXCLUDED_MODULES:
             continue
         if name.startswith(OLD_PACKAGE + '/'):

@@ -1,0 +1,45 @@
+const library = require('../utils/edition-library');
+const labels={route:'线路',service:'在地服务',activity:'活动'};
+function sections(plan){
+  const {days,entries}=plan.itinerary;
+  return days.concat({id:'',title:'待安排'}).map((day,index)=>({
+    ...day,label:day.id?'DAY '+String(index+1).padStart(2,'0'):'',
+    entries:entries.filter(e=>e.dayId===day.id).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99')).map(e=>{
+      const ref=(e.kind==='route'?plan.routes:e.kind==='service'?plan.services:[]).find(x=>x.id===e.refId);
+      return {...e,label:labels[e.kind]||'安排',provider:ref?.provider||'',detail:e.kind==='service'?[ref?.duration,ref?.includes].filter(Boolean).join(' · '):ref?.title||''};
+    })
+  }));
+}
+require('../utils/appearance').registerPage({
+ data:{title:'',groups:[],days:[],editing:null,error:'',notice:''},
+ onLoad(q){this.id=q.id;this.load();},
+ navigationSnapshot(){return this.item?{id:this.id,owner:this.owner,changed:this.item.changed,editing:this.data.editing,dayIndex:this.data.dayIndex}:{};},
+ restoreNavigationSnapshot(state){
+  if(state?.id===this.id && state.owner===this.owner && state.changed===this.item?.changed && state.editing){
+   this.setData({editing:state.editing,dayIndex:state.dayIndex});
+  }
+ },
+ onShow(){wx.setNavigationBarColor?.({frontColor:'#ffffff',backgroundColor:'#101f1b'});if(this.owner){try{if(this.owner!==library.scope())this.load();}catch{this.load();}}},
+ load(){
+  try{this.owner=library.scope();this.item=library.list(this.owner).find(x=>x.id===this.id);if(!this.item)throw Error('这份行程未保存在当前账号');this.render();}
+  catch(e){this.item=null;this.setData({error:e.message,title:'',groups:[],editing:null});}
+ },
+ render(){const p=this.item;this.setData({title:p.title,groups:sections(p),days:[...p.itinerary.days.map(d=>d.title),'待安排'],count:p.itinerary.entries.length,dayCount:p.itinerary.days.length,editing:null,error:''});},
+ edit(e){
+  if(!this.item)return;
+  const entry=this.item.itinerary.entries.find(x=>x.id===e.currentTarget.dataset.id);if(!entry)return;
+  const dayIndex=this.item.itinerary.days.findIndex(d=>d.id===entry.dayId);
+  this.setData({editing:{...entry},dayIndex:dayIndex<0?this.item.itinerary.days.length:dayIndex,notice:'',error:''});
+ },
+ change(e){const key=e.currentTarget.dataset.key;if(['title','place','note','time'].includes(key))this.setData({['editing.'+key]:e.detail.value});},
+ day(e){this.setData({dayIndex:Number(e.detail.value)});},cancel(){this.setData({editing:null,error:''});},
+ save(){
+  const edit=this.data.editing;
+  if(!edit.title.trim()){this.setData({error:'请填写安排名称'});return;}
+  const updated={...edit,title:edit.title.trim(),dayId:this.item.itinerary.days[this.data.dayIndex]?.id||''};
+  try{
+    this.item=library.save(this.owner,{...this.item,itinerary:{...this.item.itinerary,entries:this.item.itinerary.entries.map(e=>e.id===edit.id?updated:e)}});
+    this.render();this.setData({notice:'已保存到我的行程'});
+  }catch(e){this.setData({error:e.message});}
+ }
+});

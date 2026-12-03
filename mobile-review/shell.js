@@ -200,7 +200,17 @@ function bindHorizontalBands(){
 bindHorizontalBands();
 lt('ltTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.view)switchTo(area,b.dataset.view);else if(b.dataset.axis)selectMarket(b)};
 function selectSection(destination,remember=true){
- if(!destination||destination===area)return;
+ if(!Object.hasOwn(routes,destination))return;
+ if(destination===area){
+  const firstTab=area==='memory'?'latest':'browse';
+  ({memory:RefMemory,service:CommerceService,tour:CommerceTours})[area].resetBrowse();
+  sectionPages.delete(area);
+  window.planCatalogTarget=null;
+  if(tab===firstTab&&trip==='all')content();
+  else switchTo(area,firstTab,'all');
+  main.scrollTop=0;
+  return;
+ }
  const form=main.querySelector('.jr-coverform'),reader=main.querySelector('.rr-viewport');
  const reel=main.querySelector('.cine-nav output');
  sectionPages.set(area,{trip,tab,bookView,openBook:openBook||lt('ltRail').querySelector('[data-jr-book][aria-current=true]')?.dataset.jrBook,map:baseScreen.id==='B05',offset:main.scrollTop,

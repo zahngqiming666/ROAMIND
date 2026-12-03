@@ -1,8 +1,9 @@
+import {showFeaturedJournal} from './featured-journal.js';
 import {projectEditor,wireProjectPreview} from './project-editor.js';
 import {editCover} from './project-cover.js';
 const $=s=>document.querySelector(s);
 const esc=value=>String(value??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
-const views={work:'业务工作台',profile:'项目资料',visit:'到访与核销',departure:'团期与名额',review:'服务反馈'};
+const views={featured:'手机端精选手账',work:'业务工作台',profile:'项目资料',visit:'到访与核销',departure:'团期与名额',review:'服务反馈'};
 const kinds={task:'供应商待办',visit:'到访核销',departure:'团期',resource:'体验资源',review:'服务反馈',inquiry:'预约咨询',enrollment:'跟团报名'};
 const statuses={awaiting_response:'待回复',submitted:'已提交',open:'开放报名',closed:'已关闭',confirmed:'已确认',fulfilling:'履约中',completed:'已完成',cancelled:'已取消',reviewed:'已评价',pending_inquiry:'待询价',awaiting_supplier:'待供应商确认',bookable:'可申请预订',consultation:'可咨询',draft:'草稿',review:'待审核',returned:'已退回',published:'已发布',hidden:'已隐藏',processing:'处理中',agency_confirmed:'旅行社已确认',ordered:'已建单',active:'已核验',pending:'待核验',suspended:'已暂停',rejected:'已拒绝',unverified:'待核验',available:'可用',needs_info:'待补充'};
 const statusText=x=>x==='pending_tasks'?'待处理':statuses[x]||x;
@@ -49,8 +50,10 @@ function formField(key,label,value='',type='text',required=false){
  const caption=esc(label)+(required?' *':'');
  return '<label>'+caption+(type==='textarea'?'<textarea name="'+key+'" '+(required?'required':'')+'>'+esc(value)+'</textarea>':'<input name="'+key+'" type="'+type+'" value="'+esc(value)+'" '+(type==='number'?'min="0" step="1"':'')+' '+(required?'required':'')+'>')+'</label>';
 }
+const compactNav=matchMedia('(max-width:700px)');
+compactNav.addEventListener('change',()=>{$('#more').open=!compactNav.matches});
 function links(){
- $('#more').open=!matchMedia('(max-width:650px)').matches;
+ $('#more').open=!compactNav.matches;
  const staff=state.me?.staff, tenant=state.me?.items.find(x=>x.id===state.tenant);
  const items=[...(staff?[['运营总览','/#admin'],['产品与线路','/#studio/tours'],['订单与售后','/#admin/orders'],['工单授权查阅','/support.html?desk=1'],['内容运营','/#content-admin/home'],['地脉分析','/#operations']]:[]),...(state.me?.is_admin?[['模型策略与用量','/model-operations.html']]:[]),...(tenant?[['供应商履约','/#service-provider']]:[]),['返回游心','/']];
  $('#links').innerHTML=items.map(([name,href])=>'<a href="'+href+'">'+name+'</a>').join('');
@@ -59,6 +62,8 @@ async function init(){
  const serial=++state.serial;
  try{
   const data=await api('/desk/tenants');if(serial!==state.serial)return;state.me=data;
+  document.querySelector('[data-view=featured]').hidden=!data.is_admin;
+  if(state.view==='featured'&&!data.is_admin)state.view='work';
   if(!data.items.some(t=>t.id===state.tenant))state.tenant=data.items[0]?.id||'';
   $('#tenant').innerHTML=data.items.length?data.items.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>').join(''):'<option>暂无已授权项目</option>';
   $('#tenant').disabled=!data.items.length;$('#tenant').value=state.tenant;links();
@@ -80,10 +85,14 @@ async function load(){
  document.querySelectorAll('[data-view]').forEach(el=>{if(el.dataset.view===state.view)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
  document.body.dataset.view=state.view;
  $('#heading').textContent=views[state.view];$('#location').textContent=state.me?.items.find(t=>t.id===state.tenant)?.destination||'游心 · 地脉';
- if(!state.tenant){$('#content').innerHTML='<section class="empty"><h2>暂无已授权项目</h2><p>'+(state.me?.is_admin?'先登记企业，再核验资质和配置可供服务。':'获得项目成员授权后，即可在这里处理业务。')+'</p>'+(state.me?.is_admin?'<button class="primary" id="createTenant">登记企业</button>':'')+'</section>';$('#content').setAttribute('aria-busy','false');$('#createTenant')?.addEventListener('click',newSupplier);return}
+ if(!state.tenant&&state.view!=='featured'){$('#content').innerHTML='<section class="empty"><h2>暂无已授权项目</h2><p>'+(state.me?.is_admin?'先登记企业，再核验资质和配置可供服务。':'获得项目成员授权后，即可在这里处理业务。')+'</p>'+(state.me?.is_admin?'<button class="primary" id="createTenant">登记企业</button>':'')+'</section>';$('#content').setAttribute('aria-busy','false');$('#createTenant')?.addEventListener('click',newSupplier);return}
  $('#content').setAttribute('aria-busy','true');
  try{
-  if(state.view==='profile'){
+  if(state.view==='featured'){
+   $('#location').textContent='游心 · 全平台内容';
+   const data=await api('/desk/featured-journal');if(serial!==state.serial)return;
+   showFeaturedJournal($('#content'),data,{api,message});
+  }else if(state.view==='profile'){
    const data=await api(endpoint('profile'));if(serial!==state.serial)return;state.profile=data;drawProfile();
   }else{
    const params=new URLSearchParams({q:state.q,status:state.status,kind:state.view==='work'?state.kind:state.view,offset:String(state.offset),limit:'30'});

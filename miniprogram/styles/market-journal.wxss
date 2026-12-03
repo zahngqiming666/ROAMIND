@@ -1,0 +1,21 @@
+.tour-page,.service-screen{
+ --ui-bg:#172a21;--ui-canvas:#172a21;--ui-text:#f3ecd9;--ui-muted:#c5cbb9;--ui-line:#4f6555;--ui-raised:#233a2e;--ui-surface:#2e4636;--ui-accent:#e7c28b;
+ box-sizing:border-box;width:100%;min-height:100vh;padding:12px max(14px,env(safe-area-inset-right)) calc(90px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:#172a21;color:#f3ecd9
+}
+.catalog-switch{display:flex;align-items:center;gap:22px;color:#d0d5c7;border-bottom:1px solid #455c4d}
+.catalog-switch>view,.catalog-current{display:flex;align-items:center;box-sizing:border-box;min-height:44px;font-size:15px}.catalog-current{color:#ffe5b3;font-weight:650;border-bottom:2px solid #dcba80}
+.catalog-grid{display:flex;align-items:flex-start;gap:12px;padding-top:12px}.catalog-content{flex:1;min-width:0}
+.catalog-rail{position:sticky;top:108px;flex:0 0 51px;max-height:55vh;overflow-y:auto;border-right:1px solid #40594b;padding-right:5px}
+.catalog-rail .travel-tab{min-height:46px;margin:0;padding:3px 0;justify-content:center;font-size:12px;border:0;border-radius:8px;background:transparent;color:#c7d0c3}
+.catalog-rail .travel-tab.is-current{background:#334c3c;color:#ffe7b9;box-shadow:inset 2px 0 #d8b27b}
+.service-screen .service-projects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0}
+.service-projects .category-card{position:relative;box-sizing:border-box;width:100%;min-width:0;max-width:none;height:134px;border-radius:12px;overflow:hidden;background:#2f463c}
+.service-projects .category-card image{width:100%;height:100%;margin:0;max-height:none;border-radius:0}.service-projects .category-card:after,.tour-card.has-poster:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 25%,#101c18c9 75%,#101c18f5)}
+.service-projects .category-card>text{position:absolute;z-index:1;left:9px;right:7px;bottom:9px;font-size:11px;line-height:15px;color:#e6e6d9;white-space:normal}
+.service-projects .category-card>text:first-of-type{bottom:40px;color:#fff3d9;font-size:17px;line-height:21px}
+.tour-page .tour-card.has-poster{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;box-sizing:border-box;min-height:295px;aspect-ratio:3/4;padding:15px;background:#273f34;border:1px solid #69755b;border-radius:15px}
+.tour-card.has-poster .cover{position:absolute;inset:0;width:100%;height:100%;border-radius:0}
+.tour-card.has-poster>view{position:relative;z-index:1;color:#f6eedb}.tour-card.has-poster .price{color:#ffdfa2;font-weight:700}
+.tour-page .discovery-sticky,.service-screen .discovery-sticky{background:#172a21}
+.tour-page .card,.service-screen .service-card{background-color:#233a2e;color:#f1ead7}
+.tour-page input,.service-screen input,.service-screen textarea,.tour-page textarea{color:#f2eedf;background-color:#273b30}

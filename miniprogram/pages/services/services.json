@@ -1,3 +1,6 @@
 {
-  "navigationBarTitleText": "游心 · 在地服务"
+  "navigationBarTitleText": "游心 · 在地服务",
+  "usingComponents": {
+    "journey-dock": "/custom-tab-bar/index"
+  }
 }

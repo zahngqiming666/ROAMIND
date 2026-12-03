@@ -334,5 +334,8 @@ window.RefMemory=(()=>{
   remembered.set(holder,state);
   detail(holder,state);
  }
- return {feed,decorateBook,back,leave,search,scopeTrip,assignBook};
+ function resetBrowse(){
+  selection.scope='all';selection.sub={all:'all',book:'all',trip:'all'};selection.day='';
+ }
+ return {feed,decorateBook,back,leave,search,scopeTrip,assignBook,resetBrowse};
 })();

@@ -32,10 +32,18 @@ function png(bytes){
 }
 function jpeg(bytes){
  const r=reader(bytes);requireValue(bytes.length>=20&&bytes[0]===255&&bytes[1]===216);
- let at=2,header=null,scans=0,payload=0,metadata=false,ended=false;
+ let at=2,header=null,scans=0,payload=0,metadata=false,ended=false,motionLength=0,motion=null;
  while(at<bytes.length){
   requireValue(bytes[at++]===255);while(bytes[at]===255)at++;r.bounds(at,1);const marker=bytes[at++];
-  if(marker===217){ended=true;requireValue(at===bytes.length);break;}
+  if(marker===217){
+   ended=true;
+   if(at!==bytes.length){
+    requireValue(motionLength>0&&at+motionLength===bytes.length&&text(bytes,at+4,4)==='ftyp');
+    const track=mp4(bytes.subarray(at),'video');
+    motion={motion_photo:true,motion_bytes:motionLength,motion_has_audio:track.has_audio};
+   }
+   break;
+  }
   requireValue(marker!==0&&marker!==216&&!(marker>=208&&marker<=215));
   if(marker===1)continue;
   const size=r.u16(at);requireValue(size>=2);r.bounds(at,size);const data=at+2,end=at+size;
@@ -43,6 +51,14 @@ function jpeg(bytes){
    requireValue(!header&&size>=11);const components=bytes[data+5];requireValue(components>0&&components<=4&&size===8+components*3);header=dimensions(r.u16(data+3),r.u16(data+1));
   }
   if(marker===225||marker===237||marker===254)metadata=true;
+  const xmpHeader='http://ns.adobe.com/xap/1.0/\0';
+  if(marker===225&&end-data>xmpHeader.length&&text(bytes,data,xmpHeader.length)===xmpHeader){
+   const xmp=new TextDecoder().decode(bytes.subarray(data+xmpHeader.length,end));
+   const legacy=xmp.match(/(?:Camera|GCamera):MicroVideoOffset\s*=\s*["'](\d+)["']/i)?.[1];
+   const entry=xmp.match(/<[^<>]+Item:Semantic\s*=\s*["']MotionPhoto["'][^<>]*>/i)?.[0];
+   const value=legacy||entry?.match(/Item:Length\s*=\s*["'](\d+)["']/i)?.[1];
+   if(value){const length=Number(value);requireValue(Number.isSafeInteger(length)&&(!motionLength||motionLength===length));motionLength=length;}
+  }
   at=end;
   if(marker===218){
    requireValue(header&&size>=6&&size===6+bytes[data]*2);scans++;
@@ -51,7 +67,7 @@ function jpeg(bytes){
    payload+=at-start;
   }
  }
- requireValue(header&&ended&&scans>0&&payload>0);return {...header,has_embedded_metadata:metadata};
+ requireValue(header&&ended&&scans>0&&payload>0);return {...header,has_embedded_metadata:metadata,...motion};
 }
 function riff(bytes,type){const r=reader(bytes);requireValue(bytes.length>=12&&text(bytes,0,4)==='RIFF'&&text(bytes,8,4)===type&&r.u32(4,true)+8===bytes.length);return r;}
 function riffChunks(bytes,start,end,callback){const r=reader(bytes);let at=start,count=0;while(at<end){requireValue(++count<100000&&at+8<=end);const size=r.u32(at+4,true),data=at+8,next=data+size+(size%2);requireValue(next<=end);callback(text(bytes,at,4),data,size);at=next;}requireValue(at===end);}

@@ -26,15 +26,16 @@ final class NativeBooks {
     private TextView title(String value,int size){TextView t=a.text(value,size,a.ink);t.setTypeface(Typeface.DEFAULT,Typeface.BOLD);return t;}
     private TextView button(String name,String accessibility,Runnable go){
         TextView b=a.text(name,15,0xffffffff);b.setGravity(Gravity.CENTER);b.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
-        a.pad(b,15,2,2);b.setMinHeight(a.dp(48));b.setBackground(a.bg(0xffa63e36,12));a.visual.clickable(b,accessibility,go);return b;
+        a.pad(b,15,2,2);b.setMinHeight(a.dp(48));b.setTextColor(a.darkTheme?JournalReader.BG:0xffffffff);b.setBackground(a.bg(a.darkTheme?JournalReader.GOLD:0xff456651,15));a.visual.clickable(b,accessibility,go);return b;
     }
     private void heading(String name,boolean home){
         LinearLayout bar=a.box(0);bar.setGravity(Gravity.CENTER_VERTICAL);bar.addView(title(name,home?27:30),new LinearLayout.LayoutParams(0,-2,1));
         bar.addView(button("＋ 新建手账","新建手账",this::create),-2,-2);a.body.addView(bar);a.space(a.body,16);
     }
-    void homeHeader(){heading("我的回忆",true);}
+    void homeHeader(){heading("最近片刻",true);}
     void shelf(){
         heading("我的手账",false);
+        a.featured.tile(a.body,true);
         List<JSONObject> books=a.db.books.list(a.owner);
         if(books.isEmpty()){
             FrameLayout c=cover("我的第一本手账","paper",0,true,"");a.body.addView(c,-1,a.dp(185));
@@ -49,29 +50,33 @@ final class NativeBooks {
                 FrameLayout art=cover(val(book,"title"),val(book,"color"),book.optInt("count"),false,val(book,"cover_file"));
                 slot.addView(art,-1,a.dp(a.getResources().getConfiguration().screenWidthDp<350?169:198));
                 a.space(slot,6);TextView below=title(val(book,"title"),17);below.setMaxLines(2);below.setEllipsize(TextUtils.TruncateAt.END);slot.addView(below);
-                slot.addView(a.text(book.optInt("count")+" 个片刻",13,a.muted));
+                JSONObject itinerary=LocalItinerary.load(a,val(book,"id"));
+                slot.addView(a.text(itinerary==null?book.optInt("count")+" 个片刻":arr(LocalItinerary.schedule(itinerary),"entries").length()+" 项行程安排",13,a.muted));
                 a.visual.clickable(slot,"打开手账 · "+val(book,"title"),()->open(val(book,"id")));
                 if(i%2==0 && i==books.size()-1){row.addView(new View(a),a.dp(14),1);row.addView(new View(a),new LinearLayout.LayoutParams(0,1,1));}
             }
         }
         a.space(a.body,22);a.rule(a.body);a.link(a.body,"查找片刻",()->{a.visual.section="瞬间";a.visual.search();});
         a.link(a.body,"旅程与同行",()->JourneyDesk.open(a));
-        if(a.showDemoContent())a.link(a.body,"翻阅示例手账",()->NativeExample.open(a));
+
     }
     private void open(String id){a.visual.activeBook=id;a.visual.section="手账";a.tab="回忆";a.wallLimit=24;a.needle="";a.render();}
     boolean detail(String id){
         JSONObject book=a.db.books.find(a.owner,id);if(book==null)return false;
         TextView back=a.text("‹  全部手账",15,a.muted);back.setGravity(Gravity.CENTER_VERTICAL);back.setMinHeight(a.dp(44));a.body.addView(back);
         a.visual.clickable(back,"返回全部手账",()->{a.visual.activeBook="";a.render();});
-        a.body.addView(cover(val(book,"title"),val(book,"color"),book.optInt("count"),true,val(book,"cover_file")),-1,a.dp(213));
+        JSONObject itinerary=LocalItinerary.load(a,id);
+        List<JSONObject> moments=a.db.list(a.owner,"",id);
+        a.link(a.body,"查看本册路线地图",()->new BookRoute(a,val(book,"title"),moments).open());
+        if(itinerary!=null)LocalItinerary.display(a,id,itinerary);
+        else a.body.addView(cover(val(book,"title"),val(book,"color"),book.optInt("count"),true,val(book,"cover_file")),-1,a.dp(213));
         a.space(a.body,22);LinearLayout tools=a.box(0);tools.setGravity(Gravity.CENTER_VERTICAL);a.body.addView(tools);
         tools.addView(title("本册片刻",23),new LinearLayout.LayoutParams(0,-2,1));
         if(!"viewer".equals(val(book,"role"))) {
             String label=book.optInt("count")==0?"写第一条记录":"写一条记录";
-            tools.addView(button(label,label,()->{a.tab="记录";a.render();}));
+            tools.addView(button(label,label,()->a.selectDock("记录")));
         }
         a.space(a.body,12);
-        List<JSONObject> moments=a.db.list(a.owner,"",id);
         if(moments.isEmpty())a.body.addView(a.text("这本手账还没有片刻。",15,a.muted));
         else{
             int end=Math.min(moments.size(),a.wallLimit);

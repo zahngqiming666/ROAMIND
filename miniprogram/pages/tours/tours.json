@@ -1,4 +1,7 @@
 {
   "navigationBarTitleText": "游心 · 精选跟团",
-  "enablePullDownRefresh": false
+  "enablePullDownRefresh": false,
+  "usingComponents": {
+    "journey-dock": "/custom-tab-bar/index"
+  }
 }

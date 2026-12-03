@@ -58,6 +58,14 @@ public final class MainActivity extends Activity {
     final WindowBack windowBack = new WindowBack();
     boolean darkTheme;
     NativeWall visual;
+    FeaturedJournal featured;
+    Typeface journalFace;
+    NativeTravel travelSurface;
+    ScrollView moduleScroll;
+    final Map<String,Integer> positions=new HashMap<>();
+    final Map<String,String[]> travelFilters=new HashMap<>();
+    int previousDock=-1,returnPage=-1,returnPageScroll;
+    String composerFrom="回忆",navigationOwner="";
 
     public void onCreate(Bundle b) {
         super.onCreate(b);
@@ -77,13 +85,16 @@ public final class MainActivity extends Activity {
             clearLogin();
         }
         if (b != null) {
-            tab = b.getString("tab", "回忆");
+            tab = b.getString("tab", "回忆");composerFrom=b.getString("composerFrom","回忆");
             if(owner.equals(b.getString("bookOwner"))){visual.activeBook=b.getString("bookId","");visual.section=b.getString("bookSection","瞬间");}
             captureFile = b.getString("capture", "");
             captureMode = b.getInt("mode", 0);
             details = b.getBoolean("details");
         }
+        featured=new FeaturedJournal(this);
+        featured.refresh(false);
         render();
+        if(b!=null&&owner.equals(b.getString("bookOwner"))){returnPage=b.getInt("readPage",-1);returnPageScroll=b.getInt("readScroll",0);restorePosition();}
         network = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
         callback =
                 new ConnectivityManager.NetworkCallback() {
@@ -116,7 +127,9 @@ public final class MainActivity extends Activity {
 
     public void onSaveInstanceState(Bundle b) {
         super.onSaveInstanceState(b);
-        b.putString("tab", tab);
+        b.putString("tab", tab);b.putString("composerFrom",composerFrom);
+        b.putInt("readPage",featured!=null&&featured.reader!=null?featured.reader.page:returnPage);
+        b.putInt("readScroll",featured!=null&&featured.reader!=null?featured.reader.scroll.getScrollY():returnPageScroll);
         b.putString("bookOwner",owner);b.putString("bookId",visual.activeBook);b.putString("bookSection",visual.section);
         b.putString("capture", captureFile);
         b.putInt("mode", captureMode);
@@ -124,6 +137,7 @@ public final class MainActivity extends Activity {
     }
 
     public void onDestroy() {
+        if(featured!=null)featured.close();
         windowBack.clear();
         network.unregisterNetworkCallback(callback);
         stopRecording(true);
@@ -132,19 +146,21 @@ public final class MainActivity extends Activity {
         super.onDestroy();
     }
 
+    @Override protected void onPause(){if(featured!=null)featured.pause();super.onPause();}
+    @Override protected void onResume(){super.onResume();if(featured!=null)featured.refresh(true);}
     void palette() {
-        String theme = prefs.getString("theme", "系统");
+        String theme = prefs.getString("theme", "深色");
         boolean dark =
                 theme.equals("深色")
                         || (theme.equals("系统")
                                 && (getResources().getConfiguration().uiMode & 48) == 32);
         darkTheme = dark;
-        paper = col(dark ? "#161917" : "#FFFFFF");
-        ink = col(dark ? "#F5F2EB" : "#161616");
-        muted = col(dark ? "#B7BDB4" : "#6D6C69");
-        card = col(dark ? "#252C28" : "#FFFFFF");
-        line = col(dark ? "#424B43" : "#E5E4E1");
-        accent = col(dark ? "#F49486" : "#A33630");
+        paper = col(dark ? "#11231d" : "#FFFFFF");
+        ink = col(dark ? "#f7eedb" : "#161616");
+        muted = col(dark ? "#c2cabe" : "#6D6C69");
+        card = col(dark ? "#24392e" : "#FFFFFF");
+        line = col(dark ? "#506554" : "#E5E4E1");
+        accent = col(dark ? "#e4c594" : "#A33630");
         getWindow().setStatusBarColor(paper);
         getWindow().setNavigationBarColor(card);
         getWindow()
@@ -172,6 +188,9 @@ public final class MainActivity extends Activity {
 
     TextView text(String s, float size, int color) {
         TextView t = new TextView(this);
+        if(journalFace==null)try{journalFace=Typeface.createFromAsset(getAssets(),"fonts/SourceHanSansCN-Regular.ttf");}catch(RuntimeException ignored){journalFace=Typeface.DEFAULT;}
+        t.setTypeface(journalFace);
+        t.setIncludeFontPadding(false);
         t.setTextColor(color);
         t.setTextSize(size);
         t.setText(s);
@@ -240,6 +259,8 @@ public final class MainActivity extends Activity {
             sheet.dismiss();
             sheet = null;
         }
+        if(featured!=null)featured.refresh(false);
+        if(!navigationOwner.equals(owner)){navigationOwner=owner;positions.clear();travelFilters.clear();returnPage=-1;}
         drawing = true;
         generation++;
         palette();
@@ -253,24 +274,15 @@ public final class MainActivity extends Activity {
         boolean journal = tab.equals("记录") || tab.equals("回忆");
         if (journal) visual.header(frame);
         ScrollView scroll = new ScrollView(this);
+        moduleScroll=scroll;
         scroll.setFillViewport(false);
         body = box(1);
         pad(body, journal ? 14 : 0, journal ? 14 : 0, 90);
         scroll.addView(body);
         frame.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
-        nav = box(0);
-        nav.setGravity(Gravity.CENTER_VERTICAL);
-        pad(nav, 12, 5, 10);
-        LinearLayout tray = box(0);
-        tray.setGravity(Gravity.CENTER);
-        tray.setBackground(dockBackground(32));
-        tray.setElevation(dp(2));
-        nav.addView(tray, new LinearLayout.LayoutParams(0, dp(58), 1));
-        for (String entry : new String[] {"回忆", "跟团", "游心服务"}) dockItem(tray, entry, false);
-        View gap = new View(this);
-        nav.addView(gap, dp(10), 1);
-        dockItem(nav, "记录", true);
-        surface.addView(nav, new FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM));
+        nav=JournalDock.make(this,previousDock);
+        previousDock=-1;
+        surface.addView(nav,new FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM));
         if (tab.equals("记录") || tab.equals("回忆")) {
             archive();
             if (tab.equals("记录")) showComposer();
@@ -285,56 +297,33 @@ public final class MainActivity extends Activity {
         return bg;
     }
 
-    void dockItem(LinearLayout tray, String entry, boolean separate) {
-        String image =
-                entry.equals("记录")
-                        ? "record"
-                        : entry.equals("回忆")
-                                ? "moments"
-                                : entry.equals("跟团") ? "tours" : "services";
-        LinearLayout hit = box(1);
-        hit.setGravity(Gravity.CENTER);
-        hit.setContentDescription(entry);
-        hit.setFocusable(true);
-        if (separate) {
-            hit.setBackground(dockBackground(30));
-            hit.setElevation(dp(2));
-        } else if (entry.equals(tab)) {
-            hit.setBackground(bg(darkTheme ? col("#383D39") : col("#F2F2EF"), 25));
+    void selectDock(String target){
+        if(moduleScroll!=null)positions.put(tab,moduleScroll.getScrollY());
+        if(travelSurface!=null&&!tab.equals("回忆")&&!tab.equals("记录"))travelFilters.put(tab,travelSurface.snapshot());
+        if(featured.reader!=null){
+            returnPage=featured.reader.page;
+            returnPageScroll=featured.reader.scroll.getScrollY();
+            featured.reader.close();
         }
-        if (entry.equals("我的")) {
-            TextView t = text("我", 16, ink);
-            t.setGravity(Gravity.CENTER);
-            hit.addView(t, dp(24), dp(24));
-        } else {
-            String name =
-                    image
-                            + "_"
-                            + (darkTheme ? "dark" : "light")
-                            + (separate || entry.equals(tab) ? "_active" : "");
-            ImageView icon = new ImageView(this);
-            icon.setImageResource(getResources().getIdentifier(name, "drawable", getPackageName()));
-            hit.addView(icon, dp(23), dp(23));
+        if(target.equals("记录")){composerFrom=tab;tab="记录";showComposer();return;}
+        if(target.equals(tab)){
+            positions.remove(tab);travelFilters.remove(tab);
+            if(tab.equals("回忆")){visual.activeBook="";visual.section="瞬间";needle="";wallLimit=24;returnPage=-1;}
         }
-        hit.setOnClickListener(
-                v -> {
-                    if (entry.equals("我的")) {
-                        settings();
-                        return;
-                    }
-                    tab = entry;
-                    if(!entry.equals("记录"))visual.activeBook="";
-                    if (entry.equals("回忆")) visual.section = "瞬间";
-                    render();
-                });
-        tray.addView(
-                hit,
-                separate
-                        ? new LinearLayout.LayoutParams(dp(58), dp(58))
-                        : new LinearLayout.LayoutParams(0, dp(48), 1));
+        previousDock=java.util.Arrays.asList(JournalDock.IDS).indexOf(tab);tab=target;render();restorePosition();
     }
+    void restorePosition(){
+        ScrollView captured=moduleScroll;int y=positions.containsKey(tab)?positions.get(tab):0;
+        captured.post(()->captured.scrollTo(0,y));
+        if(tab.equals("回忆")&&returnPage>=0&&featured.item!=null){
+            int at=returnPage,offset=returnPageScroll;returnPage=-1;featured.open(at);
+            JournalReader shown=featured.reader;if(shown!=null)shown.scroll.post(()->shown.scroll.scrollTo(0,offset));
+        }
+    }
+    void endComposer(){tab=composerFrom;render();restorePosition();}
 
-    String draftKey(){return visual.activeBook.isEmpty()?"draft":"draft:"+visual.activeBook;}
+    String draftBook(){return composerFrom.equals("回忆")?visual.activeBook:"";}
+    String draftKey(){return draftBook().isEmpty()?"draft":"draft:"+draftBook();}
 
     void showComposer() {
         LinearLayout shell = box(1);
@@ -362,8 +351,8 @@ public final class MainActivity extends Activity {
         scroll.addView(inside);
         shell.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
         draft = read(db.get(owner, draftKey(), "{}"));
-        JSONObject active=db.books.find(owner,visual.activeBook);
-        if(active!=null) { put(draft,"book",val(active,"title"));put(draft,"book_id",visual.activeBook); }
+        JSONObject active=db.books.find(owner,draftBook());
+        if(active!=null) { put(draft,"book",val(active,"title"));put(draft,"book_id",draftBook()); }
         selectedFile = val(draft, "file");
         mime = val(draft, "mime");
         place = mood = companions = date = book = null;
@@ -429,8 +418,7 @@ public final class MainActivity extends Activity {
                 false,
                 () -> {
                     stopRecording(true);
-                    tab = "回忆";
-                    render();
+                    endComposer();
                 });
         shell.addView(bottom);
         Dialog d = new Dialog(this);
@@ -447,8 +435,7 @@ public final class MainActivity extends Activity {
                     sheet = null;
                     if (!isFinishing() && !isDestroyed()) {
                         stopRecording(true);
-                        tab = "回忆";
-                        render();
+                        endComposer();
                     }
                 });
         d.show();
@@ -542,7 +529,7 @@ public final class MainActivity extends Activity {
                                 val(draft, "date"),
                                 false),
                 journal = field(p, "手账", "日常手账", val(draft, "book"), false);
-        if(!visual.activeBook.isEmpty())journal.setEnabled(false);
+        if(!draftBook().isEmpty())journal.setEnabled(false);
         link(p, "使用设备定位", () -> requestLocation());
         if (mime.equals("image/jpeg") && !selectedFile.isEmpty())
             link(p, "查看照片拍摄信息", () -> exifCandidate(when));
@@ -686,16 +673,15 @@ public final class MainActivity extends Activity {
             toast("请核对日期格式，也可填写「未知」");
             return;
         }
-        if(!visual.activeBook.isEmpty()) {
-            JSONObject selected=db.books.find(owner,visual.activeBook);
+        if(!draftBook().isEmpty()) {
+            JSONObject selected=db.books.find(owner,draftBook());
             if(selected==null || "viewer".equals(val(selected,"role"))){toast("当前手账不可写，草稿已保留");return;}
-            put(d,"book_id",visual.activeBook);
+            put(d,"book_id",draftBook());
         }
         db.save(owner, uuid(), d, true);
         db.set(owner, draftKey(), "{}");
         details = false;
-        tab = "回忆";
-        render();
+        endComposer();
         toast("片刻已私密保存在本机");
         sync(false);
     }
@@ -1253,7 +1239,7 @@ public final class MainActivity extends Activity {
                 });
         link(
                 p,
-                "外观  ·  " + prefs.getString("theme", "系统"),
+                "外观  ·  " + prefs.getString("theme", "深色"),
                 () -> {
                     dialog.dismiss();
                     new InteriorDialog(this)
@@ -1467,7 +1453,7 @@ public final class MainActivity extends Activity {
 
     // Travel and companion screens use the same versioned backend as the WeChat client.
     void travel() {
-        NativeServices.travel(this);
+        travelSurface=new NativeTravel(this);travelSurface.restore(travelFilters.get(tab));travelSurface.draw();
     }
 
     void assistant() {

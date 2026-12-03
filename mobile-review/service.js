@@ -520,6 +520,6 @@ window.CommerceService=(()=>{
   const o=itemBy(id);if(!o)return false;
   const c={...taskOptions(main),area:'service',tab:'browse',setTab:t=>switchTo('service',t,'all')};ctx=c;detail(c,o,back);return true;
  }
- return {axes,select,render,search,openItem};
+ return {axes,select,render,search,openItem,resetBrowse(){Object.assign(nav,{group:'all',mode:'catalog',mineGroup:'all',filter:'all'})}};
 })();
 

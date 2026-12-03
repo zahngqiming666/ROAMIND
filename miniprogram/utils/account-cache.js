@@ -1,7 +1,7 @@
 const sha256=require('./sha256');
 const blockedKey=owner=>'youxin:account-blocked:v1:'+owner;
 const terminal=error=>['ACCOUNT_DELETION_DUE','ACCOUNT_DELETED'].includes(error?.code);
-const prefixes=['youxin:journey-covers:v1:','youxin:journey-offline:v1:','youxin:journey-draft:v1:','youxin:journey-media:v1:','youxin:journey-services:v1:','youxin:journey-sharing:v1:','youxin:memory-operations:v1:','youxin:journey-plan:operations:v1:','youxin-dialogue-v2:','youxin:ai-read:v1:','youxin:city-consent:v1:'];
+const prefixes=['youxin:edition-plans:v1:','youxin:journey-covers:v1:','youxin:journey-offline:v1:','youxin:journey-draft:v1:','youxin:journey-media:v1:','youxin:journey-services:v1:','youxin:journey-sharing:v1:','youxin:memory-operations:v1:','youxin:journey-plan:operations:v1:','youxin-dialogue-v2:','youxin:ai-read:v1:','youxin:city-consent:v1:'];
 function boundOwner(options={}){const app=getApp().globalData;if(options.owner)return options.owner;if(app.customer?.id)return app.customer.id;const saved=wx.getStorageSync('youxin:journey-identity:v1'),token=app.token;if(token&&saved?.session===sha256(Uint8Array.from(Array.from(token).map(x=>x.charCodeAt(0)))))return saved.owner;return null}
 function purgeAccount(owner){
  if(!owner)return;const activeOwner=boundOwner();try{wx.setStorageSync(blockedKey(owner),true)}catch{}

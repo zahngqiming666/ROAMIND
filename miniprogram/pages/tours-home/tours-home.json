@@ -1,3 +1,8 @@
 {
-  "navigationBarTitleText": "跟团"
+  "navigationBarTitleText": "旅行社线路",
+  "navigationBarBackgroundColor": "#192c23",
+  "navigationBarTextStyle": "white",
+  "usingComponents": {
+    "journey-dock": "/custom-tab-bar/index"
+  }
 }

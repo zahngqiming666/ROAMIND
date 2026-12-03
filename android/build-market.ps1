@@ -19,7 +19,7 @@ try {
     New-Item -ItemType Directory -Force -Path $OutputDir | Out-Null
     $suffix = if ($env:ROAMIND_STORE_FILE) {'signed'} else {'unsigned'}
     $apk = if ($suffix -eq 'signed') {'app-release.apk'} else {'app-release-unsigned.apk'}
-    Copy-Item -LiteralPath 'app\build\outputs\bundle\release\app-release.aab' -Destination (Join-Path $OutputDir "ROAMIND-2.0.4-market-$suffix.aab")
-    Copy-Item -LiteralPath "app\build\outputs\apk\release\$apk" -Destination (Join-Path $OutputDir "ROAMIND-2.0.4-market-$suffix.apk")
+    Copy-Item -LiteralPath 'app\build\outputs\bundle\release\app-release.aab' -Destination (Join-Path $OutputDir "ROAMIND-2.0.6-market-$suffix.aab")
+    Copy-Item -LiteralPath "app\build\outputs\apk\release\$apk" -Destination (Join-Path $OutputDir "ROAMIND-2.0.6-market-$suffix.apk")
 } finally { Pop-Location }
 
