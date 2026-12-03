@@ -55,7 +55,7 @@ registerPage({
     if(!this.data.username.trim()||!this.data.password)throw Error('请输入用户名和密码');
     const result=await api.request('/auth/'+mode,'POST',{username:this.data.username.trim(),password:this.data.password},false,false);
     if(!result.token||!result.customer?.id)throw Error('服务返回的账号信息不完整');
-    wx.setStorageSync('youxin-session',result.token);wx.removeStorageSync('youxin-signed-out');app.token=result.token;app.customer=result.customer;app.signedOut=false;
+    require('../../utils/storage-policy').initialize(result.customer.id);wx.setStorageSync('youxin-session',result.token);wx.removeStorageSync('youxin-signed-out');app.token=result.token;app.customer=result.customer;app.signedOut=false;
    }
    this.setData({password:'',status:'已登录。设备访客手记仍保存在原空间。',connected:true});await this.refreshGuest();
   }catch(error){this.setData({status:error.message});}finally{this.setData({busy:false});}

@@ -1,0 +1,10 @@
+<page-meta page-style="{{appearanceStyle}}"/>
+<view class="tool">
+ <view class="tool-head"><text class="section-name">我的游心</text><text class="title">手账与存储</text></view>
+ <view class="storage-card"><text>这台设备</text><text class="quantity">{{localBooks}} <text>册手账</text></text><text class="sub">小程序数据 {{used}} · 媒体文件另计</text></view>
+ <view class="panel"><view class="item"><view><text>自动同步片刻</text><text class="sub">{{pending}} 条待同步 · {{connected?'账号已连接':'尚未连接账号'}}</text></view><switch color="#947950" checked="{{automatic}}" bindchange="toggle"/></view><text class="help">在本机先保存；开启后，打开回忆时同步到自己的账号。手账排版本保存在这台设备。</text></view>
+ <view class="panel"><button class="item backup" bindtap="backup" disabled="{{busy||!localBooks}}">备份手账排版与页内媒体　↗</button><button class="item backup" bindtap="restore" disabled="{{busy}}">从微信文件恢复副本　›</button><text class="help">可保存自己排版的书页和页内附件。备份不会发布到线上。</text></view>
+ <navigator class="item link" url="/pages/connection/settings"><text>账号与连接</text><text>›</text></navigator>
+ <navigator class="item link" url="/pages/companion/settings?mode=settings"><text>AI 模型与记忆授权</text><text>›</text></navigator>
+ <text wx:if="{{notice}}" class="help" role="status">{{notice}}</text>
+</view>

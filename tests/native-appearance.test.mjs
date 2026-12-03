@@ -20,7 +20,7 @@ test('native manual choice persists, ignores system appearance and resumes lates
  assert.throws(()=>f.controller.setPreference('invalid'),/appearance/i);
 });
 test('native no-theme and unavailable storage remain usable with readable fallback',()=>{
- const f=fixture({noTheme:true,blocked:true});f.controller.start();assert.equal(f.controller.snapshot().appearance,'light');assert.equal(f.controller.setPreference('dark'),false);assert.equal(f.controller.snapshot().appearance,'dark');assert.match(f.controller.snapshot().appearanceStyle,/--ui-bg:#161917/);
+ const f=fixture({noTheme:true,blocked:true});f.controller.start();assert.equal(f.controller.snapshot().appearance,'light');assert.equal(f.controller.setPreference('dark'),false);assert.equal(f.controller.snapshot().appearance,'dark');assert.match(f.controller.snapshot().appearanceStyle,/--ui-bg:#11231e/);
 });
 test('native cold launch restores a manual device choice regardless of OS mode',()=>{
  const f=fixture({stored:'light',theme:'dark'});f.controller.start();assert.equal(f.controller.snapshot().appearancePreference,'light');assert.equal(f.controller.snapshot().appearance,'light');f.system('dark');assert.equal(f.controller.snapshot().appearance,'light');
@@ -36,7 +36,7 @@ test('native lifecycle keeps existing methods, updates visible pages and release
  assert.equal(base.onLoad.toString().includes('appearance'),false);f.controller.dispose();assert.equal(f.listeners.size,0);
 });
 test('native chrome remains explicit in manual mode after OS theme events',()=>{
- const f=fixture();f.controller.start();f.controller.setPreference('dark');f.system('light');assert(f.chrome.some(x=>x.frontColor==='#ffffff'&&x.backgroundColor==='#161917'));assert.equal(f.chrome.at(-1).backgroundColor,'#161917');
+ const f=fixture();f.controller.start();f.controller.setPreference('dark');f.system('light');assert(f.chrome.some(x=>x.frontColor==='#ffffff'&&x.backgroundColor==='#11231e'));assert.equal(f.chrome.at(-1).backgroundColor,'#11231e');
 });
 test('all native routes register appearance and have inherited page tokens including includes',()=>{
  const root=new URL('../miniprogram/',import.meta.url),app=JSON.parse(fs.readFileSync(new URL('app.json',root)));assert.equal(app.darkmode,true);assert.equal(app.themeLocation,'theme.json');

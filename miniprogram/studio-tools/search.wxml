@@ -1,0 +1,8 @@
+<page-meta page-style="{{appearanceStyle}}"/>
+<view class="tool">
+ <view class="tool-head"><text class="section-name">{{section}}</text><text class="title">搜索{{section}}</text></view>
+ <view class="searchbox"><input value="{{term}}" bindinput="type" bindconfirm="submit" maxlength="100" confirm-type="search" placeholder="{{hint}}" placeholder-class="placeholder"/><button bindtap="submit">搜索</button></view>
+ <view class="suggest"><button wx:for="{{suggestions}}" wx:key="*this" data-term="{{item}}" bindtap="suggest">{{item}}</button></view>
+ <text wx:if="{{term}}" class="status" role="status">{{rows.length?rows.length+' 个结果':'没有找到相关内容'}}{{loading?' · 正在查找':''}}</text><text wx:if="{{notice}}" class="help" role="status">{{notice}}</text>
+ <button wx:for="{{rows}}" wx:key="key" class="item result" data-index="{{index}}" bindtap="open"><view><text>{{item.title}}</text><text class="sub">{{item.subtitle}}</text></view><text class="trail">›</text></button>
+</view>

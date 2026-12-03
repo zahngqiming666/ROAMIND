@@ -3,10 +3,10 @@ const STORAGE_KEY='youxin:appearance';
 const modes=['system','light','dark'];
 const palettes={
  light:{bg:'#f5f2eb',surface:'#eee9e0',raised:'#fcfaf6',text:'#161917',muted:'#625f57',line:'#dcd6cc',accent:'#ab3733','on-accent':'#ffffff',danger:'#a33e30','danger-bg':'#fff1ec','paper-stock':'#f3e5ad','paper-handled':'#efdfa9','paper-old':'#e9d6a3','paper-aged':'#e2cc9c','paper-ink':'#282d35','paper-muted':'#59606a','paper-rule':'rgba(123,107,61,.15)'},
- dark:{bg:'#161917',surface:'#252c28',raised:'#29302b',text:'#f5f2eb',muted:'#b9b6ac',line:'#434a44',accent:'#ffaca2','on-accent':'#111111',danger:'#ffada0','danger-bg':'#321e1b','paper-stock':'#24354b','paper-handled':'#28394f','paper-old':'#2d3e53','paper-aged':'#34455a','paper-ink':'#f4ead0','paper-muted':'#c2c9cc','paper-rule':'rgba(202,209,221,.14)'}
+ dark:{bg:'#11231e',surface:'#1b322b',raised:'#263e35',text:'#f4eddf',muted:'#bccac0',line:'#40574d',accent:'#e4c797','on-accent':'#15291f',danger:'#ffada0','danger-bg':'#321e1b','paper-stock':'#24354b','paper-handled':'#28394f','paper-old':'#2d3e53','paper-aged':'#34455a','paper-ink':'#f4ead0','paper-muted':'#c2c9cc','paper-rule':'rgba(202,209,221,.14)'}
 };
-function createAppearanceController(api){
- let preference='system',system='light',started=false;const subscribers=new Set();
+function createAppearanceController(api, defaultPreference='system'){
+ let preference=defaultPreference,system='light',started=false;const subscribers=new Set();
  function readSystem(){try{const value=api.getAppBaseInfo?.().theme||api.getSystemInfoSync?.().theme;if(value==='dark'||value==='light')system=value}catch{}}
  function snapshot(){const appearance=preference==='system'?system:preference,p=palettes[appearance];return {appearance,appearancePreference:preference,appearanceStyle:Object.entries(p).map(([k,v])=>'--ui-'+k+':'+v).join(';')+';background-color:'+p.bg+';color:'+p.text+';',appearanceAccent:p.accent}}
  function applyChrome(){const state=snapshot(),p=palettes[state.appearance];try{api.setNavigationBarColor?.({frontColor:state.appearance==='dark'?'#ffffff':'#000000',backgroundColor:p.bg,fail(){}})}catch{}try{api.setBackgroundColor?.({backgroundColor:p.bg,backgroundColorTop:p.bg,backgroundColorBottom:p.bg,fail(){}})}catch{}}
@@ -21,7 +21,7 @@ function createAppearanceController(api){
  };
 }
 let shared;
-function getAppearance(){if(!shared){shared=createAppearanceController(typeof wx==='undefined'?{}:wx);shared.start()}return shared}
+function getAppearance(){if(!shared){shared=createAppearanceController(typeof wx==='undefined'?{}:wx,'dark');shared.start()}return shared}
 function withAppearance(base,controller){
  const current=()=>controller||getAppearance();
  function attach(){if(this.appearanceUnsubscribe)return;const appearance=current();appearance.start();this.appearanceUnsubscribe=appearance.subscribe(state=>{this.setData(state);this.getTabBar?.()?.setData(state)})}

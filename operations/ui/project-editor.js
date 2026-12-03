@@ -29,8 +29,8 @@ export function projectEditor({item,supplier,role}, {esc,statusText,formField}) 
     <section class="field-section"><h3>到访信息</h3><div class="field-pair">${field('address')}${field('hours')}</div>${field('transport')}</section>
     <section class="field-section"><h3>封面与署名</h3><label>上传项目封面<input type="file" accept="image/jpeg,image/png,image/webp" data-cover-file></label><img data-cover-preview alt="草稿封面预览" hidden><label>摄影者或授权来源<input data-cover-credit maxlength="200"></label><label class="check-line"><input type="checkbox" data-cover-rights>已获授权在项目介绍中公开此图</label><button type="button" class="text-action" data-cover-remove>清除上传封面</button><details class="source-field"><summary>使用站内已授权图片</summary>${field('image')}</details></section>
   </fieldset>${editable?'<div class="form-commit"><button class="primary">保存草稿</button></div>':''}</form>
-  <article id="guest-preview" class="guest-preview" aria-label="尚未发布的旅客视图预览" hidden></article>
-  </div><section class="publication-panel"><h3>发布管理</h3><h2 class="stage">${esc(statusText(stage))}</h2>
+
+  </div><section class="publication-panel"><h3>旅客端预览</h3><article id="guest-preview" class="guest-preview" aria-label="尚未发布的旅客视图预览"></article><h3>发布管理</h3><h2 class="stage">${esc(statusText(stage))}</h2>
   <p>${item?.published?'有已审核的公开版本。':'暂未对外展示。'}</p>${item?.review_note?'<p>'+esc(item.review_note)+'</p>':''}
   <div class="publish-actions">${review.map(([key,label],i)=>'<button class="'+(i===0?'primary':'')+'" data-review="'+key+'">'+label+'</button>').join('')}</div>
   ${role==='admin'?'<div class="org-action"><button id="newSupplier" type="button">新增企业</button></div>':''}</section></div>`;
@@ -39,10 +39,7 @@ export function projectEditor({item,supplier,role}, {esc,statusText,formField}) 
 export function wireProjectPreview({esc}) {
   const form=document.getElementById('profile'), preview=document.getElementById('guest-preview');
   const buttons=document.querySelectorAll('.project-mode [data-mode]');
-  for(const button of buttons)button.addEventListener('click',()=>{
-    const reading=button.dataset.mode==='preview';
-    for(const choice of buttons)choice.setAttribute('aria-pressed',String(choice===button));
-    if(reading){
+  function render() {
       const val=name=>form.elements.namedItem(name)?.value.trim()||'';
       const cover=form.querySelector('[data-cover-preview]');
       const photo=!cover.hidden&&cover.getAttribute('src')||sourceOf({image:val('image')});
@@ -51,8 +48,17 @@ export function wireProjectPreview({esc}) {
       preview.innerHTML=(photo?'<figure><img src="'+esc(photo)+'" alt="项目摄影封面">'+(credit?'<figcaption>'+esc(credit)+'</figcaption>':'')+'</figure>':'')+
         '<small>'+esc(val('destination'))+'</small><h2>'+esc(val('name')||'未命名项目')+'</h2><p>'+esc(val('overview'))+'</p>'+
         text('在地体验',val('experiences'))+text('营业时间',val('hours'))+text('到访地址',val('address'))+text('到访交通',val('transport'));
-    }
-    form.hidden=reading;preview.hidden=!reading;
+  }
+  render();
+  form.addEventListener('input',render);
+  const image=form.querySelector('[data-cover-preview]');
+  new MutationObserver(render).observe(image,{attributes:true,attributeFilter:['src','hidden']});
+  for(const button of buttons)button.addEventListener('click',()=>{
+    const reading=button.dataset.mode==='preview';
+    for(const choice of buttons)choice.setAttribute('aria-pressed',String(choice===button));
+    form.hidden=reading;
+    preview.closest('.project-layout').classList.toggle('reading-preview',reading);
+    render();
+    if(reading)preview.scrollIntoView({block:'nearest',behavior:'smooth'});
   });
 }
-

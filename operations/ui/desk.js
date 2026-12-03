@@ -7,7 +7,7 @@ const views={featured:'手机端精选手账',work:'业务工作台',profile:'�
 const kinds={task:'供应商待办',visit:'到访核销',departure:'团期',resource:'体验资源',review:'服务反馈',inquiry:'预约咨询',enrollment:'跟团报名'};
 const statuses={awaiting_response:'待回复',submitted:'已提交',open:'开放报名',closed:'已关闭',confirmed:'已确认',fulfilling:'履约中',completed:'已完成',cancelled:'已取消',reviewed:'已评价',pending_inquiry:'待询价',awaiting_supplier:'待供应商确认',bookable:'可申请预订',consultation:'可咨询',draft:'草稿',review:'待审核',returned:'已退回',published:'已发布',hidden:'已隐藏',processing:'处理中',agency_confirmed:'旅行社已确认',ordered:'已建单',active:'已核验',pending:'待核验',suspended:'已暂停',rejected:'已拒绝',unverified:'待核验',available:'可用',needs_info:'待补充'};
 const statusText=x=>x==='pending_tasks'?'待处理':statuses[x]||x;
-const state={view:'work',tenant:'',me:null,work:null,profile:null,q:'',kind:'',status:'',offset:0,serial:0,cols:{day:true,amount:true,status:true},theme:localStorage.getItem('roamind.ops.theme')||'system'};
+const state={view:'work',tenant:'',me:null,work:null,profile:null,q:'',kind:'',status:'',offset:0,serial:0,cols:{day:true,amount:true,status:true},theme:localStorage.getItem('roamind.ops.theme')||'dark'};
 const pending=new Map();
 function theme(){
  document.documentElement.dataset.theme=state.theme;
