@@ -10,8 +10,9 @@ const sample=[
 ];
 const gallery=[sample[0],sample[1],sample[3],{...sample[4],kind:'photo',poster:art+'demo-erhai-shore.webp'}];
 function privateMoment(row){
- const media=row.media_preview||{};
- return {id:row.id,owned:true,kind:media.isLive?'live':(media.kind||'text'),mediaId:media.id||media.localId||'',motionBytes:media.isLive?media.metadata?.motion_bytes:0,date:row.local_date||String(row.occurred_at||row.created_at||'').slice(0,10),time:(row.occurred_at||'').slice(11,16),place:row.place_name||row.city||'',title:row.title||row.display_title||'',text:row.text||row.display_text||'',poster:media.posterPath||(media.kind==='image'?media.path:'')||'',path:media.path||'',journey:row.journey_title||'',leaf:0};
+ const media=row.media_preview||{},date=row.local_date||String(row.occurred_at||row.created_at||'').slice(0,10);
+ const age=Math.max(0,(Date.now()-Date.parse(date+'T00:00:00'))/86400000);
+ return {id:row.id,owned:true,patina:age>365?'old':age>90?'worn':age>30?'soft':'fresh',kind:media.isLive?'live':(media.kind||'text'),mediaId:media.id||media.localId||'',motionBytes:media.isLive?media.metadata?.motion_bytes:0,date:row.local_date||String(row.occurred_at||row.created_at||'').slice(0,10),time:(row.occurred_at||'').slice(11,16),place:row.place_name||row.city||'',title:row.title||row.display_title||'',text:row.text||row.display_text||'',poster:media.posterPath||(media.kind==='image'?media.path:'')||'',path:media.path||'',journey:row.journey_title||'',leaf:0};
 }
 Component({
  properties:{moments:{type:Array,value:[]},journeys:{type:Array,value:[]}},
