@@ -70,7 +70,7 @@ export async function stageClient(dir){
   await mkdir(path.join(dest,'art'),{recursive:true});
   const credits=await read('art/旅行影像来源.html');
   await writeFile(path.join(dest,'credits.html'),credits);
-  const sources=[...new Set([...credits.matchAll(/href="(https:\/\/[^"]+)"/g)].map(m=>m[1].replaceAll('&amp;','&')))];
+  const sources=[...new Set([...credits.matchAll(/href="(https:\/\/[^"]+)"/g)].map(m=>new URL(m[1].replaceAll('&amp;','&')).href))];
   await writeFile(path.join(dest,'credit-links.json'),JSON.stringify(sources));
   const art=JSON.parse(await read('art/manifest.json'));
   for(const filename of new Set(Object.values(art))){
@@ -97,3 +97,4 @@ export async function stageClient(dir){
       .replace('<script>__SCRIPT__</script>','<script src="/client.js"></script>');
   await writeFile(path.join(dest,'index.html'),html);
 }
+
