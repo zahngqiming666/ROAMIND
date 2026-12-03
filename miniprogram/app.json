@@ -172,8 +172,7 @@
     "pages/journey/journey": {
       "network": "all",
       "packages": [
-        "field",
-        "travel-folio"
+        "field"
       ]
     },
     "pages/services-home/services-home": {
