@@ -1,1 +1,1 @@
-<include src="../services/services.wxml"/>
+<include src="../../components/market-stage/index.wxml"/>

@@ -1,8 +1,1 @@
-{
-  "navigationBarTitleText": "在地行家",
-  "navigationBarBackgroundColor": "#192c23",
-  "navigationBarTextStyle": "white",
-  "usingComponents": {
-    "journey-dock": "/custom-tab-bar/index"
-  }
-}
+{"navigationStyle":"custom","navigationBarTitleText":"在地行家","navigationBarTextStyle":"white","disableScroll":true}

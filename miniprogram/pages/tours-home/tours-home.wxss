@@ -1,1 +1,1 @@
-@import "../tours/tours.wxss";
+@import "../../components/market-stage/index.wxss";
