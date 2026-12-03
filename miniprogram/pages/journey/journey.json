@@ -2,5 +2,7 @@
   "navigationBarTitleText": "回忆",
   "usingComponents": {
     "edition-home": "/components/edition-home/index"
-  }
+  },
+  "navigationStyle": "custom",
+  "navigationBarTextStyle": "white"
 }

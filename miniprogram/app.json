@@ -62,7 +62,8 @@
     }
   },
   "requiredPrivateInfos": [
-    "getLocation"
+    "getLocation",
+    "chooseLocation"
   ],
   "sitemapLocation": "sitemap.json",
   "style": "v2",
@@ -143,13 +144,36 @@
       "pages": [
         "credits"
       ]
+    },
+    {
+      "root": "field",
+      "name": "field",
+      "pages": [
+        "book"
+      ]
+    },
+    {
+      "root": "market",
+      "name": "market",
+      "pages": [
+        "assets"
+      ]
+    },
+    {
+      "root": "studio-tools",
+      "name": "studio-tools",
+      "pages": [
+        "search",
+        "settings"
+      ]
     }
   ],
   "preloadRule": {
     "pages/journey/journey": {
       "network": "all",
       "packages": [
-        "pages/journey-memory"
+        "field",
+        "travel-folio"
       ]
     },
     "pages/services-home/services-home": {

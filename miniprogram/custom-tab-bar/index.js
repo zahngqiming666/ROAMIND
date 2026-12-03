@@ -37,6 +37,7 @@ Component({
       const from = sectionOf(page);
       if (index === from && item.path === '/' + page.route) {
         forgetPage(index);
+        page.resetMarketState?.();
         page.resetNavigationHome?.();
         wx.pageScrollTo({scrollTop:0, duration:0});
         return;
@@ -52,6 +53,7 @@ Component({
           const root = currentPage();
           if ('/' + root?.route !== item.path) return;
           if (from === index) {
+            root.resetMarketState?.();
             root.resetNavigationHome?.();
             wx.pageScrollTo({scrollTop:0,duration:0});
           } else if (destination) {

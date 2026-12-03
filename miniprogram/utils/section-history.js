@@ -1,6 +1,7 @@
 const {destinations} = require('./navigation');
 const details = {
   'folio/read': [0,['edition','revision']],
+  'field/book': [0,['id','journey']],
   'folio/plan': [0,['id']],
   'pages/services/services': [1,['mode','id','type']],
   'pages/tours/tours': [2,['mode','id']]

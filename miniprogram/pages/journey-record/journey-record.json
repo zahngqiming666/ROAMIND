@@ -1,3 +1,5 @@
 {
-  "navigationBarTitleText": "记下这一刻"
+  "navigationBarTitleText": "记下这一刻",
+  "navigationStyle": "custom",
+  "navigationBarTextStyle": "white"
 }

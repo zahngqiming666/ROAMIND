@@ -1,7 +1,7 @@
 <page-meta page-style="{{appearanceStyle}}"/>
 <import src="../../components/gallery-header.wxml"/>
 <import src="journey-wall.wxml"/>
-<edition-home wx:if="{{view==='library'&&!privateLibrary}}" id="edition-home" bind:archive="openPrivateLibrary"/>
+<edition-home wx:if="{{view==='library'&&!privateLibrary}}" id="edition-home" moments="{{moments}}" journeys="{{journeys}}" bind:openmoment="editionMoment"/>
 <button wx:if="{{view==='library'&&privateLibrary}}" bindtap="backToEdition" class="edition-back">‹ 回忆</button>
 <view wx:if="{{view!=='library'||privateLibrary}}" class="jx jx-app {{reducedMotion?'jx-reduced':''}} jx-view-{{view}}">
 
