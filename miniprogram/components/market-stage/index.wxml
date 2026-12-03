@@ -1,3 +1,4 @@
+<page-meta page-style="{{appearanceStyle}}"/>
 <view class="mk-frame" style="padding-top:{{safeTop}}px">
  <image wx:if="{{assets}}" class="mk-background" src="/market/art/bg.webp" mode="scaleToFill"/>
  <view class="mk-header" style="padding-right:{{safeRight}}px">

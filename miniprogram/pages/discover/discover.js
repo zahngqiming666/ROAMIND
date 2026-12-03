@@ -1,2 +1,1 @@
-const controller=require('../../utils/controller');
-require('../../utils/appearance').registerPage(controller('discover'));
+require('../../utils/appearance').registerPage({ onLoad(){wx.switchTab({url:'/pages/services-home/services-home'})} });

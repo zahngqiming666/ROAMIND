@@ -1,1 +1,1 @@
-require('../../utils/appearance').registerPage(require('../../utils/home')());
+require('../../utils/appearance').registerPage({ onLoad(){wx.switchTab({url:'/pages/journey/journey'})} });

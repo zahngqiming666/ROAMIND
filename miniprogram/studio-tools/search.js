@@ -19,7 +19,7 @@ function privateRows(owner) {
     const rows = data.items('moment').filter(m=>m.author_id===owner).map(m=>result('moment:'+m.id,m.text||m.emotion||'旅行片刻',
       [m.local_date||m.occurred_at,m.place?.name||m.place?.city].filter(Boolean).join(' · '),'/pages/journey-record/journey-record?moment_id='+encode(m.id)));
     for (const j of data.items('journey').filter(x=>x.customer_id===owner)) rows.push(result('journey:'+j.id,j.title||'我的手账',j.destination||'旅行手账',
-      '/pages/journeys/journeys?journey_id='+encode(j.id),[j.start_date]));
+      '/field/book?id='+encode(j.local_id||j.id),[j.start_date]));
     for (const j of library.list(owner)) rows.push(result('plan:'+j.id,j.title,'行程安排','/folio/plan?id='+encode(j.id),j.destinations||[]));
     for (const j of require('../utils/field-books').list()) rows.push(result('field:'+j.id,j.title,'旅行手账','/field/book?id='+encode(j.id),[j.date,...(j.places||[])]));
     return rows;
@@ -61,16 +61,9 @@ require('../utils/appearance').registerPage({
           if(card.local)demoPages.forEach(([title,sub],index)=>{const row=result('demo:'+index,title,sub,url+'&page='+index,['滇西慢行']);if(match(row,q))rows.push(row);});
         }
       } else {
-        const base=getApp().globalData.apiBase||'';
-        const local=require('../utils/edition-preview') && wx.getAccountInfoSync?.().miniProgram?.envVersion==='develop' && !/^https:\/\//i.test(base) && !wx.getStorageSync('roamind:gateway');
-        if(local) {
-          const catalog=require('../utils/market-catalog');
-          rows=(this.scope==='service'?catalog.services:catalog.tours).map(x=>marketRow(this.scope,x)).filter(row=>match(row,q));
-        } else {
-          const endpoint=this.scope==='tour'?'/tours':'/catalog/search';
-          const res=await api.request(endpoint+'?q='+encode(q),'GET',undefined,false);
-          rows=(res.items||[]).map(x=>marketRow(this.scope,x));
-        }
+        const market=require('../utils/market-model');
+        const catalogue=market.edition()?market.demo(this.scope):await market.live(this.scope);
+        rows=catalogue.map(x=>marketRow(this.scope,x)).filter(row=>match(row,q));
       }
       if(active()&&library.scope()===owner)this.setData({rows,owner});
     } catch(e){if(active())this.setData({notice:e.message});}

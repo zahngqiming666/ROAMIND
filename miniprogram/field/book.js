@@ -8,7 +8,7 @@ const extras={
  'demo-town':{title:'古镇的慢信',date:'2026-09-06',places:['沙溪','剑川'],theme:'town',pages:[{title:'走进沙溪',photo:'/field/shaxi.webp',text:'风从巷口走进来，脚步也慢了一些。'},{title:'喜洲来信',photo:'/field/demo-xizhou.webp',text:'把桥下的日光，夹进今天的手账。'}]}
 };
 function timeTop(){return (wx.getWindowInfo?.().statusBarHeight||24)+37;}
-Page({
+require('../utils/appearance').registerPage({
  data:{mode:'read',title:'',date:'',destination:'',theme:'lake',coverOpen:false,pending:'lake',names:store.names,themes:store.themes,spread:false,page:0,pages:[],visible:[],safe:60,error:'',editor:false,layout:'ruled',text:'',headline:'',sticker:'',sheet:'',inkPaths:[]},
  onLoad(q){this.q=q;this.owner=library.scope();this.cached=offline({api,getOwner:()=>library.scope()});this.setData({safe:timeTop()});
    if(q.create==='1'){this.setData({mode:'create',date:store.date()});return;}

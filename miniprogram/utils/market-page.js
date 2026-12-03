@@ -10,7 +10,8 @@ const customModes=[{id:'day',title:'只安排一天',sub:'接送、向导和体�
 module.exports=function market(area){
  const isTour=area==='tour';
  return {
- data:{area,isTour,scene:'',activePrimary:isTour?'all':'browse',activeSecond:isTour?'all':'catalog',activeRail:'all',cities:shownCities,customModes,peopleOptions:[1,2,3,4,5,6,7,8],projects:m.catalogue.projects.map(p=>({...p,photo:m.art(p.image)})),hero:0,day:0,series:0,assets:false,safeRight:92,safeTop:22},
+ data:{isMainTab:true,area,isTour,scene:'',activePrimary:isTour?'all':'browse',activeSecond:isTour?'all':'catalog',activeRail:'all',cities:shownCities,customModes,peopleOptions:[1,2,3,4,5,6,7,8],projects:m.catalogue.projects.map(p=>({...p,photo:m.art(p.image)})),hero:0,day:0,series:0,assets:false,safeRight:92,safeTop:22},
+ load(){return this.onShow()},
  onLoad(){this.stack=[];this.rows=[];this.userKey='';this.setData({safeTop:wx.getWindowInfo?.().statusBarHeight||wx.getSystemInfoSync?.().statusBarHeight||22});const rect=wx.getMenuButtonBoundingClientRect?.();const width=wx.getWindowInfo?.().windowWidth;if(rect&&width)this.setData({safeRight:Math.max(84,width-rect.left+8)});
   if(wx.loadSubpackage)wx.loadSubpackage({name:'market',success:()=>this.setData({assets:true}),fail:()=>this.setData({assets:true})});else this.setData({assets:true});
  },
