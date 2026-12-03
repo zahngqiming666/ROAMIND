@@ -1,0 +1,42 @@
+/* The background reaches the glass. All four edges of the interactive shell
+   and each top-layer dialog use the same usable viewport. */
+:root{
+ --device-top:env(safe-area-inset-top,0px);
+ --device-right:env(safe-area-inset-right,0px);
+ --device-bottom:env(safe-area-inset-bottom,0px);
+ --device-left:env(safe-area-inset-left,0px);
+ --visible-top:max(var(--device-top),var(--visual-top,0px));
+ --visible-bottom:max(var(--device-bottom),var(--visual-bottom,0px));
+ --usable-width:calc(100vw - var(--device-left) - var(--device-right));
+ --usable-height:calc(100dvh - var(--visible-top) - var(--visible-bottom));
+}
+#liteApp{padding:var(--device-top) var(--device-right) var(--device-bottom) var(--device-left)}
+#liteApp .lt-head{padding-top:10px}
+#liteApp #liteDock{padding-bottom:8px}
+#liteApp .rr-head{padding-top:0;padding-inline:8px 7px}
+#liteApp .rr-foot{padding-inline:13px 10px}
+#ltDialog[open],#rvDialog[open]{
+ left:var(--device-left);right:var(--device-right);
+ bottom:max(var(--visible-bottom),calc((100dvh - 900px)/2));
+ max-width:var(--usable-width);max-height:min(var(--usable-height),88dvh,795px);
+}
+#ltDialog[data-kind=journal][open]{max-height:min(var(--usable-height),96dvh,920px)}
+#ltDialog[data-kind^=capture][open]{max-width:var(--usable-width);max-height:var(--usable-height)}
+#ltDialog[data-kind^=capture]>header{padding-inline:8px 15px}
+#ltDialog[data-kind^=capture] .cs-foot{padding-bottom:12px}
+#ltDialog[open] #ltSheetBody,#rvDialog[open] #rvForm{scroll-padding-block:12px}
+#ltDialog[data-kind=spread][open],#deckDialog[open],#sourceDialog[open],#placePicker[open],.js-storage[open]{
+ inset:var(--visible-top) var(--device-right) var(--visible-bottom) var(--device-left);
+ margin:auto;max-width:var(--usable-width);max-height:var(--usable-height)
+}
+#placePicker[open],.js-storage[open]{max-width:calc(var(--usable-width) - 24px);max-height:calc(var(--usable-height) - 18px)}
+#deckDialog[open]>header{padding-top:7px}
+#deckDialog[open]>footer{padding-bottom:7px}
+#ltToast{left:calc((100% + var(--device-left) - var(--device-right))/2);bottom:calc(82px + var(--visible-bottom));max-width:min(80vw,var(--usable-width))}
+@media(orientation:landscape) and (max-height:680px){
+ #liteApp .lt-head{padding-top:0}
+ #liteApp .rr-room[data-mode=spread] .rr-viewport{width:min(calc((100cqh - 17px)*1.6 + 10px),calc(100cqw - 124px))}
+ #liteApp .rr-room[data-mode=spread] :is(.rr-head,.rr-foot){padding:0}
+ #liteApp .rr-room[data-mode=spread] .rr-menu{left:calc(var(--device-left) + min(19vw,144px));max-height:calc(var(--usable-height) - 55px)}
+}
+@media(orientation:landscape) and (max-height:520px){#liteApp #liteDock{padding-bottom:2px}}

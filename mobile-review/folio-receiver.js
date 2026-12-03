@@ -1,0 +1,227 @@
+/* Recipient-only route. The reader never mounts the sender's private book in local storage. */
+window.FolioReceiver=(()=>{
+ const idPattern=/^[A-Za-z0-9_-]{6,128}$/;
+ const insideURL=value=>{try{const url=new URL(value,location.href);return url.origin===location.origin&&url.pathname.startsWith('/api/shares/')?url.href:''}catch{return ''}};
+ const source=(value,kind)=>typeof value==='string'?(value.startsWith('data:'+kind+'/')?value:insideURL(value)):'';
+ const arrow=(forward=false)=>'<i aria-hidden="true" class="wxf-arrow'+(forward?' is-forward':'')+'"></i>';
+ const sampleCredits=new Set(['demo-erhai','demo-xizhou','demo-sound','demo-yunnan-birds']);
+ const audioCredits={'demo-sound':'湖岸风声 · 原创合成','demo-yunnan-birds':'云南村边 · 鸟鸣实录'};
+ const mark=()=>'<span class="wxf-mark"><img alt="游心 ROAMIND" src="'+clean(mediaArt.brand)+'"></span>';
+ let root,cleanup=()=>{};
+ function surface(){
+  if(!root){root=document.createElement('main');root.id='wxfReader';document.body.append(root)}
+  document.documentElement.dataset.wxFolio='open';const app=document.getElementById('liteApp');if(app)app.inert=true;
+  cleanup();cleanup=()=>{};root.replaceChildren();root.scrollTop=0;return root;
+ }
+ function copyKey(id){return 'shared:'+id}
+ function copied(id){
+  const key=copyKey(id),found=JourneyBooks.list().find(b=>b.sourcePlan===key);
+  if(found)return found.id;
+  try{
+   const previous=localStorage.getItem('roamind.received-link.'+id);
+   if(previous&&JSON.parse(localStorage.getItem('roamind.journal-studio.v1.'+previous)||'null')?.sourcePlan===key)return previous;
+  }catch{}
+  return null;
+ }
+ function hasArrangement(schedule){return schedule.entries.length>0||schedule.days.some(day=>day.title)}
+ function storeCopy(id,plan){
+  const apply=()=>{
+   const previous=copied(id);if(previous)return previous;
+   const itinerary=ItineraryModel.read(plan);
+   if(!hasArrangement(itinerary))throw Error('这份分享还没有可复制的安排。');
+   const services=plan.services.map(({id,title,provider,place,duration,includes})=>({id,title,provider,place,duration,includes}));
+   const book=JourneyBooks.create({kind:'plan',title:plan.title,startDate:'',destinations:plan.destinations,routes:plan.routes,services,itinerary,sourcePlan:copyKey(id)});
+   if(!book)throw Error('本机没能保存行程安排。请检查存储空间后重试。');
+   try{localStorage.setItem('roamind.received-link.'+id,book.id)}catch{}
+   return book.id;
+  };
+  return navigator.locks?.request?navigator.locks.request('roamind.copy.'+id,apply):Promise.resolve().then(apply);
+ }
+ function openItinerary(id){const url=new URL('/',location.href);url.searchParams.set('plan',id);url.hash='itinerary';location.assign(url.href)}
+ function chat(id,edition){
+  const host=surface(),plan=edition.plan,items=ItineraryModel.read(plan),arrangement=!edition.pages.length&&hasArrangement(items);
+  const summary=arrangement?'行程安排 · '+items.entries.length+' 项':'旅行手账 · '+edition.pages.length+' 页';
+  const media=arrangement?'<span class="wxc-plan-stamp" aria-hidden="true">行程</span>':'<img alt="" src="'+clean(source(edition.cover,'image'))+'">';
+  host.innerHTML='<section class="wxc-shell"><header><span aria-hidden="true">‹</span><h1>微信聊天</h1><span aria-hidden="true">···</span></header>'+
+   '<p class="wxc-notice">聊天卡片 · 审稿模拟</p><div class="wxc-message"><div class="wxc-avatar" aria-hidden="true">旅</div><div><small>旅行搭子</small>'+
+   '<a class="wxc-card" data-wx-open-card href="/s/'+encodeURIComponent(id)+'"><strong>'+clean(plan.title)+'</strong><span class="wxc-body"><em>'+clean(plan.destinations.join(' → '))+'<br>'+summary+'</em>'+media+'</span>'+
+   '<span class="wxc-channel">'+mark()+'<span>游心 · '+(arrangement?'行程安排':'旅行手账')+'</span></span></a></div></div></section>';
+ }
+ function mediaMarkup(page){
+  let motion='';
+  if(page.motion){
+   const m=page.motion,r=m.frame||{},kind=m.kind==='live'?'live':'video',valid=[r.cx,r.cy,r.width,r.height,r.angle].every(Number.isFinite);
+   if(valid&&r.width>0&&r.height>0){
+    const rect='left:'+r.cx/384*100+'%;top:'+r.cy/480*100+'%;width:'+r.width/384*100+'%;height:'+r.height/480*100+'%;transform:translate(-50%,-50%) rotate('+r.angle+'deg)';
+    motion='<div class="wxf-slot" style="'+rect+'"><video data-wxf-motion="'+kind+'" preload="none" playsinline webkit-playsinline '+(kind==='live'?'muted ':'')+'data-src="'+clean(source(m.src,'video'))+'" style="object-fit:'+(r.fit==='contain'?'contain':'cover')+'" hidden></video></div>'+
+     '<img class="wxf-overlay" alt="" src="'+clean(source(m.overlay,'image'))+'" hidden>'+
+     '<button class="wxf-play" style="'+rect+'" data-wxf-play="'+kind+'" aria-label="播放本页'+(kind==='live'?'动态照片':'视频')+'"><span>▶ '+(kind==='live'?'LIVE':'播放')+'</span></button>';
+   }
+  }
+  return '<figure class="wxf-leaf"><img class="wxf-paper" alt="'+clean(page.title||'旅行手账书页')+'" loading="lazy" src="'+clean(source(page.image,'image'))+'">'+motion+'</figure>';
+ }
+ function reader(id,edition,initial=0,tab='book'){
+  const host=surface(),{plan,pages}=edition,total=pages.length;
+  const prev=copied(id),schedule=ItineraryModel.read(plan),available=hasArrangement(schedule),planOnly=!total&&available;
+  const bookmark='roamind.folio-position.'+id;
+  let lastRead=0;
+  try{const page=Number(localStorage.getItem(bookmark));if(Number.isInteger(page)&&page>0&&page<=total)lastRead=page}catch{}
+  const openLabel=()=>lastRead?'继续读第 '+lastRead+' 页':'翻开手账';
+  const cover=planOnly?'':'<img class="wxf-paper" alt="'+clean(plan.title)+'的封面" src="'+clean(source(edition.cover,'image'))+'">';
+  const slides=['<article class="wxf-slide" data-wxf-index="0"><figure class="wxf-leaf is-cover">'+cover+(total?'<button class="wxf-unseal" data-wxf-open><span>'+openLabel()+'</span><i aria-hidden="true">›</i></button>':'')+'</figure></article>'];
+  for(const [i,p] of pages.entries()){
+   const audio=p.audio?'<div class="wxf-sound"><audio aria-label="本页录音" preload="none" src="'+clean(source(p.audio,'audio'))+'"></audio><button type="button" data-wxf-sound aria-label="播放本页录音" aria-pressed="false"><i aria-hidden="true"></i></button><div><b>'+(Object.hasOwn(audioCredits,p.credit)?audioCredits[p.credit]:'本页录音')+'</b><input type="range" min="0" max="1" step="0.01" value="0" aria-label="录音播放进度" disabled></div><time>0:00</time></div>':'';
+   slides.push('<article class="wxf-slide" data-wxf-index="'+(i+1)+'">'+mediaMarkup(p)+audio+'</article>');
+  }
+  host.innerHTML='<div class="wxf-shell"><header class="wxf-head">'+mark()+'<span>'+(planOnly?'朋友分享的行程安排':'朋友分享的手账')+'</span></header>'+
+   '<section class="wxf-title"><p>'+clean([plan.startDate&&plan.startDate.replaceAll('-','.')+' 出发',planOnly?schedule.entries.length+' 项安排':total+' 页'].filter(Boolean).join(' · '))+'</p><h1>'+clean(plan.title)+'</h1></section>'+
+   '<div class="wxf-switch" role="group" aria-label="分享内容"><button type="button" data-wxf-tab="book" '+(planOnly?'hidden':'')+'>阅读手账</button><button type="button" data-wxf-tab="plan">行程安排</button></div>'+
+   '<section class="wxf-reading"><div class="wxf-track" role="group" aria-label="横向翻阅旅行手账" tabindex="0">'+slides.join('')+'</div><nav class="wxf-pager" aria-label="翻阅手账"><button data-wxf-prev aria-label="上一页">'+arrow()+'</button><p><b data-wxf-caption></b><span><output aria-live="polite"></output><a class="wxf-credit" href="/旅行影像来源.html" hidden>素材署名</a></span></p><button data-wxf-next aria-label="下一页">'+arrow(true)+'</button></nav></section>'+
+   '<section class="wxf-plan jsv" aria-label="行程安排" hidden>'+JourneyShare.listMarkup(plan)+(available?'':'<p>朋友还没有添加可复制的行程项目。</p>')+'</section>'+
+   '<footer class="wxf-foot"><button class="wxf-primary" data-wxf-copy '+(!prev&&!available?'disabled':'')+'>'+ (prev?'打开我的行程安排':available?'复制这份行程安排':'暂无可复制的安排')+(prev||available?'<span aria-hidden="true">↗</span>':'')+'</button><small class="wxf-feedback" role="status">'+(prev?'行程安排已保存在本机。':available?'复制后，可调整日期、路线和服务。':'这份分享目前只提供手账阅读。')+'</small></footer></div>';
+  const $=s=>host.querySelector(s),track=$('.wxf-track'),reading=$('.wxf-reading'),itinerary=$('.wxf-plan'),cap=$('[data-wxf-caption]'),counter=$('output');
+  let current=-1,scheduled=0,opening=null;
+  const coverButton=$('[data-wxf-open]');
+  function stop(figure){
+   const v=figure?.querySelector('video');if(!v)return;
+   v.pause();v.hidden=true;delete v.dataset.frame;v.removeAttribute('src');v.load();figure.querySelector('.wxf-overlay').hidden=true;
+   const button=figure.querySelector('[data-wxf-play]');button.classList.remove('is-playing');button.removeAttribute('aria-busy');button.setAttribute('aria-pressed','false');button.setAttribute('aria-label',v.dataset.wxfMotion==='live'?'播放本页动态照片':'播放本页视频');button.querySelector('span').textContent='▶ '+(v.dataset.wxfMotion==='live'?'LIVE':'播放');
+  }
+  function quiet(except){
+   host.querySelectorAll('.wxf-leaf:has(video:not([hidden]))').forEach(f=>{if(f!==except)stop(f)});
+   host.querySelectorAll('audio').forEach(a=>{if(a!==except&&!a.paused)a.pause()});
+  }
+  function markPage(at){
+   at=Math.max(0,Math.min(total,at));if(current!==at){
+    if(opening&&at!==Number(opening.dataset.page))cancelOpening();
+    quiet();current=at;
+    if(at&&at!==lastRead){lastRead=at;try{localStorage.setItem(bookmark,String(at))}catch{}}
+   }
+   if(coverButton)coverButton.querySelector('span').textContent=openLabel();
+   const credit=$('.wxf-credit'),creditId=pages[at-1]?.credit;
+   credit.hidden=!sampleCredits.has(creditId);
+   if(!credit.hidden)credit.href='/旅行影像来源.html#'+creditId;
+   cap.textContent=at?(pages[at-1].title||'手账书页'):'封面';
+   counter.textContent=at?String(at).padStart(2,'0')+' / '+String(total).padStart(2,'0'):'共 '+total+' 页';
+   $('[data-wxf-prev]').disabled=at===0;$('[data-wxf-next]').disabled=at===total;
+   [...track.children].forEach((el,i)=>{el.inert=i!==at;el.setAttribute('aria-hidden',String(i!==at))});
+  }
+  function go(at,instant=false){
+   const next=Math.max(0,Math.min(total,at)),slide=track.children[next];if(!slide)return;
+   track.scrollTo({left:slide.offsetLeft-track.children[0].offsetLeft,behavior:instant||matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});if(instant)markPage(next);
+  }
+  function cancelOpening(){if(opening){opening.remove();opening=null}}
+  async function unfold(at){
+   if(current!==0||opening||!total)return;
+   if(matchMedia('(prefers-reduced-motion:reduce)').matches||!Element.prototype.animate){go(at,true);track.focus({preventScroll:true});return}
+   const leaf=track.children[0].querySelector('.is-cover'),target=track.children[at].querySelector('.wxf-paper');
+   const from=leaf.getBoundingClientRect(),scene=document.createElement('div');
+   scene.className='wxf-unfold';scene.dataset.page=String(at);opening=scene;scene.setAttribute('aria-hidden','true');
+   target.loading='eager';
+   try{await target.decode()}catch{}
+   if(opening!==scene||!track.isConnected||reading.hidden||current!==0){if(opening===scene)cancelOpening();return}
+   const next=target.cloneNode(),lid=leaf.querySelector('.wxf-paper').cloneNode(),edge=document.createElement('i');
+   next.removeAttribute('loading');scene.append(next,lid,edge);go(at,true);
+   const to=target.getBoundingClientRect();Object.assign(scene.style,{left:to.left+'px',top:to.top+'px',width:to.width+'px',height:to.height+'px'});
+   host.append(scene);track.focus({preventScroll:true});
+   const duration=510,options={duration,easing:'cubic-bezier(.23,.73,.29,1)',fill:'both'};
+   const motion=scene.animate([{transform:'translate('+(from.left-to.left)+'px,'+(from.top-to.top)+'px) scale('+from.width/to.width+','+from.height/to.height+')'},{transform:'none'}],options);
+   lid.animate([{transform:'translateX(0)',opacity:1,clipPath:'inset(0 0 0 0)'},{offset:.32,opacity:1},{transform:'translateX(-2.5%)',opacity:.5,clipPath:'inset(0 100% 0 0)'}],options);
+   edge.animate([{left:'100%',opacity:0},{offset:.18,opacity:.78},{left:'-10%',opacity:0}],options);
+   try{await motion.finished}finally{if(opening===scene)cancelOpening()}
+  }
+  function sync(){
+   if(!track.clientWidth)return;
+   markPage(Math.round(track.scrollLeft/track.clientWidth));
+  }
+  track.onscroll=()=>{if(!scheduled)scheduled=requestAnimationFrame(()=>{scheduled=0;sync()})};
+  track.onkeydown=e=>{if(e.target!==track)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(current+(e.key==='ArrowRight'?1:-1))}};
+  $('[data-wxf-prev]').onclick=()=>go(current-1);$('[data-wxf-next]').onclick=()=>current===0?unfold(1):go(current+1);
+  if(coverButton)coverButton.onclick=()=>unfold(lastRead||1);
+  function switchTab(mode){
+   if(mode==='plan'){cancelOpening();quiet()}reading.hidden=mode!=='book';itinerary.hidden=mode==='book';
+   host.querySelectorAll('[data-wxf-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.wxfTab===mode)));
+   if(mode==='book')go(Math.max(0,current),true);
+  }
+  host.querySelectorAll('[data-wxf-tab]').forEach(b=>b.onclick=()=>switchTab(b.dataset.wxfTab));
+  for(const figure of host.querySelectorAll('.wxf-leaf:has(video)')){
+   const v=figure.querySelector('video'),button=figure.querySelector('[data-wxf-play]'),overlay=figure.querySelector('.wxf-overlay');
+   const live=v.dataset.wxfMotion==='live';
+   function playing(){
+    if(v.hidden||v.readyState<2)return;
+    v.dataset.frame='ready';overlay.hidden=false;button.removeAttribute('aria-busy');
+    button.classList.add('is-playing');button.setAttribute('aria-pressed','true');button.setAttribute('aria-label',live?'停止动态照片':'暂停本页视频');
+    const t=Math.floor(v.currentTime||0);button.querySelector('span').textContent=live?'Ⅱ LIVE':'Ⅱ '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+   }
+   v.onplaying=playing;v.ontimeupdate=()=>{if(!v.hidden&&!v.paused)playing()};
+   v.onended=()=>stop(figure);v.onerror=()=>{stop(figure);$('.wxf-feedback').textContent='这段影音暂时无法播放，请重试。'};
+   button.onclick=async()=>{
+    if(!v.hidden&&live){stop(figure);return}
+    if(!v.hidden&&!v.paused){v.pause();button.classList.remove('is-playing');button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','继续播放本页视频');button.querySelector('span').textContent='▶ 继续';return}
+    quiet(figure);
+    if(v.hidden){v.hidden=false;v.muted=live;button.setAttribute('aria-busy','true');button.querySelector('span').textContent='加载中…';v.src=v.dataset.src}
+    try{await v.play()}catch(e){if(e.name!=='AbortError'){stop(figure);$('.wxf-feedback').textContent='这段影音暂时无法播放，请重试。'}}
+   };
+  }
+  for(const bar of host.querySelectorAll('.wxf-sound')){
+   const audio=bar.querySelector('audio'),button=bar.querySelector('button'),seek=bar.querySelector('input'),clock=bar.querySelector('time');
+   const asTime=value=>{const seconds=Math.max(0,Math.floor(value||0));return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')};
+   function reflect(){
+    const playing=!audio.paused&&!audio.ended,hasDuration=Number.isFinite(audio.duration)&&audio.duration>0;
+    button.setAttribute('aria-label',playing?'暂停本页录音':'播放本页录音');button.setAttribute('aria-pressed',String(playing));seek.disabled=!hasDuration;
+    const progress=hasDuration?audio.currentTime/audio.duration:0;seek.value=progress;seek.style.setProperty('--played',progress*100+'%');
+    clock.textContent=asTime(audio.currentTime)+(hasDuration?' / '+asTime(audio.duration):'');
+    seek.setAttribute('aria-valuetext',clock.textContent);
+   }
+   button.onclick=async()=>{if(!audio.paused){audio.pause();return}try{await audio.play()}catch(e){if(e.name!=='AbortError')$('.wxf-feedback').textContent='这段录音暂时无法播放，请重试。'}};
+   seek.oninput=()=>{if(Number.isFinite(audio.duration))audio.currentTime=Number(seek.value)*audio.duration};
+   audio.onplay=()=>{quiet(audio);reflect()};audio.onpause=audio.ontimeupdate=audio.onloadedmetadata=audio.onended=reflect;
+  }
+  const vis=()=>{if(document.hidden){cancelOpening();quiet()}};document.addEventListener('visibilitychange',vis);
+  const resize=()=>{cancelOpening();if(!reading.hidden)go(Math.max(current,0),true)};window.addEventListener('resize',resize);
+  cleanup=()=>{cancelOpening();quiet();if(scheduled)cancelAnimationFrame(scheduled);document.removeEventListener('visibilitychange',vis);window.removeEventListener('resize',resize)};
+  const copy=$('[data-wxf-copy]');copy.onclick=async()=>{
+   if(copy.disabled)return;copy.disabled=true;
+   try{const saved=copied(id);if(saved){openItinerary(saved);return}const planId=await storeCopy(id,plan);success(id,edition,planId,Math.max(0,current))}
+   catch(e){$('.wxf-feedback').textContent=e.message;copy.disabled=false}
+  };
+  markPage(initial);switchTab(planOnly?'plan':tab);
+  requestAnimationFrame(()=>{if(track.isConnected&&!reading.hidden)go(initial,true)});
+ }
+ function success(id,edition,planId,at){
+  const plan=JourneyBooks.get(planId);
+  if(!plan){openItinerary(planId);return}
+  const host=surface(),schedule=ItineraryModel.read(plan);
+  const scheduled=schedule.entries.filter(item=>item.dayId).length,pending=schedule.entries.length-scheduled;
+  const counts=[[scheduled,'已排入日程'],[pending,'待安排']];
+  host.innerHTML='<div class="wxf-success"><header class="wxf-head">'+mark()+'<span>我的行程</span></header><section class="wxf-saved-body">'+
+   '<header class="wxf-saved-title"><i aria-hidden="true"></i><h1>已复制行程安排</h1></header>'+
+   '<article class="wxf-ticket"><p>'+clean([plan.startDate?plan.startDate.replaceAll('-','.')+' 出发':'出发日期待定',scheduled||schedule.days.some(day=>day.title)?schedule.days.length+' 天':''].filter(Boolean).join(' · '))+'</p><h2>'+clean(plan.title)+'</h2>'+
+   (plan.destinations.length?'<div class="wxf-waypoints">'+clean(plan.destinations.join(' → '))+'</div>':'')+
+   '<dl>'+counts.map(([n,label])=>'<div><dt>'+label+'</dt><dd>'+n+'<small> 项</small></dd></div>').join('')+'</dl></article>'+
+   '<p class="wxf-saved-note">已保存到本机，可调整出发日和每天的安排。</p></section>'+
+   '<footer><button type="button" class="wxf-primary" data-wxf-open-own>打开我的行程安排<span aria-hidden="true">↗</span></button><button type="button" class="wxf-back-read" data-wxf-read-again>'+(edition.pages.length?'继续读朋友的手账':'返回朋友分享的行程')+'</button></footer></div>';
+  const heading=host.querySelector('h1');heading.tabIndex=-1;heading.focus({preventScroll:true});
+  host.querySelector('[data-wxf-open-own]').onclick=()=>openItinerary(planId);
+  host.querySelector('[data-wxf-read-again]').onclick=()=>reader(id,edition,at);
+ }
+ async function openURL(id){
+  if(!idPattern.test(id))return;
+  const host=surface();host.innerHTML='<div class="wxf-state">'+mark()+'<p role="status">正在翻开手账…</p></div>';
+  try{
+   const res=await fetch('/api/shares/'+encodeURIComponent(id),{headers:{Accept:'application/json'}});
+   if(!res.ok)throw Error(res.status===404||res.status===410?'这份分享已失效':'暂时无法打开手账');
+   const edition=await res.json();
+   if(edition.version!==1||!Array.isArray(edition.pages)||!edition.plan?.title)throw Error('这份手账暂时无法读取');
+   edition.plan=JourneyShare.planOf(edition.plan);document.title=edition.plan.title+(edition.pages.length?' · 游心旅行手账':' · 游心');
+   const url=new URL(location.href);window.RoamindWeChat?.prepare({title:edition.plan.title,desc:edition.plan.destinations.join(' → '),link:url.origin+'/s/'+id,imgUrl:url.origin+'/api/shares/'+id+'/cover'});
+   if(url.searchParams.get('scene')==='chat')chat(id,edition);else reader(id,edition);
+  }catch(e){host.innerHTML='<section class="wxf-state">'+mark()+'<h1>'+clean(e.message)+'</h1><p>可以重新打开，或向朋友索取新的链接。</p><button type="button" class="wxf-primary">重新打开</button></section>';host.querySelector('button').onclick=()=>openURL(id)}
+ }
+ function boot(){
+  const share=location.pathname.match(/^\/s\/([\w-]+)\/?$/);
+  if(share){openURL(share[1]);return}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else queueMicrotask(boot);
+ return {openURL};
+})();

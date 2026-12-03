@@ -28,7 +28,8 @@
     "notebooks:sync": "node scripts/sync-notebook-model.mjs",
     "start:local": "node scripts/start-local.mjs",
     "start:lan": "node scripts/start-local.mjs --lan",
-    "start:demo": "node scripts/demo.mjs"
+    "start:demo": "node scripts/demo.mjs",
+    "review:mobile": "node scripts/start-mobile-review.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

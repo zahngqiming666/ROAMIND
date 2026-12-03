@@ -1,0 +1,1 @@
+const mediaArt=JSON.parse(document.getElementById('brandData').textContent);const RoamindBooks={list:()=>[]};const clean=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const toast=s=>{const status=document.querySelector('.wxf-feedback');if(status)status.textContent=s};

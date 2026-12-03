@@ -1,0 +1,140 @@
+/* The catalogues rest on the same forest ground as the memory roll. */
+#ltMain .mk-market{
+  --mk-ink:#f2e8cf;--mk-fade:#c5c5b1;--mk-rule:#b1a07a4a;--mk-red:#dfab83;--mk-brass:#be9c64;
+  color:var(--mk-ink);font-family:var(--serif);padding:0 0 12px
+}
+#ltMain .mk-heading{position:relative;margin:0 0 10px;min-height:18px;align-items:flex-end}
+#ltMain .mk-heading h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+#ltMain .mk-heading small{color:var(--mk-fade);font:12px/1.5 var(--serif)}
+#ltMain .mk-offers{gap:13px}
+#ltMain .mk-offer{font-family:var(--serif);color:var(--mk-ink)}
+#ltMain .mk-offer.featured{padding:0 0 8px}
+#ltMain .mk-offer.featured .mk-cover,#ltDialog .mk-detail-photo{
+  aspect-ratio:1.85;max-height:212px;object-fit:cover;border:0;border-radius:7px;
+  padding:3px;background:linear-gradient(132deg,#e2d0a5,#423729 8%,#a78c66 23%,#44392e 36%,#9c815b 66%,#2e3029 87%,#af9570);
+  box-shadow:0 3px 5px #040b08a6
+}
+#ltMain .mk-offer.featured .mk-cardtext{margin:9px 2px 0;padding:0 0 0 9px;border-left:1px solid #ad9773a6}
+#ltMain .mk-cardtext{row-gap:2px}
+#ltMain .mk-cardtext>strong{font-family:var(--serif);font-weight:600;letter-spacing:.025em}
+#ltMain .mk-kicker{color:#cec3a7;font:12px/1.55 var(--serif)}
+#ltMain .mk-endline{color:var(--mk-fade);font:12px/1.6 var(--serif)}
+#ltMain .mk-cost{color:#f0d299}
+#ltMain .mk-cost small,#ltMain .mk-more{color:#ddd0ac}
+#ltMain .mk-offer.compact{
+  grid-template-columns:clamp(65px,21vw,99px) minmax(0,1fr);gap:12px;
+  padding:10px 1px 12px;border-block:1px solid #ad9a763d;border-inline:0;background:transparent;border-radius:0
+}
+#ltMain .mk-offer.compact+.mk-offer.compact{margin-top:-14px;border-top:0}
+#ltMain .mk-offer.compact .mk-cover,#ltDialog .mk-summary img{
+  padding:2px;background:#d7c7a2;box-shadow:0 2px 4px #040c0977;border-radius:3px
+}
+/* An address is printed on a clipped note, not overlaid on the tour photograph. */
+#ltMain .mk-service-card,#ltMain .mk-saved,#ltMain .mk-empty{
+  position:relative;isolation:isolate;--mk-ink:#342f24;--mk-fade:#59513f;--mk-red:#884632;--mk-rule:#9a84594d;
+  color:var(--mk-ink);background:transparent;border:0;border-radius:0;
+  box-shadow:none;filter:drop-shadow(0 3px 3px #07100b73)
+}
+#ltMain .mk-service-card:before,#ltMain .mk-saved:before,#ltMain .mk-empty:before,#ltDialog .pc-writing:before,#ltDialog .pc-receipt:before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  width:auto;height:auto;border:0;border-image:var(--ref-paper) 30 100 24 25 fill / 13px 38px 12px 12px / 0 stretch;background:transparent
+}
+#ltMain .mk-service-card{padding:16px 15px 15px}
+#ltMain .mk-service-address{
+  grid-template-columns:minmax(63px,33%) minmax(0,1fr);align-items:center;
+  border-bottom:1px dashed #8b76568c;margin-bottom:9px;padding-bottom:12px;gap:14px
+}
+#ltMain .mk-service-photo{
+  aspect-ratio:1.15;max-height:90px;border:3px solid #f6ebd0;padding:0;border-radius:1px;
+  box-shadow:1px 3px 6px #33251559;transform:rotate(-3deg)
+}
+#ltMain .mk-service-address>span{position:relative}
+#ltMain .mk-service-address>span>span{font:600 12px/1.45 var(--serif);color:#884832;border:1px solid #9b644a;transform:rotate(-3deg);padding:0 5px;margin-top:2px}
+#ltMain .mk-service-card .mk-kicker,#ltMain .mk-service-address small{color:#766148}
+#ltMain .mk-service-card .mk-service-desc{color:#5e533e}
+#ltMain .mk-saved,#ltMain .mk-empty{padding:15px 16px 17px;margin-bottom:12px}
+#ltMain .mk-saved small,#ltMain .mk-saved span,#ltMain .mk-empty p{color:var(--mk-fade)}
+#ltMain .mk-empty b{color:var(--mk-ink)}
+
+/* A route leaf: oxblood registration marks, brass timeline pins and pencil rules. */
+#ltDialog:has(.mk-sheet) #ltSheetBody{
+  color:#343227;background-color:#ede2cf;background-image:linear-gradient(112deg,#f7f0e2d9,#eee2ced9),var(--ref-grain);
+  background-size:auto,185px
+}
+#ltDialog:has(.mk-sheet)>header{
+  background-color:#f0e6d5;background-image:linear-gradient(95deg,#f5eddeeb,#ece2d0dd),var(--ref-grain);background-size:auto,185px;
+  color:#393426;border-bottom:1px solid #ac96795c
+}
+#ltDialog:has(.mk-sheet)>header:after{
+  content:"";position:absolute;right:6px;top:-5px;width:19px;height:15px;pointer-events:none;
+  background:linear-gradient(46deg,#a89679 22%,#d4c2a1 46%,#f8f0dd 74%,#fff8e7);
+  clip-path:polygon(0 0,100% 100%,18% 89%);opacity:.87
+}
+#ltDialog .mk-sheet{--mk-ink:#383326;--mk-fade:#574f40;--mk-rule:#a492714f;--mk-brass:#99784a;--mk-red:#934632;line-height:1.6}
+#ltDialog .mk-sheet .mk-detail-photo{aspect-ratio:2.5;max-height:151px;padding:2px}
+#ltDialog .mk-detail-meta .mk-stamp{
+  border-color:#9a6049;color:#884d38;font-weight:600;padding:0 6px;transform:rotate(-3deg);background:#c8895521
+}
+#ltDialog .mk-sheet h3{font-size:19px;letter-spacing:.025em}
+#ltDialog .mk-facts dd,#ltDialog .mk-track li{color:#393a2d}
+#ltDialog .mk-track li:before{background:radial-gradient(circle at 35% 32%,#f2d39a,#aa8054 47%,#795d40 85%);box-shadow:0 1px 1px #72563744}
+#ltDialog .mk-track li+li:after{background:linear-gradient(90deg,#ad9473,#d4bfa0)}
+#ltDialog .mk-summary b,#ltDialog .mk-receipt h3{font-family:var(--serif)}
+#ltDialog .mk-form :is(input:not([type=radio]),textarea,select){
+  color:#3b372b;background:linear-gradient(115deg,#fffaf0ae,#f7efdf99);border:0;border-bottom:1px solid #a08a68;border-radius:3px 3px 0 0
+}
+#ltDialog .mk-form :is(input:not([type=radio]),textarea,select):focus-visible{outline:2px solid #956740;outline-offset:1px}
+#ltDialog .mk-dates label span{border-color:#b8a78e;border-radius:4px;color:#4b4132;background:#f6efdf}
+#ltDialog .mk-dates input:checked+span{color:#773e2f;border-color:#9c664e;background:#f3e6cf}
+#ltDialog .mk-receipt .mk-seal,#ltDialog .pc-receipt-top i{
+  color:#965039;border:2px solid #9e634a;background:#a85f3b10;transform:rotate(-7deg);border-radius:5px
+}
+/* Use only the key's own outline. The 9-slice keeps its corners at physical size. */
+#ltDialog .mk-sheet .mk-primary,#ltMain .mk-market .mk-primary,#ltDialog .pc-submit{
+  position:relative;isolation:isolate;min-height:46px;border:0;border-radius:0;box-shadow:none;
+  background:transparent;color:#fff0d3;text-shadow:0 1px 2px #170d05;
+  font:600 15px/1.5 var(--serif);letter-spacing:.06em;filter:drop-shadow(0 2px 2px #3022124d)
+}
+#ltDialog .mk-sheet .mk-primary:before,#ltMain .mk-market .mk-primary:before,#ltDialog .pc-submit:before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border:0;
+  border-image:var(--ref-key) 31 34 fill / 15px 17px / 0 stretch
+}
+#ltDialog .mk-form>.mk-primary,#ltDialog .mk-sheet>.mk-primary{display:block;max-width:260px;margin:4px auto}
+#ltDialog .mk-sheet .mk-primary:active,#ltMain .mk-market .mk-primary:active,#ltDialog .pc-submit:active{transform:translateY(1px);filter:brightness(.93)}
+
+/* Writing takes place on a single pinned sheet inside the forest-bound journal. */
+#ltDialog:has(.pc-form),#ltDialog:has(.pc-receipt){background:#17261f;color:#f4ebd7}
+#ltDialog:has(.pc-form)>header,#ltDialog:has(.pc-receipt)>header{
+  color:#f1e6c9;background:#1a2b22;border-color:#b09f754d
+}
+#ltDialog:has(.pc-form)>header [data-review],#ltDialog:has(.pc-receipt)>header [data-review]{color:#dccca9}
+#ltDialog:has(.pc-form) #ltSheetBody,#ltDialog:has(.pc-receipt) #ltSheetBody{
+  background-color:#19291f;background-image:linear-gradient(150deg,#192a22b5,#14231ce8),var(--ref-bg);
+  background-size:cover;background-position:center 16%
+}
+#ltDialog .pc-form,#ltDialog .pc-done{--pc-ink:#f0e6cc;--pc-dim:#c9c4ac;--pc-line:#a290694d;color:var(--pc-ink)}
+#ltDialog .pc-receipt{--pc-ink:#3e3528;--pc-dim:#625340;--pc-line:#afa17a}
+#ltDialog .pc-writing,#ltDialog .pc-receipt{
+  position:relative;isolation:isolate;background:transparent;border:0;box-shadow:none;color:#392f25;
+  margin:5px 0 9px;padding:18px 17px 12px;filter:drop-shadow(0 3px 3px #07110bad)
+}
+#ltDialog .pc-writing label{color:#3f3326;font:600 18px/1.5 var(--serif)}
+#ltDialog .pc-writing textarea{
+  color:#40372a;font-family:var(--serif);padding:0 2px;
+  background:repeating-linear-gradient(to bottom,transparent 0 27px,#9e8a6a55 27px 28px);
+  border:0;min-height:89px;caret-color:#844936
+}
+#ltDialog .pc-writing textarea::placeholder{color:#706550}
+#ltDialog .pc-writing:focus-within:after{content:"";position:absolute;left:8px;top:18px;bottom:15px;width:2px;background:#a66d45}
+#ltDialog .pc-toolrow{gap:clamp(8px,4vw,22px);margin-top:8px;border-color:#b19a6857}
+#ltDialog .pc-toolrow button{color:#e9dcc2}
+#ltDialog .pc-toolrow img{width:30px;height:27px;filter:drop-shadow(0 1px 1px #07130cc4)}
+#ltDialog .pc-trip select{color:#f0dfbd;color-scheme:dark}
+#ltDialog .pc-error{color:#f3ae92}
+#ltDialog .pc-receipt .pc-saved-title,#ltDialog .pc-receipt .pc-saved-trip{color:#40382e}
+#ltDialog .pc-done button:first-child{color:#e0cda6}
+@media(max-width:355px){
+  #ltMain .mk-service-card{padding:13px 11px 11px}
+  #ltMain .mk-service-address{gap:10px}
+  #ltDialog .mk-foot{gap:12px}
+}

@@ -1,0 +1,40 @@
+#placePicker[open]{position:fixed;inset:0;display:flex;flex-direction:column;box-sizing:border-box;margin:auto;width:min(374px,calc(100vw - 30px));height:max-content;max-height:min(78dvh,660px);overflow:hidden;padding:0;color:#263d32;border:1px solid #a69472;border-radius:16px;background:linear-gradient(135deg,#fbf5e7,#f3ecdc 82%);box-shadow:0 16px 46px #101a13a3,0 3px 8px #19241a38;isolation:isolate;font-family:var(--serif,serif)}
+#placePicker[open]::backdrop{background:#101b16a3;backdrop-filter:blur(2px)}
+#placePicker button{cursor:pointer;color:inherit;font-family:inherit;background:none;box-shadow:none;border:0;padding:0}
+#placePicker button:focus-visible,#placePicker input:focus-visible{outline:2px solid #92703f;outline-offset:-2px}
+#placePicker svg{display:block;width:18px;height:18px;flex:none}
+#placePicker .pp-head{display:flex;align-items:flex-start;justify-content:space-between;padding:18px 15px 12px 19px}
+#placePicker .pp-head p{color:#66573f;font-size:12px;line-height:1.3;letter-spacing:.04em;margin:0 0 4px}
+#placePicker .pp-head h2{margin:0;font-size:25px;font-weight:600;letter-spacing:.04em;line-height:1.2;color:#263b30}
+#placePicker .pp-head>button{height:44px;width:44px;margin-top:-3px;display:grid;place-items:center;border-radius:50%}
+#placePicker .pp-search{margin:0 18px 11px;min-height:43px;display:flex;gap:8px;align-items:center;background:#fffdf5;border:1px solid #b7b399;border-radius:8px;padding:0 11px;flex:none}
+#placePicker .pp-search svg{width:16px;height:16px;color:#686f57}
+#placePicker .pp-search input{flex:1;min-width:0;width:100%;background:none;border:0;color:#263c30;line-height:1.5;font-size:16px;box-shadow:none;padding:7px 0}
+#placePicker .pp-search:focus-within{outline:2px solid #847550;outline-offset:1px}
+#placePicker .pp-search input:focus{outline:0}
+#placePicker .pp-scroll{padding:0 18px 6px;overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#a39f85 transparent}
+#placePicker .pp-locate{width:100%;min-height:53px;display:flex;align-items:center;gap:11px;padding:7px 12px;border:1px solid #c1c6ab;border-radius:8px;background:#e9eddd;text-align:left}
+#placePicker .pp-locate>svg:first-child{width:22px;height:22px;color:#466548}
+#placePicker .pp-locate>svg:last-child,#placePicker .pp-place>svg{margin-left:auto;width:14px;height:14px;color:#797e64}
+#placePicker .pp-locate span,#placePicker .pp-row-title{display:grid;gap:2px;text-align:left}
+#placePicker .pp-locate b{font-size:15px;color:#324d37}
+#placePicker small{font:12px/1.4 sans-serif;color:#535b47}
+#placePicker .pp-status:empty{display:none}
+#placePicker .pp-status,#placePicker .pp-empty{font:13px/1.5 sans-serif;color:#68543e;margin:8px 0 10px;overflow-wrap:anywhere}
+#placePicker .pp-label{display:flex;align-items:center;justify-content:space-between;min-height:35px;margin:5px 0 0}
+#placePicker .pp-label h3{margin:0;line-height:1.4;font-size:13px;letter-spacing:.04em;color:#666951;font-weight:600}
+#placePicker .pp-label button,#placePicker .pp-footer button{min-height:36px;padding:0 5px;text-decoration:underline;text-underline-offset:3px;font-size:12px}
+#placePicker .pp-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#placePicker .pp-chip{min-height:41px;padding:4px;overflow-wrap:anywhere;border:1px solid #d4cfb9;border-radius:6px;background:#f7f2e4;font-size:14px}
+#placePicker .pp-chip[aria-pressed=true]{border-color:#657a5a;background:#dce5d2;color:#294a34;font-weight:600}
+#placePicker .pp-place{min-height:50px;width:100%;display:flex;align-items:center;gap:9px;border-top:1px solid #d2ceb8;padding:5px 3px}
+#placePicker .pp-place .pp-marker{display:grid;place-items:center;width:26px;flex:none;color:#79835f}
+#placePicker .pp-place .pp-row-title b{font-size:16px;font-weight:600;overflow-wrap:anywhere}
+#placePicker .pp-place .pp-row-title{min-width:0}
+#placePicker .pp-place em{margin-left:auto;white-space:nowrap;font:12px sans-serif;color:#62563f}
+#placePicker .pp-place em+svg{margin-left:0}
+#placePicker .pp-place[aria-pressed=true]{color:#34583f}
+#placePicker .pp-footer{border-top:1px solid #d6cfbb;margin-top:8px;padding:6px 18px;min-height:35px;display:flex;align-items:center;justify-content:space-between;gap:7px;font:12px/1.45 sans-serif;color:#60644e;background:#ebe8d965;overflow-wrap:anywhere;flex:none}
+#placePicker button:disabled{opacity:.55}
+@media (max-height:540px){#placePicker[open]{max-height:92dvh}.pp-scroll{min-height:50px}#placePicker .pp-head{padding-top:9px;padding-bottom:5px}#placePicker .pp-head h2{font-size:21px}#placePicker .pp-head p{display:none}}
+@media(prefers-reduced-motion:no-preference){#placePicker[open]{animation:pp-appear .16s ease-out}@keyframes pp-appear{from{opacity:.65;transform:translateY(5px) scale(.988)}to{opacity:1;transform:none}}}

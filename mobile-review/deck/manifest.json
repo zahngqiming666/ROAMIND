@@ -1,0 +1,338 @@
+[
+  {
+    "id": "M01",
+    "title": "最近片刻 · 洱海放映",
+    "area": "memory",
+    "trip": "all",
+    "subject": "最近片刻 · 洱海放映",
+    "filename": "M01.jpg"
+  },
+  {
+    "id": "M06",
+    "title": "同程影像 · 横滑卡片",
+    "area": "memory",
+    "trip": "all",
+    "subject": "同程影像 · 横滑卡片",
+    "filename": "M06.jpg"
+  },
+  {
+    "id": "M12",
+    "title": "回忆 · 手写纸条",
+    "area": "memory",
+    "trip": "all",
+    "subject": "回忆 · 手写纸条",
+    "filename": "M12.jpg"
+  },
+  {
+    "id": "M14",
+    "title": "打开片刻 · 手写原文",
+    "area": "memory",
+    "trip": "all",
+    "subject": "打开片刻 · 手写原文",
+    "filename": "M14.jpg"
+  },
+  {
+    "id": "M11",
+    "title": "回忆 · 湖岸录音机",
+    "area": "memory",
+    "trip": "all",
+    "subject": "回忆 · 湖岸录音机",
+    "filename": "M11.jpg"
+  },
+  {
+    "id": "M10",
+    "title": "竖幅回忆 · 原幅放映",
+    "area": "memory",
+    "trip": "all",
+    "subject": "竖幅回忆 · 原幅放映",
+    "filename": "M10.jpg"
+  },
+  {
+    "id": "M13",
+    "title": "动态照片 · 喜洲桥影",
+    "area": "memory",
+    "trip": "all",
+    "subject": "动态照片 · 喜洲桥影",
+    "filename": "M13.jpg"
+  },
+  {
+    "id": "L01",
+    "title": "首页位置选择",
+    "area": "memory",
+    "trip": "all",
+    "subject": "首页位置选择",
+    "filename": "L01.jpg"
+  },
+  {
+    "id": "B01",
+    "title": "旅行书架 · 五页滇西慢行",
+    "area": "memory",
+    "trip": "all",
+    "subject": "旅行书架 · 五页滇西慢行",
+    "filename": "B01.jpg"
+  },
+  {
+    "id": "I02",
+    "title": "行程安排 · 喜洲与洱海",
+    "subject": "滇西慢行",
+    "trip": "dianxi",
+    "area": "memory",
+    "filename": "I02.jpg"
+  },
+  {
+    "id": "B02",
+    "title": "第一页 · 洱海影像",
+    "area": "memory",
+    "trip": "dianxi",
+    "subject": "落日停在洱海",
+    "filename": "B02.jpg"
+  },
+  {
+    "id": "J13",
+    "title": "洱海影片 · 在页内播放",
+    "area": "memory",
+    "trip": "dianxi",
+    "subject": "落日停在洱海",
+    "filename": "J13.jpg"
+  },
+  {
+    "id": "B06",
+    "title": "第二页 · 手写短笺与云南鸟鸣",
+    "area": "memory",
+    "trip": "dianxi",
+    "subject": "把云南的鸟鸣也留下",
+    "filename": "B06.jpg"
+  },
+  {
+    "id": "J16",
+    "title": "编辑此页 · 排版实样",
+    "area": "memory",
+    "trip": "dianxi",
+    "subject": "把云南的鸟鸣也留下",
+    "filename": "J16.jpg"
+  },
+  {
+    "id": "J04",
+    "title": "编辑此页 · 随笔旁注",
+    "area": "memory",
+    "trip": "dianxi",
+    "subject": "把云南的鸟鸣也留下",
+    "filename": "J04.jpg"
+  },
+  {
+    "id": "J14",
+    "title": "第三页 · 喜洲 LIVE 页内播放",
+    "area": "memory",
+    "trip": "dianxi",
+    "subject": "喜洲，桥下有另一座桥",
+    "filename": "J14.jpg"
+  },
+  {
+    "id": "J17",
+    "title": "第四页 · 洱海行舟",
+    "subject": "一艘船的留白",
+    "trip": "dianxi",
+    "area": "memory",
+    "filename": "J17.jpg"
+  },
+  {
+    "id": "J18",
+    "title": "第五页 · 岸边暖石",
+    "subject": "岸边的石头还暖着",
+    "trip": "dianxi",
+    "area": "memory",
+    "filename": "J18.jpg"
+  },
+  {
+    "id": "J09",
+    "title": "双页摊开 · 喜洲与洱海",
+    "area": "memory",
+    "trip": "dianxi",
+    "subject": "滇西慢行",
+    "filename": "J09.jpg"
+  },
+  {
+    "id": "J15",
+    "title": "手机横放 · 双页对读",
+    "area": "memory",
+    "trip": "dianxi",
+    "subject": "滇西慢行",
+    "filename": "J15.jpg"
+  },
+  {
+    "id": "K01",
+    "title": "本机手账与云同步",
+    "area": "memory",
+    "trip": "all",
+    "subject": "本机手账与云同步",
+    "filename": "K01.jpg"
+  },
+  {
+    "id": "P01",
+    "title": "记录片刻 · 添加素材",
+    "area": "memory",
+    "trip": "all",
+    "subject": "记录片刻 · 添加素材",
+    "filename": "P01.jpg"
+  },
+  {
+    "id": "P05",
+    "title": "录下此刻 · 录音",
+    "area": "memory",
+    "trip": "all",
+    "subject": "录下此刻 · 录音",
+    "filename": "P05.jpg"
+  },
+  {
+    "id": "S01",
+    "title": "在地行家 · 项目入口",
+    "area": "service",
+    "trip": "all",
+    "subject": "在地行家 · 项目入口",
+    "filename": "S01.jpg",
+    "marketReview": "home"
+  },
+  {
+    "id": "S02-stay",
+    "title": "住宿 · 喜洲院落客房",
+    "area": "service",
+    "trip": "dianxi",
+    "subject": "喜洲院落客房",
+    "filename": "S02-stay.jpg",
+    "marketReview": "detail",
+    "screen": "S02"
+  },
+  {
+    "id": "S02-car",
+    "title": "用车 · 玉湖村半日包车",
+    "area": "service",
+    "trip": "snow",
+    "subject": "玉湖村半日包车",
+    "filename": "S02-car.jpg",
+    "marketReview": "detail",
+    "screen": "S02"
+  },
+  {
+    "id": "S02",
+    "title": "选定项目 · 选择服务地点",
+    "area": "service",
+    "trip": "all",
+    "subject": "选定项目 · 选择服务地点",
+    "filename": "S02.jpg",
+    "screen": "L02"
+  },
+  {
+    "id": "S03",
+    "title": "在地跟拍 · 地点对应的服务",
+    "area": "service",
+    "trip": "dianxi",
+    "subject": "在地跟拍 · 地点对应的服务",
+    "filename": "S03.jpg",
+    "screen": "S19"
+  },
+  {
+    "id": "S04",
+    "title": "跟拍详情 · 作品与咨询",
+    "area": "service",
+    "trip": "dianxi",
+    "subject": "喜洲院落光影写真",
+    "filename": "S04.jpg",
+    "screen": "S02"
+  },
+  {
+    "id": "S03-custom-1",
+    "title": "定制全程 · 出行计划",
+    "area": "service",
+    "trip": "dianxi",
+    "subject": "设计一段滇西旅行",
+    "filename": "S03-custom-1.jpg",
+    "screen": "S03",
+    "marketReview": "form",
+    "liveForm": "custom-one"
+  },
+  {
+    "id": "S03-custom-2",
+    "title": "定制全程 · 定制需求",
+    "area": "service",
+    "trip": "dianxi",
+    "subject": "设计一段滇西旅行",
+    "filename": "S03-custom-2.jpg",
+    "screen": "S03",
+    "marketReview": "form",
+    "liveForm": "custom-two"
+  },
+  {
+    "id": "S04-custom",
+    "title": "定制需求 · 受理回执",
+    "area": "service",
+    "trip": "dianxi",
+    "subject": "设计一段滇西旅行",
+    "filename": "S04-custom.jpg",
+    "screen": "S04"
+  },
+  {
+    "id": "S08-custom",
+    "title": "定制方案 · 分项报价与日程",
+    "area": "service",
+    "trip": "dianxi",
+    "subject": "设计一段滇西旅行",
+    "filename": "S08-custom.jpg",
+    "screen": "S08"
+  },
+  {
+    "id": "S03-stay",
+    "title": "住宿 · 询房态与报价",
+    "area": "service",
+    "trip": "dianxi",
+    "subject": "喜洲院落客房",
+    "filename": "S03-stay.jpg",
+    "screen": "S03",
+    "marketReview": "form",
+    "liveForm": "stay"
+  },
+  {
+    "id": "T01",
+    "title": "旅行社线路 · 选路线",
+    "area": "tour",
+    "trip": "all",
+    "subject": "旅行社线路 · 选路线",
+    "filename": "T01.jpg",
+    "marketReview": "home"
+  },
+  {
+    "id": "T09",
+    "title": "比较两条线路",
+    "area": "tour",
+    "trip": "all",
+    "subject": "比较两条线路",
+    "filename": "T09.jpg"
+  },
+  {
+    "id": "T02",
+    "title": "路线详情 · 沿途与承办方",
+    "area": "tour",
+    "trip": "snow",
+    "subject": "湖水里的倒影",
+    "filename": "T02.jpg",
+    "marketReview": "detail"
+  },
+  {
+    "id": "T03",
+    "title": "选择出发班期与人数",
+    "area": "tour",
+    "trip": "snow",
+    "subject": "湖水里的倒影",
+    "filename": "T03.jpg",
+    "marketReview": "form",
+    "liveForm": "departure"
+  },
+  {
+    "id": "T04-order",
+    "title": "线路预订 · 申请回执",
+    "area": "tour",
+    "trip": "snow",
+    "subject": "湖水里的倒影",
+    "filename": "T04-order.jpg",
+    "screen": "T04"
+  }
+]

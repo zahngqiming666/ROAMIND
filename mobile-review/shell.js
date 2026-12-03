@@ -1,0 +1,419 @@
+const main=lt('ltMain'),panel=lt('ltDialog'),paper=lt('ltSheetBody'),review=lt('rvDialog');
+const routes={memory:['回忆'],service:['在地行家'],tour:['旅行社线路']};
+const dockShapes={
+ memory:'<i class="dk-pages"></i><i class="dk-cover"></i><i class="dk-ribbon"></i>',
+ service:'<i class="dk-ground"></i><i class="dk-pin"></i><i class="dk-inset"></i>',
+ tour:'<i class="dk-handle"></i><i class="dk-case"></i><i class="dk-tag"></i>'
+};
+const chosenTabs={memory:'latest',tour:'browse',service:'browse'};
+let readingLocation=false;
+const sectionAtLocation=()=>location.hash.slice(1).split('?')[0];
+const planAtLocation=()=>new URLSearchParams(location.hash.split('?')[1]).get('plan')||new URLSearchParams(location.search).get('plan');
+function setPageAddress(url,replace=false){
+ if(location.protocol==='file:'){
+  const plan=url.searchParams.get('plan');url.search=location.search;
+  if(plan&&url.hash==='#itinerary')url.hash+='?plan='+encodeURIComponent(plan);
+ }
+ history[replace?'replaceState':'pushState'](null,'',url.href);
+}
+const sectionTrail=[],sectionPages=new Map();
+const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let baseScreen={id:'M01',name:'最近片刻'},panelScreen=null,reviewing=null,options={},closing=null;
+let bookControl=null,lastArea='',lastGesture=null,reversing=false,moving=null;
+const keyFor=()=>[area,tab,trip].join('/');
+const clock=()=>performance.now();
+if(window.visualViewport){
+ const view=window.visualViewport,style=document.documentElement.style;
+ function fitVisibleScreen(){
+  // Zooming is intentional. Keyboard and browser overlays only affect the usable viewport at 1x.
+  const unzoomed=Math.abs(view.scale-1)<.02;
+  const top=unzoomed?Math.max(0,view.offsetTop):0;
+  const bottom=unzoomed?Math.max(0,innerHeight-view.height-view.offsetTop):0;
+  style.setProperty('--visual-top',top+'px');style.setProperty('--visual-bottom',bottom+'px');
+ }
+ view.addEventListener('resize',fitVisibleScreen,{passive:true});view.addEventListener('scroll',fitVisibleScreen,{passive:true});fitVisibleScreen();
+}
+function animate(el,frames,ms){
+ if(reduced()||!el.animate)return null;
+ return el.animate(frames,{duration:ms,easing:'cubic-bezier(.22,.72,.22,1)'});
+}
+function markScreen(id,name,layer=panel.open?'panel':'base'){
+ const which={id,name};
+ if(layer==='base')baseScreen=which;else panelScreen=which;
+ const active=panel.open&&panelScreen?panelScreen:baseScreen;
+ document.body.dataset.screen=active.id;
+}
+function bars(){
+ lt('homePlace').hidden=area!=='memory'||tab!=='latest';
+ if(!lt('liteDock').children.length){
+  lt('liteDock').innerHTML='<div class="lt-tray">'+Object.entries(routes).map(([key,[label]])=>'<button type="button" data-area="'+key+'"><i class="dk-object dk-'+key+'" aria-hidden="true">'+dockShapes[key]+'</i><span>'+label+'</span></button>').join('')+'</div><button type="button" id="liteAdd" aria-label="记录片刻" title="记录片刻"><span aria-hidden="true"></span></button>';
+ }
+ const tray=lt('liteDock').querySelector('.lt-tray');
+ tray.style.setProperty('--dock-x',Object.keys(routes).indexOf(area)*100+'%');
+ tray.querySelectorAll('[data-area]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.area===area)));
+ const searchTitle='搜索'+routes[area][0];
+ lt('scopeSearch').setAttribute('aria-label',searchTitle);lt('scopeSearch').title=searchTitle;
+ if(area==='memory'&&tab==='latest')return;
+ if(area==='memory'&&tab==='itinerary'){
+  lt('ltTabs').replaceChildren();lt('ltRail').replaceChildren();return;
+ }
+ lt('ltTabs').className='xy-tabs';lt('ltRail').className='xy-rail';
+ if(area==='memory'){
+  const samples={dianxi:'sunset',snow:'snowpeak',shaxi:'shaxi'};
+  lt('ltTabs').innerHTML='<div class="xy-heading"><strong id="book-heading">我的手账</strong><button data-view="latest">最近片刻 ›</button></div>';
+  lt('ltRail').setAttribute('aria-label','按行程选择手账');
+  lt('ltRail').innerHTML='<small class="lt-rail-caption">行程</small>'+Object.entries(tripNames).map(([id,name])=>'<button data-trip-key="'+id+'" aria-current="'+(trip===id)+'" aria-label="'+name+'行程">'+(id==='all'?'<i class="xy-rail-line"></i>':pic(samples[id],'','lt-stamp'))+'<span>'+name+'</span></button>').join('');
+  return;
+ }
+ const axes=XYMarket.axes(area,tab),scope=lt('ltTabs');
+ const oldX=Object.fromEntries(Array.from(scope.querySelectorAll('[data-band]'),b=>[b.dataset.band,b.scrollLeft]));
+ const axisButton=(level,item,selected)=>'<button type="button" data-axis="'+level+'" data-key="'+clean(item.id)+'" aria-current="'+(item.id===selected)+'">'+clean(item.label)+'</button>';
+ const band=(level,items,selected,label)=>'<div data-band="'+level+'" class="'+(level==='primary'?'xy-band':'xy-subband')+'" role="group" aria-label="'+clean(label)+'">'+items.map(item=>axisButton(level,item,selected)).join('')+'</div>';
+ scope.setAttribute('aria-label',routes[area][0]+'的范围与筛选');
+ const orders=area==='tour'&&axes.primary.find(item=>item.id==='mine');
+ let primary;
+ if(orders){
+  const destinations=axes.primary.filter(item=>item!==orders);
+  primary='<div class="xy-tour-top">'+band('primary',destinations,axes.primaryId,'目的地')+axisButton('primary',orders,axes.primaryId)+'</div>';
+ }else{
+  primary=band('primary',axes.primary,axes.primaryId,'服务目录和我的服务');
+ }
+ scope.innerHTML=primary+band('secondary',axes.secondary,axes.secondaryId,axes.secondaryLabel);
+ for(const b of scope.querySelectorAll('[data-band]')){
+  b.style.touchAction=b.scrollWidth<=b.clientWidth+2?'pan-y':'pan-x';
+  b.scrollLeft=lastArea===area?oldX[b.dataset.band]||0:0;
+  const active=b.querySelector('[aria-current=true]');if(!active)continue;
+  const row=b.getBoundingClientRect(),r=active.getBoundingClientRect();
+  if(r.left<row.left||r.right>row.right)b.scrollLeft+=r.left-row.left-(row.width-r.width)/2;
+ }
+ lastArea=area;
+ lt('ltRail').setAttribute('aria-label',axes.railLabel);
+ lt('ltRail').innerHTML='<small class="lt-rail-caption">'+clean(axes.railLabel)+'</small>'+axes.rail.map(x=>'<button type="button" data-axis="rail" data-key="'+clean(x.id)+'" aria-current="'+(x.id===axes.railId)+'"><i class="xy-rail-line" aria-hidden="true"></i><span>'+clean(x.label)+'</span></button>').join('');
+}
+function displayHeading(label){
+ const heading=lt('book-heading');if(heading)heading.textContent=label||'我的手账';
+}
+function content(){
+ RefMemory.leave?.();
+ lt('liteApp').dataset.view=area+'-'+tab;lt('liteApp').dataset.material='forest';lt('ltBrand').src=mediaArt.brand;bars();main.classList.remove('rm-paper-atlas');main.replaceChildren();bookControl=null;
+ if(area==='memory'&&tab==='latest'){
+  RefMemory.feed(main,{moments:store.moments,trip:'all',art:mediaArt,openPlans:enterPlan,openLibrary:()=>switchTo('memory','books','all'),openBook:id=>enterBook(id),createBook:()=>{const dest=RefMemory.scopeTrip();switchTo('memory','books',dest||'all');bookControl?.show('create',dest==='all'?'dianxi':dest)}});
+  markScreen('M01','最近片刻','base');
+ }else if(area==='memory'&&tab==='itinerary'){
+  const selected=trip==='all'?null:JourneyBooks.get(trip);
+  if(selected){
+   const browse=section=>{switchTo(section,'browse','all');window.planCatalogTarget=selected.id};
+   ItineraryView.mount(main,selected.id,{back:()=>enterPlan(),share:()=>JourneyShare.show(selected.id),
+    journal:JourneyBooks.isPlanOnly(selected)?null:()=>enterBook(selected.id),browseRoutes:()=>browse('tour'),browseServices:()=>browse('service')});
+   markScreen('I02','每日行程安排','base');
+  }else{
+   PlanIndex.mount(main,{enter:enterPlan,back:()=>switchTo('memory','latest','all'),missing:trip!=='all'});
+   markScreen('I01','我的行程安排','base');
+  }
+ }else if(area==='memory'){
+  const holder=document.createElement('section');main.append(holder);
+  function bookMark(view){const versions={shelf:['B01','手账书架'],detail:['B02','手账内页'],create:['B03','新建手账'],edit:['B04','编辑手账']};markScreen(...(versions[view]||versions.shelf),'base')}
+  function enhanceBook(){
+   lt('liteApp').dataset.material='forest';lt('ltBrand').src=mediaArt.brand;
+   RefMemory.decorateBook(holder,{view:bookView,id:openBook||'dianxi',moments:store.moments,art:mediaArt,onRoute:open=>{
+    lt('liteApp').dataset.material=open?'map':'forest';lt('ltBrand').src=mediaArt[open?'brand-map':'brand'];displayHeading(RoamindBooks.get(openBook||'dianxi')?.title);markScreen(open?'B05':'B02',open?'路线手记':'手账内页','base');
+    XYBook.decorate(holder,{view:bookView,id:openBook||'dianxi',art:mediaArt,moments:store.moments,route:open});
+   }});
+   XYBook.decorate(holder,{view:bookView,id:openBook||'dianxi',art:mediaArt,moments:store.moments,route:false});
+   displayHeading(bookView==='detail'?RoamindBooks.get(openBook||'dianxi')?.title:bookView==='edit'?'编辑手账':bookView==='create'?'新建手账':undefined);
+  }
+  bookControl=RoamindBooks.mount(holder,{view:bookView,id:openBook||'dianxi',assets:mediaArt,trip,moments:store.moments,onMoment:openMoment,onChange:({view,id})=>{bookView=view;openBook=id;main.scrollTop=0;bookMark(view);enhanceBook()},onExit:()=>switchTo('memory','latest')});bookMark(bookView);enhanceBook();
+ }else{
+  XYMarket.render(taskOptions(main));
+  window.RefFlows?.decorate?.(main);
+ }
+}
+function enterPlan(id){switchTo('memory','itinerary',id||'all')}
+function enterBook(id){
+ if(JourneyBooks.isPlanOnly(JourneyBooks.get(id))){enterPlan(id);return}
+ switchTo('memory','books','all');bookControl?.show('detail',id);
+}
+window.returnToPlanIfChoosing=id=>{
+ if(!id||window.planCatalogTarget!==id)return false;
+ window.planCatalogTarget=null;closeSheet();enterPlan(id);return true;
+};
+function taskOptions(host){
+ return {host,area,tab,trip,art:mediaArt,openSheet,closeSheet,refresh:content,store,save,toast,
+  openMoment:id=>openMoment(id,panel.open&&panelScreen?.id==='A01'?ask:null),setTab:t=>switchTo(area,t),
+  markScreen:(id,name)=>markScreen(id,name,/^[TS]0[15]$/.test(id)?'base':undefined)};
+}
+function switchTo(a,t,g=a===area?trip:'all'){
+ const old=keyFor();if(old===[a,t,g].join('/'))return;
+ if(!readingLocation&&(tab==='itinerary'||t==='itinerary')){
+  const url=new URL(location.href);
+  for(const key of ['plan','openBook','item','chooseCover'])url.searchParams.delete(key);
+  url.hash=t==='itinerary'?'itinerary':a==='memory'&&t==='books'?'shelf':a;
+  if(t==='itinerary'&&g!=='all')url.searchParams.set('plan',g);
+  setPageAddress(url);
+ }
+ if(a!==area)window.planCatalogTarget=null;
+ XYSearch.forgetBook();
+ positions.set(old,main.scrollTop);
+ const across=area!==a,scopeChange=g!==trip;
+ const oldIndex=across?Object.keys(routes).indexOf(area):tabs[area].findIndex(v=>v[0]===tab);
+ const newIndex=across?Object.keys(routes).indexOf(a):tabs[a].findIndex(v=>v[0]===t);
+ area=a;tab=t;trip=g;chosenTabs[a]=t;openBook=null;bookView='shelf';
+ content();main.scrollTop=positions.get(keyFor())||0;
+ moving?.cancel();
+ const dest=main.firstElementChild;
+ if(!dest)return;
+ const distance=(newIndex>=oldIndex?1:-1)*(across?23:14);
+ // Animate the body as a single layer; the rail, the top tabs and the dock remain anchored.
+ moving=animate(main,scopeChange?[{opacity:.55},{opacity:1}]:[{opacity:.55,transform:'translateX('+distance+'px)'},{opacity:1,transform:'none'}],scopeChange?125:215);
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button,[role=button]');if(!b)return;
+ const image=b.querySelector('img'),r=(image||b).getBoundingClientRect();
+ lastGesture={t:clock(),rect:r,src:image?.currentSrc,element:b};
+},true);
+function selectMarket(b){
+ if(!b||b.getAttribute('aria-current')==='true')return;
+ const level=b.dataset.axis,id=b.dataset.key,keepFocus=b===document.activeElement;
+ const t=XYMarket.select(area,level,id);
+ if(t!==tab)switchTo(area,t);
+ else{content();main.scrollTop=0}
+ if(keepFocus)document.querySelector('[data-axis="'+level+'"][data-key="'+CSS.escape(id)+'"]')?.focus({preventScroll:true});
+}
+function bindHorizontalBands(){
+ const bar=lt('ltTabs');
+ let down=null,swallowedUntil=0;
+ bar.addEventListener('pointerdown',e=>{
+  const row=e.target.closest('[data-band]');
+  down=row&&row.scrollWidth<=row.clientWidth+2?{x:e.clientX,y:e.clientY,row,id:e.pointerId}:null;
+ },{passive:true});
+ bar.addEventListener('pointercancel',()=>{down=null});
+ bar.addEventListener('pointerup',e=>{
+  const start=down;down=null;if(!start||start.id!==e.pointerId)return;
+  const dx=e.clientX-start.x,dy=e.clientY-start.y;
+  if(Math.abs(dx)<32||Math.abs(dx)<1.6*Math.abs(dy))return;
+  const buttons=Array.from(start.row.querySelectorAll('button')),current=buttons.findIndex(b=>b.getAttribute('aria-current')==='true');
+  swallowedUntil=clock()+180;
+  selectMarket(buttons[current+(dx<0?1:-1)]);
+ });
+ bar.addEventListener('click',e=>{if(clock()<swallowedUntil){e.preventDefault();e.stopImmediatePropagation()}},true);
+}
+bindHorizontalBands();
+lt('ltTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.view)switchTo(area,b.dataset.view);else if(b.dataset.axis)selectMarket(b)};
+function selectSection(destination,remember=true){
+ if(!destination||destination===area)return;
+ const form=main.querySelector('.jr-coverform'),reader=main.querySelector('.rr-viewport');
+ const reel=main.querySelector('.cine-nav output');
+ sectionPages.set(area,{trip,tab,bookView,openBook:openBook||lt('ltRail').querySelector('[data-jr-book][aria-current=true]')?.dataset.jrBook,map:baseScreen.id==='B05',offset:main.scrollTop,
+  reading:reader?{offset:reader.scrollTop,width:reader.clientWidth,mode:reader.closest('.rr-room').dataset.mode}:null,
+  slide:reel?Number.parseInt(reel.textContent,10)-1:0,
+  draft:form?{book:XYBook.coverDraft(),pending:form.elements.destinations.value}:null});
+ if(remember){
+  const old=sectionTrail.indexOf(destination);
+  if(old>=0)sectionTrail.splice(old);else sectionTrail.push(area);
+ }
+ const state=sectionPages.get(destination);
+ switchTo(destination,state?.tab||chosenTabs[destination],state?.trip||'all');
+ if(!state)return;
+ if(bookControl&&(state.openBook||state.bookView!=='shelf')){
+  bookControl.show(state.bookView,state.openBook);
+  if(state.map)main.querySelector('[data-ref-route]')?.click();
+  if(state.draft){
+   XYBook.restoreCoverDraft(state.draft.book);
+   const input=main.querySelector('.jr-coverform [name=destinations]');
+   if(input)input.value=state.draft.pending||'';
+  }
+ }
+ main.scrollTop=state.offset;
+ const restored=main.querySelector('.rr-viewport'),track=main.querySelector('.cine-track');
+ if(restored&&state.reading)requestAnimationFrame(()=>{
+  if(restored.isConnected&&restored.clientWidth===state.reading.width&&restored.closest('.rr-room').dataset.mode===state.reading.mode)restored.scrollTop=state.reading.offset;
+ });
+ if(track&&state.slide>0&&track.children[state.slide])track.scrollLeft=track.children[state.slide].offsetLeft-track.children[0].offsetLeft;
+}
+lt('liteDock').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.id==='liteAdd'){record();return}
+ if(b.dataset.area)selectSection(b.dataset.area);
+};
+const rail=lt('ltRail');let scrub=null;
+function railPick(b){if(b?.dataset.tripKey&&b.dataset.tripKey!==trip)switchTo(area,tab,b.dataset.tripKey);else if(b?.dataset.axis)selectMarket(b)}
+rail.addEventListener('click',e=>railPick(e.target.closest('[data-trip-key],[data-axis]')));
+rail.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-trip-key],[data-axis]');if(!b||e.button!==0)return;scrub=e.pointerId;rail.setPointerCapture(e.pointerId);b.focus({preventScroll:true})});
+function underFinger(e){return document.elementFromPoint(e.clientX,e.clientY)?.closest('#ltRail button')}
+rail.addEventListener('pointermove',e=>{if(scrub===e.pointerId)railPick(underFinger(e))});
+rail.addEventListener('pointerup',e=>{if(scrub===e.pointerId){railPick(underFinger(e));scrub=null}});
+rail.addEventListener('pointercancel',()=>scrub=null);rail.ondragstart=e=>e.preventDefault();
+function returnFocus(target){if(target?.isConnected)target.focus({preventScroll:true});else main.focus({preventScroll:true})}
+function enterSurface(kind,backward,first){
+ if(!first){
+  animate(paper,[{opacity:.52,transform:'translateX('+(backward?-18:18)+'px)'},{opacity:1,transform:'none'}],185);
+  return;
+ }
+ const source=lastGesture&&clock()-lastGesture.t<500?lastGesture.rect:null;
+ const r=panel.getBoundingClientRect();
+ if(source)panel.style.transformOrigin=Math.max(0,Math.min(r.width,source.x+source.width/2-r.x))+'px '+Math.max(0,Math.min(r.height,source.y+source.height/2-r.y))+'px';
+ else panel.style.transformOrigin='50% 100%';
+ const from=kind==='capture'?'translateY(65px) scale(.94,.92)':'translateY(22px) scale(.96)';
+ animate(panel,[{opacity:.3,transform:from},{opacity:1,transform:'none'}],kind==='capture'?275:240);
+ // Follow the photograph from the chosen card into its detail panel.
+ const hero=paper.querySelector('img');
+ if(source&&hero&&lastGesture.src&&lastGesture.src===hero.src){
+  const end=hero.getBoundingClientRect();if(end.width&&end.height){
+   hero.style.transformOrigin='0 0';animate(hero,[{transform:'translate('+(source.left-end.left)+'px,'+(source.top-end.top)+'px) scale('+(source.width/end.width)+','+(source.height/end.height)+')'},{transform:'none'}],245);
+  }
+ }
+}
+function cancelClose(){if(closing){closing.cancel();closing=null}}
+function openSheet(title,html,ready,opts={}){
+ const first=!panel.open;cancelClose();
+ if(first){previousFocus=lastGesture?.element?.isConnected&&clock()-lastGesture.t<500?lastGesture.element:document.activeElement;panel.showModal()}
+ const backward=reversing;reversing=false;
+ options=opts||{};panelScreen=null;panel.dataset.kind=options.kind||'detail';
+ lt('sheetBack').hidden=typeof options.back!=='function';lt('ltSheetTitle').textContent=title;paper.innerHTML=html;paper.scrollTop=0;
+ if(first){const heading=lt('ltSheetTitle');heading.tabIndex=-1;heading.focus({preventScroll:true})}
+ ready?.(paper);window.RefFlows?.decorate?.(paper);enterSurface(panel.dataset.kind,backward,first);
+}
+function closeSheet(){
+ if(!panel.open||closing||options.beforeClose?.()===false)return;
+ const finish=()=>{closing=null;if(!panel.open)return;panel.close();const reset=options.onClose;options={};panelScreen=null;paper.replaceChildren();markScreen(baseScreen.id,baseScreen.name,'base');reset?.();returnFocus(previousFocus)};
+ const a=animate(panel,[{opacity:1,transform:'none'},{opacity:.35,transform:'translateY(32px) scale(.985)'}],150);
+ if(!a){finish();return}closing=a;a.onfinish=finish;
+}
+function stepBack(){
+ if(lt('sourceDialog').open){lt('sourceDialog').close();return true}
+ if(review.open){review.close();return true}
+ if(window.JournalStorage?.isOpen()){JournalStorage.close();return true}
+ if(window.PlacePicker?.isOpen()){PlacePicker.close();return true}
+ if(lt('deckDialog').open){lt('deckDialog').close();return true}
+ if(panel.open){if(typeof options.back==='function'){reversing=true;options.back();reversing=false}else closeSheet();return true}
+ if(bookControl&&(XYBook.back?.()||RefMemory.back(main.querySelector('.bk-host'))))return true;
+ if(XYSearch.returnFromBook())return true;
+ if(area==='memory'&&tab==='itinerary'){if(trip==='all')switchTo('memory','latest','all');else enterPlan();return true}
+ if(bookControl&&bookView!=='shelf'){bookControl.show(bookView==='edit'?'detail':'shelf',openBook);return true}
+ if(area==='memory'&&tab==='books'){switchTo('memory','latest','all');return true}
+ if(sectionTrail.length){selectSection(sectionTrail.pop(),false);return true}
+ if(area!=='memory'){switchTo('memory','latest','all');return true}return false;
+}
+window.phoneReviewBack=stepBack;lt('sheetBack').onclick=stepBack;lt('ltClose').onclick=closeSheet;
+panel.addEventListener('cancel',e=>{e.preventDefault();stepBack()});
+panel.addEventListener('click',e=>{if(e.target!==panel)return;const r=panel.getBoundingClientRect();if(e.clientY<r.top||e.clientX<r.left||e.clientX>r.right)closeSheet()});
+function ask(){
+ openSheet('问游心','<div id="ltAsk"></div>',h=>LiteTasks.render({...taskOptions(h.firstChild),area:'ai'}));markScreen('A01','问游心','panel');
+}
+lt('ask').onclick=ask;
+lt('scopeSearch').onclick=()=>XYSearch.open(area);
+function openMoment(id,back){
+ const m=store.moments.find(x=>x.id===id);if(!m)return;
+ const src=m.poster||mediaArt[m.cover]||'',playable=['audio','video','live'].includes(m.type);
+ const facts='<div class="original-facts">'+clean([tripNames[m.trip],m.place,m.date].filter(Boolean).join(' · '))+'</div>';
+ const detail=m.type==='text'?'<article class="rm-entry rm-paper-detail" data-review-subject="'+clean(m.title)+'">'+facts+MemoryStock.slip(m,true,true)+'</article>':
+  '<article>'+(!playable&&src?'<img class="original-photo" src="'+clean(src)+'" alt="">':'')+(playable?(m.type==='audio'?'<audio controls aria-label="播放原录音"></audio>':'<video controls playsinline class="lt-original" poster="'+clean(src)+'"></video>'):'')+facts+'<p>'+clean(m.body||m.title)+'</p></article>';
+ openSheet(m.type==='text'?'手写片刻':m.title,detail,host=>{
+  const el=host.querySelector('audio,video');
+  if(el){if(m.file)fileURL(m.file).then(url=>{if(el.isConnected)el.src=url}).catch(()=>toast('找不到本机媒体文件'));else el.src=mediaArt[m.clip]}
+  PhoneCapture.mountExtras?.(host,m,{fileURL});
+  const add=document.createElement('button');add.className='cine-insert';add.textContent='选入手账…';
+  add.onclick=()=>XYBook.addMoment(m);host.querySelector('article').append(add);
+  },{back});if(m.credit){const credit=document.createElement('small');credit.className='rm-photo-credit';credit.textContent=m.credit;paper.querySelector('article')?.append(credit)}markScreen('M02','片刻详情','panel');
+}
+function record(){
+ async function deleteFile(key){const conn=await db();await new Promise((ok,fail)=>{const tx=conn.transaction('clips','readwrite');tx.objectStore('clips').delete(key);tx.oncomplete=ok;tx.onabort=()=>fail(tx.error);tx.onerror=()=>fail(tx.error)});const url=mediaCache.get(key);if(url)URL.revokeObjectURL(url);mediaCache.delete(key)}
+ const activeTrip=area==='memory'?(tab==='latest'?RefMemory.scopeTrip():bookView==='detail'?RoamindBooks.get(openBook)?.trip:trip):catalogTrip();
+ const scoped={trip:activeTrip};if(area==='memory'&&tab==='latest')RefMemory.assignBook?.(scoped);
+ const bookId=area==='memory'&&tab==='itinerary'&&trip!=='all'?trip:area==='memory'&&tab!=='latest'&&bookView==='detail'?openBook:scoped.bookId;
+ PhoneCapture.open({store,save,art:mediaArt,trip:activeTrip||'all',bookId,journeys:window.JourneyBooks,openSheet,closeSheet,toast,fileURL,writeFile,deleteFile,mediaPoster,openMoment,markScreen,
+  onSaved:()=>{if(area==='memory'){const at=main.scrollTop;content();main.scrollTop=at}}});
+}
+function catalogTrip(){
+ const axes=XYMarket.axes(area,tab),value=area==='tour'&&tab!=='mine'?axes.primaryId:axes.secondaryId;
+ return Object.hasOwn(tripNames,value)?value:'all';
+}
+const reviewKey='roamind.phone.screen-review.travelplayer.20261204';
+let notes={};try{notes=JSON.parse(localStorage.getItem(reviewKey)||'{}')||{}}catch{}
+function stash(){
+ if(!reviewing)return true;
+ const status=lt('rvForm').elements.decision.value,note=lt('rvText').value,k=reviewing.key;
+ if(!note.trim()&&status==='待确认')delete notes[k];else notes[k]={...reviewing,status,note};
+ try{localStorage.setItem(reviewKey,JSON.stringify(notes));return true}catch{lt('rvMessage').textContent='浏览器未保存，请先导出意见。';return false}
+}
+function inspectScreen(){
+ if(review.open)return;
+ const which=panel.open&&panelScreen?panelScreen:baseScreen;
+ const meta=panel.open?paper.querySelector('[data-review-subject]'):null;
+ const subject=panel.open?(meta?.dataset.reviewSubject||paper.querySelector('.mk-summary b,.mk-receipt h3,.pc-saved-title')?.textContent||lt('ltSheetTitle').textContent):(bookView==='detail'&&tab==='books'?main.querySelector('.bk-folio-head h2')?.textContent:which.name);
+ const belonging=meta?.dataset.reviewTrip||trip;
+ const selected=Array.from(lt('ltTabs').querySelectorAll('[aria-current=true],[aria-pressed=true]'),node=>node.textContent.trim());
+ const selection=selected.concat(lt('ltRail').querySelector('[aria-current=true]')?.getAttribute('aria-label')||lt('ltRail').querySelector('[aria-current=true]')?.textContent.trim()||[]).join(' · ')||tripNames[trip];
+ const searchTerm=paper.querySelector('#xy-query')?.value.trim();
+ const target=searchTerm||subject;
+ showOpinion({key:JSON.stringify([which.id,selection,area,target]),screen:which.id,title:which.name,area:routes[area][0],trip:tripNames[belonging]||tripNames[trip],filter:selection,subject:target});
+}
+function showOpinion(ref){
+ reviewing=ref;
+ const entry=notes[reviewing.key];
+ lt('rvCode').textContent=ref.screen+'　/　'+ref.area+'　/　'+ref.trip;lt('rvTitle').textContent=ref.title;lt('rvText').value=entry?.note||'';
+ lt('rvForm').elements.decision.value=entry?.status||'待确认';lt('rvMessage').textContent='';review.showModal();
+ animate(review,[{opacity:.5,transform:'translateY(22px)'},{opacity:1,transform:'none'}],180);
+}
+document.querySelectorAll('.rv-open').forEach(b=>b.onclick=inspectScreen);lt('rvClose').onclick=()=>review.close();
+lt('rvForm').oninput=stash;lt('rvForm').onsubmit=e=>{e.preventDefault();if(stash())review.close()};
+lt('rvExport').onclick=()=>{
+ stash();const json=JSON.stringify({版次:'游心 · 动态旅行手账审稿',意见:Object.values(notes)},null,2);
+ if(typeof window.roamindReviewExport==='function'){if(!window.roamindReviewExport(json))lt('rvMessage').textContent='系统保存窗口未能打开，意见仍在本机。';return}
+ const blob=new Blob([json],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='游心-旅行手账审稿意见.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+};
+function paintHomePlace(){
+ const city=window.PlacePicker?.current();
+ const btn=lt('homePlace');btn.querySelector('span').textContent=city?.name||'选择位置';
+ btn.setAttribute('aria-label',city?'选择位置，当前'+city.name:'选择位置');btn.title=city?'切换城市 · '+city.name:'选择城市或使用定位';
+}
+const homeSettings=document.createElement('button');
+homeSettings.type='button';homeSettings.id='homeSettings';homeSettings.setAttribute('aria-label','设置');homeSettings.title='设置 · 本机与云同步';
+homeSettings.innerHTML='<span class="hp-sliders" aria-hidden="true"><i></i><i></i><i></i></span>';
+lt('scopeSearch').parentElement.append(homeSettings);
+homeSettings.onclick=()=>window.JournalStorage?.settings();
+lt('homePlace').onclick=()=>PlacePicker.open({mode:'home'});
+window.PlacePicker?.subscribe(paintHomePlace);paintHomePlace();
+lt('ltBrand').src=mediaArt.brand;
+for(const [v,key] of Object.entries({ltgrain:'grain',ltforest:'bg','xy-book-stock':'book-stock','ref-bg':'bg','ref-grain':'grain','ref-paper':'paper','ref-key':'brass-key','ref-rim':'film-edge','ref-tray':'dock-body','ref-ai':'ai'}))
+ document.documentElement.style.setProperty('--'+v,'url("'+mediaArt[key]+'")');
+const firstSection=sectionAtLocation();
+const marketReviewEntry=firstSection==='market-review'||(!firstSection&&document.documentElement.hasAttribute('data-market-review'));
+area=Object.hasOwn(routes,firstSection)?firstSection:marketReviewEntry?'service':'memory';
+tab=['journal','shelf'].includes(firstSection)?'books':firstSection==='itinerary'?'itinerary':chosenTabs[area];
+if(tab==='itinerary')trip=planAtLocation()||'all';
+function restoreJournal(){
+ const id=new URLSearchParams(location.search).get('openBook')||'dianxi',book=JourneyBooks.get(id);
+ if(!book){toast('这本手账暂未保存在当前设备。');return}
+ if(JourneyBooks.isPlanOnly(book)){
+  const url=new URL(location.href);url.searchParams.delete('openBook');url.searchParams.set('plan',id);url.hash='itinerary';
+  setPageAddress(url,true);readingLocation=true;try{enterPlan(id)}finally{readingLocation=false}
+ }else enterBook(id);
+}
+content();
+if(firstSection==='journal')restoreJournal();
+if(firstSection==='shelf'){
+ const id=new URLSearchParams(location.search).get('chooseCover');
+ if(id&&JourneyBooks.get(id)){bookControl?.show('edit',id);main.querySelector('[data-cover-picker]')?.click()}
+}
+if(firstSection==='record')record();
+const requestedItem=new URLSearchParams(location.search).get('item');
+if(requestedItem&&area==='tour')window.TourCatalog.refresh().then(()=>CommerceTours.openItem(requestedItem));
+if(requestedItem&&area==='service'&&CommerceService.openItem(requestedItem)){
+ if(new URLSearchParams(location.search).get('intent')==='inquire')paper.querySelector('[data-svc-action=inquire]')?.click();
+}
+function restoreLocation(){
+ if(document.querySelector('dialog[open]'))return;
+ const section=sectionAtLocation();
+ readingLocation=true;
+ try{
+ if(section==='record')record();
+ else if(section==='itinerary')enterPlan(planAtLocation());
+ else if(section==='journal')restoreJournal();
+ else if(section==='shelf')switchTo('memory','books','all');
+ else if(Object.hasOwn(routes,section))switchTo(section,section==='memory'?'latest':chosenTabs[section],'all');
+ else if(!section)switchTo('memory','latest','all');
+ }finally{readingLocation=false}
+}
+window.addEventListener('hashchange',restoreLocation);
+window.addEventListener('popstate',restoreLocation);

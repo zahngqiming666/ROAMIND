@@ -1,0 +1,430 @@
+window.PhoneCapture = (() => {
+  const trips = {dianxi:'滇西慢行',snow:'雪山周末',shaxi:'沙溪古镇'};
+  const names = {photo:'照片',video:'视频',audio:'录音'};
+  const day = date => (date.getMonth()+1)+'月'+date.getDate()+'日';
+  const time = date => date.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false});
+  const uid = () => globalThis.crypto?.randomUUID?.() || Date.now().toString(36)+Math.random().toString(36).slice(2);
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const content = d => Boolean(d.body.trim() || d.attachments.length);
+  const draftContent = d => Boolean(content(d)||d.bookPicked||d.journeyDraft?.title||d.journeyDraft?.destinations||d.journeyDraft?.template);
+  const title = d => d.body.trim().split(/\r?\n/)[0] || d.attachments[0]?.name || d.journeyDraft?.title || d.bookTitle || '新的片刻';
+  const blank = trip => ({id:uid(),created:Date.now(),modified:Date.now(),body:'',trip:trip&&trip!=='all'?trip:'',attachments:[],cursor:0});
+  const bookList=c=>c.journeys?.list?.()||[];
+  const localDate=()=>{const now=new Date();return [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-')};
+  function library(c) {
+    if(c.store.captureLibrary) return c.store.captureLibrary;
+    const lib = {items:{},active:''};
+    const old = Object.values(c.store.phoneMomentDrafts || {});
+    if(c.store.recordDraft) old.push(c.store.recordDraft);
+    for(const entry of old) {
+      const d = Object.assign(blank(entry.trip),{body:String(entry.body||''),created:entry.created||Date.now(),attachments:entry.attachment?[entry.attachment]:[]});
+      if(content(d)) {lib.items[d.id]=d;lib.active=d.id}
+    }
+    c.store.captureLibrary=lib;
+    delete c.store.phoneMomentDrafts;delete c.store.recordDraft;
+    return lib;
+  }
+  function removeFile(c,key) {
+    if(!key?.startsWith('pc-media-'))return;
+    const hasFile=m=>m.file===key||m.attachments?.some(a=>a.file===key);
+    if(c.store.moments.some(hasFile)||Object.values(library(c).items).some(hasFile))return;
+    Promise.resolve(c.deleteFile?.(key)).catch(()=>{});
+  }
+  const chunkKey=(key,i)=>key+'-part-'+i;
+  async function finishTake(c,a,chunks,persist) {
+    const parts=a.parts;
+    if(!parts)return;
+    if(!chunks){
+      chunks=[];
+      for(let i=0;i<parts;i++){
+        const source=await c.fileURL(chunkKey(a.file,i));
+        const response=await fetch(source);
+        if(!response.ok)throw Error('missing audio');
+        chunks.push(await response.blob());
+      }
+    }
+    await c.writeFile(a.file,new Blob(chunks,{type:a.mime}));
+    delete a.parts;
+    if(!persist()){a.parts=parts;throw Error('storage')}
+    for(let i=0;i<parts;i++)removeFile(c,chunkKey(a.file,i));
+  }
+  function removeAttachment(c,a){
+    removeFile(c,a.file);
+    for(let i=0;i<(a.parts||0);i++)removeFile(c,chunkKey(a.file,i));
+  }
+  function icon(name) {return '<span class="cs-icon cs-'+name+'" aria-hidden="true"><i></i></span>'}
+  function instrument(name,label){
+    const shapes={
+      photo:'<i class="cs-photo-back"></i><i class="cs-photo-front"><b></b></i>',
+      video:'<i class="cs-film-back"></i><i class="cs-film-front"><b></b></i>',
+      audio:'<i></i><i></i><i></i><i></i><i></i>'
+    };
+    return '<button type="button" class="cs-instrument" data-cs-tool="'+name+'" aria-controls="csMediaPicker" aria-expanded="false"><span class="cs-glyph cs-glyph-'+name+'" aria-hidden="true">'+shapes[name]+'</span><span class="cs-instrument-label">'+label+'</span></button>';
+  }
+  function datebar(stamp) {
+    const dt=new Date(stamp);
+    return '<div class="cs-date"><strong>'+String(dt.getDate()).padStart(2,'0')+'</strong><div><b>'+dt.getFullYear()+'.'+String(dt.getMonth()+1).padStart(2,'0')+'</b><span>'+new Intl.DateTimeFormat('zh-CN',{weekday:'short'}).format(dt)+' · '+time(dt)+'</span></div></div>';
+  }
+  function open(c,id) {
+    const lib=library(c);
+    // A saved moment may survive the app closing between the moment and book writes.
+    // Completing the same page link is safe when the book already contains it.
+    for(const draft of Object.values(lib.items))if(draft.pendingBook){
+      const saved=c.store.moments.find(m=>m.id==='m-'+draft.id);
+      if(saved&&c.journeys?.addMoment(draft.pendingBook,saved)){delete lib.items[draft.id];if(lib.active===draft.id)lib.active='';c.save();}
+    }
+    const d=id==='new'?blank(c.trip):lib.items[id||lib.active]||blank(c.trip);
+    if(d.bookId===undefined){
+      const books=bookList(c),related=books.filter(b=>b.trip===d.trip);
+      const match=books.find(b=>b.id===(lib.items[d.id]?d.trip:c.bookId))||books.find(b=>b.id===d.trip)||(related.length===1?related[0]:null);
+      d.bookId=match?.id||'';d.bookTitle=match?.title||'';if(match)d.trip=match.trip||match.id;
+    }
+    lib.active=d.id;
+    editor(c,lib,d);
+  }
+  function editor(c,lib,d) {
+    let host, form, files, proof, notice, progress, picker, audioPane, tripSelect;
+    let mode='',saving=false,importing=false,record=null,permission=0,micPending=false,leaving=false,allowClose=false;
+    let timer=null;
+    const fail=msg=>{if(notice?.isConnected)notice.textContent=msg};
+    const hasDrafts=()=>Object.keys(lib.items).length;
+    const status=text=>{if(progress?.isConnected)progress.textContent=text};
+    function persist(touch=false) {
+      if(touch)d.modified=Date.now();
+      if(draftContent(d))lib.items[d.id]=d;else delete lib.items[d.id];
+      lib.active=d.id;
+      const saved=c.save()!==false;
+      status(saved?(draftContent(d)?'已存到本机草稿':'仅自己可见'):'本机未能保存');
+      const count=form?.querySelector('[data-cs-count]');if(count)count.textContent=hasDrafts()?' · '+hasDrafts():'';
+      return saved;
+    }
+    function mark(){c.markScreen?.(d.attachments.length?'P02':'P01',d.attachments.length?'片刻与素材':'记录片刻')}
+    function refreshActions(){
+      if(!form?.isConnected)return;
+      form.querySelector('[data-cs-publish]').disabled=saving||importing||Boolean(record)||micPending||!content(d)||d.attachments.some(a=>a.parts);
+      form.querySelectorAll('[data-cs-tool], [data-cs-drafts], [data-cs-remove], [data-cs-cover-picker]').forEach(b=>b.disabled=saving||importing||Boolean(record)||micPending);
+      form.querySelector('[data-cs-later]').disabled=saving||importing||micPending||(!draftContent(d)&&!record);
+    }
+    async function leave(callback) {
+      if(leaving)return; if(importing){fail('正在保存素材，完成后即可退出。');return}
+      leaving=true;
+      if(micPending){permission++;micPending=false}
+      if(record && !(await finishRecording())){leaving=false;return}
+      if(!persist()){fail('本机空间不足，未能保存草稿。请先复制文字或移除大图后重试。');leaving=false;return}
+      allowClose=true;callback();leaving=false;
+    }
+    const beforeClose=()=>{if(allowClose)return true;leave(()=>{queueMicrotask(()=>c.closeSheet())});return false};
+    function markup(){
+      return '<form class="cs-compose" autocomplete="off"><div class="cs-scroll"><div class="cs-top">'+datebar(d.created)+'<button type="button" class="cs-draft-btn" data-cs-drafts>'+icon('draft')+'草稿箱<span data-cs-count></span></button></div>'+
+        '<label class="cs-writing"><span class="cs-reader">这一刻的文字</span><textarea name="body" id="pcBody" placeholder="此刻，想记下什么？" aria-label="这一刻的文字" rows="4">'+esc(d.body)+'</textarea></label>'+
+        '<div class="cs-proof"></div><div class="cs-media-tools" role="group" aria-label="添加素材">'+Object.entries(names).map(([k,n])=>instrument(k,n)).join('')+'</div>'+
+        '<div class="cs-picker" id="csMediaPicker"></div><input hidden type="file" data-cs-file><div class="cs-journey"><div class="cs-journey-line"><label class="cs-trip">'+icon('pin')+'<select aria-label="片刻所属行程" name="trip"></select></label><button type="button" data-cs-new-book aria-controls="csBookFields">＋ 新建行程</button></div><div id="csBookFields" class="cs-journey-fields" hidden></div></div></div>'+
+        '<footer class="cs-foot"><div aria-live="polite" class="cs-notice"></div><div class="cs-actions"><button type="button" data-cs-later>存草稿</button><button type="submit" data-cs-publish>存入回忆<span aria-hidden="true">↗</span></button></div><small class="cs-status" role="status"></small></footer></form>';
+    }
+    function journeyOptions(){
+      tripSelect.replaceChildren(new Option('添加行程（选填）',''));
+      for(const book of bookList(c))tripSelect.add(new Option(book.title,book.id));
+      if(d.bookId&&![...tripSelect.options].some(o=>o.value===d.bookId))tripSelect.add(new Option((d.bookTitle||'所选手账')+'（不可用）',d.bookId));
+      tripSelect.value=d.bookId||'';
+    }
+    function chooseBook(book){
+      d.bookId=book?.id||'';d.bookTitle=book?.title||'';d.trip=book?.trip||book?.id||'';d.bookPicked=Boolean(book);delete d.pendingBook;
+      journeyOptions();persist(true);refreshActions();
+    }
+    function journeyFields(){
+      const panel=form.querySelector('#csBookFields'),toggle=form.querySelector('[data-cs-new-book]');
+      const values=d.journeyDraft,visible=Boolean(values)&&d.journeyFormOpen!==false;panel.hidden=!visible;toggle.setAttribute('aria-expanded',String(visible));
+      toggle.textContent=visible?'收起':values?'继续新建':'＋ 新建行程';
+      if(!visible){panel.replaceChildren();return;}
+      panel.innerHTML='<p>每段行程都是一本手账。片刻会收进你选的那一本。</p><label>行程名称<input data-cs-book-title maxlength="36" placeholder="例如：滇西慢行" value="'+esc(values.title)+'"></label><label>开始日期<input data-cs-book-start type="date" value="'+esc(values.startDate)+'"></label><label>目的地<input data-cs-book-places maxlength="180" placeholder="大理、沙溪、丽江" value="'+esc(values.destinations)+'"></label><div class="cs-journey-confirm"><small>多个地点可用顿号隔开</small><button type="button" data-cs-create-book>创建并选用</button></div><p class="cs-book-error" role="status"></p>';
+      const name=panel.querySelector('[data-cs-book-title]'),start=panel.querySelector('[data-cs-book-start]'),places=panel.querySelector('[data-cs-book-places]'),feedback=panel.querySelector('.cs-book-error');
+      if(c.journeys?.chooseCover){
+        const cover=document.createElement('button'),theme=values.template||'lake';
+        cover.type='button';cover.dataset.csCoverPicker=theme;
+        cover.innerHTML='<canvas width="96" height="120" aria-hidden="true"></canvas><span>选择手账封面<small>'+esc(c.journeys.coverName(theme))+'</small></span><i aria-hidden="true">›</i>';
+        panel.insertBefore(cover,panel.querySelector('.cs-journey-confirm'));
+        const jacket=()=>({title:values.title||'我的旅行',startDate:values.startDate,place:values.destinations,template:values.template||'lake',pages:[]});
+        window.XYBook.drawCover(cover.querySelector('canvas'),jacket(),120);
+        cover.onclick=()=>{
+          if(saving||importing||record||micPending)return;
+          const scroll=form.querySelector('.cs-scroll').scrollTop;
+          onClose();
+          c.journeys.chooseCover(jacket(),key=>{
+            const old=values.template;values.template=key;
+            if(persist(true))return true;
+            if(old)values.template=old;else delete values.template;
+            c.toast('草稿未能保存，请重试');return false;
+          },{returnTo:()=>{
+            editor(c,lib,d);
+            const original=document.querySelector('.cs-compose [data-cs-cover-picker]');
+            if(original){original.closest('.cs-scroll').scrollTop=scroll;original.focus({preventScroll:true})}
+          }});
+        };
+      }
+      panel.oninput=()=>{values.title=name.value;values.startDate=start.value;values.destinations=places.value;feedback.textContent='';persist(true);refreshActions()};
+      const create=()=>{
+        const destinations=c.journeys?.places?.(places.value)||places.value.split(/[，,、；;\n]+/).map(s=>s.trim()).filter(Boolean);
+        if(!name.value.trim()||!start.value||!destinations.length){feedback.textContent='请填好行程名称、开始日期和至少一个目的地。';(!name.value.trim()?name:!start.value?start:places).focus();return;}
+        const book=c.journeys?.create({title:name.value.trim(),startDate:start.value,destinations,template:values.template});
+        if(!book){feedback.textContent='手账未能保存，填写的内容仍在草稿中。';return;}
+        delete d.journeyDraft;chooseBook(book);journeyFields();c.toast('已新建行程手账');
+      };
+      panel.querySelector('[data-cs-create-book]').onclick=create;
+      panel.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&!e.isComposing){e.preventDefault();create()}};
+    }
+    function localMedia(a,block) {
+      let el;
+      if(a.kind==='photo'){
+        el=document.createElement('img');el.alt=a.name||'片刻照片';el.src=a.poster;
+      }else{
+        el=document.createElement(a.kind==='audio'?'audio':'video');
+        el.controls=true;el.playsInline=true;el.preload='metadata';
+        if(a.kind==='video' && a.poster)el.poster=a.poster;
+        el.setAttribute('aria-label',a.kind==='audio'?'试听录音':'播放视频');
+        c.fileURL(a.file).then(src=>{if(el.isConnected)el.src=src}).catch(()=>fail('这份素材暂时无法读取，可以重新选择。'));
+      }
+      block.append(el);
+    }
+    function renderProof(){
+      if(!proof?.isConnected)return;
+      proof.replaceChildren();
+      d.attachments.forEach((a,i)=>{
+        if(record?.key===a.file)return;
+        const block=document.createElement('figure');block.className='cs-attachment';block.dataset.kind=a.kind;
+        if(a.parts){const hint=document.createElement('p');hint.textContent='上次录音 · 已保留片段';block.append(hint)}
+        else localMedia(a,block);
+        const row=document.createElement('figcaption');
+        const text=document.createElement('span');text.textContent=a.name||names[a.kind];
+        const remove=document.createElement('button');remove.type='button';remove.dataset.csRemove='';remove.textContent='移除';remove.setAttribute('aria-label','移除'+text.textContent);
+        remove.onclick=()=>{
+          if(record||importing||saving)return;
+          d.attachments.splice(i,1);
+          if(!persist(true)){d.attachments.splice(i,0,a);fail('未能移除，请检查本机空间。');return}
+          removeAttachment(c,a);renderProof();refreshActions();
+        };
+        row.append(text,remove);block.append(row);proof.append(block);
+      });
+      mark();
+    }
+    function pick(kind,capture=false) {
+      files.value='';files.accept={photo:'image/*',video:'video/*',audio:'audio/*'}[kind];
+      if(capture)files.setAttribute('capture',kind==='audio'?'user':'environment');else files.removeAttribute('capture');
+      files.multiple=!capture;files.dataset.kind=kind;files.click();
+    }
+    function displayPicker(next) {
+      mode=next;picker.replaceChildren();audioPane=null;
+      if(!record&&!micPending){
+        const micKey=form.querySelector('[data-cs-tool=audio]');
+        micKey.dataset.transport='idle';micKey.querySelector('.cs-instrument-label').textContent=names.audio;
+      }
+      form.querySelectorAll('[data-cs-tool]').forEach(b=>b.setAttribute('aria-expanded',String(b.dataset.csTool===next)));
+      if(!next)return;
+      if(next==='audio'){
+        picker.innerHTML='<div class="cs-audio-pane"></div>';audioPane=picker.firstChild;updateAudio();
+      }else{
+        picker.innerHTML='<div class="cs-choices"><button type="button" data-cs-camera>'+icon(next)+(next==='photo'?'拍一张':'拍一段')+'</button><button type="button" data-cs-album>'+icon('draft')+'从相册选取</button></div>';
+        picker.querySelector('[data-cs-camera]').onclick=()=>pick(next,true);
+        picker.querySelector('[data-cs-album]').onclick=()=>pick(next);
+      }
+    }
+    async function importFiles(){
+      const chosen=Array.from(files.files||[]),kind=files.dataset.kind;if(!chosen.length)return;
+      importing=true;refreshActions();fail('');
+      let good=0;
+      try {
+        for(const f of chosen){
+          if(f.type && !f.type.startsWith({photo:'image/',video:'video/',audio:'audio/'}[kind]))throw Error('格式');
+          status('正在保存素材 '+(good+1)+' / '+chosen.length);
+          const poster=kind==='audio'?'':await c.mediaPoster(f,kind);
+          if(kind!=='audio'&&!poster)throw Error('无法生成预览');
+          const key='pc-media-'+uid();await c.writeFile(key,f);
+          const a={kind,name:f.name,file:key,poster};d.attachments.push(a);
+          if(!persist(true)){d.attachments.pop();removeFile(c,key);throw Error('存储空间不足')}
+          good++;
+        }
+      }catch(e){fail('已添加 '+good+' 份。其余文件未成功保存，请检查格式和本机空间。')}
+      importing=false;displayPicker('');renderProof();refreshActions();persist();
+    }
+    const elapsed=r=>r.offset+(r.since?Math.max(0,Date.now()-r.since):0);
+    const seconds=ms=>Math.floor(ms/60000).toString().padStart(2,'0')+':'+Math.floor(ms/1000%60).toString().padStart(2,'0');
+    function updateAudio(){
+      if(!audioPane?.isConnected)return;
+      const key=form.querySelector('[data-cs-tool=audio]');
+      key.dataset.transport=micPending?'pending':record?.engine.state||'idle';
+      key.querySelector('.cs-instrument-label').textContent=micPending?'等候授权':record?(record.engine.state==='paused'?'已暂停':'录音中'):'录音';
+      if(!record){
+        const nextTake=d.attachments.some(a=>a.kind==='audio')?'续录一段':'开始录音';
+        audioPane.innerHTML='<div class="cs-choices"><button type="button" data-cs-mic>'+icon('record')+(micPending?'等待麦克风…':nextTake)+'</button><button type="button" data-cs-import>'+icon('draft')+'导入录音</button></div>';
+        audioPane.querySelector('[data-cs-mic]').disabled=micPending;
+        audioPane.querySelector('[data-cs-import]').disabled=micPending;
+        audioPane.querySelector('[data-cs-mic]').onclick=startRecording;audioPane.querySelector('[data-cs-import]').onclick=()=>pick('audio');return;
+      }
+      const r=record,paused=r.engine.state==='paused';
+      audioPane.innerHTML='<div class="cs-rec-line" data-transport="'+(paused?'paused':'recording')+'"><b><i></i><time>'+seconds(elapsed(r))+'</time></b><button type="button" data-cs-pause>'+(paused?'继续':'暂停')+'</button><button type="button" data-cs-stop>完成录音</button></div>';
+      audioPane.querySelector('[data-cs-pause]').onclick=()=>{
+        if(r.ending)return;
+        try{
+          if(r.engine.state==='recording'){r.offset=elapsed(r);r.since=0;r.engine.requestData();r.engine.pause()}
+          else if(r.engine.state==='paused'){r.engine.resume();r.since=Date.now()}
+          updateAudio();
+        }catch{fail('录音状态已改变，请稍后重试。')}
+      };
+      audioPane.querySelector('[data-cs-stop]').onclick=finishRecording;
+    }
+    function snapshot(r){
+      // Write each timeslice once. A committed part count survives a killed tab, even
+      // before MediaRecorder can finalize the combined container.
+      r.writes=r.writes.then(async()=>{
+        while(r.saved<r.chunks.length){
+          const i=r.saved,partKey=chunkKey(r.key,i);
+          await c.writeFile(partKey,r.chunks[i]);
+          const exists=d.attachments.includes(r.asset);
+          if(!exists)d.attachments.push(r.asset);
+          r.asset.parts=i+1;
+          if(!persist(true)){
+            if(!exists)d.attachments=d.attachments.filter(a=>a!==r.asset);
+            r.asset.parts=i;removeFile(c,partKey);throw Error('storage');
+          }
+          r.saved=i+1;r.error=false;
+        }
+      }).catch(()=>{r.error=true;fail('暂时无法保存本段录音，请保留页面后重试。')});
+      return r.writes;
+    }
+    async function startRecording(){
+      if(record||micPending)return;
+      if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){fail('当前环境无法直接录音。可用手机录音后在此导入。');return}
+      const token=++permission;micPending=true;fail('');updateAudio();refreshActions();let stream;
+      try{
+        stream=await navigator.mediaDevices.getUserMedia({audio:true});
+        if(token!==permission||!form.isConnected){stream.getTracks().forEach(t=>t.stop());return}
+        const engine=new MediaRecorder(stream);
+        const number=d.attachments.filter(a=>a.kind==='audio').length+1;
+        const key='pc-media-'+uid(),asset={kind:'audio',file:key,name:(number===1?'现场录音':'续录 '+number)+' · '+time(new Date()),poster:'',mime:engine.mimeType,parts:0};
+        const r=record={engine,stream,key,asset,chunks:[],writes:Promise.resolve(),error:false,saved:0,since:Date.now(),offset:0,ending:null};
+        r.stopped=new Promise(resolve=>{engine.onstop=resolve});
+        engine.ondataavailable=e=>{if(e.data.size){r.asset.mime=engine.mimeType||e.data.type;r.chunks.push(e.data);snapshot(r)}};
+        engine.onerror=()=>{fail('麦克风录音中断，正在保留已录下的片段。');if(record===r)finishRecording()};
+        engine.addEventListener('stop',()=>{if(record===r&&!r.ending)queueMicrotask(finishRecording)});
+        engine.start(1000);
+        timer=setInterval(()=>{const clock=audioPane?.querySelector('time');if(clock)clock.textContent=seconds(elapsed(r))},250);
+      }catch{stream?.getTracks().forEach(t=>t.stop());record=null;fail('未取得麦克风，可重试或导入已有录音。')}
+      finally{if(token===permission){micPending=false;refreshActions();updateAudio()}}
+    }
+    async function finishRecording(){
+      const r=record;if(!r)return true;
+      if(r.ending)return r.ending;
+      r.ending=(async()=>{
+        if(r.engine.state!=='inactive'){try{r.engine.stop()}catch{}}
+        await r.stopped;r.stream.getTracks().forEach(t=>t.stop());clearInterval(timer);
+        await snapshot(r);
+        if(r.error&&r.chunks.length){r.ending=null;return false}
+        try{await finishTake(c,r.asset,r.chunks,()=>persist(true))}
+        catch{r.ending=null;fail('录音片段已保留，未能生成试听。请清理本机空间后重试。');return false}
+        record=null;
+        if(!r.saved)fail('这一段太短，尚未取得录音。');
+        displayPicker('');renderProof();refreshActions();return true;
+      })();
+      return r.ending;
+    }
+    function onHide(){if(record?.engine.state==='recording'){try{record.engine.requestData()}catch{}}if(content(d))persist()}
+    function onVisibility(){if(document.hidden)onHide()}
+    function onClose(){
+      permission++;micPending=false;
+      window.removeEventListener('pagehide',onHide);document.removeEventListener('visibilitychange',onVisibility);
+      if(record)finishRecording();
+    }
+    c.openSheet('记录片刻',markup(),h=>{
+      host=h;form=host.querySelector('form');proof=form.querySelector('.cs-proof');notice=form.querySelector('.cs-notice');progress=form.querySelector('.cs-status');files=form.querySelector('[data-cs-file]');picker=form.querySelector('.cs-picker');tripSelect=form.elements.trip;
+      const body=form.elements.body;body.setSelectionRange(Math.min(d.cursor||0,body.value.length),Math.min(d.cursor||0,body.value.length));
+      body.oninput=()=>{d.body=body.value;d.cursor=body.selectionStart;fail('');persist(true);refreshActions()};
+      body.onselect=()=>{if(d.cursor!==body.selectionStart){d.cursor=body.selectionStart;if(content(d))persist()}};
+      journeyOptions();journeyFields();
+      tripSelect.onchange=()=>{d.journeyFormOpen=false;chooseBook(bookList(c).find(b=>b.id===tripSelect.value));journeyFields()};
+      form.querySelector('[data-cs-new-book]').onclick=()=>{
+        const fields=form.querySelector('#csBookFields');d.journeyFormOpen=fields.hidden;
+        if(d.journeyFormOpen)d.journeyDraft??={title:'',startDate:localDate(),destinations:''};
+        journeyFields();persist();refreshActions();if(d.journeyFormOpen)fields.scrollIntoView({block:'nearest'});
+      };
+      files.onchange=importFiles;
+      form.querySelector('[data-cs-drafts]').onclick=()=>leave(()=>{onClose();drafts(c,lib,d)});
+      form.querySelector('[data-cs-later]').onclick=()=>leave(()=>{c.closeSheet();c.toast(draftContent(d)?'已保留草稿':'已收起')});
+      form.querySelectorAll('[data-cs-tool]').forEach(b=>b.onclick=()=>displayPicker(mode===b.dataset.csTool?'':b.dataset.csTool));
+      form.onsubmit=e=>{
+        e.preventDefault();if(!content(d)||saving||importing||micPending||record||d.attachments.some(a=>a.parts))return;
+        if(d.journeyDraft&&d.journeyFormOpen!==false){fail('请先创建行程，或收起新建面板再保存片刻。');return;}
+        const book=bookList(c).find(item=>item.id===d.bookId);
+        if(d.bookId&&!book){fail('所选手账已不可用，请选择另一本或清空行程。');return;}
+        saving=true;refreshActions();const date=new Date(d.created),first=d.attachments[0];
+        const m={id:'m-'+d.id,createdAt:d.created,type:first?.kind||'text',title:title(d).slice(0,46),body:d.body.trim(),trip:d.trip,place:'',date:day(date)+' '+time(date),attachments:d.attachments.map(a=>({...a}))};
+        if(book){m.bookId=book.id;m.bookTitle=book.title;d.pendingBook=book.id;lib.items[d.id]=d;}
+        if(first){m.file=first.file;m.poster=first.poster}
+        const at=c.store.moments.findIndex(x=>x.id===m.id),previous=c.store.moments[at];
+        if(at<0)c.store.moments.unshift(m);else c.store.moments[at]=m;
+        if(!book){delete lib.items[d.id];lib.active='';}
+        const saved=c.save()!==false;
+        if(!saved||(book&&!c.journeys.addMoment(book.id,m))){
+          if(at<0)c.store.moments.shift();else c.store.moments[at]=previous;
+          delete d.pendingBook;lib.items[d.id]=d;lib.active=d.id;if(saved)c.save();
+          saving=false;refreshActions();fail(saved?'未能写入所选手账，片刻仍在草稿中。':'本机未能保存，草稿仍在这里。');return;
+        }
+        if(book){delete lib.items[d.id];lib.active='';c.save();}
+        onClose();allowClose=true;c.onSaved?.(m);receipt(c,m);
+      };
+      renderProof();refreshActions();const count=form.querySelector('[data-cs-count]');count.textContent=hasDrafts()?' · '+hasDrafts():'';
+      status(draftContent(d)?'已接着上次的草稿':'仅自己可见');
+      const incomplete=d.attachments.filter(a=>a.parts);
+      if(incomplete.length){
+        importing=true;refreshActions();
+        (async()=>{
+          try{for(const a of incomplete)await finishTake(c,a,null,()=>persist());status('已从上次中断处恢复录音')}
+          catch{fail('部分录音暂时无法恢复。可重新打开重试，或移除该份素材。')}
+          finally{importing=false;renderProof();refreshActions()}
+        })();
+      }
+      window.addEventListener('pagehide',onHide);document.addEventListener('visibilitychange',onVisibility);
+    },{kind:'capture',beforeClose,onClose});
+    mark();
+  }
+  function drafts(c,lib,returnTo){
+    c.openSheet('草稿箱','<section class="cs-library"><div class="cs-lib-top"><p>保存在此设备</p><button type="button" data-cs-new>＋ 新建片刻</button></div><div class="cs-list"></div><div class="cs-delete-note" role="status"></div></section>',h=>{
+      const list=h.querySelector('.cs-list'),msg=h.querySelector('.cs-delete-note');
+      const render=()=>{
+        const items=Object.values(lib.items).sort((a,b)=>b.modified-a.modified);
+        list.innerHTML=items.length?items.map(d=>'<article><button type="button" data-cs-resume="'+esc(d.id)+'">'+(d.attachments[0]?.poster?'<img alt="" src="'+esc(d.attachments[0].poster)+'">':'<span class="cs-draft-mark">'+icon(d.attachments[0]?.kind||'draft')+'</span>')+'<span><b>'+esc(title(d))+'</b><small>'+day(new Date(d.modified))+' '+time(new Date(d.modified))+(d.attachments.length?' · '+d.attachments.length+' 份素材':'')+'</small></span></button><button type="button" data-cs-remove-draft="'+esc(d.id)+'" aria-label="删除草稿 '+esc(title(d))+'">'+icon('trash')+'</button></article>').join(''):'<p class="cs-empty">暂时没有草稿</p>';
+      };
+      h.querySelector('[data-cs-new]').onclick=()=>open(c,'new');
+      list.onclick=e=>{
+        const b=e.target.closest('button');if(!b)return;
+        if(b.dataset.csResume){open(c,b.dataset.csResume);return}
+        const id=b.dataset.csRemoveDraft,d=lib.items[id];if(!d)return;
+        msg.innerHTML='<span>删除「'+esc(title(d).slice(0,14))+'」的本机草稿？</span><button type="button" data-cs-cancel>保留</button><button type="button" data-cs-confirm>删除</button>';msg.scrollIntoView({block:'nearest'});
+        msg.querySelector('[data-cs-cancel]').onclick=()=>msg.replaceChildren();
+        msg.querySelector('[data-cs-confirm]').onclick=()=>{
+          const previous=lib.active;delete lib.items[id];if(lib.active===id)lib.active='';
+          if(c.save()===false){lib.items[id]=d;lib.active=previous;msg.textContent='本机未能保存，请稍后再试。';return}
+          d.attachments.forEach(a=>removeAttachment(c,a));msg.replaceChildren();render();
+        };
+      };render();
+    },{kind:'capture-library',back:()=>open(c,lib.items[returnTo.id]?returnTo.id:'new')});
+    c.markScreen?.('P04','草稿箱');
+  }
+  function receipt(c,m) {
+    c.openSheet('片刻已保存','<section class="cs-receipt"><span class="cs-check" aria-hidden="true">✓</span><small>'+esc(m.date)+'</small><h3 class="pc-saved-title">'+esc(m.title)+'</h3><p>'+esc(m.bookTitle?'已收入《'+m.bookTitle+'》':trips[m.trip]||'最近片刻')+' · 仅自己可见</p><button type="button" data-cs-view>查看片刻 ↗</button><button type="button" data-cs-done>完成</button></section>',h=>{
+      h.querySelector('[data-cs-view]').onclick=()=>c.openMoment(m.id);
+      h.querySelector('[data-cs-done]').onclick=c.closeSheet;
+    },{kind:'capture-receipt'});c.markScreen?.('P03','片刻已保存');
+  }
+  function mountExtras(host,m,{fileURL}){
+    if(!m.attachments?.length)return;
+    const article=host.querySelector('article')||host;
+    for(const a of m.attachments.slice(1)){
+      const frame=document.createElement('figure');frame.className='cs-extra';
+      const el=document.createElement(a.kind==='photo'?'img':a.kind);
+      if(a.kind==='photo'){el.src=a.poster;el.alt=a.name||'片刻照片'}
+      else {el.controls=true;el.preload='metadata';el.playsInline=true;if(a.poster)el.poster=a.poster;fileURL(a.file).then(url=>{if(el.isConnected)el.src=url}).catch(()=>{caption.textContent='本机素材暂时无法读取'})}
+      const caption=document.createElement('figcaption');caption.textContent=a.name;
+      frame.append(el,caption);article.append(frame);
+    }
+  }
+  return {open,mountExtras};
+})();

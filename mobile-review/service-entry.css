@@ -1,0 +1,31 @@
+#ltDialog #ltSheetTitle:focus{outline:none;box-shadow:none}
+.svc-place-bar{display:flex;align-items:stretch;margin:9px 0 14px;border:1px solid #718374;border-radius:11px;background:#233b31;color:#f4ecd9;box-shadow:inset 0 1px #cee2c412}
+.svc-place-bar button{min-width:0;min-height:44px;display:inline-flex;gap:8px;align-items:center;background:transparent;border:0;padding:7px 11px;text-align:left;color:inherit;cursor:pointer;font-size:13px}
+.svc-place-bar [data-svc-place-search]{flex:1}.svc-place-bar [data-svc-place-search] span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.svc-place-bar [data-svc-place-search] i{width:13px;height:13px;display:block;border:1.6px solid #ecdbb2;border-radius:50%;position:relative;margin:0 3px 2px 1px}
+.svc-place-bar [data-svc-place-search] i:after{content:"";width:6px;height:2px;background:#ecdbb2;position:absolute;right:-4px;bottom:-2px;transform:rotate(45deg)}
+.svc-place-bar [data-svc-place-gps]{position:relative;color:#f8deb0;padding-inline:11px}.svc-place-bar [data-svc-place-gps]:before{content:"";width:1px;background:#758272;height:19px;position:absolute;left:0}
+.svc-place-bar [data-svc-place-gps] i{width:14px;height:14px;border:1.5px solid currentColor;border-radius:50%;background:radial-gradient(circle,currentColor 0 2px,transparent 2.7px)}
+.svc-place-bar button:focus-visible{outline:2px solid #f0c888;outline-offset:-3px;border-radius:8px}
+.svc-other-projects .svc-project-entry{border:1px solid #7285748f;border-radius:12px;background:linear-gradient(140deg,#324839,#243a30);overflow:hidden;box-shadow:0 3px 7px #050d0a42}
+.svc-other-projects .svc-project-photo{border-radius:0;box-shadow:none;aspect-ratio:1.78}
+.svc-other-projects .svc-project-photo:after{border:0}
+.svc-other-projects .svc-project-caption{padding:10px 9px 11px;color:#fff1d7;gap:4px;line-height:1.4;flex:1;align-content:start}
+.svc-other-projects .svc-project-caption small{color:#e2d6bb;font-size:12px}
+.svc-other-projects .svc-project-entry:active{background:#395342;box-shadow:inset 0 0 0 1px #d8caa7}
+#ltDialog:has(.svc-dossier),#ltDialog:has(.svc-result),#ltDialog:has(.svc-gallery.is-expanded){color-scheme:dark;color:#f4ead4;background:#192d25;border-color:#687668}
+#ltDialog:has(.svc-dossier)>header,#ltDialog:has(.svc-result)>header,#ltDialog:has(.svc-gallery.is-expanded)>header{background:#1d332a;color:#fbefd9;border-color:#506557}
+#ltDialog:is(:has(.svc-dossier),:has(.svc-result),:has(.svc-gallery.is-expanded))>header :is(h2,button){color:#f4e8d1}
+#ltDialog:is(:has(.svc-dossier),:has(.svc-result),:has(.svc-gallery.is-expanded)) #ltSheetBody{background:linear-gradient(153deg,#263e32,#1a2e25 70%);color:#f2e9d5}
+#ltDialog .svc-paper:has(.svc-dossier){color:#f2e8d3;--svc-rule:#899b824c;--svc-soft:#d4c8ab}
+.svc-dossier .svc-pass{border-color:#93a08b70;box-shadow:0 5px 16px #0b18133d}
+.svc-dossier .svc-detail-spec strong{color:#fff2db}.svc-dossier .svc-detail-spec small,.svc-dossier .svc-help,.svc-dossier .svc-summary{color:#d7d6c5}
+.svc-dossier .svc-summary{line-height:1.7;margin-block:12px 17px}
+.svc-dossier .svc-offer-price strong{color:#f4d496}
+.svc-dossier .svc-offer-price .solid{color:#25372c;border-color:#e8ce8e;background:linear-gradient(#efdeb6,#d9bf8d);box-shadow:inset 0 1px #fff6dd,0 2px 6px #0818104f}
+.svc-dossier .svc-actions button{color:#efdec0;border-color:#8f957d;background:#2a4034}
+.svc-dossier .svc-detail-includes{color:var(--rm-ink,#f4eddf);background:var(--rm-surface,#1b322b);padding:15px 16px;border-radius:14px;border:0;box-shadow:inset 0 1px #c7d4bc12}
+.svc-dossier .svc-detail-includes dt{color:var(--rm-muted,#bccac0)}.svc-dossier .svc-detail-includes dd{color:var(--rm-ink,#f4eddf)}
+#ltDialog .svc-result .svc-local-head>span,#ltDialog .svc-result .svc-local-head button{color:#e6dfc7}
+.svc-result .svc-local-offer{background:#2e4438;color:#f5ebd5;border-color:#758673}
+.svc-result .svc-local-copy>small,.svc-result .svc-local-copy>span,.svc-result .svc-local-copy>span:not(.svc-local-spec){color:#d8dbc9}.svc-result .svc-local-spec strong{color:#f2d49e}

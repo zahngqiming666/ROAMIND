@@ -1,0 +1,51 @@
+/* Pantone FHI references: 19-5513 TCX Dark Green, 16-1324 TCX Lark, 12-0804 TCX Cloud Cream.
+   Screen values are chosen for legibility on illuminated surfaces. */
+:root{
+ --rm-bg:#11231e;--rm-surface:#1b322b;--rm-raised:#263e35;
+ --rm-ink:#f4eddf;--rm-muted:#bccac0;--rm-accent:#e4c797;--rm-line:#40574d;
+ --rm-field:#142a23;--rm-error:#ffb6a0;--rm-shadow:0 18px 48px #020d0990;
+}
+#ltDialog[open],#placePicker[open],dialog.js-storage[open]{color-scheme:dark;scrollbar-color:#677b6d var(--rm-bg)}
+#ltDialog[open]{border:1px solid var(--rm-line);background:var(--rm-surface);color:var(--rm-ink);box-shadow:var(--rm-shadow)}
+#ltDialog[open]>header{background:var(--rm-surface);color:var(--rm-ink);border:0;border-bottom:1px solid var(--rm-line)}
+#ltDialog[open]>header:after{display:none}
+#ltDialog[open]>header :is(h2,button){color:var(--rm-ink)}
+#ltDialog[open]>header [data-review]{color:var(--rm-muted)}
+#ltDialog[open] #ltSheetBody{background:var(--rm-surface);color:var(--rm-ink);scrollbar-width:thin}
+#ltDialog[open] :focus-visible,#placePicker[open] :focus-visible,dialog.js-storage[open] :focus-visible{outline:2px solid var(--rm-accent);outline-offset:-2px}
+#ltDialog .xy-search :is(label,input,h3),#ltDialog .xy-hits button,#ltDialog #ltAsk :is(h2,label,b,input){color:var(--rm-ink)}
+#ltDialog .xy-search form>div,#ltDialog #ltAsk form>div{border-color:var(--rm-line)}
+#ltDialog .xy-search :is(.xy-search-count,small),#ltDialog #ltAsk :is(small,.lt-count,.lt-empty){color:var(--rm-muted)}
+#ltDialog .xy-search :is(i,form button),#ltDialog .xy-search-samples button,#ltDialog #ltAsk button{color:var(--rm-accent)}
+#ltDialog :is(.xy-search,#ltAsk) input{background:var(--rm-field);border:0;border-radius:9px;padding:8px 12px;font-size:16px}
+#ltDialog .xy-search-samples button,#ltDialog #ltAsk .lt-prompts button{background:var(--rm-raised);border:1px solid var(--rm-line);border-radius:12px}
+#ltDialog .xy-hits button,#ltDialog #ltAsk .lt-line{border-color:var(--rm-line);background:transparent;color:var(--rm-ink)}
+#ltDialog #ltAsk :is(.lt-primary,button[type=submit]){background:var(--rm-accent);color:var(--rm-bg)}
+#ltDialog:has(.original-facts) .original-facts{color:var(--rm-muted)}
+#ltDialog:has(.original-facts) article>p{color:var(--rm-ink)}
+#placePicker[open],dialog.js-storage[open]{border-color:var(--rm-line);background:var(--rm-surface);color:var(--rm-ink);box-shadow:var(--rm-shadow)}
+#placePicker[open] .pp-head h2,#placePicker[open] .pp-locate b,#placePicker[open] .pp-search input{color:var(--rm-ink)}
+#placePicker[open] :is(.pp-head p,.pp-label h3,.pp-footer,small,.pp-status,.pp-empty){color:var(--rm-muted)}
+#placePicker[open] :is(.pp-search,.pp-locate,.pp-chip){background:var(--rm-raised);border-color:var(--rm-line);border-radius:12px}
+#placePicker[open] .pp-search input{background:transparent}
+#placePicker[open] :is(.pp-locate svg,.pp-place svg,.pp-marker,.pp-place em,.pp-place[aria-pressed=true]){color:var(--rm-accent)}
+#placePicker[open] .pp-chip[aria-pressed=true]{background:var(--rm-accent);color:var(--rm-bg)}
+#placePicker[open] :is(.pp-footer,.pp-place){background:transparent;border-color:var(--rm-line)}
+dialog.js-storage[open]{--js-ink:var(--rm-ink);--js-mute:var(--rm-muted);--js-paper:var(--rm-surface);--js-rule:var(--rm-line)}
+.js-storage[open] header{background:var(--rm-surface)}
+.js-storage[open] :is(header small,.js-cloud-title small,.js-cloud-title>svg){color:var(--rm-muted)}
+.js-storage[open] :is(.js-backing>button,.js-restore,.js-restore button){color:var(--rm-ink);background:var(--rm-raised);border-color:var(--rm-line);border-radius:12px;box-shadow:none}
+.js-storage[open] :is(.js-backing button b,footer button,[data-js-status]){color:var(--rm-accent)}
+.rr-room{--rr-ink:var(--rm-ink);background:radial-gradient(ellipse at 50% 38%,#304238,var(--rm-bg) 85%)}
+.rr-head,.rr-room .rr-foot{background:var(--rm-bg);border-color:var(--rm-line)}
+#liteApp .rr-room .rr-foot :is(button,output,.rr-pagekeys button){color:var(--rm-ink)}
+#liteApp .rr-room .rr-foot .rr-share-trip{color:var(--rm-accent)}
+#liteApp .rr-room .rr-foot button:disabled{color:var(--rm-muted);opacity:.57}
+.rr-room .rr-menu{background:var(--rm-raised);border-radius:13px;border-color:var(--rm-line)}
+#liteApp .rr-room .rr-menu button,.rr-room .rr-index b,.rr-room .rr-index h3{color:var(--rm-ink)}
+.rr-room .rr-index :is(small,em){color:var(--rm-muted)}
+.rr-room .rr-index button[aria-current=true] em{color:var(--rm-accent)}
+@media(orientation:landscape) and (max-height:680px){
+ #liteApp .rr-room[data-mode=spread] :is(.rr-head,.rr-foot,.rr-title strong,.rr-back,.rr-more,.rr-modes button){color:var(--rm-ink)}
+ #liteApp .rr-room[data-mode=spread] :is(.rr-title small,.rr-modes button[aria-pressed=true]){color:var(--rm-accent)}
+}

@@ -1,0 +1,28 @@
+# 旅行手账封面画稿
+
+三款封面画稿由内置 ImageGen 分别生成，印刷主视觉与书名分层。应用从手账数据绘制书名、地点和页数。封面编辑、书架、分享与打印读取同一渲染器。
+
+## 湖上余晖
+
+ImageGen 原画 · [应用图稿](edition-lake.webp)
+
+```text
+Use case: original full-bleed PRINT-READY ART for one premium contemporary Chinese travel journal jacket, portrait 4:5. Art direction: a collectible, modern independent graphic artist's screenprint or high-design stationery you would buy at a book fair. 3–5 beautiful spot inks on warm uncoated paper. Sophisticated large shapes, tactile dry-brush and ink grain, fine deliberate print-register drift where colors meet, elegant contemporary cut-paper composition, striking recognizable silhouette at small size, clean reading areas. An individual treasured design object, with wit and restraint. Entire image is edge-to-edge art, FLAT 2D photographed square-on print image. No mockup, no background, no border, no spine or binding, no page laid on a backdrop, no box, no labels, no lettering of ANY kind, no Chinese characters, numbers, titles, watermark, marks or brand. Do not make generic clip art, vector-gradient landscape, children's cartoon or literal travel poster with type. ERHAI / LAKE motif. A boat less than 6% of the cover, seen from above, ember-orange hull, glides through broad sweeping ripples on a beautiful alpine Chinese lake. Dominant midnight PETROL and peacock green water, a huge burnt apricot sunset reflection fractured into long rhythmic near-horizontal water lines. In the lower third the sweeping lake glints fill the cover, tactile, lyrical, dramatic. Upper 34% is deep petrol water, tonally quiet and dark all the way across, with only ghost-line ripples, for cream typography to be added later. No mountains as subject. Heroic ACTUAL water movement and reflection, like an abstract textile, just enough recognizable subject at first glance.
+```
+
+## 群青山脊
+
+ImageGen 原画 · [应用图稿](edition-snow.webp)
+
+```text
+Use case: original full-bleed PRINT-READY ART for one premium contemporary Chinese travel journal jacket, portrait 4:5. Art direction: a collectible, modern independent graphic artist's screenprint or high-design stationery you would buy at a book fair. 3–5 beautiful spot inks on warm uncoated paper. Sophisticated large shapes, tactile dry-brush and ink grain, fine deliberate print-register drift where colors meet, elegant contemporary cut-paper composition, striking recognizable silhouette at small size, clean reading areas. An individual treasured design object, with wit and restraint. Entire image is edge-to-edge art, FLAT 2D photographed square-on print image. No mockup, no background, no border, no spine or binding, no page laid on a backdrop, no box, no labels, no lettering of ANY kind, no Chinese characters, numbers, titles, watermark, marks or brand. Do not make generic clip art, vector-gradient landscape, children's cartoon or literal travel poster with type. HIGH MOUNTAIN / ALPINE motif. A single formidable Chinese snow peak viewed from slightly below is cut across the page in extraordinary ultramarine and faded periwinkle. Structure mountain facets using large knife-cut / torn-paper planes of ink, heavy uncoated paper and subtle narrow rock strata, one sharp coral trail marker speck down low optional. Lower 66%: the imposing mountain fills the entire width to the bottom and extends beyond the picture edge; asymmetry and deep blue ice shadows, no little touristic vignettes. Upper 33% warm cream/off-white unprinted sky with very quiet paper texture and negative space across the entire width, for bold dark typography later. The apex begins at around 36% of the height. No circular sun or mountain badge. Radiant royal blue + dark inky lapis + ivory, modern intense color.
+```
+
+## 巷口日光
+
+ImageGen 原画 · [应用图稿](edition-town.webp)
+
+```text
+Use case: original full-bleed PRINT-READY ART for one premium contemporary Chinese travel journal jacket, portrait 4:5. Art direction: a collectible, modern independent graphic artist's screenprint or high-design stationery you would buy at a book fair. 3–5 beautiful spot inks on warm uncoated paper. Sophisticated large shapes, tactile dry-brush and ink grain, fine deliberate print-register drift where colors meet, elegant contemporary cut-paper composition, striking recognizable silhouette at small size, clean reading areas. An individual treasured design object, with wit and restraint. Entire image is edge-to-edge art, FLAT 2D photographed square-on print image. No mockup, no background, no border, no spine or binding, no page laid on a backdrop, no box, no labels, no lettering of ANY kind, no Chinese characters, numbers, titles, watermark, marks or brand. Do not make generic clip art, vector-gradient landscape, children's cartoon or literal travel poster with type. OLD TOWN / ALLEY motif. A gorgeous super-cropped view upwards past Chinese vernacular earthen exterior facades and tiled wooden eaves in Shaxi, traditional Yunnan. Asymmetrical graphic rhythm: huge warm vermilion and deep russet architectural planes, a pale butter-yellow curved arch on the left, pale blue sky-blue triangle between rooflines upstairs, dark indigo hard-edged cast shadows; cropped buildings not a symmetrical gate. Strong detailed angular silhouettes of dark Chinese roof tiles, no signs or text; hand-printed woodcuts and Japanese graphic print energy with a painterly rich tactile color. Walk-in sunlight and cool shadow. Bottom third especially lower left becomes a broad quiet, uninterrupted DARK RED OXIDE shadowed wall plane for cream title type later. Hero details in upper 63%. No plants-as-souvenir, no arch-centered symmetrical gateway, no European or Moroccan influence.
+```
+

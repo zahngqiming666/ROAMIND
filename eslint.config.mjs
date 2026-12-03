@@ -6,9 +6,9 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   {
-    files: ["miniprogram/**/*.js"],
+    files: ["miniprogram/**/*.js", "mobile-review/qa/**/*.cjs"],
     rules: {
-      // Native WeChat pages and utilities execute as CommonJS modules.
+      // WeChat modules and the mobile review browser tests execute as CommonJS.
       "@typescript-eslint/no-require-imports": "off",
     },
   },
@@ -19,6 +19,7 @@ const eslintConfig = defineConfig([
     ".sites-runtime/**",
     "outputs/**",
     "work/**",
+    "mobile-review/build/**",
     "public/offline/**",
   ]),
   {

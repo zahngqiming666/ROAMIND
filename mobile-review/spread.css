@@ -1,0 +1,28 @@
+#ltDialog[data-kind=spread]{background:#262f28;color:#e9dfc8;max-height:95dvh}
+#ltDialog[data-kind=spread][open]{inset:0;margin:auto;width:min(100%,540px);height:min(100dvh,900px);max-width:100vw;max-height:100dvh;padding:0;border:0;border-radius:0;overflow:hidden}
+#ltDialog[data-kind=spread]::before{display:none}
+#ltDialog[data-kind=spread]::backdrop{background:#14201cce}
+#ltDialog[data-kind=spread]>header{color:#e9dfc8;background:#26382e;border-bottom:1px solid #a9a38a42}
+#ltDialog[data-kind=spread]>header button{color:#eee7d4}
+#ltDialog[data-kind=spread] #ltSheetBody{background:linear-gradient(125deg,#364239,#253229);padding:0;overflow-y:auto}
+.fs-view{padding:14px 0 max(16px,env(safe-area-inset-bottom));color:#eae1cc}
+.fs-view{display:flex;flex-direction:column;min-height:100%;box-sizing:border-box}
+.fs-view .fs-desk{margin:auto 0}
+.fs-view .fs-controls{margin-bottom:8px}
+.fs-meta,.fs-controls{display:flex;justify-content:space-between;align-items:center;margin:0 16px;font:12px var(--serif)}
+.fs-meta span,.fs-controls small{color:#c9c5b4;font:12px var(--serif)}
+.fs-desk{padding:23px 11px 17px;touch-action:pan-y pinch-zoom}
+.fs-spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;filter:drop-shadow(0 7px 7px #10171080)}
+.fs-leaf,.fs-backleaf{position:relative;aspect-ratio:4/5;overflow:hidden;display:block;background:#f0ead7;border:0;padding:0;width:100%;border-radius:2px 3px 3px 2px;box-shadow:0 1px 0 #c2b9a3,0 3px 0 #e0d7c3}
+.fs-leaf canvas{display:block;width:100%;height:auto}
+.fs-spread>.fs-leaf:first-child:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 87%,#654e2b22 99%,#42352450);pointer-events:none}
+.fs-spread>:nth-child(2):after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#60563b33,transparent 10%);pointer-events:none}
+.fs-backleaf{background:linear-gradient(105deg,#d8d2bf,#ede8d9 18%,#edeada)}
+.fs-single .fs-spread{grid-template-columns:1fr;margin:auto;max-width:min(100%,54dvh)}
+.fs-single .fs-desk{padding-block:15px}
+.fs-single .fs-spread>.fs-leaf:after{display:none}
+.fs-controls button,.fs-return{font:14px var(--serif);color:#e9dfc8;padding:6px 9px;min-height:44px}
+.fs-controls button:disabled{opacity:.4}
+.fs-return{display:block;margin:5px auto 0;border-bottom:1px solid #c0af8a}
+@media (orientation:landscape) and (max-height:600px){#ltDialog[data-kind=spread][open]{width:100vw}.fs-view{padding-block:4px}.fs-desk{align-self:center;width:min(100%,104dvh);padding-block:4px}.fs-single .fs-desk{width:min(100%,51dvh)}}
+.fs-openleaf{position:absolute;inset:0;z-index:1;width:100%;height:100%;background:transparent;border:0}.fs-openleaf:focus-visible{outline:2px solid #a8733b;outline-offset:-3px}

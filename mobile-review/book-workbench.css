@@ -1,0 +1,73 @@
+#ltDialog[data-kind=journal]:has(.jr-workproof){--bench-ink:#f2ebd9;--bench-sub:#bfcbb7;--bench-rule:#516252;--bench-key:#293d31;color-scheme:dark;background:#1b2d24;border-color:#526650;color:var(--bench-ink);border-radius:15px 15px 6px 6px}
+#ltDialog:has(.jr-workproof)::before{display:none}
+#ltDialog:has(.jr-workproof)>header{background:#21372b;color:var(--bench-ink);border-bottom:1px solid #506452}
+#ltDialog:has(.jr-workproof)>header :is(button,h2){color:var(--bench-ink)}
+#ltDialog[data-kind=journal]:has(.jr-workproof) #ltSheetBody{flex:1 1 auto;color:var(--bench-ink);background:radial-gradient(ellipse at 35% 8%,#31493b,#1b2d24 62%);padding:10px 16px 12px}
+.jr-pickbooks [data-jr-to] canvas{display:block;width:35px;height:44px;flex:none;border-radius:1px 3px 3px 1px;box-shadow:1px 1px 2px #37352142}
+.jr-panel .jr-shareimages canvas{display:block;width:auto;height:32px;max-width:100%;justify-self:center;border-radius:1px 2px 2px 1px}
+.jr-coverform .jr-themes{gap:9px}
+.jr-coverform .jr-themes button{min-width:0;padding:8px 2px 5px;border-radius:6px;background:#ffffff08;color:#eadfc6}
+.jr-coverform .jr-themes button[aria-pressed=true]{background:#e3cea219;border-color:#d1ae77}
+.jr-coverform .jr-themes canvas{display:block;width:auto;height:52px;aspect-ratio:4/5;border-radius:1px 3px 3px 1px;box-shadow:1px 1px #b3a78b,2px 3px 3px #10191166}
+#liteApp .jr-coverform{color-scheme:dark;color:#e8e4d0}
+#liteApp .jr-coverform :is(input,select){min-width:0;border-color:#576c58;background:#23382c;color:#f0ebd8;font-size:16px;border-radius:7px;box-shadow:inset 0 1px 2px #13221962}
+#liteApp .jr-coverform input::placeholder{color:#afbaaa}
+#liteApp .jr-coverform :is(input,button,select):focus-visible{outline:2px solid #e2c18e;outline-offset:1px}
+#liteApp .jr-coverform .jr-place-add button{min-height:44px;background:#2c4232;color:#e4e6ce;border-color:#64745d;border-radius:7px}
+#liteApp .jr-coverform .jr-place-chips button{background:#324a36;color:#e2e9d4;border-color:#65775e}
+#liteApp .jr-coverform .jr-solid{background:linear-gradient(140deg,#c8d8b7,#a3bc97);color:#1d3426;border:1px solid #a4b897;box-shadow:inset 0 1px #e8efcd88}
+.jr-host .jr-empty{min-height:clamp(180px,40vh,375px);padding:clamp(26px,9vw,50px) 21px 21px;border-left:5px solid #53654f;border-radius:2px 7px 6px 2px;background:linear-gradient(90deg,#c3bca875,transparent 7%),repeating-linear-gradient(0deg,transparent 0 21px,#afafa138 21px 22px),#f4efdf;box-shadow:1px 1px 0 #b7ac91,2px 3px 0 #ded4bc,3px 5px 0 #686e58;letter-spacing:.015em}
+.jr-host .jr-empty h2{font:36px/1.2 FieldHand,KaiTi,serif;margin:0 0 12px;color:#344d41}
+.jr-host .jr-empty p{max-width:14em;line-height:1.75}
+.jr-panel:has(.jr-workproof) .jr-workmeta{font:15px/1.45 var(--serif);padding-bottom:10px}
+.jr-workmeta span{color:#626153}
+.jr-panel .jr-workproof{box-shadow:1px 2px 0 #e5dcc5,1px 3px 0 #bdb295,0 5px 13px #574a362b;border-radius:1px;width:min(83%,37dvh,318px);margin-bottom:13px}
+.jr-panel .jr-tooltabs{gap:0;border-top:0;border-bottom:1px solid #b8b49f;overflow-x:auto}
+.jr-panel .jr-tooltabs button{min-height:44px;flex:1 0 auto;touch-action:manipulation;font-size:14px}
+.jr-panel .jr-layout-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0 8px}
+.jr-panel .jr-layout-choices button{display:flex;flex-direction:column;align-items:center;gap:6px;
+  min-width:0;padding:7px 3px 6px;font-size:13px;background:#eae6d8;color:#425043;border:1px solid transparent;border-radius:7px}
+.jr-panel .jr-layout-choices canvas{display:block;width:33px;height:auto;aspect-ratio:4/5;box-shadow:.5px 1.5px 2px #392d1b52;transform:rotate(-3deg)}
+.jr-panel .jr-layout-choices button[aria-pressed=true]{border-color:#667e69;background:#dfe6d8;box-shadow:inset 0 1px 2px #46573e1b;font-weight:700}
+.jr-panel .jr-workfoot .jr-button{min-height:44px}
+@media(max-width:345px){.jr-panel .jr-tooltabs button{font-size:13px}.jr-panel .jr-layout-choices{gap:5px}}
+@media(orientation:landscape) and (max-height:570px) and (min-width:640px){
+ #ltDialog:has(.jr-workproof){width:min(94vw,790px)}
+ .jr-panel:has(.jr-workproof){display:flow-root}
+ .jr-panel .jr-workproof{float:left;width:min(30%,51dvh);margin:0 20px 10px 4px}
+ .jr-panel:has(.jr-workproof) .jr-workfoot{clear:both}
+}
+
+#ltDialog .jr-panel:has(.jr-workproof){color:var(--bench-ink);padding:0}
+#ltDialog .jr-workmeta{color:#ede0c6;padding:2px 0 12px;font:500 14px/1.45 var(--serif)}
+#ltDialog .jr-workmeta span{color:var(--bench-sub);font:12px/1.4 var(--serif)}
+.jr-panel .jr-workproof{width:min(83%,36dvh,300px);margin-bottom:16px;box-shadow:1px 1px #b0a88c,2px 3px #c5b897,0 7px 18px #101b14aa}
+#ltDialog .jr-tooltabs{align-items:stretch;gap:3px;border:1px solid #566855;background:#213528;border-radius:9px;padding:3px;margin-bottom:0}
+#ltDialog .jr-tooltabs button{flex:1;align-self:stretch;border:0;border-radius:6px;min-height:41px;color:#e6e7d3;background:transparent;font:500 14px/1.3 var(--serif)}
+#ltDialog .jr-tooltabs button:is([aria-pressed=true],[aria-expanded=true]){color:#152b20;background:#bdcfb4;font-weight:700;box-shadow:inset 0 1px #f1eedb9c}
+#ltDialog .jr-tooltabs button[aria-pressed=true]:after{display:none}
+.jr-extratools:not([hidden]){display:flex;gap:5px;padding:7px 0 0}.jr-extratools[hidden]{display:none}
+.jr-extratools button{flex:1;border:1px solid var(--bench-rule);border-radius:6px;color:#d8e0cc;background:#263b30;font:13px var(--serif);min-height:40px}
+.jr-extratools button[aria-pressed=true]{color:#f4ebd6;background:#425841;border-color:#9daa88}
+.jr-worksettings:empty{display:none}.jr-worksettings:not(:empty){padding:7px 0 2px}
+#ltDialog .jr-worksettings :is(label,.jr-hint){color:var(--bench-sub)}
+#ltDialog .jr-worksettings :is(input:not([type=file]),select,textarea){width:100%;max-width:100%;border:1px solid #596d59;background:#1c3025;color:#f3ecda;border-radius:6px;min-height:42px;font:16px/1.4 var(--serif);padding:7px 10px}
+#ltDialog .jr-worksettings input::placeholder,#ltDialog .jr-worksettings textarea::placeholder{color:#a6b4a4}
+#ltDialog .jr-worksettings :is(.jr-choices button,.jr-scrap-pick,.jr-scrap>button,.jr-palette button,.jr-inks button,.jr-tapes button){color:#dbe1cc;border-color:#526654;background:#293d30;border-radius:6px}
+#ltDialog .jr-worksettings :is(.jr-choices,.jr-palette,.jr-inks,.jr-tapes) button[aria-pressed=true]{border-color:#aebf98;background:#41543c;color:#fff0cf}
+#ltDialog .jr-worksettings .jr-palette .jr-icon{color:#dfad87}
+#ltDialog .jr-worksettings .jr-layout-choices{margin:1px 0 6px}
+#ltDialog .jr-worksettings .jr-layout-choices button{gap:3px;padding-block:5px}
+#ltDialog .jr-worksettings .jr-layout-choices canvas{width:30px}
+#ltDialog .jr-panel:has(.jr-workproof) .jr-workfoot{position:sticky;bottom:0;z-index:2;min-width:0;padding:8px 0 1px;margin-top:8px;background:#1b2d24;border-color:#526452}
+#ltDialog .jr-panel:has(.jr-workproof) .jr-workfoot button{color:#d8e1cb;background:transparent;border:0;min-height:43px}
+#ltDialog .jr-panel:has(.jr-workproof) .jr-workfoot [data-jr=savepage]{border:1px solid #b5c598;border-radius:7px;padding:0 15px;color:#1d3225;background:linear-gradient(135deg,#c8d8b7,#aabf9e);font-weight:700}
+.jr-workfoot [data-jr-draft]{flex:1;text-align:right;color:var(--bench-sub);font:11px/1.4 var(--serif)}
+#ltDialog .jr-panel:has(.jr-workproof) :is(button,input,textarea,select):focus-visible{outline:2px solid #e4c28c;outline-offset:1px}
+#ltDialog[data-kind=journal][open]:has(.jr-workproof){inset:var(--visible-top,0px) var(--device-right,0px) var(--visible-bottom,0px) var(--device-left,0px);margin:auto;height:min(var(--usable-height,100dvh),860px);max-height:var(--usable-height,100dvh)}
+#ltDialog .jr-panel:has(.jr-workproof){min-height:100%;display:flex;flex-direction:column}
+#ltDialog .jr-panel:has(.jr-workproof) .jr-workfoot{margin-top:auto}
+#ltDialog .jr-panel:has(.jr-worksettings:empty) .jr-workproof{width:min(96%,46dvh,360px);margin-block:auto}
+#ltDialog .jr-panel:has(.jr-worksettings:empty) .jr-workfoot{margin-top:12px}
+@media(max-height:660px){.jr-panel .jr-workproof{width:min(63%,31dvh,190px);margin-bottom:11px}}
+@media(orientation:landscape) and (max-height:570px) and (min-width:640px){#ltDialog .jr-panel:has(.jr-workproof){display:flow-root}.jr-panel .jr-workproof,#ltDialog .jr-panel:has(.jr-worksettings:empty) .jr-workproof{width:min(29%,45dvh);margin:0 15px 8px 3px}#ltDialog .jr-panel:has(.jr-workproof) .jr-workfoot{clear:both}}
