@@ -2,13 +2,6 @@
 #liteDock::before,#liteDock::after{background:none!important;box-shadow:none!important;pointer-events:none}
 #liteDock .lt-tray{border-radius:999px}
 #liteDock .lt-tray::before{border-radius:999px}
-#liteApp #liteDock #liteAdd{flex:0 0 52px;width:52px;height:52px;min-width:52px;min-height:52px;background:none;border:0;box-shadow:none}
-#liteApp #liteDock #liteAdd::before{content:"";position:absolute;inset:3px;display:block;border:1px solid #92988a;border-radius:50%;background:repeating-linear-gradient(0deg,#ffffff14 0 1px,#3444380d 1px 2px,transparent 2px 4px),linear-gradient(108deg,#b4b5a8,#e1dfd0 30%,#c6c7ba 55%,#dcdbce 77%,#b9bdaf);box-shadow:inset 0 1px 0 #fff9e5a8,0 1px 1px #09170e55}
-#liteApp #liteDock #liteAdd span{width:18px;height:18px}
-#liteApp #liteDock #liteAdd span::before{inset:8px 0;background:#364236}
-#liteApp #liteDock #liteAdd span::after{inset:0 8px;background:#364236}
-#liteApp #liteDock #liteAdd:active{transform:translateY(1px)}
-@media(orientation:landscape){#liteApp #liteDock #liteAdd::before{inset:4px}}
 .client-edition{display:block;width:100%;margin:16px 0 8px;padding:14px 16px;text-align:left;color:#f5e9ce;background:#233b30;border:1px solid #667357;border-radius:14px}
 .client-edition b,.client-edition small{display:block}.client-edition small{margin-top:4px;color:#cfceb8}
 .client-form{display:grid;gap:14px;color:#edebd6}.client-form label{display:grid;gap:7px}.client-form input,.client-form textarea{padding:12px;background:#172c23;color:inherit;border:1px solid #626f59;border-radius:10px;width:100%}.client-form button,.client-link{padding:10px 14px;border-radius:12px;background:#344e40;border:1px solid #6b7862;color:#f6eed6}

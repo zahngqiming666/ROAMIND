@@ -55,7 +55,7 @@ const Client=(()=>{
    decorate();
  }
  function decorate(){
-   if(!featured||area!=='memory'||(tab!=='books'&&tab!=='latest')||bookView==='detail'&&tab==='books'||main.querySelector('.client-edition'))return;
+   if(!featured||area!=='memory'||(tab!=='books'&&tab!=='latest')||bookView==='detail'&&tab==='books'||main.querySelector('.client-edition,.rr-room,.jr-coverform,.jr-host[data-view=detail],.jr-host[data-view=create],.jr-host[data-view=edit]'))return;
    const tile=document.createElement('button');tile.type='button';tile.className='client-edition';
    tile.innerHTML='<b></b><small>阅读手账 · 播放书页影音 · 复制行程安排　›</small>';tile.querySelector('b').textContent=featured.plan.title;tile.onclick=()=>showEdition(featured,'featured-'+revision);main.append(tile);
  }
@@ -111,5 +111,6 @@ const Client=(()=>{
  function openLink(id){ClientPublication.receive(id);}
  return {get demo(){return settings().demo},get origin(){return settings().base},api,media,account,backup,ask,inquire,bookTour,readCopy,commercialList,ready,showEdition,shareBook,registerOffers,upload,openLink,share:link=>request('share',link)};
 })();
+
 
 

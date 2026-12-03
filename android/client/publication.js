@@ -14,8 +14,8 @@ window.ClientPublication=(()=>{
  }
  function prepare(book){
    const schedule=scheduleOf(book);const hasPlan=schedule.stops.length>0;
-   openSheet('分享这本手账','<form class="client-form"><h3>'+clean(book.title)+'</h3><p>'+book.pages.length+' 页 · '+schedule.stops.length+' 项安排</p><p>持有链接的朋友可以看所选书页和页内影音。书页里的文字、人物和地点会随画面一起公开。</p>'+
-     '<label><input name="consent" type="checkbox" required> 同意将这本手账的书页与页内原件上传并通过链接分享</label>'+
+   openSheet('分享这本手账','<form class="client-form"><h3>'+clean(book.title)+'</h3><p>'+book.pages.length+' 页 · '+schedule.stops.length+' 项安排</p><p>持有链接的朋友可以看所选书页和页内影音。书页、声音与影像按原样分享。画面中的人脸、时间、酒店、价格与精确位置可能被朋友看到。</p>'+
+     '<label><input name="consent" type="checkbox" required> 同意上传并分享未经脱敏的书页及所含原件</label>'+
      (hasPlan?'<label><input name="plan" type="checkbox"> 允许朋友复制上列行程安排与服务</label>':'')+
      '<button>整理并查看发布预览</button><p role="status" aria-live="polite"></p></form>',h=>{
        const f=h.querySelector('form');f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('button'),status=f.querySelector('[role=status]');b.disabled=true;
@@ -37,7 +37,7 @@ window.ClientPublication=(()=>{
            }
            const usePlan=!!f.elements.plan?.checked;let planResult=null;
            if(usePlan)planResult=(await call('/journeys/'+journey.id+'/plan',{version:0,plan:schedule},'plan')).item;
-           const draft=(await call('/journeys/'+journey.id+(selection.length?'/shares':'/plan/shares'),selection.length?{title:book.title,scope:'link',selection,settings:{include_media:true,confirm_original_unredacted:true,confirm_public_caption:true}}:{title:book.title,scope:'link'},'draft')).item;
+           const draft=(await call('/journeys/'+journey.id+(selection.length?'/shares':'/plan/shares'),selection.length?{title:book.title,scope:'link',selection,settings:{location:'full',hide_people:false,hide_time:false,hide_hotels:false,hide_prices:false,include_media:true,confirm_original_unredacted:true,confirm_public_caption:true}}:{title:book.title,scope:'link'},'draft')).item;
            const preview=await call('/journey-shares/'+draft.id+'/preview',{version:draft.version},'preview');
            publishPreview(book,id,preview,planResult,schedule);
          }catch(err){progress(err.message);b.disabled=false}
@@ -84,4 +84,5 @@ window.ClientPublication=(()=>{
  }
  return {prepare,receive};
 })();
+
 
