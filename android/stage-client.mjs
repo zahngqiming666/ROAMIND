@@ -1,0 +1,92 @@
+import {mkdir, copyFile, readFile, writeFile} from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const source = fileURLToPath(new URL('../mobile-review/', import.meta.url));
+const adapters = fileURLToPath(new URL('client/', import.meta.url));
+const read = async name => (await readFile(path.join(source,name),'utf8')).replace(/\r\n/g,'\n');
+const css = 'foundation/lite foundation/book-art foundation/shell foundation/tasks foundation/compose frame flows xy memory market book service tour navigation cinema capture spread home-place memory-stock reading-room book-workbench place-picker storage-settings journey-share tour-options safe-frame service-entry folio-receiver cover-picker theme itinerary-view plan-index modern-forms fonts/typography'.split(' ');
+const components = 'foundation/book-art tasks compose trip-demo app memory-stock portrait-note cinema memory field-paint journal-player itinerary-model book spread place-picker service tour-catalog tour-options tour market search storage-settings cover-picker reading-room journey-share folio-receiver itinerary-view plan-index shell'.split(' ');
+
+function replace(text,start,end,value){
+  const a=text.indexOf(start),b=text.indexOf(end,a+start.length);
+  if(a<0||b<0) throw Error('Shared component changed at '+start);
+  return text.slice(0,a)+value+text.slice(b);
+}
+function appComponent(name,text){
+  switch(name){
+    case 'app': return text.replace('const seed=[','const seed=Client.demo?[').replace('];\nconst localKey',']:[];\nconst localKey').replaceAll('roamind.light-review','roamind.client');
+    case 'foundation/book-art': return text.replace('new Map(initial.map','new Map((Client.demo?initial:[]).map').replace("books.get(id) || books.get('dianxi')","books.get(id) || books.get('dianxi') || {id:'',title:'',trip:'all',template:'lake',entries:[]}");
+    case 'memory': return text.replace('installSamples(store,save);','if(Client.demo)installSamples(store,save);');
+    case 'book': return text.replace('if(!b)return;\n    shelfRail();',"if(!b){shelfRail();if(view==='create'){renderCover(s);return}h.innerHTML='<section class=\"client-form\"><h2>我的手账</h2><p>从第一趟行程开始，给这本手账起个名字。</p><button type=\"button\">新建手账</button></section>';h.querySelector('button').onclick=()=>s.goto('create');return}\n    shelfRail();");
+    case 'tour-catalog': return readFile(path.join(adapters,'catalog.js'),'utf8');
+    case 'tour-options': return text.replace("const key=p.poster||seed(p)[0];return","const key=p.poster||seed(p)[0];if(key.startsWith('/remote-media/'))return key;return");
+    case 'tour': {
+      text=replace(text,'    button.disabled=true;\n    const id=','   };\n  },()=>detail', "    Client.bookTour(p,d,count,f.elements.notes.value.trim(),button);\n");
+      text=replace(text,' function transition(c,o,from,patch){',' function search(query){'," function orderDetail(c,o){Client.commercialList(c.host,'tour')}\n");
+      return text.replace('此为本机演示，提交不会占用真实名额或扣款。','演示线路可查看班期。已发布线路由旅行社核验后确认。')
+        .replace("showMine(c,axes(c.tab));return","c.host.replaceChildren();Client.commercialList(c.host,'tour');c.markScreen('T04','我的订单');return");
+    }
+    case 'service': {
+      text=replace(text,'    const r={...v,id:record?.id||uid(),offerId:o.id','   };\n  },back);', "    Client.inquire(o,v,f.querySelector('[data-svc-submit]'));\n");
+      text=replace(text,' function quoteNeeds(r,o){',' function mine(c){'," function receipt(c){Client.commercialList(c.host,'service')}\n");
+      return text.replace('const offers=data.map','const offers=(Client.demo?data:[]).map')
+        .replace('const itemBy=id=>offers.find','Client.registerOffers(offers);\n const itemBy=id=>offers.find')
+        .replace("c.markScreen('S05','我的服务');","c.markScreen('S05','我的服务');Client.commercialList(c.host,'service');");
+    }
+    case 'journey-share': {
+      text=replace(text,'    if(!/^https?:$/.test(location.protocol))','   };\n  });',"    Client.shareBook(book,button,status);\n");
+      return text.replace('生成分享链接</button>','分享这本手账</button>');
+    }
+    case 'reading-room': return text.replace('<button data-rr-review>给这屏意见</button>','<button data-client-edition>阅读与复制行程</button>').replace("if(b?.hasAttribute('data-rr-review')){inspectScreen();return}", "if(b?.hasAttribute('data-client-edition')){Client.readCopy(book);return}");
+    case 'storage-settings': return text.replace(/<footer><button data-js-review>[\s\S]*?<\/footer>/,'<footer><button data-client-account>账号与服务连接</button></footer>')
+      .replace(/^.*d\.querySelector\('\[data-js-(?:settings-)?review\]'\)\.onclick=.*$/gm,'')
+      .replace("const pref=d.querySelector", "d.querySelector('[data-client-account]').onclick=()=>{close();Client.account()};\n    const pref=d.querySelector")
+      .replace('审稿方案 · 每个账号计划免费提供 1 GB。云端服务等待连接。','本机保存原件。云端额度与开通状态以账号服务为准。')
+      .replace("a.href=url;a.download=", "if(window.AndroidClient){await Client.backup(result);return}a.href=url;a.download=");
+    case 'folio-receiver': {
+      text=replace(text,' function chat(id,edition){',' function mediaMarkup(page){','');
+      return text.replace("if(url.searchParams.get('scene')==='chat')chat(id,edition);else reader(id,edition);","reader(id,edition);")
+        .replace("return {openURL};","return {openURL,reader,close(){cleanup();root?.remove();root=null;delete document.documentElement.dataset.wxFolio;document.getElementById('liteApp').inert=false}};")
+        .replace("url.pathname.startsWith('/api/shares/')","(url.pathname.startsWith('/api/shares/')||url.pathname.startsWith('/journal/')||url.pathname.startsWith('/art/')||url.pathname.startsWith('/remote-media/'))");
+    }
+    case 'shell': {
+      text=replace(text,"const reviewKey=","function paintHomePlace()","");
+      return text.replace(",review=lt('rvDialog')","")
+        .replace(/^.*if\((lt\('(?:sourceDialog|deckDialog)'\)|review)\.open\).*$/gm,'')
+        .replace('window.phoneReviewBack=stepBack','window.clientBack=()=>{if(document.documentElement.dataset.wxFolio){FolioReceiver.close();return true}return stepBack()}')
+        .replace("lt('ask').onclick=ask","lt('ask').onclick=()=>Client.ask(ask)")
+        .replace("homeSettings.onclick=()=>window.JournalStorage?.settings();","homeSettings.onclick=()=>window.JournalStorage?.settings();");
+    }
+    default:return text;
+  }
+}
+
+export async function stageClient(dir){
+  const dest=path.join(dir,'client');
+  await mkdir(path.join(dest,'art'),{recursive:true});
+  const art=JSON.parse(await read('art/manifest.json'));
+  for(const filename of new Set(Object.values(art))){
+    if(path.basename(filename)!==filename)throw Error('Invalid artwork filename');
+    await copyFile(path.join(source,'art',filename),path.join(dest,'art',filename));
+  }
+  await mkdir(path.join(dest,'fonts'),{recursive:true});
+  for(const face of ['Regular','Bold'])await copyFile(path.join(source,'fonts','SourceHanSansCN-'+face+'.ttf'),path.join(dest,'fonts','SourceHanSansCN-'+face+'.ttf'));
+  const sheets=await Promise.all(css.map(name=>read(name+'.css')));
+  sheets.push(await readFile(path.join(adapters,'client.css'),'utf8'));
+  await writeFile(path.join(dest,'client.css'),sheets.join('\n'));
+  const js=[await readFile(path.join(adapters,'client.js'),'utf8')];
+  for(const name of components)js.push(await appComponent(name,await read(name+'.js')));
+  js.push(await readFile(path.join(adapters,'publication.js'),'utf8'),'Client.ready();');
+  const code=js.join('\n');
+  new Function(code);
+  await writeFile(path.join(dest,'client.js'),code);
+  let html=await read('index.html');
+  html=replace(html,'<dialog id="rvDialog"','<div id="ltToast"','');
+  html=html.replace(/<button[^>]*(?:id="audit"|class="rv-open")[\s\S]*?<\/button>/g,'')
+      .replace('<style>__STYLE__</style>','<link rel="stylesheet" href="/client.css">')
+      .replace(/<script id="deckData"[\s\S]*?<\/script>/,'')
+      .replace('__ART__',JSON.stringify(Object.fromEntries(Object.entries(art).map(([id,file])=>[id,'/art/'+file]))))
+      .replace('<script>__SCRIPT__</script>','<script src="/client.js"></script>');
+  await writeFile(path.join(dest,'index.html'),html);
+}

@@ -1,0 +1,207 @@
+package cn.roamind.journal;
+
+import android.Manifest;
+import android.app.Activity;
+import android.content.*;
+import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.*;
+import android.webkit.*;
+import android.view.*;
+import android.widget.FrameLayout;
+import org.json.*;
+import java.io.*;
+import java.net.*;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.*;
+import java.util.concurrent.*;
+import static cn.roamind.journal.Json.*;
+
+/** Local-first client. Only packaged application code ever runs in the bridged origin. */
+public final class ClientActivity extends Activity {
+    private final ExecutorService io=Executors.newSingleThreadExecutor();
+    private WebView web;
+    private FrameLayout frame;
+    private String host,base="",name="",owner="guest",token="";
+    private boolean demo,fixed,ready;
+    private int epoch;
+    private ValueCallback<Uri[]> picker;
+    private PermissionRequest media;
+    private GeolocationPermissions.Callback geo;
+    private String geoOrigin;
+    private final Map<String,File> backups=new HashMap<>();
+    private File exportFile;
+    private String exportId;
+    private Uri incoming;
+    private SharedPreferences prefs;
+    private static final int FILES=7301, PERMS=7302, LOCATION=7303, EXPORT=7304,CAPTURE_PERMS=7305,CAPTURE=7306;
+    private String captureKind,captureName;
+    private Store archive;
+    @Override public void onCreate(Bundle b){
+        super.onCreate(b);
+        prefs=getSharedPreferences("device",MODE_PRIVATE);
+        archive=new Store(this);
+        int green=Color.rgb(15,31,24);
+        getWindow().setStatusBarColor(green);getWindow().setNavigationBarColor(green);
+        frame=new FrameLayout(this);frame.setBackgroundColor(green);setContentView(frame);
+        frame.setOnApplyWindowInsetsListener((v,in)->{
+            if(Build.VERSION.SDK_INT>=30){android.graphics.Insets bars=in.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());v.setPadding(bars.left,bars.top,bars.right,bars.bottom);}
+            return in;
+        });
+        if(Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(false);
+        if(Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0,this::back);
+        incoming=readIntent(getIntent());mount();
+    }
+    private String provisioned(){int id=getResources().getIdentifier("market_service_origin","string",getPackageName());return id==0?"":getString(id);}
+    private void mount(){
+        ready=false;epoch++; String target=provisioned();fixed=!target.isEmpty();
+        base=target.isEmpty()?prefs.getString("base",""):target;
+        name="";owner="guest";token="";
+        try{if(!prefs.getString("session","").isEmpty()&&base.equals(prefs.getString("base",""))){
+            token=Session.open(prefs.getString("session",""));owner=prefs.getString("owner","guest");name=prefs.getString("name","");
+        }}catch(Exception ignored){}
+        demo=getResources().getBoolean(R.bool.show_demo_content)&&"guest".equals(owner);
+        try{byte[] hash=MessageDigest.getInstance("SHA-256").digest((base+"|"+owner+"|"+demo).getBytes(StandardCharsets.UTF_8));StringBuilder slug=new StringBuilder();for(byte n:hash)slug.append(String.format(Locale.ROOT,"%02x",n&255));host=slug.substring(0,32)+".roamind.invalid";}catch(Exception e){throw new IllegalStateException(e);}
+        if(web!=null){web.removeJavascriptInterface("AndroidClient");frame.removeView(web);web.destroy();}
+        web=new WebView(this);web.setBackgroundColor(Color.rgb(15,31,24));frame.addView(web);
+        WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);
+        s.setAllowFileAccess(false);s.setAllowContentAccess(true);s.setAllowFileAccessFromFileURLs(false);s.setAllowUniversalAccessFromFileURLs(false);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);s.setMediaPlaybackRequiresUserGesture(true);s.setGeolocationEnabled(true);
+        if(getApplicationInfo()!=null&&(getApplicationInfo().flags&android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE)!=0)WebView.setWebContentsDebuggingEnabled(true);
+        web.setWebViewClient(new WebViewClient(){
+            @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest req){return !local(req.getUrl());}
+            @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest req){
+                if(!local(req.getUrl()))return error(403,"Forbidden");try{return asset(req);}catch(Exception e){return error(404,"Not Found");}
+            }
+        });
+        web.setWebChromeClient(new WebChromeClient(){
+            @Override public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> callback,FileChooserParams p){
+                if(picker!=null)picker.onReceiveValue(null);picker=callback;
+                try{if(p.isCaptureEnabled()&&p.getAcceptTypes().length>0){captureKind=p.getAcceptTypes()[0];if(!allowed(Manifest.permission.CAMERA)){requestPermissions(new String[]{Manifest.permission.CAMERA},CAPTURE_PERMS);return true;}capture();return true;}Intent i=p.createIntent();i.addCategory(Intent.CATEGORY_OPENABLE);if(p.getMode()==FileChooserParams.MODE_OPEN_MULTIPLE)i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE,true);startActivityForResult(i,FILES);}
+                catch(Exception ex){picker.onReceiveValue(null);picker=null;}return true;
+            }
+            @Override public void onPermissionRequest(PermissionRequest r){runOnUiThread(()->askMedia(r));}
+            @Override public void onPermissionRequestCanceled(PermissionRequest r){if(media==r)media=null;}
+            @Override public void onGeolocationPermissionsShowPrompt(String o,GeolocationPermissions.Callback cb){
+                if(!local(Uri.parse(o))){cb.invoke(o,false,false);return;}
+                if(allowed(Manifest.permission.ACCESS_COARSE_LOCATION)){cb.invoke(o,true,false);return;}
+                geo=cb;geoOrigin=o;requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION},LOCATION);
+            }
+        });
+        web.addJavascriptInterface(new Bridge(epoch),"AndroidClient");web.loadUrl("https://"+host+"/");
+    }
+    private boolean local(Uri u){return "https".equals(u.getScheme())&&host.equals(u.getHost())&&u.getPort()==-1;}
+    private WebResourceResponse error(int code,String label){return new WebResourceResponse("text/plain","utf-8",code,label,Collections.emptyMap(),new ByteArrayInputStream(new byte[0]));}
+    private WebResourceResponse asset(WebResourceRequest req)throws Exception{
+        String p=req.getUrl().getPath();if(p==null||p.contains("..")||p.contains("\\")||!req.getMethod().equals("GET"))return error(403,"Forbidden");
+        if(p.startsWith("/remote-media/")){
+            String target=Uri.decode(req.getUrl().getEncodedPath().substring("/remote-media/".length()));
+            if(base.isEmpty()||!target.matches("/(?:(?:images|media|example/featured)/[a-zA-Z0-9_./%-]+|api/v1/published-journeys/[a-zA-Z0-9_-]+/media/[a-zA-Z0-9_-]+)")||target.contains(".."))return error(403,"Forbidden");
+            HttpURLConnection c=(HttpURLConnection)new URL(base+target).openConnection();c.setInstanceFollowRedirects(false);c.setConnectTimeout(6500);c.setReadTimeout(30000);
+            String range=req.getRequestHeaders().get("Range");if(range!=null)c.setRequestProperty("Range",range);
+            int status=c.getResponseCode();if(status!=200&&status!=206){c.disconnect();return error(404,"Not Found");}
+            Map<String,String> headers=new HashMap<>();for(String h:new String[]{"Accept-Ranges","Content-Length","Content-Range"})if(c.getHeaderField(h)!=null)headers.put(h,c.getHeaderField(h));
+            return new WebResourceResponse(c.getContentType(),null,status,status==206?"Partial Content":"OK",headers,new FilterInputStream(c.getInputStream()){@Override public void close()throws IOException{try{super.close();}finally{c.disconnect();}}});
+        }
+        String entry=p.equals("/")?"client/index.html":p.startsWith("/journal/")&&demo?p.substring(1):"client"+p;
+        InputStream file=getAssets().open(entry);long size=file.available(),from=0,end=size-1;int status=200;
+        Map<String,String> headers=new HashMap<>();headers.put("Accept-Ranges","bytes");headers.put("X-Content-Type-Options","nosniff");
+        headers.put("Content-Security-Policy","default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob: data:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'");
+        String range=req.getRequestHeaders().get("Range");if(range==null)range=req.getRequestHeaders().get("range");
+        if(range!=null&&range.matches("bytes=[0-9]+-[0-9]*")){
+            String[] pair=range.substring(6).split("-",-1);from=Long.parseLong(pair[0]);if(!pair[1].isEmpty())end=Math.min(end,Long.parseLong(pair[1]));
+            if(from>end){file.close();return error(416,"Range Not Satisfiable");}
+            for(long left=from;left>0;){long n=file.skip(left);if(n==0){file.close();return error(416,"Range Not Satisfiable");}left-=n;}
+            status=206;headers.put("Content-Range","bytes "+from+"-"+end+"/"+size);
+        }
+        long length=end-from+1;headers.put("Content-Length",String.valueOf(length));
+        String ext=p.substring(p.lastIndexOf('.')+1);String mime=p.equals("/")?"text/html":ext.equals("js")?"application/javascript":ext.equals("css")?"text/css":ext.equals("json")?"application/json":ext.equals("ttf")?"font/ttf":ext.equals("wav")?"audio/wav":ext.equals("m4a")?"audio/mp4":ext.equals("webp")?"image/webp":android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext);
+        return new WebResourceResponse(mime==null?"application/octet-stream":mime,(p.equals("/")||Arrays.asList("js","css","json").contains(ext))?"utf-8":null,status,status==206?"Partial Content":"OK",headers,new FilterInputStream(file){long remaining=length;@Override public int read(byte[] b,int off,int len)throws IOException{if(remaining==0)return -1;int count=super.read(b,off,(int)Math.min(len,remaining));if(count>0)remaining-=count;return count;}@Override public int read()throws IOException{if(remaining==0)return -1;int value=super.read();if(value>=0)remaining--;return value;}});
+    }
+    private boolean allowed(String permission){return checkSelfPermission(permission)==PackageManager.PERMISSION_GRANTED;}
+    private void askMedia(PermissionRequest r){
+        if(!local(r.getOrigin())){r.deny();return;}if(media!=null)media.deny();media=r;List<String> ask=new ArrayList<>();
+        for(String item:r.getResources()){String perm=permission(item);if(perm!=null&&!allowed(perm))ask.add(perm);}
+        if(ask.isEmpty())grant();else requestPermissions(ask.toArray(new String[0]),PERMS);
+    }
+    private String permission(String item){return item.equals(PermissionRequest.RESOURCE_AUDIO_CAPTURE)?Manifest.permission.RECORD_AUDIO:item.equals(PermissionRequest.RESOURCE_VIDEO_CAPTURE)?Manifest.permission.CAMERA:null;}
+    private void capture(){
+        boolean movie=captureKind!=null&&captureKind.startsWith("video/");
+        captureName=UUID.randomUUID().toString()+(movie?".mp4":".jpg");Uri output=PrivateFileProvider.uri(captureName);
+        Intent intent=new Intent(movie?android.provider.MediaStore.ACTION_VIDEO_CAPTURE:android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
+        intent.putExtra(android.provider.MediaStore.EXTRA_OUTPUT,output).setClipData(ClipData.newRawUri("游心",output));
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+        try{startActivityForResult(intent,CAPTURE);}catch(Exception e){if(picker!=null)picker.onReceiveValue(null);picker=null;captureName=null;}
+    }
+    private void grant(){if(media==null)return;List<String> values=new ArrayList<>();for(String r:media.getResources()){String p=permission(r);if(p!=null&&allowed(p))values.add(r);}if(values.isEmpty())media.deny();else media.grant(values.toArray(new String[0]));media=null;}
+    @Override public void onRequestPermissionsResult(int request,String[] p,int[] result){super.onRequestPermissionsResult(request,p,result);if(request==PERMS)grant();if(request==CAPTURE_PERMS&&picker!=null){if(allowed(Manifest.permission.CAMERA))capture();else{picker.onReceiveValue(null);picker=null;}}if(request==LOCATION&&geo!=null){geo.invoke(geoOrigin,allowed(Manifest.permission.ACCESS_COARSE_LOCATION),false);geo=null;}}
+    private final class Bridge {
+        final int generation;Bridge(int n){generation=n;}
+        @JavascriptInterface public String profile(){return obj("base",base,"name",name,"signed",!token.isEmpty(),"demo",demo,"fixed",fixed).toString();}
+        @JavascriptInterface public void ready(){runOnUiThread(()->{if(generation==epoch){ready=true;dispatchIncoming();}});}
+        @JavascriptInterface public void reloadProfile(){runOnUiThread(()->{if(generation==epoch)mount();});}
+        @JavascriptInterface public void request(String id,String action,String args){
+            if(!id.matches("[0-9]{1,12}")||generation!=epoch)return;
+            io.execute(()->{try{
+                if(generation!=epoch)return;JSONArray a=new JSONArray(args);Object result;
+                if(action.equals("api")){
+                    String path=a.getString(0);JSONObject data=a.optJSONObject(1);
+                    boolean permit=data==null?path.matches("/(?:travel/featured-journal(?:\\?revision=[0-9]+)?|tours|catalog/search|me/(?:tour-bookings|tour-orders|service-demands|service-bookings)|journey-shares/[a-zA-Z0-9_-]+|published-journeys/[a-zA-Z0-9_-]+(?:/copy-template)?)"):
+                        path.matches("/(?:service-demands|tour-bookings|ai/(?:conversations|dialogue)|journeys|journeys/[a-zA-Z0-9_-]+/(?:moments|plan|shares|plan/shares)|journey-shares/[a-zA-Z0-9_-]+/(?:preview|publish|revoke|copy-template/(?:preview|allow)))");
+                    if(!permit||base.isEmpty())throw new IOException("尚未连接这项服务");
+                    String method=data==null?"GET":path.matches("/journeys/[a-zA-Z0-9_-]+/plan")?"PUT":"POST";
+                    result=new Gateway(base,token).call(path,method,data,a.optString(2).isEmpty()?null:a.optString(2));
+                }else if(action.equals("legacy")){
+                    JSONArray books=new JSONArray();for(JSONObject b:archive.books.list(owner)){String doc=archive.get(owner,"itinerary:"+b.optString("id"),"");if(!doc.isEmpty())b.put("plan",new JSONObject(doc));books.put(b);}
+                    result=obj("books",books,"moments",new JSONArray(archive.list(owner,"")));
+                }else if(action.equals("legacy-media")){
+                    String mid=a.getString(0);JSONObject match=null;for(JSONObject row:archive.list(owner,""))if(mid.equals(row.optString("_id"))){match=row;break;}
+                    if(match==null||!match.optString("file").matches("[0-9a-f-]{36}\\.[a-z0-9]{1,6}"))throw new IOException("未找到本机原件");
+                    File f=new File(getFilesDir(),match.getString("file"));int offset=a.getInt(1);if(offset<0||offset>f.length())throw new IOException("超出原件长度");
+                    byte[] buf=new byte[(int)Math.min(65536,f.length()-offset)];try(RandomAccessFile in=new RandomAccessFile(f,"r")){in.seek(offset);in.readFully(buf);}
+                    result=obj("data",android.util.Base64.encodeToString(buf,android.util.Base64.NO_WRAP),"length",f.length());
+                }else if(action.equals("share")){
+                    String link=a.getString(0);if(base.isEmpty()||!link.startsWith(base+"/s/")||!link.substring((base+"/s/").length()).matches("[a-zA-Z0-9_-]{6,200}"))throw new IOException("分享地址无效");
+                    Intent send=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,link);runOnUiThread(()->startActivity(Intent.createChooser(send,"分享旅行手账")));result=true;
+                }else if(action.equals("login")){
+                    String endpoint=Gateway.normalize(a.getString(0));if(fixed&&!endpoint.equals(provisioned()))throw new IOException("请选择配置的服务地址");
+                    JSONObject login=new Gateway(endpoint,"").call("/auth/login","POST",obj("username",a.getString(1),"password",a.getString(2)),null),user=login.getJSONObject("customer");
+                    prefs.edit().putString("base",endpoint).putString("session",Session.seal(login.getString("token"))).putString("owner",user.getString("id")).putString("name",a.getString(1)).commit();result=true;
+                }else if(action.equals("logout")){
+                    if(!token.isEmpty())new Gateway(base,token).call("/auth/logout","POST",obj(),null);
+                    prefs.edit().remove("session").remove("owner").remove("name").commit();result=true;
+                }else if(action.equals("backup-start")){
+                    String key=UUID.randomUUID().toString();backups.put(key,File.createTempFile("folio-",".roamind",getCacheDir()));result=key;
+                }else if(action.startsWith("backup-")){
+                    File f=backups.get(a.getString(0));if(f==null)throw new IOException("备份未开始");
+                    if(action.equals("backup-write")){try(FileOutputStream out=new FileOutputStream(f,true)){out.write(android.util.Base64.decode(a.getString(1),0));}}
+                    else if(action.equals("backup-save")){if(exportFile!=null)throw new IOException("已有备份等待保存");exportFile=f;exportId=id;runOnUiThread(()->{Intent save=new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE,"游心旅行手账.roamind").addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(save,EXPORT);});return;}
+                    else if(action.equals("backup-upload")){if(token.isEmpty())throw new IOException("请先登录");String mime=a.getString(1);if(!mime.matches("(image/(jpeg|png|webp)|audio/(wav|mpeg|mp4|webm)|video/(mp4|webm))"))throw new IOException("暂不支持这份媒体");String mediaId=new Gateway(base,token).upload(archive,owner,obj("mime",mime),f);backups.remove(a.getString(0));f.delete();respond(generation,id,true,mediaId);return;}
+                    else if(action.equals("backup-cancel")){backups.remove(a.getString(0));f.delete();}else throw new IOException("未知操作");result=true;
+                }else throw new IOException("未知操作");
+                respond(generation,id,true,result);
+            }catch(Exception e){respond(generation,id,false,e.getMessage());}});
+        }
+    }
+    private void respond(int gen,String id,boolean ok,Object v){runOnUiThread(()->{if(gen==epoch&&!isDestroyed())web.evaluateJavascript("window.roamindResult("+JSONObject.quote(id)+","+ok+","+(v instanceof JSONObject||v instanceof JSONArray?v.toString():v instanceof Boolean?v.toString():JSONObject.quote(String.valueOf(v)))+")",null);});}
+    @Override public void onActivityResult(int req,int code,Intent data){
+        super.onActivityResult(req,code,data);
+        if(req==CAPTURE&&picker!=null){File file=captureName==null?null:new File(getFilesDir(),captureName);Uri u=file!=null&&file.length()>0?PrivateFileProvider.uri(captureName):data==null?null:data.getData();picker.onReceiveValue(code==RESULT_OK&&u!=null&&"content".equals(u.getScheme())?new Uri[]{u}:null);if(file!=null&&(code!=RESULT_OK||file.length()==0))file.delete();picker=null;captureName=null;return;}
+        if(req==FILES&&picker!=null){List<Uri> all=new ArrayList<>();if(code==RESULT_OK&&data!=null){if(data.getClipData()!=null){ClipData clip=data.getClipData();for(int i=0;i<clip.getItemCount();i++)all.add(clip.getItemAt(i).getUri());}else if(data.getData()!=null)all.add(data.getData());}
+            all.removeIf(u->u==null||!"content".equals(u.getScheme()));picker.onReceiveValue(all.isEmpty()?null:all.toArray(new Uri[0]));picker=null;}
+        if(req==EXPORT&&exportFile!=null){final File f=exportFile;final String id=exportId;final int gen=epoch;exportFile=null;io.execute(()->{try{if(code!=RESULT_OK||data==null||data.getData()==null)throw new IOException("已取消保存");try(InputStream in=new FileInputStream(f);OutputStream out=getContentResolver().openOutputStream(data.getData())){byte[] b=new byte[32768];int n;while((n=in.read(b))!=-1)out.write(b,0,n);}respond(gen,id,true,true);}catch(Exception e){respond(gen,id,false,e.getMessage());}finally{backups.values().remove(f);f.delete();}});}
+    }
+    private Uri readIntent(Intent i){if(i==null)return null;String text=Intent.ACTION_SEND.equals(i.getAction())?i.getStringExtra(Intent.EXTRA_TEXT):null;return text==null?i.getData():Uri.parse(text.trim());}
+    @Override protected void onNewIntent(Intent i){super.onNewIntent(i);setIntent(i);incoming=readIntent(i);dispatchIncoming();}
+    private void dispatchIncoming(){if(!ready||incoming==null)return;Uri u=incoming;incoming=null;String rev=u.isHierarchical()?u.getQueryParameter("revision"):null;if(!base.isEmpty()&&u.toString().startsWith(base+"/")){
+        if(rev!=null&&rev.matches("[0-9]{1,10}"))web.evaluateJavascript("dispatchEvent(new CustomEvent('roamind:shared',{detail:{revision:"+JSONObject.quote(rev)+"}}))",null);
+        else if(u.getPath()!=null&&u.getPath().matches("/s/[a-zA-Z0-9_-]{6,200}/?"))web.evaluateJavascript("Client.openLink("+JSONObject.quote(u.getPath().split("/")[2])+")",null);
+    }}
+    private void back(){if(web==null){finish();return;}web.evaluateJavascript("!!(window.clientBack&&clientBack())",v->{if(!"true".equals(v))finish();});}
+    @Override public void onBackPressed(){back();}
+    @Override protected void onPause(){if(web!=null){web.evaluateJavascript("document.querySelectorAll('video,audio').forEach(m=>m.pause())",null);web.onPause();}super.onPause();}
+    @Override protected void onResume(){super.onResume();if(web!=null)web.onResume();}
+    @Override protected void onDestroy(){epoch++;io.shutdownNow();if(web!=null){frame.removeView(web);web.removeJavascriptInterface("AndroidClient");web.destroy();}super.onDestroy();}
+}

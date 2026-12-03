@@ -1,3 +1,4 @@
+import {stageClient} from './stage-client.mjs';
 import {cp, mkdir, readFile, writeFile, rm} from 'node:fs/promises';
 import path from 'node:path';
 import {stageJournal} from './stage-journal.mjs';
@@ -29,3 +30,5 @@ for(const name of ['nav-journal','nav-bell','nav-case','nav-plus','tour-poster-x
 await cp(path.join(root,'mobile-review/fonts/SourceHanSansCN-Regular.ttf'),path.join(dir,'fonts/SourceHanSansCN-Regular.ttf'));
 await cp(path.join(root,'mobile-review/fonts/OFL.txt'),path.join(dir,'fonts/OFL-SourceHan.txt'));
 console.log('Native visual assets prepared in '+dir);
+
+await stageClient(dir);
