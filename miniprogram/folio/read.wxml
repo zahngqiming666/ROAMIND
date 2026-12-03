@@ -4,7 +4,7 @@
  <block wx:else>
  <view class="reader-label"><text>{{title}}</text><text>{{index+1}} / {{total}}</text></view>
  <view class="leaf" style="aspect-ratio:{{ratio}}" bindtouchstart="touchStart" bindtouchend="touchEnd">
-  <image wx:if="{{photo}}" class="paper" mode="widthFix" bindload="pageSized" src="{{photo}}" binderror="failure" aria-label="{{caption}}"/>
+  <image wx:if="{{photo}}" class="paper" mode="aspectFit" bindload="pageSized" src="{{photo}}" binderror="failure" aria-label="{{caption}}"/>
   <view wx:else class="page-pending">正在打开这一页</view>
   <view wx:if="{{kind==='live'||kind==='video'}}" class="media-frame" style="{{frame}}">
    <video wx:if="{{src}}" id="leaf-film" class="film" src="{{src}}" autoplay="{{true}}" object-fit="cover" muted="{{kind==='live'}}" controls="{{kind==='video'}}" show-center-play-btn="{{false}}" show-fullscreen-btn="{{false}}" enable-play-gesture="{{false}}" bindplay="filmPlay" bindpause="filmPause" bindended="filmEnded" binderror="failure"/>
