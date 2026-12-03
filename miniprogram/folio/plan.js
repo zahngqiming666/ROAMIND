@@ -25,6 +25,8 @@ require('../utils/appearance').registerPage({
   catch(e){this.item=null;this.setData({error:e.message,title:'',groups:[],editing:null});}
  },
  render(){const p=this.item;this.setData({title:p.title,startDate:p.startDate||'',groups:sections(p),days:[...p.itinerary.days.map(d=>d.title),'待安排'],count:p.itinerary.entries.length,dayCount:p.itinerary.days.length,editing:null,error:''});},
+ addDay(){if(!this.item)return;const at=this.item.itinerary.days.length+1;const day={id:require('../utils/api').key(),title:'第 '+at+' 天'};try{this.item=library.save(this.owner,{...this.item,itinerary:{...this.item.itinerary,days:[...this.item.itinerary.days,day]}});this.render();}catch(e){this.setData({error:e.message});}},
+ addEntry(){if(!this.item)return;const day=this.item.itinerary.days[0];this.setData({editing:{id:require('../utils/api').key(),dayId:day?.id||'',kind:'activity',refId:'',title:'',time:'',place:'',note:''},dayIndex:0});},
  setDeparture(e){
   if(!this.item)return;
   const value=e?.detail?.value||'';
@@ -46,7 +48,7 @@ require('../utils/appearance').registerPage({
   if(!edit.title.trim()){this.setData({error:'请填写安排名称'});return;}
   const updated={...edit,title:edit.title.trim(),dayId:this.item.itinerary.days[this.data.dayIndex]?.id||''};
   try{
-    this.item=library.save(this.owner,{...this.item,itinerary:{...this.item.itinerary,entries:this.item.itinerary.entries.map(e=>e.id===edit.id?updated:e)}});
+    this.item=library.save(this.owner,{...this.item,itinerary:{...this.item.itinerary,entries:this.item.itinerary.entries.some(e=>e.id===edit.id)?this.item.itinerary.entries.map(e=>e.id===edit.id?updated:e):[...this.item.itinerary.entries,updated]}});
     this.render();this.setData({notice:'已保存到我的行程'});
   }catch(e){this.setData({error:e.message});}
  }

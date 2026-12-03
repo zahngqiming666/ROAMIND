@@ -11,7 +11,7 @@ const sample=[
 const gallery=[sample[0],sample[1],sample[3],{...sample[4],kind:'photo',poster:art+'demo-erhai-shore.webp'}];
 function privateMoment(row){
  const media=row.media_preview||{};
- return {id:row.id,owned:true,kind:media.kind||'text',date:row.local_date||String(row.occurred_at||row.created_at||'').slice(0,10),time:(row.occurred_at||'').slice(11,16),place:row.place_name||row.city||'',title:row.title||row.display_title||'',text:row.text||row.display_text||'',poster:media.posterPath||media.path||'',path:media.path||'',journey:row.journey_title||'',leaf:0};
+ return {id:row.id,owned:true,kind:media.isLive?'live':(media.kind||'text'),mediaId:media.id||media.localId||'',motionBytes:media.isLive?media.metadata?.motion_bytes:0,date:row.local_date||String(row.occurred_at||row.created_at||'').slice(0,10),time:(row.occurred_at||'').slice(11,16),place:row.place_name||row.city||'',title:row.title||row.display_title||'',text:row.text||row.display_text||'',poster:media.posterPath||(media.kind==='image'?media.path:'')||'',path:media.path||'',journey:row.journey_title||'',leaf:0};
 }
 Component({
  properties:{moments:{type:Array,value:[]},journeys:{type:Array,value:[]}},
@@ -60,6 +60,15 @@ Component({
   createBook(){wx.navigateTo({url:'/field/book?create=1'});},openPlan(e){wx.navigateTo({url:'/folio/plan?id='+encodeURIComponent(e.currentTarget.dataset.id)});},
   moment(e){const d=e.currentTarget.dataset;if(d.owned){this.triggerEvent('openmoment',{id:d.id});return;}wx.navigateTo({url:'/folio/read?edition=dianxi&page='+Number(d.leaf||0)});},
   stop(){this.playerTick=(this.playerTick||0)+1;if(this.audio){this.audio.destroy();this.audio=null;}if(this.readyHome)this.setData({playing:'',src:'',audioId:''});},
+  async playOwned(e){
+   const row=this.data.feed.find(x=>x.owned&&x.id===e.currentTarget.dataset.id),host=getCurrentPages().slice(-1)[0];
+   if(!row||!host?.media)return;
+   if(this.data.playing===row.id||this.data.audioId===row.id){this.stop();return;}
+   this.stop();const token=this.playerTick,owner=host.data.accountId;
+   try{const manager=host.media();const src=row.motionBytes?await manager.embeddedMotion(row.mediaId,row.motionBytes):(row.path||await manager.download(row.mediaId));if(token!==this.playerTick||owner!==host.data.accountId||!this.readyHome)return;
+    if(row.kind==='audio'){const a=wx.createInnerAudioContext();this.audio=a;a.onEnded(()=>this.stop());a.onError(()=>this.failure());a.src=src;a.play();this.setData({audioId:row.id});}else this.setData({playing:row.id,src});
+   }catch{if(token===this.playerTick)this.failure();}
+  },
   async play(e){const {media,id}=e.currentTarget.dataset;if(this.data.playing===id||this.data.audioId===id){this.stop();return;}this.stop();const token=this.playerTick;
    try{const m=this.media||(this.media=await require.async('../../folio/media.js'));const src=await m.asset('bundle:'+media,{local:true},id,this.temp);if(token!==this.playerTick||!this.readyHome)return;
     if(media==='birds'){const a=wx.createInnerAudioContext();this.audio=a;a.obeyMuteSwitch=false;a.onEnded(()=>this.stop());a.onError(()=>this.failure());a.src=src;this.setData({audioId:id});a.play();}else this.setData({src,playing:id});
