@@ -1,9 +1,9 @@
 <page-meta page-style="{{appearanceStyle}}"/>
 <view class="mk-frame" style="padding-top:{{safeTop}}px">
- <image wx:if="{{assets}}" class="mk-background" src="/market/art/bg.webp" mode="scaleToFill"/>
+ <image wx:if="{{assets}}" class="mk-background" src="/market/art/bg.jpg" mode="scaleToFill"/>
  <view class="mk-header" style="padding-right:{{safeRight}}px">
-  <image class="mk-brand" wx:if="{{assets}}" src="/market/art/brand.webp" mode="aspectFit"/>
-  <view class="mk-head-tools"><button class="mk-tool" aria-label="搜索本栏目" bindtap="openSearch"><view class="mk-lens"/></button><button class="mk-tool" aria-label="游心 AI" bindtap="assistant"><image src="/market/art/ai.webp"/></button><button class="mk-tool" aria-label="设置" bindtap="settings"><image src="/market/art/profile.webp"/></button></view>
+  <image class="mk-brand" wx:if="{{assets}}" src="/market/art/brand.jpg" mode="aspectFit"/>
+  <view class="mk-head-tools"><button class="mk-tool" aria-label="搜索本栏目" bindtap="openSearch"><view class="mk-lens"/></button><button class="mk-tool" aria-label="游心 AI" bindtap="assistant"><image src="/market/art/ai.png"/></button><button class="mk-tool" aria-label="设置" bindtap="settings"><image src="/market/art/profile.png"/></button></view>
  </view>
  <scroll-view scroll-x class="mk-x mk-primary"><view class="mk-x-inner"><button wx:for="{{primary}}" wx:key="id" bindtap="axis" data-level="primary" data-id="{{item.id}}" class="mk-tab {{activePrimary===item.id?'mk-on':''}}">{{item.label}}</button></view></scroll-view>
  <scroll-view scroll-x class="mk-x mk-secondary"><view class="mk-x-inner"><button wx:for="{{secondary}}" wx:key="id" bindtap="axis" data-level="secondary" data-id="{{item.id}}" class="mk-tab {{activeSecond===item.id?'mk-on':''}}">{{item.label}}</button></view></scroll-view>

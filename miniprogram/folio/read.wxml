@@ -1,5 +1,5 @@
 <page-meta page-style="{{appearanceStyle}}"/>
-<view class="screen" style="padding-top:{{top}}px"><image class="reader-bg" src="/components/edition-home/bg.webp" mode="aspectFill"/>
+<view class="screen" style="padding-top:{{top}}px"><image class="reader-bg" src="/components/edition-home/bg.jpg" mode="aspectFill"/>
  <view wx:if="{{loading||error}}" class="message">{{error||'正在翻开手账…'}}<button wx:if="{{error}}" bindtap="load">重新读取</button></view>
  <block wx:else>
  <view class="reader-label"><view bindtap="coverExit">‹ 书架</view><text>{{title}}</text><view class="modes"><view class="{{!spread?'chosen':''}}" data-mode="flat" bindtap="layoutMode">平铺</view><view class="{{spread?'chosen':''}}" data-mode="spread" bindtap="layoutMode">双页</view></view><view bindtap="menu" aria-label="更多操作">···</view></view><view class="spread {{spread?'two':''}}">

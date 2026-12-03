@@ -4,8 +4,8 @@ const api=require('../utils/api');
 const offline=require('../utils/journey-offline');
 const uniq=(rows)=>Array.from(new Set(rows.filter(Boolean)));
 const extras={
- 'demo-snow':{title:'山野来信',date:'2026-10-17',places:['玉龙雪山','蓝月谷'],theme:'snow',pages:[{title:'山间的第一封信',photo:'/field/snowpeak.webp',text:'山顶的第一束光，落在有雪的地方。'},{title:'蓝月谷',photo:'/field/bluevalley.webp',text:'在雪山脚下，又遇见了一种蓝。'}]},
- 'demo-town':{title:'古镇的慢信',date:'2026-09-06',places:['沙溪','剑川'],theme:'town',pages:[{title:'走进沙溪',photo:'/field/shaxi.webp',text:'风从巷口走进来，脚步也慢了一些。'},{title:'喜洲来信',photo:'/field/demo-xizhou.webp',text:'把桥下的日光，夹进今天的手账。'}]}
+ 'demo-snow':{title:'山野来信',date:'2026-10-17',places:['玉龙雪山','蓝月谷'],theme:'snow',pages:[{title:'山间的第一封信',photo:'/field/snowpeak.jpg',text:'山顶的第一束光，落在有雪的地方。'},{title:'蓝月谷',photo:'/field/bluevalley.jpg',text:'在雪山脚下，又遇见了一种蓝。'}]},
+ 'demo-town':{title:'古镇的慢信',date:'2026-09-06',places:['沙溪','剑川'],theme:'town',pages:[{title:'走进沙溪',photo:'/field/shaxi.jpg',text:'风从巷口走进来，脚步也慢了一些。'},{title:'喜洲来信',photo:'/field/demo-xizhou.jpg',text:'把桥下的日光，夹进今天的手账。'}]}
 };
 function timeTop(){return (wx.getWindowInfo?.().statusBarHeight||24)+37;}
 require('../utils/appearance').registerPage({

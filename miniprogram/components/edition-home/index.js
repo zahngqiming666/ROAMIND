@@ -2,13 +2,13 @@ const library=require('../../utils/edition-library');
 const books=require('../../utils/field-books');
 const art='/field/';
 const sample=[
- {id:'sunset',kind:'video',date:'2026-11-27',time:'17:42',place:'洱海 · 才村',title:'落日停在洱海',text:'岸边的人站了一会儿。山的颜色一层层淡下去，湖面还在动。',poster:'/components/edition-home/erhai.jpg',duration:'0:07',media:'video',leaf:0},
- {id:'boat',kind:'photo',date:'2026-11-27',time:'16:28',place:'洱海西岸',title:'一艘船的留白',text:'沿岸慢慢地走，让小船留在这一页。',poster:art+'demo-erhai-boat.webp',portrait:true,leaf:3},
+ {id:'sunset',kind:'video',date:'2026-11-27',time:'17:42',place:'洱海 · 才村',title:'落日停在洱海',text:'岸边的人站了一会儿。山的颜色一层层淡下去，湖面还在动。',poster:'/components/edition-home/erhai.png',duration:'0:07',media:'video',leaf:0},
+ {id:'boat',kind:'photo',date:'2026-11-27',time:'16:28',place:'洱海西岸',title:'一艘船的留白',text:'沿岸慢慢地走，让小船留在这一页。',poster:art+'demo-erhai-boat.jpg',portrait:true,leaf:3},
  {id:'birds',kind:'audio',date:'2026-11-26',time:'08:15',place:'云南 · 林间',title:'把云南的鸟鸣也留下',text:'按下播放，重新听见清晨。',duration:'0:09',media:'birds',leaf:1},
- {id:'bridge',kind:'live',date:'2026-11-25',time:'10:32',place:'喜洲 · 古镇',title:'喜洲，桥下有另一座桥',text:'水面轻轻一晃，倒影也跟着走了。',poster:art+'demo-bridge-live-first.webp',duration:'LIVE',media:'live',leaf:2},
+ {id:'bridge',kind:'live',date:'2026-11-25',time:'10:32',place:'喜洲 · 古镇',title:'喜洲，桥下有另一座桥',text:'水面轻轻一晃，倒影也跟着走了。',poster:art+'demo-bridge-live-first.jpg',duration:'LIVE',media:'live',leaf:2},
  {id:'shore',kind:'text',date:'2026-11-24',time:'16:05',place:'洱海',title:'岸边的石头还暖着',text:'坐到最后一束光离开水面。原来缓慢的一天，也能记很久。',leaf:4}
 ];
-const gallery=[sample[0],sample[1],sample[3],{...sample[4],kind:'photo',poster:art+'demo-erhai-shore.webp'}];
+const gallery=[sample[0],sample[1],sample[3],{...sample[4],kind:'photo',poster:art+'demo-erhai-shore.jpg'}];
 function privateMoment(row){
  const media=row.media_preview||{},date=row.local_date||String(row.occurred_at||row.created_at||'').slice(0,10);
  const age=Math.max(0,(Date.now()-Date.parse(date+'T00:00:00'))/86400000);
@@ -42,10 +42,10 @@ Component({
    const feed=selector?accepted.filter(x=>x.date===selector):accepted;
    let shelf=[],plans=[];
    try{shelf=books.list();plans=library.list().map(x=>({...x,count:x.itinerary.entries.length}));}catch{}
-   shelf=shelf.map(x=>({...x,cover:'/field/edition-'+x.theme+'.webp',places:(x.places||[]).join(' · ')}));
-   if(card)shelf.push({id:'featured',title:card.title,date:demo?'2026-11-26':'',places:card.place,cover:demo?art+'edition-lake.webp':card.photo});
-   if(demo)shelf.push({id:'demo-snow',title:'山野来信',date:'2026-10-17',places:'玉龙雪山 · 蓝月谷',cover:art+'edition-snow.webp'},{id:'demo-town',title:'古镇的慢信',date:'2026-09-06',places:'沙溪 · 剑川',cover:art+'edition-town.webp'});
-   const known=new Set(shelf.map(x=>x.id));for(const j of this.data.journeys||[]){if(!known.has(j.id))shelf.push({id:j.id,privateJourney:true,title:j.display_title||j.title,date:j.start_date||'',places:j.destination||'',cover:art+'edition-town.webp'});}
+   shelf=shelf.map(x=>({...x,cover:'/field/edition-'+x.theme+'.jpg',places:(x.places||[]).join(' · ')}));
+   if(card)shelf.push({id:'featured',title:card.title,date:demo?'2026-11-26':'',places:card.place,cover:demo?art+'edition-lake.jpg':card.photo});
+   if(demo)shelf.push({id:'demo-snow',title:'山野来信',date:'2026-10-17',places:'玉龙雪山 · 蓝月谷',cover:art+'edition-snow.jpg'},{id:'demo-town',title:'古镇的慢信',date:'2026-09-06',places:'沙溪 · 剑川',cover:art+'edition-town.jpg'});
+   const known=new Set(shelf.map(x=>x.id));for(const j of this.data.journeys||[]){if(!known.has(j.id))shelf.push({id:j.id,privateJourney:true,title:j.display_title||j.title,date:j.start_date||'',places:j.destination||'',cover:art+'edition-town.jpg'});}
    const rail=[...new Set(accepted.map(x=>x.date).filter(Boolean))].map(x=>({date:x,month:Number(x.slice(5,7))+'月',day:x.slice(8,10)}));
    this.setData({feed,rail,filters,months,selectedDay:selector,shelf,plans,card:card?{local:!!card.local,title:card.title,photo:card.photo?.length>800000?'':card.photo}:null,stage:gallery[this.data.slide],railDay:selector||rail[0]?.date||'',ready:true});
   },

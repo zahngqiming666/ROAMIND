@@ -2,7 +2,7 @@ const catalogue = require('./market-catalog');
 const api = require('./api');
 const library = require('./edition-library');
 const cities = catalogue.cities;
-const art = key => /^(https?:\/\/|\/)/.test(key || '') ? key : '/market/art/' + (key || 'street') + '.webp';
+const art = key => /^(https?:\/\/|\/)/.test(key || '') ? key : '/market/art/' + (key || 'street') + (key==='ai'||key==='profile'?'.png':'.jpg');
 const pair = (id, label) => ({id, label});
 const pairs = values => Object.entries(values).map(([id, label]) => pair(id, label));
 const scope = area => 'roamind:market:v2:' + library.scope() + ':' + area;

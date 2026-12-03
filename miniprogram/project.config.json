@@ -25,7 +25,8 @@
       "ignore": [],
       "disablePlugins": [],
       "outputPath": ""
-    }
+    },
+    "ignoreUploadUnusedFiles": false
   },
   "libVersion": "3.7.12",
   "simulatorPluginLibVersion": {},
@@ -52,7 +53,20 @@
         "value": "assets/terraces.jpg"
       }
     ],
-    "include": []
+    "include": [
+      {
+        "type": "folder",
+        "value": "field"
+      },
+      {
+        "type": "folder",
+        "value": "market/art"
+      },
+      {
+        "type": "folder",
+        "value": "components/edition-home"
+      }
+    ]
   },
   "editorSetting": {}
 }
