@@ -3,5 +3,8 @@
   "enablePullDownRefresh": false,
   "usingComponents": {
     "journey-dock": "/custom-tab-bar/index"
-  }
+  },
+  "navigationBarBackgroundColor": "#172b23",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#172b23"
 }

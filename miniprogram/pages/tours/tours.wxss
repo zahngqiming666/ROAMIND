@@ -1,3 +1,4 @@
+@import "../../components/market-stage/index.wxss";
 .cover{width:100%;height:380rpx;border-radius:22rpx}.hero-image{width:100%;height:520rpx;border-radius:26rpx}.tour-card .title{margin-top:15rpx}.route-map{width:100%;height:420rpx;border-radius:24rpx;overflow:hidden}.day-scroll{white-space:nowrap;margin:24rpx 0}.day-scroll .day{display:inline-block;width:auto;min-width:200rpx;padding:14rpx 24rpx;background:var(--ui-surface);color:var(--ui-text);margin-right:12rpx;border-radius:18rpx;font-size:23rpx}.day-scroll .selected{background:var(--ui-accent);color:var(--ui-on-accent)}.stop{padding:24rpx 0;border-bottom:1rpx solid var(--ui-line)}.day-detail{animation:appear .3s ease}.contract{white-space:pre-wrap;font-size:26rpx;line-height:1.9}.tour-page input{padding:20rpx 0}.tour-page .eyebrow{margin-top:20rpx}@keyframes appear{from{opacity:.3;transform:translateY(12rpx)}to{opacity:1;transform:translateY(0)}}
 
 .cover,.hero-image{border-radius:28rpx;border:1rpx solid #e5e3ef}.day-scroll .day{background:var(--ui-surface);color:var(--ui-muted);border:1rpx solid var(--ui-line);border-radius:20rpx;font-size:27rpx}.day-scroll .selected{background:var(--ui-accent);color:var(--ui-on-accent)}.stop{border-color:var(--ui-line)}.contract{font-size:30rpx;line-height:1.9}
@@ -14,3 +15,5 @@
 .page.ri-tour .ri-tour-hero{padding:12px 0 16px}.ri-tour-hero .ri-display{font-size:30px;line-height:1.3}
 .ri-tour .tour-detail-action button,.ri-tour #tour-booking button{background:var(--ui-accent);color:var(--ui-on-accent);border:0;border-radius:11px;min-height:44px;font-weight:600}.ri-tour #tour-booking button{display:block;width:100%;max-width:none;margin:14px 0 0}
 @import "../../styles/market-journal.wxss";
+
+page{background:#172b23;color:#f3ecd9}.route-bridge-error{padding:32px 18px;color:#f3ecd9}.route-bridge-error button{margin:12px 0;background:#344a3a;color:#f4ecd4}
