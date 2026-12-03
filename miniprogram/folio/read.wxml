@@ -8,13 +8,13 @@
   <view wx:else class="page-pending">正在打开这一页</view>
   <view wx:if="{{kind==='live'||kind==='video'}}" class="media-frame" style="{{frame}}">
    <video wx:if="{{src}}" id="leaf-film" class="film" src="{{src}}" autoplay="{{true}}" object-fit="cover" muted="{{kind==='live'}}" controls="{{kind==='video'}}" show-center-play-btn="{{false}}" show-fullscreen-btn="{{false}}" enable-play-gesture="{{false}}" bindplay="filmPlay" bindpause="filmPause" bindended="filmEnded" binderror="failure"/>
-   <button wx:else class="play-badge" bindtap="play" aria-label="{{kind==='live'?'播放动态照片':'播放页内视频'}}">{{busy?'载入中':kind==='live'?'▶ LIVE':'▶ 视频'}}</button>
+   <button wx:else size="mini" class="play-badge" bindtap="play" aria-label="{{kind==='live'?'播放动态照片':'播放页内视频'}}">{{busy?'载入中':kind==='live'?'▶ LIVE':'▶ 视频'}}</button>
   </view>
  </view>
  <view wx:if="{{hasAudio}}" role="button" aria-label="播放或停止原声" class="track" data-mode="audio" bindtap="play"><text class="record">{{playing?'Ⅱ':'▶'}}</text><view><text>{{caption}}</text><text class="muted">{{busy?'正在打开':playing?'正在播放 · '+elapsed+' 秒':'播放原声'}}</text></view></view>
  <text wx:if="{{mediaError}}" class="error" role="alert">{{mediaError}}</text>
- <view class="pager"><button disabled="{{index===0}}" bindtap="previous">‹ 上一页</button><text>{{caption}}</text><button disabled="{{index===total-1}}" bindtap="next">下一页 ›</button></view>
- <view class="actions"><button id="copy-itinerary" class="primary" bindtap="copyPlan">复制行程安排<text>{{dayCount}} 天 · {{entryCount}} 项</text></button><button class="share" open-type="share">发给朋友</button></view>
+ <view class="pager"><view class="page-step {{index===0?'step-off':''}}" aria-role="button" aria-disabled="{{index===0}}" bindtap="previous">‹ 上一页</view><text>{{caption}}</text><view class="page-step {{index===total-1?'step-off':''}}" aria-role="button" aria-disabled="{{index===total-1}}" bindtap="next">下一页 ›</view></view>
+ <view class="actions"><view id="copy-itinerary" class="folio-primary" aria-role="button" bindtap="copyPlan">复制行程安排<text>{{dayCount}} 天 · {{entryCount}} 项</text></view><button size="mini" class="share" open-type="share">发给朋友</button></view>
  <navigator wx:if="{{local}}" class="source" url="/folio-tapes/credits">影像与声音署名</navigator>
  </block>
 </view>

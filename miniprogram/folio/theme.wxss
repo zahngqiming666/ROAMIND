@@ -1,6 +1,6 @@
 page{background:#101f1b;color:#f6f0e3;font-family:"Source Han Sans SC","Noto Sans CJK SC",sans-serif}
 .screen{box-sizing:border-box;width:100%;min-height:100vh;padding:22rpx max(12px,env(safe-area-inset-right)) calc(40rpx + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));font-size:28rpx}
-button{margin:0;padding:0;border:0;background:transparent;color:inherit;font-weight:inherit;line-height:1.5;font-size:inherit;box-sizing:border-box}button::after{border:0}.primary{background:linear-gradient(135deg,#f2d8af,#d8b786);color:#17251d;padding:21rpx 15rpx;border-radius:15rpx;font-weight:650}.message{padding:68rpx 18rpx;text-align:center;color:#e0d5bc}.message button{margin:28rpx auto;padding:14rpx 26rpx;background:#2d4438}.error{display:block;margin:16rpx 0;color:#f3bea9}
+button{margin:0;padding:0;border:0;background:transparent;color:inherit;font-weight:inherit;line-height:1.5;font-size:inherit;box-sizing:border-box}button::after{border:0}.folio-primary{background:linear-gradient(135deg,#f2d8af,#d8b786);color:#17251d;padding:21rpx 15rpx;border-radius:15rpx;font-weight:650}.message{padding:68rpx 18rpx;text-align:center;color:#e0d5bc}.message button{margin:28rpx auto;padding:14rpx 26rpx;background:#2d4438}.error{display:block;margin:16rpx 0;color:#f3bea9}
 
 .screen{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
 

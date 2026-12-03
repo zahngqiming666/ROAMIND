@@ -24,7 +24,15 @@ require('../utils/appearance').registerPage({
   try{this.owner=library.scope();this.item=library.list(this.owner).find(x=>x.id===this.id);if(!this.item)throw Error('这份行程未保存在当前账号');this.render();}
   catch(e){this.item=null;this.setData({error:e.message,title:'',groups:[],editing:null});}
  },
- render(){const p=this.item;this.setData({title:p.title,groups:sections(p),days:[...p.itinerary.days.map(d=>d.title),'待安排'],count:p.itinerary.entries.length,dayCount:p.itinerary.days.length,editing:null,error:''});},
+ render(){const p=this.item;this.setData({title:p.title,startDate:p.startDate||'',groups:sections(p),days:[...p.itinerary.days.map(d=>d.title),'待安排'],count:p.itinerary.entries.length,dayCount:p.itinerary.days.length,editing:null,error:''});},
+ setDeparture(e){
+  if(!this.item)return;
+  const value=e?.detail?.value||'';
+  if(value&&!/^\d{4}-\d{2}-\d{2}$/.test(value))return;
+  try{this.item=library.save(this.owner,{...this.item,startDate:value});this.render();this.setData({notice:value?'出发日期已保存':'已清除出发日期'});}
+  catch(err){this.setData({error:err.message});}
+ },
+ clearDeparture(){this.setDeparture({detail:{value:''}});},
  edit(e){
   if(!this.item)return;
   const entry=this.item.itinerary.entries.find(x=>x.id===e.currentTarget.dataset.id);if(!entry)return;

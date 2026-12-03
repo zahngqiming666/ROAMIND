@@ -3,12 +3,13 @@
  <text wx:if="{{error}}" class="error" role="alert">{{error}}</text>
  <block wx:if="{{title}}">
  <view class="kicker">我的行程 · 本机保存</view><view class="heading">{{title}}</view><view class="stats">{{dayCount}} 天　·　{{count}} 项安排</view>
+ <view class="departure"><picker mode="date" value="{{startDate}}" bindchange="setDeparture"><view class="departure-field">出发日期　{{startDate||'选择日期'}}　⌄</view></picker><view wx:if="{{startDate}}" class="clear-date" aria-role="button" bindtap="clearDeparture">清除</view></view>
  <text wx:if="{{notice}}" class="notice">{{notice}}</text>
  <view wx:for="{{groups}}" wx:key="id" wx:if="{{item.entries.length}}" class="group">
   <view class="day"><text>{{item.label}}</text>{{item.title}}</view>
-  <button wx:for="{{item.entries}}" wx:for-item="entry" wx:key="id" class="entry" data-id="{{entry.id}}" bindtap="edit">
+  <view aria-role="button" wx:for="{{item.entries}}" wx:for-item="entry" wx:key="id" class="entry" data-id="{{entry.id}}" bindtap="edit">
    <text class="time">{{entry.time||'待定'}}</text><view><text class="name">{{entry.title}}</text><text class="meta">{{entry.label}} · {{entry.place||'地点待定'}}</text><text wx:if="{{entry.provider}}" class="meta">{{entry.provider}} · {{entry.detail}}</text><text wx:if="{{entry.note}}" class="meta">{{entry.note}}</text></view><text class="edit">编辑</text>
-  </button>
+  </view>
  </view>
  </block>
  <view wx:if="{{editing}}" class="overlay"><scroll-view scroll-y class="sheet"><view class="editor">
@@ -18,7 +19,7 @@
  <text class="label">时间</text><picker mode="time" value="{{editing.time||'09:00'}}" bindchange="change" data-key="time"><view class="field">{{editing.time||'选择时间'}}　⌄</view></picker>
  <text class="label">地点</text><input value="{{editing.place}}" bindinput="change" data-key="place" maxlength="150"/>
  <text class="label">备注</text><textarea auto-height maxlength="500" value="{{editing.note}}" bindinput="change" data-key="note"/>
- <text wx:if="{{error}}" class="error">{{error}}</text><view class="commands"><button bindtap="cancel">取消</button><button class="primary" bindtap="save">保存修改</button></view>
+ <text wx:if="{{error}}" class="error">{{error}}</text><view class="commands"><button bindtap="cancel">取消</button><button size="mini" class="folio-primary" bindtap="save">保存修改</button></view>
  </view></scroll-view></view>
 </view>
 <journey-dock wx:if="{{!editing}}"/>
