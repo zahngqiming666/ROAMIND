@@ -43,7 +43,7 @@ const css = bundle([
 ]);
 const scripts = bundle([
   'foundation/book-art.js','tasks.js','compose.js','trip-demo.js','app.js','memory-stock.js','portrait-note.js',
-  'cinema.js','memory.js','field-paint.js','journal-player.js','itinerary-model.js','book.js','spread.js',
+  '../miniprogram/utils/journal-design.js','cinema.js','memory.js','field-paint.js','journal-player.js','itinerary-model.js','book.js','spread.js',
   '../miniprogram/utils/travel-discovery.js','place-picker.js','service.js','tour-catalog.js','tour-options.js','tour.js','market.js','search.js',
   'storage-settings.js','cover-picker.js','reading-room.js','wechat-share.js','journey-share.js','folio-receiver.js',
   'itinerary-view.js','plan-index.js','shell.js','deck.js'
@@ -60,7 +60,7 @@ const market = document.replace('<html lang="zh-CN">','<html lang="zh-CN" data-m
 writeHTML('在地行家与旅行社线路手机稿.html',market.replace('__DECK__',()=>scriptJSON(deck.filter(slide=>slide.marketReview))));
 
 const readerCSS = bundle(['journey-share.css','folio-receiver.css'])+'body{background:#15261e;margin:0}'+read('fonts/typography.css');
-const readerJS = read('reader-boot.js')+bundle(['itinerary-model.js','book.js','wechat-share.js','journey-share.js','folio-receiver.js']);
+const readerJS = read('reader-boot.js')+bundle(['../miniprogram/utils/journal-design.js','itinerary-model.js','book.js','wechat-share.js','journey-share.js','folio-receiver.js']);
 writeHTML('分享阅读器.html',read('reader.html').replace('__STYLE__',()=>readerCSS)
   .replace('__BRAND__',()=>scriptJSON({brand:art.brand})).replace('__SCRIPT__',()=>readerJS));
 writeHTML('旅行社竖版海报三案.html','<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=游心手机审稿.html#tour"><title>游心 · 旅行社线路</title><a href="游心手机审稿.html#tour">打开新版线路</a></html>');

@@ -85,7 +85,7 @@ export async function stageClient(dir){
   const {persona}=await import('../server/travel-advice.js');
   await writeFile(path.join(dest,'ai-persona.txt'),persona,'utf8');
   const prompts=await read('../miniprogram/utils/youxin-start.js');
-  const js=[await read('../miniprogram/utils/travel-discovery.js'),'const YouXinData=(()=>{const module={exports:{}};'+prompts+';return module.exports})();',await readFile(path.join(adapters,'youxin.js'),'utf8'),await readFile(path.join(adapters,'client.js'),'utf8')];
+  const js=[await read('../miniprogram/utils/journal-design.js'),await read('../miniprogram/utils/travel-discovery.js'),'const YouXinData=(()=>{const module={exports:{}};'+prompts+';return module.exports})();',await readFile(path.join(adapters,'youxin.js'),'utf8'),await readFile(path.join(adapters,'client.js'),'utf8')];
   for(const name of components)js.push(await appComponent(name,await read(name+'.js')));
   js.push(await read('../miniprogram/field/folio-session.js'),await readFile(path.join(adapters,'folio-room.js'),'utf8'),await readFile(path.join(adapters,'publication.js'),'utf8'),'Client.ready();');
   const code=js.join('\n');

@@ -75,7 +75,7 @@ require('../utils/appearance').registerPage({
  },
  filmPlay(){this.setData({playing:true});},filmPause(){this.setData({playing:false});},
  filmEnded(){this.stop();},failure(){this.stop();this.setData({mediaError:'媒体暂时无法播放，请重试'});},
- async copyPlan(){
+ async copyPlan(event){
   if(!this.source||this.copying)return;
   this.copying=true;this.setData({copyBusy:true});
   try{
@@ -87,7 +87,7 @@ require('../utils/appearance').registerPage({
       if(this.source!==original||this.temp.closed)return;
     }
     const item=existing||library.copy(original);this.setData({alreadyCopied:true});
-    await new Promise((resolve,reject)=>wx.navigateTo({url:'/folio/plan?id='+encodeURIComponent(item.id),success:resolve,fail:()=>reject(Error('行程已保存，可从「回忆 → 行程」打开。'))}));
+    await new Promise((resolve,reject)=>wx.navigateTo({url:(event?.currentTarget?.dataset.design==='1'?'/field/book?designPlan=':'/folio/plan?id=')+encodeURIComponent(item.id),success:resolve,fail:()=>reject(Error('行程已保存，可从「回忆 → 行程」打开。'))}));
   }catch(e){this.setData({mediaError:e.message||'本机保存失败，请检查空间后重试'});}finally{this.copying=false;if(!this.temp.closed)this.setData({copyBusy:false})}
  },
  onShareAppMessage(){return {title:this.data.title||'游心手账',path:this.card?library.bookPath(this.card):'/pages/journey/journey'};},

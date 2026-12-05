@@ -14,7 +14,7 @@ final class CompanionTransport {
         String entry = uri.getPath();
         boolean allowed = method.equals("GET") && (entry.equals("/companion/settings") || entry.equals("/companion/history") || entry.equals("/ai/conversations") || entry.matches("/(?:ai/conversations|moments)/[a-zA-Z0-9_-]+"))
             || method.equals("PUT") && entry.equals("/companion/settings")
-            || method.equals("POST") && entry.matches("/(?:companion/connection|ai/conversations|ai/dialogue)")
+            || method.equals("POST") && entry.matches("/(?:companion/connection|companion/journal-layout|ai/conversations|ai/dialogue)")
             || method.equals("PATCH") && entry.matches("/ai/conversations/[a-zA-Z0-9_-]+/consent")
             || method.equals("DELETE") && entry.matches("/ai/conversations/[a-zA-Z0-9_-]+");
         if (!allowed || uri.isAbsolute() || uri.getRawAuthority()!=null || uri.getFragment()!=null || gateway.token.isEmpty())

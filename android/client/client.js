@@ -111,7 +111,7 @@ const Client=(()=>{
  function inquire(o,v,b){if(o.type==='custom')return submit('/trip-requests',TravelDiscovery.tripPayload(v),b);const type=({stay:'stay',photo:'photo',makeup:'makeup',transfer:'transfer',charter:'charter',guide:'guide'})[o.type]||'experience';return submit('/service-demands',{service_type:type,description:[o.title,v.specific,v.extra,v.notes,...(v.details||[])].filter(Boolean).join(' · '),destination:v.city||o.place||'',people:Number(v.people)||1,...(v.date?{service_date:v.date}:{})},b)}
  function bookTour(p,d,n,notes,b){if(!p.published||!d.id){toast('示例班期仅供浏览。正式预订需选择已发布班期。');return}return submit('/tour-bookings',{departure_id:d.id,people:n,notes},b)}
  function ask(localSearch){YouXin.open({localSearch});markScreen('A01','游心','panel');}
- function askTravel(context,back){YouXin.open({prefill:YouXinData.travelPrompt(context),back});}
+ function askTravel(context,back,apply){YouXin.open({prefill:YouXinData.travelPrompt(context),back,apply});}
  async function commercialList(host,kind){
    const targets=kind==='tour'?['/me/tour-bookings','/me/tour-orders']:['/me/service-demands','/me/service-bookings','/me/trip-requests'];
    const section=document.createElement('section');section.className='client-form';section.innerHTML='<h3>'+(kind==='tour'?'我的订单':'咨询与预约')+'</h3><p role="status"></p>';host.append(section);

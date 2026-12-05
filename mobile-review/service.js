@@ -309,7 +309,7 @@ window.CommerceService=(()=>{
  const modeField=(label,values)=>'<label>'+esc(label)+'<select name="people">'+values+'</select></label>';
  const days=(d,end)=>{if(!d||!end)return 1;return Math.round((Date.parse(end+'T12:00:00Z')-Date.parse(d+'T12:00:00Z'))/86400000)};
  function customReceipt(c,r,back){
-  panel(c,'S04','定制需求',r.title,r.city,'<div class="svc-status"><small>本机演示 · 待顾问确认</small><h3>'+esc(r.origin+' → '+r.arrival)+'</h3></div>'+facts([['沿途目的地',r.stops],['出行',r.date+' — '+r.end+' · '+r.people+'人'],['已有安排',r.extra],['偏好',r.notes]])+act('mine','查看我的服务','solid'),h=>h.querySelector('[data-svc-action=mine]').onclick=()=>{c.closeSheet();c.setTab('mine')},back);
+  panel(c,'S04','定制需求',r.title,r.city,'<div class="svc-status"><small>本机演示 · 待顾问确认</small><h3>'+esc(r.origin+' → '+r.arrival)+'</h3></div>'+facts([['沿途目的地',r.stops],['出行',r.date+' — '+r.end+' · '+r.people+'人'],['已有安排',r.extra],['偏好',r.notes],['游心建议',r.advice]])+act('mine','查看我的服务','solid'),h=>h.querySelector('[data-svc-action=mine]').onclick=()=>{c.closeSheet();c.setTab('mine')},back);
  }
  function customWizard(c,o,mode,back,record){
   const key=record?'edit-'+record.id:mode+'/'+o.id,s=state(c),d={origin:'',arrival:'',stops:'',people:1,date:'',end:'',budget:'',notes:'',extra:'',details:[],...record,...s.drafts[key]};
@@ -322,14 +322,15 @@ window.CommerceService=(()=>{
    '<div class="svc-duo">'+input(d,'people','同行人数','','number','required min="1" max="100" step="1"')+input(d,'budget','预算上限（元）','选填','number','min="0" max="10000000" step=".01"')+'</div></section>'+
    '<section data-step="1"><h3>保留哪些安排？</h3>'+input(d,'extra','已订交通、住宿或活动','可写车次、抵达时刻或酒店','','maxlength="300"')+
    '<fieldset><legend>需要的在地服务</legend><div class="svc-checks">'+options+'</div></fieldset>'+input(d,'notes','想做的事与偏好','如想在洱海边慢走半天','','maxlength="300"')+'</section>'+
-   '<section data-step="2"><h3>核对定制需求</h3><div data-review-trip-fields></div><button type="button" class="svc-btn" data-trip-ai>请游心建议交通衔接</button><p class="svc-help">游心提供换乘与时间建议。机票、火车票请在相应售票平台购买。</p></section>'+
+   '<section data-step="2"><h3>核对定制需求</h3><div data-review-trip-fields></div><label data-advice-field hidden>采用的游心建议<textarea name="advice" maxlength="18000" rows="3">'+esc(d.advice||'')+'</textarea></label><button type="button" class="svc-btn" data-trip-ai>请游心建议交通衔接</button><p class="svc-help">游心提供换乘与时间建议。机票、火车票请在相应售票平台购买。</p></section>'+
    '<div class="mf-nav"><button type="button" class="svc-btn" data-prev>上一步</button><button type="button" class="svc-btn solid" data-next>下一步</button><button type="submit" class="svc-btn solid" data-svc-submit>提交定制需求</button></div></form>';
+  let previousStep;
   panel(c,'S03','行程定制',o.title,'all',body,h=>{
    const f=h.querySelector('form'),field=name=>f.elements.namedItem(name);
    let step=Math.max(0,Math.min(2,d.formStep||0));
    const read=()=>{const v=Object.fromEntries(new FormData(f));v.people=Number(v.people);v.details=new FormData(f).getAll('details');v.end=mode==='day'?v.date:v.end;return v};
    function storeDraft(){s.drafts[key]={...read(),formStep:step};c.save()}
-   function show(n){step=n;const v=read();f.querySelectorAll('[data-step]').forEach(el=>{el.hidden=Number(el.dataset.step)!==n});
+   function show(n){step=n;const v=read();f.querySelector('[data-advice-field]').hidden=!v.advice;f.querySelectorAll('[data-step]').forEach(el=>{el.hidden=Number(el.dataset.step)!==n});
     f.querySelectorAll('.mf-steps span').forEach((el,i)=>i===n?el.setAttribute('aria-current','step'):el.removeAttribute('aria-current'));f.querySelector('[data-prev]').hidden=n===0;f.querySelector('[data-next]').hidden=n===2;f.querySelector('[type=submit]').hidden=n!==2;
     if(n===2)f.querySelector('[data-review-trip-fields]').innerHTML=facts([['出发与抵达',v.origin+' → '+v.arrival],['沿途目的地',v.stops],['日期与人数',v.date+' — '+v.end+' · '+v.people+'人'],['已订安排',v.extra],['在地服务',v.details.map(k=>projects.find(p=>p[0]===k)?.[1]||k).join('、')],['预算上限',v.budget?'¥'+v.budget:''],['偏好',v.notes]]);
    }
@@ -337,14 +338,14 @@ window.CommerceService=(()=>{
     const bad=Array.from(f.querySelectorAll('input')).find(el=>!el.validity.valid);if(bad){show(Number(bad.closest('[data-step]').dataset.step));bad.reportValidity();return false}return true}
    f.noValidate=true;show(step);
    f.oninput=e=>{e.target.setCustomValidity?.('');const date=e.target.closest('.mf-native-time');if(date)date.dataset.empty=String(!e.target.value);storeDraft()};
-   f.querySelector('[data-prev]').onclick=()=>{show(step-1);storeDraft()};f.querySelector('[data-next]').onclick=()=>{if(valid()){show(step+1);storeDraft()}};
-   f.querySelector('[data-trip-ai]').onclick=()=>{storeDraft();if(typeof Client!=='undefined'&&Client.askTravel)Client.askTravel(TravelDiscovery.aiContext(read()),()=>customWizard(c,o,mode,back,record));else c.toast('请在应用或小程序打开游心，查询本次交通衔接。')};
+   previousStep=()=>{if(step>0){show(step-1);storeDraft()}else (back||c.closeSheet)()};f.querySelector('[data-prev]').onclick=previousStep;f.querySelector('[data-next]').onclick=()=>{if(valid()){show(step+1);storeDraft()}};
+   f.querySelector('[data-trip-ai]').onclick=()=>{storeDraft();if(typeof Client!=='undefined'&&Client.askTravel)Client.askTravel(TravelDiscovery.aiContext(read()),()=>customWizard(c,o,mode,back,record),text=>{s.drafts[key]={...s.drafts[key],advice:text};c.save();customWizard(c,o,mode,back,record)});else c.toast('请在应用或小程序打开游心，查询本次交通衔接。')};
    f.onsubmit=e=>{e.preventDefault();if(!valid())return;if(step<2){show(step+1);storeDraft();return}
     const v=read(),r={...v,id:record?.id||uid(),offerId:o.id,mode,group:'custom',city:v.arrival,title:v.origin+' → '+v.arrival+' 定制行程',stage:'new',created:record?.created||Date.now()};
     if(typeof Client!=='undefined'&&(!Client.demo||Client.origin)){Client.inquire(o,v,f.querySelector('[type=submit]'));return}
     if(save(c,st=>{st.requests=[r,...st.requests.filter(x=>x.id!==r.id)];delete st.drafts[key]}))customReceipt(c,r,back);
    };
-  },back);
+  },()=>previousStep?.());
  }
  function requestForm(c,o,mode='single',back,start,record=null){
   if(o.type==='custom')return customWizard(c,o,mode==='day'?'day':'full',back,record);

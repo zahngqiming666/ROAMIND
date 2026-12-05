@@ -7,7 +7,7 @@ function secureKeyTransport(base){
 }
 function reset(){
  return {mode:'search',ready:false,busy:false,notice:'',query:'',rows:[],hasResults:false,aliases:[],alias:'',canonical:'',
-  labels:['通义千问 Qwen','DeepSeek'],providerIndex:0,model:defaults[0],hasKey:false,consent:false,keyFields:[0]};
+  aliasesOpen:false,dirty:false,labels:['通义千问 · 北京','DeepSeek'],providerIndex:0,model:defaults[0],hasKey:false,consent:false,keyFields:[0]};
 }
 registerPage({
  data:reset(),
@@ -49,19 +49,21 @@ registerPage({
   finally{if(this.current(seq))this.setData({busy:false});}
  },
  tab(e){const mode=e.currentTarget.dataset.mode;if(!this.data.busy&&['settings','search'].includes(mode)){this.initialMode=mode;this.setData({mode,notice:''});}},
- field(e){const name=e.currentTarget.dataset.field;if(['query','model','alias','canonical'].includes(name))this.setData({[name]:e.detail.value});},
- key(e){this.secret=e.detail.value;},
- consent(e){this.setData({consent:!!e.detail.value});},
- provider(e){const index=Number(e.detail.value);if(providers[index]){this.secret='';this.setData({providerIndex:index,model:defaults[index],keyFields:[++this.keyRevision]});}},
+ field(e){const name=e.currentTarget.dataset.field;if(['query','model','alias','canonical'].includes(name))this.setData({[name]:e.detail.value,...(name==='model'?{dirty:true}:{})});},
+ aliasesToggle(){this.setData({aliasesOpen:!this.data.aliasesOpen});},
+ key(e){this.secret=e.detail.value;this.setData({dirty:true});},
+ consent(e){this.setData({dirty:true,consent:!!e.detail.value});},
+ provider(e){const index=Number(e.detail.value);if(providers[index]){this.secret='';this.setData({dirty:true,providerIndex:index,model:defaults[index],keyFields:[++this.keyRevision]});}},
  settings(result){
   this.savedProvider=result.provider;
   const index=Math.max(0,providers.indexOf(result.provider));
-  this.setData({providerIndex:index,model:result.model||defaults[index],hasKey:!!result.has_key,consent:!!result.memory_consent,keyFields:[++this.keyRevision]});
+  this.setData({dirty:false,providerIndex:index,model:result.model||defaults[index],hasKey:!!result.has_key,consent:!!result.memory_consent,keyFields:[++this.keyRevision]});
  },
  save(){return this.action(async()=>{
   if(this.secret&&!secureKeyTransport(getApp().globalData.apiBase))throw Error('保存密钥需要 HTTPS，或在本机开发者工具连接回环地址。');
   const key=this.secret||'';
   const before=this.savedProvider;
+  if(this.data.hasKey&&before&&before!==providers[this.data.providerIndex]&&!key)throw Error('切换供应商时请填写对应的新密钥');
   if(this.data.hasKey&&before&&before!==providers[this.data.providerIndex]&&!await this.confirm('切换模型供应商？','原供应商保存的密钥会移除。'))return;
   const result=await this.request('/companion/settings','PUT',{provider:providers[this.data.providerIndex],model:this.data.model.trim(),memory_consent:this.data.consent,...(key?{api_key:key}:{})});
   this.secret='';this.settings(result);this.setData({notice:'设置已保存。'});
@@ -71,7 +73,7 @@ registerPage({
   if(!await this.confirm('移除已保存的密钥？','该账号之后需要重新配置个人模型密钥。'))return;
   const result=await this.request('/companion/settings','PUT',{remove_key:true});this.secret='';this.settings(result);this.setData({notice:'已移除个人模型密钥。'});
  });},
- testConnection(){return this.action(async()=>{const result=await this.request('/companion/connection','POST',{});this.setData({notice:result.connected?'连接成功':'未能确认连接，请检查凭据和模型。'});});},
+ testConnection(){return this.action(async()=>{const result=await this.request('/companion/connection','POST',{});this.setData({notice:result.connected?'已连接 '+result.model:'未能确认连接，请检查凭据和模型。'});});},
  saveAlias(){return this.action(async()=>{
   const alias=this.data.alias.trim(),canonical=this.data.canonical.trim();if(!alias||!canonical)throw Error('请填写别名和对应的原称呼。');
   if(!await this.confirm('确认称呼对应关系？',alias+' 对应 '+canonical))return;

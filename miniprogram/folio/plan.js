@@ -25,6 +25,7 @@ require('../utils/appearance').registerPage({
   catch(e){this.item=null;this.setData({error:e.message,title:'',groups:[],editing:null});}
  },
  render(){const p=this.item;this.setData({title:p.title,startDate:p.startDate||'',groups:sections(p),days:[...p.itinerary.days.map(d=>d.title),'待安排'],count:p.itinerary.entries.length,dayCount:p.itinerary.days.length,editing:null,error:''});},
+ designJournal(){if(this.item&&this.owner===library.scope())wx.navigateTo({url:'/field/book?designPlan='+encodeURIComponent(this.id)});},
  toJournal(){
    const plan=this.item;if(!plan||this.owner!==library.scope())return;
    const books=require('../utils/field-books'),id='from-'+plan.id;

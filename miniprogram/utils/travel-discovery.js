@@ -63,7 +63,7 @@ const TravelDiscovery = (() => {
     return {destination:[...new Set([v.arrival,...dest].filter(Boolean))].join('、'),start_date:v.date,end_date:v.end||v.date,
       details:{source:'custom_itinerary',origin:v.origin,arrival:v.arrival,destinations:dest,adults:Number(v.people),children:0,
         ...(v.budget!==''&&v.budget!=null?{budget_max:Math.round(Number(v.budget)*100)}:{}),transport:v.retained||v.extra||'',
-        interests:v.extras||v.details||[],notes:v.description||v.notes||'',wishes:v.requirements||v.wishes||'',transport_advice_only:true}};
+        interests:v.extras||v.details||[],notes:[v.description||v.notes,v.advice&&'游心建议：'+v.advice].filter(Boolean).join('\n'),wishes:v.requirements||v.wishes||'',transport_advice_only:true}};
   }
   const aiContext=v=>({question:'请帮我梳理城际交通和在地行程的衔接，保留已订安排。'+((v.extra||v.retained)?'已订：'+(v.extra||v.retained):''),origin:v.origin,arrival:v.arrival,destinations:splitPlaces(v.stops||v.specific),startDate:v.date,endDate:v.end||v.date,people:Number(v.people)});
   // Go directly to the part of the catalogue that still requires a decision.

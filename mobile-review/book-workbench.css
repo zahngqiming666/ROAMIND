@@ -71,3 +71,10 @@
 #ltDialog .jr-panel:has(.jr-worksettings:empty) .jr-workfoot{margin-top:12px}
 @media(max-height:660px){.jr-panel .jr-workproof{width:min(63%,31dvh,190px);margin-bottom:11px}}
 @media(orientation:landscape) and (max-height:570px) and (min-width:640px){#ltDialog .jr-panel:has(.jr-workproof){display:flow-root}.jr-panel .jr-workproof,#ltDialog .jr-panel:has(.jr-worksettings:empty) .jr-workproof{width:min(29%,45dvh);margin:0 15px 8px 3px}#ltDialog .jr-panel:has(.jr-workproof) .jr-workfoot{clear:both}}
+.jd-proof{display:grid;grid-template-columns:minmax(0,.66fr) minmax(0,1fr);align-items:center;gap:12px;padding:16px;background:#233c31;border-radius:14px}.jd-proof figure{min-width:0;margin:0}.jd-proof canvas{display:block;width:100%;height:auto;box-shadow:0 5px 12px #0c1b1755}.jd-pagekeys{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:8px 0;font-size:13px}.jd-pagekeys button{min-width:44px;min-height:44px}.jr-panel:has(.jd-proof)>button{display:block;width:100%;min-height:44px;margin:7px 0;border-radius:12px;background:#304b3f;color:#dce8db;border:1px solid #637e6b}.jr-panel:has(.jd-proof)>button[hidden]{display:none}.jr-panel:has(.jd-proof)>[data-design-apply]{background:var(--rm-action-fill,#e4c797);color:#243124}.jd-status{color:#e9ccb0}.jr-panel:has(.jd-proof) button:disabled{opacity:.55}
+#ltDialog .jd-pagekeys{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;text-align:center;color:#eee5ce}
+#ltDialog .jd-pagekeys button{width:44px;height:44px;border-radius:12px;background:#324b3d;border:1px solid #617768;color:#f1e6cb;font-size:21px}
+#ltDialog .jd-pagekeys button:disabled{opacity:1;color:#a7b5a9;background:#283b31}
+#ltDialog .jr-panel:has(.jd-proof) .jr-hint{color:#c4d1c3}
+#ltDialog .jr-worksettings [data-jr=removeStamp]{color:#e8c2ae;text-decoration:underline;text-underline-offset:3px}
+#ltDialog .jr-workfoot [data-jr=revert]:enabled{color:#e0e8d7}

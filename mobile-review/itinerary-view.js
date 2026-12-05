@@ -58,7 +58,7 @@ window.ItineraryView=(()=>{
     '<section class="it-pane" tabindex="-1"><header class="it-section-head"><div><p>'+escape(pending?'待分配日期':(day?.title?dayNumber(index)+' · ':'')+(date?date.replaceAll('-','.'):'日期待定'))+'</p><h2>'+escape(label)+'</h2></div>'+
     ((!pending&&day)?'<button type="button" class="it-day-edit" data-it-edit-day aria-label="编辑当天">'+icon('pen')+'</button>':'')+'</header>'+
     (list.length?'<ol class="it-timeline">'+list.map(e=>card(book,e)).join('')+'</ol>':'<div class="it-empty"><b>'+escape(pending?'没有待安排的项目':'这一天还没有安排')+'</b><button type="button" data-it-empty-action>'+escape(!pending&&unscheduled?'从待安排中选择':'添加安排')+icon('next')+'</button></div>')+
-    (actions.journal?'<button class="it-journal" type="button" data-it-journal>'+ (actions.makeJournal?'将行程整理成手账':'查看旅行手账') +icon('next')+'</button>':'')+'</section></div>';
+    (actions.journal?'<button type="button" class="it-journal" data-it-design>游心排版手账</button><button class="it-journal" type="button" data-it-journal>'+ (actions.makeJournal?'将行程整理成手账':'查看旅行手账') +icon('next')+'</button>':'')+'</section></div>';
    if(heroImage)root.querySelector('.it-landscape').src=heroImage;
    const pane=root.querySelector('.it-pane'),strip=root.querySelector('.it-days');
    if(restore)pane.scrollTop=panePos;else panePos=0;
@@ -174,6 +174,7 @@ window.ItineraryView=(()=>{
    const b=ev.target.closest('button');if(!b||!root.contains(b))return;
    if(b.hasAttribute('data-it-back')){actions.back?.();return}
    if(b.hasAttribute('data-it-share')){actions.share?.(id);return}
+   if(b.hasAttribute('data-it-design')){JourneyBooks.designJournal(id,()=>actions.journal(id));return}
    if(b.hasAttribute('data-it-journal')){actions.journal?.(id);return}
    if(b.hasAttribute('data-it-meta')){meta();return}
    if(b.hasAttribute('data-it-add-day')){editDay();return}

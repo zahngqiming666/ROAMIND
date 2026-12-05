@@ -4,7 +4,7 @@
  <block wx:if="{{title}}">
  <view class="kicker">我的行程 · 本机保存</view><view class="heading">{{title}}</view><view class="stats">{{dayCount}} 天　·　{{count}} 项安排</view>
  <view class="departure"><picker mode="date" value="{{startDate}}" bindchange="setDeparture"><view class="departure-field">出发日期　{{startDate||'选择日期'}}　⌄</view></picker><view wx:if="{{startDate}}" class="clear-date" aria-role="button" bindtap="clearDeparture">清除</view></view>
- <view class="commands"><button bindtap="addDay">＋ 新增一天</button><button bindtap="addEntry">＋ 添加安排</button><button bindtap="toJournal">整理成手账</button></view>
+ <view class="commands"><button bindtap="addDay">＋ 新增一天</button><button bindtap="addEntry">＋ 添加安排</button><button bindtap="toJournal">整理成手账</button></view><view class="commands"><button class="folio-primary" bindtap="designJournal">游心排版手账</button></view>
  <text wx:if="{{notice}}" class="notice">{{notice}}</text>
  <view wx:for="{{groups}}" wx:key="id" wx:if="{{item.id||item.entries.length}}" class="group">
   <view class="day"><text>{{item.label}}</text>{{item.title}}</view>

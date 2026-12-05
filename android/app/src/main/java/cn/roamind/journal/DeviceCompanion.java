@@ -98,6 +98,6 @@ final class DeviceCompanion {
                 }
             }
             throw new IOException("生成中断，可重试");
-        }finally{active=null;c.disconnect();}
+        }finally{if(active==c)active=null;c.disconnect();}
     }
 }

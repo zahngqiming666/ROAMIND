@@ -159,7 +159,11 @@ public final class ClientActivity extends Activity {
                     if(kind.equals("settings"))result=deviceCompanion.status(host);
                     else if(kind.equals("save"))result=deviceCompanion.save(host,data);
                     else if(kind.equals("test"))result=deviceCompanion.generate(host,data,true,chunk->{});
-                    else if(kind.equals("generate")){
+                    else if(kind.equals("journal-layout")){
+                        StringBuilder reply=new StringBuilder();
+                        deviceCompanion.generate(host,data,false,reply::append);
+                        result=obj("text",reply.toString());
+                    }else if(kind.equals("generate")){
                         String turn=a.getString(2);if(!turn.matches("[a-zA-Z0-9_-]{8,128}"))throw new IOException("发言标识无效");
                         result=deviceCompanion.generate(host,data,false,chunk->runOnUiThread(()->{
                             if(generation==epoch&&!isDestroyed())web.evaluateJavascript("window.youXinDelta("+JSONObject.quote(turn)+","+JSONObject.quote(chunk)+")",null);

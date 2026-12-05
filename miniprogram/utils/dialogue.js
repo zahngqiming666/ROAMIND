@@ -56,7 +56,7 @@ module.exports = (injected) => {
              const answer=await stream.result;this.skipNextModelReload=true;
              if(!validTurn())return;
              this.pendingTurn=null;
-             this.setData({messages:this.data.messages.map(x=>({...x,pending:false})).concat({role:'assistant',text:answer,transientModel:true}),chatInput:'',dialogueNotice:'本轮使用了已授权的模型。'});
+             this.setData({messages:this.data.messages.map(x=>({...x,pending:false})).concat({role:'assistant',text:answer,transientModel:true,travelTurn:!!this.data.fromTrip}),chatInput:'',dialogueNotice:'本轮使用了已授权的模型。'});
             }finally{
              if(this.activeStream===stream){this.activeStream=null;if(validTurn())this.setData({streaming:false,streamText:''});}
             }
@@ -150,13 +150,14 @@ module.exports = (injected) => {
                 this.setData({ conversationId: r.item.id, conversations: [{...r.item,historyTitle:r.item.journey_title||(r.item.journey_id?'未命名旅程':'较早的对话'),historyLabel:r.item.slots?.destination||'旅行对话'}, ...this.data.conversations] });
                 this.dialogueNew = false;
             }
-            if(this.data.dialogueConsent&&(this.data.streamMode||/推荐|怎么安排|交通衔接|交通方式|故事|舍不得|散步|独处|不想.*赶路/.test(message))){await this.sendStream({who,epoch,pending,message});return;}
+            if(this.data.dialogueConsent&&!/帮我找|找回|我以前录|找上次|退款|订单状态/.test(message)&&(this.data.streamMode||/推荐|怎么安排|交通衔接|交通方式|故事|舍不得|散步|独处|不想.*赶路/.test(message))){await this.sendStream({who,epoch,pending,message});return;}
             const ctx = this.data.dialogueContext, body = { conversation_id: this.data.conversationId, message, ...(ctx.order_id ? { line: ctx.line || 'diy', order_id: ctx.order_id } : {}) }, r = await api.request('/ai/dialogue', 'POST', body, true, false, pending.key);
             if (!valid(this, who, epoch))
                 return;
             this.pendingTurn = null;
             this.dialogueLoaded = true;
-            this.setData({ messages: this.data.messages.map(x => ({ ...x, pending: false })).concat({ role: 'assistant', text: r.answer, sources:sources(r.sources) }), chatInput: this.data.chatInput === message ? '' : this.data.chatInput, dialogueSlots: r.slots || {}, dialogueRecommendations: [], dialogueRecommendationNotice: '', scrollTarget: 'dialogue-bottom', dialogueNotice: r.model_used ? '本轮使用了已授权的国内模型辅助整理。' : '本轮未调用外部模型，使用本地规则与已核验知识。' });
+            if(this.data.fromTrip)this.skipNextModelReload=true;
+            this.setData({ messages: this.data.messages.map(x => ({ ...x, pending: false })).concat({ role: 'assistant', text: r.answer,travelTurn:!!this.data.fromTrip, sources:sources(r.sources) }), chatInput: this.data.chatInput === message ? '' : this.data.chatInput, dialogueSlots: r.slots || {}, dialogueRecommendations: [], dialogueRecommendationNotice: '', scrollTarget: 'dialogue-bottom', dialogueNotice: r.model_used ? '本轮使用了已授权的国内模型辅助整理。' : '本轮未调用外部模型，使用本地规则与已核验知识。' });
         }
         catch (e) {
             if (valid(this, who, epoch))

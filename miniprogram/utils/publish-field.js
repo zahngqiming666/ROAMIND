@@ -27,7 +27,7 @@ async function prepareBook(book,owner) {
       guard();const id=pageId(book.id,page.id);ids.add(id);
       const prior=existing.find(x=>x.local_id===id);
       const paths=[page.clip||page.photo,page.ink,page.audio].filter(Boolean);
-      const text=[page.title,page.text,page.sticker].filter(Boolean).join('\n');
+      const text=[page.title,page.text,page.sticker,...(page.stickers||[]).filter(s=>Object.hasOwn(require('./journal-design').widgets,s.type)).map(s=>require('./journal-design').caption(s))].filter(Boolean).join('\n');
       if(!text&&!paths.length)continue;
       const signature=hash(JSON.stringify([text,paths]));
       const op='folio-'+hash([signature,id,prior?.version||0].join('|')).slice(0,40);

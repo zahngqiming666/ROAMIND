@@ -1,6 +1,6 @@
 # 游心 ROAMIND 2.0.1 API 参考
 
-基础地址 `/api/v1`。共有 447 项方法/路径组合。机器可读定义：[openapi.json](openapi.json)。
+基础地址 `/api/v1`。本参考收录 448 项方法与路径。机器可读定义：[openapi.json](openapi.json)。
 
 ## 调用约定
 
@@ -1361,6 +1361,20 @@ status 为 draft/published。发布时需要人工核验和未来有效期；关
 认证：客户会话；管理路径另须角色及业务范围校验。
 
 请求 JSON：`{}`（无请求字段的操作）；具体外部能力以服务端配置为准。
+
+响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
+
+### `POST /api/v1/companion/journal-layout`
+
+根据已授权的目的地与素材类型生成手账排版预览。最多发送 8 个目的地及前 12 页的素材类型（photo、video、audio、text）。成功时返回 provider 和 design，后者包含封面主题 theme、首枚纸件 opening 和纸页布局序列 rhythm。用户在客户端确认后才保存。
+
+认证：客户会话；管理路径另须角色及业务范围校验。
+
+| 请求字段 | 必填 | 类型 |
+|---|---|---|
+| `consent` | 是 | boolean |
+| `places` | 是 | array |
+| `pages` | 是 | array |
 
 响应：常规JSON接口200时使用上述成功包；媒体和档案下载按Content-Type返回字节流；业务异常使用错误包。实体完整列定义见 `openapi.json#/components/schemas`，敏感字段按接口权限裁剪。
 
