@@ -26,14 +26,14 @@ window.TourPosters=(()=>{
  const button=(p,type)=>'<button type="button" class="'+type+'" data-tour="'+clean(p.id)+'" aria-label="查看'+clean(p.title)+'的行程">';
  function render(c){
   const {host,routes}=c,lead=routes[0],others=routes.slice(1);
-  host.innerHTML='<section class="to-options ct-index" aria-label="旅行社线路">'+(lead?
+  host.innerHTML='<section class="to-options ct-index" aria-label="旅行社线路">'+(c.summary?'<div class="ct-filter-summary">'+clean(c.summary)+' <button type="button" class="ct-link" data-tr-reset>清空</button></div>':'')+(lead?
    '<article class="to-feature">'+button(lead,'to-feature-open')+cover(c,lead,'lead')+'<span class="to-letter"><small>'+clean(lead.supplier.name)+' 承办</small>'+
     '<strong>'+clean(lead.title)+'</strong></span><span class="to-start">'+clean(lead.first?short(lead.first.date)+' 出发':'暂无可订班期')+' · '+clean(lead.length)+'</span></button></article>'+
     (others.length?'<section class="to-shelf"><header class="to-section"><h2>线路书架</h2><button type="button" class="to-compare" data-ct-compare>比较线路</button></header>'+
      '<div class="to-rack">'+others.map(p=>'<article>'+button(p,'to-jacket')+cover(c,p,'print')+'<span class="to-imprint"><strong>'+clean(p.title)+'</strong><small>'+clean(p.supplier.name)+'</small></span></button></article>').join('')+'</div></section>':''):
-    '<p class="ct-empty">当前条件下暂无线路。</p>')+'</section>';
+    '<p class="ct-empty">当前条件下暂无线路。<button type="button" class="ct-link" data-tr-reset>清空筛选</button></p>')+'</section>';
   host.firstChild.onclick=e=>{
-   const card=e.target.closest('[data-tour]');if(card)return c.open(card.dataset.tour);
+   if(e.target.closest('[data-tr-reset]'))return c.reset(); const card=e.target.closest('[data-tour]');if(card)return c.open(card.dataset.tour);
    if(e.target.closest('[data-ct-compare]'))c.compare();
   };
  }

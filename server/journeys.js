@@ -1,3 +1,4 @@
+import {installJourneyFolio} from './journey-folio.js';
 import {installJourneyProfileRoutes,captureScopeSql} from './journey-profile.js';
 import {fail,now,parse,sha,str} from './core.js';
 import {JOURNEY_FIELDS,MOMENT_FIELDS,fields,version,clientId,journeyData,journeyView,momentView,journeyAccess,guardJourneyAccess,momentAccess,momentData,pageParams,cursorWhere,paged,ensureDay,revision,calendarDate,activeParticipantSql,sharedMomentSql} from './journey-core.js';
@@ -22,9 +23,10 @@ async function legacySource(c,body){
 const journeyReplay=async(c,b,p)=>{await journeyAccess(c,p.id,{write:true});};
 const momentReplay=async(c,b,p)=>{await momentAccess(c,p.id,{write:true});};
 const journeyFields=JOURNEY_FIELDS.split(' ').map(x=>x+':'+(['start_date','end_date'].includes(x)?'date':'string')).join(' ');
-const momentFields='text:string emotion:string place:object companions:array occurred_at:date-time local_date:string timezone:string time_precision:string intentional_blank:boolean location_pending:boolean visibility:string media_ids:array client_id:string';
+const momentFields='text:string emotion:string place:object companions:array occurred_at:date-time local_date:string timezone:string time_precision:string intentional_blank:boolean location_pending:boolean visibility:string media_ids:array client_id:string capture_time_adjusted:boolean';
 
 export function installJourneyRoutes(add){
+ installJourneyFolio(add);
  installJourneyMoveRoutes(add);
  installJourneyProfileRoutes(add);
  add('GET','/journeys','','本人及有效同行成员的旅程，默认每页30条；cursor/limit游标分页。',async c=>{

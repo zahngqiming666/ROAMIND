@@ -55,12 +55,12 @@ function bars(){
  lt('scopeSearch').setAttribute('aria-label',searchTitle);lt('scopeSearch').title=searchTitle;
  if(area==='memory'&&tab==='latest')return;
  if(area==='memory'&&tab==='itinerary'){
-  lt('ltTabs').replaceChildren();lt('ltRail').replaceChildren();return;
+  lt('ltTabs').className='xy-tabs';lt('ltTabs').innerHTML='<div class="xy-band rm-band"><button type="button" aria-current="true" data-view="itinerary">行程</button><button type="button" data-view="books">手账</button><button type="button" data-view="latest">全部</button></div>';lt('ltRail').replaceChildren();return;
  }
  lt('ltTabs').className='xy-tabs';lt('ltRail').className='xy-rail';
  if(area==='memory'){
   const samples={dianxi:'sunset',snow:'snowpeak',shaxi:'shaxi'};
-  lt('ltTabs').innerHTML='<div class="xy-heading"><strong id="book-heading">我的手账</strong><button data-view="latest">最近片刻 ›</button></div>';
+  lt('ltTabs').innerHTML='<div class="xy-band rm-band"><button type="button" data-view="itinerary">行程</button><button type="button" aria-current="true" data-view="books">手账</button><button type="button" data-view="latest">全部</button></div>';
   lt('ltRail').setAttribute('aria-label','按行程选择手账');
   lt('ltRail').innerHTML='<small class="lt-rail-caption">行程</small>'+Object.entries(tripNames).map(([id,name])=>'<button data-trip-key="'+id+'" aria-current="'+(trip===id)+'" aria-label="'+name+'行程">'+(id==='all'?'<i class="xy-rail-line"></i>':pic(samples[id],'','lt-stamp'))+'<span>'+name+'</span></button>').join('');
   return;
@@ -78,7 +78,7 @@ function bars(){
  }else{
   primary=band('primary',axes.primary,axes.primaryId,'服务目录和我的服务');
  }
- scope.innerHTML=primary+band('secondary',axes.secondary,axes.secondaryId,axes.secondaryLabel);
+ scope.innerHTML=primary+(axes.secondary.length?band('secondary',axes.secondary,axes.secondaryId,axes.secondaryLabel):'');
  for(const b of scope.querySelectorAll('[data-band]')){
   b.style.touchAction=b.scrollWidth<=b.clientWidth+2?'pan-y':'pan-x';
   b.scrollLeft=lastArea===area?oldX[b.dataset.band]||0:0;
@@ -104,7 +104,7 @@ function content(){
   if(selected){
    const browse=section=>{switchTo(section,'browse','all');window.planCatalogTarget=selected.id};
    ItineraryView.mount(main,selected.id,{back:()=>enterPlan(),share:()=>JourneyShare.show(selected.id),
-    journal:JourneyBooks.isPlanOnly(selected)?null:()=>enterBook(selected.id),browseRoutes:()=>browse('tour'),browseServices:()=>browse('service')});
+    makeJournal:JourneyBooks.isPlanOnly(selected),journal:()=>{if(JourneyBooks.makeJournal(selected.id))enterBook(selected.id)},browseRoutes:()=>browse('tour'),browseServices:()=>browse('service')});
    markScreen('I02','每日行程安排','base');
   }else{
    PlanIndex.mount(main,{enter:enterPlan,back:()=>switchTo('memory','latest','all'),missing:trip!=='all'});
@@ -172,7 +172,7 @@ document.addEventListener('click',e=>{
  lastGesture={t:clock(),rect:r,src:image?.currentSrc,element:b};
 },true);
 function selectMarket(b){
- if(!b||b.getAttribute('aria-current')==='true')return;
+ if(!b||b.getAttribute('aria-current')==='true'&&!(area==='tour'&&tab!=='mine'&&b.dataset.axis!=='rail'))return;
  const level=b.dataset.axis,id=b.dataset.key,keepFocus=b===document.activeElement;
  const t=XYMarket.select(area,level,id);
  if(t!==tab)switchTo(area,t);
@@ -198,7 +198,7 @@ function bindHorizontalBands(){
  bar.addEventListener('click',e=>{if(clock()<swallowedUntil){e.preventDefault();e.stopImmediatePropagation()}},true);
 }
 bindHorizontalBands();
-lt('ltTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.view)switchTo(area,b.dataset.view);else if(b.dataset.axis)selectMarket(b)};
+lt('ltTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.view)switchTo(area,b.dataset.view,'all');else if(b.dataset.axis)selectMarket(b)};
 function selectSection(destination,remember=true){
  if(!Object.hasOwn(routes,destination))return;
  if(destination===area){
@@ -245,7 +245,36 @@ lt('liteDock').onclick=e=>{
  if(b.id==='liteAdd'){record();return}
  if(b.dataset.area)selectSection(b.dataset.area);
 };
-const rail=lt('ltRail');let scrub=null;
+const rail=lt('ltRail'),railToggle=lt('railToggle');
+const railPreference='roamind.ui.railHidden';
+function showRail(visible,remember=true){
+ const app=lt('liteApp');
+ app.dataset.railHidden=String(!visible);
+ railToggle.setAttribute('aria-expanded',String(visible));
+ railToggle.title=visible?'收起侧栏':'展开侧栏';
+ railToggle.setAttribute('aria-label',railToggle.title);
+ if(remember)try{localStorage.setItem(railPreference,visible?'0':'1')}catch{}
+}
+let railVisible=true;
+try{railVisible=localStorage.getItem(railPreference)!=='1'}catch{}
+showRail(railVisible,false);
+railToggle.onclick=()=>showRail(railToggle.getAttribute('aria-expanded')!=='true');
+let railStart=null,ignoreRailClick=0;
+rail.addEventListener('pointerdown',e=>{
+ if(e.isPrimary&&e.button===0)railStart={x:e.clientX,y:e.clientY,id:e.pointerId};
+},true);
+window.addEventListener('pointermove',e=>{
+ const s=railStart;if(!s||e.pointerId!==s.id)return;
+ const dx=s.x-e.clientX,dy=Math.abs(s.y-e.clientY);
+ if(dy>12&&dy>Math.abs(dx)){railStart=null;return}
+ if(dx<23||dx<1.6*dy)return;
+ railStart=null;ignoreRailClick=performance.now()+350;showRail(false);
+ e.stopPropagation();railToggle.focus({preventScroll:true});
+},true);
+window.addEventListener('pointerup',()=>{railStart=null},true);
+window.addEventListener('pointercancel',()=>{railStart=null},true);
+rail.addEventListener('click',e=>{if(performance.now()<ignoreRailClick){e.preventDefault();e.stopImmediatePropagation()}},true);
+let scrub=null;
 function railPick(b){if(b?.dataset.tripKey&&b.dataset.tripKey!==trip)switchTo(area,tab,b.dataset.tripKey);else if(b?.dataset.axis)selectMarket(b)}
 rail.addEventListener('click',e=>railPick(e.target.closest('[data-trip-key],[data-axis]')));
 rail.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-trip-key],[data-axis]');if(!b||e.button!==0)return;scrub=e.pointerId;rail.setPointerCapture(e.pointerId);b.focus({preventScroll:true})});
@@ -315,13 +344,20 @@ lt('scopeSearch').onclick=()=>XYSearch.open(area);
 function openMoment(id,back){
  const m=store.moments.find(x=>x.id===id);if(!m)return;
  const src=m.poster||mediaArt[m.cover]||'',playable=['audio','video','live'].includes(m.type);
- const facts='<div class="original-facts">'+clean([tripNames[m.trip],m.place,m.date].filter(Boolean).join(' · '))+'</div>';
+ const facts='<div class="original-facts">'+clean([tripNames[m.trip],m.place,m.date,m.authorName].filter(Boolean).join(' · '))+'</div>';
  const detail=m.type==='text'?'<article class="rm-entry rm-paper-detail" data-review-subject="'+clean(m.title)+'">'+facts+MemoryStock.slip(m,true,true)+'</article>':
   '<article>'+(!playable&&src?'<img class="original-photo" src="'+clean(src)+'" alt="">':'')+(playable?(m.type==='audio'?'<audio controls aria-label="播放原录音"></audio>':'<video controls playsinline class="lt-original" poster="'+clean(src)+'"></video>'):'')+facts+'<p>'+clean(m.body||m.title)+'</p></article>';
  openSheet(m.type==='text'?'手写片刻':m.title,detail,host=>{
   const el=host.querySelector('audio,video');
   if(el){if(m.file)fileURL(m.file).then(url=>{if(el.isConnected)el.src=url}).catch(()=>toast('找不到本机媒体文件'));else el.src=mediaArt[m.clip]}
   PhoneCapture.mountExtras?.(host,m,{fileURL});
+  const notes=document.createElement('section');notes.className='moment-notes';
+  notes.innerHTML='<details><summary>批注与备注</summary><div data-notes></div><label>我的备注<input maxlength="300" name="remark"></label><label>追加批注<textarea maxlength="1500" name="annotation" rows="2"></textarea></label><button type="button">保存</button></details>';
+  const list=notes.querySelector('[data-notes]'),remark=notes.querySelector('[name=remark]'),annotation=notes.querySelector('textarea');remark.value=m.remark||'';
+  function renderNotes(){list.replaceChildren();for(const note of m.annotations||[]){const node=document.createElement('p');node.textContent=note.text;list.append(node)}}
+  renderNotes();notes.querySelector('button').onclick=()=>{const previous=m.annotations||[],old=m.remark,text=annotation.value.trim();m.remark=remark.value.trim();m.annotations=text?[...previous,{text,at:Date.now()}]:previous;
+   if(save()===false){m.annotations=previous;m.remark=old;toast('未能保存，请检查本机空间');return}annotation.value='';renderNotes();toast('批注与备注已保存')};
+  host.querySelector('article').append(notes);
   const add=document.createElement('button');add.className='cine-insert';add.textContent='选入手账…';
   add.onclick=()=>XYBook.addMoment(m);host.querySelector('article').append(add);
   },{back});if(m.credit){const credit=document.createElement('small');credit.className='rm-photo-credit';credit.textContent=m.credit;paper.querySelector('article')?.append(credit)}markScreen('M02','片刻详情','panel');

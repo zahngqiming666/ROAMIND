@@ -25,6 +25,16 @@ require('../utils/appearance').registerPage({
   catch(e){this.item=null;this.setData({error:e.message,title:'',groups:[],editing:null});}
  },
  render(){const p=this.item;this.setData({title:p.title,startDate:p.startDate||'',groups:sections(p),days:[...p.itinerary.days.map(d=>d.title),'待安排'],count:p.itinerary.entries.length,dayCount:p.itinerary.days.length,editing:null,error:''});},
+ toJournal(){
+   const plan=this.item;if(!plan||this.owner!==library.scope())return;
+   const books=require('../utils/field-books'),id='from-'+plan.id;
+   try{if(!books.list().some(b=>b.id===id)){
+     const places=plan.destinations||[],theme=/山|雪/.test(places.join(''))?'snow':/海|岛/.test(places.join(''))?'coast':'lake';
+     const pages=plan.itinerary.days.map((day,i)=>({id:'day-'+day.id,title:day.title||'第 '+(i+1)+' 天',text:plan.itinerary.entries.filter(x=>x.dayId===day.id).map(x=>[x.time,x.title,x.place,x.note].filter(Boolean).join(' · ')).join('\n'),layout:i%2?'grid':'ruled'}));
+     books.save({id,sourcePlanId:plan.id,sourceJourneyId:plan.source?.startsWith('journey:')?plan.source.slice(8):'',title:plan.title,date:plan.startDate||'',places,theme,pages});
+    }wx.navigateTo({url:'/field/book?id='+encodeURIComponent(id)});
+   }catch(e){this.setData({error:e.message})}
+ },
  addDay(){if(!this.item)return;const at=this.item.itinerary.days.length+1;const day={id:require('../utils/api').key(),title:'第 '+at+' 天'};try{this.item=library.save(this.owner,{...this.item,itinerary:{...this.item.itinerary,days:[...this.item.itinerary.days,day]}});this.render();}catch(e){this.setData({error:e.message});}},
  addEntry(){if(!this.item)return;const day=this.item.itinerary.days[0];this.setData({editing:{id:require('../utils/api').key(),dayId:day?.id||'',kind:'activity',refId:'',title:'',time:'',place:'',note:''},dayIndex:0});},
  setDeparture(e){

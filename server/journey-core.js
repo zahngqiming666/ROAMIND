@@ -3,7 +3,7 @@ import {normalizeMomentTime} from '../web/journey-model.js';
 
 export const JOURNEY_COLORS=['paper','ocean','coral','sand','moss'];
 export const JOURNEY_FIELDS='title color destination start_date end_date timezone client_id';
-export const MOMENT_FIELDS='text emotion place companions occurred_at local_date timezone time_precision intentional_blank location_pending visibility media_ids client_id';
+export const MOMENT_FIELDS='text emotion place companions occurred_at local_date timezone time_precision intentional_blank location_pending visibility media_ids client_id capture_time_adjusted';
 export function fields(body,allowed){for(const key of Object.keys(body))if(!allowed.split(' ').includes(key))fail(422,'JOURNEY_FIELD','不支持修改字段：'+key);}
 export function version(row,body){if(num(body.version,'记录版本',1)!==row.version)fail(409,'VERSION_CONFLICT','记录已更新，请刷新后重试');}
 export function timezone(value){try{return normalizeMomentTime({timezone:value,time_precision:'unknown'}).timezone;}catch{fail(422,'JOURNEY_TIMEZONE','请使用有效的 IANA 时区');}}
@@ -74,6 +74,7 @@ export async function momentData(c,body,prior=null,fallbackTimezone='Asia/Shangh
  const timeInput={};for(const key of ['occurred_at','local_date','timezone','time_precision'])if(item[key]!==undefined)timeInput[key]=item[key];
  if(timeInput.timezone===undefined)timeInput.timezone=fallbackTimezone;
  let time;try{time=normalizeMomentTime(timeInput);}catch(error){fail(422,'MOMENT_TIME',error.message||'发生时间与日期格式不正确');}
+ if(body.capture_time_adjusted){const age=Date.now()-Date.parse(time.occurred_at);if(!Number.isFinite(age)||age<0||age>7*86400000)fail(422,'CAPTURE_TIME_WINDOW','记录片刻只可改为过去七天内的时间');}
  return {text,emotion,place:place?JSON.stringify(place):null,companions:JSON.stringify(companions),media_ids:JSON.stringify(mediaIds),...time,intentional_blank:item.intentional_blank?1:0,location_pending:item.location_pending?1:0,visibility:item.visibility};
 }
 export function pageParams(c,max=100,defaultLimit=30){const q=new URL(c.request.url).searchParams;const limit=q.has('limit')?num(Number(q.get('limit')),'每页数量',1,max):defaultLimit;const cursor=q.get('cursor');if(cursor&&cursor.length>250)fail(422,'JOURNEY_CURSOR','分页位置无效');return {q,limit,cursor};}

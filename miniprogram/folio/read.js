@@ -3,7 +3,7 @@ const media = require('./media');
 require('../utils/appearance').registerPage({
  data:{loading:true,error:'',mediaError:'',index:0,total:0,title:'',caption:'',photo:'',ratio:0.8,kind:'',src:'',busy:false,playing:false,dayCount:0,entryCount:0},
  onLoad(query){
-  this.query=query;this.pendingPage=Math.max(0,parseInt(query.page,10)||0);this.setData({top:(wx.getWindowInfo?.().statusBarHeight||24)+36,spread:false,sheet:'',noteOpen:false});this.pageTicket=0;this.temp={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),files:new Set()};
+  const header=require('../utils/sidebar').header();this.query=query;this.pendingPage=Math.max(0,parseInt(query.page,10)||0);this.setData({top:header.top,menuRight:header.right,spread:false,sheet:'',noteOpen:false});this.pageTicket=0;this.temp={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),files:new Set()};
   this.load();
  },
  async load(){

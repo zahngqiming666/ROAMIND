@@ -168,7 +168,7 @@ window.RefMemory=(()=>{
    return '<div class="'+classes+'" role="group" aria-label="'+label+'">'+items.map(([value,name])=>'<button type="button" data-rm-'+field+'="'+esc(value)+'" aria-pressed="'+(value===active)+'">'+esc(name)+'</button>').join('')+'</div>';
   }
   tabs.setAttribute('aria-label','最近片刻的范围与筛选');
-  tabs.innerHTML=band([['book','手账'],['trip','行程'],['all','全部']],'scope',group,'按何种范围浏览回忆','xy-band rm-band')+
+  tabs.innerHTML=band([['trip','行程'],['book','手账'],['all','全部']],'scope',group,'按何种范围浏览回忆','xy-band rm-band')+
    band(subs,'sub',id,'当前范围的筛选项','xy-subband rm-subband');
   function revealTab(row){
    const b=row?.querySelector('[aria-pressed=true]');if(!b)return;
@@ -193,6 +193,8 @@ window.RefMemory=(()=>{
   }
   listen(tabs,'click',e=>{
    const b=e.target.closest('[data-rm-scope],[data-rm-sub]');if(!b||b.getAttribute('aria-pressed')==='true')return;
+   if(b.dataset.rmScope==='book'){o.openLibrary();return;}
+   if(b.dataset.rmScope==='trip'){o.openPlans();return;}
    if(b.dataset.rmScope)selection.scope=b.dataset.rmScope;else selection.sub[group]=b.dataset.rmSub;
    selection.day='';host.scrollTop=0;feed(host,o);
    const selector=b.dataset.rmScope?'[data-rm-scope][aria-pressed=true]':'[data-rm-sub][aria-pressed=true]';

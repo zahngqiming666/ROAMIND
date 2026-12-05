@@ -58,12 +58,33 @@ window.ItineraryView=(()=>{
     '<section class="it-pane" tabindex="-1"><header class="it-section-head"><div><p>'+escape(pending?'待分配日期':(day?.title?dayNumber(index)+' · ':'')+(date?date.replaceAll('-','.'):'日期待定'))+'</p><h2>'+escape(label)+'</h2></div>'+
     ((!pending&&day)?'<button type="button" class="it-day-edit" data-it-edit-day aria-label="编辑当天">'+icon('pen')+'</button>':'')+'</header>'+
     (list.length?'<ol class="it-timeline">'+list.map(e=>card(book,e)).join('')+'</ol>':'<div class="it-empty"><b>'+escape(pending?'没有待安排的项目':'这一天还没有安排')+'</b><button type="button" data-it-empty-action>'+escape(!pending&&unscheduled?'从待安排中选择':'添加安排')+icon('next')+'</button></div>')+
-    (actions.journal?'<button class="it-journal" type="button" data-it-journal>查看旅行手账'+icon('next')+'</button>':'')+'</section></div>';
+    (actions.journal?'<button class="it-journal" type="button" data-it-journal>'+ (actions.makeJournal?'将行程整理成手账':'查看旅行手账') +icon('next')+'</button>':'')+'</section></div>';
    if(heroImage)root.querySelector('.it-landscape').src=heroImage;
    const pane=root.querySelector('.it-pane'),strip=root.querySelector('.it-days');
    if(restore)pane.scrollTop=panePos;else panePos=0;
    if(strip){strip.scrollTop=railPos;strip.onscroll=()=>{railPos=strip.scrollTop}}
    pane.onscroll=()=>{panePos=pane.scrollTop};
+   // A horizontal swipe changes day. Vertical scrolling stays native, including
+   // when the gesture starts on the card that opens the entry editor.
+   if(!pending && plan.days.length>1){
+    let start=null;
+    pane.addEventListener('touchstart',event=>{
+     const touch=event.touches[0];
+     start=event.touches.length===1?{x:touch.clientX,y:touch.clientY}:null;
+    },{passive:true});
+    pane.addEventListener('touchcancel',()=>{start=null});
+    pane.addEventListener('touchend',event=>{
+     const origin=start,touch=event.changedTouches[0];start=null;
+     if(!origin||!touch)return;
+     const dx=touch.clientX-origin.x,dy=touch.clientY-origin.y;
+     if(Math.abs(dx)<48||Math.abs(dx)<1.6*Math.abs(dy))return;
+     const adjacent=plan.days[index+(dx<0?1:-1)];
+     if(!adjacent)return;
+     if(event.cancelable)event.preventDefault();
+     selected=adjacent.id;render();
+     root.querySelector('.it-days [aria-current=true]')?.scrollIntoView({block:'nearest'});
+    },{passive:false});
+   }
   }
   function modal(title,markup,ready){
    openSheet(title,markup,ready,{kind:'itinerary-edit'});markScreen('I02',title,'panel');

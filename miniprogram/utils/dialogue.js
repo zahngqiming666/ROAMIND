@@ -4,11 +4,11 @@ module.exports = (injected) => {
         const ids = Array.isArray(list) ? list.filter(x=>x?.type==='moment' && typeof x.id==='string' && x.id.length>0 && x.id.length<=160).map(x=>x.id) : [];
         return [...new Set(ids)].map((id,index)=>({id, label:'原始片刻 '+(index+1)}));
     }
-    const initial = () => ({ conversationId: '', dialogueJourneyId:'', dialogueJourneyTitle:'',dialogueNewestJourney:'', dialogueHistoryOpen:false, keyboardHeight:0,streamMode:false,streaming:false,streamText:'', dialogueConsent: false, conversations: [], dialogueContext: { line: 'diy', order_id: '' }, dialogueNotice: '本地规则与已核验知识；未接入实时天气与开放信息。', welcomeText: '你好，我是游心。想去哪里，或旅途中有什么需要？我们可以慢慢聊。', messages: [], chatInput: '', dialogueSlots: {}, dialogueRecommendations: [], dialogueRecommendationNotice: '', dialogueScroll: 0, scrollTarget: '', dialoguePanel: false, error: '', busy: false });
+    const initial = () => ({ conversationId: '', dialogueJourneyId:'', dialogueJourneyTitle:'',dialogueNewestJourney:'', dialogueHistoryOpen:false, keyboardHeight:0,streamMode:false,streaming:false,streamText:'', dialogueConsent: false, conversations: [], dialogueContext: { line: 'diy', order_id: '' }, dialogueNotice: '本地规则与已核验知识；未接入实时天气与开放信息。', welcomeText: (new Date().getHours()<12?'早。今天是准备出发，还是想找回走过的一段？':new Date().getHours()<18?'下午好。这一程，你想在哪里停留？':'晚上好。今天有什么想记下的，或者明天想往哪里走？'), messages: [], chatInput: '', dialogueSlots: {}, dialogueRecommendations: [], dialogueRecommendationNotice: '', dialogueScroll: 0, scrollTarget: '', dialoguePanel: false, error: '', busy: false });
     const identity = () => { const d = getApp().globalData; return { owner: d.customer?.id || '', token: d.token || '' }; }, same = (a, b) => a.owner === b.owner && a.token === b.token;
     const save = p => { if (!p.dialogueIdentity?.owner)
         return; try {
-        wx.setStorageSync('youxin-dialogue-v2:' + p.dialogueIdentity.owner, { expires: Date.now() + 30 * 86400000, conversationId: p.data.conversationId, dialogueJourneyId:p.data.dialogueJourneyId, dialogueJourneyTitle:p.data.dialogueJourneyTitle,dialogueNewestJourney:p.data.dialogueNewestJourney, dialogueConsent: p.data.dialogueConsent, dialogueContext: p.data.dialogueContext, messages: p.data.messages.filter(x=>!x.sources?.length), chatInput: p.data.chatInput, dialogueSlots: p.data.dialogueSlots, dialogueRecommendations: p.data.dialogueRecommendations, dialogueScroll: p.data.dialogueScroll, pending: p.pendingTurn });
+        wx.setStorageSync('youxin-dialogue-v2:' + p.dialogueIdentity.owner, { expires: Date.now() + 30 * 86400000, conversationId: p.data.conversationId, dialogueJourneyId:p.data.dialogueJourneyId, dialogueJourneyTitle:p.data.dialogueJourneyTitle,dialogueNewestJourney:p.data.dialogueNewestJourney, dialogueConsent: p.data.dialogueConsent, dialogueContext: p.data.dialogueContext, messages: p.data.messages.filter(x=>!x.sources?.length&&!x.transientModel), chatInput: p.data.chatInput, dialogueSlots: p.data.dialogueSlots, dialogueRecommendations: p.data.dialogueRecommendations, dialogueScroll: p.data.dialogueScroll, pending: p.pendingTurn });
     }
     catch { } };
     const check = p => { const current = identity(); if (p.dialogueIdentity && !same(p.dialogueIdentity, current)) {
@@ -53,10 +53,10 @@ module.exports = (injected) => {
             });
             this.activeStream=stream;
             try{
-             const answer=await stream.result;
+             const answer=await stream.result;this.skipNextModelReload=true;
              if(!validTurn())return;
              this.pendingTurn=null;
-             this.setData({messages:this.data.messages.map(x=>({...x,pending:false})).concat({role:'assistant',text:answer}),chatInput:'',dialogueNotice:'本轮使用了已授权的模型。'});
+             this.setData({messages:this.data.messages.map(x=>({...x,pending:false})).concat({role:'assistant',text:answer,transientModel:true}),chatInput:'',dialogueNotice:'本轮使用了已授权的模型。'});
             }finally{
              if(this.activeStream===stream){this.activeStream=null;if(validTurn())this.setData({streaming:false,streamText:''});}
             }
@@ -150,7 +150,7 @@ module.exports = (injected) => {
                 this.setData({ conversationId: r.item.id, conversations: [{...r.item,historyTitle:r.item.journey_title||(r.item.journey_id?'未命名旅程':'较早的对话'),historyLabel:r.item.slots?.destination||'旅行对话'}, ...this.data.conversations] });
                 this.dialogueNew = false;
             }
-            if(this.data.streamMode&&this.data.dialogueConsent){await this.sendStream({who,epoch,pending,message});return;}
+            if(this.data.dialogueConsent&&(this.data.streamMode||/推荐|怎么安排|交通衔接|交通方式|故事|舍不得|散步|独处|不想.*赶路/.test(message))){await this.sendStream({who,epoch,pending,message});return;}
             const ctx = this.data.dialogueContext, body = { conversation_id: this.data.conversationId, message, ...(ctx.order_id ? { line: ctx.line || 'diy', order_id: ctx.order_id } : {}) }, r = await api.request('/ai/dialogue', 'POST', body, true, false, pending.key);
             if (!valid(this, who, epoch))
                 return;

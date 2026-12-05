@@ -44,7 +44,7 @@ const css = bundle([
 const scripts = bundle([
   'foundation/book-art.js','tasks.js','compose.js','trip-demo.js','app.js','memory-stock.js','portrait-note.js',
   'cinema.js','memory.js','field-paint.js','journal-player.js','itinerary-model.js','book.js','spread.js',
-  'place-picker.js','service.js','tour-catalog.js','tour-options.js','tour.js','market.js','search.js',
+  '../miniprogram/utils/travel-discovery.js','place-picker.js','service.js','tour-catalog.js','tour-options.js','tour.js','market.js','search.js',
   'storage-settings.js','cover-picker.js','reading-room.js','wechat-share.js','journey-share.js','folio-receiver.js',
   'itinerary-view.js','plan-index.js','shell.js','deck.js'
 ]);

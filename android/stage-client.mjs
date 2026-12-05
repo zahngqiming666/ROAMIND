@@ -29,7 +29,7 @@ function appComponent(name,text){
     }
     case 'service': {
       text=replace(text,'    const r={...v,id:record?.id||uid(),offerId:o.id','   };\n  },back);', "    Client.inquire(o,v,f.querySelector('[data-svc-submit]'));\n");
-      text=replace(text,' function quoteNeeds(r,o){',' function mine(c){'," function receipt(c){Client.commercialList(c.host,'service')}\n");
+      text=replace(text,' function quoteNeeds(r,o){',' function mine(c){'," function receipt(c,r,back){if(r?.mode==='full'||r?.mode==='day')return customReceipt(c,r,back);Client.commercialList(c.host,'service')}\n");
       return text.replace('const offers=data.map','const offers=(Client.demo?data:[]).map')
         .replace('const itemBy=id=>offers.find','Client.registerOffers(offers);\n const itemBy=id=>offers.find')
         .replace("c.markScreen('S05','我的服务');","c.markScreen('S05','我的服务');Client.commercialList(c.host,'service');");
@@ -82,9 +82,12 @@ export async function stageClient(dir){
   const sheets=await Promise.all(css.map(name=>read(name+'.css')));
   sheets.push(await readFile(path.join(adapters,'client.css'),'utf8'));
   await writeFile(path.join(dest,'client.css'),sheets.join('\n'));
-  const js=[await readFile(path.join(adapters,'client.js'),'utf8')];
+  const {persona}=await import('../server/travel-advice.js');
+  await writeFile(path.join(dest,'ai-persona.txt'),persona,'utf8');
+  const prompts=await read('../miniprogram/utils/youxin-start.js');
+  const js=[await read('../miniprogram/utils/travel-discovery.js'),'const YouXinData=(()=>{const module={exports:{}};'+prompts+';return module.exports})();',await readFile(path.join(adapters,'youxin.js'),'utf8'),await readFile(path.join(adapters,'client.js'),'utf8')];
   for(const name of components)js.push(await appComponent(name,await read(name+'.js')));
-  js.push(await readFile(path.join(adapters,'publication.js'),'utf8'),'Client.ready();');
+  js.push(await read('../miniprogram/field/folio-session.js'),await readFile(path.join(adapters,'folio-room.js'),'utf8'),await readFile(path.join(adapters,'publication.js'),'utf8'),'Client.ready();');
   const code=js.join('\n');
   new Function(code);
   await writeFile(path.join(dest,'client.js'),code);

@@ -43,6 +43,7 @@
 #liteApp .it-days [data-it-add-day]{color:#ebcc92;margin-top:6px}.it-days [data-it-add-day] small{color:#dacaac}
 .it-pane{padding:18px clamp(12px,4vw,21px) 22px;background:linear-gradient(158deg,#243b2f,#1b3026 72%)}
 .it-pending .it-pane{padding-inline:clamp(16px,5vw,24px)}
+.it-layout .it-pane,.it-layout .it-days{touch-action:pan-y pinch-zoom;scroll-padding-block:8px}
 .it-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 16px}
 .it-section-head>div{min-width:0}.it-section-head p{margin:0 0 3px;color:var(--it-dim);font-size:11px;line-height:1.45;letter-spacing:.035em}
 #liteApp .it-section-head h2{font-size:clamp(20px,5.2vw,24px);font-weight:600;color:var(--it-ink);letter-spacing:.035em;line-height:1.35;margin:0;overflow-wrap:anywhere}

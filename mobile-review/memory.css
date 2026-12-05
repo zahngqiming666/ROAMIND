@@ -114,3 +114,5 @@
 .rm-station h3{margin:4px 0 8px;font:600 16px/1.4 var(--serif);color:#29392d}.rm-station>p{margin:4px 0;color:#56604d;font:14px/1.55 var(--serif)}.rm-stationmore{min-height:40px;color:#6d5842;font-size:12px;padding:0}
 .rm-atlas .rm-frame{padding:1px}.rm-atlas .rm-station .rm-filmface{aspect-ratio:2.25}
 @media(max-width:350px){.rm-lcd b{font-size:10px}.rm-lcd-foot em{font-size:9px}.rm-wave{height:9px}.rm-time{font-size:11px}.rm-filmface{aspect-ratio:1.95}.rm-book .bk-grid{gap:18px 8px}}
+
+.moment-notes{padding:12px 0;color:#e5e5d3}.moment-notes summary{cursor:pointer;min-height:38px}.moment-notes label,.moment-notes input,.moment-notes textarea{display:block;width:100%;box-sizing:border-box}.moment-notes input,.moment-notes textarea{padding:8px;margin:6px 0 10px;background:#294234;color:#f2ebdc;border:1px solid #637868;border-radius:8px}.moment-notes button{padding:7px 20px}

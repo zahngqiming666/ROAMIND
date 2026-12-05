@@ -27,6 +27,8 @@
 .dk-tag{top:8px;right:2px;width:7px;height:10px;border-radius:2px;transform:rotate(-21deg);background:linear-gradient(139deg,#f2d5a0,#dbad79);box-shadow:.5px 1px #87775d}
 .dk-tag:after{content:"";width:2px;height:2px;top:1px;left:2px;border-radius:50%;background:#766951}
 #liteApp #liteDock button:focus-visible{outline:2px solid #f3dcb1;outline-offset:-2px}
+#liteApp #liteDock #liteAdd:focus-visible{outline:none}
+#liteApp #liteDock #liteAdd:focus-visible::before{outline:2px solid #f3dcb1;outline-offset:-4px}
 #liteApp #liteDock button:active{transform:translateY(1px)}
 @media(prefers-reduced-motion:no-preference){.dk-object{transition:filter .16s,translate .16s}#liteDock [aria-current=true] .dk-object{translate:0 -1px}#liteDock button:active .dk-object{translate:0 1px}}
 @media(orientation:landscape) and (max-height:520px){
@@ -74,7 +76,7 @@
 @media (orientation:landscape) and (max-height:520px){#liteApp #liteDock .lt-tray{height:50px;--dock-inset:3px}#liteApp #liteDock .lt-tray button{padding:2px 5px;gap:3px;min-height:40px}}
 
 @media (orientation:portrait){
- #liteApp:not(:has(.rr-room)) #liteDock{position:absolute;z-index:12;bottom:var(--device-bottom,0px);left:var(--device-left,0px);right:var(--device-right,0px)}
- #liteApp:not(:has(.rr-room)) #ltMain{padding-bottom:84px;scroll-padding-bottom:84px}
- #liteApp:not(:has(.rr-room)) #ltRail{padding-bottom:84px}
+ #liteApp:not(:has(.rr-room,.it-plan,.pi-index)) #liteDock{position:absolute;z-index:12;bottom:var(--device-bottom,0px);left:var(--device-left,0px);right:var(--device-right,0px)}
+ #liteApp:not(:has(.rr-room,.it-plan,.pi-index)) #ltMain{padding-bottom:68px;scroll-padding-bottom:68px}
+ #liteApp:not(:has(.rr-room,.it-plan,.pi-index)) #ltRail{padding-bottom:68px}
 }

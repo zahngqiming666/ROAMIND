@@ -20,3 +20,7 @@
 @media (prefers-reduced-motion:no-preference){.record-cap{transition:transform 100ms ease-out}}
 @media (orientation:landscape) and (max-height:520px){.record-cap{width:44px;height:44px}}
 @media (prefers-reduced-motion:reduce){.dock-bubble{transition:none}}
+
+.dock-wrap{bottom:calc(4px + env(safe-area-inset-bottom))}.dock{height:54px;padding:3px}
+.dock-item{padding-block:1px;gap:1px}.dock-item image{height:22px}
+.dock-bubble{border-radius:999px}

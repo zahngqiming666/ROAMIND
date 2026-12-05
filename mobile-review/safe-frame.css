@@ -40,3 +40,37 @@
  #liteApp .rr-room[data-mode=spread] .rr-menu{left:calc(var(--device-left) + min(19vw,144px));max-height:calc(var(--usable-height) - 55px)}
 }
 @media(orientation:landscape) and (max-height:520px){#liteApp #liteDock{padding-bottom:2px}}
+
+#railToggle {
+ display:grid; place-items:center; width:40px; height:44px; flex:none;
+ padding:0; border:0; background:none; color:#ded9bd; touch-action:manipulation;
+}
+#railToggle i {
+ display:block; position:relative; width:19px; height:16px;
+ border:1.5px solid currentColor; border-radius:4px;
+}
+#railToggle i::before {
+ content:""; position:absolute; inset:0 auto 0 4px; width:1.5px; background:currentColor;
+}
+#railToggle[aria-expanded=true] i::after {
+ content:""; position:absolute; inset:1px auto 1px 1px; width:3px; border-radius:2px; background:#c5bc9466;
+}
+#liteApp[data-rail-hidden=true] .lt-work:has(>#ltRail) {grid-template-columns:minmax(0,1fr)}
+#liteApp[data-rail-hidden=true] #ltRail {display:none}
+#liteApp:has(.rr-room,.it-plan,.pi-index) #railToggle {display:none}
+@media(max-width:720px) {
+ #liteApp .lt-head {min-height:44px; padding:0 9px 0 3px}
+ #liteApp .hp-brand {gap:4px}
+ #liteApp .lt-brand img {width:76px;height:31px}
+ #liteApp #ltTabs {min-height:0;padding-block:0}
+ #liteApp[data-view=memory-latest] #ltTabs .rm-subband button,
+ #liteApp #ltTabs .xy-subband button[data-axis] {min-height:34px}
+ #liteApp #liteDock {min-height:60px;padding:2px 10px 4px}
+ #liteApp #liteDock .lt-tray {height:54px;--dock-inset:3px}
+ #liteApp #liteDock .lt-tray button {min-height:44px;padding-block:1px;gap:1px}
+ #liteApp #liteDock .dk-object {flex-basis:25px;height:25px}
+}
+@media(orientation:landscape) and (max-height:520px) {
+ #liteApp #liteDock {min-height:45px;padding-block:0}
+ #liteApp #liteDock .lt-tray {height:44px}
+}

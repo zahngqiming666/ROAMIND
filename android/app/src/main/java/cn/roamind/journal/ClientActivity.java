@@ -44,11 +44,12 @@ public final class ClientActivity extends Activity {
         super.onCreate(b);
         prefs=getSharedPreferences("device",MODE_PRIVATE);
         archive=new Store(this);
+        deviceCompanion=new DeviceCompanion(this);
         int green=Color.rgb(15,31,24);
         getWindow().setStatusBarColor(green);getWindow().setNavigationBarColor(green);
         frame=new FrameLayout(this);frame.setBackgroundColor(green);setContentView(frame);
         frame.setOnApplyWindowInsetsListener((v,in)->{
-            if(Build.VERSION.SDK_INT>=30){android.graphics.Insets bars=in.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());v.setPadding(bars.left,bars.top,bars.right,bars.bottom);}
+            if(Build.VERSION.SDK_INT>=30){android.graphics.Insets bars=in.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());v.setPadding(bars.left,bars.top,bars.right,bars.bottom);return WindowInsets.CONSUMED;}
             return in;
         });
         if(Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(false);
@@ -99,8 +100,10 @@ public final class ClientActivity extends Activity {
         String p=req.getUrl().getPath();if(p==null||p.contains("..")||p.contains("\\")||!req.getMethod().equals("GET"))return error(403,"Forbidden");
         if(p.startsWith("/remote-media/")){
             String target=Uri.decode(req.getUrl().getEncodedPath().substring("/remote-media/".length()));
-            if(base.isEmpty()||!target.matches("/(?:(?:images|media|example/featured)/[a-zA-Z0-9_./%-]+|api/v1/published-journeys/[a-zA-Z0-9_-]+/media/[a-zA-Z0-9_-]+)")||target.contains(".."))return error(403,"Forbidden");
+            boolean privateMoment=target.matches("/api/v1/journey-media/[a-zA-Z0-9_-]+/content");
+            if(base.isEmpty()||(!privateMoment&&!target.matches("/(?:(?:images|media|example/featured)/[a-zA-Z0-9_./%-]+|api/v1/published-journeys/[a-zA-Z0-9_-]+/media/[a-zA-Z0-9_-]+)"))||target.contains("..")||(privateMoment&&token.isEmpty()))return error(403,"Forbidden");
             HttpURLConnection c=(HttpURLConnection)new URL(base+target).openConnection();c.setInstanceFollowRedirects(false);c.setConnectTimeout(6500);c.setReadTimeout(30000);
+            if(privateMoment)c.setRequestProperty("Authorization","Bearer "+token);
             String range=req.getRequestHeaders().get("Range");if(range!=null)c.setRequestProperty("Range",range);
             int status=c.getResponseCode();if(status!=200&&status!=206){c.disconnect();return error(404,"Not Found");}
             Map<String,String> headers=new HashMap<>();for(String h:new String[]{"Accept-Ranges","Content-Length","Content-Range"})if(c.getHeaderField(h)!=null)headers.put(h,c.getHeaderField(h));
@@ -138,7 +141,10 @@ public final class ClientActivity extends Activity {
     }
     private void grant(){if(media==null)return;List<String> values=new ArrayList<>();for(String r:media.getResources()){String p=permission(r);if(p!=null&&allowed(p))values.add(r);}if(values.isEmpty())media.deny();else media.grant(values.toArray(new String[0]));media=null;}
     @Override public void onRequestPermissionsResult(int request,String[] p,int[] result){super.onRequestPermissionsResult(request,p,result);if(request==PERMS)grant();if(request==CAPTURE_PERMS&&picker!=null){if(allowed(Manifest.permission.CAMERA))capture();else{picker.onReceiveValue(null);picker=null;}}if(request==LOCATION&&geo!=null){geo.invoke(geoOrigin,allowed(Manifest.permission.ACCESS_COARSE_LOCATION),false);geo=null;}}
+    private final CompanionTransport companion=new CompanionTransport();
+    private DeviceCompanion deviceCompanion;
     private final class Bridge {
+        @JavascriptInterface public void stopAdvice(){if(generation==epoch){companion.stop();deviceCompanion.stop();}}
         final int generation;Bridge(int n){generation=n;}
         @JavascriptInterface public String profile(){return obj("base",base,"name",name,"signed",!token.isEmpty(),"demo",demo,"fixed",fixed).toString();}
         @JavascriptInterface public void ready(){runOnUiThread(()->{if(generation==epoch){ready=true;dispatchIncoming();}});}
@@ -147,11 +153,33 @@ public final class ClientActivity extends Activity {
             if(!id.matches("[0-9]{1,12}")||generation!=epoch)return;
             io.execute(()->{try{
                 if(generation!=epoch)return;JSONArray a=new JSONArray(args);Object result;
-                if(action.equals("api")){
+                if(action.equals("device-model")){
+                    if(!demo)throw new IOException("本机直连只在个人演示版提供");
+                    String kind=a.getString(0);JSONObject data=a.optJSONObject(1);if(data==null)data=new JSONObject();
+                    if(kind.equals("settings"))result=deviceCompanion.status(host);
+                    else if(kind.equals("save"))result=deviceCompanion.save(host,data);
+                    else if(kind.equals("test"))result=deviceCompanion.generate(host,data,true,chunk->{});
+                    else if(kind.equals("generate")){
+                        String turn=a.getString(2);if(!turn.matches("[a-zA-Z0-9_-]{8,128}"))throw new IOException("发言标识无效");
+                        result=deviceCompanion.generate(host,data,false,chunk->runOnUiThread(()->{
+                            if(generation==epoch&&!isDestroyed())web.evaluateJavascript("window.youXinDelta("+JSONObject.quote(turn)+","+JSONObject.quote(chunk)+")",null);
+                        }));
+                    }else throw new IOException("未知的模型操作");
+                }else if(action.equals("companion-api")){
+                    result=companion.request(new Gateway(base,token),a.getString(0),a.getString(1),a.optJSONObject(2));
+                }else if(action.equals("companion-stream")){
+                    String turn=a.getString(1);
+                    result=companion.stream(new Gateway(base,token),a.getJSONObject(0),turn,chunk->runOnUiThread(()->{
+                        if(generation==epoch&&!isDestroyed())web.evaluateJavascript("window.youXinDelta("+JSONObject.quote(turn)+","+JSONObject.quote(chunk)+")",null);
+                    }));
+                }else if(action.equals("api")){
                     String path=a.getString(0);JSONObject data=a.optJSONObject(1);
                     boolean permit=data==null?path.matches("/(?:travel/featured-journal(?:\\?revision=[0-9]+)?|tours|catalog/search|journey-media/quota|me/(?:tour-bookings|tour-orders|service-demands|service-bookings)|journey-shares/[a-zA-Z0-9_-]+|published-journeys/[a-zA-Z0-9_-]+(?:/copy-template)?)"):
                         path.matches("/(?:service-demands|tour-bookings|ai/(?:conversations|dialogue)|journeys|journeys/[a-zA-Z0-9_-]+/(?:moments|plan|shares|plan/shares)|journey-shares/[a-zA-Z0-9_-]+/(?:preview|publish|revoke|copy-template/(?:preview|allow)))");
-                    if(!permit||base.isEmpty())throw new IOException("尚未连接这项服务");
+                    String idPattern="[a-zA-Z0-9_-]+";
+                    boolean folioRead=data==null && (path.equals("/me")||path.equals("/journeys")||path.matches("/journeys\\?limit=100(?:&cursor=[a-zA-Z0-9%._~-]+)?")||path.matches("/journey-invitations\\?direction=received&limit=100(?:&cursor=[a-zA-Z0-9%._~-]+)?")||path.matches("/journeys/"+idPattern+"/(?:folios/"+idPattern+"|folio-grants|members\\?limit=100|moments\\?limit=100(?:&cursor=[a-zA-Z0-9%._~-]+)?)"));
+                    boolean folioWrite=data!=null && (path.matches("/journeys/"+idPattern+"/(?:invitations|folio-grants|folios/"+idPattern+"/(?:accept|edit))")||path.matches("/journey-invitations/"+idPattern+"/accept"));
+                    if((!permit&&!folioRead&&!folioWrite)||base.isEmpty())throw new IOException("尚未连接这项服务");
                     String method=data==null?"GET":path.matches("/journeys/[a-zA-Z0-9_-]+/plan")?"PUT":"POST";
                     result=new Gateway(base,token).call(path,method,data,a.optString(2).isEmpty()?null:a.optString(2));
                 }else if(action.equals("legacy")){
@@ -173,9 +201,9 @@ public final class ClientActivity extends Activity {
                 }else if(action.equals("share")){
                     String link=a.getString(0);if(base.isEmpty()||!link.startsWith(base+"/s/")||!link.substring((base+"/s/").length()).matches("[a-zA-Z0-9_-]{6,200}"))throw new IOException("分享地址无效");
                     Intent send=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,link);runOnUiThread(()->startActivity(Intent.createChooser(send,"分享旅行手账")));result=true;
-                }else if(action.equals("login")){
+                }else if(action.equals("login")||action.equals("register")){
                     String endpoint=Gateway.normalize(a.getString(0));if(fixed&&!endpoint.equals(provisioned()))throw new IOException("请选择配置的服务地址");
-                    JSONObject login=new Gateway(endpoint,"").call("/auth/login","POST",obj("username",a.getString(1),"password",a.getString(2)),null),user=login.getJSONObject("customer");
+                    JSONObject login=new Gateway(endpoint,"").call(action.equals("register")?"/auth/register":"/auth/login","POST",obj("username",a.getString(1),"password",a.getString(2)),null),user=login.getJSONObject("customer");
                     prefs.edit().putString("base",endpoint).putString("session",Session.seal(login.getString("token"))).putString("owner",user.getString("id")).putString("name",a.getString(1)).commit();result=true;
                 }else if(action.equals("logout")){
                     if(!token.isEmpty())new Gateway(base,token).call("/auth/logout","POST",obj(),null);
@@ -213,5 +241,5 @@ public final class ClientActivity extends Activity {
     @Override public void onBackPressed(){back();}
     @Override protected void onPause(){if(web!=null){web.evaluateJavascript("document.querySelectorAll('video,audio').forEach(m=>m.pause())",null);web.onPause();}super.onPause();}
     @Override protected void onResume(){super.onResume();if(web!=null)web.onResume();}
-    @Override protected void onDestroy(){epoch++;io.shutdownNow();if(web!=null){frame.removeView(web);web.removeJavascriptInterface("AndroidClient");web.destroy();}super.onDestroy();}
+    @Override protected void onDestroy(){epoch++;companion.stop();deviceCompanion.stop();io.shutdownNow();if(web!=null){frame.removeView(web);web.removeJavascriptInterface("AndroidClient");web.destroy();}super.onDestroy();}
 }

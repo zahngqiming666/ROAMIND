@@ -27,3 +27,5 @@
 #ltSheetBody .pc-saved-title{font:600 21px/1.5 var(--serif,SimSun,serif);margin:14px 0 4px;overflow-wrap:anywhere}#ltSheetBody .pc-saved-trip{margin:0;font-size:13px;color:var(--pc-dim)}
 .pc-done button:first-child{border:0;background:transparent;padding:0 5px;color:#40563e;font-weight:600}
 @media(prefers-reduced-motion:no-preference){.pc-added{animation:pc-attach .22s ease-out}.pc-receipt-top i{animation:pc-ink .24s ease-out}@keyframes pc-attach{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@keyframes pc-ink{from{opacity:.15;transform:scale(1.12) rotate(-9deg)}to{opacity:1;transform:scale(1) rotate(-7deg)}}}
+
+.cs-date-action{position:relative;cursor:pointer}.cs-date-action input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.cs-date-action:focus-within{outline:2px solid #d6c89a;border-radius:6px}.cs-date-action input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}

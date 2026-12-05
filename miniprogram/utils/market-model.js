@@ -39,12 +39,12 @@ function decorate(o,tour){
  return {...o,categoryLabel,gallery,photo:art(o.image),price,priceText:price==null||local?'按需咨询':'¥'+price,quote:price==null||local?'按需咨询':'¥'+price+' 起 / '+(o.unit||'人'), departText:dep.length?shortDate(dep[0].start_date)+' 出发':'暂无可订班期',departures:dep,
   days:(o.days||[]).map((d,i)=>Array.isArray(d)?{index:i+1,title:d[0],place:d[1],note:d[2]}:d),blocks:(o.blocks||[]).map(b=>({...b,photo:b.image?art(b.image):''})),lengthKey:durationKey(o),hourKey:hourKey(o)};
 }
-const demo=area=>(area==='tour'?catalogue.tours:catalogue.services).map(o=>decorate({...o,sample:true},area==='tour'));
+const demo=area=>(area==='tour'?[...catalogue.tours,require('./travel-discovery').sampleTour()]:catalogue.services).map(o=>decorate({...o,sample:true},area==='tour'));
 function remoteImage(value,fallback){if(!value)return fallback;if(/^https?:\/\//.test(value))return value;return value.startsWith('/')?(getApp().globalData.apiBase+value):fallback}
 function liveTour(p){
  const itinerary=p.itinerary||[],days=itinerary.map((d,i)=>({index:i+1,title:d.title||d.name||'当天安排',place:d.destination||'',note:[d.description||d.summary,d.transport,d.meals,d.accommodation].filter(Boolean).join(' · '),stops:(d.stops||[]).map(s=>({time:s.time||s.start||'',title:s.name||s.title||s.place||'',description:s.description||'',photo:s.image_url?remoteImage(s.image_url,''):'',credit:s.image_credit||''}))}));
  return decorate({id:p.id,title:p.title,area:p.destination||'',trip:p.destination||'',provider:p.agency_name||p.agency?.name||'承办旅行社',summary:p.description||'',kind:p.theme||'旅行社线路',image:remoteImage(p.cover_url,'tour-poster-lake'),posterName:p.destination||p.title,
- supplier:{includes:p.includes||'',extra:p.excludes||'',prep:p.notes||''},place:p.meeting_point||p.destination,days,departures:p.departures||[],length:days.length>1?days.length+'日':'一日',unit:'人',times:[],blocks:[]},true);
+ supplier:{includes:p.includes||'',extra:p.excludes||'',prep:p.notes||''},place:p.meeting_point||p.destination,days,itinerary,departures:p.departures||[],length:days.length>1?days.length+'日':'一日',unit:'人',times:[],blocks:[]},true);
 }
 async function live(area){
  if(area==='tour')return (await api.request('/tours','GET',undefined,false)).items.map(liveTour);
@@ -64,12 +64,12 @@ function previewQuote(record,offer){
  const lines=[{title:offer.type==='custom'?'路线设计':offer.title,quantity:count,unit:offer.unit||'份',price:offer.price||0}];
  const stops=[];
  if(offer.type==='custom'){
-  for(const type of values.extras||[]){const service=catalogue.services.find(o=>o.type===type&&o.area===values.origin)||catalogue.services.find(o=>o.type===type);if(!service)continue;
+  for(const type of values.extras||[]){const service=catalogue.services.find(o=>o.type===type&&o.area===(values.arrival||values.origin))||catalogue.services.find(o=>o.type===type);if(!service)continue;
    const quantity=type==='stay'?Math.ceil(people/2)*span:service.unit==='人'?people:Math.max(1,Math.ceil(people/(service.capacity||1)));
    lines.push({title:service.title,quantity,unit:service.unit,price:service.price});stops.push(service.title);
   }
  }
- const days=offer.type==='custom'?Array.from({length:Math.min(60,offer.id==='custom-day'?1:span+1)},(_,i)=>({number:i+1,title:i===0?(values.origin||offer.area)+'集合':i===span?'返程与自由安排':'当地自由安排',items:[]})):[];
+ const days=offer.type==='custom'?Array.from({length:Math.min(60,offer.id==='custom-day'?1:span+1)},(_,i)=>({number:i+1,title:i===0?(values.arrival||values.origin||offer.area)+'集合':i===span?'返程与自由安排':'当地自由安排',items:[]})):[];
  stops.forEach((name,i)=>days[Math.floor(i*days.length/stops.length)].items.push(name));
  return {lines:lines.map(l=>({...l,total:l.quantity*l.price})),total:lines.reduce((a,l)=>a+l.quantity*l.price,0),days};
 }

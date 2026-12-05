@@ -18,7 +18,7 @@ function withUnreadBadge(base,injected){const api=injected||require('./api');ret
 }}
 function withDialogueRead(base){return {...base,
  async loadConversation(...args){const result=await base.loadConversation.apply(this,args);await new Promise(resolve=>this.setData({},resolve));markVisible(this);return result},
- async sendChat(...args){const owner=identity();const result=await base.sendChat.apply(this,args);if(!this.aiPageHidden&&same(owner,identity())&&this.data.conversationId&&!this.pendingTurn&&!this.data.error){try{await this.loadConversation(this.data.conversationId)}catch{}}return result},
+ async sendChat(...args){const owner=identity();const result=await base.sendChat.apply(this,args);if(this.skipNextModelReload){this.skipNextModelReload=false;markVisible(this);return result;}if(!this.aiPageHidden&&same(owner,identity())&&this.data.conversationId&&!this.pendingTurn&&!this.data.error){try{await this.loadConversation(this.data.conversationId)}catch{}}return result},
  onLoad(...args){this.aiPageHidden=false;return base.onLoad?.apply(this,args)},
  onShow(...args){this.aiPageHidden=false;return base.onShow?.apply(this,args)},
  onHide(...args){this.aiPageHidden=true;return base.onHide?.apply(this,args)},

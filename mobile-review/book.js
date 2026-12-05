@@ -31,7 +31,7 @@ window.XYBook = (() => {
   let selectedInk = '#b64b39';
 
   function momentPage(m,layout='post'){
-    return {id:uid(),momentId:m?.id||'',title:m?.title||'',text:(m?.body||'').slice(0,160),place:m?.place||'',date:m?.date||'',createdAt:m?(m.createdAt||m.capturedAt||null):Date.now(),layout,stickers:[],strokes:[],notes:[],tape:'cream'};
+    return {id:uid(),momentId:m?.id||'',title:m?.title||'',text:(m?.body||'').slice(0,160),place:m?.place||'',date:m?.date||'',authorName:m?.authorName||'',createdAt:m?(m.createdAt||m.capturedAt||null):Date.now(),layout,stickers:[],strokes:[],notes:[],tape:'cream'};
   }
   function initial(base){
     const ids=sampleMoments[base.id]||[];
@@ -73,7 +73,7 @@ window.XYBook = (() => {
   }
   const get = id => bookStore.get(id)||null;
   const list = () => [...bookStore.values()];
-  const isPlanOnly = b => !!b && b.kind==='plan' && !b.pages.length;
+  const isPlanOnly = b => !!b && b.kind==='plan' && !b.folioReady && !b.pages.length;
   const journals = () => list().filter(b=>!isPlanOnly(b));
   function places(input){
     const entries=Array.isArray(input)?input:String(input||'').split(/[、，,;；·→\n]+/);
@@ -102,6 +102,21 @@ window.XYBook = (() => {
     if(!name||name.length>60||date&&!ItineraryModel.dateFor(date,0))return false;
     try{return persist({...book,title:name,startDate:date,itinerary:ItineraryModel.validate(itinerary,book)})}catch{return false}
   }
+  function makeJournal(id){
+    const book=get(id);if(!book)return false;
+    if(!isPlanOnly(book))return true;
+    const moments=store.moments.filter(m=>m.bookId===id||m.trip===id).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+    const pages=moments.map(m=>momentPage(m,['text','audio'].includes(m.type)?'verse':'scene'));
+    if(!pages.length){
+      const schedule=ItineraryModel.read(book);
+      for(const day of schedule.days){
+        const page=momentPage(null,'verse');page.title=day.title||book.title;
+        page.text=schedule.entries.filter(x=>x.dayId===day.id).map(x=>[x.time,x.title,x.place].filter(Boolean).join(' · ')).join('\n');
+        pages.push(page);
+      }
+    }
+    return persist({...book,folioReady:true,pages});
+  }
   function addJourneyMoment(id,moment){
     const book=get(id);if(!book||!moment?.id)return false;
     if(book.pages.some(page=>page.momentId===moment.id))return true;
@@ -126,7 +141,7 @@ window.XYBook = (() => {
     CoverPicker.open({themes,selected:book.template||'lake',book:{...book,title:book.title||'我的旅行'},
       draw:(canvas,preview,size)=>paint(canvas,preview,null,0,'cover',size),commit,...options});
   }
-  window.JourneyBooks={list,get,places,journals,isPlanOnly,create:createJourney,addMoment:addJourneyMoment,savePlanItem,saveItinerary,hasTemplate:key=>Object.hasOwn(themes,key),
+  window.JourneyBooks={list,get,places,journals,isPlanOnly,create:createJourney,makeJournal,addMoment:addJourneyMoment,savePlanItem,saveItinerary,hasTemplate:key=>Object.hasOwn(themes,key),
     chooseCover,coverName:key=>(themes[key]||themes.lake).name};
   const themeFor = b => themes[b.template]||themes.lake;
   const asset = (theme) => mediaArt[theme.art]||mediaArt[theme.fallback];
@@ -386,7 +401,7 @@ window.XYBook = (() => {
   }
   function shelfHead(s,b){
     const heading=s.focused?'<button type="button" class="jr-return-library" data-jr="shelf">‹ 全部手账</button><h2>'+esc(b.title)+'</h2>':'<h2>旅行书架</h2><small>'+journals().length+' 册手账</small>';
-    return '<header class="jr-shelf-head"><div>'+heading+'</div>'+action('new',icon('plus')+' 新建')+'</header>';
+    return '<header class="jr-shelf-head"><div>'+heading+'</div>'+(window.ClientFolio?action('collab','同行手账'):'')+action('new',icon('plus')+' 新建')+'</header>';
   }
   function overviewTile(book){
     const places=(book.destinations||[]).join(' · ')||book.place||'';
@@ -424,7 +439,7 @@ window.XYBook = (() => {
       const btn=e.target.closest('button');if(!btn)return;const a=btn.dataset.jr;
       if(btn.dataset.jrPage!==undefined){pagePositions.set(b.id,+btn.dataset.jrPage);s.goto('detail',b.id);return;}
       if(a==='open'){const old=btn.querySelector('canvas')||h.querySelector('.jr-cover-tile canvas');s.goto('detail',btn.dataset.jrOpenBook||b.id);flip(h.querySelector('.jr-page-wrap canvas'),1,old);}
-      if(a==='shelf')s.goto('shelf',b.id);if(a==='new')s.goto('create',b.id);if(a==='cover')s.goto('edit',b.id);
+      if(a==='collab')window.ClientFolio?.open();if(a==='shelf')s.goto('shelf',b.id);if(a==='new')s.goto('create',b.id);if(a==='cover')s.goto('edit',b.id);
       if(a==='prev'||a==='next')turn(s,a==='prev'?-1:1);
       if(a==='route')s.route?.();if(a==='source'){const p=b.pages[pagePositions.get(b.id)||0];if(getMoment(p))openMoment(p.momentId);else toast('原片刻已移除，手账文字仍在本页');}
       if(a==='spread')window.FieldSpread?.open(b,pagePositions.get(b.id)||0,to=>{pagePositions.set(b.id,to);render(s)});

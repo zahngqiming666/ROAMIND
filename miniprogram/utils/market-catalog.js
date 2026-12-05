@@ -356,7 +356,7 @@ module.exports = {
    "group": "custom",
    "type": "custom",
    "city": "snow",
-   "title": "设计一段滇西旅行",
+   "title": "设计整段旅行",
    "provider": "游心行程顾问",
    "image": "svc-path",
    "place": "丽江及滇西沿线",

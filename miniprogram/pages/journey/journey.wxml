@@ -61,7 +61,7 @@
     <text class="private-time">{{selectedMoment.date_label}}　{{selectedMoment.place_label}}</text>
     <view wx:if="{{selectedMoment.text}}" class="private-note {{selectedMoment.gallery_note?'hand-slip':''}} jx-paper-age-{{selectedMoment.paper.level||0}}"><text selectable="true">{{selectedMoment.text}}</text></view>
     <text wx:else class="private-caption">{{selectedMoment.emotion||selectedMoment.place_label||(selectedMoment.intentional_blank?'留一点空白。':'留下这一刻。')}}</text>
-    <text wx:if="{{selectedMoment.companions.length}}" class="private-meta">同行　<text wx:for="{{selectedMoment.companions}}" wx:key="*this">{{item}}　</text></text>
+    <navigator class="private-caption" url="/field/remarks?id={{selectedMoment.id}}&amp;source=own">批注与备注　✎</navigator><text wx:if="{{selectedMoment.companions.length}}" class="private-meta">同行　<text wx:for="{{selectedMoment.companions}}" wx:key="*this">{{item}}　</text></text>
     <text wx:if="{{selectedMoment.emotion&&selectedMoment.text}}" class="private-meta">{{selectedMoment.emotion}}</text>
     <button class="private-disclose" bindtap="toggleFacts">{{detailFacts?'收起记录信息':'时间与原始记录'}}　{{detailFacts?'−':'＋'}}</button>
     <view wx:if="{{detailFacts}}" class="private-facts"><text>{{selectedMoment.precision_label}}　{{selectedMoment.occurred_at||selectedMoment.date_label}}　{{selectedMoment.timezone}}</text><text>记录于 {{selectedMoment.recorded_label||'本机'}}</text><text>{{selectedMoment.paper.label}}</text><text wx:if="{{selectedMoment.original_text&&selectedMoment.original_text!==selectedMoment.text}}" selectable="true">最初留下的话　{{selectedMoment.original_text}}</text></view>

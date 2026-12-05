@@ -1,14 +1,15 @@
 <page-meta page-style="{{appearanceStyle}}"/>
-<view class="mk-frame" style="padding-top:{{safeTop}}px">
+<view class="mk-frame {{railHidden?'rail-hidden':''}}" style="padding-top:{{safeTop}}px">
  <image wx:if="{{assets}}" class="mk-background" src="/market/art/bg.jpg" mode="scaleToFill"/>
  <view class="mk-header" style="padding-right:{{safeRight}}px">
+  <button class="rail-trigger" bindtap="toggleRail" aria-label="{{railHidden?'展开侧栏':'收起侧栏'}}"><view class="rail-glyph"><view/></view></button>
   <image class="mk-brand" wx:if="{{assets}}" src="/market/art/brand.jpg" mode="aspectFit"/>
   <view class="mk-head-tools"><button class="mk-tool" aria-label="搜索本栏目" bindtap="openSearch"><view class="mk-lens"/></button><button class="mk-tool" aria-label="游心 AI" bindtap="assistant"><image src="/market/art/ai.png"/></button><button class="mk-tool" aria-label="设置" bindtap="settings"><image src="/market/art/profile.png"/></button></view>
  </view>
  <scroll-view scroll-x class="mk-x mk-primary"><view class="mk-x-inner"><button wx:for="{{primary}}" wx:key="id" bindtap="axis" data-level="primary" data-id="{{item.id}}" class="mk-tab {{activePrimary===item.id?'mk-on':''}}">{{item.label}}</button></view></scroll-view>
- <scroll-view scroll-x class="mk-x mk-secondary"><view class="mk-x-inner"><button wx:for="{{secondary}}" wx:key="id" bindtap="axis" data-level="secondary" data-id="{{item.id}}" class="mk-tab {{activeSecond===item.id?'mk-on':''}}">{{item.label}}</button></view></scroll-view>
+ <scroll-view wx:if="{{secondary.length}}" scroll-x class="mk-x mk-secondary"><view class="mk-x-inner"><button wx:for="{{secondary}}" wx:key="id" bindtap="axis" data-level="secondary" data-id="{{item.id}}" class="mk-tab {{activeSecond===item.id?'mk-on':''}}">{{item.label}}</button></view></scroll-view>
  <view class="mk-body">
-  <scroll-view scroll-y class="mk-rail"><text class="mk-rail-cap">{{railLabel}}</text><button wx:for="{{rail}}" wx:key="id" bindtap="axis" data-level="rail" data-id="{{item.id}}" class="mk-rail-item {{activeRail===item.id?'mk-chosen':''}}">{{item.label}}</button></scroll-view>
+  <scroll-view scroll-y class="mk-rail" bindtouchstart="railStart" bindtouchend="railFinish"><text class="mk-rail-cap">{{railLabel}}</text><button wx:for="{{rail}}" wx:key="id" bindtap="axis" data-level="rail" data-id="{{item.id}}" class="mk-rail-item {{activeRail===item.id?'mk-chosen':''}}">{{item.label}}</button></scroll-view>
   <scroll-view scroll-y scroll-top="{{scrollTop}}" class="mk-main"><view class="mk-fill">
    <view wx:if="{{error}}" class="mk-warning">{{error}}<button class="mk-link" bindtap="refresh">重试</button></view>
    <block wx:if="{{mine}}">
@@ -26,22 +27,28 @@
     <block wx:elif="{{activeSecond==='plan'}}"><text class="mk-intro">已有的车票和酒店都可以保留，只补上需要的安排。</text><button wx:for="{{customModes}}" wx:key="id" class="mk-offer" bindtap="custom" data-id="{{item.id}}"><image src="{{item.photo}}" mode="aspectFill"/><view><text class="mk-row-name">{{item.title}}</text><text class="mk-small">{{item.sub}}</text></view></button></block>
     <block wx:else><view class="mk-location"><button bindtap="place">{{placeLabel||'选择附近的目的地'}}</button><button class="mk-gps" bindtap="place" data-gps="1">◎ 定位</button></view><block wx:if="{{placeId}}"><button wx:for="{{results}}" wx:key="id" class="mk-offer" bindtap="tapItem" data-id="{{item.id}}"><image src="{{item.photo}}" mode="aspectFill"/><view><text class="mk-kicker">{{item.provider}}</text><text class="mk-row-name">{{item.title}}</text><text class="mk-price">{{item.quote}}</text></view></button><view wx:if="{{!results.length}}" class="mk-empty">这个地点暂无可用服务。</view></block><view wx:else class="mk-empty">定位或选定地点后查看当地的服务与作品。</view></block>
    </block>
-   <block wx:elif="{{lead}}">
+   <block wx:elif="{{lead}}"><view wx:if="{{filterSummary}}" class="mk-rule-row"><text class="mk-small">{{filterSummary}}</text><button class="mk-link" bindtap="clearFilter">清空</button></view>
     <button class="mk-hero" bindtap="tapItem" data-id="{{lead.id}}"><view class="mk-print"><image wx:if="{{assets}}" src="{{lead.photo}}" mode="aspectFit"/><view class="mk-film-shade"/><text class="mk-poster-meta">{{lead.kind}} ─ {{lead.length}}</text><text class="mk-poster-name">{{lead.posterName}}</text><view class="mk-tag"><text>{{lead.priceText}}</text><text class="mk-unit"> 起 / 人</text></view></view><view class="mk-hero-foot"><text class="mk-kicker">{{lead.provider}} 承办</text><text class="mk-row-name">{{lead.title}}</text><text class="mk-small">{{lead.departText}} · {{lead.length}}</text></view></button>
     <block wx:if="{{shelf.length}}"><view class="mk-line-heading"><text>线路书架</text><button class="mk-outline mk-compare" bindtap="compare">比较线路</button></view><view class="mk-grid"><button wx:for="{{shelf}}" wx:key="id" class="mk-jacket" bindtap="tapItem" data-id="{{item.id}}"><view class="mk-print"><image wx:if="{{assets}}" src="{{item.photo}}" mode="aspectFit"/><view class="mk-film-shade"/><text class="mk-poster-meta">{{item.kind}} ─ {{item.length}}</text><text class="mk-poster-name">{{item.posterName}}</text><view class="mk-tag"><text>{{item.priceText}}</text></view></view><view class="mk-imprint"><text>{{item.title}}</text><text class="mk-small">{{item.provider}}</text></view></button></view></block>
    </block>
-   <view wx:elif="{{!loading&&!error}}" class="mk-empty">当前条件下暂无线路。</view>
+   <view wx:elif="{{!loading&&!error}}" class="mk-empty">当前条件下暂无线路。<button bindtap="clearFilter" class="mk-outline">清空筛选</button></view>
    <view wx:if="{{loading}}" class="mk-small">正在读取目录…</view>
   </view></scroll-view>
  </view>
 </view>
 <view wx:if="{{scene}}" class="mk-overlay">
  <view class="mk-scrim" bindtap="close"/>
- <view class="mk-sheet" style="max-height:calc(100vh - {{safeTop+14}}px)">
+ <view class="mk-sheet {{scene==='detail'||scene==='compare'||scene==='filters'||scene==='plan'||scene==='offers'?'mk-sheet-long':''}}" style="max-height:calc(100vh - {{safeTop+14}}px)">
   <view class="mk-handle"/><view class="mk-sheet-head"><button class="mk-back" aria-label="返回" bindtap="back">‹</button><text>{{heading}}</text><button class="mk-back" aria-label="关闭" bindtap="close">×</button></view>
   <scroll-view class="mk-sheet-scroll" scroll-y><view class="mk-paper" bindtouchstart="touchRoute" bindtouchend="releaseRoute">
    <view wx:if="{{sheetError}}" class="mk-warning">{{sheetError}}</view>
    <block wx:if="{{scene==='about'}}"><text class="mk-title">从作品，到行程。</text><view class="mk-fact"><text>先看，再约</text><text>旅拍、妆造和跟拍可先看作品，比较风格、时长和交付。</text></view><view class="mk-fact"><text>一项一项算清楚</text><text>顾问与服务方核对档期，逐项说明包含项目、另计费用和有效期。</text></view><view class="mk-fact"><text>接进已有行程</text><text>只安排一小时，也能和已有住宿、用车一起排入行程。</text></view></block>
+   <block wx:elif="{{scene==='filters'}}">
+    <block wx:if="{{filterMode==='party'}}"><text class="mk-label">出发日期</text><picker mode="date" start="{{today}}" value="{{filterDraft.date}}" data-name="date" bindchange="filterValue"><view class="mk-input">{{filterDraft.date||'不限日期'}}　⌄</view></picker><text class="mk-label">同行人数</text><picker range="{{filterPeople}}" value="{{filterDraft.people}}" data-name="people" bindchange="filterValue"><view class="mk-input">{{filterPeople[filterDraft.people]}}　⌄</view></picker><text class="mk-small">指定人数后，只显示有足够已分配名额的班期。</text></block>
+    <block wx:elif="{{filterMode==='period'}}"><button wx:for="{{filterPeriods}}" wx:key="id" class="mk-select" data-name="period" data-value="{{item.id}}" bindtap="filterValue">{{item.label}} <text>{{filterDraft.period===item.id?'✓':''}}</text></button><text class="mk-label">每份报价上限（元）</text><input class="mk-input" type="digit" data-name="maxPrice" value="{{filterDraft.maxPrice}}" bindinput="filterValue" placeholder="不限"/><text class="mk-label">排列顺序</text><button wx:for="{{filterSorts}}" wx:key="id" class="mk-select" data-name="sort" data-value="{{item.id}}" bindtap="filterValue">{{item.label}} <text>{{filterDraft.sort===item.id?'✓':''}}</text></button></block>
+    <block wx:else><text class="mk-small">「要去」的地点须同时经过，包含「避开」地点的线路会被排除。</text><button wx:if="{{focusRegion}}" class="mk-select" bindtap="filterValue" data-name="region">只看经过{{focusRegion}}的线路 <text>{{filterDraft.region?'✓':''}}</text></button><view wx:for="{{filterGroups}}" wx:key="name" wx:for-item="g"><text class="mk-h2">{{g.name}}</text><view wx:for="{{g.values}}" wx:key="name" class="mk-stop-filter"><text>{{item.name}}</text><button bindtap="filterPlace" class="{{item.mode==='include'?'mk-fsel':''}}" data-name="{{item.name}}" data-mode="{{item.mode==='include'?'':'include'}}">要去</button><button bindtap="filterPlace" class="{{item.mode==='exclude'?'mk-fsel':''}}" data-name="{{item.name}}" data-mode="{{item.mode==='exclude'?'':'exclude'}}">避开</button></view></view></block>
+    <view class="mk-rule-row"><button class="mk-outline" bindtap="clearFilter">清空筛选</button><button class="mk-gold" bindtap="applyFilter">查看线路</button></view>
+   </block>
    <block wx:elif="{{scene==='search'||scene==='offers'}}">
     <input wx:if="{{scene==='search'}}" class="mk-input" placeholder="输入项目、地点或服务方" placeholder-style="color:#aaafa0" bindinput="query" value="{{query}}"/>
     <text wx:if="{{scene==='offers'}}" class="mk-kicker">{{offerPlace}} · {{project.title}}</text>

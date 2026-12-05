@@ -1,4 +1,6 @@
 const m=require('./market-model');
+const side=require('./sidebar');
+const TD=require('./travel-discovery');
 const library=require('./edition-library');
 const api=require('./api');
 const dataset=e=>e.currentTarget.dataset;
@@ -10,12 +12,13 @@ const customModes=[{id:'day',title:'只安排一天',sub:'接送、向导和体�
 module.exports=function market(area){
  const isTour=area==='tour';
  return {
- data:{isMainTab:true,area,isTour,scene:'',activePrimary:isTour?'all':'browse',activeSecond:isTour?'all':'catalog',activeRail:'all',cities:shownCities,customModes,peopleOptions:[1,2,3,4,5,6,7,8],projects:m.catalogue.projects.map(p=>({...p,photo:m.art(p.image)})),hero:0,day:0,series:0,assets:false,safeRight:92,safeTop:22},
+ data:{tourFilter:TD.fresh(),isMainTab:true,area,isTour,scene:'',activePrimary:isTour?'all':'browse',activeSecond:isTour?'all':'catalog',activeRail:'all',cities:shownCities,customModes,peopleOptions:[1,2,3,4,5,6,7,8],projects:m.catalogue.projects.map(p=>({...p,photo:m.art(p.image)})),hero:0,day:0,series:0,assets:false,safeRight:92,safeTop:22},
+ toggleRail:side.toggleRail,railStart:side.railStart,railFinish:side.railFinish,
  load(){return this.onShow()},
  onLoad(){this.stack=[];this.rows=[];this.userKey='';this.setData({safeTop:wx.getWindowInfo?.().statusBarHeight||wx.getSystemInfoSync?.().statusBarHeight||22});const rect=wx.getMenuButtonBoundingClientRect?.();const width=wx.getWindowInfo?.().windowWidth;if(rect&&width)this.setData({safeRight:Math.max(84,width-rect.left+8)});
   if(wx.loadSubpackage)wx.loadSubpackage({name:'market',success:()=>this.setData({assets:true}),fail:()=>this.setData({assets:true})});else this.setData({assets:true});
  },
- onShow(){this.getTabBar?.()?.setData({selected:isTour?2:1,hidden:!!this.data.scene});let key='';try{key=m.scope(area)}catch{}const local=m.edition();if(key!==this.userKey||local!==this.data.local||!this.initialized){this.initialized=true;this.userKey=key;this.rows=[];this.stack=[];this.setData({scene:'',local});this.liveRecords=[];this.rebuild();this.refresh()}else if(!this.data.loading)this.consumeLink()},
+ onShow(){side.sync.call(this);this.getTabBar?.()?.setData({selected:isTour?2:1,hidden:!!this.data.scene});let key='';try{key=m.scope(area)}catch{}const local=m.edition();if(key!==this.userKey||local!==this.data.local||!this.initialized){this.initialized=true;this.userKey=key;this.rows=[];this.stack=[];this.setData({scene:'',local});this.liveRecords=[];this.rebuild();this.refresh()}else if(!this.data.loading)this.consumeLink()},
  async refresh(){const ticket=this.ticket=(this.ticket||0)+1;this.setData({loading:true,error:''});try{const data=this.data.local?m.demo(area):await m.live(area);if(ticket!==this.ticket)return;this.rows=data;this.rebuild();await this.consumeLink()}catch(e){if(ticket===this.ticket){this.setData({error:e.message});const msg=this.directMarketLink||wx.getStorageSync('roamind:market:open');if(msg?.scope===area){if(msg.action==='request'&&!msg.sku)await this.consumeLink();else this.show('unavailable','暂时无法读取目录',{unavailable:e.message,canRetry:true})}}}finally{if(ticket===this.ticket)this.setData({loading:false})}},
  async consumeLink(){
   const direct=this.directMarketLink,msg=direct||wx.getStorageSync('roamind:market:open');if(msg?.scope!==area)return;
@@ -63,7 +66,7 @@ module.exports=function market(area){
  rebuild(){
   const d=this.data,mine=d.activePrimary==='mine',saved=this.userKey?this.state():{records:[],favorites:[]},rows=this.rows||[],cities=this.data.local?shownCities:[...new Set(rows.map(x=>isTour?x.trip:x.city).filter(Boolean))].map(v=>({id:v,label:v}));
   const known=m.catalogue.groups,all=m.pair('all','总览');
-  const primary=isTour?[m.pair('all','全部目的地'),...cities.map(c=>m.pair(c.id,c.label)),m.pair('mine','我的订单')]:m.pairs({browse:'找行家',mine:'我的服务'});
+  const primary=isTour?[m.pair('all','所有区域'),...TD.regions(rows).map(c=>m.pair(c.name,c.name+' ⌄')),m.pair('mine','我的订单')]:m.pairs({browse:'找行家',plan:'行程定制',mine:'我的服务'});
   let secondary,rail,results=[],featured=[],other=[],sectionTitle='';
   if(mine){
    secondary=isTour?[m.pair('all','全部地点'),...cities.map(c=>m.pair(c.id,c.label))]:m.pairs({all:'全部状态',fav:'收藏',requests:'已提交'});
@@ -72,22 +75,33 @@ module.exports=function market(area){
    const favs=!isTour&&d.activeSecond!=='requests'?rows.filter(o=>saved.favorites.includes(o.id)&&(d.activeRail==='all'||o.group===d.activeRail)).map(o=>({...o,favorite:true,stageText:'已收藏'})):[];
    results=[...(d.activeSecond==='fav'?[]:relevant),...favs];sectionTitle=isTour?'我的订单':'我的服务';
   }else if(isTour){
-   let allowed=rows.filter(o=>d.activePrimary==='all'||o.trip===d.activePrimary);
-   secondary=m.pairs({all:'全部时长',multi:'多日',day:'一日',half:'半日',short:'2 小时'}).filter(c=>c.id==='all'||allowed.some(o=>o.lengthKey===c.id));
-   allowed=allowed.filter(o=>d.activeSecond==='all'||o.lengthKey===d.activeSecond);
-   rail=m.pairs({all:'全天',early:'清晨',morning:'上午',afternoon:'午后'}).filter(c=>c.id==='all'||allowed.some(o=>o.hourKey===c.id));results=allowed.filter(o=>d.activeRail==='all'||o.hourKey===d.activeRail);
+   const f=d.tourFilter,period=TD.periods.find(v=>v[0]===f.period);
+   secondary=[m.pair('period',(period?.[1]||'时长')+' ⌄'),m.pair('party',(f.date?m.shortDate(f.date):'出发日期')+' · '+(f.people?f.people+'人':'人数')+' ⌄')];
+   rail=[m.pair('all','全部'),...[...new Set(rows.map(x=>x.kind||'综合线路'))].map(k=>m.pair(k,k))];
+   results=TD.sorted(rows.filter(o=>TD.matches(o,f)),f,o=>o.departures).map(o=>{const dep=o.departures.find(v=>TD.slotMatch(v,f));return (f.date||f.people||f.maxPrice!=='')&&dep?{...o,departText:m.shortDate(dep.start_date)+' 出发',priceText:'¥'+dep.amount}:o});
+
   }else{
-   secondary=m.pairs({catalog:'选项目',nearby:'附近推荐',plan:'行程定制'});rail=[all,...known.map(x=>m.pair(x.id,x.label))];
+   secondary=d.activePrimary==='plan'?[]:m.pairs({catalog:'选项目',nearby:'附近推荐'});rail=[all,...known.map(x=>m.pair(x.id,x.label))];
    const visible=d.projects.filter(p=>d.activeRail==='all'||p.group===d.activeRail),allGroups=d.activeRail==='all';
    featured=allGroups?features.map(key=>find(visible,key)).filter(Boolean):visible;other=allGroups?visible.filter(p=>!features.includes(p.id)):[];
    results=rows.filter(o=>(d.activeRail==='all'||o.group===d.activeRail)&&(!d.placeId||o.city===d.placeId||o.area===d.placeLabel));
    sectionTitle=d.activeSecond==='nearby'?'附近推荐':d.activeSecond==='plan'?'行程定制':(find(known,d.activeRail)?.title||'在地行家');
   }
-  this.setData({primary,secondary,rail,featured,other,results,lead:results[0]||null,shelf:results.slice(1),sectionTitle,mine,cities,hero:0,railLabel:mine?'状态':isTour?'出发':'分类'});
+  this.setData({primary,secondary,rail,featured,other,results,lead:results[0]||null,shelf:results.slice(1),sectionTitle,mine,cities,hero:0,railLabel:mine?'状态':isTour?'主题':'分类',filterSummary:[d.tourFilter.region,d.tourFilter.maxPrice!==''?'¥'+d.tourFilter.maxPrice+'以内':'',...d.tourFilter.include.map(x=>'经过'+x),...d.tourFilter.exclude.map(x=>'避开'+x)].filter(Boolean).join(' · ')});
  },
- axis(e){const {level,id}=dataset(e);if(level==='primary'){this.setData({activePrimary:id,activeRail:'all',activeSecond:isTour||id==='mine'?'all':'catalog'});if(id==='mine')this.loadMine()}else if(level==='secondary')this.setData({activeSecond:id,activeRail:'all'});else this.setData({activeRail:id,...(!isTour&&!this.data.mine?{activeSecond:'catalog'}:{})});this.setData({scrollTop:this.data.scrollTop===0?0.01:0});this.rebuild()},
+ axis(e){const {level,id}=dataset(e);if(isTour&&id!=='mine'&&(level==='primary'||level==='secondary'&&!this.data.mine)){if(this.data.mine){this.setData({activePrimary:'all',activeRail:'all',activeSecond:'all'});this.rebuild()}return this.openFilter(id)}if(isTour&&!this.data.mine&&level==='rail')this.setData({'tourFilter.theme':id==='all'?'':id});if(level==='primary'){this.setData({activePrimary:id,activeRail:'all',activeSecond:isTour||id==='mine'?'all':id==='plan'?'plan':'catalog'});if(id==='mine')this.loadMine()}else if(level==='secondary')this.setData({activeSecond:id,activeRail:'all'});else this.setData({activeRail:id,...(!isTour&&!this.data.mine?{activePrimary:'browse',activeSecond:'catalog'}:{})});this.setData({scrollTop:this.data.scrollTop===0?0.01:0});this.rebuild()},
+ openFilter(id){
+  const options=TD.regions(this.rows),region=options.find(g=>g.name===id),f=this.data.tourFilter,draft={...f,include:[...f.include],exclude:[...f.exclude]};
+  if(region)draft.region=region.name;else if(id==='all')draft.region='';
+  const groups=(region?[region]:options).map(g=>({...g,values:g.values.map(name=>({name,mode:draft.include.includes(name)?'include':draft.exclude.includes(name)?'exclude':''}))}));
+  this.show('filters',id==='party'?'出发日期与人数':id==='period'?'线路时长':'途经地区',{filterMode:id,filterDraft:draft,filterGroups:groups,focusRegion:region?.name||'',filterSorts:[{id:'editorial',label:'目录推荐'},{id:'soon',label:'最近出发'},{id:'price',label:'价格从低到高'}],filterPeriods:TD.periods.map(([key,label])=>({id:key,label})),filterPeople:['人数不限',...Array.from({length:100},(_,i)=>(i+1)+' 人')],today:m.iso(new Date())});
+ },
+ filterValue(e){const {name,value}=dataset(e),val=e.detail?.value??value;if(name==='region')return this.setData({'filterDraft.region':this.data.filterDraft.region?'':this.data.focusRegion});this.setData({['filterDraft.'+name]:name==='people'?Number(val):val})},
+ filterPlace(e){const {name,mode}=dataset(e);this.setData({filterDraft:TD.setPlace(this.data.filterDraft,name,mode),filterGroups:this.data.filterGroups.map(g=>({...g,values:g.values.map(v=>v.name===name?{name,mode}:v)}))})},
+ applyFilter(){const f=this.data.filterDraft;if(f.maxPrice!==''&&(!Number.isFinite(Number(f.maxPrice))||Number(f.maxPrice)<0||Number(f.maxPrice)>10000000))return this.setData({sheetError:'请核对价格上限'});this.dismiss();this.setData({tourFilter:f,activePrimary:f.region||'all',activeRail:f.theme||'all',activeSecond:'all'});this.rebuild()},
+ clearFilter(){this.dismiss();this.setData({tourFilter:TD.fresh(),activePrimary:'all',activeRail:'all',activeSecond:'all'});this.rebuild()},
  async loadMine(){if(this.data.local)return;const token=this.userKey;try{const list=await m.records(area);if(this.userKey!==token)return;this.liveRecords=list;this.rebuild()}catch(e){this.setData({error:e.message})}},
- resetMarketState(){this.stack=[];this.dismiss();this.setData({activePrimary:isTour?'all':'browse',activeSecond:isTour?'all':'catalog',activeRail:'all',scrollTop:this.data.scrollTop===0?0.01:0});this.rebuild()},
+ resetMarketState(){this.setData({tourFilter:TD.fresh()});this.stack=[];this.dismiss();this.setData({activePrimary:isTour?'all':'browse',activeSecond:isTour?'all':'catalog',activeRail:'all',scrollTop:this.data.scrollTop===0?0.01:0});this.rebuild()},
  pickServiceCategory(){this.resetMarketState()},pickTourCategory(){this.resetMarketState()},
  show(scene,heading,data={}){this.stack.push({scene:this.data.scene,heading:this.data.heading,active:this.data.active,project:this.data.project,placeChoices:this.data.placeChoices,offers:this.data.offers,record:this.data.record,day:this.data.day,series:this.data.series,form:this.data.form});this.setData({scene,heading,sheetError:'',sheetBusy:false,canReselect:false,canRetry:false,...data});this.getTabBar?.()?.setData({hidden:true})},
  dismiss(){this.stack=[];this.setData({scene:'',active:null,sheetError:'',playing:false});this.getTabBar?.()?.setData({hidden:false})},
@@ -97,7 +111,7 @@ module.exports=function market(area){
  openSearch(){this.show('search',isTour?'搜索线路':'搜索在地项目',{query:'',matches:this.rows})},
  query(e){const query=e.detail.value;const matches=this.rows.filter(o=>[o.title,o.provider,o.area,o.summary,o.categoryLabel].join(' ').toLowerCase().includes(query.trim().toLowerCase()));this.setData({query,matches})},
  about(){this.show('about','为什么选在地行家')},settings(){wx.navigateTo({url:'/studio-tools/settings'})},assistant(){wx.navigateTo({url:'/pages/assistant/assistant'})},
- place(e){const id=dataset(e).id,project=find(this.data.projects,id);const known=this.data.cities;const choices=known.filter(c=>!project||this.rows.some(o=>o.type===id&&o.city===c.id));this.show('place',project?'为'+project.title+'选地点':'选择位置',{project:project||null,placeQuery:'',placeChoices:choices,allChoices:choices});if(dataset(e).gps)this.locate()},
+ place(e){const id=dataset(e).id;if(id==='custom')return this.custom({currentTarget:{dataset:{id:'full'}}});const project=find(this.data.projects,id);const known=this.data.cities;const choices=known.filter(c=>!project||this.rows.some(o=>o.type===id&&o.city===c.id));this.show('place',project?'为'+project.title+'选地点':'选择位置',{project:project||null,placeQuery:'',placeChoices:choices,allChoices:choices});if(dataset(e).gps)this.locate()},
  placeInput(e){const v=e.detail.value.trim();this.setData({placeQuery:v,placeChoices:this.data.allChoices.filter(c=>c.label.includes(v)||v.includes(c.label))})},
  locate(){if(this.locating)return;this.locating=true;wx.getLocation({type:'gcj02',success:p=>{const options=this.data.placeChoices.filter(o=>Number.isFinite(o.lat));const distance=o=>Math.hypot((o.lat-p.latitude)*111,(o.lon-p.longitude)*98);options.sort((a,b)=>distance(a)-distance(b));if(options[0]&&distance(options[0])<65)this.choosePlaceId(options[0].id);else this.setData({sheetError:'当前位置附近暂无已收录项目。请选择目的地。'})},fail:()=>this.setData({sheetError:'未取得位置，可输入城市或选择下方地点。'}),complete:()=>{this.locating=false}})},
  choosePlace(e){this.choosePlaceId(dataset(e).id)},
@@ -106,13 +120,13 @@ module.exports=function market(area){
   const offers=this.rows.filter(o=>o.type===p.id&&(!id||o.city===id));this.show('offers',p.title,{offers,offerPlace:label||'全部地点'});
  },
  tapItem(e){this.openItem(dataset(e).id)},
- async openItem(id){let o=find(this.rows,id);if(!o){notify('该项目已下架');return}this.show('detail',isTour?'线路详情':o.title,{active:o,day:0,series:0,playing:false,favorite:this.state().favorites.includes(id),totalRoutes:this.rows.length,index:this.rows.indexOf(o)+1});
+ async openItem(id){let o=find(this.rows,id);if(!o){notify('该项目已下架');return}this.show('detail',isTour?'线路详情':o.title,{active:o,day:0,series:0,playing:false,favorite:this.state().favorites.includes(id),totalRoutes:(this.data.results.some(r=>r.id===id)?this.data.results:this.rows).length,index:(this.data.results.some(r=>r.id===id)?this.data.results:this.rows).findIndex(r=>r.id===id)+1});
   if(!o.sample){const key=this.userKey;try{const r=await api.request((isTour?'/tours/':'/experiences/')+encodeURIComponent(id),'GET',null,false);
    if(this.data.active?.id!==id||key!==this.userKey)return;
    if(isTour)this.setData({active:m.liveTour(r.item)});else{const details=r.item.details||{},image=library.mediaUrl(details.image_url,getApp().globalData.apiBase)||o.photo;this.setData({active:{...o,photo:image,gallery:[{photo:image,kind:'photo',title:o.title}],summary:r.item.description||o.summary,duration:r.item.duration_minutes?r.item.duration_minutes+' 分钟':'',includes:details.booking_requirements||'',excludes:details.cancellation_policy||''}})}
   }catch(e){if(this.data.active?.id===id)this.setData({sheetError:e.message})}}
  },
- routeNext(e){const i=(this.rows.findIndex(x=>x.id===this.data.active.id)+Number(dataset(e).step)+this.rows.length)%this.rows.length;this.back();this.openItem(this.rows[i].id)},
+ routeNext(e){const rows=this.data.results.some(o=>o.id===this.data.active.id)?this.data.results:this.rows;const i=(rows.findIndex(x=>x.id===this.data.active.id)+Number(dataset(e).step)+rows.length)%rows.length;this.back();this.openItem(rows[i].id)},
  compare(){const offers=this.data.results;if(offers.length<2)return;this.show('compare','比较线路',{offers,compareOptions:offers.map(o=>o.title),comparison:[offers[0],offers[1]]})},
  pickCompare(e){const old=this.data.comparison.slice(),side=Number(dataset(e).side),o=this.data.offers[Number(e.detail.value)];if(o.id===old[1-side].id)old[1-side]=old[side];old[side]=o;this.setData({comparison:old})},
  touchRoute(e){if(isTour&&this.data.scene==='detail')this.drag=e.touches[0]},
@@ -128,22 +142,34 @@ module.exports=function market(area){
   if(isTour&&!o.departures?.length){notify('当前暂无可订班期');return}
   const draft=prior?.values||this.state().drafts[o.id]||{},today=m.iso(new Date());
   this.submissionKey=prior?.id||draft.key||api.key();this.editingRecord=prior;
-  this.show('form',isTour?'班期与预订':o.type==='custom'?'定制全程':'提交询价',{active:o,step:0,today,inquiryPrefilled:!!prefill,peopleOptions:Array.from({length:Math.max(8,Math.min(100,Number(prefill?.people||draft.people)||1))},(_,i)=>i+1),form:{people:1,rooms:1,dep:0,date:'',end:'',description:'',requirements:'',retained:'',origin:o.area||'',budget:'',extras:[],...draft,...(prefill||{})},extraOptions:this.data.projects.filter(p=>['stay','transfer','guide','photo','experience'].includes(p.id)).map(p=>({...p,checked:(draft.extras||[]).includes(p.id)})),total:o.departures?.[draft.dep||0]?.amount*(draft.people||1)||0});
+  const selectedDep=isTour&&(this.data.tourFilter.date||this.data.tourFilter.people||this.data.tourFilter.maxPrice!=='')?o.departures.findIndex(d=>TD.slotMatch(d,this.data.tourFilter)):-1;
+  const filterPeople=isTour?this.data.tourFilter.people:0;
+  this.show('form',isTour?'班期与预订':o.type==='custom'?'定制全程':'提交询价',{active:o,step:o.type==='custom'?Math.min(2,draft.formStep||0):0,today,inquiryPrefilled:!!prefill,peopleOptions:Array.from({length:(isTour||o.type==='custom'?100:Math.max(8,Math.min(100,Number(prefill?.people||draft.people)||1)))},(_,i)=>i+1),form:{people:1,rooms:1,dep:0,date:'',end:'',description:'',requirements:'',retained:'',origin:o.type==='custom'?'':o.area||'',arrival:'',stops:'',budget:'',extras:[],...draft,...(filterPeople?{people:filterPeople}:{}),...(selectedDep>=0?{dep:selectedDep}:{}),...(prefill||{})},extraOptions:this.data.projects.filter(p=>['stay','transfer','guide','photo','experience'].includes(p.id)).map(p=>({...p,checked:(draft.extras||[]).includes(p.id)})),total:o.departures?.[selectedDep>=0?selectedDep:draft.dep||0]?.amount*(filterPeople||draft.people||1)||0});
  },
- saveDraft(){try{const value=this.state();if(!this.editingRecord)value.drafts[this.data.active.id]={...this.data.form,key:this.submissionKey};m.store(area,value)}catch(e){this.setData({sheetError:e.message})}},
- field(e){const name=dataset(e).field;if(!['people','rooms','dep','date','end','description','requirements','retained','origin','budget'].includes(name))return;let value=e.detail?.value??dataset(e).value;if(name==='people'||name==='rooms')value=Number(value)+1;if(name==='dep')value=Number(value);this.setData({['form.'+name]:value,sheetError:''});const f=this.data.form;this.setData({total:(this.data.active.departures?.[f.dep]?.amount||0)*f.people});this.saveDraft()},
+ saveDraft(){try{const value=this.state();if(!this.editingRecord)value.drafts[this.data.active.id]={...this.data.form,key:this.submissionKey,formStep:this.data.step};m.store(area,value)}catch(e){this.setData({sheetError:e.message})}},
+ field(e){const name=dataset(e).field;if(!['people','rooms','dep','date','end','description','requirements','retained','origin','arrival','stops','budget'].includes(name))return;let value=e.detail?.value??dataset(e).value;if(name==='people'||name==='rooms')value=Number(value)+1;if(name==='dep')value=Number(value);this.setData({['form.'+name]:value,sheetError:''});const f=this.data.form;this.setData({total:(this.data.active.departures?.[f.dep]?.amount||0)*f.people});this.saveDraft()},
  extras(e){this.setData({'form.extras':e.detail.value,extraOptions:this.data.extraOptions.map(p=>({...p,checked:e.detail.value.includes(p.id)}))});this.saveDraft()},
- nextForm(){if(!this.data.form.origin.trim()){this.setData({sheetError:'请输入出发地点'});return}this.setData({step:1,sheetError:''})},prevForm(){this.setData({step:0,sheetError:''})},
+ validateCustom(){
+  const f=this.data.form,day=this.data.active.id==='custom-day',today=this.data.today;
+  if(!f.origin?.trim()||!f.arrival?.trim())return '请填写出发城市和首站抵达地';
+  if(!f.date||f.date<today||!day&&(!f.end||f.end<f.date))return '请选择有效的出发和返回日期';
+  if(!Number.isInteger(Number(f.people))||f.people<1||f.people>100)return '同行人数应为 1 至 100 人';
+  if(f.budget&&(!Number.isFinite(Number(f.budget))||f.budget<0||f.budget>10000000))return '请核对预算上限';return '';
+ },
+ nextForm(){const error=this.validateCustom();if(error){this.setData({step:0,sheetError:error});return}if(this.data.active.id==='custom-day')this.setData({'form.end':this.data.form.date});this.setData({step:Math.min(2,this.data.step+1),sheetError:'',chosenExtras:this.data.extraOptions.filter(o=>this.data.form.extras.includes(o.id)).map(o=>o.title).join('、')});this.saveDraft()},
+ prevForm(){this.setData({step:Math.max(0,this.data.step-1),sheetError:''});this.saveDraft()},
+ customAI(){const error=this.validateCustom();if(error)return this.setData({sheetError:error});this.saveDraft();require('./youxin-start').openTravel(TD.aiContext(this.data.form))},
  async submit(){if(this.data.sheetBusy)return;const f=this.data.form,o=this.data.active,user=this.userKey;if((f.date&&f.date<this.data.today)||(f.end&&f.end<(f.date||this.data.today))){this.setData({sheetError:'请核对开始和结束日期'});return}
  if(!isTour&&o.type==='stay'&&(!f.date||!f.end||f.end<=f.date)){this.setData({sheetError:'请选择入住与退房日期，至少入住一晚'});return}
- if(o.type==='custom'&&!f.requirements.trim()&&!f.description.trim()){this.setData({sheetError:'请填写想去的地方或行程需求'});return}
- if(isTour&&(!o.departures[f.dep]||o.departures[f.dep].remaining!=null&&f.people>o.departures[f.dep].remaining)){this.setData({sheetError:'本班期剩余名额不足，请更改人数或班期'});return}
+ if(o.type==='custom'){const err=this.validateCustom();if(err||this.data.step!==2){this.setData({step:err?0:2,sheetError:err});return}}
+ if(isTour&&(!Number.isInteger(f.people)||f.people<1||f.people>100||!o.departures[f.dep]||o.departures[f.dep].remaining!=null&&f.people>o.departures[f.dep].remaining)){this.setData({sheetError:'本班期剩余名额不足，请更改人数或班期'});return}
  this.setData({sheetBusy:true,sheetError:''});
  try{
  let rec={id:this.submissionKey,itemId:o.id,title:o.title,provider:o.provider,trip:o.trip||o.city,group:o.group||'',area:o.area,stage:'new',stageText:m.status.new,kind:isTour?'booking':'demand',sample:this.data.local,values:{...f},total:this.data.total||0,created:m.iso(new Date())};
+ if(o.type==='custom')rec={...rec,kind:'custom',area:TD.tripPayload(f).destination,title:f.origin+' → '+f.arrival+' 定制行程'};
  if(!this.data.local){
   const body=isTour?{departure_id:o.departures[f.dep].id,people:f.people,notes:f.description}:{service_type:['photo','makeup','charter','transfer','guide','stay','experience'].includes(o.type)?o.type:'experience',description:[o.title,f.requirements,f.description,f.retained,...(f.extras||[])].filter(Boolean).join(' · '),destination:f.origin||o.area,place:o.place||f.origin,people:f.people,service_date:f.date||null,date_end:f.end||null,details:{rooms:f.rooms},...(!o.generic&&o.type!=='custom'?{preferred_sku_id:o.id}:{}),...(f.budget?{budget_cents:Math.round(Number(f.budget)*100)}:{})};
-  if(o.type==='custom'){const result=await api.request('/trip-requests','POST',{destination:f.requirements||f.origin,start_date:f.date||null,end_date:f.end||null,details:{adults:f.people,children:0,wishes:f.requirements,notes:f.description,transport:f.retained,interests:f.extras||[],budget_range:f.budget||'待确定'}},true,false,this.submissionKey);rec={...rec,id:result.item?.id||result.id,stage:'submitted',stageText:'待顾问确认',kind:'custom'}}
+  if(o.type==='custom'){const result=await api.request('/trip-requests','POST',TD.tripPayload(f),true,false,this.submissionKey);rec={...rec,id:result.item?.id||result.id,stage:'submitted',stageText:'待顾问确认',kind:'custom'}}
   else{const result=await api.request(isTour?'/tour-bookings':'/service-demands','POST',body,true,false,this.submissionKey);rec={...rec,id:result.item?.id||result.id,stage:'submitted',stageText:m.status.submitted}}
  }
  if(user!==m.scope(area))throw Error('账号已切换，请回原账号查看');

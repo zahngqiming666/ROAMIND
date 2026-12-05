@@ -61,9 +61,13 @@ window.PhoneCapture = (() => {
     };
     return '<button type="button" class="cs-instrument" data-cs-tool="'+name+'" aria-controls="csMediaPicker" aria-expanded="false"><span class="cs-glyph cs-glyph-'+name+'" aria-hidden="true">'+shapes[name]+'</span><span class="cs-instrument-label">'+label+'</span></button>';
   }
+  function localMinute(stamp) {
+    const d=new Date(stamp);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+  }
+  function allowedTime(stamp,now=Date.now()){return Number.isFinite(stamp)&&stamp<=now&&stamp>=now-7*86400000;}
   function datebar(stamp) {
     const dt=new Date(stamp);
-    return '<div class="cs-date"><strong>'+String(dt.getDate()).padStart(2,'0')+'</strong><div><b>'+dt.getFullYear()+'.'+String(dt.getMonth()+1).padStart(2,'0')+'</b><span>'+new Intl.DateTimeFormat('zh-CN',{weekday:'short'}).format(dt)+' · '+time(dt)+'</span></div></div>';
+    return '<label class="cs-date cs-date-action"><input type="datetime-local" data-cs-time aria-label="修改片刻时间，最近七天" min="'+localMinute(Date.now()-7*86400000)+'" max="'+localMinute(Date.now())+'" value="'+localMinute(stamp)+'"><strong>'+String(dt.getDate()).padStart(2,'0')+'</strong><div><b>'+dt.getFullYear()+'.'+String(dt.getMonth()+1).padStart(2,'0')+'</b><span>'+new Intl.DateTimeFormat('zh-CN',{weekday:'short'}).format(dt)+' · '+time(dt)+'　⌄</span></div></label>';
   }
   function open(c,id) {
     const lib=library(c);
@@ -115,7 +119,7 @@ window.PhoneCapture = (() => {
     }
     const beforeClose=()=>{if(allowClose)return true;leave(()=>{queueMicrotask(()=>c.closeSheet())});return false};
     function markup(){
-      return '<form class="cs-compose" autocomplete="off"><div class="cs-scroll"><div class="cs-top">'+datebar(d.created)+'<button type="button" class="cs-draft-btn" data-cs-drafts>'+icon('draft')+'草稿箱<span data-cs-count></span></button></div>'+
+      return '<form class="cs-compose" autocomplete="off"><div class="cs-scroll"><div class="cs-top">'+datebar(d.eventAt||d.created)+'<button type="button" class="cs-draft-btn" data-cs-drafts>'+icon('draft')+'草稿箱<span data-cs-count></span></button></div>'+
         '<label class="cs-writing"><span class="cs-reader">这一刻的文字</span><textarea name="body" id="pcBody" placeholder="此刻，想记下什么？" aria-label="这一刻的文字" rows="4">'+esc(d.body)+'</textarea></label>'+
         '<div class="cs-proof"></div><div class="cs-media-tools" role="group" aria-label="添加素材">'+Object.entries(names).map(([k,n])=>instrument(k,n)).join('')+'</div>'+
         '<div class="cs-picker" id="csMediaPicker"></div><input hidden type="file" data-cs-file><div class="cs-journey"><div class="cs-journey-line"><label class="cs-trip">'+icon('pin')+'<select aria-label="片刻所属行程" name="trip"></select></label><button type="button" data-cs-new-book aria-controls="csBookFields">＋ 新建行程</button></div><div id="csBookFields" class="cs-journey-fields" hidden></div></div></div>'+
@@ -136,7 +140,7 @@ window.PhoneCapture = (() => {
       const values=d.journeyDraft,visible=Boolean(values)&&d.journeyFormOpen!==false;panel.hidden=!visible;toggle.setAttribute('aria-expanded',String(visible));
       toggle.textContent=visible?'收起':values?'继续新建':'＋ 新建行程';
       if(!visible){panel.replaceChildren();return;}
-      panel.innerHTML='<p>每段行程都是一本手账。片刻会收进你选的那一本。</p><label>行程名称<input data-cs-book-title maxlength="36" placeholder="例如：滇西慢行" value="'+esc(values.title)+'"></label><label>开始日期<input data-cs-book-start type="date" value="'+esc(values.startDate)+'"></label><label>目的地<input data-cs-book-places maxlength="180" placeholder="大理、沙溪、丽江" value="'+esc(values.destinations)+'"></label><div class="cs-journey-confirm"><small>多个地点可用顿号隔开</small><button type="button" data-cs-create-book>创建并选用</button></div><p class="cs-book-error" role="status"></p>';
+      panel.innerHTML='<p>行程用来收集素材，之后可整理成手账。</p><label>行程名称<input data-cs-book-title maxlength="36" placeholder="例如：滇西慢行" value="'+esc(values.title)+'"></label><label>开始日期<input data-cs-book-start type="date" value="'+esc(values.startDate)+'"></label><label>目的地<input data-cs-book-places maxlength="180" placeholder="大理、沙溪、丽江" value="'+esc(values.destinations)+'"></label><div class="cs-journey-confirm"><small>多个地点可用顿号隔开</small><button type="button" data-cs-create-book>创建并选用</button></div><p class="cs-book-error" role="status"></p>';
       const name=panel.querySelector('[data-cs-book-title]'),start=panel.querySelector('[data-cs-book-start]'),places=panel.querySelector('[data-cs-book-places]'),feedback=panel.querySelector('.cs-book-error');
       if(c.journeys?.chooseCover){
         const cover=document.createElement('button'),theme=values.template||'lake';
@@ -165,7 +169,7 @@ window.PhoneCapture = (() => {
       const create=()=>{
         const destinations=c.journeys?.places?.(places.value)||places.value.split(/[，,、；;\n]+/).map(s=>s.trim()).filter(Boolean);
         if(!name.value.trim()||!start.value||!destinations.length){feedback.textContent='请填好行程名称、开始日期和至少一个目的地。';(!name.value.trim()?name:!start.value?start:places).focus();return;}
-        const book=c.journeys?.create({title:name.value.trim(),startDate:start.value,destinations,template:values.template});
+        const book=c.journeys?.create({kind:'plan',title:name.value.trim(),startDate:start.value,destinations,template:values.template});
         if(!book){feedback.textContent='手账未能保存，填写的内容仍在草稿中。';return;}
         delete d.journeyDraft;chooseBook(book);journeyFields();c.toast('已新建行程手账');
       };
@@ -335,6 +339,11 @@ window.PhoneCapture = (() => {
     }
     c.openSheet('记录片刻',markup(),h=>{
       host=h;form=host.querySelector('form');proof=form.querySelector('.cs-proof');notice=form.querySelector('.cs-notice');progress=form.querySelector('.cs-status');files=form.querySelector('[data-cs-file]');picker=form.querySelector('.cs-picker');tripSelect=form.elements.trip;
+      const datetime=form.querySelector('[data-cs-time]');
+      datetime.onchange=()=>{const stamp=new Date(datetime.value).getTime();if(!allowedTime(stamp)){fail('请选择过去七天内的时间');datetime.value=localMinute(d.eventAt||d.created);return;}
+        d.eventAt=stamp;persist(true);const date=new Date(stamp),label=datetime.parentElement;
+        label.querySelector('strong').textContent=String(date.getDate()).padStart(2,'0');label.querySelector('b').textContent=date.getFullYear()+'.'+String(date.getMonth()+1).padStart(2,'0');
+        label.querySelector('span').textContent=new Intl.DateTimeFormat('zh-CN',{weekday:'short'}).format(date)+' · '+time(date)+'　⌄';fail('');};
       const body=form.elements.body;body.setSelectionRange(Math.min(d.cursor||0,body.value.length),Math.min(d.cursor||0,body.value.length));
       body.oninput=()=>{d.body=body.value;d.cursor=body.selectionStart;fail('');persist(true);refreshActions()};
       body.onselect=()=>{if(d.cursor!==body.selectionStart){d.cursor=body.selectionStart;if(content(d))persist()}};
@@ -354,15 +363,16 @@ window.PhoneCapture = (() => {
         if(d.journeyDraft&&d.journeyFormOpen!==false){fail('请先创建行程，或收起新建面板再保存片刻。');return;}
         const book=bookList(c).find(item=>item.id===d.bookId);
         if(d.bookId&&!book){fail('所选手账已不可用，请选择另一本或清空行程。');return;}
-        saving=true;refreshActions();const date=new Date(d.created),first=d.attachments[0];
-        const m={id:'m-'+d.id,createdAt:d.created,type:first?.kind||'text',title:title(d).slice(0,46),body:d.body.trim(),trip:d.trip,place:'',date:day(date)+' '+time(date),attachments:d.attachments.map(a=>({...a}))};
-        if(book){m.bookId=book.id;m.bookTitle=book.title;d.pendingBook=book.id;lib.items[d.id]=d;}
+        if(d.eventAt&&!allowedTime(d.eventAt)){fail('所选时间已超出七天，请在左上角重新选择。');return;}
+        saving=true;refreshActions();const date=new Date(d.eventAt||d.created),first=d.attachments[0];
+        const m={id:'m-'+d.id,createdAt:d.eventAt||d.created,authorName:'我',type:first?.kind||'text',title:title(d).slice(0,46),body:d.body.trim(),trip:d.trip,place:'',date:day(date)+' '+time(date),attachments:d.attachments.map(a=>({...a}))};
+        const appendBook=book&&!c.journeys?.isPlanOnly?.(book);if(book){m.bookId=book.id;m.bookTitle=book.title;if(appendBook)d.pendingBook=book.id;lib.items[d.id]=d;}
         if(first){m.file=first.file;m.poster=first.poster}
         const at=c.store.moments.findIndex(x=>x.id===m.id),previous=c.store.moments[at];
         if(at<0)c.store.moments.unshift(m);else c.store.moments[at]=m;
         if(!book){delete lib.items[d.id];lib.active='';}
         const saved=c.save()!==false;
-        if(!saved||(book&&!c.journeys.addMoment(book.id,m))){
+        if(!saved||(appendBook&&!c.journeys.addMoment(book.id,m))){
           if(at<0)c.store.moments.shift();else c.store.moments[at]=previous;
           delete d.pendingBook;lib.items[d.id]=d;lib.active=d.id;if(saved)c.save();
           saving=false;refreshActions();fail(saved?'未能写入所选手账，片刻仍在草稿中。':'本机未能保存，草稿仍在这里。');return;

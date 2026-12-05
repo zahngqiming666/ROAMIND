@@ -119,7 +119,8 @@
     {
       "root": "pages/companion",
       "pages": [
-        "settings"
+        "settings",
+        "direct"
       ],
       "name": "companion"
     },
@@ -149,6 +150,8 @@
       "root": "field",
       "name": "field",
       "pages": [
+        "shared",
+        "remarks",
         "book"
       ]
     },

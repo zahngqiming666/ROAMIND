@@ -35,7 +35,7 @@ window.CommerceService=(()=>{
   ['shaxi-guide','guide','guide','shaxi','屋檐与木窗导览','沙溪巷口影像室','tourphoto','沙溪古镇','90 分钟','跟当地向导辨认古镇街巷里的屋脊、门廊和木窗。','一次古镇步行讲解','餐食及另行收费的场馆',180,'组',6],
   ['snow-guide','guide','guide','snow','玉湖村山脚散步','玉湖村在地向导','snowpeak','玉湖村口','半日','按同行人的步行能力，协商一段村落慢走路线。','村内半日步行讲解','交通、装备和高山登攀',240,'组',6],
   ['custom-day','custom','custom','dianxi','为旅程补上一天','游心行程顾问','sunset','滇西','单日安排','保留已经订好的安排，补上当天需要的交通、体验或休息时间。','一份单日动线与衔接方案','方案中每项住宿、用车、体验的实际消费',90,'份',12],
-  ['custom-trip','custom','custom','snow','设计一段滇西旅行','游心行程顾问','terrain','丽江及滇西沿线','全程定制','按目的地、日期和预算一起编排多日路线，再逐项核对供给。','一份定制路线与分日预算建议','各项在地服务的实际预订及消费',260,'份',12],
+  ['custom-trip','custom','custom','snow','设计整段旅行','游心行程顾问','terrain','丽江及滇西沿线','全程定制','按目的地、日期和预算一起编排多日路线，再逐项核对供给。','一份定制路线与分日预算建议','各项在地服务的实际预订及消费',260,'份',12],
   ['shaxi-project','project','project','shaxi','沙溪巷口影像室','沙溪巷口影像室','street','沙溪古镇 · 寺登街','到访咨询','在这里安排巷口旅拍、建筑观察，或为小组咨询到访时段。','开放时段、到达方式与接待条件答复','场地、拍摄、团体接待费用另议',0,'次',16]
  ];
  const offers=data.map(([id,group,type,city,title,provider,image,place,duration,summary,includes,excludes,price,unit,capacity])=>({id,group,type,city,title,provider,image,place,duration,summary,includes,excludes,price,unit,capacity}));
@@ -74,14 +74,14 @@ window.CommerceService=(()=>{
   const contents=mine?(ctx?activeRecords(ctx).filter(v=>nav.filter==='all'||v.key===nav.filter):[]):offers;
   const groupsNow=groups.filter(g=>contents.some(e=>e.group===g[0]));
   if(nav[groupKey]!=='all'&&!groupsNow.some(g=>g[0]===nav[groupKey]))nav[groupKey]='all';
-  return {primary:[axis('browse','找行家'),axis('mine','我的服务')],primaryId:mine?'mine':'browse',
-   secondary:mine?Object.entries(filters).filter(([k])=>k==='all'||ctx&&activeRecords(ctx).some(v=>v.key===k)).map(([k,v])=>axis(k,v)):[axis('catalog','选项目'),axis('nearby','附近推荐'),axis('plan','行程定制')],
+  return {primary:[axis('browse','找行家'),axis('plan','行程定制'),axis('mine','我的服务')],primaryId:mine?'mine':nav.mode==='plan'?'plan':'browse',
+   secondary:mine?Object.entries(filters).filter(([k])=>k==='all'||ctx&&activeRecords(ctx).some(v=>v.key===k)).map(([k,v])=>axis(k,v)):nav.mode==='plan'?[]:[axis('catalog','选项目'),axis('nearby','附近推荐')],
    secondaryId:mine?nav.filter:nav.mode,secondaryLabel:mine?'办理状态':'查找方式',railId:nav[groupKey],railLabel:mine?'类型':'分类',
    rail:[axis('all',mine?'全部':'总览'),...groupsNow.map(([id,label])=>axis(id,label))]};
  }
  function select(level,id){
   const tab=ctx?.tab||'browse';
-  if(level==='primary')return id==='mine'?'mine':'browse';
+  if(level==='primary'){if(id!=='mine'){nav.mode=id==='plan'?'plan':'catalog';nav.group='all'}return id==='mine'?'mine':'browse'}
   if(level==='secondary'){nav[tab==='mine'?'filter':'mode']=id;if(tab!=='mine')nav.group='all'}
   if(level==='rail'){nav[tab==='mine'?'mineGroup':'group']=id;if(tab!=='mine')nav.mode='catalog'}
   return tab;
@@ -152,7 +152,7 @@ window.CommerceService=(()=>{
    if(b.hasAttribute('data-svc-about'))benefits(c);
    if(b.matches('[data-svc-place-search],[data-svc-place-gps]'))PlacePicker.open({mode:'catalog',autoLocate:b.hasAttribute('data-svc-place-gps'),focusSearch:b.hasAttribute('data-svc-place-search'),onPick:place=>{nav.catalogPlace=place.id}});
    if(b.dataset.svcProject){
-    const type=b.dataset.svcProject,pref=PlacePicker.current();
+    const type=b.dataset.svcProject,pref=PlacePicker.current();if(type==='custom')return startMode(c,'full');
     const matches=pref&&pref.id===nav.catalogPlace?PlacePicker.homeSites().filter(id=>matching(type,id).length):[];
     if(matches.length===1)locationResults(c,type,matches[0],pref.source);else destination(c,type);
    }
@@ -278,7 +278,7 @@ window.CommerceService=(()=>{
   },back);
  }
  function startMode(c,mode){
-  requestForm(c,itemBy(mode==='day'?'custom-day':'custom-trip'),mode);
+  const id=mode==='day'?'custom-day':'custom-trip';requestForm(c,itemBy(id)||{id,type:'custom',group:'custom',provider:'游心行程顾问',title:mode==='day'?'安排一天':'设计整段旅行',image:'svc-path'},mode);
  }
  const profiles={
   stay:[['specific','房型','双床或大床、希望的房间数'],['extra','入住偏好','安静、楼层或加床需求']],
@@ -293,12 +293,6 @@ window.CommerceService=(()=>{
   project:[['specific','到访目的','开放时间、场地接待或小组合作']],
   custom:[['specific','想去的地方','城市、景点与想做的事'],['extra','已经订好的安排','交通、酒店或必须保留的活动']]
  };
- function extraOptions(city,mode){
-  const options=offers.filter(o=>['stay','transfer','guide','experience','photo','charter'].includes(o.type)&&
-   (o.city===city||mode==='full'&&city==='dianxi'&&o.city==='shaxi'&&['guide','photo'].includes(o.type))&&
-   (mode!=='day'||o.type!=='stay'));
-  return options.map(o=>[o.id,cities[o.city]+(o.type==='experience'?'手作':typeNames[o.type])]);
- }
  function input(d,key,label,placeholder='',type='text',attr=''){
   const control='<input name="'+key+'" type="'+type+'" value="'+esc(d[key]??'')+'" placeholder="'+esc(placeholder)+'" '+attr+'>';
   if(type==='date'||type==='time')return '<label>'+esc(label)+'<span class="mf-native-time" data-empty="'+(!d[key])+'">'+control+'<span aria-hidden="true">'+(type==='date'?'选择日期':'选择时间')+'</span></span></label>';
@@ -306,19 +300,54 @@ window.CommerceService=(()=>{
  }
  const modeField=(label,values)=>'<label>'+esc(label)+'<select name="people">'+values+'</select></label>';
  const days=(d,end)=>{if(!d||!end)return 1;return Math.round((Date.parse(end+'T12:00:00Z')-Date.parse(d+'T12:00:00Z'))/86400000)};
+ function customReceipt(c,r,back){
+  panel(c,'S04','定制需求',r.title,r.city,'<div class="svc-status"><small>本机演示 · 待顾问确认</small><h3>'+esc(r.origin+' → '+r.arrival)+'</h3></div>'+facts([['沿途目的地',r.stops],['出行',r.date+' — '+r.end+' · '+r.people+'人'],['已有安排',r.extra],['偏好',r.notes]])+act('mine','查看我的服务','solid'),h=>h.querySelector('[data-svc-action=mine]').onclick=()=>{c.closeSheet();c.setTab('mine')},back);
+ }
+ function customWizard(c,o,mode,back,record){
+  const key=record?'edit-'+record.id:mode+'/'+o.id,s=state(c),d={origin:'',arrival:'',stops:'',people:1,date:'',end:'',budget:'',notes:'',extra:'',details:[],...record,...s.drafts[key]};
+  const list=projects.filter(p=>['stay','transfer','charter','guide','photo','experience'].includes(p[0]));
+  const options=list.map(([id,title])=>'<label><input type="checkbox" name="details" value="'+id+'" '+(d.details.includes(id)?'checked':'')+'>'+esc(title)+'</label>').join('');
+  const body=formCover(c,o)+'<form class="svc-form tr-custom"><div class="mf-steps"><span>出行</span><span>偏好</span><span>核对</span></div>'+
+   '<section data-step="0"><h3>从哪里出发？</h3>'+input(d,'origin','出发城市','如上海','','required maxlength="60"')+input(d,'arrival','首站抵达地','如昆明','','required maxlength="60"')+
+   input(d,'stops','还想去哪里','如大理、沙溪、丽江，按游览顺序','','maxlength="180"')+
+   '<div class="svc-duo">'+input(d,'date','出发日期','','date','required min="'+today()+'"')+(mode==='day'?'':input(d,'end','返回日期','','date','required min="'+(d.date||today())+'"'))+'</div>'+
+   '<div class="svc-duo">'+input(d,'people','同行人数','','number','required min="1" max="100" step="1"')+input(d,'budget','预算上限（元）','选填','number','min="0" max="10000000" step=".01"')+'</div></section>'+
+   '<section data-step="1"><h3>保留哪些安排？</h3>'+input(d,'extra','已订交通、住宿或活动','可写车次、抵达时刻或酒店','','maxlength="300"')+
+   '<fieldset><legend>需要的在地服务</legend><div class="svc-checks">'+options+'</div></fieldset>'+input(d,'notes','想做的事与偏好','如想在洱海边慢走半天','','maxlength="300"')+'</section>'+
+   '<section data-step="2"><h3>核对定制需求</h3><div data-review-trip-fields></div><button type="button" class="svc-btn" data-trip-ai>请游心建议交通衔接</button><p class="svc-help">游心提供换乘与时间建议。机票、火车票请在相应售票平台购买。</p></section>'+
+   '<div class="mf-nav"><button type="button" class="svc-btn" data-prev>上一步</button><button type="button" class="svc-btn solid" data-next>下一步</button><button type="submit" class="svc-btn solid" data-svc-submit>提交定制需求</button></div></form>';
+  panel(c,'S03','行程定制',o.title,'all',body,h=>{
+   const f=h.querySelector('form'),field=name=>f.elements.namedItem(name);
+   let step=Math.max(0,Math.min(2,d.formStep||0));
+   const read=()=>{const v=Object.fromEntries(new FormData(f));v.people=Number(v.people);v.details=new FormData(f).getAll('details');v.end=mode==='day'?v.date:v.end;return v};
+   function storeDraft(){s.drafts[key]={...read(),formStep:step};c.save()}
+   function show(n){step=n;const v=read();f.querySelectorAll('[data-step]').forEach(el=>{el.hidden=Number(el.dataset.step)!==n});
+    f.querySelectorAll('.mf-steps span').forEach((el,i)=>i===n?el.setAttribute('aria-current','step'):el.removeAttribute('aria-current'));f.querySelector('[data-prev]').hidden=n===0;f.querySelector('[data-next]').hidden=n===2;f.querySelector('[type=submit]').hidden=n!==2;
+    if(n===2)f.querySelector('[data-review-trip-fields]').innerHTML=facts([['出发与抵达',v.origin+' → '+v.arrival],['沿途目的地',v.stops],['日期与人数',v.date+' — '+v.end+' · '+v.people+'人'],['已订安排',v.extra],['在地服务',v.details.map(k=>projects.find(p=>p[0]===k)?.[1]||k).join('、')],['预算上限',v.budget?'¥'+v.budget:''],['偏好',v.notes]]);
+   }
+   function valid(){const v=read();field('origin').setCustomValidity(v.origin.trim()?'':'请输入出发城市');field('arrival').setCustomValidity(v.arrival.trim()?'':'请输入首站抵达地');if(field('end'))field('end').min=v.date||today();
+    const bad=Array.from(f.querySelectorAll('input')).find(el=>!el.validity.valid);if(bad){show(Number(bad.closest('[data-step]').dataset.step));bad.reportValidity();return false}return true}
+   f.noValidate=true;show(step);
+   f.oninput=e=>{e.target.setCustomValidity?.('');const date=e.target.closest('.mf-native-time');if(date)date.dataset.empty=String(!e.target.value);storeDraft()};
+   f.querySelector('[data-prev]').onclick=()=>{show(step-1);storeDraft()};f.querySelector('[data-next]').onclick=()=>{if(valid()){show(step+1);storeDraft()}};
+   f.querySelector('[data-trip-ai]').onclick=()=>{storeDraft();if(typeof Client!=='undefined'&&Client.askTravel)Client.askTravel(TravelDiscovery.aiContext(read()),()=>customWizard(c,o,mode,back,record));else c.toast('请在应用或小程序打开游心，查询本次交通衔接。')};
+   f.onsubmit=e=>{e.preventDefault();if(!valid())return;if(step<2){show(step+1);storeDraft();return}
+    const v=read(),r={...v,id:record?.id||uid(),offerId:o.id,mode,group:'custom',city:v.arrival,title:v.origin+' → '+v.arrival+' 定制行程',stage:'new',created:record?.created||Date.now()};
+    if(typeof Client!=='undefined'&&(!Client.demo||Client.origin)){Client.inquire(o,v,f.querySelector('[type=submit]'));return}
+    if(save(c,st=>{st.requests=[r,...st.requests.filter(x=>x.id!==r.id)];delete st.drafts[key]}))customReceipt(c,r,back);
+   };
+  },back);
+ }
  function requestForm(c,o,mode='single',back,start,record=null){
-  const s=state(c),key=record?'edit-'+record.id:mode+'/'+o.id,custom=o.type==='custom';
-  const initial={people:1,details:[],start:start||'',date:'',end:'',notes:'',city:custom?'dianxi':o.city};
+  if(o.type==='custom')return customWizard(c,o,mode==='day'?'day':'full',back,record);
+  const s=state(c),key=record?'edit-'+record.id:mode+'/'+o.id;
+  const initial={people:1,details:[],start:start||'',date:'',end:'',notes:'',city:o.city};
   const d={...initial,...(record||{}),...s.drafts[key]};if(start)d.start=start;
-  const fields=profiles[o.type],hasEnd=o.type==='stay'||mode==='full';
-  const group=mode==='full'||mode==='day';
+  const fields=profiles[o.type],hasEnd=o.type==='stay';
   const title=record?'补充办理信息':mode==='single'?(inquiryOnly(o)?'咨询项目':'提交询价'):modeNames[mode];
   const rooms=o.type==='stay'?input(d,'rooms','房间数','1','number','min="1" max="8"'):'';
-  const checkOptions=(city,selected)=>extraOptions(city,mode).map(([k,label])=>'<label><input name="details" type="checkbox" value="'+k+'" '+(selected?.includes(k)?'checked':'')+'>'+label+'</label>').join('');
-  const includes=group?'<fieldset><legend>希望顾问帮你安排什么？</legend><div class="svc-checks">'+checkOptions(d.city,d.details)+'</div></fieldset>':'';
-  const location=custom?'<label>出发地<select name="city">'+Object.entries(cities).map(([k,v])=>'<option value="'+k+'" '+(d.city===k?'selected':'')+'>'+v+'</option>').join('')+'</select></label>':'';
   const countLabel=o.type==='stay'?'入住人数':'同行人数';
-  const max=custom?12:o.capacity;
+  const max=o.capacity||8;
   const quantities=Array.from({length:max},(_,i)=>'<option value="'+(i+1)+'" '+(+d.people===i+1?'selected':'')+'>'+(i+1)+' 人</option>').join('');
   const when=hasEnd?'起始日期':'希望日期';
   const dates='<div class="svc-duo">'+input(d,'date',o.type==='stay'?'入住日期':when,'','date','min="'+today()+'"')+
@@ -327,43 +356,18 @@ window.CommerceService=(()=>{
   const professional=fields.map(([field,label,placeholder])=>input(d,field,label,placeholder));
   const notes='<label>其他需求<textarea name="notes" maxlength="300" rows="2" placeholder="还有什么需要提前知道？">'+esc(d.notes)+'</textarea></label>';
   const submit='<button class="svc-btn solid" type="submit" data-svc-submit>'+(record?'保存补充信息':'提交'+(inquiryOnly(o)?'咨询':'需求'))+'</button>';
-  const place=location+(mode==='place'?input(d,'start','所在地点','酒店、民宿或景区'):'');
+  const place=(mode==='place'?input(d,'start','所在地点','酒店、民宿或景区'):'');
   const details=(label,content,open=false)=>'<details class="mf-more" '+(open?'open':'')+'><summary>'+label+'</summary><div>'+content+'</div></details>';
   const foot='<p class="svc-help mf-demo">本机演示 · 提交后可预览顾问回执。</p>';
-  const steps='<div class="mf-steps"><span data-mf-label="0">1　出行计划</span><span data-mf-label="1">2　定制需求</span></div>';
-  const wizard=steps+'<section class="mf-step" data-mf-step="0"><h3 tabindex="-1">这趟旅行，怎么出发？</h3>'+place+dates+sizes+
-   '<button class="svc-btn solid" type="button" data-mf-next>下一步 · 选定制需求</button></section>'+
-   '<section class="mf-step" data-mf-step="1" hidden><h3 tabindex="-1">你想怎样度过这趟旅行？</h3>'+professional[0]+includes+
-   details('已订安排与其他需求',professional.slice(1).join('')+notes,Boolean(d.extra||d.notes))+foot+
-   '<div class="mf-nav"><button class="svc-btn" type="button" data-mf-prev>上一步</button>'+submit+'</div></section>';
   const simple=place+professional[0]+dates+sizes+details('补充偏好与备注',professional.slice(1).join('')+notes,Boolean(d.extra||d.more||d.notes))+foot+submit;
-  const html=formCover(c,o)+'<form class="svc-form">'+(group?wizard:simple)+'</form>';
+  const html=formCover(c,o)+'<form class="svc-form">'+simple+'</form>';
   panel(c,'S03',title,o.title,o.city,html,h=>{
    const f=h.querySelector('form');
-   let step=group&&s.drafts[key]?.formStep===1?1:0;
-   function setStep(index,focus=false){
-    step=index;
-    f.querySelectorAll('[data-mf-step]').forEach((area,i)=>area.hidden=i!==index);
-    f.querySelectorAll('[data-mf-label]').forEach((label,i)=>{if(i===index)label.setAttribute('aria-current','step');else label.removeAttribute('aria-current')});
-    if(focus){h.closest('#ltSheetBody')?.scrollTo(0,0);f.querySelector('[data-mf-step="'+index+'"] h3')?.focus({preventScroll:true})}
-   }
    function reveal(el){
-    const area=el.closest('[data-mf-step]');
-    if(area&&area.hidden)setStep(Number(area.dataset.mfStep));
     const fold=el.closest('details');if(fold)fold.open=true;
    }
-   function keepDraft(){s.drafts[key]={...collect(),formStep:step};c.save()}
-   if(group){
-    setStep(step);
-    f.querySelector('[data-mf-next]').onclick=()=>{
-     const invalid=Array.from(f.querySelectorAll('[data-mf-step="0"] :invalid'))[0];
-     if(invalid){invalid.reportValidity();return}
-     setStep(1,true);keepDraft();
-    };
-    f.querySelector('[data-mf-prev]').onclick=()=>{setStep(0,true);keepDraft()};
-   }
+   function keepDraft(){s.drafts[key]=collect();c.save()}
    f.addEventListener('invalid',e=>reveal(e.target),true);
-   if(f.elements.city)f.elements.city.onchange=()=>{const checked=new FormData(f).getAll('details');f.querySelector('.svc-checks').innerHTML=checkOptions(f.elements.city.value,checked);keepDraft()};
    function collect(){
     const values=new FormData(f),payload={...d};for(const [k,v] of values)if(k!=='details')payload[k]=String(v).trim();
     delete payload.formStep;payload.people=Number(payload.people)||1;payload.rooms=Number(payload.rooms)||1;payload.details=values.getAll('details');
@@ -372,12 +376,11 @@ window.CommerceService=(()=>{
    f.oninput=e=>{const native=e.target.closest('.mf-native-time');if(native)native.dataset.empty=String(!e.target.value);e.target.setCustomValidity?.('');f.elements.specific.setCustomValidity('');if(f.elements.date&&f.elements.end){f.elements.end.setCustomValidity('');f.elements.end.min=f.elements.date.value||today()}keepDraft()};
    f.onsubmit=e=>{
     e.preventDefault();if(!f.reportValidity())return;
-    if(group&&step===0){f.querySelector('[data-mf-next]').click();return}
     const v=collect();
     const warn=(name,msg)=>{const el=f.elements[name];reveal(el);el.setCustomValidity(msg);el.reportValidity()};
     if(!v.specific&&!v.extra&&!v.notes&&!v.details.length&&!v.date&&!v.start){warn('specific','请先补一项需求，方便顾问跟进。');return}
     if(v.date&&v.end&&(days(v.date,v.end)<(o.type==='stay'?1:0)||days(v.date,v.end)>30)){warn('end',o.type==='stay'?'退房日应晚于入住日，跨度不超过 30 天。':'结束日期需在出发后 30 天内。');return}
-    const r={...v,id:record?.id||uid(),offerId:o.id,mode,group:o.group,city:custom?v.city:o.city,title:o.title,stage:'new',created:record?.created||Date.now()};
+    const r={...v,id:record?.id||uid(),offerId:o.id,mode,group:o.group,city:o.city,title:o.title,stage:'new',created:record?.created||Date.now()};
     if(!save(c,data=>{data.requests=[r,...data.requests.filter(x=>x.id!==r.id)];delete data.drafts[key]}))return;
     f.querySelector('[data-svc-submit]').disabled=true;receipt(c,r,back);
     if(c.tab==='mine')c.refresh();

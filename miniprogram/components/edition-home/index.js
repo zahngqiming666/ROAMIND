@@ -1,5 +1,6 @@
 const library=require('../../utils/edition-library');
 const books=require('../../utils/field-books');
+const side=require('../../utils/sidebar');
 const art='/field/';
 const sample=[
  {id:'sunset',kind:'video',date:'2026-11-27',time:'17:42',place:'洱海 · 才村',title:'落日停在洱海',text:'岸边的人站了一会儿。山的颜色一层层淡下去，湖面还在动。',poster:'/components/edition-home/erhai.jpg',duration:'0:07',media:'video',leaf:0},
@@ -19,13 +20,14 @@ Component({
  observers:{'moments,journeys':function(){if(this.readyHome)this.rebuild();}},
  data:{tab:'all',filter:0,slide:0,filters:['全部时间','近7天','近30天','2026年11月'],feed:[],rail:[],plans:[],shelf:[],shelfIndex:-1,city:'选择位置',safeTop:24,menuRight:100,art:false,selectedDay:'',location:false,cityInput:'',audioId:'',playing:'',src:'',error:'',months:[]},
  lifetimes:{attached(){
-  this.readyHome=true;if(wx.getStorageSync('roamind:memory:section')==='shelf'){wx.removeStorageSync('roamind:memory:section');this.setData({tab:'books'});}const info=wx.getWindowInfo?.()||{},menu=wx.getMenuButtonBoundingClientRect?.()||{};
+  this.readyHome=true;side.sync.call(this);if(wx.getStorageSync('roamind:memory:section')==='shelf'){wx.removeStorageSync('roamind:memory:section');this.setData({tab:'books'});}const info=wx.getWindowInfo?.()||{},menu=wx.getMenuButtonBoundingClientRect?.()||{};
   this.setData({safeTop:info.statusBarHeight||24,menuRight:Math.max(88,(info.windowWidth||375)-(menu.left||280)+6),city:wx.getStorageSync('roamind:home:city')||'选择位置'});
   this.temp={id:Date.now().toString(36),files:new Set()};wx.loadSubpackage({name:'field',success:()=>this.setData({art:true})});
   this.refresh();
  },detached(){this.readyHome=false;this.sequence++;this.stop();this.media?.release(this.temp);}},
- pageLifetimes:{show(){if(wx.getStorageSync('roamind:memory:section')==='shelf'){wx.removeStorageSync('roamind:memory:section');this.setData({tab:'books',shelfIndex:-1});}if(this.readyHome)this.refresh();},hide(){this.stop();}},
+ pageLifetimes:{show(){side.sync.call(this);if(wx.getStorageSync('roamind:memory:section')==='shelf'){wx.removeStorageSync('roamind:memory:section');this.setData({tab:'books',shelfIndex:-1});}if(this.readyHome)this.refresh();},hide(){this.stop();}},
  methods:{
+  toggleRail:side.toggleRail,railStart:side.railStart,railFinish:side.railFinish,
   async refresh(){
    const ticket=this.sequence=(this.sequence||0)+1;
    try{const result=await library.fetchFeatured();if(ticket!==this.sequence||!this.readyHome)return;this.feature=result;this.rebuild();}catch(e){if(ticket===this.sequence){this.setData({error:e.message});this.rebuild();}}
@@ -45,7 +47,7 @@ Component({
    shelf=shelf.map(x=>({...x,cover:'/field/edition-'+x.theme+'.jpg',places:(x.places||[]).join(' · ')}));
    if(card)shelf.push({id:'featured',title:card.title,date:demo?'2026-11-26':'',places:card.place,cover:demo?art+'edition-lake.jpg':card.photo});
    if(demo)shelf.push({id:'demo-snow',title:'山野来信',date:'2026-10-17',places:'玉龙雪山 · 蓝月谷',cover:art+'edition-snow.jpg'},{id:'demo-town',title:'古镇的慢信',date:'2026-09-06',places:'沙溪 · 剑川',cover:art+'edition-town.jpg'});
-   const known=new Set(shelf.map(x=>x.id));for(const j of this.data.journeys||[]){if(!known.has(j.id))shelf.push({id:j.id,privateJourney:true,title:j.display_title||j.title,date:j.start_date||'',places:j.destination||'',cover:art+'edition-town.jpg'});}
+   const savedSources=new Set(plans.map(x=>x.source));const rawPlans=(this.data.journeys||[]).filter(j=>!savedSources.has('journey:'+(j.local_id||j.id))).map(j=>({id:j.local_id||j.id,journey:true,title:j.display_title||j.title,startDate:j.start_date||'',destination:j.destination||'',itinerary:{days:[]},count:0}));plans=plans.concat(rawPlans);
    const rail=[...new Set(accepted.map(x=>x.date).filter(Boolean))].map(x=>({date:x,month:Number(x.slice(5,7))+'月',day:x.slice(8,10)}));
    this.setData({feed,rail,filters,months,selectedDay:selector,shelf,plans,card:card?{local:!!card.local,title:card.title,photo:card.photo?.length>800000?'':card.photo}:null,stage:gallery[this.data.slide],railDay:selector||rail[0]?.date||'',ready:true});
   },
@@ -53,13 +55,17 @@ Component({
   choose(e){this.stop();this.setData({tab:e.currentTarget.dataset.key,shelfIndex:-1,selectedDay:''});this.rebuild();wx.pageScrollTo({scrollTop:0,duration:0});},
   filter(e){this.setData({filter:Number(e.currentTarget.dataset.index),selectedDay:''});this.rebuild();},
   day(e){const day=e.currentTarget.dataset.date;this.stop();this.setData({selectedDay:this.data.selectedDay===day?'':day});this.rebuild();wx.pageScrollTo({scrollTop:0,duration:150});},
-  railTouch(e){this.railStart=e.touches?.[0]?.clientY;},railEnd(e){const end=e.changedTouches?.[0]?.clientY;if(this.railStart==null||Math.abs(end-this.railStart)<20)return;const i=this.data.rail.findIndex(x=>x.date===this.data.railDay),next=Math.max(0,Math.min(this.data.rail.length-1,i+Math.round((end-this.railStart)/38)));if(this.data.rail[next])this.day({currentTarget:{dataset:{date:this.data.rail[next].date}}});},
+  railTouch(e){side.railStart.call(this,e);this.dayStart=e.touches?.[0]?.clientY;},railEnd(e){if(side.railFinish.call(this,e))return;const end=e.changedTouches?.[0]?.clientY;if(this.dayStart==null||Math.abs(end-this.dayStart)<20)return;const i=this.data.rail.findIndex(x=>x.date===this.data.railDay),next=Math.max(0,Math.min(this.data.rail.length-1,i+Math.round((end-this.dayStart)/38)));if(this.data.rail[next])this.day({currentTarget:{dataset:{date:this.data.rail[next].date}}});},
   pageSwipe(e){this.swipe=e.changedTouches[0];},endSwipe(e){if(!this.swipe)return;const x=e.changedTouches[0].clientX-this.swipe.clientX,y=e.changedTouches[0].clientY-this.swipe.clientY;if(Math.abs(x)>45&&Math.abs(x)>Math.abs(y)*1.2)this.move(x<0?1:-1);},
   shift(e){this.move(Number(e.currentTarget.dataset.by));},move(n){this.stop();const i=(this.data.slide+n+gallery.length)%gallery.length;this.setData({slide:i,stage:gallery[i]});},
   selectShelf(e){const i=Number(e.currentTarget.dataset.index);this.setData({shelfIndex:i});},
   openBook(e){const id=e.currentTarget.dataset.id||'featured';if(id==='featured'&&this.feature?.card)wx.navigateTo({url:library.bookPath(this.feature.card)});else if(this.data.shelf.find(x=>x.id===id)?.privateJourney)wx.navigateTo({url:'/field/book?journey='+encodeURIComponent(id)});else wx.navigateTo({url:'/field/book?id='+encodeURIComponent(id)});},
-  createBook(){wx.navigateTo({url:'/field/book?create=1'});},openPlan(e){wx.navigateTo({url:'/folio/plan?id='+encodeURIComponent(e.currentTarget.dataset.id)});},
+  createBook(){wx.navigateTo({url:'/field/book?create=1'});},openPlan(e){const d=e.currentTarget.dataset;try{const j=this.data.plans.find(x=>x.id===d.id);if(!j)return;
+   const record=j.journey?library.copy({key:'journey:'+j.id,book:{plan:{title:j.title,destinations:j.destination?[j.destination]:[],itinerary:{days:[{id:'d1',title:j.destination||'出发'}],entries:[]}}}}):j;
+   if(j.journey&&j.startDate&&!record.startDate)library.save(library.scope(),{...record,startDate:j.startDate});wx.navigateTo({url:'/folio/plan?id='+encodeURIComponent(record.id)});
+  }catch(err){wx.showToast({title:err.message,icon:'none'});}},createTrip(){wx.navigateTo({url:'/field/book?create=1&kind=journey'});},
   moment(e){const d=e.currentTarget.dataset;if(d.owned){this.triggerEvent('openmoment',{id:d.id});return;}wx.navigateTo({url:'/folio/read?edition=dianxi&page='+Number(d.leaf||0)});},
+  remarks(e){const d=e.currentTarget.dataset;wx.navigateTo({url:'/field/remarks?id='+encodeURIComponent(d.id)+'&title='+encodeURIComponent(d.title||'旅行片刻')+'&source='+(d.owned?'own':'example')});},
   stop(){this.playerTick=(this.playerTick||0)+1;if(this.audio){this.audio.destroy();this.audio=null;}if(this.readyHome)this.setData({playing:'',src:'',audioId:''});},
   async playOwned(e){
    const row=this.data.feed.find(x=>x.owned&&x.id===e.currentTarget.dataset.id),host=getCurrentPages().slice(-1)[0];

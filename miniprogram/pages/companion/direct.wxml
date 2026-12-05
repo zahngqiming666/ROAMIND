@@ -1,0 +1,10 @@
+<page-meta page-style="{{appearanceStyle}}"/>
+<view class="yx"><view wx:if="{{!enabled}}">请使用「游心 → 对话选项 → 模型与记忆」连接账号网关。</view><block wx:else>
+<view wx:if="{{edit}}" class="section"><text class="title">个人密钥直连</text><text>从微信直接连接供应商。密钥只保留在本次小程序进程内，退出直连页或小程序进程后需要重新输入。</text>
+<picker range="{{labels}}" value="{{index}}" bindchange="pick"><view class="field">{{labels[index]}}　⌄</view></picker>
+<input wx:for="{{nonce}}" wx:key="*this" password bindinput="key" placeholder="{{hasKey?'已设置 · 留空保留':'个人 API Key'}}" maxlength="512" class="field"/>
+<label>模型名称<input value="{{model}}" bindinput="model" class="field" maxlength="100"/></label><label class="toggle">参考本机保存的行程目的地<switch checked="{{scope}}" bindchange="scope"/></label>
+<text class="hint">微信须已允许向所选供应商请求。DeepSeek 使用 api.deepseek.com，千问使用 dashscope.aliyuncs.com（北京按量付费密钥）。</text><button bindtap="save" disabled="{{busy}}">保存并开始</button><button wx:if="{{hasKey}}" bindtap="test" disabled="{{busy}}">测试已保存的连接</button><button wx:if="{{hasKey}}" bindtap="forget">清除个人密钥</button></view>
+<view wx:else class="section"><view class="heading"><text class="title">游心</text><button bindtap="settings">直连设置</button></view><text>{{welcome}}</text><view wx:for="{{turns}}" wx:key="index" class="bubble"><text class="hint">{{item.role==='user'?'你':'游心'}}</text><text selectable>{{item.text}}</text><button wx:if="{{item.role==='assistant'}}" data-index="{{index}}" bindtap="copy">复制</button></view>
+<text wx:if="{{pending}}" selectable>{{stream||'正在生成…'}}</text><textarea class="field" value="{{message}}" bindinput="input" maxlength="1800" placeholder="想去哪里，或想找回哪一程？"/><text class="hint">发送时将问题及必要的对话上下文交给所选供应商。</text><button wx:if="{{busy}}" bindtap="stop">停止生成</button><button wx:else bindtap="send">发送</button><button bindtap="test" disabled="{{busy}}">测试连接</button></view>
+<text class="status">{{status}}</text></block></view>

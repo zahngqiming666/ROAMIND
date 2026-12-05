@@ -43,7 +43,7 @@ window.CommerceTours=(()=>{
   'ridge-story':[{day:1,image:'snowpeak',caption:'从山脚远望玉龙雪山。'}]
  };
  function baseProducts(){
-  const items=[...editions,...LiteTasks.tours.map((p,i)=>({...p,id:p.trip+'-'+(p.variant||'main'),index:i,supplier:{...agencies[p.trip],...shortTerms[p.trip]}}))];
+  const items=[...editions,TravelDiscovery.sampleTour(),...LiteTasks.tours.map((p,i)=>({...p,id:p.trip+'-'+(p.variant||'main'),index:i,supplier:{...agencies[p.trip],...shortTerms[p.trip]}}))];
   return items.map((p,i)=>{const [poster,posterName]=TourPosters.seed(p);return {...structuredClone(p),poster,posterName,featured:i===0,priceUnit:'人',area:p.area||places[p.trip],blocks:structuredClone(sampleBlocks[p.id]||[])}});
  }
  function products(){
@@ -95,9 +95,12 @@ window.CommerceTours=(()=>{
  }
  const narrow=(items,allowed)=>items.filter(x=>x.id==='all'||allowed.has(x.id));
  const valid=(id,items)=>items.some(x=>x.id===id)?id:'all';
+ const TD=TravelDiscovery;
+ let choice=TD.fresh();
+ const themes=rows=>[...new Set(rows.map(p=>p.kind||'综合线路'))];
  function axes(tab){
-  const mine=tab==='mine',s=filter;
-  const primary=[...options({all:'全部目的地',...places}),{id:'mine',label:'我的订单'}];
+  const mine=tab==='mine',s=filter,territories=TD.regions(products());
+  const primary=[{id:'all',label:'所有区域'},...territories.map(g=>({id:g.name,label:g.name+' ⌄'})),{id:'mine',label:'我的订单'}];
   if(mine){
    const rows=saved(),secondary=narrow(options({all:'全部地点',...places}),new Set(rows.map(o=>o.trip)));
    s.minePlace=valid(s.minePlace,secondary);
@@ -106,29 +109,38 @@ window.CommerceTours=(()=>{
    s.mineGroup=valid(s.mineGroup,rail);
    return {primary,primaryId:'mine',secondary,secondaryId:s.minePlace,secondaryLabel:'目的地',rail,railId:s.mineGroup,railLabel:'状态'};
   }
-  const routes=products().filter(p=>s.primary==='all'||p.trip===s.primary);
-  const secondary=narrow(options({all:'全部时长',multi:'多日',day:'一日',half:'半日',short:'2 小时'}),new Set(routes.map(lengthKey)));
-  s.secondary=valid(s.secondary,secondary);
-  const filtered=routes.filter(p=>s.secondary==='all'||lengthKey(p)===s.secondary);
-  const rail=narrow(options({all:'全天',early:'清晨',morning:'上午',afternoon:'午后'}),new Set(filtered.map(hourKey)));
-  s.rail=valid(s.rail,rail);
-  return {primary,primaryId:s.primary,secondary,secondaryId:s.secondary,secondaryLabel:'时长',rail,railId:s.rail,railLabel:'出发'};
+  return {primary,primaryId:choice.region||'all',secondary:[{id:'period',label:(TD.periods.find(p=>p[0]===choice.period)?.[1]||'时长')+' ⌄'},{id:'party',label:(choice.date?shortDate(choice.date):'出发日期')+' · '+(choice.people?choice.people+'人':'人数')+' ⌄'}],
+    secondaryId:'',secondaryLabel:'筛选线路',rail:[{id:'all',label:'全部'},...themes(products()).map(id=>({id,label:id}))],railId:choice.theme||'all',railLabel:'主题'};
+ }
+ function openFilters(mode){
+  const c=ctx,groups=TD.regions(products()),region=groups.find(g=>g.name===mode),d={...choice,include:[...choice.include],exclude:[...choice.exclude]};
+  const options=(list,val)=>list.map(([k,v])=>'<option value="'+clean(k)+'" '+(String(k)===String(val)?'selected':'')+'>'+clean(v)+'</option>').join('');
+  const groupsToShow=region?[region]:groups;
+  const places=groupsToShow.map(g=>'<fieldset><legend>'+clean(g.name)+'</legend>'+g.values.map(p=>'<label class="tr-stop"><span>'+clean(p)+'</span><select data-tr-place="'+clean(p)+'">'+options([['','不限'],['include','要去'],['exclude','避开']],d.include.includes(p)?'include':d.exclude.includes(p)?'exclude':'')+'</select></label>').join('')+'</fieldset>').join('');
+  const geo=mode==='all'||!!region;
+  const body='<form class="svc-form tr-filter">'+(geo?'<p>「要去」的地点须同时经过，包含「避开」地点的线路会被排除。</p>'+(region?'<label><input type="checkbox" name="only" '+'checked'+'> 只看经过'+clean(region.name)+'的线路</label>':'')+places:mode==='period'?'<label>线路时长<select name="period">'+options(TD.periods,d.period)+'</select></label><label>每份报价上限（元）<input name="maxPrice" type="number" min="0" max="10000000" step=".01" placeholder="不限" value="'+clean(d.maxPrice)+'"></label><label>排列顺序<select name="sort">'+options([['editorial','目录推荐'],['soon','最近出发'],['price','价格从低到高']],d.sort)+'</select></label>':'<label>出发日期<input type="date" name="date" min="'+iso(new Date())+'" value="'+clean(d.date)+'"></label><label>同行人数<select name="people">'+options([[0,'不限'],...Array.from({length:100},(_,i)=>[i+1,(i+1)+'人'])],d.people)+'</select></label><small>指定人数后，只显示有足够已分配名额的班期。</small>')+'<div class="mf-nav"><button type="button" class="svc-btn" data-tr-clear>清空筛选</button><button type="submit" class="svc-btn solid">查看线路</button></div></form>';
+  c.openSheet(geo?'途经地区':mode==='period'?'线路时长':'出发日期与人数',body,h=>{
+   const f=h.querySelector('form');f.querySelector('[data-tr-clear]').onclick=()=>{choice=TD.fresh();c.closeSheet();c.refresh()};
+   f.onsubmit=e=>{e.preventDefault();let next={...d};
+    if(geo){next.region=region&&f.elements.only?.checked?region.name:'';f.querySelectorAll('[data-tr-place]').forEach(el=>{next=TD.setPlace(next,el.dataset.trPlace,el.value)})}
+    if(f.elements.period){next.period=f.elements.period.value;next.maxPrice=f.elements.maxPrice.value;next.sort=f.elements.sort.value}
+    if(f.elements.date){next.date=f.elements.date.value;next.people=Number(f.elements.people.value)}
+    choice=next;c.closeSheet();c.refresh();
+   };
+  });
  }
  function select(level,id){
-  if(level==='primary'){
-   if(id==='mine')return 'mine';
-   filter.primary=id;return 'browse';
-  }
-  const mine=ctx?.tab==='mine';
-  if(level==='secondary')filter[mine?'minePlace':'secondary']=id;
-  else if(level==='rail')filter[mine?'mineGroup':'rail']=id;
-  return mine?'mine':'browse';
+  if(level==='primary'&&id==='mine')return 'mine';
+  if(ctx?.tab==='mine'&&level!=='primary'){filter[level==='rail'?'mineGroup':'minePlace']=id;return 'mine'}
+  if(level==='rail')choice.theme=id==='all'?'':id;else queueMicrotask(()=>openFilters(id));
+  return 'browse';
  }
  function mainTitle(title,aside){return '<header class="ct-pagehead"><h1>'+title+'</h1>'+aside+'</header>'}
  function photo(c,p){return '<img src="'+clean(TourPosters.source(c,p))+'" alt="" draggable="false">'}
  const routeStops=p=>p.days?p.days.map(day=>day[1]):p.times.map(stop=>stop[1]);
  function availability(p){
-  const available=departures(p).filter(d=>seats(p,d)>0);
+  const slots=departures(p).filter(d=>seats(p,d)>0),filtered=slots.filter(d=>TD.slotMatch({...d,remaining:d.manual?null:seats(p,d)},choice));
+  const available=choice.date||choice.people||choice.maxPrice!==''?filtered:slots;
   return {first:available[0],rate:available.length?Math.min(...available.map(d=>d.unit)):null};
  }
  const fact=(key,value)=>'<div><dt>'+key+'</dt><dd>'+clean(value)+'</dd></div>';
@@ -142,8 +154,9 @@ window.CommerceTours=(()=>{
  }
  function decorate(p){return {...p,area:p.area||places[p.trip]||p.place,...availability(p)}}
  function visible(){
-  const a=axes('browse');
-  const matches=products().filter(p=>(a.primaryId==='all'||a.primaryId===p.trip)&&(a.secondaryId==='all'||a.secondaryId===lengthKey(p))&&(a.railId==='all'||a.railId===hourKey(p)));
+  const slots=p=>departures(p).map(d=>({...d,remaining:d.manual?null:seats(p,d)}));
+  const matches=products().filter(p=>TD.matches(p,choice,slots(p)));
+  if(choice.sort!=='editorial')return TD.sorted(matches,choice,slots);
   const featured=matches.find(p=>p.featured);
   return featured?[featured,...matches.filter(p=>p.id!==featured.id)]:matches;
  }
@@ -152,7 +165,7 @@ window.CommerceTours=(()=>{
   if(c.tab==='mine'){showMine(c,axes(c.tab));return}
   const items=visible();
   TourPosters.render({host:c.host,art:c.art,routes:items.map(decorate),
-   open:id=>detail(c,product(id)),
+   open:id=>detail(c,product(id),null,choice.date||availability(product(id)).first?.date),reset:()=>{choice=TD.fresh();c.refresh()},summary:[choice.region,choice.maxPrice!==''?'¥'+choice.maxPrice+'以内':'',...choice.include.map(v=>'经过'+v),...choice.exclude.map(v=>'避开'+v),choice.date,choice.people?choice.people+'人':''].filter(Boolean).join(' · '),
    compare:()=>compare(c,items)
   });
   if(selectedId)markSelection(c,selectedId);
@@ -197,7 +210,7 @@ window.CommerceTours=(()=>{
    '<button type="button" class="ct-primary" data-route-action="book" '+(!leading?'disabled':'')+'>'+(unit(p)==='人'?'选班期与人数':'选班期与数量')+'</button></div></div>'+
    '<div class="ct-manual"><p class="ct-provider"><b>'+clean(s.name)+' 承办</b><small>第三方旅行社 · 演示</small></p>'+
    '<section class="ct-plan"><p>'+clean(p.summary)+'</p><h3>行程安排</h3>'+itinerary+'<button type="button" class="ct-link" data-route-action="keep">加入行程安排</button></section>'+
-   (leading?'<p class="ct-slotnote">本班期余 '+seats(p,leading)+' '+countUnit(p)+(minimum(p)>1?'，已报 '+joined(p,leading)+' 人，'+p.minimum+' 人成团':'')+'。</p>':'')+
+   (leading?.manual?'<p class="ct-slotnote">余位由旅行社核实。</p>':leading?'<p class="ct-slotnote">本班期余 '+seats(p,leading)+' '+countUnit(p)+(minimum(p)>1?'，已报 '+joined(p,leading)+' 人，'+p.minimum+' 人成团':'')+'。</p>':'')+
    section('行前与活动安排',facts(fact('强度',s.strength)+fact('适合',s.audience)+fact('集合',p.place)+fact('准备',s.prep)+fact('自由活动','沿途停留时间以领队现场安排为准。')))+
    section('费用与退改',facts(fact('费用含',s.includes)+fact('自理',s.extra)+fact('食宿',p.days?(s.extra||'食宿安排以旅行社说明为准。'):'当日结束，无住宿安排。')+fact('示例条款',s.name+' 本线路合同约定：'+refundTerms(s))))+
    section('签约、收款与服务责任',facts(fact('销售渠道','游心')+fact('签约主体',s.contract||s.name)+fact('履约机构',s.name)+fact('收款 / 退款',s.payee?[s.payee,s.refund].join(' / '):s.name)+fact('售后入口','我的订单 → 退订或联系售后，由游心受理并协同旅行社处理。')))+'</div></div>';
@@ -273,10 +286,11 @@ window.CommerceTours=(()=>{
  }
  function checkout(c,p,back,preferredDate){
   const slots=departures(p),draft=c.store[draftKey][p.id]||{};
-  const start=slots.find(d=>d.date===preferredDate&&seats(p,d)>0)||slots.find(d=>d.date===draft.date&&seats(p,d)>0)||slots.find(d=>seats(p,d)>0);
+  const fits=d=>seats(p,d)>0&&(!choice.people||!d.manual&&seats(p,d)>=choice.people);
+  const start=slots.find(d=>d.date===preferredDate&&fits(d))||slots.find(d=>d.date===draft.date&&fits(d))||slots.find(fits)||slots.find(d=>seats(p,d)>0);
   if(!start){c.toast('当前班期已满。');detail(c,p,back);return}
   const fields=slots.map(d=>{
-   const left=seats(p,d);return '<label class="ct-slot"><input type="radio" name="date" value="'+clean(d.date)+'" '+(d===start?'checked ':'')+(!left?'disabled':'')+'><span><b>'+dateRange(d.date,p.days?.length)+'</b><small>¥'+clean(d.unit)+'/'+unit(p)+' · '+(left?'余 '+left+' '+countUnit(p):'满团')+'</small>'+(minimum(p)>1?'<small>已报 '+joined(p,d)+' / '+p.minimum+' 人成团</small>':'')+'</span></label>';
+   const left=seats(p,d);return '<label class="ct-slot"><input type="radio" name="date" value="'+clean(d.date)+'" '+(d===start?'checked ':'')+(!left?'disabled':'')+'><span><b>'+dateRange(d.date,p.days?.length)+'</b><small>¥'+clean(d.unit)+'/'+unit(p)+' · '+(d.manual?'名额待核实':left?'余 '+left+' '+countUnit(p):'满团')+'</small>'+(minimum(p)>1?'<small>已报 '+joined(p,d)+' / '+p.minimum+' 人成团</small>':'')+'</span></label>';
   }).join('');
   const body='<header class="mf-hero">'+photo(c,p)+'<div><small>'+clean(p.supplier.name)+' · 示例承接方</small><h3>'+clean(p.title)+'</h3><span data-mf-unit></span></div></header><form class="ct-form"><fieldset><legend>选择出发班期</legend><div class="ct-slots">'+fields+'</div></fieldset>'+
    '<label class="ct-inputline">'+(unit(p)==='人'?'同行人数':'预订数量')+'<select name="count" required></select></label><label class="ct-inputstack">给领队的备注 <small>选填</small><textarea name="notes" rows="2" maxlength="250" placeholder="例如同行长辈的步行需要">'+clean(draft.notes||'')+'</textarea></label>'+
@@ -287,7 +301,7 @@ window.CommerceTours=(()=>{
    function current(){return slots.find(d=>d.date===f.elements.date.value)}
    function countOptions(chosen){const max=seats(p,current());selectCount.innerHTML=Array.from({length:max},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+' '+countUnit(p)+'</option>').join('');selectCount.value=String(Math.max(1,Math.min(max,Number(chosen)||1)))}
    function update(){const count=Number(selectCount.value);h.querySelector('[data-mf-unit]').textContent='¥'+amount(current().unit)+' / '+unit(p);f.querySelector('[data-total]').textContent='¥'+amount(current().unit*count);c.store[draftKey][p.id]={date:current().date,count,notes:f.elements.notes.value};c.save()}
-   countOptions(draft.count||1);update();
+   countOptions(choice.people||draft.count||1);update();
    f.onchange=e=>{if(e.target.name==='date')countOptions(selectCount.value);update()};f.elements.notes.oninput=update;
    f.onsubmit=e=>{e.preventDefault();const button=f.querySelector('[type=submit]');if(button.disabled)return;
     const d=current(),count=Number(selectCount.value);if(!d||!Number.isInteger(count)||count<1||count>seats(p,d)){f.querySelector('.ct-feedback').textContent='请按可用余位重新选择人数。';return}
@@ -422,6 +436,6 @@ window.CommerceTours=(()=>{
   }else panel.addEventListener('close',()=>{if(document.querySelector('[data-area=tour][aria-current=true]'))ctx.refresh()},{once:true});
  });
  const baseDepartures=id=>{const p=baseProducts().find(item=>item.id===id);return p?departures(p):[]};
- return {baseProducts,baseDepartures,axes,select,render,search,openItem,resetBrowse(){Object.assign(filter,{primary:'all',secondary:'all',rail:'all',minePlace:'all',mineGroup:'all'})}};
+ return {baseProducts,baseDepartures,axes,select,render,search,openItem,resetBrowse(){choice=TD.fresh();Object.assign(filter,{primary:'all',secondary:'all',rail:'all',minePlace:'all',mineGroup:'all'})}};
 })();
 

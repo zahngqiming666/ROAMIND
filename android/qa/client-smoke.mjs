@@ -28,6 +28,16 @@ try{
  await q.tap('[data-wxf-open]');await screen('12-接收方书页');await q.tap('[data-wxf-play="video"]');await sleep(850);
  console.log('Recipient video:',await q.evaluate('document.querySelector("#wxfReader video").currentTime'));
  await q.tap('[data-wxf-copy]');await screen('13-复制行程回执');await q.tap('[data-wxf-open-own]');await screen('14-我复制的行程');
+ const scroll=await q.evaluate(`(()=>{const pane=main.querySelector('.it-pane'),dock=document.querySelector('#liteDock');
+   const box=pane.getBoundingClientRect(),bar=dock.getBoundingClientRect();
+   return {height:pane.clientHeight,total:pane.scrollHeight,bottom:box.bottom,bar:bar.top,x:(box.left+box.width*.55)*devicePixelRatio,y1:(box.bottom-22)*devicePixelRatio,y2:(box.top+24)*devicePixelRatio};})()`);
+ if(scroll.bottom>scroll.bar+1)throw Error('Copied itinerary extends below the bottom navigation');
+ if(scroll.total>scroll.height+2){
+   const x=String(Math.round(scroll.x+Number(bounds[1])));
+   shell('input','swipe',x,String(Math.round(scroll.y1+Number(bounds[2]))),x,String(Math.round(scroll.y2+Number(bounds[2]))),'350');
+   await sleep(350);
+   if(!await q.evaluate("main.querySelector('.it-pane').scrollTop>0"))throw Error('Copied itinerary did not respond to a vertical swipe');
+ }
  console.log('Copied:',await q.evaluate('({name:main.querySelector("h1")?.textContent,days:main.querySelectorAll("[data-it-day]").length,items:main.querySelectorAll("[data-it-entry]").length})'),q.errors);
  if(q.errors.length)throw Error(q.errors.join('; '));
 }finally{q.close()}
