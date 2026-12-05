@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN" data-ui-theme="dark">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>游心 · 内部界面审查</title>
+ <link rel="stylesheet" href="/mobile-review/ui-colors.css">
+ <link rel="stylesheet" href="/mobile-review/ui-affordances.css">
+ <link rel="stylesheet" href="/mobile-review/ui-feedback.css">
+ <link rel="stylesheet" href="/review.css">
+ <script src="/mobile-review/ui-colors.js" defer></script>
+ <script src="/mobile-review/ui-affordances.js" defer></script>
+ <script src="/miniprogram/utils/journal-design.js" defer></script>
+ <script type="module" src="/review.js"></script>
+</head>
+<body>
+ <a class="skip" href="#main">跳到审查内容</a>
+ <header class="review-header">
+  <div><p class="eyebrow"><span data-icon="compass"></span>游心 · 内部工具</p><h1>让每个状态都说清楚</h1><p id="paletteDescription">颜色、反馈与界面问题，一起留在可复核的记录里。</p></div>
+  <fieldset class="theme-switch"><legend>预览主题</legend><button class="ui-action secondary" type="button" data-theme="dark" aria-pressed="true">深色</button><button class="ui-action secondary" type="button" data-theme="light" aria-pressed="false">浅色</button></fieldset>
+ </header>
+ <nav aria-label="审查栏目"><a href="#states">状态与操作</a><a href="#journals">手账配色</a><a href="#checks">自动检查</a><a href="#records">审查记录</a></nav>
+ <main id="main">
+  <p class="ui-feedback" id="loadStatus" role="status" data-tone="progress">正在读取本仓库的颜色规则…</p>
+  <section id="states" aria-labelledby="statesHeading">
+   <div class="section-title"><div><p class="eyebrow">状态语义</p><h2 id="statesHeading">颜色、文字与图标共同表达</h2></div><span id="themeLabel" class="ui-state" data-tone="info">深色主题</span></div>
+   <p>每种状态都保留明确文字。展开卡片可核对色值、原始对比度和使用含义。</p>
+   <div id="toneCards" class="tone-grid"></div>
+   <article class="component-demo">
+    <div><h3>真实控件与反馈样式</h3><p>这里只演示交互状态，不创建行程、不提交订单，也不向外发送内容。</p></div>
+    <form id="sampleForm">
+     <label for="sampleTitle">演示备注<input class="ui-field" id="sampleTitle" name="title" maxlength="80" value="下次出发，记得慢一点" autocomplete="off"></label>
+     <label for="sampleChoice">演示选项<select class="ui-field" id="sampleChoice"><option>先保存草稿</option><option>稍后继续</option></select></label>
+     <div class="actions"><button class="ui-action" type="submit"><span data-icon="check"></span>演示保存反馈</button><button class="ui-action danger" type="button" id="sampleError"><span data-icon="close"></span>演示失败反馈</button></div>
+     <p role="status" class="ui-feedback" id="sampleStatus" data-tone="info">可以用 Tab 键检查控件的焦点轮廓。</p>
+    </form>
+   </article>
+  </section>
+  <section id="journals" aria-labelledby="journalHeading">
+   <div class="section-title"><div><p class="eyebrow">书页内容</p><h2 id="journalHeading">现有九份手账配色</h2></div></div>
+   <p>直接读取共享的 JournalDesign 配色，分别检查正文、次要文字和强调文字与纸色的对比度。</p>
+   <div id="journalCards" class="journal-grid"></div>
+  </section>
+  <section id="checks" aria-labelledby="checksHeading">
+   <div class="section-title"><div><p class="eyebrow">自动证据</p><h2 id="checksHeading">按原始数值判断</h2></div><label for="checkFilter">检查范围<select class="ui-field" id="checkFilter"><option value="all">全部颜色配对</option><option value="failed">只看未通过</option><option value="base">基础主题</option><option value="tone">语义状态</option><option value="journal">手账配色</option></select></label></div>
+   <div id="auditSummary" class="ui-feedback" role="status" data-tone="info"></div>
+   <p>正文至少 4.5:1，关键控件边界与焦点至少 3:1。展示数字可缩短，是否通过始终使用未四舍五入值。</p>
+   <details class="audit-limits"><summary>检查范围与人工复核</summary><p>这是静态色值检查。真实图片背景、透明叠层、字号、键盘顺序、读屏名称与实际点击范围仍需在真实页面检查。44 CSS 像素是本项目控件目标；颜色检查不会冒充所有页面的无障碍合格证明。</p><p>命令行 <code>npm run ui:audit</code> 还会检查生成 CSS / JS 是否与 token 源文件一致。</p><div id="references"></div></details>
+   <div id="checkRows" class="check-list"></div>
+  </section>
+  <section id="records" aria-labelledby="recordHeading">
+   <div class="section-title"><div><p class="eyebrow">人工复核</p><h2 id="recordHeading">把问题留成下一步</h2></div><button class="ui-action secondary" id="exportRecords" type="button"><span data-icon="up"></span>导出审查 JSON</button></div>
+   <p>记录仅保存在这个审查工具的浏览器存储中，独立于 App 用户资料。备注请填写界面问题与复现步骤，不填写账号、手机号等真实个人资料。</p>
+   <form id="reviewForm" class="review-form">
+    <label for="reviewPage">页面<select class="ui-field" id="reviewPage" name="page" required><option value="">请选择页面</option><option>首页与导航</option><option>在地行家</option><option>精选路线</option><option>片刻</option><option>手账编辑与阅读</option><option>游心 AI</option><option>账号与设置</option><option>内部审查工具</option><option>其他页面</option></select></label>
+    <label for="reviewType">问题类型<select class="ui-field" id="reviewType" name="type" required><option value="">请选择类型</option><option value="contrast">颜色与对比度</option><option value="layout">对齐、拥挤与溢出</option><option value="affordance">按钮、下拉与展开标识</option><option value="feedback">状态、等待与错误反馈</option><option value="navigation">导航与返回路径</option><option value="copy">文字与信息真实性</option><option value="other">其他</option></select></label>
+    <label for="reviewSeverity">严重程度<select class="ui-field" id="reviewSeverity" name="severity" required><option value="">请选择程度</option><option value="blocker">阻断：无法完成任务</option><option value="high">高：误导或易出错</option><option value="medium">中：需要反复操作</option><option value="low">低：视觉与文案微调</option></select></label>
+    <label for="reviewNote" class="note-field">问题与复现步骤<textarea class="ui-field" id="reviewNote" name="note" rows="4" maxlength="2000" placeholder="例如：320px 宽度，进入精选路线后……预期……实际……" required></textarea></label>
+    <button class="ui-action" type="submit"><span data-icon="plus"></span>保存本机审查记录</button>
+    <p id="recordStatus" class="ui-feedback" role="status" data-tone="info">还没有提交这份审查记录。</p>
+   </form>
+   <div class="record-filters"><label for="recordPageFilter">按页面<select class="ui-field" id="recordPageFilter"><option value="">全部页面</option></select></label><label for="recordTypeFilter">按类型<select class="ui-field" id="recordTypeFilter"><option value="">全部类型</option></select></label><label for="recordSeverityFilter">按程度<select class="ui-field" id="recordSeverityFilter"><option value="">全部程度</option></select></label></div>
+   <p id="recordCount" aria-live="polite"></p><div id="recordList" class="record-list"></div>
+  </section>
+ </main>
+ <footer><p>内部维护工具 · 不出现在普通 App 导航中 · 不连接业务 API</p></footer>
+</body>
+</html>

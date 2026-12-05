@@ -84,8 +84,9 @@ window.CommerceService=(()=>{
   return tab;
  }
  function art(c,key){return esc(c.art[key]||c.art.street)}
- const btn=(attr,text,style='')=>'<button type="button" '+attr+' class="svc-btn '+style+'">'+esc(text)+'</button>';
- const act=(key,text,style)=>btn('data-svc-action="'+key+'"',text,style);
+ const icon=(name,size=18)=>window.RoamindUI?.icon(name,size)||'';
+ const btn=(attr,text,style='',symbol='arrow')=>'<button type="button" '+attr+' class="svc-btn '+style+'">'+icon(symbol)+'<span>'+esc(text)+'</span></button>';
+ const act=(key,text,style)=>btn('data-svc-action="'+key+'"',text,style,({inquire:'message',plan:'calendar',fav:'book',share:'up',remove:'close',mine:'tasks',browse:'compass'})[key]||'arrow');
  const facts=rows=>'<dl class="svc-facts">'+rows.filter(r=>r[1]!==null&&r[1]!==undefined&&r[1]!=='').map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>';
  function panel(c,id,title,subject,trip,html,onClick,back){
   c.openSheet(title,'<section class="svc-paper" data-svc-screen="'+id+'" data-review-subject="'+esc(subject)+'" data-review-trip="'+esc(trip||'all')+'">'+html+'</section>',host=>onClick?.(host.querySelector('.svc-paper')),back?{back}:undefined);
@@ -93,9 +94,10 @@ window.CommerceService=(()=>{
  }
  const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
  const uid=()=>crypto.randomUUID?.()||String(Date.now())+String(Math.random()).slice(2,7);
- const refPrice=o=>inquiryOnly(o)||o.type==='custom'?'按需咨询':money(o.price)+' 起 / '+o.unit;
+ const refPrice=o=>inquiryOnly(o)||o.type==='custom'||!Number.isFinite(o.price)?'按需咨询':money(o.price)+' 起 / '+o.unit;
+ const offerImage=(c,o,cls='')=>o.published&&!o.image?'<span class="svc-media-placeholder '+cls+'" aria-label="服务影像待补充">'+icon('compass',28)+'</span>':'<img class="'+cls+'" src="'+art(c,o.image)+'" alt="">';
  function formCover(c,o){
-  return '<header class="mf-hero"><img src="'+art(c,o.id==='custom-trip'?'tour-poster-xizhou':o.image)+'" alt=""><div><small>'+esc(o.provider)+'</small><h3>'+esc(o.title)+'</h3><span>'+esc(o.type==='custom'?'行程 DIY 免费':refPrice(o))+'</span></div></header>';
+  return '<header class="mf-hero">'+offerImage(c,o)+'<div><small>'+esc(o.provider)+'</small><h3>'+esc(o.title)+'</h3><span>'+esc(o.type==='custom'?'行程 DIY 免费':refPrice(o))+'</span></div></header>';
  }
  function save(c,fn){
   const prior=JSON.stringify(state(c));fn(state(c));
@@ -103,7 +105,7 @@ window.CommerceService=(()=>{
   c.store.serviceCommerce=JSON.parse(prior);c.toast('本机未能保存，请重试');return false;
  }
  function productRow(c,o){
-  return '<button data-svc-offer="'+o.id+'" type="button" class="svc-row"><img src="'+art(c,o.image)+'" alt=""><span><small>'+esc((cities[o.city]||o.city)+' · '+typeNames[o.type])+'</small><b>'+esc(o.title)+'</b><em>'+esc(o.provider+' · '+o.duration)+'</em></span><strong>'+esc(refPrice(o))+'</strong></button>';
+  return '<button data-svc-offer="'+o.id+'" type="button" class="svc-row">'+offerImage(c,o)+'<span><small>'+esc((cities[o.city]||o.city)+' · '+typeNames[o.type])+'</small><b>'+esc(o.title)+'</b><em>'+esc(o.provider+' · '+o.duration)+'</em></span><strong>'+esc(refPrice(o))+'</strong></button>';
  }
  const matching=(type,city)=>offers.filter(o=>(!type||o.type===type)&&(!city||o.city===city));
  const scopedOffers=()=>offers.filter(o=>o.type==='custom'||PlacePicker.matchesService(o));
@@ -111,7 +113,7 @@ window.CommerceService=(()=>{
  const featuredProjects=['stay','charter','photo','experience'];
  function projectTile(c,[type,title,sub,image]){
   return '<button type="button" class="svc-project-entry" data-svc-project="'+type+'"><span class="svc-project-photo"><img src="'+art(c,image)+'" alt=""></span>'+
-   '<span class="svc-project-caption"><b>'+esc(title)+'</b><small>'+esc(sub)+'</small></span></button>';
+   '<span class="svc-project-caption"><b>'+esc(title)+icon('arrow',16)+'</b><small>'+esc(sub)+'</small></span></button>';
  }
  function projectDirectory(c,list,overview){
   const featured=overview?featuredProjects.map(projectBy).filter(p=>list.some(item=>item[0]===p[0])):list;
@@ -123,7 +125,7 @@ window.CommerceService=(()=>{
  function localOffer(c,o){
   const picture=o.image;
   return '<button type="button" data-svc-offer="'+o.id+'" class="svc-local-offer">'+
-   '<img class="svc-offer-cover" src="'+art(c,picture)+'" alt=""><span class="svc-local-copy"><small>'+esc(o.provider)+'</small><b>'+esc(o.title)+'</b>'+
+   offerImage(c,o,'svc-offer-cover')+'<span class="svc-local-copy"><small>'+esc(o.provider)+'</small><b>'+esc(o.title)+'</b>'+
    '<span>'+esc(o.includes)+'</span><span class="svc-local-spec"><span>'+esc(o.duration)+'</span><strong>'+esc(refPrice(o))+'</strong></span></span></button>';
  }
  function benefits(c){
@@ -205,6 +207,7 @@ window.CommerceService=(()=>{
   film:['video','svc-atelier','古镇午后','动态分镜样片']
  };
  function galleryItems(o){
+  if(o.published)return o.image?[['image',o.image,o.title,'服务目录提供的影像']]:[];
   const works={photo:['portrait','film','alley'],makeup:['hair','makeup','film'],film:['film','alley','portrait']};
   if(works[o.type])return works[o.type].map(k=>atelier[k]);
   if(o.type==='stay')return [['image','svc-room','院落客房','客房示意'],['image','svc-alley','古镇街巷','周边场景示意']];
@@ -214,6 +217,7 @@ window.CommerceService=(()=>{
  }
  function gallery(c,o,expanded=false){
   const items=galleryItems(o);
+  if(!items.length)return '<section class="svc-gallery svc-gallery-placeholder">'+icon('compass',34)+'<strong>在地服务</strong><span>服务影像待补充</span></section>';
   const pager=items.length>1?'<div class="svc-gallery-nav" aria-label="图片与短片分页"><i aria-live="polite"></i>'+items.map((item,i)=>'<button type="button" data-svc-frame="'+i+'" aria-label="显示第 '+(i+1)+' 项：'+esc(item[2])+'" aria-pressed="'+(i===0)+'"><span></span></button>').join('')+'</div>':'';
   return '<section class="svc-gallery'+(expanded?' is-expanded':'')+'" aria-label="服务影像"><div class="svc-gallery-strip" tabindex="0" aria-label="横向浏览服务影像">'+items.map(([kind,key,title,desc],i)=>{
    const cover=art(c,'svc-alley');
@@ -251,7 +255,7 @@ window.CommerceService=(()=>{
   const html='<article class="svc-dossier" data-svc-detail="'+esc(o.type)+'"><div class="svc-pass">'+gallery(c,o)+'<div class="svc-provider"><span>'+(o.published?'服务方':'示例服务方')+'</span><strong>'+esc(o.provider)+'</strong>'+changePlace+'</div></div>'+
    '<div class="svc-price svc-offer-price"><span><strong>'+esc(price)+'</strong></span>'+act('inquire',booking,'solid')+'</div>'+
    '<div class="svc-detail-spec"><div><small>'+esc(stay?'房型':transport?'用车规格':'服务安排')+'</small><strong>'+esc(o.duration)+'</strong></div><div><small>'+esc(stay?'入住地点':transport?'接送范围':'服务地点')+'</small><strong>'+esc(o.place)+'</strong></div></div>'+
-   '<p class="svc-summary">'+esc(o.summary)+'</p><section class="svc-detail-includes"><h3>费用说明</h3>'+facts([['包含',o.includes],['另计',o.excludes]])+'</section>'+
+   '<p class="svc-summary">'+esc(o.summary)+'</p><section class="svc-detail-includes"><h3>费用说明</h3>'+facts([['包含',o.includes||(o.published?'由服务方在报价中列明':'')],['另计',o.excludes||(o.published?'另行收费项目需事先核对':'')],['适合人群',o.audience],['退改说明',o.cancellationPolicy]])+'</section>'+
    '<div class="svc-actions">'+act('fav',fav?'已收藏':'收藏')+act('plan',plan?'管理行程安排':'加入行程安排')+act('share','分享服务')+'</div><p class="svc-help">'+esc(supplyRole(o))+(o.published?'。':'。此处为本机示例供给，影像含 AI 场景与分镜示意。')+'档期和最终费用由顾问核对后答复。</p></article>';
   panel(c,'S02',o.title,o.title,o.city,html,h=>{wireGallery(h,c,o,restore,mediaIndex,false,i=>{mediaIndex=i});h.onclick=e=>{const key=e.target.closest('[data-svc-action]')?.dataset.svcAction;
    if(key==='change-place')destination(c,o.type,false,false,o.city);
@@ -310,6 +314,17 @@ window.CommerceService=(()=>{
  function customReceipt(c,r,back){
   panel(c,'S04','历史行程需求',r.title,r.city,'<div class="svc-status"><small>历史记录 · 只读保留</small><h3>'+esc(r.origin+' → '+r.arrival)+'</h3></div>'+facts([['沿途目的地',r.stops],['出行',r.date+' — '+r.end+' · '+r.people+'人'],['已有安排',r.extra],['偏好',r.notes],['游心建议',r.advice]])+act('mine','查看我的服务','solid'),h=>h.querySelector('[data-svc-action=mine]').onclick=()=>{c.closeSheet();c.setTab('mine')},back);
  }
+ function historicalReceipt(c,r,back){
+  if(r?.mode==='full'||r?.mode==='day')return customReceipt(c,r,back);
+  const offer=itemBy(r?.offerId),fields=profiles[offer?.type]||[['specific','需求内容'],['extra','补充要求'],['more','其他安排']];
+  const title=r?.title||offer?.title||'历史服务记录';
+  panel(c,'S06','历史服务记录',title,r?.city,'<div class="svc-status"><small>历史记录 · 只读保留</small><h3>'+esc(title)+'</h3></div>'+facts([
+   ['原记录状态',statuses[r.stage]||'本机已保存'],['服务日期',[r.date,r.end].filter(Boolean).join(' — ')],['期望时刻',r.time],['人数',r.people?r.people+' 人':''],['房间数',r.rooms],['地点',r.start||r.place||(cities[r.city]||r.city)],
+   ...fields.map(([key,label])=>[label,r[key]]),['备注',r.notes]
+  ])+'<p class="svc-help">保留这份记录的原始内容。如需继续办理，可重新咨询服务方。</p>'+act('mine','查看我的服务','solid'),h=>{
+   h.querySelector('[data-svc-action=mine]').onclick=()=>{c.closeSheet();c.setTab('mine')};
+  },back||c.closeSheet);
+ }
  function requestForm(c,o,mode='single',back,start,record=null){
   if(o.type==='custom')return startMode(c,mode==='day'?'day':'full');
   const s=state(c),key=record?'edit-'+record.id:mode+'/'+o.id;
@@ -324,7 +339,7 @@ window.CommerceService=(()=>{
   const when=hasEnd?'起始日期':'希望日期';
   const dates='<div class="svc-duo">'+input(d,'date',o.type==='stay'?'入住日期':when,'','date','min="'+today()+'"')+
    (hasEnd?input(d,'end',o.type==='stay'?'退房日期':'结束日期','','date','min="'+(d.date||today())+'"'):input(d,'time','期望时刻','','time'))+'</div>';
-  const sizes='<div class="svc-duo">'+modeField(countLabel,quantities)+(rooms||input(d,'budget','预算上限','元 / 选填','number','min="0" max="9999999"'))+'</div>';
+  const sizes='<div class="svc-duo">'+modeField(countLabel,quantities)+(rooms||input(d,'budget','预算上限','元 / 选填','number','min="0" max="9999999" step="0.01"'))+'</div>';
   const professional=fields.map(([field,label,placeholder])=>input(d,field,label,placeholder));
   const notes='<label>其他需求<textarea name="notes" maxlength="300" rows="2" placeholder="还有什么需要提前知道？">'+esc(d.notes)+'</textarea></label>';
   const submit='<button class="svc-btn solid" type="submit" data-svc-submit>'+(record?'保存补充信息':'提交'+(inquiryOnly(o)?'咨询':'需求'))+'</button>';
@@ -342,7 +357,7 @@ window.CommerceService=(()=>{
    f.addEventListener('invalid',e=>reveal(e.target),true);
    function collect(){
     const values=new FormData(f),payload={...d};for(const [k,v] of values)if(k!=='details')payload[k]=String(v).trim();
-    delete payload.formStep;payload.people=Number(payload.people)||1;payload.rooms=Number(payload.rooms)||1;payload.details=values.getAll('details');
+    delete payload.formStep;payload.people=Number(payload.people)||1;payload.rooms=payload.rooms===''||payload.rooms==null?'':Number(payload.rooms);payload.details=values.getAll('details');
     return payload;
    }
    f.oninput=e=>{const native=e.target.closest('.mf-native-time');if(native)native.dataset.empty=String(!e.target.value);e.target.setCustomValidity?.('');f.elements.specific.setCustomValidity('');if(f.elements.date&&f.elements.end){f.elements.end.setCustomValidity('');f.elements.end.min=f.elements.date.value||today()}keepDraft()};

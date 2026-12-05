@@ -1,8 +1,18 @@
 window.PlanIndex=(()=>{
  const prefsKey='roamind.journey-cover.v1';
  const prefs=()=>{try{return JSON.parse(localStorage.getItem(prefsKey)||'{}')}catch{return {}}};
- const sources=b=>{const ids=new Set((b.pages||[]).map(p=>p.momentId).filter(Boolean));return store.moments.filter(m=>['photo','image','video','live'].includes(m.type)&&(m.bookId===b.id||m.trip===b.id||m.trip===b.trip||ids.has(m.id))).sort((a,b)=>Number(!!b.file)-Number(!!a.file));};
- function cover(b){const items=sources(b),chosen=items.find(m=>m.id===prefs()[b.id])||items.find(m=>m.poster)||items[0];const src=chosen&&(chosen.poster||mediaArt[chosen.cover]);return typeof src==='string'&&/^(?:data:image\/|blob:|\/art\/|\/remote-media\/)/.test(src)?src:'';}
+ const imageSource=item=>{const src=item.poster||mediaArt[item.cover];return typeof src==='string'&&/^(?:data:image\/|blob:|\/art\/|\/remote-media\/)/.test(src)?src:''};
+ function sources(b){
+  if(!b)return [];const ids=new Set((b.pages||[]).map(p=>p.momentId).filter(Boolean)),items=[],seen=new Set();
+  const add=(moment,item,id)=>{if(!['photo','image','video','live'].includes(item.kind||item.type))return;const src=imageSource(item);if(!src)return;const key=moment.id+'/'+(item.file||src);if(seen.has(key))return;seen.add(key);items.push({...item,id,momentId:moment.id,title:item.name||moment.title,src})};
+  for(const m of store.moments){
+   if(!(m.bookId===b.id||m.trip===b.id||b.trip&&m.trip===b.trip||ids.has(m.id)))continue;
+   add(m,m,m.id);
+   for(const [index,attachment] of (m.attachments||[]).entries())add(m,attachment,m.id+'::'+(attachment.id||attachment.file||'attachment-'+index));
+  }
+  return items.sort((a,b)=>Number(!!b.file)-Number(!!a.file));
+ }
+ function cover(b){const items=sources(b),preferred=prefs()[b.id],chosen=items.find(m=>m.id===preferred)||items.find(m=>m.momentId===preferred)||items.find(m=>m.poster)||items[0];return chosen?.src||'';}
  function mount(host,{enter,back,missing}){
   const books=JourneyBooks.list().slice().reverse().sort((a,b)=>Number(!!a.fieldSample)-Number(!!b.fieldSample));
   function create(){return requireSignedIn(()=>{
@@ -27,7 +37,7 @@ window.PlanIndex=(()=>{
   for(const b of host.querySelectorAll('[data-pi-plan]'))b.onclick=()=>enter(b.dataset.piPlan);
   for(const b of host.querySelectorAll('[data-pi-share]'))b.onclick=()=>RoamindShare.open({kind:'journey',id:b.dataset.piShare});
   for(const b of host.querySelectorAll('[data-pi-remind]'))b.onclick=()=>RoamindReminders.open({journeyId:b.dataset.piRemind});
-  for(const b of host.querySelectorAll('[data-pi-cover]'))b.onclick=()=>{const book=JourneyBooks.get(b.dataset.piCover),items=sources(book).filter(m=>m.poster||mediaArt[m.cover]);openSheet('选择行程首图','<div class="pi-cover-grid">'+items.map(m=>'<button type="button" data-cover-moment="'+clean(m.id)+'"><img alt="" src="'+clean(m.poster||mediaArt[m.cover])+'"><span>'+clean(m.title)+'</span></button>').join('')+'</div>',h=>{h.onclick=e=>{const x=e.target.closest('[data-cover-moment]');if(!x)return;try{localStorage.setItem(prefsKey,JSON.stringify({...prefs(),[book.id]:x.dataset.coverMoment}));mount(host,{enter,back,missing});closeSheet()}catch{toast('首图未保存，请检查本机空间。')}}});};
+  for(const b of host.querySelectorAll('[data-pi-cover]'))b.onclick=()=>{const book=JourneyBooks.get(b.dataset.piCover),items=sources(book);openSheet('选择行程首图','<div class="pi-cover-grid">'+items.map(m=>'<button type="button" data-cover-moment="'+clean(m.id)+'"><img alt="" src="'+clean(m.src)+'"><span>'+clean(m.title||'旅行素材')+'</span></button>').join('')+'</div>',h=>{h.onclick=e=>{const x=e.target.closest('[data-cover-moment]');if(!x)return;try{localStorage.setItem(prefsKey,JSON.stringify({...prefs(),[book.id]:x.dataset.coverMoment}));mount(host,{enter,back,missing});closeSheet()}catch{toast('首图未保存，请检查本机空间。')}}});};
  }
  return {mount,cover};
 })();

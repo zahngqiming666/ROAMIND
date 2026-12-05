@@ -19,7 +19,8 @@ window.ClientPublication=(()=>{
      (hasPlan?'<label><input name="plan" type="checkbox"> 允许朋友复制上列行程安排与服务</label>':'')+
      '<button>整理并查看发布预览</button><p role="status" aria-live="polite"></p></form>',h=>{
        const f=h.querySelector('form');f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('button'),status=f.querySelector('[role=status]');b.disabled=true;
-         const progress=s=>status.textContent=s;
+         const progress=(text,tone='progress')=>{status.textContent=text;status.dataset.tone=tone};
+         progress('正在整理发布预览…');
          try{const edition=await JourneyShare.edition(book,progress);if(!edition.pages.length&&!f.elements.plan?.checked)throw Error('请先添加可分享的书页或选择行程安排。');
            const id=await checksum(JSON.stringify(edition)+String(!!f.elements.plan?.checked));const call=async (path,body,key)=>Client.api(path,body,await op(id,key));
            const journey=(await call('/journeys',{title:book.title,client_id:'folio-'+id.slice(0,36)},'journey')).item;
@@ -40,25 +41,25 @@ window.ClientPublication=(()=>{
            const draft=(await call('/journeys/'+journey.id+(selection.length?'/shares':'/plan/shares'),selection.length?{title:book.title,scope:'link',selection,settings:{location:'full',hide_people:false,hide_time:false,hide_hotels:false,hide_prices:false,include_media:true,confirm_original_unredacted:true,confirm_public_caption:true}}:{title:book.title,scope:'link'},'draft')).item;
            const preview=await call('/journey-shares/'+draft.id+'/preview',{version:draft.version},'preview');
            publishPreview(book,id,preview,planResult,schedule);
-         }catch(err){progress(err.message);b.disabled=false}
+         }catch(err){progress(err.message,'error');b.disabled=false}
        };
      });
  }
  function publishPreview(book,id,preview,plan,schedule){
    openSheet('确认发布','<section class="client-form"><h3>'+clean(preview.view.title)+'</h3><p>'+preview.view.items.map(x=>clean(x.public_caption||x.text||'旅行书页')+' · '+x.media.length+' 份原件').join('<br>')+'</p>'+
      (plan?'<p>可复制的安排<br>'+schedule.stops.map(s=>clean(s.title)).join(' · ')+'</p>':'')+'<button>确认发布并分享</button><p role="status"></p></section>',h=>{
-       const b=h.querySelector('button'),status=h.querySelector('[role=status]');b.onclick=async()=>{b.disabled=true;
+       const b=h.querySelector('button'),status=h.querySelector('[role=status]');b.onclick=async()=>{b.disabled=true;status.dataset.tone='progress';status.textContent='正在发布…';
          const call=async (path,body,key)=>Client.api('/journey-shares/'+preview.item.id+'/'+path,body,await op(id,key));
          try{const result=await call('publish',{version:preview.item.version,preview_hash:preview.preview_hash},'publish');
            if(plan){const p=await call('copy-template/preview',{plan_version:plan.version,selection:{include:['title','destination','timezone'],stop_keys:schedule.stops.map(v=>v.key)}},'plan-preview');
              await call('copy-template/allow',{template_id:p.item.id,version:p.item.version,preview_hash:p.preview_hash,confirm_public_plan:true},'allow');
            }
-           const url=new URL(result.url,Client.origin).href;status.textContent='已发布。撤销链接后，朋友无法继续访问。';
+           const url=new URL(result.url,Client.origin).href;status.dataset.tone='success';status.textContent='已发布。撤销链接后，朋友无法继续访问。';
            localStorage.setItem('roamind.last-share.'+book.id,JSON.stringify({id:result.item.id,url}));
-           b.textContent='转发到微信或其他应用';b.disabled=false;b.onclick=()=>Client.share(url).catch(e=>toast(e.message));
-           const revoke=document.createElement('button');revoke.textContent='撤销这个链接';revoke.onclick=async()=>{try{const state=await Client.api('/journey-shares/'+result.item.id);await Client.api('/journey-shares/'+result.item.id+'/revoke',{version:state.item.version});status.textContent='已撤销';revoke.remove();b.disabled=true;localStorage.removeItem('roamind.last-share.'+book.id)}catch(e){status.textContent=e.message}};h.querySelector('section').append(revoke);
+           b.textContent='转发到微信或其他应用';b.disabled=false;b.onclick=()=>Client.share(url).catch(e=>toast(e.message,undefined,'error'));
+           const revoke=document.createElement('button');revoke.textContent='撤销这个链接';revoke.onclick=async()=>{status.dataset.tone='progress';status.textContent='正在撤销链接…';try{const state=await Client.api('/journey-shares/'+result.item.id);await Client.api('/journey-shares/'+result.item.id+'/revoke',{version:state.item.version});status.dataset.tone='neutral';status.textContent='已撤销';revoke.remove();b.disabled=true;localStorage.removeItem('roamind.last-share.'+book.id)}catch(e){status.dataset.tone='error';status.textContent=e.message}};h.querySelector('section').append(revoke);
            await Client.share(url);
-         }catch(err){status.textContent=err.message;b.disabled=false}
+         }catch(err){status.dataset.tone='error';status.textContent=err.message;b.disabled=false}
        };
      });
  }

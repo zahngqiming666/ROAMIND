@@ -6,6 +6,34 @@ var JournalEditor=(()=>{
  const uid=()=>crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const action=(key,label,cls='')=>'<button type="button" class="jr-button '+cls+'" data-jr="'+key+'">'+label+'</button>';
+ function setFeedback(element,text,tone){if(!element)return;element.textContent=text;element.dataset.tone=tone;element.dataset.error=String(tone==='error')}
+ function confirmLeave({title,message,save,draft,discard,isCurrent=()=>true}){
+  const focus=document.activeElement,layer=document.createElement('dialog'),heading='jrLeave-'+uid();
+  layer.className='jr-exit-confirm jr-leave-dialog';layer.setAttribute('aria-labelledby',heading);
+  layer.innerHTML='<div><h3 id="'+heading+'" data-tone="pending">'+esc(title)+'</h3><p data-tone="info">'+esc(message)+'</p><button type="button" data-exit="save" data-tone="pending">保存并退出</button><button type="button" data-exit="draft" data-tone="warning">存为草稿并退出</button><button type="button" data-exit="discard" data-tone="error">不保存，退出</button><button type="button" data-exit="cancel" data-tone="neutral">返回继续编辑</button><p class="ui-status" role="status" data-tone="neutral" aria-live="polite"></p></div>';
+  document.body.append(layer);layer.showModal();
+  return new Promise(resolve=>{
+   let busy=false,done=false;
+   const finish=allowed=>{if(done)return;done=true;layer.close();layer.remove();if(!allowed&&focus?.isConnected)focus.focus({preventScroll:true});resolve(allowed)};
+   layer.addEventListener('cancel',event=>{event.preventDefault();if(!busy)finish(false)});
+   layer.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();if(!busy)finish(false)}});
+   layer.onclick=async event=>{
+    const key=event.target.closest('[data-exit]')?.dataset.exit;if(!key||busy)return;
+    if(key==='cancel'||!isCurrent()){finish(false);return}
+    busy=true;const buttons=[...layer.querySelectorAll('button')],status=layer.querySelector('[role=status]');buttons.forEach(button=>button.disabled=true);setFeedback(status,'','neutral');
+    try{const result=await ({save,draft,discard}[key])();if(result===false||typeof result==='string'){setFeedback(status,typeof result==='string'?result:'未能保存，修改仍在原处。请返回编辑后重试。','error');return}finish(true)}
+    catch(error){setFeedback(status,error.message||'未能完成操作，修改仍在原处。','error')}
+    finally{busy=false;buttons.forEach(button=>button.disabled=false)}
+   };
+   layer.querySelector('[data-exit=save]').focus({preventScroll:true});
+  });
+ }
+ function handleLeaveBack(){
+  const layer=[...document.querySelectorAll('.jr-exit-confirm')].filter(el=>!el.matches('dialog')||el.open).at(-1);
+  if(!layer)return false;
+  const cancel=layer.querySelector('[data-exit=cancel]');if(cancel&&!cancel.disabled)cancel.click();
+  return true;
+ }
  function open(o){
   let book=o.book,page=clone(o.page),fresh=!!o.isNew,index=o.index||0,baseline=JSON.stringify(page),history=[],tool=o.tool||'move',selected='',armed='',noteText='',noteIndex=-1,ink='#365c45';
   let host,canvas,stage,settings,status,saveButton,frame=0,closed=false,busy=false,saved=false,zoom=1,pendingExit=null,exitGranted=false,full=null,gesture=null;
@@ -16,10 +44,10 @@ var JournalEditor=(()=>{
   try{const d=JSON.parse(localStorage.getItem(draftKey));if(d?.page?.id===page.id||fresh&&d?.page?.momentId===page.momentId){page={...d.page,notes:d.page.notes||[],stickers:d.page.stickers||[],strokes:d.page.strokes||[],materials:d.page.materials||[]};tool=o.tool||d.tool||tool;noteText=d.noteText||'';noteIndex=d.noteIndex??-1}}catch{}
   const pendingNote=()=>!!noteText.trim()&&noteText.trim()!==page.notes[noteIndex]?.text;
   const changed=()=>JSON.stringify(page)!==baseline||pendingNote()||fresh&&!!(page.momentId||page.title||page.text||page.materials.length||page.scrap||page.stickers.length||page.notes.length||page.strokes.length);
-  function message(text,error=false){if(status){status.textContent=text;status.dataset.error=String(error)}}
-  function sync(){if(!host)return;const dirty=changed();saveButton.disabled=busy||(!fresh&&!dirty);saveButton.textContent=busy?'正在读取素材…':fresh?'加入手账':dirty?'保存本页':'已保存';host.setAttribute('aria-busy',String(busy));host.querySelector('[data-jr=revert]').disabled=!history.length||busy;host.querySelector('[data-jr-saved]')?.toggleAttribute('hidden',!saved)}
+  function message(text,tone){setFeedback(status,text,tone)}
+  function sync(){if(!host)return;const dirty=changed();saveButton.disabled=busy||(!fresh&&!dirty);saveButton.dataset.tone=busy?'progress':!fresh&&!dirty?'success':'pending';saveButton.textContent=busy?'正在读取素材…':fresh?'加入手账':dirty?'保存本页':'已保存';host.setAttribute('aria-busy',String(busy));host.querySelector('[data-jr=revert]').disabled=!history.length||busy;host.querySelector('[data-jr-saved]')?.toggleAttribute('hidden',!saved)}
   function writeDraft(){if(!changed())return true;try{localStorage.setItem(draftKey,JSON.stringify({version:2,page,tool,noteText,noteIndex,updatedAt:Date.now()}));return true}catch{return false}}
-  function stash(){const ok=writeDraft();if(changed())message(ok?'改动已暂存，保存后写入手账。':'本机空间不足，草稿未能暂存；请保持本页打开。',!ok);sync();return ok}
+  function stash(){const ok=writeDraft();if(changed())message(ok?'改动已暂存，保存后写入手账。':'本机空间不足，草稿未能暂存；请保持本页打开。',ok?'warning':'error');sync();return ok}
   function snapshot(){history.push(clone(page));if(history.length>40)history.shift();sync()}
   function repaint(){if(closed||!canvas?.isConnected)return;o.repaint(canvas,page,selected);syncInspector()}
   function schedule(){if(frame||closed)return;frame=requestAnimationFrame(()=>{frame=0;repaint()})}
@@ -47,13 +75,13 @@ var JournalEditor=(()=>{
    const selectedSticker=selected.startsWith('sticker:')?page.stickers[+selected.split(':')[1]]:null;
    if(tool==='note'&&selected.startsWith('note:')&&!pendingNote()){noteIndex=+selected.split(':')[1];noteText=page.notes[noteIndex]?.text||'';ink=page.notes[noteIndex]?.color||ink}
    if(tool==='words')settings.innerHTML='<label>标题<input name="jrTitle" maxlength="80" value="'+esc(page.title)+'" placeholder="这一页的名字"></label><label>书页文字<textarea name="jrText" rows="3" maxlength="12000" placeholder="把这一刻写下来">'+esc(page.text)+'</textarea></label>';
-   else if(tool==='material')settings.innerHTML='<div class="jr-scrap"><label class="jr-scrap-pick">贴入照片或票根<input type="file" accept="image/*" multiple data-jr-scrap></label>'+action('sampleScrap','贴便笺')+action('sampleSprig','贴压叶')+'</div><p class="jr-hint">可拖入图片。贴入后直接拖动；选中素材即可缩放、旋转。</p><div class="jr-material-list">'+page.materials.map(m=>'<button type="button" data-jr-material="'+esc(m.id)+'">'+esc(m.name||'贴入素材')+'</button>').join('')+'</div>';
+   else if(tool==='material')settings.innerHTML='<div class="jr-scrap"><label class="jr-scrap-pick">贴入照片或票根<input type="file" accept="image/*" multiple data-jr-scrap></label>'+action('sampleScrap','贴便笺')+action('sampleSprig','贴压叶')+'</div><p class="jr-hint" data-tone="info">可拖入图片。贴入后直接拖动；选中素材即可缩放、旋转。</p><div class="jr-material-list">'+page.materials.map(m=>'<button type="button" data-jr-material="'+esc(m.id)+'">'+esc(m.name||'贴入素材')+'</button>').join('')+'</div>';
    else if(tool==='layout')settings.innerHTML='<div class="jr-choices jr-layout-choices" role="group" aria-label="九种排版样式">'+Object.entries(JournalDesign.layouts).map(([key,s])=>'<button type="button" data-jr-layout="'+key+'" aria-pressed="'+(page.layout===key)+'"><canvas width="96" height="120" data-jr-choice-proof="'+key+'" aria-hidden="true"></canvas><span>'+s.name+'</span><small>'+s.note+'</small></button>').join('')+'</div>';
-   else if(tool==='theme')settings.innerHTML='<div class="jr-theme-choices" role="group" aria-label="九种页面颜色">'+Object.entries(JournalDesign.pageThemes).map(([key,t])=>'<button type="button" data-jr-theme="'+key+'" aria-pressed="'+(page.colorTheme===key)+'"><i style="background:'+t.paper+';color:'+t.ink+';border-color:'+t.accent+'">字</i><span>'+t.name+'</span></button>').join('')+'</div><p class="jr-hint">颜色只改变本页纸面与印字，不改变原始照片。</p>';
-   else if(tool==='stamp')settings.innerHTML='<div class="jr-palette" role="group" aria-label="九种装饰">'+Object.entries(JournalDesign.widgets).map(([key,s])=>'<button type="button" data-jr-sticker="'+key+'" aria-pressed="'+(armed===key)+'"><canvas data-jr-decor-proof="'+key+'" width="128" height="128" aria-hidden="true"></canvas><span>'+s.name+'</span></button>').join('')+'</div><p class="jr-hint">'+(armed?'轻点书页放下装饰，也可按住拖到位置。':'选择装饰后放到书页；点选页上的装饰可改字。')+'</p>'+(selectedSticker?'<div class="jr-stamp-fields">'+JournalDesign.widgets[selectedSticker.type].fields.map(([key,label,max])=>'<label>'+label+'<input data-stamp-field="'+key+'" maxlength="'+max+'" value="'+esc(JournalDesign.widget(selectedSticker.type,selectedSticker.fields,book.destinations).fields[key])+'"></label>').join('')+'</div>':'');
-   else if(tool==='note')settings.innerHTML='<label>页边旁注<input data-jr-marginal maxlength="120" value="'+esc(noteText)+'" placeholder="写好后点书页放下"></label>'+palette()+'<p class="jr-hint">放下后可以拖动、缩放和旋转。</p>';
-   else if(tool==='draw')settings.innerHTML=palette()+'<p class="jr-hint">用手指或笔在书页上画，松手完成一笔。双指缩放页面。</p>';
-   else settings.innerHTML='<p class="jr-hint">直接拖动照片、票根、旁注与装饰。双指缩放；空白处拖动平移画布。</p>';
+   else if(tool==='theme')settings.innerHTML='<div class="jr-theme-choices" role="group" aria-label="九种页面颜色">'+Object.entries(JournalDesign.pageThemes).map(([key,t])=>'<button type="button" data-jr-theme="'+key+'" aria-pressed="'+(page.colorTheme===key)+'"><i style="background:'+t.paper+';color:'+t.ink+';border-color:'+t.accent+'">字</i><span>'+t.name+'</span></button>').join('')+'</div><p class="jr-hint" data-tone="info">颜色只改变本页纸面与印字，不改变原始照片。</p>';
+   else if(tool==='stamp')settings.innerHTML='<div class="jr-palette" role="group" aria-label="九种装饰">'+Object.entries(JournalDesign.widgets).map(([key,s])=>'<button type="button" data-jr-sticker="'+key+'" aria-pressed="'+(armed===key)+'"><canvas data-jr-decor-proof="'+key+'" width="128" height="128" aria-hidden="true"></canvas><span>'+s.name+'</span></button>').join('')+'</div><p class="jr-hint" data-tone="info">'+(armed?'轻点书页放下装饰，也可按住拖到位置。':'选择装饰后放到书页；点选页上的装饰可改字。')+'</p>'+(selectedSticker?'<div class="jr-stamp-fields">'+JournalDesign.widgets[selectedSticker.type].fields.map(([key,label,max])=>'<label>'+label+'<input data-stamp-field="'+key+'" maxlength="'+max+'" value="'+esc(JournalDesign.widget(selectedSticker.type,selectedSticker.fields,book.destinations).fields[key])+'"></label>').join('')+'</div>':'');
+   else if(tool==='note')settings.innerHTML='<label>页边旁注<input data-jr-marginal maxlength="120" value="'+esc(noteText)+'" placeholder="写好后点书页放下"></label>'+palette()+'<p class="jr-hint" data-tone="info">放下后可以拖动、缩放和旋转。</p>';
+   else if(tool==='draw')settings.innerHTML=palette()+'<p class="jr-hint" data-tone="info">用手指或笔在书页上画，松手完成一笔。双指缩放页面。</p>';
+   else settings.innerHTML='<p class="jr-hint" data-tone="info">直接拖动照片、票根、旁注与装饰。双指缩放；空白处拖动平移画布。</p>';
    for(const c of settings.querySelectorAll('[data-jr-choice-proof]'))o.draw(c,book,JournalDesign.applyLayout(page,c.dataset.jrChoiceProof,book.destinations),index,144);
    for(const c of settings.querySelectorAll('[data-jr-decor-proof]')){const ctx=c.getContext('2d');ctx.scale(128/160,128/160);ctx.translate(-112,-160);JournalStudio.annotate(ctx,{stickers:[{...JournalDesign.widget(c.dataset.jrDecorProof,{},book.destinations),x:.5,y:.5,scale:1,rotation:0}]},JournalDesign.pageThemes.ivory)}
   }
@@ -65,7 +93,7 @@ var JournalEditor=(()=>{
    if(tool==='stamp'&&armed){snapshot();page.stickers.push({...JournalDesign.widget(armed,{},book.destinations),x:JournalStudio.clamp(pt.x,0,1),y:JournalStudio.clamp(pt.y,0,1),scale:1,rotation:0});selected='sticker:'+(page.stickers.length-1);armed='';added=true;repaint();renderSettings()}
    else if(tool==='note'&&pendingNote()){snapshot();const n={text:noteText.trim(),x:JournalStudio.clamp(pt.x,0,.95),y:JournalStudio.clamp(pt.y,.03,.98),color:ink,scale:1,rotation:0};if(noteIndex>=0)page.notes[noteIndex]=n;else{page.notes.push(n);noteIndex=page.notes.length-1}selected='note:'+noteIndex;noteText='';noteIndex=-1;added=true;repaint();renderSettings()}
    if(tool==='draw'){snapshot();const stroke={color:ink,points:[[JournalStudio.clamp(pt.x,0,1),JournalStudio.clamp(pt.y,0,1)]]};page.strokes.push(stroke);gesture={kind:'draw',pointer:e.pointerId,stroke};schedule();return}
-   const hit=added?selectedFrame():JournalStudio.hit(objects(),pt.x,pt.y);selected=hit?.key||'';repaint();if(tool==='stamp')renderSettings();
+   const hit=added?selectedFrame():JournalStudio.hit(objects(),pt.x,pt.y);selected=hit?.key||'';if(tool==='note'&&!selected.startsWith('note:')&&!pendingNote()){noteText='';noteIndex=-1}repaint();if(tool==='stamp'||tool==='note')renderSettings();
    gesture=hit?{kind:'object',pointer:e.pointerId,key:hit.key,frame:{...hit},start:{x:e.clientX,y:e.clientY},startTarget:clone(JournalStudio.target(page,hit.key)||{}),width:canvas.getBoundingClientRect().width,height:canvas.getBoundingClientRect().height,moved:added,snapshotted:added}:{kind:'pan',pointer:e.pointerId,start:{x:e.clientX,y:e.clientY},left:stage.scrollLeft,top:stage.scrollTop};
   }
   function dragMove(e){
@@ -83,21 +111,21 @@ var JournalEditor=(()=>{
   }
   function dragEnd(e){if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);try{canvas.releasePointerCapture?.(e.pointerId)}catch{}const g=gesture;if(!pointers.size)gesture=null;if(g?.kind==='draw'||g?.moved){repaint();stash()}if(g?.kind==='pinch'&&pointers.size<2)gesture=null}
   async function importFiles(files){
-   if(busy||!files.length)return;const images=[...files].filter(f=>String(f.type).startsWith('image/'));if(!images.length){message('请选择图片文件。',true);return}if(page.materials.length+images.length>24){message('一页最多贴入 24 份素材，可以继续添一页。',true);return}
-   busy=true;sync();message('正在读取图片…');status.classList.add('ui-busy');
+   if(busy||!files.length)return;const images=[...files].filter(f=>String(f.type).startsWith('image/'));if(!images.length){message('请选择图片文件。','warning');return}if(page.materials.length+images.length>24){message('一页最多贴入 24 份素材，可以继续添一页。','warning');return}
+   busy=true;sync();message('正在读取图片…','progress');status.classList.add('ui-busy');
    try{const imported=[];for(const f of images){const src=await o.importImage(f);imported.push({id:uid(),src,name:f.name||'照片',x:.5+(imported.length%3)*.06,y:.48+(imported.length%3)*.06,scale:1,rotation:0})}if(closed)return;snapshot();page.materials.push(...imported);selected='material:'+imported.at(-1).id;await draw();renderSettings();stash()}
-   catch{message('这份图片未能读取，原有素材和文字仍在。请换张图片再试。',true)}finally{busy=false;status?.classList.remove('ui-busy');sync()}
+   catch{message('这份图片未能读取，原有素材和文字仍在。请换张图片再试。','error')}finally{busy=false;status?.classList.remove('ui-busy');sync()}
   }
   function removeSelected(){if(!selected)return;snapshot();const [kind,id]=selected.split(':');if(selected==='media')page.hideMedia=true;else if(selected==='scrap'){delete page.scrap;delete page.scrapPlacement}else if(kind==='material')page.materials=page.materials.filter(m=>m.id!==id);else if(kind==='sticker')page.stickers.splice(+id,1);else if(kind==='note')page.notes.splice(+id,1);selected='';draw();renderSettings();stash()}
   function savePage(){
    if(busy)return false;
-   if(pendingNote()){message('旁注还没有放到书页上。请放下旁注，或先存为草稿。',true);return false}
-   if(!String(page.title||'').trim()){if(page.text?.trim()||page.momentId||page.materials.length||page.scrap||page.notes.length||page.stickers.length||page.strokes.length)page.title=page.text?.trim().split('\n')[0]?.slice(0,18)||page.notes[0]?.text?.slice(0,18)||'随手记';else{message('先写一句话或贴入一份素材。',true);return false}}
-   const result=o.commit(clone(page),fresh);if(!result||result.error){message(result?.error||'未能保存，文字与素材仍在当前页和草稿中。',true);writeDraft();return false}
+   if(pendingNote()){message('旁注还没有放到书页上。请放下旁注，或先存为草稿。','warning');return false}
+   if(!String(page.title||'').trim()){if(page.text?.trim()||page.momentId||page.materials.length||page.scrap||page.notes.length||page.stickers.length||page.strokes.length)page.title=page.text?.trim().split('\n')[0]?.slice(0,18)||page.notes[0]?.text?.slice(0,18)||'随手记';else{message('先写一句话或贴入一份素材。','warning');return false}}
+   const result=o.commit(clone(page),fresh);if(!result||result.error){message(result?.error||'未能保存，文字与素材仍在当前页和草稿中。','error');writeDraft();return false}
    try{localStorage.removeItem(draftKey)}catch{}
    book=result.book;index=result.index;fresh=false;saved=true;baseline=JSON.stringify(page);draftKey='roamind.page-edit.v1.'+book.id+'/'+page.id;
    const titleInput=host.querySelector('[name=jrTitle]');if(titleInput)titleInput.value=page.title;
-   message('书页已保存，可继续编辑。');sync();o.onSaved?.(result);return true;
+   message('书页已保存，可继续编辑。','success');sync();o.onSaved?.(result);return true;
   }
   function closePreview(){if(!full)return;full.remove();full=null;host.querySelector('.jr-editor-main').inert=false;host.querySelector('[data-jr=preview]').focus({preventScroll:true})}
   function preview(){
@@ -109,23 +137,23 @@ var JournalEditor=(()=>{
   function leave(reason='close'){
    if(full){closePreview();return Promise.resolve(false)}
    if(exitGranted||closed)return Promise.resolve(true);
-   if(busy){message('素材正在读取，完成后就可以保存或退出。');return Promise.resolve(false)}
+   if(busy){message('素材正在读取，完成后就可以保存或退出。','progress');return Promise.resolve(false)}
    if(!changed()){exitGranted=true;return Promise.resolve(true)}
    if(pendingExit)return pendingExit.promise;
    let resolve;const promise=new Promise(r=>resolve=r),focus=document.activeElement;pendingExit={promise,resolve};
    const layer=document.createElement('section');layer.className='jr-exit-confirm';layer.setAttribute('role','alertdialog');layer.setAttribute('aria-modal','true');layer.setAttribute('aria-labelledby','jrExitTitle');
-   layer.innerHTML='<div><h3 id="jrExitTitle">这一页还没保存</h3><p>你刚放下的素材和文字，要怎样收好？</p><button type="button" data-exit="save">保存并退出</button><button type="button" data-exit="draft">存为草稿并退出</button><button type="button" data-exit="discard">不保存，退出</button><button type="button" data-exit="cancel">返回继续编辑</button><p class="ui-status" role="status"></p></div>';
+   layer.innerHTML='<div><h3 id="jrExitTitle" data-tone="pending">这一页还没保存</h3><p data-tone="info">你刚放下的素材和文字，要怎样收好？</p><button type="button" data-exit="save" data-tone="pending">保存并退出</button><button type="button" data-exit="draft" data-tone="warning">存为草稿并退出</button><button type="button" data-exit="discard" data-tone="error">不保存，退出</button><button type="button" data-exit="cancel" data-tone="neutral">返回继续编辑</button><p class="ui-status" role="status" data-tone="neutral"></p></div>';
    host.querySelector('.jr-editor-main').inert=true;host.append(layer);
    const finish=allowed=>{layer.remove();host.querySelector('.jr-editor-main').inert=false;pendingExit=null;exitGranted=allowed;if(!allowed&&focus?.isConnected)focus.focus({preventScroll:true});resolve(allowed)};
-   layer.onclick=e=>{const b=e.target.closest('[data-exit]');if(!b)return;const key=b.dataset.exit,msg=layer.querySelector('[role=status]');if(key==='cancel'){finish(false);return}if(key==='save'&&!savePage()){msg.textContent=status.textContent;return}if(key==='draft'&&!writeDraft()){msg.textContent='草稿未能写入，请返回编辑后腾出本机空间。';return}if(key==='discard')try{localStorage.removeItem(draftKey)}catch{msg.textContent='旧草稿未能清除，请返回编辑后重试。';return}finish(true)};
+   layer.onclick=e=>{const b=e.target.closest('[data-exit]');if(!b)return;const key=b.dataset.exit,msg=layer.querySelector('[role=status]');if(key==='cancel'){finish(false);return}if(key==='save'&&!savePage()){setFeedback(msg,status.textContent,status.dataset.tone);return}if(key==='draft'&&!writeDraft()){setFeedback(msg,'草稿未能写入，请返回编辑后腾出本机空间。','error');return}if(key==='discard')try{localStorage.removeItem(draftKey)}catch{setFeedback(msg,'旧草稿未能清除，请返回编辑后重试。','error');return}finish(true)};
    layer.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();finish(false)}if(e.key==='Tab'){const buttons=[...layer.querySelectorAll('button')],i=buttons.indexOf(document.activeElement);e.preventDefault();buttons[(i+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus()}};
    layer.querySelector('[data-exit=cancel]').focus({preventScroll:true});return promise;
   }
   function cleanup(){if(closed)return;closed=true;cancelAnimationFrame(frame);resize.disconnect();window.removeEventListener('pagehide',onHide);if(current?.leave===leave)current=null;pendingExit?.resolve(false);pendingExit=null;o.onClose?.()}
   const onHide=()=>{if(!exitGranted)writeDraft()};
   const resize=new ResizeObserver(()=>sizePage());
-  current={leave,get active(){return !closed&&!exitGranted}};
-  o.show(fresh?'新书页预览':'编辑本页','<div class="jr-editor-main"><div class="jr-workmeta"><b>'+esc(book.title)+'</b><span>第 '+(index+1)+' 页</span>'+action('preview','全屏预览')+'</div><div class="jr-page-zoom"><button type="button" data-jr="zoomOut" aria-label="缩小页面">−</button><input type="range" min="50" max="250" step="10" value="100" data-jr-zoom aria-label="页面缩放"><output data-jr-zoom-label>100%</output>'+action('fit','适合页面')+'<button type="button" data-jr="zoomIn" aria-label="放大页面">＋</button></div><div class="jr-workproof jr-studio-stage" tabindex="0" aria-label="手账编辑画布，可拖动素材，双指缩放"><div class="jr-canvas-space"><canvas class="jr-leaf" role="img" aria-label="可编辑的书页排版预览"></canvas></div></div><div class="jr-transform" data-jr-transform hidden><b data-jr-selected></b><label>大小<input type="range" min="20" max="300" step="5" value="100" data-jr-scale><output data-jr-scale-label>100%</output></label><label>旋转<input type="range" min="-180" max="180" step="1" value="0" data-jr-rotation><output data-jr-rotation-label>0°</output></label>'+action('removeSelected','取下选中素材')+'</div><div class="jr-tooltabs" role="group" aria-label="编辑工具">'+[['move','移动'],['words','文字'],['material','素材'],['layout','排版'],['theme','颜色'],['stamp','装饰'],['note','旁注'],['draw','涂鸦']].map(([key,label])=>'<button type="button" data-jr-tool="'+key+'">'+label+'</button>').join('')+'</div><div class="jr-worksettings"></div><div class="jr-workfoot">'+action('revert','撤回一步')+'<small class="ui-status" data-jr-draft role="status"></small>'+action('savepage',fresh?'加入手账':'保存本页','jr-inkbutton')+'</div><div class="jr-saved-links" data-jr-saved hidden>'+action('viewSaved','查看书页')+(o.fromFeed?action('undoAdded','撤销入册'):'')+'</div></div>',h=>{
+  current={leave,get active(){return !closed&&!exitGranted&&!!host?.isConnected}};
+  o.show(fresh?'新书页预览':'编辑本页','<div class="jr-editor-main"><div class="jr-workmeta"><b>'+esc(book.title)+'</b><span>第 '+(index+1)+' 页</span>'+action('preview','全屏预览')+'</div><div class="jr-page-zoom"><button type="button" data-jr="zoomOut" aria-label="缩小页面">−</button><input type="range" min="50" max="250" step="10" value="100" data-jr-zoom aria-label="页面缩放"><output data-jr-zoom-label>100%</output>'+action('fit','适合页面')+'<button type="button" data-jr="zoomIn" aria-label="放大页面">＋</button></div><div class="jr-workproof jr-studio-stage" tabindex="0" aria-label="手账编辑画布，可拖动素材，双指缩放"><div class="jr-canvas-space"><canvas class="jr-leaf" role="img" aria-label="可编辑的书页排版预览"></canvas></div></div><div class="jr-transform" data-jr-transform hidden><b data-jr-selected></b><label>大小<input type="range" min="20" max="300" step="5" value="100" data-jr-scale><output data-jr-scale-label>100%</output></label><label>旋转<input type="range" min="-180" max="180" step="1" value="0" data-jr-rotation><output data-jr-rotation-label>0°</output></label>'+action('removeSelected','取下选中素材')+'</div><div class="jr-tooltabs" role="group" aria-label="编辑工具">'+[['move','移动'],['words','文字'],['material','素材'],['layout','排版'],['theme','颜色'],['stamp','装饰'],['note','旁注'],['draw','涂鸦']].map(([key,label])=>'<button type="button" data-jr-tool="'+key+'">'+label+'</button>').join('')+'</div><div class="jr-worksettings"></div><div class="jr-workfoot">'+action('revert','撤回一步')+'<small class="ui-status" data-jr-draft role="status" data-tone="neutral"></small>'+action('savepage',fresh?'加入手账':'保存本页','jr-inkbutton')+'</div><div class="jr-saved-links" data-jr-saved hidden>'+action('viewSaved','查看书页')+(o.fromFeed?action('undoAdded','撤销入册'):'')+'</div></div>',h=>{
    host=h;host.classList.add('jr-studio-editor');canvas=h.querySelector('.jr-workproof canvas');stage=h.querySelector('.jr-studio-stage');settings=h.querySelector('.jr-worksettings');status=h.querySelector('[data-jr-draft]');saveButton=h.querySelector('[data-jr=savepage]');renderSettings();draw();sync();if(changed())stash();
    resize.observe(stage);window.addEventListener('pagehide',onHide);
    canvas.addEventListener('pointerdown',dragStart);canvas.addEventListener('pointermove',dragMove);canvas.addEventListener('pointerup',dragEnd);canvas.addEventListener('pointercancel',dragEnd);canvas.addEventListener('lostpointercapture',dragEnd);
@@ -159,5 +187,5 @@ var JournalEditor=(()=>{
  }
  const guard={get active(){return !!current?.active},requestLeave(reason){return current?.leave(reason)||Promise.resolve(true)}};
  if(typeof window!=='undefined')window.RoamindEditorGuard=guard;
- return {open,guard};
+ return {open,guard,confirmLeave,handleLeaveBack};
 })();

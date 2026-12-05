@@ -32,6 +32,7 @@ const TravelDiscovery = (() => {
   }
   function dayCount(o) {return Math.max(o.days?.length||o.itinerary?.length||0,Number(String(o.length||'').match(/(\d+)\s*[日天]/)?.[1]||1))}
   function periodOf(o){
+    if(o.durationKnown===false)return 'unknown';
     const days=dayCount(o);if(days>1)return days>=7?'7+':days>=4?'4-6':String(days);
     if(/半[日天]/.test(o.length||''))return 'half';
     if(/(?:\d+(?:\.\d+)?)\s*小时/.test(o.length||''))return parseFloat(o.length)<=2?'hours':'half';

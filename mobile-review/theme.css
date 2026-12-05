@@ -1,10 +1,10 @@
-/* Pantone FHI references: 19-5513 TCX Dark Green, 16-1324 TCX Lark, 12-0804 TCX Cloud Cream.
-   Screen values are chosen for legibility on illuminated surfaces. */
+/* UI aliases use the shared, contrast-checked screen standard. See design/ui-tokens.json. */
 :root{
- --rm-bg:#11231e;--rm-surface:#1b322b;--rm-raised:#263e35;
- --rm-ink:#f4eddf;--rm-muted:#bccac0;--rm-accent:#e4c797;--rm-line:#40574d;
- --rm-jade:#b4d6bf;--rm-clay:#eab5a1;--rm-mist:#b9ced8;
- --rm-field:#142a23;--rm-error:#ffb6a0;--rm-shadow:0 18px 48px #020d0990;
+ --rm-bg:var(--rc-bg);--rm-surface:var(--rc-surface);--rm-raised:var(--rc-raised);
+ --rm-ink:var(--rc-ink);--rm-muted:var(--rc-muted);--rm-accent:var(--rc-action);--rm-line:var(--rc-line);
+ --rm-jade:var(--rc-success-fg);--rm-clay:var(--rc-warning-fg);--rm-mist:var(--rc-info-fg);
+ --rm-field:#142a23;--rm-error:var(--rc-error-fg);--rm-shadow:0 18px 48px #020d0990;
+ --rm-action-fill:var(--rc-action);--rm-action-ink:var(--rc-action-ink);
 }
 #ltDialog[open],#placePicker[open],dialog.js-storage[open]{color-scheme:dark;scrollbar-color:#677b6d var(--rm-bg)}
 #ltDialog[open]{border:1px solid var(--rm-line);background:var(--rm-surface);color:var(--rm-ink);box-shadow:var(--rm-shadow)}

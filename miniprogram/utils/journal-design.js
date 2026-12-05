@@ -18,7 +18,7 @@ var JournalDesign=(()=>{
   rose:{name:'莓果粉',paper:'#f7e7e9',ink:'#52303c',muted:'#755363',accent:'#a44865',soft:'#edc7d1'},
   lavender:{name:'暮紫',paper:'#eee8f5',ink:'#443756',muted:'#695b78',accent:'#73588e',soft:'#d7cae4'},
   ochre:{name:'麦芽黄',paper:'#fff0ce',ink:'#4d3c20',muted:'#77623c',accent:'#945e1b',soft:'#edd59d'},
-  clay:{name:'陶土',paper:'#f3e4d9',ink:'#513b2f',muted:'#725744',accent:'#a05738',soft:'#e3c2ad'},
+  clay:{name:'陶土',paper:'#f3e4d9',ink:'#513b2f',muted:'#725744',accent:'#985034',soft:'#e3c2ad'},
   night:{name:'夜行',paper:'#22342f',ink:'#f8eed8',muted:'#c5d3bf',accent:'#e8bd82',soft:'#364e40'},
   mono:{name:'墨白',paper:'#f0f0eb',ink:'#292d2c',muted:'#5b625d',accent:'#565d57',soft:'#d7dbd3'}
  };

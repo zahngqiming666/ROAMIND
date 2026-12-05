@@ -125,5 +125,5 @@
 #ltDialog .tr-filter .tf-actions button[type=submit]{background:var(--rm-action-fill);color:var(--rm-action-ink);border-radius:var(--rm-action-radius)}
 #ltDialog .tr-filter .tf-actions button[type=submit]:disabled{background:var(--rm-raised);color:var(--rm-muted);opacity:.65}
 .svc-provider [data-svc-action="change-place"]{margin-left:auto;min-height:44px;color:var(--rm-jade);background:var(--rm-surface);border:1px solid var(--rm-line);border-radius:12px;padding:0 12px}
-#ltToast:has(button){z-index:20;display:flex;gap:15px;align-items:center;pointer-events:auto;padding:3px 6px 3px 14px;background:var(--rm-surface);color:var(--rm-ink);border:1px solid var(--rm-line);border-radius:14px;box-shadow:0 4px 20px #07151165;white-space:nowrap}
-#ltToast button{min-height:44px;min-width:48px;border:0;border-radius:9px;background:transparent;color:var(--rm-jade);font:inherit;font-weight:650}
+#ltToast:has(button){z-index:20;display:flex;gap:15px;align-items:center;pointer-events:auto;padding:3px 6px 3px 14px;background:var(--feedback-bg,var(--rc-info-bg));color:var(--feedback-fg,var(--rc-info-fg));border:1px solid var(--feedback-border,var(--rc-info-border));border-radius:14px;box-shadow:0 4px 20px #07151165;white-space:normal}
+#ltToast button{min-height:44px;min-width:48px;border:0;border-radius:9px;background:transparent;color:inherit;font:inherit;font-weight:650}
