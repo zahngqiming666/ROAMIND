@@ -5,8 +5,8 @@ import {fileURLToPath} from 'node:url';
 const source = fileURLToPath(new URL('../mobile-review/', import.meta.url));
 const adapters = fileURLToPath(new URL('client/', import.meta.url));
 const read = async name => (await readFile(path.join(source,name),'utf8')).replace(/\r\n/g,'\n');
-const css = 'foundation/lite foundation/book-art foundation/shell foundation/tasks foundation/compose frame flows xy memory market book service tour navigation cinema capture spread home-place memory-stock reading-room book-workbench place-picker storage-settings journey-share tour-options safe-frame service-entry folio-receiver cover-picker theme itinerary-view plan-index modern-forms fonts/typography'.split(' ');
-const components = 'foundation/book-art tasks compose trip-demo app memory-stock portrait-note cinema memory field-paint journal-player itinerary-model book spread place-picker service tour-catalog tour-options tour market search storage-settings cover-picker reading-room journey-share folio-receiver itinerary-view plan-index shell'.split(' ');
+const css = 'foundation/lite foundation/book-art foundation/shell foundation/tasks foundation/compose frame flows xy memory market book service tour navigation cinema capture spread home-place memory-stock reading-room book-workbench place-picker storage-settings journey-share tour-options safe-frame service-entry folio-receiver cover-picker theme itinerary-view plan-index modern-forms moment-actions fonts/typography'.split(' ');
+const components = 'foundation/book-art tasks compose trip-demo app memory-stock portrait-note cinema memory field-paint journal-player itinerary-model book moment-actions spread place-picker service tour-catalog tour-options tour market search storage-settings cover-picker reading-room journey-share folio-receiver itinerary-view plan-index shell'.split(' ');
 
 function replace(text,start,end,value){
   const a=text.indexOf(start),b=text.indexOf(end,a+start.length);

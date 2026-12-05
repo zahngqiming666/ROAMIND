@@ -39,11 +39,11 @@ const css = bundle([
   'frame.css','flows.css','xy.css','memory.css','market.css','book.css','service.css','tour.css','navigation.css',
   'cinema.css','capture.css','spread.css','home-place.css','memory-stock.css','reading-room.css','book-workbench.css',
   'place-picker.css','storage-settings.css','journey-share.css','tour-options.css','safe-frame.css','service-entry.css',
-  'folio-receiver.css','cover-picker.css','theme.css','itinerary-view.css','plan-index.css','modern-forms.css','fonts/typography.css'
+  'folio-receiver.css','cover-picker.css','theme.css','itinerary-view.css','plan-index.css','modern-forms.css','moment-actions.css','fonts/typography.css'
 ]);
 const scripts = bundle([
   'foundation/book-art.js','tasks.js','compose.js','trip-demo.js','app.js','memory-stock.js','portrait-note.js',
-  '../miniprogram/utils/journal-design.js','cinema.js','memory.js','field-paint.js','journal-player.js','itinerary-model.js','book.js','spread.js',
+  '../miniprogram/utils/journal-design.js','cinema.js','memory.js','field-paint.js','journal-player.js','itinerary-model.js','book.js','moment-actions.js','spread.js',
   '../miniprogram/utils/travel-discovery.js','place-picker.js','service.js','tour-catalog.js','tour-options.js','tour.js','market.js','search.js',
   'storage-settings.js','cover-picker.js','reading-room.js','wechat-share.js','journey-share.js','folio-receiver.js',
   'itinerary-view.js','plan-index.js','shell.js','deck.js'

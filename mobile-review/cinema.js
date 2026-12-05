@@ -47,20 +47,7 @@ window.MemoryCinema=(()=>{
    on(rail,'keydown',e=>{if(e.target===rail&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();go(e.key==='ArrowRight'?1:-1)}});
    signal.addEventListener('abort',()=>{resizer.disconnect();cancelAnimationFrame(frame)},{once:true});
   }
-  let hold=null,timer=null,suppressUntil=0;
-  const clear=()=>{clearTimeout(timer);hold=null};
-  function item(e){return e.target.closest('[data-cine-id]')?.dataset.cineId||e.target.closest('[data-rm-id]')?.dataset.rmId}
-  function choose(id){const m=store.moments.find(x=>x.id===id);if(m&&window.XYBook?.addMoment){suppressUntil=performance.now()+800;clear();XYBook.addMoment(m)}}
-  on(host,'pointerdown',e=>{
-   clear();if(e.button!==0||!e.isPrimary||e.target.closest('video,audio,.cine-nav'))return;
-   const id=item(e);if(!id)return;hold={id,x:e.clientX,y:e.clientY};
-   timer=setTimeout(()=>choose(id),550);
-  },{passive:true});
-  on(host,'pointermove',e=>{if(hold&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>9)clear()},{passive:true});
-  for(const name of ['pointerup','pointercancel','pointerleave','scroll'])on(host,name,clear,{passive:true,capture:true});
-  on(host,'contextmenu',e=>{if(item(e)&&!e.target.closest('video,audio')){e.preventDefault();if(hold||e.pointerType==='mouse')choose(item(e))}});
-  on(host,'click',e=>{if(performance.now()<suppressUntil){e.preventDefault();e.stopImmediatePropagation()}},{capture:true});
-  signal.addEventListener('abort',clear,{once:true});
+  window.MomentActions?.bind(host);
  }
  return {render,bind};
 })();

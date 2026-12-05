@@ -20,6 +20,7 @@ const sectionTrail=[],sectionPages=new Map();
 const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let baseScreen={id:'M01',name:'最近片刻'},panelScreen=null,reviewing=null,options={},closing=null;
 let bookControl=null,lastArea='',lastGesture=null,reversing=false,moving=null;
+const surfaceMotions=new WeakMap();
 const keyFor=()=>[area,tab,trip].join('/');
 const clock=()=>performance.now();
 if(window.visualViewport){
@@ -34,8 +35,12 @@ if(window.visualViewport){
  view.addEventListener('resize',fitVisibleScreen,{passive:true});view.addEventListener('scroll',fitVisibleScreen,{passive:true});fitVisibleScreen();
 }
 function animate(el,frames,ms){
+ surfaceMotions.get(el)?.cancel();surfaceMotions.delete(el);
  if(reduced()||!el.animate)return null;
- return el.animate(frames,{duration:ms,easing:'cubic-bezier(.22,.72,.22,1)'});
+ const motion=el.animate(frames,{duration:ms,easing:'cubic-bezier(.22,.72,.22,1)'});
+ surfaceMotions.set(el,motion);
+ if(motion.finished)motion.finished.then(()=>{if(surfaceMotions.get(el)===motion)surfaceMotions.delete(el)},()=>{});
+ return motion;
 }
 function markScreen(id,name,layer=panel.open?'panel':'base'){
  const which={id,name};
@@ -55,12 +60,12 @@ function bars(){
  lt('scopeSearch').setAttribute('aria-label',searchTitle);lt('scopeSearch').title=searchTitle;
  if(area==='memory'&&tab==='latest')return;
  if(area==='memory'&&tab==='itinerary'){
-  lt('ltTabs').className='xy-tabs';lt('ltTabs').innerHTML='<div class="xy-band rm-band"><button type="button" aria-current="true" data-view="itinerary">行程</button><button type="button" data-view="books">手账</button><button type="button" data-view="latest">全部</button></div>';lt('ltRail').replaceChildren();return;
+  lt('ltTabs').className='xy-tabs';lt('ltTabs').innerHTML='<div class="xy-band rm-band"><button type="button" aria-current="true" data-view="itinerary">行程</button><button type="button" data-view="books">手账</button><button type="button" data-view="latest">片刻</button></div>';lt('ltRail').replaceChildren();return;
  }
  lt('ltTabs').className='xy-tabs';lt('ltRail').className='xy-rail';
  if(area==='memory'){
   const samples={dianxi:'sunset',snow:'snowpeak',shaxi:'shaxi'};
-  lt('ltTabs').innerHTML='<div class="xy-band rm-band"><button type="button" data-view="itinerary">行程</button><button type="button" aria-current="true" data-view="books">手账</button><button type="button" data-view="latest">全部</button></div>';
+  lt('ltTabs').innerHTML='<div class="xy-band rm-band"><button type="button" data-view="itinerary">行程</button><button type="button" aria-current="true" data-view="books">手账</button><button type="button" data-view="latest">片刻</button></div>';
   lt('ltRail').setAttribute('aria-label','按行程选择手账');
   lt('ltRail').innerHTML='<small class="lt-rail-caption">行程</small>'+Object.entries(tripNames).map(([id,name])=>'<button data-trip-key="'+id+'" aria-current="'+(trip===id)+'" aria-label="'+name+'行程">'+(id==='all'?'<i class="xy-rail-line"></i>':pic(samples[id],'','lt-stamp'))+'<span>'+name+'</span></button>').join('');
   return;
@@ -122,7 +127,7 @@ function content(){
    XYBook.decorate(holder,{view:bookView,id:openBook||'dianxi',art:mediaArt,moments:store.moments,route:false});
    displayHeading(bookView==='detail'?RoamindBooks.get(openBook||'dianxi')?.title:bookView==='edit'?'编辑手账':bookView==='create'?'新建手账':undefined);
   }
-  bookControl=RoamindBooks.mount(holder,{view:bookView,id:openBook||'dianxi',assets:mediaArt,trip,moments:store.moments,onMoment:openMoment,onChange:({view,id})=>{bookView=view;openBook=id;main.scrollTop=0;bookMark(view);enhanceBook()},onExit:()=>switchTo('memory','latest')});bookMark(bookView);enhanceBook();
+  bookControl=RoamindBooks.mount(holder,{view:bookView,id:openBook||'dianxi',assets:mediaArt,trip,moments:store.moments,onMoment:openMoment,onChange:({view,id,update=false})=>{bookView=view;openBook=id;bookMark(view);if(!update){main.scrollTop=0;enhanceBook();moving=animate(main,[{opacity:.94,transform:'translateY(6px)'},{opacity:1,transform:'none'}],180)}},onExit:()=>switchTo('memory','latest')});bookMark(bookView);enhanceBook();
  }else{
   XYMarket.render(taskOptions(main));
   window.RefFlows?.decorate?.(main);
@@ -162,9 +167,9 @@ function switchTo(a,t,g=a===area?trip:'all'){
  moving?.cancel();
  const dest=main.firstElementChild;
  if(!dest)return;
- const distance=(newIndex>=oldIndex?1:-1)*(across?23:14);
+ const distance=(newIndex>=oldIndex?1:-1)*(across?10:7);
  // Animate the body as a single layer; the rail, the top tabs and the dock remain anchored.
- moving=animate(main,scopeChange?[{opacity:.55},{opacity:1}]:[{opacity:.55,transform:'translateX('+distance+'px)'},{opacity:1,transform:'none'}],scopeChange?125:215);
+ moving=animate(main,scopeChange?[{opacity:.96},{opacity:1}]:[{opacity:.94,transform:'translateX('+distance+'px)'},{opacity:1,transform:'none'}],scopeChange?140:190);
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button,[role=button]');if(!b)return;
@@ -176,7 +181,7 @@ function selectMarket(b){
  const level=b.dataset.axis,id=b.dataset.key,keepFocus=b===document.activeElement;
  const t=XYMarket.select(area,level,id);
  if(t!==tab)switchTo(area,t);
- else{content();main.scrollTop=0}
+ else{content();main.scrollTop=0;moving=animate(main,[{opacity:.94},{opacity:1}],160)}
  if(keepFocus)document.querySelector('[data-axis="'+level+'"][data-key="'+CSS.escape(id)+'"]')?.focus({preventScroll:true});
 }
 function bindHorizontalBands(){
@@ -247,19 +252,28 @@ lt('liteDock').onclick=e=>{
 };
 const rail=lt('ltRail'),railToggle=lt('railToggle');
 const railPreference='roamind.ui.railHidden';
+function syncRailControl(){
+ const available=rail.childElementCount>0&&!main.querySelector('.rr-room,.it-plan,.pi-index');
+ const visible=lt('liteApp').dataset.railHidden!=='true';
+ const label=visible?'收起侧栏':'展开侧栏';
+ railToggle.disabled=!available;
+ railToggle.title=available?'游心 · '+label:'游心 ROAMIND';
+ railToggle.setAttribute('aria-label',railToggle.title);
+ if(available)railToggle.setAttribute('aria-expanded',String(visible));else railToggle.removeAttribute('aria-expanded');
+ railToggle.querySelector('[data-rail-label]').textContent=available?label:'游心 ROAMIND';
+}
 function showRail(visible,remember=true){
  const app=lt('liteApp');
  app.dataset.railHidden=String(!visible);
- railToggle.setAttribute('aria-expanded',String(visible));
- railToggle.title=visible?'收起侧栏':'展开侧栏';
- railToggle.setAttribute('aria-label',railToggle.title);
- railToggle.querySelector('span').textContent=railToggle.title;
+ syncRailControl();
  if(remember)try{localStorage.setItem(railPreference,visible?'0':'1')}catch{}
 }
 let railVisible=true;
 try{railVisible=localStorage.getItem(railPreference)!=='1'}catch{}
 showRail(railVisible,false);
 railToggle.onclick=()=>showRail(railToggle.getAttribute('aria-expanded')!=='true');
+const railObserver=new MutationObserver(syncRailControl);
+railObserver.observe(rail,{childList:true});railObserver.observe(main,{childList:true});
 let railStart=null,ignoreRailClick=0;
 rail.addEventListener('pointerdown',e=>{
  if(e.isPrimary&&e.button===0)railStart={x:e.clientX,y:e.clientY,id:e.pointerId};
@@ -284,39 +298,51 @@ rail.addEventListener('pointermove',e=>{if(scrub===e.pointerId)railPick(underFin
 rail.addEventListener('pointerup',e=>{if(scrub===e.pointerId){railPick(underFinger(e));scrub=null}});
 rail.addEventListener('pointercancel',()=>scrub=null);rail.ondragstart=e=>e.preventDefault();
 function returnFocus(target){if(target?.isConnected)target.focus({preventScroll:true});else main.focus({preventScroll:true})}
-function enterSurface(kind,backward,first){
+function enterSurface(kind,backward,first,previous){
  if(!first){
-  animate(paper,[{opacity:.52,transform:'translateX('+(backward?-18:18)+'px)'},{opacity:1,transform:'none'}],185);
+  const next=panel.getBoundingClientRect();
+  if(previous&&(Math.abs(previous.height-next.height)>1||Math.abs(previous.width-next.width)>1||Math.abs(previous.bottom-next.bottom)>1)){
+   const limit=Math.max(previous.height,next.height)+'px';
+   animate(panel,[{height:previous.height+'px',width:previous.width+'px',maxHeight:limit,transform:'translateY('+(previous.bottom-next.bottom)+'px)'},{height:next.height+'px',width:next.width+'px',maxHeight:limit,transform:'none'}],190);
+  }
+  animate(paper,[{opacity:.94,transform:'translateX('+(backward?-7:7)+'px)'},{opacity:1,transform:'none'}],180);
   return;
  }
- const source=lastGesture&&clock()-lastGesture.t<500?lastGesture.rect:null;
- const r=panel.getBoundingClientRect();
- if(source)panel.style.transformOrigin=Math.max(0,Math.min(r.width,source.x+source.width/2-r.x))+'px '+Math.max(0,Math.min(r.height,source.y+source.height/2-r.y))+'px';
- else panel.style.transformOrigin='50% 100%';
- const from=kind==='capture'?'translateY(65px) scale(.94,.92)':'translateY(22px) scale(.96)';
- animate(panel,[{opacity:.3,transform:from},{opacity:1,transform:'none'}],kind==='capture'?275:240);
- // Follow the photograph from the chosen card into its detail panel.
- const hero=paper.querySelector('img');
- if(source&&hero&&lastGesture.src&&lastGesture.src===hero.src){
-  const end=hero.getBoundingClientRect();if(end.width&&end.height){
-   hero.style.transformOrigin='0 0';animate(hero,[{transform:'translate('+(source.left-end.left)+'px,'+(source.top-end.top)+'px) scale('+(source.width/end.width)+','+(source.height/end.height)+')'},{transform:'none'}],245);
-  }
- }
+ panel.style.transformOrigin='50% 100%';
+ animate(panel,[{transform:'translateY(16px)'},{transform:'none'}],200);
 }
-function cancelClose(){if(closing){closing.cancel();closing=null}}
+function cancelClose(){if(closing){closing.cancel();closing=null}delete panel.dataset.closing}
+function sheetPosition(){
+ const active=document.activeElement,controls=Array.from(paper.querySelectorAll('input,textarea,select,button,[contenteditable=true]'));
+ const focused=paper.contains(active)?{id:active.id,name:active.getAttribute('name'),tag:active.tagName,type:active.type,index:controls.indexOf(active),start:active.selectionStart,end:active.selectionEnd,direction:active.selectionDirection}:null;
+ return {scroll:paper.scrollTop,focused};
+}
+function restoreSheetPosition(state){
+ const old=state.focused;
+ if(old){
+  const controls=Array.from(paper.querySelectorAll('input,textarea,select,button,[contenteditable=true]'));
+  const target=old.id?paper.querySelector('#'+CSS.escape(old.id)):old.name?controls.find(n=>n.tagName===old.tag&&n.getAttribute('name')===old.name&&n.type===old.type):controls[old.index];
+  if(target?.tagName===old.tag){target.focus({preventScroll:true});if(typeof old.start==='number'&&target.setSelectionRange)try{target.setSelectionRange(old.start,old.end,old.direction)}catch{}}
+ }
+ paper.scrollTop=state.scroll;
+}
 function openSheet(title,html,ready,opts={}){
- const first=!panel.open;cancelClose();
+ const first=!panel.open,update=!first&&opts?.update===true,position=update?sheetPosition():null,previous=first?null:panel.getBoundingClientRect();cancelClose();
+ surfaceMotions.get(panel)?.cancel();surfaceMotions.get(paper)?.cancel();
+ panel.style.minHeight=update?'min('+previous.height+'px,var(--usable-height,100dvh))':'';
  if(first){previousFocus=lastGesture?.element?.isConnected&&clock()-lastGesture.t<500?lastGesture.element:document.activeElement;panel.showModal()}
  const backward=reversing;reversing=false;
  options=opts||{};panelScreen=null;panel.dataset.kind=options.kind||'detail';
  lt('sheetBack').hidden=typeof options.back!=='function';lt('ltSheetTitle').textContent=title;paper.innerHTML=html;paper.scrollTop=0;
  if(first){const heading=lt('ltSheetTitle');heading.tabIndex=-1;heading.focus({preventScroll:true})}
- ready?.(paper);window.RefFlows?.decorate?.(paper);enterSurface(panel.dataset.kind,backward,first);
+ ready?.(paper);window.RefFlows?.decorate?.(paper);if(window.AndroidClient&&typeof Client!=='undefined')Client.prepareForms?.(paper);
+ if(update)restoreSheetPosition(position);else enterSurface(panel.dataset.kind,backward,first,previous);
 }
 function closeSheet(){
  if(!panel.open||closing||options.beforeClose?.()===false)return;
- const finish=()=>{closing=null;if(!panel.open)return;panel.close();const reset=options.onClose;options={};panelScreen=null;paper.replaceChildren();markScreen(baseScreen.id,baseScreen.name,'base');reset?.();returnFocus(previousFocus)};
- const a=animate(panel,[{opacity:1,transform:'none'},{opacity:.35,transform:'translateY(32px) scale(.985)'}],150);
+ panel.dataset.closing='true';
+ const finish=()=>{closing=null;if(!panel.open)return;panel.close();delete panel.dataset.closing;panel.style.minHeight='';const reset=options.onClose;options={};panelScreen=null;paper.replaceChildren();markScreen(baseScreen.id,baseScreen.name,'base');reset?.();returnFocus(previousFocus)};
+ const a=animate(panel,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(18px)'}],140);
  if(!a){finish();return}closing=a;a.onfinish=finish;
 }
 function stepBack(){
@@ -361,6 +387,8 @@ function openMoment(id,back){
   host.querySelector('article').append(notes);
   const add=document.createElement('button');add.className='cine-insert';add.textContent='选入手账…';
   add.onclick=()=>XYBook.addMoment(m);host.querySelector('article').append(add);
+  const manage=document.createElement('button');manage.type='button';manage.className='ma-detail-manage';manage.textContent='管理片刻';
+  manage.onclick=()=>MomentActions.open(id,{back:()=>openMoment(id,back)});host.querySelector('article').append(manage);
   },{back});if(m.credit){const credit=document.createElement('small');credit.className='rm-photo-credit';credit.textContent=m.credit;paper.querySelector('article')?.append(credit)}markScreen('M02','片刻详情','panel');
 }
 function record(){

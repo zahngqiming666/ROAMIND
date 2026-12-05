@@ -63,17 +63,18 @@ window.RefMemory=(()=>{
  }
  function audioCard(m,art){
   const duration=m.duration||(m.clip==='voice'?'00:26':'');
-  return '<div class="rm-deck-wrap"><button class="rm-recorder" data-media="'+esc(m.id)+'" aria-pressed="false" aria-label="播放录音：'+esc(m.title)+'">'+
+  return '<div class="rm-deck-wrap"><div class="rm-recorder" data-audio-id="'+esc(m.id)+'" aria-label="录音：'+esc(m.title)+'">'+
     '<img alt="" src="'+esc(art.recorder)+'"><span class="rm-lcd"><b>'+esc(m.title)+'</b><span class="rm-lcd-foot"><i class="rm-wave" aria-hidden="true">'+levels.map(h=>'<i style="height:'+h+'%"></i>').join('')+'</i><em>'+esc(duration)+'</em></span></span>'+
-    '<small class="rm-sr">播放录音</small></button>'+
+    '<button class="rm-audio-play" type="button" data-media="'+esc(m.id)+'" aria-pressed="false" aria-label="播放录音：'+esc(m.title)+'"><i aria-hidden="true"></i><small class="rm-sr">播放录音</small></button></div>'+
     (m.body?'<p class="rm-audio-memo">'+esc(m.body)+'</p>':'')+'</div>';
  }
  function syncTape(e){
   if(e.target.tagName!=='AUDIO')return;
-  const a=e.target,b=a.parentElement?.querySelector('.rm-recorder');if(!b)return;
+  const a=e.target,b=a.closest('.rm-recorder');if(!b)return;
   const active=!a.paused&&!a.ended;
   b.setAttribute('aria-pressed',String(active));
-  b.setAttribute('aria-label',(active?'暂停录音：':'播放录音：')+(b.querySelector('.rm-lcd b')?.textContent||''));
+  const play=b.querySelector('.rm-audio-play');play?.setAttribute('aria-pressed',String(active));
+  play?.setAttribute('aria-label',(active?'暂停录音：':'播放录音：')+(b.querySelector('.rm-lcd b')?.textContent||''));
   const seconds=a.ended?a.duration:a.currentTime;if(!Number.isFinite(seconds))return;
   b.querySelector('.rm-lcd em').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(Math.floor(seconds)%60).padStart(2,'0');
  }
@@ -145,7 +146,7 @@ window.RefMemory=(()=>{
   const list=moments.filter(m=>{
    if(group==='book')return book?belongs(m,book):books.some(b=>belongs(m,b));
    if(id==='all')return true;
-   if(group==='trip')return (m.bookId||m.trip)===id||books.some(b=>b.id===id&&belongs(m,b));
+   if(group==='trip')return (m.bookId||m.trip)===id;
    const c=calendar(m);
    if(id==='month'||id==='week')return c.epoch!=null&&c.epoch<=today&&today-c.epoch<(id==='week'?7:30)*86400000;
    return c.monthKey===id;
@@ -168,7 +169,7 @@ window.RefMemory=(()=>{
    return '<div class="'+classes+'" role="group" aria-label="'+label+'">'+items.map(([value,name])=>'<button type="button" data-rm-'+field+'="'+esc(value)+'" aria-pressed="'+(value===active)+'">'+esc(name)+'</button>').join('')+'</div>';
   }
   tabs.setAttribute('aria-label','最近片刻的范围与筛选');
-  tabs.innerHTML=band([['trip','行程'],['book','手账'],['all','全部']],'scope',group,'按何种范围浏览回忆','xy-band rm-band')+
+  tabs.innerHTML=band([['trip','行程'],['book','手账'],['all','片刻']],'scope',group,'按何种范围浏览回忆','xy-band rm-band')+
    band(subs,'sub',id,'当前范围的筛选项','xy-subband rm-subband');
   function revealTab(row){
    const b=row?.querySelector('[aria-pressed=true]');if(!b)return;
@@ -339,5 +340,6 @@ window.RefMemory=(()=>{
  function resetBrowse(){
   selection.scope='all';selection.sub={all:'all',book:'all',trip:'all'};selection.day='';
  }
- return {feed,decorateBook,back,leave,search,scopeTrip,assignBook,resetBrowse};
+ function showTrip(id){selection.scope=id==='all'?'all':'trip';selection.sub[selection.scope]=id;selection.day=''}
+ return {feed,decorateBook,back,leave,search,scopeTrip,assignBook,resetBrowse,showTrip};
 })();

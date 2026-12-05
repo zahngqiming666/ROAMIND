@@ -41,8 +41,8 @@ android {
         applicationId 'cn.roamind.journal'
         minSdk 26
         targetSdk 36
-        versionCode 20007
-        versionName '2.0.7'
+        versionCode 20008
+        versionName '2.0.8'
     }
     if (wantsSigning) {
         signingConfigs {
@@ -55,7 +55,7 @@ android {
         }
     }
     buildTypes {
-        debug { resValue 'bool','show_demo_content', demoByVariant.debug; resValue 'string','market_service_origin',serviceOrigin }
+        debug { versionNameSuffix demoByVariant.debug == 'true' ? '-demo' : '-dev'; resValue 'bool','show_demo_content', demoByVariant.debug; resValue 'string','market_service_origin',serviceOrigin }
         release {
             resValue 'bool','show_demo_content', demoByVariant.release
             resValue 'string', 'market_service_origin', serviceOrigin

@@ -25,6 +25,19 @@
 #ltDialog[data-kind^=capture]>header{padding-inline:8px 15px}
 #ltDialog[data-kind^=capture] .cs-foot{padding-bottom:12px}
 #ltDialog[open] #ltSheetBody,#rvDialog[open] #rvForm{scroll-padding-block:12px}
+#ltDialog::backdrop{transition:background-color 140ms ease-out}
+#ltDialog[data-closing=true]::backdrop{background-color:transparent}
+.ui-status{min-height:1.5em;line-height:1.5}
+.ui-busy{cursor:progress}
+.ui-busy::before{content:"";display:inline-block;flex:none;width:.8em;height:.8em;margin-inline-end:.5em;vertical-align:-.08em;border:1.5px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:ui-wait 800ms linear infinite}
+.client-submit-status{min-height:3.2em;margin:9px 0 0;color:var(--rm-muted,#bccac0);font-size:13px;line-height:1.6}
+.client-submit-status[data-state=success]{color:var(--rm-jade,#b4d6bf)}
+.client-submit-status[data-state=error]{color:var(--rm-error,#ffb6a0)}
+.client-request-list{min-height:120px}
+.client-request-list>[role=status]{min-height:1.6em}
+.client-request-list>[data-request-items]{display:grid;gap:10px}
+@keyframes ui-wait{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#ltDialog::backdrop{transition:none}.ui-busy::before{animation:none}}
 #ltDialog[data-kind=spread][open],#deckDialog[open],#sourceDialog[open],#placePicker[open],.js-storage[open]{
  inset:var(--visible-top) var(--device-right) var(--visible-bottom) var(--device-left);
  margin:auto;max-width:var(--usable-width);max-height:var(--usable-height)
@@ -41,45 +54,63 @@
 }
 @media(orientation:landscape) and (max-height:520px){#liteApp #liteDock{padding-bottom:2px}}
 
-#railToggle {
- display:grid; place-items:center; width:40px; height:44px; flex:none;
- padding:0; border:0; background:none; color:#ded9bd; touch-action:manipulation;
+/* The wordmark is the sidebar switch. Keep one clear target and give the
+   place name the remaining space; search, companion and settings stay 44px. */
+#liteApp .lt-head{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+ min-height:52px;padding:4px 12px;gap:8px;
 }
-#railToggle i {
- display:block; position:relative; width:19px; height:16px;
- border:1.5px solid currentColor; border-radius:4px;
+#liteApp .lt-head .hp-brand{display:flex;align-items:center;min-width:0;gap:8px}
+#liteApp .lt-head .hp-brand #railToggle{
+ display:flex;align-items:center;justify-content:flex-start;gap:6px;flex:0 0 auto;
+ width:auto;min-width:88px;min-height:44px;height:44px;margin:0;padding:0 2px;
+ border:0;border-radius:10px;background:transparent;color:#ded9bd;
+ touch-action:manipulation;
 }
-#railToggle i::before {
- content:""; position:absolute; inset:0 auto 0 4px; width:1.5px; background:currentColor;
-}
-#railToggle[aria-expanded=true] i::after {
- content:""; position:absolute; inset:1px auto 1px 1px; width:3px; border-radius:2px; background:#c5bc9466;
-}
-#liteApp[data-rail-hidden=true] .lt-work:has(>#ltRail) {grid-template-columns:minmax(0,1fr)}
-#liteApp[data-rail-hidden=true] #ltRail {display:none}
-#liteApp:has(.rr-room,.it-plan,.pi-index) #railToggle {display:none}
-@media(max-width:720px) {
- #liteApp .lt-head {min-height:44px; padding:0 9px 0 3px}
- #liteApp .hp-brand {gap:4px}
- #liteApp .lt-brand img {width:76px;height:31px}
- #liteApp #ltTabs {min-height:0;padding-block:0}
+#liteApp .lt-head #railToggle #ltBrand{display:block;width:72px;height:32px;object-fit:contain}
+#railToggle .rail-indicator{display:block;position:relative;box-sizing:border-box;width:13px;height:12px;flex:none;border:1.4px solid currentColor;border-radius:3px;opacity:.82}
+#railToggle .rail-indicator::before{content:"";position:absolute;inset:0 auto 0 3px;width:1px;background:currentColor}
+#railToggle[aria-expanded=true] .rail-indicator::after{content:"";position:absolute;inset:1px auto 1px 1px;width:2px;border-radius:1px;background:#d1c49b80}
+#railToggle[aria-expanded=false] .rail-indicator{color:#f0d69c;opacity:1}
+#railToggle .brand-toggle-label{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#liteApp .lt-head #railToggle:disabled{opacity:1;cursor:default}
+#railToggle:disabled .rail-indicator{visibility:hidden}
+#liteApp .lt-head #railToggle:focus-visible,#homePlace:focus-visible,.lt-headtools button:focus-visible{outline:2px solid #ead19e;outline-offset:1px}
+#liteApp .lt-head #railToggle:enabled:active{background:#d7caa914}
+#liteApp .lt-head #homePlace{flex:1 1 auto;min-width:44px;min-height:44px;padding:0;gap:5px;font-size:13px}
+#liteApp .lt-head #homePlace span{flex:1;min-width:0;max-width:7em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#liteApp .lt-head .lt-headtools{gap:2px;flex:none}
+#liteApp .lt-head .lt-headtools button{width:44px;height:44px;min-width:44px;min-height:44px;padding:0}
+#liteApp[data-rail-hidden=true] .lt-work:has(>#ltRail){grid-template-columns:minmax(0,1fr)}
+#liteApp[data-rail-hidden=true] #ltRail{display:none}
+#liteApp[data-rail-hidden=true] #ltMain{padding-left:12px}
+@media(max-width:720px){
+ #liteApp #ltTabs{min-height:0;padding-block:0}
  #liteApp[data-view=memory-latest] #ltTabs .rm-subband button,
- #liteApp #ltTabs .xy-subband button[data-axis] {min-height:34px}
- #liteApp #liteDock {min-height:60px;padding:2px 10px 4px}
- #liteApp #liteDock .lt-tray {height:54px;--dock-inset:3px}
- #liteApp #liteDock .lt-tray button {min-height:44px;padding-block:1px;gap:1px}
- #liteApp #liteDock .dk-object {flex-basis:25px;height:25px}
+ #liteApp #ltTabs .xy-subband button[data-axis]{min-height:40px}
+ #liteApp #liteDock{min-height:60px;padding:2px 10px 4px}
+ #liteApp #liteDock .lt-tray{height:54px;--dock-inset:3px}
+ #liteApp #liteDock .lt-tray button{min-height:44px;padding-block:1px;gap:1px}
+ #liteApp #liteDock .dk-object{flex-basis:25px;height:25px}
 }
-@media(orientation:landscape) and (max-height:520px) {
- #liteApp #liteDock {min-height:45px;padding-block:0}
- #liteApp #liteDock .lt-tray {height:44px}
+@media(max-width:380px){
+ #liteApp .rm-feed .rm-feed-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;margin-bottom:8px}
+ #liteApp .rm-feed-tools h1{grid-column:1;grid-row:1;font-size:22px}
+ #liteApp .rm-book-actions{display:contents}
+ #liteApp .rm-book-actions [data-rm-create]{grid-column:2;grid-row:1;padding-inline:12px;font-size:12px;min-height:44px}
+ #liteApp .rm-book-actions [data-rm-plans]{grid-column:1;grid-row:2;justify-self:start;padding:0 8px 0 0;font-size:12px;min-height:44px;text-align:left}
+ #liteApp .rm-book-actions [data-rm-library]{grid-column:2;grid-row:2;justify-self:end;padding:0 2px 0 8px;font-size:12px;min-height:44px;text-align:right}
 }
-#liteApp .lt-head #railToggle{width:auto;min-height:44px;padding:0 3px;display:flex;gap:5px;position:relative;align-items:center;justify-content:center;isolation:isolate;color:#dce7dd;font:550 12px/1 var(--sans);white-space:nowrap;margin-inline:auto}
-#liteApp .lt-head #railToggle::before{content:"";position:absolute;inset:7px -4px;z-index:-1;border-radius:9px;background:#20392f;border:1px solid #5d7467}
-#liteApp .lt-head #railToggle i{width:14px;height:12px}
-#liteApp .lt-head{padding-inline:10px;gap:8px}
-#liteApp .hp-brand{flex:0 1 auto;min-width:0}
-#liteApp #homePlace{min-width:0}
-#liteApp #homePlace span{max-width:4.3em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#liteApp:has(.rr-room,.it-plan,.pi-index) .lt-head #railToggle{display:none}
-@media(max-width:370px){#liteApp .lt-head #ltBrand{width:58px}#liteApp .lt-head #homePlace span{max-width:3em}#liteApp .lt-head #railToggle{font-size:11px;gap:3px}#liteApp .lt-headtools{gap:0}}
+@media(max-width:370px){
+ #liteApp .lt-head{padding-inline:8px;gap:4px}
+ #liteApp .lt-head .hp-brand{gap:5px}
+ #liteApp .lt-head .hp-brand #railToggle{min-width:76px;gap:4px}
+ #liteApp .lt-head #railToggle #ltBrand{width:62px;height:30px}
+ #liteApp .lt-head #homePlace{font-size:12px;gap:4px}
+ #liteApp .lt-head .lt-headtools{gap:0}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #liteApp .lt-head{min-height:44px;padding-block:0}
+ #liteApp #liteDock{min-height:45px;padding-block:0}
+ #liteApp #liteDock .lt-tray{height:44px}
+}
