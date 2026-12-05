@@ -124,6 +124,7 @@
 .jr-motion .jr-motion-keys>[data-jr-play]{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;min-height:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
 .jr-film-badge,.jr-motion .jr-motion-keys>.jr-film-sound{color:#fff7de;font:600 10px/1.15 system-ui,sans-serif;letter-spacing:.04em;text-shadow:0 1px 2px #0c110f;background:rgba(30,39,33,.82);border:1px solid #d7caab99;border-radius:12px;box-shadow:0 1px 3px #14181055}
 .jr-film-badge{position:absolute;left:4%;bottom:6%;padding:4px 7px;white-space:nowrap}
+.jr-motion:is([data-state=still],[data-state=loading]) [data-jr-play=video] .jr-film-badge{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);padding:8px 12px;font-size:12px}
 .jr-motion .jr-motion-keys>.jr-film-sound,.jr-motion .jr-motion-keys>.jr-film-seek{position:absolute;display:none}
 .jr-motion .jr-motion-keys>.jr-film-sound{right:4%;top:5%;min-height:24px;padding:2px 7px}
 .jr-motion .jr-motion-keys>.jr-film-seek{right:4%;bottom:5%;width:calc(91% - 57px);height:17px;min-height:0;padding:0;accent-color:#ece1bf}

@@ -62,6 +62,48 @@ test('direct DIY entry waits for sign-in before opening the planning form',()=>{
  r.api.openDIY({prefill:'下一程'});assert.deepEqual(r.calls,['login']);assert.equal(opened.length,0);
  r.ctx.RoamindAccount.authenticated=true;r.api.openDIY({prefill:'下一程'});assert.deepEqual(opened,['行程 DIY']);
 });
+function diyForm(r){
+ let current;const chats=[];
+ r.ctx.YouXin={open:options=>chats.push(options)};
+ r.ctx.openSheet=(title,html,ready,options)=>{
+  const brief={value:''},demo={},form={elements:{brief},querySelector:selector=>selector==='[data-example]'?demo:null};
+  current={title,html,options,brief,demo,form};ready({querySelector:selector=>selector==='form'?form:null});
+ };
+ return {get current(){return current;},chats};
+}
+test('ordinary and day/full DIY entries open an empty input with guidance outside its value',()=>{
+ const r=runtime(),ui=diyForm(r);
+ for(const mode of [undefined,'day','full']){
+  r.api.openDIY(mode?{mode}:{});assert.equal(ui.current.brief.value,'');
+  assert.match(ui.current.html,/行程 DIY 功能免费/);assert.match(ui.current.html,/实际服务按所选项目另行付费/);
+  assert.doesNotMatch(ui.current.html,/定制文案|不收取定制费用/);
+  ui.current.form.onsubmit({preventDefault(){}});assert.equal(ui.chats.length,0);
+ }
+ assert.deepEqual(r.calls,[]);
+});
+test('DIY submission carries only the user brief and returning keeps the full edited draft',()=>{
+ const r=runtime(),ui=diyForm(r),original='  杭州两天\n第二天只想散步，已经订好了酒店。  ';
+ r.api.openDIY({mode:'day'});ui.current.brief.value=original;
+ ui.current.form.onsubmit({preventDefault(){}});assert.equal(ui.chats.length,1);
+ assert.equal(ui.chats[0].prefill,original.trim());assert.equal(ui.chats[0].diyScope,'day');assert.equal(ui.chats[0].diy,true);
+ assert.doesNotMatch(ui.chats[0].prefill,/请帮我做免费的行程 DIY/);
+ ui.chats[0].back();assert.equal(ui.current.brief.value,original);
+ ui.current.demo.onclick();assert.equal(ui.chats[1].example,true);ui.chats[1].back();assert.equal(ui.current.brief.value,original);
+ assert.deepEqual(r.calls,[]);
+});
+test('reopening DIY preserves a genuine draft and respects the user clearing it',()=>{
+ const r=runtime(),ui=diyForm(r),draft='下周想去杭州，酒店我已经订好了。';
+ r.api.openDIY();ui.current.brief.value=draft;ui.current.brief.oninput();
+ r.api.openDIY();assert.equal(ui.current.brief.value,draft);
+ r.api.openDIY({mode:'day'});assert.equal(ui.current.brief.value,draft);
+ ui.current.brief.value='';ui.current.brief.oninput();r.api.openDIY();assert.equal(ui.current.brief.value,'');
+});
+test('explicit destination context remains editable instead of being cleared as a starter',()=>{
+ const r=runtime(),ui=diyForm(r),selected='帮我安排去大理、沙溪的行程';
+ r.api.openDIY({prefill:selected});assert.equal(ui.current.brief.value,selected);
+ ui.current.brief.value='不去沙溪了，改在大理待三天。';ui.current.form.onsubmit({preventDefault(){}});
+ assert.equal(ui.chats[0].prefill,'不去沙溪了，改在大理待三天。');ui.chats[0].back();assert.equal(ui.current.brief.value,'不去沙溪了，改在大理待三天。');
+});
 test('synchronous route recommendations deduplicate before consent and hide only authorized actual visits afterwards',()=>{
  const r=runtime(),at=Date.now()-86400000;
  r.books.push({id:'mine',destinations:['喜洲','沙溪','剑川']},{id:'seed',fieldSample:true,destinations:['腾冲']});

@@ -128,7 +128,7 @@ window.PlacePicker=(()=>{
   dialog.innerHTML='<div class="pp-head"><div><p>'+esc(project||label)+'</p><h2 id="placeTitle">'+title+'</h2></div><button type="button" data-place-close aria-label="关闭地点选择">'+icon('close')+'</button></div>'+
    '<p class="pp-scope-note">'+esc(hint)+'</p><label class="pp-search">'+icon('search')+'<input type="search" id="placeQuery" aria-label="搜索地点" autocomplete="off" maxlength="40" placeholder="输入城市、古镇或片刻地点"></label>'+
    '<div class="pp-scroll"><button type="button" class="pp-locate" data-place-locate data-svc-locate>'+icon('aim')+'<span><b>使用当前位置</b><small>'+(recording?'记录本机定位，可补充具体位置':scope==='companion'?'只提供匹配的城市名，不发送坐标':'按附近已收录地点筛选本栏')+'</small></span>'+icon('next')+'</button><p class="pp-status" role="status" aria-live="polite"></p><div class="pp-content"></div></div>'+
-   '<footer class="pp-footer"><span>'+esc(label+' · '+(city?.name||'未选择'))+'</span><button type="button" data-place-reset>'+(recording?'不记录地点':scope==='companion'?'不提供参考城市':'显示全部位置')+'</button></footer>';
+   '<footer class="pp-footer"><div class="pp-current"><span>'+esc(label)+'</span><strong>'+esc(city?.name||'未选择位置')+'</strong></div><button type="button" class="pp-clear-position" data-place-reset>'+icon('close')+'<span>清除位置</span></button><small>'+(recording?'清除这条片刻的地点和具体位置。':scope==='companion'?'移除本次对话的参考城市。':'移除本栏位置筛选，其他筛选保持不变。')+'</small></footer>';
   const input=dialog.querySelector('#placeQuery'),content=dialog.querySelector('.pp-content'),status=dialog.querySelector('.pp-status'),locate=dialog.querySelector('[data-place-locate]');
   const active=recording?city?.id:value||city?.id,shown=new Map();
   function chip(p){shown.set(p.id,p);return '<button type="button" class="pp-chip" data-place-id="'+esc(p.id)+'" aria-pressed="'+(p.id===active)+'">'+esc(p.name)+'</button>'}
@@ -138,7 +138,7 @@ window.PlacePicker=(()=>{
    shown.clear();const q=fold(input.value),found=options.filter(p=>matches(p,q));
    if(q){
     const list=[...new Map([...found,...(!catalogOnly?recent.map(resolve).filter(p=>matches(p,q)):[])].map(p=>[p.id,p])).values()];
-    content.innerHTML=heading('搜索结果')+(list.length?list.map(row).join(''):catalogOnly?'<p class="pp-empty">这里暂未收录这个地点的服务。可换一个位置，或显示全部位置。</p>':row({id:'custom:'+input.value.trim(),name:input.value.trim(),subtitle:recording?'用这个名称记录地点':scope==='memory'?'按片刻记录的位置筛选':'仅作为游心的参考城市'}));return;
+     content.innerHTML=heading('搜索结果')+(list.length?list.map(row).join(''):catalogOnly?'<p class="pp-empty">这里暂未收录这个地点的服务。可换一个位置，或点击下方「清除位置」。</p>':row({id:'custom:'+input.value.trim(),name:input.value.trim(),subtitle:recording?'用这个名称记录地点':scope==='memory'?'按片刻记录的位置筛选':'仅作为游心的参考城市'}));return;
    }
    let html='';
    if(catalogOnly){

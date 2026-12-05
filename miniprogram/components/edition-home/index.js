@@ -1,6 +1,7 @@
 const library=require('../../utils/edition-library');
 const books=require('../../utils/field-books');
 const side=require('../../utils/sidebar');
+const locations=require('../../utils/location-scope');
 const art='/field/';
 const sample=[
  {id:'sunset',kind:'video',date:'2026-11-27',time:'17:42',place:'洱海 · 才村',title:'落日停在洱海',text:'岸边的人站了一会儿。山的颜色一层层淡下去，湖面还在动。',poster:'/components/edition-home/erhai.jpg',duration:'0:07',media:'video',leaf:0},
@@ -18,14 +19,14 @@ function privateMoment(row){
 Component({
  properties:{moments:{type:Array,value:[]},journeys:{type:Array,value:[]}},
  observers:{'moments,journeys':function(){if(this.readyHome)this.rebuild();}},
- data:{tab:'all',filter:0,slide:0,filters:['全部时间','近7天','近30天','2026年11月'],feed:[],rail:[],plans:[],shelf:[],shelfIndex:-1,city:'选择位置',safeTop:24,menuRight:100,art:false,loading:false,navigating:false,loadingId:'',selectedDay:'',location:false,cityInput:'',audioId:'',playing:'',src:'',error:'',months:[]},
+ data:{tab:'all',filter:0,slide:0,filters:['全部时间','近7天','近30天','2026年11月'],feed:[],rail:[],plans:[],shelf:[],shelfIndex:-1,city:'',safeTop:24,menuRight:100,art:false,loading:false,navigating:false,loadingId:'',selectedDay:'',location:false,cityInput:'',audioId:'',playing:'',src:'',error:'',months:[]},
  lifetimes:{attached(){
   this.readyHome=true;side.sync.call(this);if(wx.getStorageSync('roamind:memory:section')==='shelf'){wx.removeStorageSync('roamind:memory:section');this.setData({tab:'books'});}const info=wx.getWindowInfo?.()||{},menu=wx.getMenuButtonBoundingClientRect?.()||{};
-  this.setData({safeTop:info.statusBarHeight||24,menuRight:Math.max(88,(info.windowWidth||375)-(menu.left||280)+6),city:wx.getStorageSync('roamind:home:city')||'选择位置'});
+  this.setData({safeTop:info.statusBarHeight||24,menuRight:Math.max(88,(info.windowWidth||375)-(menu.left||280)+6),city:locations.read('memory')});
   this.temp={id:Date.now().toString(36),files:new Set()};wx.loadSubpackage({name:'field',success:()=>this.setData({art:true})});
   this.refresh();
  },detached(){this.readyHome=false;this.sequence++;this.stop();this.media?.release(this.temp);}},
- pageLifetimes:{show(){side.sync.call(this);this.setData({city:wx.getStorageSync('roamind:home:city')||'选择位置'});if(wx.getStorageSync('roamind:memory:section')==='shelf'){wx.removeStorageSync('roamind:memory:section');this.setData({tab:'books',shelfIndex:-1});}if(this.readyHome)this.refresh();},hide(){this.stop();}},
+ pageLifetimes:{show(){side.sync.call(this);this.setData({city:locations.read('memory')});if(wx.getStorageSync('roamind:memory:section')==='shelf'){wx.removeStorageSync('roamind:memory:section');this.setData({tab:'books',shelfIndex:-1});}if(this.readyHome)this.refresh();},hide(){this.stop();}},
  methods:{
   toggleRail(){if(this.data.tab!=='plans')side.toggleRail.call(this);},railStart:side.railStart,railFinish:side.railFinish,
   refresh(){
@@ -87,8 +88,9 @@ Component({
     if(media==='birds'){const a=wx.createInnerAudioContext();this.audio=a;a.obeyMuteSwitch=false;a.onEnded(()=>this.stop());a.onError(()=>this.failure());a.src=src;this.setData({audioId:id});a.play();}else this.setData({src,playing:id});
    }catch(e){if(token===this.playerTick){this.stop();wx.showToast({title:e.message||'媒体暂时无法播放',icon:'none'});}}},
   failure(){this.stop();wx.showToast({title:'播放失败，请再试一次',icon:'none'});},
-  openCity(){this.setData({location:true,cityInput:''});},closeCity(){this.setData({location:false});},typeCity(e){this.setData({cityInput:e.detail.value});},saveCity(e){const city=String(e.currentTarget.dataset.city||this.data.cityInput).trim();if(!city)return;wx.setStorageSync('roamind:home:city',city);this.setData({city,location:false});},
-  locate(){wx.chooseLocation({success:r=>this.saveCity({currentTarget:{dataset:{city:r.name||r.address}}}),fail:()=>wx.showToast({title:'可直接输入所在城市',icon:'none'})});},
+  openCity(){this.setData({location:true,cityInput:this.data.city||''});},closeCity(){this.locationRequest=(this.locationRequest||0)+1;this.setData({location:false});},typeCity(e){this.setData({cityInput:e.detail.value});},saveCity(e){const city=String(e.currentTarget.dataset.city||this.data.cityInput).trim();if(!city)return;this.locationRequest=(this.locationRequest||0)+1;locations.write('memory',city);this.setData({city,location:false});},
+  clearCity(){this.locationRequest=(this.locationRequest||0)+1;locations.write('memory','');this.setData({city:'',cityInput:'',location:false});},
+  locate(){const ticket=this.locationRequest=(this.locationRequest||0)+1;const current=()=>ticket===this.locationRequest&&this.data.location;wx.chooseLocation({success:r=>{if(current())this.saveCity({currentTarget:{dataset:{city:r.name||r.address}}})},fail:()=>{if(current())wx.showToast({title:'可直接输入所在城市',icon:'none'})}});},
   settings(){this.navigate('/studio-tools/settings');},search(){this.navigate('/studio-tools/search?scope=memory');},ai(){this.navigate('/pages/assistant/assistant');}
  }
 });

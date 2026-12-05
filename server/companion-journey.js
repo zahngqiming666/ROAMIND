@@ -49,7 +49,7 @@ export async function journeyPreferences(c,client={}){
 
 export async function prepareJourneyAdvice(c,body,message,{history=[]}={}){
  const allowContextual=await memoryAllowed(c);
- const previous=Journey.dialogue(history.map(m=>({role:m.role,text:Journey.visible(m.content||m.text||''),proposal:Journey.read(m.content||m.text||'')})),{allowContextual}).context;
+ const previous=Journey.dialogue(history.map(m=>({role:m.role,text:m.role==='assistant'?Journey.visible(m.content||m.text||''):m.content||m.text||'',...(m.role==='assistant'?{proposal:Journey.read(m.content||m.text||'')}:{})})),{allowContextual}).context;
  const dialogue=Journey.sanitizeDialogue(body.conversation_context||previous,{allowContextual});
  if(!Journey.wantsJourney(message)&&body.journey_mode!==true&&!dialogue.active_plan&&!dialogue.active_cards?.length&&!dialogue.previous_question)return null;
  const context=await journeyPreferences(c,body.authorized_preferences);

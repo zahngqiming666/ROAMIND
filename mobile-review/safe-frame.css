@@ -52,13 +52,13 @@
 }
 @media(orientation:landscape) and (max-height:520px){#liteApp #liteDock{padding-bottom:2px}}
 
-/* The wordmark is the sidebar switch. Keep one clear target and give the
-   place name the remaining space; search, companion and settings stay 44px. */
+/* Equal side columns keep the location in the screen centre, independently
+   of the wordmark width. Search and companion retain their 44px targets. */
 #liteApp .lt-head{
- display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
- min-height:52px;padding:4px 12px;gap:8px;
+ display:grid;grid-template-columns:minmax(88px,1fr) minmax(0,1.45fr) minmax(88px,1fr);align-items:center;
+ min-height:52px;padding:4px 12px;gap:4px;
 }
-#liteApp .lt-head .hp-brand{display:flex;align-items:center;min-width:0;gap:8px}
+#liteApp .lt-head .hp-brand{grid-column:1;grid-row:1;display:flex;align-items:center;justify-self:start;min-width:0;gap:8px}
 #liteApp .lt-head .hp-brand #railToggle{
  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;flex:0 0 auto;
  width:76px;min-width:76px;min-height:44px;height:44px;margin:0;padding:0 2px;
@@ -73,10 +73,15 @@
 #railToggle:disabled .brand-toggle-label{visibility:hidden}
 #liteApp .lt-head #railToggle:focus-visible,#homePlace:focus-visible,.lt-headtools button:focus-visible{outline:2px solid #ead19e;outline-offset:1px}
 #liteApp .lt-head #railToggle:enabled:active{background:#d7caa914}
-#liteApp .lt-head #homePlace{flex:1 1 auto;min-width:44px;min-height:44px;padding:0;gap:5px;font-size:13px}
-#liteApp .lt-head #homePlace span{flex:1;min-width:0;max-width:7em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#liteApp .lt-head .lt-headtools{gap:2px;flex:none}
+#liteApp .lt-head #homePlace{grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:center;justify-self:stretch;min-width:0;min-height:44px;max-width:100%;padding:0;gap:5px;font:600 13px/1.4 var(--serif);text-align:center}
+#liteApp .lt-head #homePlace[hidden]{display:none}
+#liteApp .lt-head #homePlace span{flex:0 1 auto;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#liteApp .lt-head .lt-headtools{grid-column:3;grid-row:1;justify-self:end;gap:0;flex:none}
 #liteApp .lt-head .lt-headtools button{width:44px;height:44px;min-width:44px;min-height:44px;padding:0}
+/* The review-only action keeps its own row in the standalone review build. */
+#liteApp .lt-head:has(#audit){grid-template-columns:minmax(88px,1fr) minmax(0,1.45fr) minmax(88px,1fr)}
+#liteApp .lt-head:has(#audit) .lt-headtools{display:grid;grid-template-columns:repeat(2,44px)}
+#liteApp .lt-head:has(#audit) #audit{grid-column:2}
 #liteApp[data-rail-hidden=true] .lt-work:has(>#ltRail){grid-template-columns:minmax(0,1fr)}
 #liteApp[data-rail-hidden=true] #ltRail{display:none}
 #liteApp[data-rail-hidden=true] #ltMain{padding-left:12px}

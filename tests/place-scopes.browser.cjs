@@ -48,7 +48,7 @@ async function main(){
  const browser=await chromium.launch({executablePath:process.env.ROAMIND_QA_BROWSER,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
  async function run(name,check,{width=360,legacy=false}={}){
   if(process.env.ROAMIND_PLACE_QA_ONLY&&!name.startsWith(process.env.ROAMIND_PLACE_QA_ONLY))return;
-  const context=await browser.newContext({viewport:{width,height:780},deviceScaleFactor:1});await context.addInitScript(bridge);
+  const context=await browser.newContext({viewport:{width,height:780},deviceScaleFactor:1,reducedMotion:'reduce'});await context.addInitScript(bridge);
   if(legacy)await context.addInitScript(()=>localStorage.setItem('roamind.review.place.v1',JSON.stringify({home:{id:'dali',name:'大理',source:'geo'},recent:[{id:'dali',name:'大理',source:'geo'}]})));
   const page=await context.newPage();page.setDefaultTimeout(10000);page.on('pageerror',error=>errors.push({name,message:error.message}));
   try{
@@ -85,6 +85,31 @@ async function main(){
    await section(page,'tour');assert.ok((await page.locator('#homePlace').textContent()).includes('沙溪'));await page.reload();await page.waitForFunction(()=>window.__ready);assert.deepEqual(await state(page),cleared);await section(page,'tour');assert.ok((await page.locator('#homePlace').textContent()).includes('沙溪'));
    await page.screenshot({path:path.join(out,'route-independent-360.png')});
   });
+
+  await run('clear-route-location-preserves-other-filters',async page=>{
+   await pick(page,'dali');await section(page,'service');await pick(page,'snow');await section(page,'tour');await routePlace(page,'沙溪');
+   await page.locator('[data-axis=secondary][data-key=party]').click();
+   await page.locator('.tr-filter [data-date]:not([data-date=""])').first().click();await page.locator('.tr-filter [name=people]').fill('3');
+   await page.locator('.tr-filter [type=submit]').click();await page.waitForFunction(()=>!document.querySelector('#ltDialog')?.open);
+   await page.locator('[data-axis=secondary][data-key=period]').click();
+   await page.locator('.tr-filter [data-period]:not([data-period=all])').first().click();await page.locator('.tr-filter [data-sort=price]').click();await page.locator('.tr-filter [name=maxPrice]').fill('1200');
+   await page.locator('.tr-filter [type=submit]').click();await page.waitForFunction(()=>!document.querySelector('#ltDialog')?.open);
+   await page.locator('#ltRail [data-axis=rail]:not([data-key=all])').first().click();
+   const before=await state(page),chosen=JSON.parse(before.tour);assert.ok(chosen.include.includes('沙溪'));assert.equal(chosen.people,3);assert.ok(chosen.date);assert.notEqual(chosen.period,'all');assert.ok(chosen.theme);assert.equal(chosen.maxPrice,'1200');assert.equal(chosen.sort,'price');
+   await page.locator('#homePlace').click();const clear=page.locator('.tr-filter [data-tr-clear]');assert.equal(await clear.textContent(),'清除位置');await clear.click();
+   await page.waitForFunction(()=>!document.querySelector('#ltDialog')?.open);
+   const after=await state(page);assert.equal(after.memory,'dali');assert.equal(after.service,'snow');assert.equal(after.reference,before.reference);
+   assert.deepEqual(JSON.parse(after.tour),{...chosen,include:[],exclude:[],region:''});
+   await page.reload();await page.waitForFunction(()=>window.__ready);assert.deepEqual(await state(page),after);
+  });
+
+  await run('clear-location-is-visible-and-touch-sized',async page=>{
+   await pick(page,'dali');await page.locator('#homePlace').click();const clear=page.locator('#placePicker[open] [data-place-reset]');await clear.waitFor({state:'visible'});
+   await page.waitForFunction(()=>document.querySelector('#placePicker')?.getAnimations().every(a=>a.playState==='finished'));
+   const metric=await clear.evaluate(el=>{const r=el.getBoundingClientRect();return {text:el.textContent.trim(),width:r.width,height:r.height,x:r.x,right:r.right,bottom:r.bottom,viewportWidth:innerWidth,viewportHeight:innerHeight};});
+   measurements.push({control:'clear-location',...metric});assert.equal(metric.text,'清除位置');assert.ok(metric.width>=112&&metric.height>=44);assert.ok(metric.x>=0&&metric.right<=metric.viewportWidth&&metric.bottom<=metric.viewportHeight);
+   await clear.click();await page.waitForFunction(()=>!document.querySelector('#placePicker')?.open);assert.equal((await state(page)).memory,null);
+  },{width:320});
 
   await run('late-gps-result-cannot-update-another-scope',async page=>{
    await page.evaluate(()=>Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(ok){window.__lateGps=ok;}}}));
@@ -129,11 +154,12 @@ async function main(){
    await page.locator('.yx-composer textarea').fill('再帮我推荐下一程');await page.locator('.yx-send').click();await page.waitForFunction(()=>window.__aiRequests.length===2&&document.querySelector('.yx-chat')?.dataset.busy==='false');assert.equal(await page.evaluate(()=>window.__aiRequests[1].authorized_preferences),undefined);
   });
 
-  for(const width of [320,390])await run('header-controls-'+width,async page=>{
+  for(const width of [320,360,390])await run('header-controls-'+width,async page=>{
    for(const area of ['memory','service','tour']){
     if(area!=='memory')await section(page,area);
-    const metric=await page.evaluate(()=>{const ids=['railToggle','homePlace','scopeSearch','ask'],boxes=ids.map(id=>{const b=document.getElementById(id),r=b.getBoundingClientRect();return {id,x:r.x,right:r.right,y:r.y,bottom:r.bottom,width:r.width,height:r.height,hidden:b.hidden};});return {width:innerWidth,scrollWidth:document.documentElement.scrollWidth,boxes};});
+    const metric=await page.evaluate(()=>{const ids=['railToggle','homePlace','scopeSearch','ask'],boxes=ids.map(id=>{const b=document.getElementById(id),r=b.getBoundingClientRect();return {id,x:r.x,right:r.right,y:r.y,bottom:r.bottom,width:r.width,height:r.height,hidden:b.hidden};});const rect=selector=>document.querySelector(selector).getBoundingClientRect(),app=rect('#liteApp'),place=rect('#homePlace'),label=rect('#homePlace span'),arrow=rect('#homePlace svg'),ai=rect('#ask .ai-entry-icon');return {width:innerWidth,scrollWidth:document.documentElement.scrollWidth,boxes,placeCenterOffset:(place.x+place.width/2)-(app.x+app.width/2),arrowCenterOffset:(arrow.y+arrow.height/2)-(label.y+label.height/2),ai:{text:document.querySelector('#ask .ai-entry-icon').textContent,width:ai.width,height:ai.height,x:ai.x,right:ai.right,y:ai.y,bottom:ai.bottom},externalAiBadges:document.querySelectorAll('#ask .ai-entry-label').length};});
     measurements.push({area,...metric});assert.ok(metric.scrollWidth<=width);assert.ok(metric.boxes.every(b=>!b.hidden&&b.width>=44&&b.height>=44&&b.x>=0&&b.right<=width));
+    assert.ok(Math.abs(metric.placeCenterOffset)<.5,'Location is centered in the top header');assert.ok(Math.abs(metric.arrowCenterOffset)<.5,'Chevron and caption share a center line');assert.equal(metric.ai.text,'AI');assert.equal(metric.ai.width,31);assert.equal(metric.ai.height,31);assert.equal(metric.externalAiBadges,0);const ask=metric.boxes.find(b=>b.id==='ask');assert.ok(metric.ai.x>=ask.x&&metric.ai.right<=ask.right&&metric.ai.y>=ask.y&&metric.ai.bottom<=ask.bottom);
     for(let i=0;i<metric.boxes.length;i++)for(let j=i+1;j<metric.boxes.length;j++){const a=metric.boxes[i],b=metric.boxes[j];assert.ok(a.right<=b.x+.5||b.right<=a.x+.5||a.bottom<=b.y+.5||b.bottom<=a.y+.5);}
     await page.screenshot({path:path.join(out,'header-'+area+'-'+width+'.png')});
    }

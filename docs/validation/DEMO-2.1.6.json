@@ -1,0 +1,393 @@
+{
+  "release": "2.1.6-demo",
+  "version_code": 20106,
+  "date": "2026-12-06",
+  "base_commit": "5e0dc967c5f5b88876079d64831be3cc55e37f11",
+  "apk": {
+    "sha256": "a433d4eafd8a70571d4c9be0be04c7711e499fe92fd4e2f48befd2380ba7c70f",
+    "size_bytes": 50791176,
+    "package": "cn.roamind.journal",
+    "version_name": "2.1.6-demo",
+    "version_code": 20106,
+    "minimum_sdk": 29,
+    "target_sdk": 36,
+    "launch_activity": "cn.roamind.journal.ClientActivity",
+    "signature_verified": true,
+    "signature_certificate_sha256": "15922ed2f52c82d880ca18cf33a8b1e8c2665c2b99af58ef47fcb2995cb0d91a",
+    "same_signer_as_2_1_5": true,
+    "same_native_dex_as_final_2_1_5": true,
+    "zipalign_verified": true,
+    "zip_crc_verified": true,
+    "zip_entry_names_unique": true,
+    "all_assets_match_independent_source": true,
+    "asset_count": 173,
+    "payload": {
+      "index.html": {
+        "bytes": 10203,
+        "sha256": "e1d985c4e7ba3cba817d4ca6d90da3a774e5ee21d0db5444dac689688e74b0b4",
+        "matches_final_source": true
+      },
+      "client.js": {
+        "bytes": 902851,
+        "sha256": "171e36efa00fb8db81f902f31ddcb996cb75be380902f73930324ff382047e5f",
+        "matches_final_source": true
+      },
+      "client.css": {
+        "bytes": 439226,
+        "sha256": "dd6df1b80772aa3b2d4a89df40b8b69c3eb4370540a9de8c0810b895318aa7d4",
+        "matches_final_source": true
+      },
+      "ai-persona.txt": {
+        "bytes": 7646,
+        "sha256": "728d950bf49cb54d4fc86d6201d7f69144b03b2667476ee778cfb5b70817728b",
+        "matches_final_source": true
+      }
+    }
+  },
+  "node_tests": {
+    "command": "node --test tests/*.test.mjs",
+    "passed": 1175,
+    "total": 1175,
+    "failed": 0,
+    "skipped": 0,
+    "log_sha256": "12adde0a99de96cfdd59e40f9fd78057742f64a69ea5abf5b36ab26d4ab8e907"
+  },
+  "final_apk_browser_tests": {
+    "passed": 142,
+    "total": 142,
+    "page_errors": 0,
+    "suite_count": 11,
+    "suites": [
+      {
+        "name": "demo",
+        "title": "主流程与登录边界",
+        "test": "android/qa/demo-2.1.browser.cjs",
+        "test_sha256": "f5777989e4d2f6cca9f9280ef78dd5b6a3ca7c7d5dabdf9654640482161ec270",
+        "report_sha256": "b0fe143cff9cccd4ff126680805959d02b5e30b7df9e3cb083db1bc1c6622e74",
+        "passed": 15,
+        "total": 15,
+        "page_errors": 0,
+        "cases": [
+          "login-layout-320",
+          "header-menu-320",
+          "login-layout-360",
+          "header-menu-360",
+          "date-range-and-years",
+          "feed-footer-natural-spacing",
+          "new-journey-idempotent-and-invite-choice",
+          "journey-photo-covers-and-pending-state",
+          "reminders-single-task-and-calendar-export",
+          "journey-sharing-private-field-exclusion",
+          "service-and-route-grid-and-share",
+          "async-close-guard-does-not-dismiss-replacement",
+          "logout-preserves-local-journey",
+          "login-layout-390",
+          "header-menu-390"
+        ]
+      },
+      {
+        "name": "place-scopes",
+        "title": "顶部位置、清除与筛选隔离",
+        "test": "tests/place-scopes.browser.cjs",
+        "test_sha256": "0ebbd2a8f7b7849605952ccda5792cc7e5ed3819bb78dd65bee4e5028d517e7d",
+        "report_sha256": "2e745d2fbfbe08cadd7e1899648108f70e8d823b126f4285c2052576c6f0d4e2",
+        "passed": 12,
+        "total": 12,
+        "page_errors": 0,
+        "cases": [
+          "legacy-migrates-memory-only",
+          "memory-location-only-filters-moments",
+          "three-sections-stay-independent-and-persist",
+          "clear-route-location-preserves-other-filters",
+          "clear-location-is-visible-and-touch-sized",
+          "late-gps-result-cannot-update-another-scope",
+          "late-gps-after-share-or-programmatic-navigation",
+          "ai-reference-keeps-unsaved-settings-and-is-session-only",
+          "ai-request-uses-explicit-city-only-with-consent",
+          "header-controls-320",
+          "header-controls-360",
+          "header-controls-390"
+        ]
+      },
+      {
+        "name": "moment-location",
+        "title": "片刻位置与迟到定位",
+        "test": "tests/moment-location.browser.cjs",
+        "test_sha256": "ad4779c76663bc93b9e683dcd190c82a0cd916c87dc4607b5783ebe17a1947a5",
+        "report_sha256": "e27437b2e016399741a767298f6df1343fbe56cd201275927852c2fab9ed77fc",
+        "passed": 11,
+        "total": 11,
+        "page_errors": 0,
+        "cases": [
+          "gps-detail-persists-with-independent-scopes",
+          "manual-custom-location-and-location-only-draft",
+          "gps-cancel-search-and-manual-choice-ignore-late-result",
+          "gps-clear-and-navigation-ignore-late-result",
+          "gps-outside-catalog-and-invalid-fix",
+          "gps-result-during-approved-leave-is-ignored",
+          "hidden-saved-moment-has-exact-detail-and-clear-all",
+          "clear-filter-failure-retains-range-and-place",
+          "clear-recorded-place-failure-and-publish-retry",
+          "placeholder-caret-and-narrow-scroll",
+          "reduced-motion-placeholder-stays-still"
+        ]
+      },
+      {
+        "name": "companion-dialogue",
+        "title": "对话草稿、重试、卡片与保存边界",
+        "test": "tests/companion-dialogue.browser.cjs",
+        "test_sha256": "faaeaf0632d2c439811058e762f258d04ea7fe27a32e45f788b4564e8c98095e",
+        "report_sha256": "7bc827b2f0b58c34d15e10dfaa0db30580ba16982a8b512941dea8eadd6f2989",
+        "passed": 18,
+        "total": 18,
+        "page_errors": 0,
+        "cases": [
+          "ai-display-thinking-split-card-and-history",
+          "ai-display-malformed-and-reasoning-only-recovery",
+          "ai-display-stopped-and-length-limited-cards-cannot-save",
+          "ai-display-keeps-user-input-and-ordinary-code",
+          "ai-display-account-history-only-cleans-assistant",
+          "followup-carries-visible-plan-and-permission-boundary",
+          "question-options-fill-without-sending-or-erasing-draft",
+          "partial-answer-survives-stop-error-and-deduplicated-retry",
+          "multiline-send-releases-empty-height-and-allows-next-draft",
+          "each-local-conversation-retains-only-its-own-draft",
+          "reading-position-and-manual-scroll-survive-navigation-and-stream",
+          "model-unsaved-guard-cancel-failure-and-no-plaintext-draft",
+          "preview-draft-can-stay-in-memory-and-restore-after-back",
+          "reply-text-safe-structure-and-compact-proposal-first-view",
+          "saved-plan-revision-shows-diff-preserves-book-and-deduplicates-reload",
+          "revision-conflict-and-storage-failure-keep-original-data",
+          "consent-revocation-survives-navigation-and-failed-sync",
+          "incomplete-active-plan-and-native-rejection-cannot-overwrite"
+        ]
+      },
+      {
+        "name": "companion-controls",
+        "title": "四个对话按钮与本机/账号历史",
+        "test": "tests/companion-controls.browser.cjs",
+        "test_sha256": "95f17f9a74181ee32dd0a1feb60b1b1673881424adf162fa45a7d4605390691a",
+        "report_sha256": "4c45ced1582080a7447dae3501ceb7d4c358f4e823b798adfd06b691c7d91111",
+        "passed": 6,
+        "total": 6,
+        "page_errors": 0,
+        "cases": [
+          "clear-stable-conversation-controls-320",
+          "clear-stable-conversation-controls-360",
+          "clear-stable-conversation-controls-390",
+          "local-history-layout-search-delete-and-draft-320",
+          "local-history-layout-search-delete-and-draft-390",
+          "server-history-loading-error-long-row-and-user-text"
+        ]
+      },
+      {
+        "name": "companion-topics",
+        "title": "话题选择",
+        "test": "tests/companion-topics.browser.cjs",
+        "test_sha256": "3e7e8d82c1bec16d030fae0f58f266873a6278a161abcf15e5a33fe703a5e458",
+        "report_sha256": "9714cf36ee4812867992f0e6cd47d2cd704f53a67984566f5437d1f9e9ae19ce",
+        "passed": 6,
+        "total": 6,
+        "page_errors": 0,
+        "cases": [
+          "compact-three-topics-360",
+          "compact-three-topics-320",
+          "primary-topics-only-fill-and-preserve-draft",
+          "secondary-actions-and-offline-examples-stay-explicit",
+          "topic-toggle-and-navigation-restore-reading-position",
+          "topic-bookmark-survives-stream-but-new-send-follows-latest"
+        ]
+      },
+      {
+        "name": "companion-usability",
+        "title": "对话滚动与输入可用性",
+        "test": "tests/companion-usability.browser.cjs",
+        "test_sha256": "13737d145aee9d3ae76877775574206b75ad06eac8f903f11095e1d8dc62fa3a",
+        "report_sha256": "f43ad22171996e64b489adb4727cdf76879dd24e795e1418dc6c4b4f5fd1dc70",
+        "passed": 10,
+        "total": 10,
+        "page_errors": 0,
+        "cases": [
+          "settings-shortcuts-open-target-and-preserve-return",
+          "saved-ai-plan-shows-persistent-summary-and-returns-from-share-reminders",
+          "reopened-ai-proposal-reads-edited-journey-values",
+          "reminder-discovery-is-visible-preserves-input-and-cannot-reopen-after-close",
+          "reminder-day-selection-exports-only-selected-day-with-visible-footer",
+          "share-actions-visible-on-short-screen-320",
+          "share-actions-visible-on-short-screen-390",
+          "closing-share-preparation-does-not-launch-late-native-share",
+          "model-settings-short-screen-keeps-primary-fields-and-reference-city-draft",
+          "login-primary-action-visible-without-scroll-and-full-touch-targets"
+        ]
+      },
+      {
+        "name": "date-time",
+        "title": "日期时间控件及所有实际调用入口",
+        "test": "tests/date-time-picker.browser.cjs",
+        "test_sha256": "8ce30398c824740a354bd9109f7957553d18c42cd062dae3328fc816df3475f2",
+        "report_sha256": "10a56a7af2990cecf88fd828bdf78c082bfdee5391e47ec4c661b52ef9ba912f",
+        "passed": 23,
+        "total": 23,
+        "page_errors": 0,
+        "cases": [
+          "ai-preview-date-is-draft-until-confirm-and-never-saves-plan",
+          "date-range-step-leap-day-and-required-clear",
+          "date-keyboard-cross-month-focus-and-back",
+          "external-close-disable-replace-and-value-change-discard-draft",
+          "date-dynamic-limits-backdrop-and-rapid-reopen",
+          "service-time-confirm-updates-field-without-adding-to-cart",
+          "time-range-quarter-hours-overnight-seconds-and-cancel",
+          "shared-cart-common-date-waits-for-explicit-apply",
+          "time-keyboard-empty-bounds-and-disabled-fieldset",
+          "new-plan-and-composer-use-shared-date-without-creation",
+          "book-cover-date-retains-unsaved-edit-semantics",
+          "itinerary-date-and-entry-time-stay-unsaved-until-form-submit",
+          "reminder-date-time-change-sync-and-disabled-pending-entry",
+          "memory-date-range-keeps-required-and-caller-validation",
+          "date-visual-dark-320",
+          "date-visual-dark-360",
+          "date-visual-dark-390",
+          "date-visual-light-320",
+          "date-visual-light-360",
+          "date-visual-light-390",
+          "time-visual-dark-320",
+          "time-visual-light-320",
+          "short-screen-calendar-scroll-keeps-confirm-reachable"
+        ]
+      },
+      {
+        "name": "service-video",
+        "title": "视频按钮、切换与关闭",
+        "test": "tests/service-video.browser.cjs",
+        "test_sha256": "ad724a2cabce8bcc745757596a585ef941758c3a00406351186821c63872ab8f",
+        "report_sha256": "6fb6f738d0763fff127c37c8b80562b874881606a436e5ae82ebc76b1cdccec2",
+        "passed": 8,
+        "total": 8,
+        "page_errors": 0,
+        "cases": [
+          "service-video-centered-before-play-320",
+          "service-video-centered-before-play-360",
+          "service-video-centered-before-play-390",
+          "service-video-real-play-pause-end-slide-and-close",
+          "expanded-gallery-playback-failure-retry-and-return",
+          "closing-pending-video-cannot-start-late-audio",
+          "memory-and-book-video-cues-follow-the-media-frame",
+          "shared-book-video-cue-is-centered-with-page-turn-cleanup"
+        ]
+      },
+      {
+        "name": "ui-consistency",
+        "title": "主要页面与展开/滚动状态的界面检查",
+        "test": "tests/ui-consistency.browser.cjs",
+        "test_sha256": "bd9459fa41eaa9bd867fb9b5eeb914eaa5708ca0b2e49efa3f576b9b2fba89c1",
+        "report_sha256": "d7339b108125350fd0b2a67c623b0a872cf8223bc6092ae1e1b1354c9beca670",
+        "passed": 20,
+        "total": 20,
+        "page_errors": 0,
+        "cases": [
+          "account-320x450",
+          "settings-320x450",
+          "storage-320x450",
+          "recorder-320x450",
+          "connection-320x450",
+          "diy-320x450",
+          "share-320x450",
+          "reminders-320x450",
+          "cart-320x450",
+          "itinerary-320x450",
+          "account-390x780",
+          "settings-390x780",
+          "storage-390x780",
+          "recorder-390x780",
+          "connection-390x780",
+          "diy-390x780",
+          "share-390x780",
+          "reminders-390x780",
+          "cart-390x780",
+          "itinerary-390x780"
+        ]
+      },
+      {
+        "name": "travel-cart",
+        "title": "服务清单与核对流程",
+        "test": "tests/travel-cart.browser.cjs",
+        "test_sha256": "9c3b3032e5cf363260d7ad455e4c71f8aaea3a473c88766e3851107af02e0fbd",
+        "report_sha256": "7489a929e49b2ba23effc2b6c37df0769454209ba6e282da42f3b77350f36862",
+        "passed": 13,
+        "total": 13,
+        "page_errors": 0,
+        "cases": [
+          "shared-entry-layout-320",
+          "shared-entry-layout-360",
+          "shared-entry-layout-390",
+          "mixed-services-routes-one-atomic-demo-confirmation",
+          "duplicate-update-unselected-lines-and-undo",
+          "quota-failure-keeps-cart-and-review-retry-is-once",
+          "same-date-departures-keep-exact-id-price-and-conditions",
+          "live-price-change-needs-a-second-explicit-confirmation",
+          "quote-expiry-blocks-adding-and-confirming-cached-departures",
+          "post-commit-backup-marker-failure-does-not-undo-or-duplicate-order",
+          "common-fields-route-mismatch-and-stale-review",
+          "expired-date-price-change-and-storage-corruption",
+          "narrow-cart-config-and-long-content"
+        ]
+      }
+    ]
+  },
+  "visual_audit": {
+    "general_scenarios": 20,
+    "general_screenshots": 44,
+    "viewports_include": [
+      "320x400",
+      "320x450",
+      "360x780",
+      "390x780"
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "scope": "Major screens and expanded, scrolled, loading, error and completed states. This is a scoped audit, not proof that every screen and future state is defect-free.",
+    "final_previews": [
+      {
+        "filename": "ROAMIND-2.1.6-history.png",
+        "sha256": "20bd0521f74fdb9090ca5ab73901b921ebe063202c36592d35ec0a15d3dacf96"
+      },
+      {
+        "filename": "ROAMIND-2.1.6-date-picker.png",
+        "sha256": "8e363b118bc345dd8ea5ea23e43ba8cbb991da5a7904d5dbf132516c6103c51a"
+      },
+      {
+        "filename": "ROAMIND-2.1.6-time-picker.png",
+        "sha256": "7b34c8f5c8b83634424c1840d35666e6c4d035f2e13a7c069ffb95fdad4b8630"
+      }
+    ]
+  },
+  "test_maintenance": {
+    "initial_dialogue": {
+      "passed": 16,
+      "total": 18,
+      "page_errors": 0
+    },
+    "changes": [
+      "Replace the stale fixed reading-height assumption with actual space reclaimed after multiline input collapses, and content/send reachability.",
+      "Select history entries by their title within the button after message-count metadata was added; retain independent-conversation draft assertions."
+    ],
+    "production_changed_for_test_failures": false,
+    "adjustment_report_sha256": "ed4d6fc67ba57deaa55048dc5da6a794a380376e035e41e98c927cfe9547cf63"
+  },
+  "native": {
+    "runtime_tested": false,
+    "jvm_tests_rerun": false,
+    "inherited_jvm_tests": 35,
+    "inheritance_condition": "Every previously tested native source, manifest and theme hash matches; final native DEX also matches 2.1.5. These historical JVM results are not included in the fresh test totals.",
+    "fresh_dex_api_reference_count": 433,
+    "unsupported_java_api_references": 0,
+    "unresolved_java_api_references": 0
+  },
+  "limits": [
+    "Actual final APK assets run in Chromium. Android identity, model/service callbacks, GPS and file handoff use synthetic native bridges.",
+    "No Android physical-device/emulator runtime, real system keyboard/permission dialogs, live model, real booking/payment or WeChat-runtime validation.",
+    "Time/date selection uses the real new component and original form validation. Mini program logic tests do not substitute for WeChat visual testing."
+  ]
+}

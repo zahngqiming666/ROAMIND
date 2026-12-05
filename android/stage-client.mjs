@@ -6,8 +6,8 @@ import {generateUIColors} from '../scripts/generate-ui-colors.mjs';
 const source = fileURLToPath(new URL('../mobile-review/', import.meta.url));
 const adapters = fileURLToPath(new URL('client/', import.meta.url));
 const read = async name => (await readFile(path.join(source,name),'utf8')).replace(/\r\n/g,'\n');
-const css = 'foundation/lite ui-affordances foundation/book-art foundation/shell foundation/tasks foundation/compose frame flows xy memory market book service tour navigation cinema capture spread home-place memory-stock reading-room book-workbench place-picker storage-settings journey-share tour-options safe-frame service-entry folio-receiver cover-picker ui-colors theme itinerary-view plan-index modern-forms moment-actions account travel-cart share-center recorder ai-journey fonts/typography'.split(' ');
-const components = 'ui-affordances foundation/book-art tasks compose trip-demo app memory-stock portrait-note cinema recorder memory field-paint journal-player itinerary-model travel-transfer journal-studio journal-editor book ai-journey-model ai-journey moment-actions spread place-picker service tour-catalog tour-options tour market search storage-settings cover-picker reading-room journey-share folio-receiver itinerary-view plan-index account travel-cart-model travel-cart share-center reminders shell'.split(' ');
+const css = 'foundation/lite ui-affordances foundation/book-art foundation/shell foundation/tasks foundation/compose frame flows xy memory market book service tour navigation cinema capture spread home-place memory-stock reading-room book-workbench place-picker storage-settings journey-share tour-options safe-frame service-entry folio-receiver cover-picker ui-colors theme itinerary-view plan-index modern-forms moment-actions account travel-cart share-center recorder ai-journey date-time-picker fonts/typography'.split(' ');
+const components = 'ui-affordances foundation/book-art tasks compose trip-demo app memory-stock portrait-note cinema recorder memory field-paint journal-player itinerary-model travel-transfer journal-studio journal-editor book ../miniprogram/utils/assistant-reply ai-journey-model ai-journey moment-actions spread place-picker service tour-catalog tour-options tour market search storage-settings cover-picker reading-room journey-share folio-receiver itinerary-view plan-index account travel-cart-model travel-cart share-center reminders shell date-time-picker'.split(' ');
 
 function replace(text,start,end,value){
   const a=text.indexOf(start),b=text.indexOf(end,a+start.length);
@@ -58,7 +58,7 @@ function appComponent(name,text){
       text=replace(text,"const reviewKey=","function paintHomePlace()","");
       return text.replace(",review=lt('rvDialog')","")
         .replace(/^.*if\((lt\('(?:sourceDialog|deckDialog)'\)|review)\.open\).*$/gm,'')
-        .replace('window.phoneReviewBack=stepBack','window.clientBack=()=>{if(window.RoamindAccount?.back())return true;if(panel.open&&paper.querySelector("[data-client-credits]"))return stepBack();if(document.documentElement.dataset.wxFolio){FolioReceiver.close();return true}return stepBack()}')
+        .replace('window.phoneReviewBack=stepBack','window.clientBack=()=>{if(window.RoamindDateTimePicker?.back())return true;if(window.RoamindAccount?.back())return true;if(panel.open&&paper.querySelector("[data-client-credits]"))return stepBack();if(document.documentElement.dataset.wxFolio){FolioReceiver.close();return true}return stepBack()}')
         .replace("lt('ask').onclick=ask","lt('ask').onclick=()=>Client.ask(ask)");
     }
     default:return text;

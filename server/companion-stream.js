@@ -43,7 +43,7 @@ export async function reflectionStream(c,b,fetcher=fetch){
  const env=await providerEnv(c),cfg=domesticReadiness(env);
  if(!cfg.ready)fail(503,'MODEL_UNCONFIGURED','尚未配置可用的模型连接');
  const prior=await c.all("SELECT role,content FROM ai_dialogue_messages WHERE conversation_id=? AND mode IN ('reflection_input','reflection_model') ORDER BY created_at DESC,rowid DESC LIMIT 12",id);prior.reverse();
- const history=Journey.dialogue(prior.map(m=>({role:m.role,text:Journey.visible(m.content)}))).history.map(m=>({role:m.role,content:m.text}));
+ const history=Journey.dialogue(prior.map(m=>({role:m.role,text:m.role==='assistant'?Journey.visible(m.content):m.content}))).history.map(m=>({role:m.role,content:m.text}));
  const context=await adviceContext(c,message,chat,JSON.parse(chat.slots||'{}'));
  const journey=await prepareJourneyAdvice(c,b,message,{history:prior}),usedPreferences=!!journey&&(journey.dialogue?.contextual===true||journey.dialogue?.active_plan?.contextual===true||!!journey.context&&Object.values(journey.context).some(v=>Array.isArray(v)?v.length:!!v));
  const currentClock=Journey.clock({timeZone:typeof b.client_time_zone==='string'?b.client_time_zone:'Asia/Shanghai'});

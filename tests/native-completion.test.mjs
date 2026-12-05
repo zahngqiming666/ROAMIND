@@ -1,8 +1,9 @@
+import {miniReplyRequire} from './miniprogram-reply-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-const require=path=>{const box={module:{exports:{}},require(name){if(name==='./api'&&global.nativeApi)return global.nativeApi;if(name==='./sha256')return require('../miniprogram/utils/sha256.js');if(name==='./journey-plan-demand')return require('../miniprogram/utils/journey-plan-demand.js');if(name==='./review-owner')return require('../miniprogram/utils/review-owner.js');if(name==='./navigation')return require('../miniprogram/utils/navigation.js');throw Error('inject api')},get wx(){return global.wx},getApp:()=>global.getApp()};vm.runInNewContext(fs.readFileSync(new URL(path,import.meta.url),'utf8'),box);return box.module.exports};
+const require=path=>{const box={module:{exports:{}},require(name){if(name==='./assistant-display')return miniReplyRequire(name);if(name==='./api'&&global.nativeApi)return global.nativeApi;if(name==='./sha256')return require('../miniprogram/utils/sha256.js');if(name==='./journey-plan-demand')return require('../miniprogram/utils/journey-plan-demand.js');if(name==='./review-owner')return require('../miniprogram/utils/review-owner.js');if(name==='./navigation')return require('../miniprogram/utils/navigation.js');throw Error('inject api')},get wx(){return global.wx},getApp:()=>global.getApp()};vm.runInNewContext(fs.readFileSync(new URL(path,import.meta.url),'utf8'),box);return box.module.exports};
 global.getApp=()=>({globalData:{token:'native-test-session',customer:{id:'native-test-owner'}}});
 const factory=require('../miniprogram/utils/business.js');
 test('native DIY payment entry condition executes only for a loaded order',()=>{

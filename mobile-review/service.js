@@ -97,7 +97,7 @@ window.CommerceService=(()=>{
  const refPrice=o=>inquiryOnly(o)||o.type==='custom'||!Number.isFinite(o.price)?'按需咨询':money(o.price)+' 起 / '+o.unit;
  const offerImage=(c,o,cls='')=>o.published&&!o.image?'<span class="svc-media-placeholder '+cls+'" aria-label="服务影像待补充">'+icon('compass',28)+'</span>':'<img class="'+cls+'" src="'+art(c,o.image)+'" alt="">';
  function formCover(c,o){
-  return '<header class="mf-hero">'+offerImage(c,o)+'<div><small>'+esc(o.provider)+'</small><h3>'+esc(o.title)+'</h3><span>'+esc(o.type==='custom'?'行程 DIY 免费':refPrice(o))+'</span></div></header>';
+  return '<header class="mf-hero">'+offerImage(c,o)+'<div><small>'+esc(o.provider)+'</small><h3>'+esc(o.title)+'</h3><span>'+esc(o.type==='custom'?'行程 DIY 功能免费':refPrice(o))+'</span></div></header>';
  }
  function save(c,fn){
   const prior=JSON.stringify(state(c));fn(state(c));
@@ -145,7 +145,7 @@ window.CommerceService=(()=>{
   const locationBar=here?'<div class="svc-filter-summary"><span>服务位置 · '+esc(here.name)+'</span><button type="button" data-svc-clear-place>显示全部</button></div>':'';
   const noServices=here&&!offers.some(o=>o.type!=='custom'&&PlacePicker.matchesService(o));
   const catalog=locationBar+(noServices?'<p class="svc-introline">这个位置暂未收录在地服务，可切换顶部位置，或先免费安排一段行程。</p>':'')+projectDirectory(c,list,overview);
-  const plan='<p class="svc-introline">行程 DIY 免费，不收取定制费用。已有车票和酒店可以保留；住宿、用车等服务按所选项目另行付费。</p><div class="svc-plans">'+
+  const plan='<p class="svc-introline">行程 DIY 功能免费。已有车票和酒店可以保留；住宿、用车等服务按所选项目另行付费。</p><div class="svc-plans">'+
    [['day','只安排一天','接送、向导和体验按一日衔接','svc-guide'],['full','设计整段旅行','按天看路线，按项看预算','svc-path']].map(([k,l,s,img])=>'<button type="button" data-svc-mode="'+k+'"><img src="'+art(c,img)+'" alt=""><span><b>'+l+'</b><small>'+s+'</small></span><i aria-hidden="true">›</i></button>').join('')+'</div>';
   c.host.innerHTML='<section class="svc-index svc-studio">'+intro+(planning?plan:catalog)+'</section>';
   c.host.firstChild.onclick=e=>{
@@ -221,7 +221,7 @@ window.CommerceService=(()=>{
   const pager=items.length>1?'<div class="svc-gallery-nav" aria-label="图片与短片分页"><i aria-live="polite"></i>'+items.map((item,i)=>'<button type="button" data-svc-frame="'+i+'" aria-label="显示第 '+(i+1)+' 项：'+esc(item[2])+'" aria-pressed="'+(i===0)+'"><span></span></button>').join('')+'</div>':'';
   return '<section class="svc-gallery'+(expanded?' is-expanded':'')+'" aria-label="服务影像"><div class="svc-gallery-strip" tabindex="0" aria-label="横向浏览服务影像">'+items.map(([kind,key,title,desc],i)=>{
    const cover=art(c,'svc-alley');
-   const media=kind==='video'?'<video data-svc-player controls playsinline preload="none" poster="'+cover+'" aria-label="播放古镇午后动态分镜样片" src="'+art(c,key)+'"></video>':
+   const media=kind==='video'?'<video data-svc-player playsinline preload="none" poster="'+cover+'" aria-label="'+esc(title+' · '+desc)+'" src="'+art(c,key)+'"></video><button type="button" class="svc-play" data-svc-play aria-label="播放'+esc(title+' · '+desc)+'"><span aria-hidden="true"></span></button>':
     expanded?'<img src="'+art(c,key)+'" alt="'+esc(desc)+'">':'<button type="button" data-svc-expand="'+i+'" aria-label="放大'+esc(title)+'"><img src="'+art(c,key)+'" alt="'+esc(desc)+'"></button>';
    return '<figure data-svc-media="'+kind+'"><div class="svc-media">'+media+'</div><figcaption><span>'+esc(desc)+'</span><b>'+esc(title)+'</b></figcaption></figure>';
   }).join('')+'</div>'+pager+'</section>';
@@ -230,10 +230,41 @@ window.CommerceService=(()=>{
   const strip=h.querySelector('.svc-gallery-strip');if(!strip)return;
   const pages=[...strip.children],buttons=[...h.querySelectorAll('[data-svc-frame]')],counter=h.querySelector('.svc-gallery-nav i');
   let at=0;
+  const players=new Map(),lifecycle=new AbortController(),signal=lifecycle.signal;
+  for(const page of pages){
+   const video=page.querySelector('[data-svc-player]'),button=page.querySelector('[data-svc-play]');if(!video||!button)continue;
+   const label=button.getAttribute('aria-label');let revision=0,loading=false;
+   const active=()=>h.isConnected&&!document.hidden&&pages[at]===page;
+   function paint(){
+    button.hidden=!video.paused&&!video.ended&&!loading;button.disabled=loading;
+    if(loading)button.setAttribute('aria-busy','true');else button.removeAttribute('aria-busy');
+    button.setAttribute('aria-label',loading?'正在载入影像':label);
+   }
+   function stop(){revision++;loading=false;video.pause();video.controls=false;paint()}
+   players.set(page,stop);
+   video.addEventListener('play',()=>{if(!active()){stop();return}document.querySelectorAll('video,audio').forEach(other=>{if(other!==video&&!other.paused)other.pause()})},{signal});
+   video.addEventListener('playing',()=>{if(!active()){stop();return}loading=false;paint()},{signal});
+   video.addEventListener('pause',()=>{loading=false;paint()},{signal});
+   video.addEventListener('ended',stop,{signal});
+   video.addEventListener('error',()=>{const requested=loading||video.controls;stop();if(requested&&active())c.toast('这段影像暂时无法播放，点按可重试')},{signal});
+   button.onclick=async()=>{
+    if(loading||!active())return;
+    const request=++revision;loading=true;video.controls=true;paint();
+    try{await video.play();if(request!==revision||!active()){video.pause();return}loading=false;paint()}
+    catch(error){if(request!==revision)return;stop();if(error.name!=='AbortError'&&active())c.toast('这段影像暂时无法播放，点按可重试')}
+   };
+   paint();
+  }
+  if(players.size){
+   const stopAll=()=>players.forEach(stop=>stop());
+   document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAll()},{signal});
+   const removed=new MutationObserver(()=>{if(!h.isConnected){stopAll();lifecycle.abort();removed.disconnect()}});
+   removed.observe(h.parentElement,{childList:true});
+  }
   function display(){const left=strip.getBoundingClientRect().left;at=pages.reduce((index,el,i)=>Math.abs(el.getBoundingClientRect().left-left)<Math.abs(pages[index].getBoundingClientRect().left-left)?i:index,0);
    if(counter)counter.textContent=(at+1)+' / '+pages.length;
    buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===at)));
-   pages.forEach((el,i)=>{if(i!==at)el.querySelector('video')?.pause()});
+   pages.forEach((el,i)=>{if(i!==at)players.get(el)?.()});
    onFrame?.(at);
   }
   function go(i,smooth=true){const item=pages[Math.max(0,Math.min(i,pages.length-1))];if(item)strip.scrollBy({left:item.getBoundingClientRect().left-strip.getBoundingClientRect().left,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'auto'})}
@@ -247,7 +278,7 @@ window.CommerceService=(()=>{
  function detail(c,o,back,fromPlace=false,mediaIndex=0,fromProject=false){
   if(o.type==='custom')return startMode(c,o.id==='custom-day'?'day':'full');
   const s=state(c),fav=s.favorites.includes(o.id),plan=s.plans.some(x=>x.offerId===o.id&&(!window.planCatalogTarget||(x.bookId||x.trip)===window.planCatalogTarget));
-  const price=inquiryOnly(o)?'按项目答复':o.type==='custom'?'行程 DIY 免费':'参考 '+refPrice(o);
+  const price=inquiryOnly(o)?'按项目答复':o.type==='custom'?'行程 DIY 功能免费':'参考 '+refPrice(o);
   const restore=(index=mediaIndex)=>detail(c,o,back,fromPlace,index,fromProject);
   const stay=o.type==='stay',transport=o.group==='transport';
   const booking=inquiryOnly(o)?'咨询项目':o.type==='custom'?'免费安排行程':stay?'询房态与报价':transport?'询用车与报价':'询档期与报价';
@@ -290,7 +321,7 @@ window.CommerceService=(()=>{
    const b=h.querySelector('[data-svc-action=remove]');if(b)b.onclick=()=>write(true);
   },back);
  }
- function startMode(c,mode){return requireSignedIn(()=>window.AIJourney?.openDIY({prefill:mode==='day'?'帮我免费安排一天的行程，保留我已有的安排。':'帮我免费规划一趟多日旅行，并推荐适合的在地服务。'}));
+ function startMode(c,mode){return requireSignedIn(()=>window.AIJourney?.openDIY({mode:mode==='day'?'day':'full'}));
  }
  const profiles={
   stay:[['specific','房型','双床或大床、希望的房间数'],['extra','入住偏好','安静、楼层或加床需求']],
