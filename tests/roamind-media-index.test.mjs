@@ -78,7 +78,7 @@ test('单项同意、供应商故障、隔离的 Qwen 协议替身、草稿不�
  globalThis.fetch=async(url,options)=>{
   calls++;sentUrl=String(url);request=options;
   if(disposition==='reject')return new Response('test-provider-rejected',{status:503});
-  return new Response('data: {"choices":[{"delta":{"content":"标注草稿"}}]}\n\ndata: [DONE]\n\n',{headers:{'Content-Type':'text/event-stream'}});
+  return new Response('data: '+JSON.stringify({choices:[{delta:{content:'标注草稿'},...(disposition==='incomplete'?{}:{finish_reason:'stop'})}]})+'\n\ndata: [DONE]\n\n',{headers:{'Content-Type':'text/event-stream'}});
  };
  try{
   const owner=await f.account('图像主人'),other=await f.account('另一个账号');
@@ -95,6 +95,8 @@ test('单项同意、供应商故障、隔离的 Qwen 协议替身、草稿不�
   assert.ok(!request.body.includes('私密随记'));assert.ok(!request.body.includes(data.moment_id));assert.ok(!request.body.includes(data.media_id));
   assert.equal(f.db.raw.prepare('SELECT COUNT(*) n FROM companion_media_notes').get().n,0);
   disposition='reject';await suggest(owner,true,502);assert.equal(calls,2);
+  assert.equal(f.db.raw.prepare('SELECT COUNT(*) n FROM companion_media_notes').get().n,0);
+  disposition='incomplete';await suggest(owner,true,502);assert.equal(calls,3);
   assert.equal(f.db.raw.prepare('SELECT COUNT(*) n FROM companion_media_notes').get().n,0);
  }finally{globalThis.fetch=before;f.db.close()}
 });

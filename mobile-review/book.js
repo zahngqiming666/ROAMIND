@@ -105,6 +105,23 @@ window.XYBook = (() => {
     if(!name||name.length>60||date&&!ItineraryModel.dateFor(date,0))return false;
     try{return persist({...book,title:name,startDate:date,itinerary:ItineraryModel.validate(itinerary,book)})}catch{return false}
   }
+  function planVersion(id){
+    const book=get(id);if(!book)return '';
+    return JSON.stringify({title:book.title,startDate:book.startDate||'',destinations:book.destinations||[],routes:book.routes||[],services:book.services||[],itinerary:ItineraryModel.read(book)});
+  }
+  // A confirmed AI revision replaces the planning fields in one write. The
+  // comparison deliberately excludes journal pages, artwork and annotations.
+  function revisePlan(id,change,expected){
+    const book=get(id);if(!book||book.fieldSample)throw Error('原行程已不可用，请重新打开后核对。');
+    if(typeof expected!=='string'||!expected||planVersion(id)!==expected)throw Error('这趟行程刚有其他修改，请重新让游心读取后再调整。');
+    const title=String(change?.title||'').trim(),startDate=String(change?.startDate||'');
+    if(!title||title.length>60||startDate&&!ItineraryModel.dateFor(startDate,0)||!Array.isArray(change?.destinations)||!Array.isArray(change?.routes)||!Array.isArray(change?.services))throw Error('新的行程内容不完整，原行程没有更改。');
+    const next={...book,title,startDate,destinations:places(change.destinations),routes:clone(change.routes),services:clone(change.services)};
+    next.itinerary=ItineraryModel.validate(change.itinerary,next);
+    if(/^ai(?:-demo)?:[a-f0-9]{64}$/.test(change.aiSourcePlan||''))next.aiSourcePlans=[...new Set([...(book.aiSourcePlans||[]).filter(value=>/^ai(?:-demo)?:[a-f0-9]{64}$/.test(value)),change.aiSourcePlan])];
+    if(!persist(next))throw Error('未能保存调整，原行程保持不变，请稍后重试。');
+    return get(id);
+  }
   function makeJournal(id){
     const book=get(id);if(!book)return false;
     if(!isPlanOnly(book))return true;
@@ -221,7 +238,7 @@ window.XYBook = (() => {
     CoverPicker.open({themes,selected:book.template||'lake',book:{...book,title:book.title||'我的旅行'},
       draw:(canvas,preview,size)=>paint(canvas,preview,null,0,'cover',size),commit,...options});
   }
-  window.JourneyBooks={list,get,places,journals,isPlanOnly,create:createJourney,makeJournal,designJournal,addMoment:addJourneyMoment,changeMoment,savePlanItem,saveItinerary,hasTemplate:key=>Object.hasOwn(themes,key),
+  window.JourneyBooks={list,get,places,journals,isPlanOnly,create:createJourney,makeJournal,designJournal,addMoment:addJourneyMoment,changeMoment,savePlanItem,saveItinerary,planVersion,revisePlan,hasTemplate:key=>Object.hasOwn(themes,key),
     chooseCover,coverName:key=>(themes[key]||themes.lake).name};
   const themeFor = b => themes[b.template]||themes.lake;
   const asset = (theme) => mediaArt[theme.art]||mediaArt[theme.fallback];

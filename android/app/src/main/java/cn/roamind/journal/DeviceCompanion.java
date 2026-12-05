@@ -13,7 +13,6 @@ import static cn.roamind.journal.Json.*;
 final class DeviceCompanion {
     private final Context context;
     private final SharedPreferences prefs;
-    private volatile HttpsURLConnection active;
     DeviceCompanion(Context app){context=app;prefs=app.getSharedPreferences("youxin-device-credentials",Context.MODE_PRIVATE);}
     private String pref(String scope){return "profile-"+scope;}
     private JSONObject saved(String scope) throws Exception{return new JSONObject(prefs.getString(pref(scope),"{}"));}
@@ -40,9 +39,8 @@ final class DeviceCompanion {
         if(!prefs.edit().putString(pref(scope),value.toString()).commit())throw new IOException("未能保存本机设置");
         return status(scope);
     }
-    void stop(){HttpsURLConnection c=active;if(c!=null)c.disconnect();}
     private static String readBounded(InputStream stream,int limit)throws Exception{
-        try(Reader r=new InputStreamReader(stream,StandardCharsets.UTF_8)){char[] buf=new char[1024];StringBuilder s=new StringBuilder();int n;while((n=r.read(buf))>=0){if(s.length()+n>limit)throw new IOException("响应过长");s.append(buf,0,n);}return s.toString();}
+        return ModelStreams.readAll(new InputStreamReader(stream,StandardCharsets.UTF_8),null,limit);
     }
     private static JSONArray strings(JSONArray source,int count,int length){
         JSONArray result=new JSONArray();if(source==null)return result;
@@ -53,22 +51,11 @@ final class DeviceCompanion {
         }return result;
     }
     private static JSONArray journeyCatalogue(JSONArray source)throws Exception{
-        JSONArray result=new JSONArray();if(source==null)return result;
-        for(int i=0;i<Math.min(12,source.length());i++){
-            JSONObject p=source.optJSONObject(i);if(p==null)continue;
-            String kind=p.optString("kind"),id=p.optString("id");
-            if(!(kind.equals("service")||kind.equals("tour"))||!id.matches("[a-zA-Z0-9_-]{1,160}"))continue;
-            JSONObject item=obj("kind",kind,"id",id);
-            for(String field:new String[]{"title","destination","category","duration","description"}){
-                String value=p.optString(field,"");if(value.length()>160)value=value.substring(0,160);item.put(field,value);
-            }
-            item.put("places",strings(p.optJSONArray("places"),12,64));item.put("tags",strings(p.optJSONArray("tags"),8,64));
-            if(p.optBoolean("sample"))item.put("sample",true);result.put(item);
-        }return result;
+        return CompanionContext.catalogue(source);
     }
     private static JSONObject journeyPreferences(JSONObject source)throws Exception{
         JSONObject result=new JSONObject();if(source==null)return result;
-        for(String field:new String[]{"visited_places","saved_places","interests"}){
+        for(String field:new String[]{"visited_places","saved_places","interests","recorded_topics","avoidances"}){
             JSONArray values=strings(source.optJSONArray(field),12,64);if(values.length()>0)result.put(field,values);
         }
         JSONArray refs=source.optJSONArray("visited_refs"),valid=new JSONArray();
@@ -79,25 +66,27 @@ final class DeviceCompanion {
         String place=source.optString("location_hint","").trim();if(!place.isEmpty()&&place.length()<=64)result.put("location_hint",place);
         return result;
     }
-    JSONObject generate(String scope, JSONObject input, boolean test, CompanionTransport.Delta delta)throws Exception{
+    JSONObject generate(String scope, JSONObject input, boolean test,boolean journalLayout,ModelJobs.Job job,CompanionTransport.Delta delta)throws Exception{
+        job.check();
         JSONObject cfg=saved(scope);String secret=cfg.optString("sealed");
         if(secret.isEmpty())throw new IOException("请先在本机直连设置里保存 API Key");
         boolean qwen="qwen".equals(cfg.getString("provider"));
         String url=qwen?"https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions":"https://api.deepseek.com/chat/completions";
         JSONArray msgs=new JSONArray();boolean used=false;
+        boolean memoryAllowed=cfg.optBoolean("memory_consent");
+        JSONObject conversation=CompanionContext.conversation(input.optJSONObject("conversation_context"),memoryAllowed);
         if(test)msgs.put(obj("role","user","content","Reply OK."));
         else{
             if(!input.optBoolean("consent"))throw new IOException("请先允许模型处理本次提问");
             String question=input.optString("message").trim();if(question.isEmpty()||question.length()>2000)throw new IOException("请输入 2000 字以内的问题");
-            String rules=readBounded(context.getAssets().open("client/ai-persona.txt"),9000);
+            String rules=readBounded(context.getAssets().open("client/ai-persona.txt"),24000);
             msgs.put(obj("role","system","content",rules));
-            JSONArray history=input.optJSONArray("history");
-            if(history!=null)for(int i=Math.max(0,history.length()-6);i<history.length();i++){
-                JSONObject m=history.optJSONObject(i);if(m==null)continue;String role=m.optString("role"),text=m.optString("text");
-                if((role.equals("assistant")||role.equals("user"))&&!text.isEmpty())msgs.put(obj("role",role,"content",text.substring(0,Math.min(1200,text.length()))));
-            }
+            msgs.put(obj("role","system","content",obj("current_clock",CompanionContext.clock()).toString()));
+            CompanionContext.History historyContext=CompanionContext.projectHistory(input.optJSONArray("history"),memoryAllowed);JSONArray history=historyContext.messages;used=historyContext.contextual;
+            for(int i=0;i<history.length();i++)msgs.put(history.getJSONObject(i));
+            if(conversation.length()>1){msgs.put(obj("role","user","content",obj("conversation_context",conversation).toString()));JSONObject plan=conversation.optJSONObject("active_plan");used|=conversation.optBoolean("contextual")||plan!=null&&plan.optBoolean("contextual");}
             JSONArray places=input.optJSONArray("destinations");
-            if(cfg.optBoolean("memory_consent")&&places!=null&&places.length()>0){
+            if(memoryAllowed&&places!=null&&places.length()>0){
                 JSONArray limited=new JSONArray();
                 for(int i=0;i<Math.min(3,places.length());i++){
                     String p=places.optString(i).trim().replaceAll("[\\r\\n]"," ");if(!p.isEmpty()&&p.length()<=64)limited.put(p);
@@ -106,7 +95,7 @@ final class DeviceCompanion {
             }
             if(input.optBoolean("journey_mode")){
                 JSONObject proposal=obj("catalogue",journeyCatalogue(input.optJSONArray("journey_catalog")));
-                if(cfg.optBoolean("memory_consent")){
+                if(memoryAllowed){
                     JSONObject preferences=journeyPreferences(input.optJSONObject("authorized_preferences"));
                     if(preferences.length()>0){proposal.put("authorized_preferences",preferences);used=true;}
                 }
@@ -114,11 +103,12 @@ final class DeviceCompanion {
             }
             msgs.put(obj("role","user","content",question));
         }
-        JSONObject body=obj("model",cfg.getString("model"),"messages",msgs,"stream",!test,"max_tokens",test?32:input.optBoolean("journey_mode")?2400:800);
+        JSONObject body=obj("model",cfg.getString("model"),"messages",msgs,"stream",!test,"max_tokens",test?32:journalLayout||input.optBoolean("journey_mode")?6000:1600);
         if(qwen)body.put("enable_thinking",false);else body.put("thinking",obj("type","disabled"));
-        HttpsURLConnection c=(HttpsURLConnection)new URL(url).openConnection();active=c;
+        HttpsURLConnection c=(HttpsURLConnection)new URL(url).openConnection();
         try{
-            c.setInstanceFollowRedirects(false);c.setUseCaches(false);c.setConnectTimeout(9000);c.setReadTimeout(45000);c.setDoOutput(true);c.setRequestMethod("POST");
+            job.attach(c);
+            c.setInstanceFollowRedirects(false);c.setUseCaches(false);c.setConnectTimeout(9000);c.setReadTimeout(test?15000:45000);c.setDoOutput(true);c.setRequestMethod("POST");
             c.setRequestProperty("Content-Type","application/json");c.setRequestProperty("Authorization","Bearer "+Session.open(secret));
             try(OutputStream out=c.getOutputStream()){out.write(body.toString().getBytes(StandardCharsets.UTF_8));}
             int status=c.getResponseCode();if(status<200||status>=300){
@@ -126,21 +116,15 @@ final class DeviceCompanion {
                 if(status==429)throw new IOException("供应商限流或余额不足（HTTP 429）");
                 throw new IOException("供应商服务暂不可用（HTTP "+status+"）");
             }
-            if(test){JSONObject r=new JSONObject(readBounded(c.getInputStream(),32768));String content=r.getJSONArray("choices").getJSONObject(0).getJSONObject("message").optString("content");if(content.trim().isEmpty())throw new IOException("模型未返回测试答复");return obj("connected",true,"provider",cfg.getString("provider"),"model",cfg.getString("model"));}
-            try(BufferedReader reader=new BufferedReader(new InputStreamReader(c.getInputStream(),StandardCharsets.UTF_8))){
-                String line;int size=0,count=0;
-                while((line=reader.readLine())!=null){
-                    size+=line.length();if(size>256000)throw new IOException("响应过长");
-                    if(!line.startsWith("data:"))continue;String data=line.substring(5).trim();
-                    if("[DONE]".equals(data)&&count>0)return obj("done",true,"provider",cfg.getString("provider"),"used_journey_context",used);
-                    if("[DONE]".equals(data))break;
-                    JSONObject event=new JSONObject(data);if(event.has("error"))throw new IOException("供应商生成失败");
-                    JSONArray choices=event.optJSONArray("choices");if(choices==null||choices.length()==0)continue;
-                    JSONObject d=choices.getJSONObject(0).optJSONObject("delta");if(d==null||d.isNull("content"))continue;
-                    String text=d.optString("content");if(!text.isEmpty()){count+=text.length();if(count>18000)throw new IOException("生成过长");delta.append(text);}
-                }
+            if(test){
+                JSONObject r=new JSONObject(ModelStreams.readAll(new InputStreamReader(c.getInputStream(),StandardCharsets.UTF_8),job,32768));
+                JSONObject choice=r.getJSONArray("choices").getJSONObject(0);ModelStreams.requireCompleteReason(choice.optString("finish_reason",""));
+                String content=choice.getJSONObject("message").optString("content");if(content.trim().isEmpty())throw new IOException("模型未返回测试答复");
+                return obj("connected",true,"provider",cfg.getString("provider"),"model",cfg.getString("model"));
             }
-            throw new IOException("生成中断，可重试");
-        }finally{if(active==c)active=null;c.disconnect();}
+            String finish=ModelStreams.completion(new InputStreamReader(c.getInputStream(),StandardCharsets.UTF_8),job,delta::append);
+            JSONObject result=obj("done",true,"provider",cfg.getString("provider"),"used_journey_context",used,"active_plan_incomplete",conversation.optBoolean("active_plan_incomplete"));
+            if(!finish.isEmpty())result.put("finish_reason",finish);return result;
+        }finally{job.release(c);}
     }
 }

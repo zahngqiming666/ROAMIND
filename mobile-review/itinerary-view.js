@@ -13,14 +13,15 @@ window.ItineraryView=(()=>{
  const byDay=(plan,id)=>plan.entries.filter(entry=>entry.dayId===id);
  const dayNumber=n=>'第 '+(n+1)+' 天';
  const option=(value,label)=>'<option value="'+escape(value)+'">'+escape(label)+'</option>';
- const feedback='<p class="it-form-status" role="status" aria-live="polite"></p>';
+ const feedback='<p class="it-form-status" role="status" data-tone="neutral" aria-live="polite"></p>';
+ const tell=(element,message,tone='error')=>{if(element){element.textContent=message;element.dataset.tone=tone;element.dataset.error=String(tone==='error')}};
  function mount(holder,id,actions={}){
   const getBook=()=>JourneyBooks.get(id);
   if(!getBook()){holder.textContent='当前设备找不到这趟行程。';return}
   const root=document.createElement('section');root.className='it-plan';root.dataset.itineraryView=id;root.setAttribute('aria-label','我的行程安排');holder.replaceChildren(root);
   const original=ItineraryModel.read(getBook());
   let selected=original.days[0]?.id||'',pending=original.entries.length>0&&original.entries.every(e=>!e.dayId);
-  let railPos=0,panePos=0;
+  let railPos=0,panePos=0,activeForm=null;
   const getPlan=()=>ItineraryModel.read(getBook());
   const productImage=()=>{
    const refs=new Set((getBook().routes||[]).map(r=>r.id));
@@ -86,23 +87,41 @@ window.ItineraryView=(()=>{
     },{passive:false});
    }
   }
-  function modal(title,markup,ready){
-   openSheet(title,markup,ready,{kind:'itinerary-edit'});markScreen('I02',title,'panel');
+  function modal(title,markup,ready,key){
+   let guard=null,refreshPending=false;
+   const flush=()=>{if(refreshPending){refreshPending=false;render(true);root.querySelector('.it-days [aria-current=true]')?.scrollIntoView({block:'nearest'})}};
+   openSheet(title,markup,host=>{
+    const f=host.querySelector('form'),hooks=ready(host),status=f.querySelector('[role=status]');
+    const fields=()=>[...f.elements].filter(el=>el.name&&!el.disabled),read=()=>Object.fromEntries(fields().map(el=>[el.name,el.value]));
+    const write=value=>{
+     for(const el of fields()){if(Object.hasOwn(value,el.name)){if(el.tagName==='SELECT'&&value[el.name]&&![...el.options].some(option=>option.value===String(value[el.name])))el.add(new Option('原选择已不可用',String(value[el.name])));el.value=String(value[el.name]??'');if(el.name==='dayId')el.dispatchEvent(new Event('change'));}}
+     if(f.elements.note?.value)f.elements.note.closest('details').open=true;
+    };
+    guard=JournalEditor.protectForm(f,{key:'roamind.itinerary-edit.v1.'+id+'/'+key,read,write,status,title:title+'还没保存',message:'保留刚写下的行程安排，再离开。',save:()=>{
+     if(!f.reportValidity())return '请先补全需要填写的内容。';
+     return hooks.save();
+    }});
+    activeForm={guard,markChanged:()=>{refreshPending=true}};
+    let submitting=false;const submit=f.querySelector('[type=submit]');
+    f.onsubmit=async event=>{event.preventDefault();if(submitting)return;submitting=true;submit.disabled=true;try{if(await guard.save()){finish(hooks.message);return}}finally{if(!refreshPending){submitting=false;submit.disabled=false}}};
+    f.addEventListener('input',()=>tell(status,'','neutral'));
+    for(const [selector,go] of hooks.navigate||[]){const button=f.querySelector(selector);if(button)button.onclick=()=>guard.run(async()=>{await closeSheet('navigate');go(id)},'choose-source')}
+   },{kind:'itinerary-edit',beforeClose:reason=>guard?.requestLeave(reason),onClose:()=>{guard?.dispose();if(activeForm?.guard===guard)activeForm=null;flush()}});markScreen('I02',title,'panel');
   }
   function save(form,plan,date,title){
    const status=form.querySelector('.it-form-status');
-   try{if(JourneyBooks.saveItinerary(id,plan,date,title))return true}catch(err){if(status)status.textContent=err.message;return false}
-   if(status)status.textContent='保存失败，请检查输入和本机剩余空间后重试。';return false;
+   try{if(JourneyBooks.saveItinerary(id,plan,date,title)){activeForm?.markChanged();return true}}catch(err){tell(status,err.message);return false}
+   tell(status,'保存失败，请检查输入和本机剩余空间后重试。');return false;
   }
-  function finish(message){closeSheet();render(true);toast(message)}
+  function finish(message){activeForm?.guard.saved();closeSheet('saved');toast(message,undefined,'success')}
   function meta(){
    const book=getBook();
    modal('编辑行程','<form class="it-form" data-it-meta-form><label>行程名称<textarea name="title" required maxlength="60" rows="'+Math.max(1,Math.ceil(book.title.length/16))+'">'+escape(book.title)+'</textarea></label>'+
     '<label>出发日期<input type="date" name="startDate" value="'+escape(book.startDate||'')+'"></label><p class="it-hint">修改出发日后，每一天的日期会一起顺延或提前。</p>'+feedback+'<button class="it-submit" type="submit">保存行程</button></form>',host=>{
-    const f=host.querySelector('form');f.onsubmit=ev=>{ev.preventDefault();const title=f.elements.title.value.trim();if(!title){f.querySelector('[role=status]').textContent='请填写行程名称。';return}
-     if(save(f,getPlan(),f.elements.startDate.value,title))finish('行程已更新');
-    };
-   });
+    const f=host.querySelector('form');return {message:'行程已更新',save:()=>{const title=f.elements.title.value.trim();if(!title){tell(f.querySelector('[role=status]'),'请填写行程名称。','warning');return false}
+     return save(f,getPlan(),f.elements.startDate.value,title);
+    }};
+   },'meta');
   }
   function confirmRemoval(form,message,remove){
    const box=form.querySelector('.it-remove-box');box.hidden=false;
@@ -117,16 +136,17 @@ window.ItineraryView=(()=>{
     (day&&initial.days.length>1?'<label>日程顺序<select name="position">'+initial.days.map((d,i)=>option(i,dayNumber(i))).join('')+'</select></label>':'')+
     feedback+'<button class="it-submit" type="submit">'+(day?'保存当天':'添加这一天')+'</button>'+(day&&initial.days.length>1?'<button class="it-remove" type="button" data-it-delete>移除这一天</button>'+removeBox:'')+'</form>',host=>{
     const f=host.querySelector('form'),position=f.elements.position;if(position)position.value=String(num);
-    f.onsubmit=ev=>{ev.preventDefault();const plan=getPlan(),dId=dayId||ItineraryModel.newId(),title=f.elements.title.value.trim();
-     if(dayId&&!plan.days.some(d=>d.id===dId)){f.querySelector('[role=status]').textContent='这一天已被移除，请重新打开行程。';return}
+    const commit=()=>{const plan=getPlan(),dId=dayId||ItineraryModel.newId(),title=f.elements.title.value.trim();
+     if(dayId&&!plan.days.some(d=>d.id===dId)){tell(f.querySelector('[role=status]'),'这一天已被移除，请重新打开行程。','warning');return false}
      plan.days=plan.days.filter(d=>d.id!==dId);plan.days.splice(position?Number(position.value):day?Math.min(num,plan.days.length):plan.days.length,0,{id:dId,title});
-     if(!save(f,plan))return;selected=dId;pending=false;panePos=0;finish(day?'已更新当天安排':'已添加一天');root.querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest'});
+     if(!save(f,plan))return false;selected=dId;pending=false;panePos=0;return true;
     };
     const del=f.querySelector('[data-it-delete]');if(del)del.onclick=()=>confirmRemoval(f,'移除这一天？其中的项目将移到「待安排」。',()=>{
      const plan=getPlan();if(plan.days.length<=1)return;plan.days=plan.days.filter(d=>d.id!==dayId);for(const e of plan.entries)if(e.dayId===dayId)e.dayId='';
      if(save(f,plan)){pending=true;finish('已移除当天')}
     });
-   });
+    return {save:commit,message:day?'已更新当天安排':'已添加一天'};
+   },'day/'+(dayId||'new'));
   }
   function editEntry(entryId,fromDay){
    const plan=getPlan(),book=getBook(),existing=plan.entries.find(e=>e.id===entryId);
@@ -150,25 +170,25 @@ window.ItineraryView=(()=>{
      if(original&&existing){const pos=siblings.findIndex(x=>x.id===entryId);fields.position.value=pos>0?siblings[pos-1].id:'first'}
     }
     positions(true);fields.dayId.onchange=()=>positions();fields.time.onchange=()=>{fields.position.value='auto'};
-    f.onsubmit=ev=>{
-     ev.preventDefault();const latest=getPlan(),target=fields.dayId.value,title=fields.title.value.trim(),status=f.querySelector('[role=status]');
-     if(!title){status.textContent='请填写安排名称。';return}
-     if(target&&!latest.days.some(d=>d.id===target)){status.textContent='所选日期已被移除，请重新打开编辑。';return}
-     if(entryId&&!latest.entries.some(item=>item.id===entryId)){status.textContent='这项安排已被移除。';return}
+    const commit=()=>{
+     const latest=getPlan(),target=fields.dayId.value,title=fields.title.value.trim(),status=f.querySelector('[role=status]');
+     if(!title){tell(status,'请填写安排名称。','warning');return false}
+     if(target&&!latest.days.some(d=>d.id===target)){tell(status,'所选日期已被移除，请重新打开编辑。','warning');return false}
+     if(entryId&&!latest.entries.some(item=>item.id===entryId)){tell(status,'这项安排已被移除。','warning');return false}
      const value={id:entryId||ItineraryModel.newId(),kind:e.kind,refId:e.refId,dayId:target,title,time:fields.time.value,place:fields.place.value.trim(),note:fields.note.value.trim()};
      latest.entries=latest.entries.filter(item=>item.id!==value.id);const siblings=byDay(latest,target),pos=fields.position.value;
      const after=siblings.find(item=>item.id===pos);
      const before=pos==='first'?siblings[0]:pos==='auto'&&value.time?siblings.find(item=>!item.time||item.time>value.time):null;
      let at=latest.entries.length;
      if(before)at=latest.entries.indexOf(before);else if(after)at=latest.entries.indexOf(after)+1;else if(siblings.length)at=latest.entries.indexOf(siblings.at(-1))+1;
-     latest.entries.splice(at,0,value);if(!save(f,latest))return;
-     selected=target||selected;pending=!target;panePos=0;finish('已保存安排');
+     latest.entries.splice(at,0,value);if(!save(f,latest))return false;
+     selected=target||selected;pending=!target;panePos=0;return true;
     };
     const del=f.querySelector('[data-it-delete]');if(del)del.onclick=()=>confirmRemoval(f,'从这趟行程中移除「'+e.title+'」？',()=>{
      const latest=getPlan();latest.entries=latest.entries.filter(item=>item.id!==entryId);if(save(f,latest))finish('已移除安排');
     });
-    for(const [key,go] of [['route',actions.browseRoutes],['service',actions.browseServices]]){const btn=f.querySelector('[data-it-browse-'+key+']');if(btn)btn.onclick=()=>{closeSheet();go(id)}}
-   });
+    return {save:commit,message:'已保存安排',navigate:[['[data-it-browse-route]',actions.browseRoutes],['[data-it-browse-service]',actions.browseServices]].filter(([,go])=>go)};
+   },'entry/'+(entryId||'new'));
   }
   root.onclick=ev=>{
    const b=ev.target.closest('button');if(!b||!root.contains(b))return;

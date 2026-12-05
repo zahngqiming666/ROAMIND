@@ -1,16 +1,16 @@
 # 游心 Android
 
-## 当前演示版 2.1.2
+## 当前演示版 2.1.3
 
-版本为 `2.1.2-demo`，`versionCode 20102`，包名 `cn.roamind.journal`，最低 Android 8（API 26），目标 API 36。桌面唯一启动入口是 `ClientActivity`，页面由 `android/stage-client.mjs` 组装共享手机界面，Android 桥接负责系统文件、媒体、分享和离线提醒的外部入口。
+版本为 `2.1.3-demo`，`versionCode 20103`，包名 `cn.roamind.journal`，最低 Android 10（API 29），目标 API 36。桌面唯一启动入口是 `ClientActivity`，页面由 `android/stage-client.mjs` 组装共享手机界面，Android 桥接负责系统文件、媒体、分享和离线提醒的外部入口。
 
 底部导航为「回忆 / 在地行家 / 精选路线」，回忆顶部为「行程 / 手账 / 片刻」。点击游心 LOGO 打开「我的游心」，其中有账号、设置和侧栏开关。进入操作前先登录演示账号；演示身份与真实服务账号分开显示。
 
-游心 AI 可以持续对话、推荐服务与路线卡、生成免费的行程 DIY，预览后保存为待出发行程。实时回答需要有效模型连接，预置演示明确标识。模型与记忆设置有直接入口，读取本人记录和参考城市需要授权。回忆、在地行家和精选路线各自选择位置，只筛选对应栏目。
+游心 AI 可以持续对话、推荐服务与路线卡、生成免费的行程 DIY，预览后保存为待出发行程。已保存方案的后续修改会先显示具体差异，再更新同一行程；生成中可继续输入，停止或断网保留部分回复。实时回答需要有效模型连接，预置演示明确标识。模型与记忆设置有直接入口，读取本人记录和参考城市需要授权。回忆、在地行家和精选路线各自选择位置，只筛选对应栏目。
 
 片刻支持管理、编辑标题与文字、备注、移动、删除、保存原文件和单独分享。录音只由播放键启动。手账支持素材拖动、缩放旋转、页面缩放与预览、九套版式配色装饰，以及保存、存草稿和退出保护。封面表单的名称、日期、地点、封面作为一次修改保存，离开前处理未保存内容。
 
-功能及真实连接边界见 [2.1.0 功能记录](../docs/DEMO-2.1.0.md)、[2.1.1 位置与备份验收](../docs/DEMO-2.1.1.md) 和 [2.1.2 易用性复查](../docs/DEMO-2.1.2.md)。这些记录逐版说明实际验证范围；浏览器桥接测试不能代替真机安装、外部应用和真实模型验证。
+功能及真实连接边界见 [2.1.0 功能记录](../docs/DEMO-2.1.0.md)、[2.1.1 位置与备份验收](../docs/DEMO-2.1.1.md)、[2.1.2 易用性复查](../docs/DEMO-2.1.2.md) 和 [2.1.3 对话与全流程复查](../docs/DEMO-2.1.3.md)。这些记录逐版说明实际验证范围；浏览器桥接测试不能代替真机安装、外部应用和真实模型验证。
 
 ## 构建 Android APK
 
@@ -20,7 +20,7 @@
 gradle -p android :app:assembleDebug -ProamindShowDemoContent=true
 ```
 
-产物为 `android/app/build/outputs/apk/debug/app-debug.apk`，版本后缀为 `-demo`。设置 `-ProamindShowDemoContent=false` 则关闭演示内容并使用 `-dev` 后缀。当前安装包使用 Gradle debug 构建；实际文件哈希、签名和资源核对写入对应版本验收记录。
+产物为 `android/app/build/outputs/apk/debug/app-debug.apk`，版本后缀为 `-demo`。设置 `-ProamindShowDemoContent=false` 则关闭演示内容并使用 `-dev` 后缀。系统 WebView 应保持更新；最低 Android 版本不等于支持所有多年未更新的浏览器内核。当前安装包使用 Gradle debug 构建；实际文件哈希、签名和资源核对写入对应版本验收记录。
 
 ### 独立 SDK 构建
 
@@ -33,7 +33,7 @@ bash android/build-local.sh \
   --build-root /path/to/roamind-build
 ```
 
-默认输出 `deliverables/ROAMIND-2.1.2-demo.apk`。脚本完成资源编译、Java 编译、D8、zipalign、签名和验签；签名文件保存在指定构建目录。
+默认输出 `deliverables/ROAMIND-2.1.3-demo.apk`。脚本完成资源编译、Java 编译、D8、zipalign、签名和验签；签名文件保存在指定构建目录。
 
 Windows 使用对应 PowerShell 脚本，路径换为本机 SDK、JDK 和独立构建目录：
 

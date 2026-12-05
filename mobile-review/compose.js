@@ -1,4 +1,5 @@
 window.PhoneCapture = (() => {
+  let currentEditor=null;
   const trips = {dianxi:'滇西慢行',snow:'雪山周末',shaxi:'沙溪古镇'};
   const names = {photo:'照片',video:'视频',audio:'录音'};
   const day = date => (date.getMonth()+1)+'月'+date.getDate()+'日';
@@ -89,13 +90,14 @@ window.PhoneCapture = (() => {
   }
   function editor(c,lib,d) {
     let host, form, files, proof, notice, progress, picker, audioPane, tripSelect;
-    let mode='',saving=false,importing=false,record=null,permission=0,micPending=false,leaving=false,allowClose=false,savedMoment=null;
-    let timer=null;
-    const fail=msg=>{if(notice?.isConnected)notice.textContent=msg};
+    let mode='',saving=false,importing=false,record=null,permission=0,micPending=false,allowClose=false,savedMoment=null;
+    let timer=null,leaveTask=null,importReady=Promise.resolve(),completeImport=null;
+    const fail=(msg,tone='error')=>{if(notice?.isConnected){notice.textContent=msg;notice.dataset.tone=msg?tone:'neutral';notice.dataset.error=String(!!msg&&tone==='error')}};
     const hasDrafts=()=>Object.keys(lib.items).length;
     const status=text=>{if(progress?.isConnected)progress.textContent=text};
     function persist(touch=false) {
       if(savedMoment)return true;
+      if(touch&&currentEditor?.form===form){currentEditor.granted=false;allowClose=false}
       if(touch)d.modified=Date.now();
       if(draftContent(d))lib.items[d.id]=d;else delete lib.items[d.id];
       lib.active=d.id;
@@ -115,15 +117,18 @@ window.PhoneCapture = (() => {
       form.querySelectorAll('[data-cs-tool], [data-cs-drafts], [data-cs-remove], [data-cs-cover-picker], [data-cs-camera], [data-cs-album], [data-cs-import], [data-cs-time], [data-cs-new-book], [data-cs-create-book], select[name=trip]').forEach(b=>b.disabled=saving||importing||Boolean(record)||micPending);
       form.querySelector('[data-cs-later]').disabled=saving||importing||micPending||(!draftContent(d)&&!record);
     }
-    async function leave(callback) {
-      if(leaving||saving)return; if(importing){fail('正在保存素材，完成后即可退出。');return}
-      leaving=true;
-      if(micPending){permission++;micPending=false}
-      if(record && !(await finishRecording())){leaving=false;return}
-      if(!persist()){fail('本机空间不足，未能保存草稿。请先复制文字或移除大图后重试。');leaving=false;return}
-      allowClose=true;callback();leaving=false;
+    function leave(callback) {
+      if(saving)return Promise.resolve(false);
+      if(!leaveTask)leaveTask=(async()=>{
+        if(importing){fail('正在保存素材，完成后会收好草稿并退出。','progress');await importReady}
+        if(micPending){permission++;micPending=false}
+        if(record && !(await finishRecording()))return false;
+        if(!persist()){fail('本机空间不足，未能保存草稿。请先复制文字或移除大图后重试。');return false}
+        allowClose=true;return true;
+      })().finally(()=>{leaveTask=null});
+      return leaveTask.then(allowed=>{if(allowed)callback?.();return allowed});
     }
-    const beforeClose=()=>{if(allowClose)return true;leave(()=>{queueMicrotask(()=>c.closeSheet())});return false};
+    const beforeClose=()=>allowClose||leave();
     function markup(){
       return '<form class="cs-compose" autocomplete="off"><div class="cs-scroll"><div class="cs-top">'+datebar(d.eventAt||d.created)+'<button type="button" class="cs-draft-btn" data-cs-drafts>'+icon('draft')+'草稿箱<span data-cs-count></span></button></div><section id="csClock" class="cs-clock" aria-label="修改片刻时间" hidden></section>'+
         '<label class="cs-writing"><span class="cs-reader">这一刻的文字</span><textarea name="body" id="pcBody" placeholder="此刻，想记下什么？" aria-label="这一刻的文字" rows="4">'+esc(d.body)+'</textarea></label>'+
@@ -240,7 +245,7 @@ window.PhoneCapture = (() => {
     async function importFiles(){
       if(importing||saving||record||micPending||savedMoment)return;
       const chosen=Array.from(files.files||[]),kind=files.dataset.kind;if(!chosen.length)return;
-      importing=true;refreshActions();fail('');
+      importing=true;importReady=new Promise(resolve=>{completeImport=resolve});refreshActions();fail('');
       let good=0;
       try {
         for(const f of chosen){
@@ -254,7 +259,7 @@ window.PhoneCapture = (() => {
           good++;
         }
       }catch(e){fail('已添加 '+good+' 份。其余文件未成功保存，请检查格式和本机空间。')}
-      importing=false;displayPicker('');renderProof();refreshActions();persist();
+      importing=false;displayPicker('');renderProof();refreshActions();persist();completeImport?.();completeImport=null;
     }
     const elapsed=r=>r.offset+(r.since?Math.max(0,Date.now()-r.since):0);
     const seconds=ms=>Math.floor(ms/60000).toString().padStart(2,'0')+':'+Math.floor(ms/1000%60).toString().padStart(2,'0');
@@ -342,6 +347,7 @@ window.PhoneCapture = (() => {
     function onHide(){if(record?.engine.state==='recording'){try{record.engine.requestData()}catch{}}if(content(d))persist()}
     function onVisibility(){if(document.hidden)onHide()}
     function onClose(){
+      if(currentEditor?.form===form)currentEditor=null;
       permission++;micPending=false;
       window.removeEventListener('pagehide',onHide);document.removeEventListener('visibilitychange',onVisibility);
       if(record)finishRecording();
@@ -349,6 +355,7 @@ window.PhoneCapture = (() => {
     }
     c.openSheet('记录片刻',markup(),h=>{
       host=h;form=host.querySelector('form');proof=form.querySelector('.cs-proof');notice=form.querySelector('.cs-notice');progress=form.querySelector('.cs-status');files=form.querySelector('[data-cs-file]');picker=form.querySelector('.cs-picker');tripSelect=form.elements.trip;
+      currentEditor={form,leave:beforeClose,granted:false};
       const datetime=form.querySelector('[data-cs-time]');
       const clock=form.querySelector('#csClock');
       function closeClock(){clock.hidden=true;clock.replaceChildren();datetime.setAttribute('aria-expanded','false');datetime.focus({preventScroll:true})}
@@ -422,11 +429,11 @@ window.PhoneCapture = (() => {
       status(draftContent(d)?'已接着上次的草稿':'仅自己可见');
       const incomplete=d.attachments.filter(a=>a.parts);
       if(incomplete.length){
-        importing=true;refreshActions();
+        importing=true;importReady=new Promise(resolve=>{completeImport=resolve});refreshActions();
         (async()=>{
           try{for(const a of incomplete)await finishTake(c,a,null,()=>persist());status('已从上次中断处恢复录音')}
           catch{fail('部分录音暂时无法恢复。可重新打开重试，或移除该份素材。')}
-          finally{importing=false;renderProof();refreshActions()}
+          finally{importing=false;renderProof();refreshActions();completeImport?.();completeImport=null}
         })();
       }
       window.addEventListener('pagehide',onHide);document.addEventListener('visibilitychange',onVisibility);
@@ -468,5 +475,6 @@ window.PhoneCapture = (() => {
       frame.append(el,caption);article.append(frame);
     }
   }
-  return {open,mountExtras};
+  const leaveGuard={get active(){return !!currentEditor?.form.isConnected&&!currentEditor.granted},requestLeave(reason){const session=currentEditor;if(!session)return Promise.resolve(true);return Promise.resolve(session.leave(reason)).then(allowed=>{if(allowed!==false&&currentEditor===session)session.granted=true;return allowed})}};
+  return {open,mountExtras,leaveGuard};
 })();

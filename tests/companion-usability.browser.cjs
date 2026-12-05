@@ -37,7 +37,7 @@ async function main(){
  const browser=await chromium.launch({executablePath:process.env.ROAMIND_QA_BROWSER,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
  const context=await browser.newContext({viewport:{width:360,height:780}});await context.addInitScript(bridge,{});const page=await context.newPage();page.setDefaultTimeout(10000);page.on('pageerror',e=>report.errors.push(e.message));
  const shot=async name=>{await page.waitForTimeout(240);await page.screenshot({path:path.join(out,name+'.png')});};
- const close=async()=>{if(await page.locator('#ltDialog').evaluate(x=>x.open)){await page.locator('#ltClose').click();await page.waitForFunction(()=>!document.querySelector('#ltDialog').open);}};
+ const close=async()=>{if(await page.locator('#ltDialog').evaluate(x=>x.open)){await page.locator('#ltClose').click();await page.waitForFunction(()=>!document.querySelector('#ltDialog').open||document.querySelector('.jr-exit-confirm[open]'));if(await page.locator('.jr-exit-confirm[open]').count())await page.locator('.jr-exit-confirm [data-exit=discard]').click();await page.waitForFunction(()=>!document.querySelector('#ltDialog').open);}};
  async function run(name,work){try{await work();report.results.push({name,pass:true});console.log('PASS '+name);}catch(e){report.results.push({name,pass:false,error:e.stack});console.error('FAIL '+name+': '+e.message);await shot(name+'-failed').catch(()=>{});}}
  let savedId,longId;
  try{

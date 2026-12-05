@@ -2,6 +2,7 @@
    mutate model coordinates and repaint a cached canvas on the next frame. */
 var JournalEditor=(()=>{
  let current=null;
+ const formSessions=new Set(),memoryDrafts=new Map();
  const clone=value=>JSON.parse(JSON.stringify(value));
  const uid=()=>crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -10,7 +11,7 @@ var JournalEditor=(()=>{
  function confirmLeave({title,message,save,draft,discard,isCurrent=()=>true}){
   const focus=document.activeElement,layer=document.createElement('dialog'),heading='jrLeave-'+uid();
   layer.className='jr-exit-confirm jr-leave-dialog';layer.setAttribute('aria-labelledby',heading);
-  layer.innerHTML='<div><h3 id="'+heading+'" data-tone="pending">'+esc(title)+'</h3><p data-tone="info">'+esc(message)+'</p><button type="button" data-exit="save" data-tone="pending">保存并退出</button><button type="button" data-exit="draft" data-tone="warning">存为草稿并退出</button><button type="button" data-exit="discard" data-tone="error">不保存，退出</button><button type="button" data-exit="cancel" data-tone="neutral">返回继续编辑</button><p class="ui-status" role="status" data-tone="neutral" aria-live="polite"></p></div>';
+  layer.innerHTML='<div><h3 id="'+heading+'" data-tone="pending">'+esc(title)+'</h3><p data-tone="info">'+esc(message)+'</p><button type="button" data-exit="save" data-tone="pending">保存并退出</button>'+(typeof draft==='function'?'<button type="button" data-exit="draft" data-tone="warning">存为草稿并退出</button>':'')+'<button type="button" data-exit="discard" data-tone="error">不保存，退出</button><button type="button" data-exit="cancel" data-tone="neutral">返回继续编辑</button><p class="ui-status" role="status" data-tone="neutral" aria-live="polite"></p></div>';
   document.body.append(layer);layer.showModal();
   return new Promise(resolve=>{
    let busy=false,done=false;
@@ -34,9 +35,58 @@ var JournalEditor=(()=>{
   const cancel=layer.querySelector('[data-exit=cancel]');if(cancel&&!cancel.disabled)cancel.click();
   return true;
  }
+ // One connected form owns each session. Secret-bearing forms can opt out of
+ // drafts; memory drafts never reach localStorage or backup serialization.
+ function protectForm(form,o){
+  const draft=o.draft??(o.key?'persistent':false),status=o.status||form.querySelector('[role=status]');
+  let baseline=clone(o.read()),pending=null,writing=null,granted=false,disposed=false;
+  const connected=()=>!disposed&&form.isConnected&&(!form.closest('dialog')||form.closest('dialog').open);
+  const dirty=()=>JSON.stringify(o.read())!==JSON.stringify(baseline);
+  const tell=(message,tone)=>setFeedback(status,message,tone);
+  function clearDraft(){
+   if(!o.key||!draft)return true;
+   try{if(draft==='memory')memoryDrafts.delete(o.key);else localStorage.removeItem(o.key);return true}catch{return false}
+  }
+  function writeDraft(){
+   if(!draft||!o.key)return false;
+   try{const value={value:clone(o.read()),updatedAt:Date.now()};if(draft==='memory')memoryDrafts.set(o.key,value);else localStorage.setItem(o.key,JSON.stringify(value));return true}catch{return false}
+  }
+  if(draft&&o.key){
+   try{const saved=draft==='memory'?memoryDrafts.get(o.key):JSON.parse(localStorage.getItem(o.key));if(saved?.value&&typeof saved.value==='object'){o.write(clone(saved.value));tell(draft==='memory'?'已恢复本次会话中未保存的内容。':'已恢复上次未保存的草稿。','warning')}}catch{tell('上次草稿暂时无法读取，正式资料仍保留。','warning')}
+  }
+  function saved(){baseline=clone(o.read());granted=false;clearDraft()}
+  function save(){
+   if(writing)return writing;
+   if(!connected())return Promise.resolve(false);
+   let result;try{result=o.save()}catch(error){tell(error.message||'未能保存，输入仍保留。','error');return Promise.resolve(false)}
+   const work=Promise.resolve(result).then(value=>{
+    if(value!==true){if(typeof value==='string')tell(value,'error');return false}
+    saved();return true;
+   }).catch(error=>{tell(error.message||'未能保存，输入仍保留。','error');return false}).finally(()=>{if(writing===work)writing=null});
+   writing=work;return work;
+  }
+  function requestLeave(reason='close'){
+   if(pending)return pending;
+   if(granted||!connected()||!dirty())return Promise.resolve(true);
+   if(writing)return Promise.resolve(false);
+   pending=confirmLeave({title:o.title||'内容还没保存',message:o.message||'保存刚写下的内容，再离开。',isCurrent:()=>connected(),
+    save:async()=>await save()||status?.textContent||'未能保存，输入仍保留。',
+    draft:draft&&o.key?()=>writeDraft()||'草稿未能保存，输入仍在原处。请返回编辑后重试。':undefined,
+    discard:()=>clearDraft()||'旧草稿未能清除，输入仍保留。请返回编辑后重试。'
+   }).then(allowed=>{granted=allowed;return allowed}).finally(()=>{pending=null});return pending;
+  }
+  const input=()=>{granted=false;};form.addEventListener('input',input);form.addEventListener('change',input);
+  const onHide=()=>{if(connected()&&!granted&&dirty()&&draft&&o.key)writeDraft()};window.addEventListener('pagehide',onHide);
+  const watcher=new MutationObserver(()=>{if(!form.isConnected)dispose()});watcher.observe(document.body,{childList:true,subtree:true});
+  function dispose(){if(disposed)return;disposed=true;watcher.disconnect();window.removeEventListener('pagehide',onHide);form.removeEventListener('input',input);form.removeEventListener('change',input);formSessions.delete(session)}
+  const session={form,get active(){return connected()&&!granted&&dirty()},requestLeave,save,saved,dispose,
+   async run(action,reason='navigate'){if(!await requestLeave(reason)||!connected())return false;try{const result=await action();if(!form.isConnected)dispose();else if(result===false)granted=false;return result!==false}catch(error){granted=false;tell(error.message||'暂时无法离开，输入仍保留。','error');return false}}
+  };
+  formSessions.add(session);return session;
+ }
  function open(o){
   let book=o.book,page=clone(o.page),fresh=!!o.isNew,index=o.index||0,baseline=JSON.stringify(page),history=[],tool=o.tool||'move',selected='',armed='',noteText='',noteIndex=-1,ink='#365c45';
-  let host,canvas,stage,settings,status,saveButton,frame=0,closed=false,busy=false,saved=false,zoom=1,pendingExit=null,exitGranted=false,full=null,gesture=null;
+  let host,canvas,stage,settings,status,saveButton,frame=0,focusFrame=0,closed=false,busy=false,saved=false,zoom=1,pendingExit=null,exitGranted=false,full=null,gesture=null;
   let draftKey='roamind.page-edit.v1.'+book.id+'/'+(fresh?'new/'+(page.momentId||'blank'):page.id);
   const pointers=new Map();
   page.notes??=[];page.stickers??=[];page.strokes??=[];page.materials??=[];
@@ -149,16 +199,28 @@ var JournalEditor=(()=>{
    layer.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();finish(false)}if(e.key==='Tab'){const buttons=[...layer.querySelectorAll('button')],i=buttons.indexOf(document.activeElement);e.preventDefault();buttons[(i+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus()}};
    layer.querySelector('[data-exit=cancel]').focus({preventScroll:true});return promise;
   }
-  function cleanup(){if(closed)return;closed=true;cancelAnimationFrame(frame);resize.disconnect();window.removeEventListener('pagehide',onHide);if(current?.leave===leave)current=null;pendingExit?.resolve(false);pendingExit=null;o.onClose?.()}
+  function revealFocusedField(){
+   cancelAnimationFrame(focusFrame);focusFrame=requestAnimationFrame(()=>{
+    focusFrame=0;const field=document.activeElement,view=window.visualViewport;
+    if(closed||full||pendingExit||!host?.isConnected||!settings?.contains(field)||!field.matches('input:not([type=file]):not([type=range]),textarea')||view&&Math.abs(view.scale-1)>.02)return;
+    const scroller=host.closest('#ltSheetBody');if(!scroller)return;
+    const bounds=scroller.getBoundingClientRect(),footer=host.querySelector('.jr-workfoot').getBoundingClientRect(),rect=field.getBoundingClientRect();
+    const top=Math.max(bounds.top+8,view?.offsetTop||0),bottom=Math.min(bounds.bottom-8,footer.top-8,(view?.offsetTop||0)+(view?.height||innerHeight));
+    if(bottom<=top)return;
+    if(rect.height>bottom-top||rect.top<top)scroller.scrollTop+=rect.top-top;
+    else if(rect.bottom>bottom)scroller.scrollTop+=rect.bottom-bottom;
+   });
+  }
+  function cleanup(){if(closed)return;closed=true;cancelAnimationFrame(frame);cancelAnimationFrame(focusFrame);resize.disconnect();window.removeEventListener('resize',revealFocusedField);window.visualViewport?.removeEventListener('resize',revealFocusedField);window.removeEventListener('pagehide',onHide);if(current?.leave===leave)current=null;pendingExit?.resolve(false);pendingExit=null;o.onClose?.()}
   const onHide=()=>{if(!exitGranted)writeDraft()};
   const resize=new ResizeObserver(()=>sizePage());
   current={leave,get active(){return !closed&&!exitGranted&&!!host?.isConnected}};
   o.show(fresh?'新书页预览':'编辑本页','<div class="jr-editor-main"><div class="jr-workmeta"><b>'+esc(book.title)+'</b><span>第 '+(index+1)+' 页</span>'+action('preview','全屏预览')+'</div><div class="jr-page-zoom"><button type="button" data-jr="zoomOut" aria-label="缩小页面">−</button><input type="range" min="50" max="250" step="10" value="100" data-jr-zoom aria-label="页面缩放"><output data-jr-zoom-label>100%</output>'+action('fit','适合页面')+'<button type="button" data-jr="zoomIn" aria-label="放大页面">＋</button></div><div class="jr-workproof jr-studio-stage" tabindex="0" aria-label="手账编辑画布，可拖动素材，双指缩放"><div class="jr-canvas-space"><canvas class="jr-leaf" role="img" aria-label="可编辑的书页排版预览"></canvas></div></div><div class="jr-transform" data-jr-transform hidden><b data-jr-selected></b><label>大小<input type="range" min="20" max="300" step="5" value="100" data-jr-scale><output data-jr-scale-label>100%</output></label><label>旋转<input type="range" min="-180" max="180" step="1" value="0" data-jr-rotation><output data-jr-rotation-label>0°</output></label>'+action('removeSelected','取下选中素材')+'</div><div class="jr-tooltabs" role="group" aria-label="编辑工具">'+[['move','移动'],['words','文字'],['material','素材'],['layout','排版'],['theme','颜色'],['stamp','装饰'],['note','旁注'],['draw','涂鸦']].map(([key,label])=>'<button type="button" data-jr-tool="'+key+'">'+label+'</button>').join('')+'</div><div class="jr-worksettings"></div><div class="jr-workfoot">'+action('revert','撤回一步')+'<small class="ui-status" data-jr-draft role="status" data-tone="neutral"></small>'+action('savepage',fresh?'加入手账':'保存本页','jr-inkbutton')+'</div><div class="jr-saved-links" data-jr-saved hidden>'+action('viewSaved','查看书页')+(o.fromFeed?action('undoAdded','撤销入册'):'')+'</div></div>',h=>{
    host=h;host.classList.add('jr-studio-editor');canvas=h.querySelector('.jr-workproof canvas');stage=h.querySelector('.jr-studio-stage');settings=h.querySelector('.jr-worksettings');status=h.querySelector('[data-jr-draft]');saveButton=h.querySelector('[data-jr=savepage]');renderSettings();draw();sync();if(changed())stash();
-   resize.observe(stage);window.addEventListener('pagehide',onHide);
+   resize.observe(stage);window.addEventListener('pagehide',onHide);window.addEventListener('resize',revealFocusedField,{passive:true});window.visualViewport?.addEventListener('resize',revealFocusedField,{passive:true});
    canvas.addEventListener('pointerdown',dragStart);canvas.addEventListener('pointermove',dragMove);canvas.addEventListener('pointerup',dragEnd);canvas.addEventListener('pointercancel',dragEnd);canvas.addEventListener('lostpointercapture',dragEnd);
    stage.ondragover=e=>{if(e.dataTransfer?.types.includes('Files')){e.preventDefault();stage.dataset.drop='true'}};stage.ondragleave=()=>delete stage.dataset.drop;stage.ondrop=e=>{e.preventDefault();delete stage.dataset.drop;importFiles(e.dataTransfer.files)};
-   h.addEventListener('focusin',e=>{if(e.target.matches('[name=jrTitle],[name=jrText],[data-stamp-field],[data-jr-marginal]'))e.target.dataset.snapshot='pending'});
+   h.addEventListener('focusin',e=>{if(e.target.matches('[name=jrTitle],[name=jrText],[data-stamp-field],[data-jr-marginal]')){e.target.dataset.snapshot='pending';revealFocusedField()}});
    h.addEventListener('pointerdown',e=>{if(e.target.matches('[data-jr-scale],[data-jr-rotation]'))snapshot()});
    h.oninput=e=>{
     const el=e.target;if(el.hasAttribute('data-jr-zoom')){setZoom(+el.value/100);return}
@@ -186,6 +248,7 @@ var JournalEditor=(()=>{
   return {requestLeave:leave,save:savePage,get page(){return clone(page)}};
  }
  const guard={get active(){return !!current?.active},requestLeave(reason){return current?.leave(reason)||Promise.resolve(true)}};
- if(typeof window!=='undefined')window.RoamindEditorGuard=guard;
- return {open,guard,confirmLeave,handleLeaveBack};
+ const formGuard={get active(){return [...formSessions].some(session=>session.active)},requestLeave(reason){return [...formSessions].reverse().find(session=>session.active)?.requestLeave(reason)||Promise.resolve(true)}};
+ if(typeof window!=='undefined'){window.RoamindEditorGuard=guard;window.RoamindFormGuard=formGuard}
+ return {open,guard,confirmLeave,handleLeaveBack,protectForm};
 })();

@@ -30,7 +30,7 @@ test('personal keys, travel-only context and two provider protocols work through
    const response=await reflectionStream(c,{message,conversation_id:chat.id},async(endpoint,request)=>{
     url=endpoint;captured=JSON.parse(request.body);
     assert.equal(request.headers.Authorization,'Bearer test-only-protocol-key');
-    return new Response('data: {"choices":[{"delta":{"content":"给换乘留些余量。"}}]}\n\ndata: [DONE]\n\n');
+    return new Response('data: {"choices":[{"delta":{"content":"给换乘留些余量。"},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n');
    });
    const events=(await response.text()).trim().split('\n').map(JSON.parse);assert.equal(events.at(-1).done,true);assert.equal(events.at(-1).provider,provider);
    assert.equal(captured.model,provider==='deepseek'?'deepseek-flash':'qwen-plus');

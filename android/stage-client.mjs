@@ -23,7 +23,7 @@ function appComponent(name,text){
     case 'tour-catalog': return readFile(path.join(adapters,'catalog.js'),'utf8');
     case 'tour-options': return text.replace("const key=p.poster||seed(p)[0];return","const key=p.poster||seed(p)[0];if(key.startsWith('/remote-media/'))return key;return");
     case 'tour': {
-      text=replace(text,'    button.disabled=true;\n    const id=','   };\n  },()=>detail', "    Client.bookTour(p,d,count,f.elements.notes.value.trim(),button);\n");
+      text=replace(text,'    button.disabled=true;\n    const id=','   };\n  },()=>detail', "    const submittedDraft=c.store[draftKey][p.id];\n    Promise.resolve(Client.bookTour(p,d,count,f.elements.notes.value.trim(),button)).then(result=>{if(result&&c.store[draftKey][p.id]===submittedDraft){delete c.store[draftKey][p.id];if(c.save()===false)c.toast('申请已提交，但本机草稿状态未能保存。请到账号订单查看，勿重复提交。',undefined,'warning')}});\n");
       text=replace(text,' function transition(c,o,from,patch){',' function search(query){'," function orderDetail(c,o,back){return historicalOrder(c,o,back)}\n");
       return text.replace("showMine(c,axes(c.tab));return","c.host.replaceChildren();if(saved().length)showMine(c,axes(c.tab));Client.commercialList(c.host,'tour');c.markScreen('T04','我的订单');return");
     }

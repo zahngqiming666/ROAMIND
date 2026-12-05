@@ -102,7 +102,7 @@ function content(){
  RefMemory.leave?.();
  lt('liteApp').dataset.view=area+'-'+tab;lt('liteApp').dataset.material='forest';lt('ltBrand').src=mediaArt.brand;bars();main.classList.remove('rm-paper-atlas');main.replaceChildren();bookControl=null;
  if(area==='memory'&&tab==='latest'){
-  RefMemory.feed(main,{moments:store.moments,trip:'all',art:mediaArt,openPlans:enterPlan,openLibrary:()=>switchTo('memory','books','all'),openBook:id=>enterBook(id),createBook:()=>{const dest=RefMemory.scopeTrip();switchTo('memory','books',dest||'all');bookControl?.show('create',dest==='all'?'dianxi':dest)}});
+  RefMemory.feed(main,{moments:store.moments,trip:'all',art:mediaArt,record,openPlans:enterPlan,openLibrary:()=>switchTo('memory','books','all'),openBook:id=>enterBook(id),createBook:()=>{const dest=RefMemory.scopeTrip();switchTo('memory','books',dest||'all');bookControl?.show('create',dest==='all'?'dianxi':dest)}});
   markScreen('M01','最近片刻','base');
  }else if(area==='memory'&&tab==='itinerary'){
   const selected=trip==='all'?null:JourneyBooks.get(trip);
@@ -365,7 +365,7 @@ function closeSheet(reason='close'){
 let leavingEditor=false;
 function guardEditor(action,reason){
  if(leavingEditor)return true;
- const guard=[window.RoamindEditorGuard,window.MomentActions?.editGuard,!(reason==='back'&&panel.open)&&window.XYBook?.coverGuard].find(candidate=>candidate?.active);
+ const guard=[window.RoamindEditorGuard,window.MomentActions?.editGuard,window.RoamindFormGuard,window.PhoneCapture?.leaveGuard,!(reason==='back'&&panel.open)&&window.XYBook?.coverGuard].find(candidate=>candidate?.active);
  if(!guard){
   if(!closeGuard)return false;
   if(reason==='back')return true;
@@ -407,6 +407,7 @@ lt('ask').onclick=ask;
 lt('scopeSearch').onclick=()=>XYSearch.open(area);
 function openMoment(id,back){
  const m=store.moments.find(x=>x.id===id);if(!m)return;
+ let notesGuard=null;
  const src=m.poster||mediaArt[m.cover]||'',playable=['audio','video','live'].includes(m.type);
  const facts='<div class="original-facts">'+clean([tripNames[m.trip],m.place,m.date,m.authorName].filter(Boolean).join(' · '))+'</div>';
  const detail=m.type==='text'?'<article class="rm-entry rm-paper-detail" data-review-subject="'+clean(m.title)+'">'+facts+MemoryStock.slip(m,true,true)+'</article>':
@@ -416,17 +417,26 @@ function openMoment(id,back){
   if(el){if(m.file)fileURL(m.file).then(url=>{if(el.isConnected)el.src=url}).catch(()=>toast('找不到本机媒体文件'));else el.src=mediaArt[m.clip]}
   PhoneCapture.mountExtras?.(host,m,{fileURL});
   const notes=document.createElement('section');notes.className='moment-notes';
-  notes.innerHTML='<details><summary>批注与备注</summary><div data-notes></div><label>我的备注<input maxlength="300" name="remark"></label><label>追加批注<textarea maxlength="1500" name="annotation" rows="2"></textarea></label><button type="button">保存</button></details>';
-  const list=notes.querySelector('[data-notes]'),remark=notes.querySelector('[name=remark]'),annotation=notes.querySelector('textarea');remark.value=m.remark||'';
+  notes.innerHTML='<details><summary>批注与备注</summary><form class="moment-notes-form"><div data-notes></div><label>我的备注<input maxlength="300" name="remark"></label><label>追加批注<textarea maxlength="1500" name="annotation" rows="2"></textarea></label><p class="ui-status" role="status" data-tone="neutral" aria-live="polite"></p><button type="submit" class="ui-action">保存批注与备注</button></form></details>';
+  const form=notes.querySelector('form'),list=notes.querySelector('[data-notes]'),remark=notes.querySelector('[name=remark]'),annotation=notes.querySelector('textarea'),status=form.querySelector('[role=status]'),submit=form.querySelector('[type=submit]');remark.value=m.remark||'';
   function renderNotes(){list.replaceChildren();for(const note of m.annotations||[]){const node=document.createElement('p');node.textContent=note.text;list.append(node)}}
-  renderNotes();notes.querySelector('button').onclick=()=>{const previous=m.annotations||[],old=m.remark,text=annotation.value.trim();m.remark=remark.value.trim();m.annotations=text?[...previous,{text,at:Date.now()}]:previous;
-   if(save()===false){m.annotations=previous;m.remark=old;toast('未能保存，请检查本机空间');return}annotation.value='';renderNotes();toast('批注与备注已保存')};
   host.querySelector('article').append(notes);
+  function commitNotes(){
+   if(store.moments.find(x=>x.id===id)!==m)return '这条片刻刚有新修改，请存草稿后重新打开。';
+   const previous=m.annotations,old=m.remark,text=annotation.value.trim();m.remark=remark.value.trim();m.annotations=text?[...(previous||[]),{text,at:Date.now()}]:previous||[];
+   try{if(save()===false)throw Error('本机未能保存，请检查可用空间。')}catch(error){m.annotations=previous;m.remark=old;return error.message||'未能保存，输入仍保留。'}
+   annotation.value='';remark.value=m.remark;renderNotes();status.textContent='批注与备注已保存。';status.dataset.tone='success';status.dataset.error='false';return true;
+  }
+  notesGuard=JournalEditor.protectForm(form,{key:'roamind.moment-notes.v1.'+id,read:()=>({remark:remark.value,annotation:annotation.value}),write:value=>{remark.value=String(value.remark||'');annotation.value=String(value.annotation||'')},save:commitNotes,status,title:'批注与备注还没保存',message:'这些内容仅自己可见。保存或存为草稿，再离开。'});
+  let noteSaving=false;const syncNotes=()=>{submit.disabled=noteSaving||!notesGuard.active;submit.textContent=notesGuard.active?'保存批注与备注':'已保存'};
+  form.addEventListener('input',()=>{status.textContent='';status.dataset.tone='neutral';status.dataset.error='false';syncNotes()});
+  form.onsubmit=async event=>{event.preventDefault();if(noteSaving)return;noteSaving=true;syncNotes();try{await notesGuard.save()}finally{noteSaving=false;syncNotes()}};
+  renderNotes();syncNotes();if(notesGuard.active)notes.querySelector('details').open=true;
   const add=document.createElement('button');add.className='cine-insert';add.textContent='选入手账…';
-  add.onclick=()=>XYBook.addMoment(m);host.querySelector('article').append(add);
+  add.onclick=()=>notesGuard.run(()=>XYBook.addMoment(m),'add-to-book');host.querySelector('article').append(add);
   const manage=document.createElement('button');manage.type='button';manage.className='ma-detail-manage';manage.textContent='管理片刻';
-  manage.onclick=()=>MomentActions.open(id,{back:()=>openMoment(id,back)});host.querySelector('article').append(manage);
-  },{back});if(m.credit){const credit=document.createElement('small');credit.className='rm-photo-credit';credit.textContent=m.credit;paper.querySelector('article')?.append(credit)}markScreen('M02','片刻详情','panel');
+  manage.onclick=()=>notesGuard.run(()=>MomentActions.open(id,{back:()=>openMoment(id,back)}),'manage-moment');host.querySelector('article').append(manage);
+  },{beforeClose:reason=>notesGuard?.requestLeave(reason),onClose:()=>notesGuard?.dispose(),back:back?()=>notesGuard.run(back,'back'):undefined});if(m.credit){const credit=document.createElement('small');credit.className='rm-photo-credit';credit.textContent=m.credit;paper.querySelector('article')?.append(credit)}markScreen('M02','片刻详情','panel');
 }
 function record(){
  async function deleteFile(key){const conn=await db();await new Promise((ok,fail)=>{const tx=conn.transaction('clips','readwrite');tx.objectStore('clips').delete(key);tx.oncomplete=ok;tx.onabort=()=>fail(tx.error);tx.onerror=()=>fail(tx.error)});const url=mediaCache.get(key);if(url)URL.revokeObjectURL(url);mediaCache.delete(key)}
