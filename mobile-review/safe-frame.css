@@ -67,8 +67,10 @@
  border:0;border-radius:10px;background:transparent;color:#ded9bd;
  touch-action:manipulation;
 }
-#liteApp .lt-head #railToggle #ltBrand{display:block;flex:none;width:72px;height:29px;object-fit:contain}
-#railToggle .brand-toggle-label{display:block;font:11px/14px var(--serif);letter-spacing:.06em;white-space:nowrap;color:#d7c9a7}
+/* Compensate for the wordmark artwork's unequal side margins. */
+#liteApp .lt-head #railToggle #ltBrand{display:block;flex:none;width:72px;height:29px;object-fit:contain;transform:translateX(3%)}
+#liteApp[data-material=map] .lt-head #railToggle #ltBrand{transform:translateX(-.8%)}
+#railToggle .brand-toggle-label{display:block;width:100%;text-align:center;font:11px/14px var(--serif);letter-spacing:.06em;white-space:nowrap;color:#d7c9a7}
 #liteApp .lt-head #railToggle:disabled{opacity:1;cursor:default}
 #railToggle:disabled .brand-toggle-label{visibility:hidden}
 #liteApp .lt-head #railToggle:focus-visible,#homePlace:focus-visible,.lt-headtools button:focus-visible{outline:2px solid #ead19e;outline-offset:1px}
