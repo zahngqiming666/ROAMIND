@@ -73,6 +73,15 @@ test('synchronous route recommendations deduplicate before consent and hide only
  r.api.setMemoryConsent(false);assert.equal(r.api.filterRecommendedTours(routes).hiddenCount,2);
  r.api.setMemoryConsent(true);r.ctx.RoamindAccount.authenticated=false;assert.equal(r.api.filterRecommendedTours(routes).contextUsed,false);
 });
+test('AI reference city never falls back to catalogue or memory filters and still requires consent',()=>{
+ const r=runtime();let reference=null,filterReads=0;
+ r.ctx.PlacePicker={current(){filterReads++;return {name:'其他栏目筛选地点',source:'manual'};},currentLocation:()=>reference};
+ assert.equal(r.api.getRecommendationContext(),null);r.api.setMemoryConsent(true);assert.equal(r.api.getRecommendationContext().location_hint,'');
+ reference={name:'昆明',source:'manual'};assert.equal(r.api.getRecommendationContext().location_hint,'昆明');
+ reference={name:'上海',source:'geo',latitude:31.23,longitude:121.47};const selected=r.api.getRecommendationContext();assert.equal(selected.location_hint,'上海');assert.ok(!JSON.stringify(selected).includes('31.23'));
+ delete r.ctx.PlacePicker.currentLocation;assert.equal(r.api.getRecommendationContext().location_hint,'');assert.equal(filterReads,0);
+ r.api.setMemoryConsent(false);assert.equal(r.api.getRecommendationContext(),null);
+});
 test('leaving a preview during catalogue recheck cannot save a late journey',async()=>{
  const r=runtime({defer:true});let alive=true;const pending=r.api.save(proposal(),{},()=>alive);
  while(r.waiters.length<2)await new Promise(resolve=>setTimeout(resolve,0));alive=false;r.waiters.splice(0).forEach(fn=>fn());assert.equal(await pending,null);assert.equal(r.creates,0);

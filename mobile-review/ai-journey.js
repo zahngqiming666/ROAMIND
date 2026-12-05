@@ -8,7 +8,7 @@ window.AIJourney=(()=>{
  const money=item=>item.priceCents==null?'费用待核实':'参考 ¥'+(item.priceCents/100).toLocaleString('zh-CN',{maximumFractionDigits:2})+' / '+item.priceUnit;
  const chinaToday=()=>new Date(Date.now()+28800000).toISOString().slice(0,10);
  function setMemoryConsent(value){memoryConsent=value===true;if(!memoryConsent)explicitPreferences=[];}
- function getRecommendationContext(){return memoryConsent===true&&(!window.RoamindAccount||RoamindAccount.authenticated)?M.profile({allowed:true,preferences:explicitPreferences,books:typeof JourneyBooks==='undefined'?[]:JourneyBooks.list(),moments:typeof store==='undefined'?[]:store.moments||[],place:window.PlacePicker?.current?.(),today:chinaToday()}):null;}
+ function getRecommendationContext(){return memoryConsent===true&&(!window.RoamindAccount||RoamindAccount.authenticated)?M.profile({allowed:true,preferences:explicitPreferences,books:typeof JourneyBooks==='undefined'?[]:JourneyBooks.list(),moments:typeof store==='undefined'?[]:store.moments||[],place:window.PlacePicker?.currentLocation?.()||null,today:chinaToday()}):null;}
  function filterRecommendedTours(routes){
   const context=getRecommendationContext(),ids=new Set(),signatures=new Set(),items=[];
   for(const p of routes||[]){

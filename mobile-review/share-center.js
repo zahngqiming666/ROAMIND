@@ -34,15 +34,16 @@ window.RoamindShare=(()=>{
    h.querySelector('[data-share-publish]')?.addEventListener('click',e=>ClientPublication.prepare(value,e.currentTarget,status));
   },{back,kind:'journey'});
  });}
+ function presentIncoming(action){return requireSignedIn(()=>{if(typeof guardEditor==='function'&&guardEditor(()=>presentIncoming(action),'incoming-share'))return;window.PlacePicker?.close();return action()})}
  function receive(url){return requireSignedIn(async()=>{
-  try{const u=new URL(url);if(u.protocol!=='roamind:')throw Error('不是游心分享链接。');if(u.hostname==='open'){const id=u.searchParams.get('id'),kind=u.searchParams.get('kind');if(!/^[\w-]{1,120}$/.test(id||''))throw Error('项目编号无效。');if(kind==='service'){if(!CommerceService.openItem(id))throw Error('该服务尚未在当前目录发布。')}else if(kind==='tour'){await TourCatalog.refresh();CommerceTours.openItem(id)}else throw Error('分享类型无效。');return}
+  try{const u=new URL(url);if(u.protocol!=='roamind:')throw Error('不是游心分享链接。');if(u.hostname==='open'){const id=u.searchParams.get('id'),kind=u.searchParams.get('kind');if(!/^[\w-]{1,120}$/.test(id||''))throw Error('项目编号无效。');if(!['service','tour'].includes(kind))throw Error('分享类型无效。');if(kind==='tour')await TourCatalog.refresh();presentIncoming(()=>{if(kind==='service'){if(!CommerceService.openItem(id))toast('该服务尚未在当前目录发布。')}else CommerceTours.openItem(id)});return}
    if(u.hostname!=='share')throw Error('分享链接无效。');const data=TravelTransfer.readSnapshot(u.searchParams.get('data')),p=data.kind==='journey'?data.plan:data.item;
    const importHash=data.kind==='journey'?Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(data))))).map(n=>n.toString(16).padStart(2,'0')).join(''):'';
-   openSheet('朋友分享给你','<section class="rs-share"><small class="rs-note">'+clean(data.kind==='journey'?'可复制到自己的待出发行程':'分享时的项目快照 · 当前供给需核实')+'</small><h2>'+clean(p.title)+'</h2><p>'+clean(data.kind==='journey'?p.destinations.join(' → '):p.summary||p.place)+'</p>'+(data.kind==='journey'?'<p>'+p.itinerary.days.length+' 天 · '+p.itinerary.entries.length+' 项安排</p>':'')+'<button class="ra-primary" data-receive>'+clean(data.kind==='journey'?'保存为我的待出发行程':'查看当前项目')+'</button><p role="status"></p></section>',h=>{
+   presentIncoming(()=>openSheet('朋友分享给你','<section class="rs-share"><small class="rs-note">'+clean(data.kind==='journey'?'可复制到自己的待出发行程':'分享时的项目快照 · 当前供给需核实')+'</small><h2>'+clean(p.title)+'</h2><p>'+clean(data.kind==='journey'?p.destinations.join(' → '):p.summary||p.place)+'</p>'+(data.kind==='journey'?'<p>'+p.itinerary.days.length+' 天 · '+p.itinerary.entries.length+' 项安排</p>':'')+'<button class="ra-primary" data-receive>'+clean(data.kind==='journey'?'保存为我的待出发行程':'查看当前项目')+'</button><p role="status"></p></section>',h=>{
     let saved=null;h.querySelector('button').onclick=()=>{try{if(data.kind==='journey'){saved||=JourneyBooks.create({...p,kind:'plan',sourcePlan:'shared:'+importHash});if(!saved)throw Error('本机保存失败，请检查剩余空间。');h.querySelector('[role=status]').textContent='已保存为待出发行程。';h.querySelector('button').textContent='查看我的行程';h.querySelector('button').onclick=()=>{closeSheet();enterPlan(saved.id)}}else if(data.kind==='service'){if(!CommerceService.openItem(p.id))throw Error('当前目录没有这项服务，快照仅供参考。')}else CommerceTours.openItem(p.id)}catch(e){h.querySelector('[role=status]').textContent=e.message}};
-   });
+   }));
   }catch(e){toast(e.message)}
  });}
  window.addEventListener('roamind:incoming',e=>receive(e.detail.url));
- return {open,receive,exportFiles,filename,poster,planHtml,bookFile};
+ return {open,receive,presentIncoming,exportFiles,filename,poster,planHtml,bookFile};
 })();

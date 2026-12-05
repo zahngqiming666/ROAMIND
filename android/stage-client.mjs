@@ -58,8 +58,7 @@ function appComponent(name,text){
       return text.replace(",review=lt('rvDialog')","")
         .replace(/^.*if\((lt\('(?:sourceDialog|deckDialog)'\)|review)\.open\).*$/gm,'')
         .replace('window.phoneReviewBack=stepBack','window.clientBack=()=>{if(panel.open&&paper.querySelector("[data-client-credits]"))return stepBack();if(document.documentElement.dataset.wxFolio){FolioReceiver.close();return true}return stepBack()}')
-        .replace("lt('ask').onclick=ask","lt('ask').onclick=()=>Client.ask(ask)")
-        .replace("homeSettings.onclick=()=>window.JournalStorage?.settings();","homeSettings.onclick=()=>window.JournalStorage?.settings();");
+        .replace("lt('ask').onclick=ask","lt('ask').onclick=()=>Client.ask(ask)");
     }
     default:return text;
   }

@@ -33,12 +33,12 @@ function clipsDatabase(initial=[],abortAfterPublish=false){
   }});return tx;
  }};
 }
-function runtime({books=[],moments=[],prefs,files=[],failKey='',abortAfterPublish=false}={}){
+function runtime({books=[],moments=[],prefs,files=[],failKey='',abortAfterPublish=false,media={},fetchMedia=globalThis.fetch}={}){
  const values=new Map([[localKey,JSON.stringify({moments:json(moments)})]]),listeners=new Map(),events=[],database=clipsDatabase(files,abortAfterPublish);
  for(const b of books)values.set(prefix+b.id,JSON.stringify(b));if(prefs)values.set(recorderKey,JSON.stringify(prefs));
  let changes=0,armed=false;
  const storage={getItem:key=>values.get(key)??null,setItem(key,value){if(armed&&key===failKey)throw Error('quota rejected write');values.set(key,String(value));},removeItem:key=>values.delete(key),key:index=>[...values.keys()][index]??null,get length(){return values.size;}};
- const ctx={console,Blob,TextEncoder,TextDecoder,Uint8Array,DataView,Map,Set,Date,Intl,Promise,queueMicrotask,localStorage:storage,localKey,mediaArt:{},navigator:{},db:async()=>database,store:{moments:json(moments)},JourneyBooks:{list:()=>books,hasTemplate:key=>key==='lake'},Client:{changed(){changes++;}},StorageEvent:class{constructor(type,detail){this.type=type;Object.assign(this,detail);}},CustomEvent:class{constructor(type,detail){this.type=type;Object.assign(this,detail);}}};
+ const ctx={console,Blob,TextEncoder,TextDecoder,Uint8Array,DataView,Map,Set,Date,Intl,Promise,queueMicrotask,localStorage:storage,localKey,mediaArt:media,fetch:fetchMedia,navigator:{},db:async()=>database,store:{moments:json(moments)},JourneyBooks:{list:()=>books,hasTemplate:key=>key==='lake'},Client:{changed(){changes++;}},StorageEvent:class{constructor(type,detail){this.type=type;Object.assign(this,detail);}},CustomEvent:class{constructor(type,detail){this.type=type;Object.assign(this,detail);}},FileReader:class{readAsDataURL(blob){blob.arrayBuffer().then(bytes=>{this.result='data:'+blob.type+';base64,'+Buffer.from(bytes).toString('base64');this.onload?.();},error=>{this.error=error;this.onerror?.();});}}};
  ctx.window=ctx;ctx.addEventListener=(type,fn)=>{const list=listeners.get(type)||[];list.push(fn);listeners.set(type,list);};ctx.dispatchEvent=event=>{events.push(event);for(const fn of listeners.get(event.type)||[])fn(event);};
  vm.createContext(ctx);vm.runInContext(design,ctx);vm.runInContext(recorder,ctx);
  // Expose the existing functions only inside this isolated test realm; the app's
@@ -96,4 +96,33 @@ test('a media transaction abort restores prior preferences and leaves no books, 
 
 test('saving a recorder preference marks the Android file backup dirty through the shared change event',()=>{
  const target=runtime();assert.equal(target.ctx.RoamindRecorder.setPreference({scope:'global'},{style:'reel',width:'narrow'}),true);assert.equal(target.changes,1);
+});
+
+test('bundled art photo and audio bytes survive archive and restoration without original aliases',async()=>{
+ const b=book();b.pages.push({...page(),id:'page-two',momentId:'moment-two'});
+ const photo={...moment(),type:'photo',cover:'fixture-photo'},audio={...moment(),id:'moment-two',type:'audio',clip:'fixture-audio'};
+ const media={'fixture-photo':'/art/fixture-photo.webp','fixture-audio':'/art/fixture-audio.wav'},originals=new Map([[media['fixture-photo'],new Blob([Uint8Array.of(1,3,5,7)],{type:'image/webp'})],[media['fixture-audio'],new Blob([Uint8Array.of(2,4,6,8,10)],{type:'audio/wav'})]]),calls=[];
+ const source=runtime({books:[b],moments:[photo,audio],media,fetchMedia:async(src,options)=>{calls.push([src,options.redirect]);return new Response(originals.get(src));}});
+ const archive=await source.api.archive(()=>{}),target=runtime(),manifest=await target.api.unpack(archive,()=>{});
+ assert.deepEqual(calls,[[media['fixture-photo'],'error'],[media['fixture-audio'],'error']]);assert.equal(manifest.files.length,2);
+ for(const f of manifest.files)assert.deepEqual(Buffer.from(await f.blob.arrayBuffer()),Buffer.from(await originals.get(media[f.key]).arrayBuffer()));
+ await target.api.commit(manifest);const restored=target.ctx.store.moments;
+ assert.equal(restored.find(m=>m.id===photo.id).poster,'data:image/webp;base64,AQMFBw==');assert.equal(restored.find(m=>m.id===photo.id).cover,undefined);
+ const savedAudio=target.database.clips.get(restored.find(m=>m.id===audio.id).file);assert.equal(savedAudio.type,'audio/wav');assert.deepEqual(Buffer.from(await savedAudio.arrayBuffer()),Buffer.from([2,4,6,8,10]));
+});
+
+test('existing inline media remains portable after bundled asset support',async()=>{
+ const audio={...moment(),type:'audio',clip:'inline-audio'},archive=await archiveOf({books:[book()],moments:[audio],media:{'inline-audio':'data:audio/wav;base64,AQIDBA=='}}),target=runtime(),manifest=await target.api.unpack(archive,()=>{});
+ await target.api.commit(manifest);const stored=target.database.clips.get(target.ctx.store.moments[0].file);assert.equal(stored.type,'audio/wav');assert.deepEqual(Buffer.from(await stored.arrayBuffer()),Buffer.from([1,2,3,4]));
+});
+
+test('archive rejects outside paths, failed responses, non-media and empty bodies',async()=>{
+ const photo={...moment(),type:'photo',cover:'fixture'};
+ for(const src of ['https://outside.invalid/photo.webp','//outside.invalid/photo.webp','/remote-media/photo','/art/../private.webp','/art/%2e%2e/private.webp','/art/photo.webp?token=secret','/art/photo.webp#x','blob:private','data:text/html;base64,WA==']){
+  let fetched=false;const r=runtime({books:[book()],moments:[photo],media:{fixture:src},fetchMedia:async()=>{fetched=true;return new Response('unexpected');}});
+  await assert.rejects(()=>r.api.archive(()=>{}),/关联媒体.*缺失/);assert.equal(fetched,false,src);
+ }
+ for(const response of [new Response('missing',{status:404,headers:{'Content-Type':'image/webp'}}),new Response('<html>error</html>',{headers:{'Content-Type':'text/html'}}),new Response('unknown',{headers:{'Content-Type':'application/octet-stream'}}),new Response('',{headers:{'Content-Type':'image/webp'}})]){
+  const r=runtime({books:[book()],moments:[photo],media:{fixture:'/art/fixture.webp'},fetchMedia:async(_src,options)=>{assert.equal(options.redirect,'error');return response;}});await assert.rejects(()=>r.api.archive(()=>{}),/关联媒体.*缺失/);
+ }
 });

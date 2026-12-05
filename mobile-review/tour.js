@@ -96,11 +96,20 @@ window.CommerceTours=(()=>{
  const narrow=(items,allowed)=>items.filter(x=>x.id==='all'||allowed.has(x.id));
  const valid=(id,items)=>items.some(x=>x.id===id)?id:'all';
  const TD=TravelDiscovery;
- let choice=TD.fresh();
+ const choiceKey='roamind.tour.filters.v1';
+ function readChoice(raw){
+  try{const v=JSON.parse(raw||'{}'),names=key=>Array.isArray(v[key])?[...new Set(v[key].filter(x=>typeof x==='string'&&x.trim()&&x.length<=60))].slice(0,24):[];
+   return {...TD.fresh(),region:typeof v.region==='string'?v.region.slice(0,60):'',include:names('include'),exclude:names('exclude').filter(x=>!names('include').includes(x)),period:TD.periods.some(([id])=>id===v.period)?v.period:'all',date:typeof v.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v.date)?v.date:'',people:Number.isInteger(v.people)&&v.people>=0&&v.people<=100?v.people:0,theme:typeof v.theme==='string'?v.theme.slice(0,60):'',maxPrice:v.maxPrice!==''&&v.maxPrice!=null&&Number.isFinite(Number(v.maxPrice))&&Number(v.maxPrice)>=0&&Number(v.maxPrice)<=10000000?String(v.maxPrice):'',sort:['editorial','soon','price'].includes(v.sort)?v.sort:'editorial'};
+  }catch{return TD.fresh()}
+ }
+ let choice;try{choice=readChoice(localStorage.getItem(choiceKey))}catch{choice=TD.fresh()}
+ function rememberChoice(next){try{localStorage.setItem(choiceKey,JSON.stringify(next));choice=next;return true}catch{ctx?.toast('线路筛选未能保存，请检查本机空间后重试。');return false}}
+ function placeLabel(){return [choice.region,...choice.include].filter(Boolean).join('、')||(choice.exclude.length?'避开 '+choice.exclude.join('、'):'')}
+ window.addEventListener('storage',e=>{if(e.key!==choiceKey&&e.key!==null)return;choice=readChoice(e.newValue);if(ctx?.host.querySelector('.to-options'))ctx.refresh()});
  const themes=rows=>[...new Set(rows.map(p=>p.kind||'综合线路'))];
  function axes(tab){
-  const mine=tab==='mine',s=filter,territories=TD.regions(products());
-  const primary=[{id:'all',label:'所有区域'},...territories.map(g=>({id:g.name,label:g.name+' ⌄'})),{id:'mine',label:'我的订单'}];
+  const mine=tab==='mine',s=filter;
+  const primary=[{id:'browse',label:'精选路线'},{id:'mine',label:'我的订单'}];
   if(mine){
    const rows=saved(),secondary=narrow(options({all:'全部地点',...places}),new Set(rows.map(o=>o.trip)));
    s.minePlace=valid(s.minePlace,secondary);
@@ -109,22 +118,22 @@ window.CommerceTours=(()=>{
    s.mineGroup=valid(s.mineGroup,rail);
    return {primary,primaryId:'mine',secondary,secondaryId:s.minePlace,secondaryLabel:'目的地',rail,railId:s.mineGroup,railLabel:'状态'};
   }
-  return {primary,primaryId:choice.region||'all',secondary:[{id:'period',label:(TD.periods.find(p=>p[0]===choice.period)?.[1]||'时长')+' ⌄'},{id:'party',label:(choice.date?shortDate(choice.date):'出发日期')+' · '+(choice.people?choice.people+'人':'人数')+' ⌄'}],
+  return {primary,primaryId:'browse',secondary:[{id:'period',label:(TD.periods.find(p=>p[0]===choice.period)?.[1]||'时长')+' ⌄'},{id:'party',label:(choice.date?shortDate(choice.date):'出发日期')+' · '+(choice.people?choice.people+'人':'人数')+' ⌄'}],
     secondaryId:'',secondaryLabel:'筛选线路',rail:[{id:'all',label:'全部'},...themes(products()).map(id=>({id,label:id}))],railId:choice.theme||'all',railLabel:'主题'};
  }
  function openFilters(mode){
   const c=ctx,rows=products(),groups=TD.regions(rows),region=groups.find(g=>g.name===mode);
-  const geo=mode==='all'||Boolean(region),party=mode==='party';
+  const geo=mode==='location'||mode==='all'||Boolean(region),party=mode==='party';
   let draft={...choice,include:[...choice.include],exclude:[...choice.exclude]};
-  if(geo)draft.region=region?.name||'';
-  let area=region?.name||groups[0]?.name,rule='include',peopleText=String(draft.people||''),peopleError='';
+  if(geo&&mode!=='location')draft.region=region?.name||'';
+  let area=region?.name||draft.region||groups[0]?.name,rule='include',peopleText=String(draft.people||''),peopleError='';
   const calendar=new Map(rows.map(row=>[row.id,departures(row).map(d=>({...d,remaining:d.manual?null:seats(row,d)}))]));
   const dates=[...new Set([...calendar.values()].flat().map(d=>d.date).filter(Boolean))].sort();
   if(draft.date&&!dates.includes(draft.date))dates.push(draft.date);
   const chip=(key,value,label,active,extra='')=>'<button type="button" data-'+key+'="'+clean(String(value))+'" aria-pressed="'+active+'" '+extra+'>'+clean(label)+'</button>';
   const group=(title,buttons)=>'<fieldset><legend>'+title+'</legend><div class="tf-chips">'+buttons+'</div></fieldset>';
-  const title=geo?'途经地区':party?'出发日期与人数':'线路时长';
-  c.openSheet(title,'<form class="tr-filter"><div class="tf-fields"></div><footer class="tf-actions"><button type="button" data-tr-clear>重置本项</button><button type="submit"></button></footer></form>',h=>{
+  const title=geo?'筛选路线位置':party?'出发日期与人数':'线路时长';
+  c.openSheet(title,'<form class="tr-filter">'+(geo?'<p class="tf-scope-note">只筛选精选路线。选择想经过或避开的地点，不改变片刻与在地行家。</p>':'')+'<div class="tf-fields"></div><footer class="tf-actions"><button type="button" data-tr-clear>重置本项</button><button type="submit"></button></footer></form>',h=>{
    const f=h.querySelector('form'),fields=f.querySelector('.tf-fields');
    function count(){
     const total=rows.filter(row=>TD.matches(row,draft,calendar.get(row.id))).length;
@@ -135,7 +144,7 @@ window.CommerceTours=(()=>{
     if(geo){
      const chosen=['include','exclude'].flatMap(k=>draft[k].map(p=>chip('remove',p,(k==='include'?'要去 · ':'避开 · ')+p+' ×',true,'data-tone="'+k+'"')));
      fields.innerHTML=(!region&&groups.length>1?'<div class="tf-regions" role="group" aria-label="切换地区">'+groups.map(g=>chip('region',g.name,g.name,g.name===area)).join('')+'</div>':'')+
-      (region?chip('limit','region','只看'+region.name,Boolean(draft.region)):'')+
+      (area?chip('limit','region','只看'+area,draft.region===area):'')+
       '<div class="tf-rule" role="group" aria-label="地点筛选方式">'+chip('rule','include','要去',rule==='include')+chip('rule','exclude','避开',rule==='exclude','data-tone="exclude"')+'</div>'+
       group(rule==='include'?'线路须经过所选地点':'线路须避开所选地点',(groups.find(g=>g.name===area)?.values||[]).map(p=>{
        const tone=draft.include.includes(p)?'include':draft.exclude.includes(p)?'exclude':'';
@@ -170,7 +179,7 @@ window.CommerceTours=(()=>{
     const a=b.dataset;
     if('trClear' in a){if(geo){draft.include=[];draft.exclude=[];draft.region=''}else if(party){draft.date='';draft.people=0;peopleText='';peopleError=''}else Object.assign(draft,{period:'all',maxPrice:'',sort:'editorial'})}
     else if('region' in a)area=a.region;
-    else if('limit' in a)draft.region=draft.region?'':region.name;
+    else if('limit' in a)draft.region=draft.region===area?'':area;
     else if('rule' in a)rule=a.rule;
     else if('trPlace' in a)draft=TD.setPlace(draft,a.trPlace,draft[rule].includes(a.trPlace)?'':rule);
     else if('remove' in a)draft=TD.setPlace(draft,a.remove,'');
@@ -181,14 +190,15 @@ window.CommerceTours=(()=>{
     paint();
     const key=Object.keys(a)[0];if(key)Array.from(f.querySelectorAll('button')).find(el=>el.dataset[key]===a[key])?.focus({preventScroll:true});
    };
-   f.onsubmit=e=>{e.preventDefault();choice=draft;c.closeSheet();c.refresh()};
+   f.onsubmit=e=>{e.preventDefault();if(rememberChoice(draft)){c.closeSheet();c.refresh()}};
    paint();
   },{kind:'route-filter'});
  }
  function select(level,id){
   if(level==='primary'&&id==='mine')return 'mine';
+  if(level==='primary'&&id==='browse')return 'browse';
   if(ctx?.tab==='mine'&&level!=='primary'){filter[level==='rail'?'mineGroup':'minePlace']=id;return 'mine'}
-  if(level==='rail')choice.theme=id==='all'?'':id;else queueMicrotask(()=>openFilters(id));
+  if(level==='rail')rememberChoice({...choice,theme:id==='all'?'':id});else queueMicrotask(()=>openFilters(id));
   return 'browse';
  }
  function mainTitle(title,aside){return '<header class="ct-pagehead"><h1>'+title+'</h1>'+aside+'</header>'}
@@ -221,7 +231,7 @@ window.CommerceTours=(()=>{
   if(c.tab==='mine'){showMine(c,axes(c.tab));return}
   const items=visible();
   TourPosters.render({host:c.host,art:c.art,routes:items.map(decorate),
-   open:id=>detail(c,product(id),null,choice.date||availability(product(id)).first?.date),reset:()=>{choice=TD.fresh();c.refresh()},summary:[choice.region,choice.maxPrice!==''?'¥'+choice.maxPrice+'以内':'',...choice.include.map(v=>'经过'+v),...choice.exclude.map(v=>'避开'+v),choice.date,choice.people?choice.people+'人':''].filter(Boolean).join(' · '),
+   open:id=>detail(c,product(id),null,choice.date||availability(product(id)).first?.date),reset:()=>{if(rememberChoice(TD.fresh()))c.refresh()},summary:[choice.region,choice.maxPrice!==''?'¥'+choice.maxPrice+'以内':'',...choice.include.map(v=>'经过'+v),...choice.exclude.map(v=>'避开'+v),choice.date,choice.people?choice.people+'人':''].filter(Boolean).join(' · '),
    compare:()=>compare(c,items)
   });
   if(selectedId)markSelection(c,selectedId);
@@ -493,6 +503,6 @@ window.CommerceTours=(()=>{
   }else panel.addEventListener('close',()=>{if(document.querySelector('[data-area=tour][aria-current=true]'))ctx.refresh()},{once:true});
  });
  const baseDepartures=id=>{const p=baseProducts().find(item=>item.id===id);return p?departures(p):[]};
- return {baseProducts,baseDepartures,axes,select,render,search,openItem,resetBrowse(){choice=TD.fresh();Object.assign(filter,{primary:'all',secondary:'all',rail:'all',minePlace:'all',mineGroup:'all'})}};
+ return {baseProducts,baseDepartures,axes,select,render,search,openItem,openPlaceFilter:()=>openFilters('location'),placeLabel,resetBrowse(){Object.assign(filter,{primary:'all',secondary:'all',rail:'all',minePlace:'all',mineGroup:'all'})}};
 })();
 

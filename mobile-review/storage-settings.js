@@ -78,8 +78,14 @@ window.JournalStorage = (() => {
   }
   async function assetBlob(alias){
     const src=Object.hasOwn(mediaArt,alias)&&mediaArt[alias];
-    if(typeof src!=='string'||!/^data:(image|video|audio)\//.test(src))return null;
-    return (await fetch(src)).blob();
+    if(typeof src!=='string')return null;
+    const inline=/^data:(image|video|audio)\/[\w.+-]+(?:;|,)/i.test(src);
+    const bundled=/^\/art\/[A-Za-z0-9][A-Za-z0-9_.-]*$/.test(src);
+    if(!inline&&!bundled)return null;
+    const response=await fetch(src,{redirect:'error'});
+    if(!response.ok)return null;
+    const blob=await response.blob();
+    return blob.size&&/^(?:image|video|audio)\/[\w.+-]+(?:;[\w =.,+"-]+)*$/i.test(blob.type)?blob:null;
   }
   function collect(){
     const books=JourneyBooks.list().map(clone),wanted=new Set();

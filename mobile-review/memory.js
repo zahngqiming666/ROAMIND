@@ -164,7 +164,8 @@ window.RefMemory=(()=>{
   const group=selection.scope,books=group==='trip'?JourneyBooks.list():RoamindBooks.list(),subs=secondaryOptions(group,o.moments,books);
   if(!subs.some(([id])=>id===selection.sub[group]))selection.sub[group]='all';
   const id=selection.sub[group],selectedBook=group==='book'&&id!=='all'?books.find(b=>b.id===id):null;
-  const list=scopedList(o.moments,group,id,books),days=new Map();
+  const place=window.PlacePicker?.current('memory'),located=o.moments.filter(m=>!window.PlacePicker||PlacePicker.matchesMoment(m));
+  const list=scopedList(located,group,id,books),days=new Map();
   for(const moment of list){const d=calendar(moment);if(!days.has(d.key))days.set(d.key,{...d,items:[]});days.get(d.key).items.push(moment)}
   const dayEntries=Array.from(days.values());
   function band(items,field,active,label,classes){
@@ -218,10 +219,12 @@ window.RefMemory=(()=>{
   const lead=list.find(m=>(m.type==='video'||m.type==='live')&&(m.poster||o.art[m.cover]));
   const projection=lead?[lead,...list.filter(m=>m!==lead&&lead.trip&&lead.trip!=='all'&&m.trip===lead.trip&&['video','photo','live'].includes(m.type)&&(m.poster||o.art[m.cover])).slice(0,4)]:null;
   host.innerHTML='<div class="rm-feed"><div class="rm-feed-tools"><h1>最近片刻</h1><div class="rm-book-actions"><button data-rm-plans>行程安排</button><button data-rm-library>'+trail+' ›</button><button class="rm-key" data-rm-create>新建手账</button></div></div>'+
+   (place?'<div class="rm-place-summary"><span>片刻位置 · '+esc(place.name)+'<small>'+list.length+' 条片刻</small></span><button type="button" data-rm-clear-place>全部位置</button></div>':'')+
    (selection.range?'<button type="button" class="rm-range-summary" data-rm-range>'+esc(selection.range.from===selection.range.to?selection.range.from:selection.range.from+' — '+selection.range.to)+' · '+list.length+' 条片刻　编辑</button>':'')+
-   (dayEntries.length?dayEntries.map(d=>'<section class="rm-day-group" data-rm-group="'+esc(d.key)+'" aria-label="'+esc(d.label)+'">'+timeline(d.items,o.art,false,projection)+'</section>').join(''):'<p class="rm-empty">这里还没有片刻，点下方加号记录。</p>')+'</div>';
+   (dayEntries.length?dayEntries.map(d=>'<section class="rm-day-group" data-rm-group="'+esc(d.key)+'" aria-label="'+esc(d.label)+'">'+timeline(d.items,o.art,false,projection)+'</section>').join(''):'<p class="rm-empty">'+(place||selection.range||id!=='all'?'没有符合当前位置与时间筛选的片刻，可以切换位置或日期。':'这里还没有片刻，点下方加号记录。')+'</p>')+'</div>';
   MemoryCinema.bind(host,events.signal);
   host.querySelector('[data-rm-range]')?.addEventListener('click',datePicker);
+  host.querySelector('[data-rm-clear-place]')?.addEventListener('click',()=>{if(!PlacePicker.clear('memory'))toast('位置未能保存，请重试')});
   host.querySelector('[data-rm-create]').onclick=()=>o.createBook?.();
   host.querySelector('[data-rm-plans]').onclick=()=>o.openPlans?.(group==='trip'&&id!=='all'?id:null);
   host.querySelector('[data-rm-library]').onclick=()=>selectedBook?o.openBook?.(selectedBook.id):o.openLibrary?.();

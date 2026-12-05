@@ -49,7 +49,7 @@ function markScreen(id,name,layer=panel.open?'panel':'base'){
  document.body.dataset.screen=active.id;
 }
 function bars(){
- lt('homePlace').hidden=area!=='memory'||tab!=='latest';
+ lt('homePlace').hidden=area==='memory'?tab!=='latest':tab!=='browse';paintHomePlace();
  if(!lt('liteDock').children.length){
   lt('liteDock').innerHTML='<div class="lt-tray">'+Object.entries(routes).map(([key,[label]])=>'<button type="button" data-area="'+key+'"><i class="dk-object dk-'+key+'" aria-hidden="true">'+dockShapes[key]+'</i><span>'+label+'</span></button>').join('')+'</div><button type="button" id="liteAdd" aria-label="记录片刻" title="记录片刻"><span aria-hidden="true"></span></button>';
  }
@@ -150,6 +150,7 @@ function taskOptions(host){
 function switchTo(a,t,g=a===area?trip:'all'){
  if(guardEditor(()=>switchTo(a,t,g),'navigate'))return;
  const old=keyFor();if(old===[a,t,g].join('/'))return;
+ window.PlacePicker?.close();
  if(!readingLocation&&(tab==='itinerary'||t==='itinerary')){
   const url=new URL(location.href);
   for(const key of ['plan','openBook','item','chooseCover'])url.searchParams.delete(key);
@@ -208,6 +209,7 @@ lt('ltTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.da
 function selectSection(destination,remember=true){
  if(guardEditor(()=>selectSection(destination,remember),'section'))return;
  if(!Object.hasOwn(routes,destination))return;
+ window.PlacePicker?.close();
  if(destination===area){
   const firstTab=area==='memory'?'latest':'browse';
   ({memory:RefMemory,service:CommerceService,tour:CommerceTours})[area].resetBrowse();
@@ -329,6 +331,7 @@ function restoreSheetPosition(state){
  paper.scrollTop=state.scroll;
 }
 function openSheet(title,html,ready,opts={}){
+ window.PlacePicker?.close();
  sheetGeneration++;closeGuard=null;
  const first=!panel.open,update=!first&&opts?.update===true,position=update?sheetPosition():null,previous=first?null:panel.getBoundingClientRect();cancelClose();
  surfaceMotions.get(panel)?.cancel();surfaceMotions.get(paper)?.cancel();
@@ -462,17 +465,18 @@ lt('rvExport').onclick=()=>{
  const blob=new Blob([json],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='游心-旅行手账审稿意见.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
 };
 function paintHomePlace(){
- const city=window.PlacePicker?.current();
- const btn=lt('homePlace');btn.querySelector('span').textContent=city?.name||'选择位置';
- btn.setAttribute('aria-label',city?'选择位置，当前'+city.name:'选择位置');btn.title=city?'切换城市 · '+city.name:'选择城市或使用定位';
+ const scope=area==='service'?'service':'memory',label=area==='tour'?'路线位置':area==='service'?'服务位置':'片刻位置';
+ const chosen=area==='tour'?window.CommerceTours?.placeLabel():window.PlacePicker?.current(scope)?.name;
+ const btn=lt('homePlace');btn.querySelector('span').textContent=chosen||label;btn.dataset.placeScope=area;
+ btn.setAttribute('aria-label','筛选'+label+(chosen?'，当前'+chosen:'，当前全部'));btn.title='筛选'+label+(chosen?' · '+chosen:'');
 }
-const homeSettings=document.createElement('button');
-homeSettings.type='button';homeSettings.id='homeSettings';homeSettings.setAttribute('aria-label','设置');homeSettings.title='设置 · 本机与云同步';
-homeSettings.innerHTML='<span class="hp-sliders" aria-hidden="true"><i></i><i></i><i></i></span>';
-// Account settings live under the brand menu, keeping the compact header clear.
-homeSettings.onclick=()=>window.RoamindAccount?.settings();
-lt('homePlace').onclick=()=>PlacePicker.open({mode:'home'});
-window.PlacePicker?.subscribe(paintHomePlace);paintHomePlace();
+lt('homePlace').onclick=()=>{
+ if(area==='tour')return CommerceTours.openPlaceFilter();
+ if(area==='service')return CommerceService.openPlaceFilter();
+ PlacePicker.open({scope:'memory',mode:'home',available:[...new Set(store.moments.map(m=>typeof m.place==='object'?m.place?.name:m.place).filter(Boolean))]});
+};
+window.PlacePicker?.subscribe('memory',()=>{paintHomePlace();if(area==='memory'&&tab==='latest')content()});
+window.PlacePicker?.subscribe('service',paintHomePlace);paintHomePlace();
 lt('ltBrand').src=mediaArt.brand;
 for(const [v,key] of Object.entries({ltgrain:'grain',ltforest:'bg','xy-book-stock':'book-stock','ref-bg':'bg','ref-grain':'grain','ref-paper':'paper','ref-key':'brass-key','ref-rim':'film-edge','ref-tray':'dock-body','ref-ai':'ai'}))
  document.documentElement.style.setProperty('--'+v,'url("'+mediaArt[key]+'")');
