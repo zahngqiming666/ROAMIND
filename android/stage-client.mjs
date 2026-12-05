@@ -6,8 +6,8 @@ import {generateUIColors} from '../scripts/generate-ui-colors.mjs';
 const source = fileURLToPath(new URL('../mobile-review/', import.meta.url));
 const adapters = fileURLToPath(new URL('client/', import.meta.url));
 const read = async name => (await readFile(path.join(source,name),'utf8')).replace(/\r\n/g,'\n');
-const css = 'foundation/lite ui-affordances foundation/book-art foundation/shell foundation/tasks foundation/compose frame flows xy memory market book service tour navigation cinema capture spread home-place memory-stock reading-room book-workbench place-picker storage-settings journey-share tour-options safe-frame service-entry folio-receiver cover-picker ui-colors theme itinerary-view plan-index modern-forms moment-actions account share-center recorder ai-journey fonts/typography'.split(' ');
-const components = 'ui-affordances foundation/book-art tasks compose trip-demo app memory-stock portrait-note cinema recorder memory field-paint journal-player itinerary-model travel-transfer journal-studio journal-editor book ai-journey-model ai-journey moment-actions spread place-picker service tour-catalog tour-options tour market search storage-settings cover-picker reading-room journey-share folio-receiver itinerary-view plan-index account share-center reminders shell'.split(' ');
+const css = 'foundation/lite ui-affordances foundation/book-art foundation/shell foundation/tasks foundation/compose frame flows xy memory market book service tour navigation cinema capture spread home-place memory-stock reading-room book-workbench place-picker storage-settings journey-share tour-options safe-frame service-entry folio-receiver cover-picker ui-colors theme itinerary-view plan-index modern-forms moment-actions account travel-cart share-center recorder ai-journey fonts/typography'.split(' ');
+const components = 'ui-affordances foundation/book-art tasks compose trip-demo app memory-stock portrait-note cinema recorder memory field-paint journal-player itinerary-model travel-transfer journal-studio journal-editor book ai-journey-model ai-journey moment-actions spread place-picker service tour-catalog tour-options tour market search storage-settings cover-picker reading-room journey-share folio-receiver itinerary-view plan-index account travel-cart-model travel-cart share-center reminders shell'.split(' ');
 
 function replace(text,start,end,value){
   const a=text.indexOf(start),b=text.indexOf(end,a+start.length);
@@ -58,7 +58,7 @@ function appComponent(name,text){
       text=replace(text,"const reviewKey=","function paintHomePlace()","");
       return text.replace(",review=lt('rvDialog')","")
         .replace(/^.*if\((lt\('(?:sourceDialog|deckDialog)'\)|review)\.open\).*$/gm,'')
-        .replace('window.phoneReviewBack=stepBack','window.clientBack=()=>{if(panel.open&&paper.querySelector("[data-client-credits]"))return stepBack();if(document.documentElement.dataset.wxFolio){FolioReceiver.close();return true}return stepBack()}')
+        .replace('window.phoneReviewBack=stepBack','window.clientBack=()=>{if(window.RoamindAccount?.back())return true;if(panel.open&&paper.querySelector("[data-client-credits]"))return stepBack();if(document.documentElement.dataset.wxFolio){FolioReceiver.close();return true}return stepBack()}')
         .replace("lt('ask').onclick=ask","lt('ask').onclick=()=>Client.ask(ask)");
     }
     default:return text;
@@ -69,6 +69,8 @@ export async function stageClient(dir){
   await generateUIColors({check:true,quiet:true});
   const dest=path.join(dir,'client');
   await mkdir(path.join(dest,'art'),{recursive:true});
+  await copyFile(path.join(adapters,'startup.js'),path.join(dest,'startup.js'));
+  await copyFile(path.join(source,'visitor-context.js'),path.join(dest,'visitor-context.js'));
   const credits=await read('art/旅行影像来源.html');
   await writeFile(path.join(dest,'credits.html'),credits);
   const sources=[...new Set([...credits.matchAll(/href="(https:\/\/[^"]+)"/g)].map(m=>new URL(m[1].replaceAll('&amp;','&')).href))];
@@ -94,9 +96,16 @@ export async function stageClient(dir){
   new Function(code);
   await writeFile(path.join(dest,'client.js'),code);
   let html=await read('index.html');
+  const launchCSS=await readFile(path.join(adapters,'startup.css'),'utf8');
+  const nativeMark=await readFile(new URL('app/src/main/res/drawable/launcher_mark.xml',import.meta.url),'utf8');
+  const markPath=nativeMark.match(/android:pathData="([\s\S]*?)"/)?.[1];
+  if(!markPath)throw Error('Launch brand mark is missing');
+  const launchMark='<svg class="rl-mark" viewBox="230 180 550 650" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="'+markPath.replace(/\s+/g,' ').trim()+'"/></svg>';
+  const launchHTML=(await readFile(path.join(adapters,'startup.html'),'utf8')).replace('__LAUNCH_MARK__',launchMark);
+  html=html.replace('<html lang="zh-CN">','<html lang="zh-CN" data-roamind-boot="loading">').replace('<body>','<body>'+launchHTML);
   html=replace(html,'<dialog id="rvDialog"','<div id="ltToast"','');
   html=html.replace(/<button[^>]*(?:id="audit"|class="rv-open")[\s\S]*?<\/button>/g,'')
-      .replace('<style>__STYLE__</style>','<link rel="stylesheet" href="/client.css">')
+      .replace('<style>__STYLE__</style>','<style id="roamindLaunchCritical">'+launchCSS+'</style><script src="/startup.js"></script><script src="/visitor-context.js"></script><link rel="stylesheet" href="/client.css">')
       .replace(/<script id="deckData"[\s\S]*?<\/script>/,'')
       .replace('__ART__',JSON.stringify(Object.fromEntries(Object.entries(art).map(([id,file])=>[id,'/art/'+file]))))
       .replace('<script>__SCRIPT__</script>','<script src="/client.js"></script>');

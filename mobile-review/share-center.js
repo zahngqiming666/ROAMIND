@@ -39,17 +39,23 @@ window.RoamindShare=(()=>{
    act('[data-share-file]',async()=>{const blob=isBook?await bookFile(value,v=>{if(alive())feedback(status,v,'progress');}):new Blob([planHtml(value)],{type:'text/html'});if(alive())await exportFiles([{blob,filename:filename(value.title)+'.html'}],{title:value.title,mode:isBook?'share':'save'});});
    section.querySelector('[data-share-publish]')?.addEventListener('click',e=>ClientPublication.prepare(value,e.currentTarget,status));
   },{back,kind:'journey'});
- });}
- function presentIncoming(action){return requireSignedIn(()=>{if(typeof guardEditor==='function'&&guardEditor(()=>presentIncoming(action),'incoming-share'))return;window.PlacePicker?.close();return action()})}
- function receive(url){return requireSignedIn(async()=>{
+ },{v:1,action:'share-'+kind,id});}
+ function presentIncoming(action){if(typeof guardEditor==='function'&&guardEditor(()=>presentIncoming(action),'incoming-share'))return;window.PlacePicker?.close();window.RoamindAccount?.dismissIntro();return action()}
+ async function receive(url){
   try{const u=new URL(url);if(u.protocol!=='roamind:')throw Error('不是游心分享链接。');if(u.hostname==='open'){const id=u.searchParams.get('id'),kind=u.searchParams.get('kind');if(!/^[\w-]{1,120}$/.test(id||''))throw Error('项目编号无效。');if(!['service','tour'].includes(kind))throw Error('分享类型无效。');if(kind==='tour')await TourCatalog.refresh();presentIncoming(()=>{if(kind==='service'){if(!CommerceService.openItem(id))toast('该服务尚未在当前目录发布。',undefined,'warning')}else CommerceTours.openItem(id)});return}
    if(u.hostname!=='share')throw Error('分享链接无效。');const data=TravelTransfer.readSnapshot(u.searchParams.get('data')),p=data.kind==='journey'?data.plan:data.item;
-   const importHash=data.kind==='journey'?Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(data))))).map(n=>n.toString(16).padStart(2,'0')).join(''):'';
+   const digest=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value)))).map(n=>n.toString(16).padStart(2,'0')).join('');
+   const importHash=data.kind==='journey'?await digest(JSON.stringify(data)):'',resumeId=data.kind==='journey'?'snapshot:'+await digest(url):'';
    presentIncoming(()=>openSheet('朋友分享给你','<section class="rs-share"><small class="rs-note">'+clean(data.kind==='journey'?'可复制到自己的待出发行程':'分享时的项目快照 · 当前供给需核实')+'</small><h2>'+clean(p.title)+'</h2><p>'+clean(data.kind==='journey'?p.destinations.join(' → '):p.summary||p.place)+'</p>'+(data.kind==='journey'?'<p>'+p.itinerary.days.length+' 天 · '+p.itinerary.entries.length+' 项安排</p>':'')+'<button class="ra-primary" data-receive>'+clean(data.kind==='journey'?'保存为我的待出发行程':'查看当前项目')+'</button><p role="status" data-tone="pending"></p></section>',h=>{
-    let saved=null;h.querySelector('button').onclick=()=>{try{if(data.kind==='journey'){saved||=JourneyBooks.create({...p,kind:'plan',sourcePlan:'shared:'+importHash});if(!saved)throw Error('本机保存失败，请检查剩余空间。');feedback(h.querySelector('[role=status]'),'已保存为待出发行程。','success');h.querySelector('button').textContent='查看我的行程';h.querySelector('button').onclick=()=>{closeSheet();enterPlan(saved.id)}}else if(data.kind==='service'){if(!CommerceService.openItem(p.id))throw Error('当前目录没有这项服务，快照仅供参考。')}else CommerceTours.openItem(p.id)}catch(e){feedback(h.querySelector('[role=status]'),e.message,'error')}};
+    let saved=null;h.querySelector('button').onclick=()=>{
+     if(data.kind==='journey'&&window.RoamindAccount&&!RoamindAccount.authenticated){try{window.RoamindVisitor?.rememberIncoming(resumeId,url)}catch{}requireSignedIn(null,{v:1,action:'copy-shared-plan',id:resumeId});return;}
+     try{if(data.kind==='journey'){saved||=JourneyBooks.create({...p,kind:'plan',sourcePlan:'shared:'+importHash});if(!saved)throw Error('本机保存失败，请检查剩余空间。');feedback(h.querySelector('[role=status]'),'已保存为待出发行程。','success');h.querySelector('button').textContent='查看我的行程';h.querySelector('button').onclick=()=>{closeSheet();enterPlan(saved.id)}}else if(data.kind==='service'){if(!CommerceService.openItem(p.id))throw Error('当前目录没有这项服务，快照仅供参考。')}else CommerceTours.openItem(p.id)}catch(e){feedback(h.querySelector('[role=status]'),e.message,'error')}
+    };
    }));
-  }catch(e){toast(e.message,undefined,'error')}
- });}
+  }catch(e){presentIncoming(()=>openSheet('朋友分享','<section class="client-form"><h3>暂时无法打开分享</h3><p>'+clean(e.message)+'</p><p>可以继续浏览示例，或请朋友重新发送。</p></section>'))}
+  finally{window.dispatchEvent(new Event('roamind:incoming-ready'))}
+ }
+ function restoreIncoming(id){const url=window.RoamindVisitor?.takeIncoming(id);if(url)return receive(url);toast('原分享已过期，请重新打开朋友发来的内容。尚未保存任何行程。',undefined,'warning')}
  window.addEventListener('roamind:incoming',e=>receive(e.detail.url));
- return {open,receive,presentIncoming,exportFiles,filename,poster,planHtml,bookFile};
+ return {open,receive,presentIncoming,restoreIncoming,exportFiles,filename,poster,planHtml,bookFile};
 })();

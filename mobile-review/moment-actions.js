@@ -19,6 +19,7 @@ window.MomentActions=(()=>{
  }
  function failure(host){setFeedback(host.querySelector('[role=status]'),'未能保存，原来的内容仍保留。请检查本机可用空间后再试。','error')}
  function open(id,options={}){
+  if(window.RoamindAccount&&!RoamindAccount.authenticated)return requireSignedIn(()=>open(id,options),{v:1,action:'manage-moment',id});
   const m=find(id);if(!m){toast('这条片刻已经不存在',undefined,'warning');return}
   document.querySelectorAll('#ltMain audio,#ltMain video,#ltSheetBody audio,#ltSheetBody video').forEach(v=>v.pause());
   const media=mediaItems(m),kind=media[0]?.kind||m.type,download=media.length>1?'保存原始附件':kind==='audio'?'保存录音文件':['video','live'].includes(kind)?'保存原视频':'保存原照片';

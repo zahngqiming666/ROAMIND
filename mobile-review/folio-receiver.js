@@ -13,6 +13,7 @@ window.FolioReceiver=(()=>{
   document.documentElement.dataset.wxFolio='open';const app=document.getElementById('liteApp');if(app)app.inert=true;
   cleanup();cleanup=()=>{};root.replaceChildren();root.scrollTop=0;return root;
  }
+ function readerBack(options){return typeof options?.onClose==='function'?'<button type="button" class="wxf-return" data-wxf-close aria-label="返回">'+arrow()+'</button>':''}
  function copyKey(id){return 'shared:'+id}
  function copied(id){
   const key=copyKey(id),found=JourneyBooks.list().find(b=>b.sourcePlan===key);
@@ -60,7 +61,7 @@ window.FolioReceiver=(()=>{
   }
   return '<figure class="wxf-leaf"><img class="wxf-paper" alt="'+clean(page.title||'旅行手账书页')+'" loading="lazy" src="'+clean(source(page.image,'image'))+'">'+motion+'</figure>';
  }
- function reader(id,edition,initial=0,tab='book'){
+ function reader(id,edition,initial=0,tab='book',options={}){
   const host=surface(),{plan,pages}=edition,total=pages.length;
   const prev=copied(id),schedule=ItineraryModel.read(plan),available=hasArrangement(schedule),planOnly=!total&&available;
   const bookmark='roamind.folio-position.'+id;
@@ -73,7 +74,7 @@ window.FolioReceiver=(()=>{
    const audio=p.audio?'<div class="wxf-sound"><audio aria-label="本页录音" preload="none" src="'+clean(source(p.audio,'audio'))+'"></audio><button type="button" data-wxf-sound aria-label="播放本页录音" aria-pressed="false"><i aria-hidden="true"></i></button><div><b>'+(Object.hasOwn(audioCredits,p.credit)?audioCredits[p.credit]:'本页录音')+'</b><input type="range" min="0" max="1" step="0.01" value="0" aria-label="录音播放进度" disabled></div><time>0:00</time></div>':'';
    slides.push('<article class="wxf-slide" data-wxf-index="'+(i+1)+'">'+mediaMarkup(p)+audio+'</article>');
   }
-  host.innerHTML='<div class="wxf-shell"><header class="wxf-head">'+mark()+'<span>'+(planOnly?'朋友分享的行程安排':'朋友分享的手账')+'</span></header>'+
+  host.innerHTML='<div class="wxf-shell"><header class="wxf-head">'+readerBack(options)+mark()+'<span class="wxf-context">'+(planOnly?'朋友分享的行程安排':'朋友分享的手账')+'</span></header>'+
    '<section class="wxf-title"><p>'+clean([plan.startDate&&plan.startDate.replaceAll('-','.')+' 出发',planOnly?schedule.entries.length+' 项安排':total+' 页'].filter(Boolean).join(' · '))+'</p><h1>'+clean(plan.title)+'</h1></section>'+
    '<div class="wxf-switch" role="group" aria-label="分享内容"><button type="button" data-wxf-tab="book" '+(planOnly?'hidden':'')+'>阅读手账</button><button type="button" data-wxf-tab="plan">行程安排</button></div>'+
    '<section class="wxf-reading"><div class="wxf-track" role="group" aria-label="横向翻阅旅行手账" tabindex="0">'+slides.join('')+'</div><nav class="wxf-pager" aria-label="翻阅手账"><button data-wxf-prev aria-label="上一页">'+arrow()+'</button><p><b data-wxf-caption></b><span><output aria-live="polite"></output><a class="wxf-credit" href="/旅行影像来源.html" hidden>素材署名</a></span></p><button data-wxf-next aria-label="下一页">'+arrow(true)+'</button></nav></section>'+
@@ -81,6 +82,7 @@ window.FolioReceiver=(()=>{
    '<footer class="wxf-foot"><button class="wxf-primary" data-wxf-copy '+(!prev&&!available?'disabled':'')+'>'+ (prev?'打开我的行程安排':available?'复制这份行程安排':'暂无可复制的安排')+(prev||available?'<span aria-hidden="true">↗</span>':'')+'</button><small class="wxf-feedback" role="status">'+(prev?'行程安排已保存在本机。':available?'复制后，可调整日期、路线和服务。':'这份分享目前只提供手账阅读。')+'</small></footer></div>';
   const $=s=>host.querySelector(s),track=$('.wxf-track'),reading=$('.wxf-reading'),itinerary=$('.wxf-plan'),cap=$('[data-wxf-caption]'),counter=$('output');
   let current=-1,scheduled=0,opening=null;
+  const closeButton=$('[data-wxf-close]');if(closeButton)closeButton.onclick=()=>{cleanup();options.onClose()};
   const coverButton=$('[data-wxf-open]');
   function stop(figure){
    const v=figure?.querySelector('video');if(!v)return;
@@ -110,34 +112,38 @@ window.FolioReceiver=(()=>{
    const next=Math.max(0,Math.min(total,at)),slide=track.children[next];if(!slide)return;
    track.scrollTo({left:slide.offsetLeft-track.children[0].offsetLeft,behavior:instant||matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});if(instant)markPage(next);
   }
-  function cancelOpening(){if(opening){opening.remove();opening=null}}
-  async function unfold(at){
-   if(current!==0||opening||!total)return;
-   if(matchMedia('(prefers-reduced-motion:reduce)').matches||!Element.prototype.animate){go(at,true);track.focus({preventScroll:true});return}
-   const leaf=track.children[0].querySelector('.is-cover'),target=track.children[at].querySelector('.wxf-paper');
+  function cancelOpening(){if(opening){for(const animation of opening.getAnimations({subtree:true}))animation.cancel();opening.remove();opening=null}}
+  async function turnPage(at){
+   at=Math.max(0,Math.min(total,at));if(at===current||!total||opening?.dataset.page===String(at))return;
+   cancelOpening();quiet();
+   if(matchMedia('(prefers-reduced-motion:reduce)').matches||!Element.prototype.animate){go(at,true);return}
+   const before=current,leaf=track.children[before]?.querySelector('.wxf-leaf'),target=track.children[at]?.querySelector('.wxf-paper');
+   const old=leaf?.querySelector('.wxf-paper');if(!old||!target){go(at,true);return}
    const from=leaf.getBoundingClientRect(),scene=document.createElement('div');
    scene.className='wxf-unfold';scene.dataset.page=String(at);opening=scene;scene.setAttribute('aria-hidden','true');
    target.loading='eager';
    try{await target.decode()}catch{}
-   if(opening!==scene||!track.isConnected||reading.hidden||current!==0){if(opening===scene)cancelOpening();return}
-   const next=target.cloneNode(),lid=leaf.querySelector('.wxf-paper').cloneNode(),edge=document.createElement('i');
+   if(opening!==scene||!track.isConnected||reading.hidden||current!==before){if(opening===scene)cancelOpening();return}
+   const next=target.cloneNode(),lid=old.cloneNode(),edge=document.createElement('i');
    next.removeAttribute('loading');scene.append(next,lid,edge);go(at,true);
-   const to=target.getBoundingClientRect();Object.assign(scene.style,{left:to.left+'px',top:to.top+'px',width:to.width+'px',height:to.height+'px'});
-   host.append(scene);track.focus({preventScroll:true});
-   const duration=510,options={duration,easing:'cubic-bezier(.23,.73,.29,1)',fill:'both'};
-   const motion=scene.animate([{transform:'translate('+(from.left-to.left)+'px,'+(from.top-to.top)+'px) scale('+from.width/to.width+','+from.height/to.height+')'},{transform:'none'}],options);
-   lid.animate([{transform:'translateX(0)',opacity:1,clipPath:'inset(0 0 0 0)'},{offset:.32,opacity:1},{transform:'translateX(-2.5%)',opacity:.5,clipPath:'inset(0 100% 0 0)'}],options);
-   edge.animate([{left:'100%',opacity:0},{offset:.18,opacity:.78},{left:'-10%',opacity:0}],options);
-   try{await motion.finished}finally{if(opening===scene)cancelOpening()}
+   const to=target.getBoundingClientRect(),bounds=track.getBoundingClientRect();
+   Object.assign(scene.style,{left:to.left+'px',top:to.top+'px',width:to.width+'px',height:to.height+'px',clipPath:'inset('+Math.max(0,bounds.top-to.top)+'px 0 '+Math.max(0,to.bottom-bounds.bottom)+'px 0)'});
+   host.append(scene);
+   const direction=at>before?1:-1,duration=before===0?510:350,timing={duration,easing:'cubic-bezier(.23,.73,.29,1)',fill:'both'};
+   const motion=scene.animate([{transform:'translate('+(from.left-to.left)+'px,'+(from.top-to.top)+'px) scale('+from.width/to.width+','+from.height/to.height+')'},{transform:'none'}],timing);
+   lid.style.transformOrigin=direction>0?'left center':'right center';
+   lid.animate([{transform:'perspective(1000px) rotateY(0deg)',opacity:1},{offset:.24,opacity:1},{transform:'perspective(1000px) rotateY('+(-direction*104)+'deg)',opacity:0}],timing);
+   edge.animate(direction>0?[{left:'100%',opacity:0},{offset:.18,opacity:.55},{left:'-10%',opacity:0}]:[{left:'-10%',opacity:0},{offset:.18,opacity:.55},{left:'100%',opacity:0}],timing);
+   try{await motion.finished}catch{}finally{if(opening===scene)cancelOpening()}
   }
   function sync(){
    if(!track.clientWidth)return;
    markPage(Math.round(track.scrollLeft/track.clientWidth));
   }
   track.onscroll=()=>{if(!scheduled)scheduled=requestAnimationFrame(()=>{scheduled=0;sync()})};
-  track.onkeydown=e=>{if(e.target!==track)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(current+(e.key==='ArrowRight'?1:-1))}};
-  $('[data-wxf-prev]').onclick=()=>go(current-1);$('[data-wxf-next]').onclick=()=>current===0?unfold(1):go(current+1);
-  if(coverButton)coverButton.onclick=()=>unfold(lastRead||1);
+  track.onkeydown=e=>{if(e.target!==track)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();turnPage(current+(e.key==='ArrowRight'?1:-1))}};
+  $('[data-wxf-prev]').onclick=()=>turnPage(current-1);$('[data-wxf-next]').onclick=()=>turnPage(current+1);
+  if(coverButton)coverButton.onclick=()=>turnPage(lastRead||1);
   function switchTab(mode){
    if(mode==='plan'){cancelOpening();quiet()}reading.hidden=mode!=='book';itinerary.hidden=mode==='book';
    host.querySelectorAll('[data-wxf-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.wxfTab===mode)));
@@ -180,21 +186,28 @@ window.FolioReceiver=(()=>{
   const vis=()=>{if(document.hidden){cancelOpening();quiet()}};document.addEventListener('visibilitychange',vis);
   const resize=()=>{cancelOpening();if(!reading.hidden)go(Math.max(current,0),true)};window.addEventListener('resize',resize);
   cleanup=()=>{cancelOpening();quiet();if(scheduled)cancelAnimationFrame(scheduled);document.removeEventListener('visibilitychange',vis);window.removeEventListener('resize',resize)};
-  const copy=$('[data-wxf-copy]');copy.onclick=async()=>{
-   if(copy.disabled)return;copy.disabled=true;
-   try{const saved=copied(id);if(saved){openItinerary(saved);return}const planId=await storeCopy(id,plan);success(id,edition,planId,Math.max(0,current))}
-   catch(e){$('.wxf-feedback').textContent=e.message;copy.disabled=false}
+  const copy=$('[data-wxf-copy]');
+  async function copyPlan(){
+   if(copy.disabled||!copy.isConnected)return;copy.disabled=true;
+   const feedback=$('.wxf-feedback');feedback.dataset.tone='progress';feedback.textContent='正在复制行程安排…';
+   try{const saved=copied(id);if(saved){openItinerary(saved);return}const planId=await storeCopy(id,plan);if(copy.isConnected)success(id,edition,planId,Math.max(0,current),options)}
+   catch(e){if(copy.isConnected){feedback.dataset.tone='error';feedback.textContent=e.message;copy.disabled=false}}
+  }
+  copy.onclick=()=>{
+   if(copy.disabled)return;
+   if(window.RoamindAccount&&!RoamindAccount.authenticated&&window.requireSignedIn)return window.requireSignedIn(copyPlan,{v:1,action:'copy-shared-plan',id});
+   return copyPlan();
   };
   markPage(initial);switchTab(planOnly?'plan':tab);
   requestAnimationFrame(()=>{if(track.isConnected&&!reading.hidden)go(initial,true)});
  }
- function success(id,edition,planId,at){
+ function success(id,edition,planId,at,options={}){
   const plan=JourneyBooks.get(planId);
   if(!plan){openItinerary(planId);return}
   const host=surface(),schedule=ItineraryModel.read(plan);
   const scheduled=schedule.entries.filter(item=>item.dayId).length,pending=schedule.entries.length-scheduled;
   const counts=[[scheduled,'已排入日程'],[pending,'待安排']];
-  host.innerHTML='<div class="wxf-success"><header class="wxf-head">'+mark()+'<span>我的行程</span></header><section class="wxf-saved-body">'+
+  host.innerHTML='<div class="wxf-success"><header class="wxf-head">'+readerBack(options)+mark()+'<span class="wxf-context">我的行程</span></header><section class="wxf-saved-body">'+
    '<header class="wxf-saved-title"><i aria-hidden="true"></i><h1>已复制行程安排</h1></header>'+
    '<article class="wxf-ticket"><p>'+clean([plan.startDate?plan.startDate.replaceAll('-','.')+' 出发':'出发日期待定',scheduled||schedule.days.some(day=>day.title)?schedule.days.length+' 天':''].filter(Boolean).join(' · '))+'</p><h2>'+clean(plan.title)+'</h2>'+
    (plan.destinations.length?'<div class="wxf-waypoints">'+clean(plan.destinations.join(' → '))+'</div>':'')+
@@ -203,7 +216,8 @@ window.FolioReceiver=(()=>{
    '<footer><button type="button" class="wxf-primary" data-wxf-open-own>打开我的行程安排<span aria-hidden="true">↗</span></button><button type="button" class="wxf-back-read" data-wxf-read-again>'+(edition.pages.length?'继续读朋友的手账':'返回朋友分享的行程')+'</button></footer></div>';
   const heading=host.querySelector('h1');heading.tabIndex=-1;heading.focus({preventScroll:true});
   host.querySelector('[data-wxf-open-own]').onclick=()=>openItinerary(planId);
-  host.querySelector('[data-wxf-read-again]').onclick=()=>reader(id,edition,at);
+  host.querySelector('[data-wxf-read-again]').onclick=()=>reader(id,edition,at,'book',options);
+  const back=host.querySelector('[data-wxf-close]');if(back)back.onclick=()=>{cleanup();options.onClose()};
  }
  async function openURL(id){
   if(!idPattern.test(id))return;

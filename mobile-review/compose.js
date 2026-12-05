@@ -7,7 +7,7 @@ window.PhoneCapture = (() => {
   const uid = () => globalThis.crypto?.randomUUID?.() || Date.now().toString(36)+Math.random().toString(36).slice(2);
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const content = d => Boolean(d.body.trim() || d.attachments.length);
-  const draftContent = d => Boolean(content(d)||d.bookPicked||d.journeyDraft?.title||d.journeyDraft?.destinations||d.journeyDraft?.template);
+  const draftContent = d => Boolean(content(d)||d.location?.name||d.placeDetail?.trim()||d.bookPicked||d.journeyDraft?.title||d.journeyDraft?.destinations||d.journeyDraft?.template);
   const title = d => d.body.trim().split(/\r?\n/)[0] || d.attachments[0]?.name || d.journeyDraft?.title || d.bookTitle || '新的片刻';
   const blank = trip => ({id:uid(),created:Date.now(),modified:Date.now(),body:'',trip:trip&&trip!=='all'?trip:'',attachments:[],cursor:0});
   const bookList=c=>c.journeys?.list?.()||[];
@@ -71,6 +71,21 @@ window.PhoneCapture = (() => {
     return '<strong>'+String(dt.getDate()).padStart(2,'0')+'</strong><div><b>'+dt.getFullYear()+'.'+String(dt.getMonth()+1).padStart(2,'0')+'</b><span>'+time(dt)+' · 改时间</span></div>';
   }
   function datebar(stamp){return '<button type="button" class="cs-date cs-date-action" data-cs-time aria-controls="csClock" aria-expanded="false">'+dateFace(stamp)+'</button>'}
+  function locationRecord(value){
+    if(!value||typeof value.name!=='string'||!value.name.trim())return null;
+    const clean=text=>String(text||'').replace(/[\u0000-\u001f\u007f]/g,'').trim();
+    const item={id:clean(value.id).slice(0,160),name:clean(value.name).slice(0,40),region:clean(value.region).slice(0,80),source:'manual'};
+    if(!item.id||!item.name)return null;
+    if(value.source==='geo'&&[value.latitude,value.longitude,value.accuracy].every(Number.isFinite)&&Math.abs(value.latitude)<=90&&Math.abs(value.longitude)<=180&&value.accuracy>=0&&value.accuracy<=10000){
+      item.source='geo';item.latitude=value.latitude;item.longitude=value.longitude;item.accuracy=value.accuracy;
+    }
+    return item;
+  }
+  function momentLocation(d){
+    const location=locationRecord(d.location),detail=String(d.placeDetail||'').trim().slice(0,100);
+    const name=location?.name==='当前位置'&&detail?'':location?.name||'';
+    return {place:[name,detail].filter(Boolean).join(' · '),...(location?{city:location.name==='当前位置'?'':location.name,location:{...location,...(detail?{address:detail}:{})}}:{})};
+  }
   function open(c,id) {
     const lib=library(c);
     // A saved moment may survive the app closing between the moment and book writes.
@@ -91,7 +106,8 @@ window.PhoneCapture = (() => {
   function editor(c,lib,d) {
     let host, form, files, proof, notice, progress, picker, audioPane, tripSelect;
     let mode='',saving=false,importing=false,record=null,permission=0,micPending=false,allowClose=false,savedMoment=null;
-    let timer=null,leaveTask=null,importReady=Promise.resolve(),completeImport=null;
+    let timer=null,leaveTask=null,importReady=Promise.resolve(),completeImport=null,cancelLocation=null;
+    d.location=locationRecord(d.location);d.placeDetail=String(d.placeDetail||'').slice(0,100);
     const fail=(msg,tone='error')=>{if(notice?.isConnected){notice.textContent=msg;notice.dataset.tone=msg?tone:'neutral';notice.dataset.error=String(!!msg&&tone==='error')}};
     const hasDrafts=()=>Object.keys(lib.items).length;
     const status=text=>{if(progress?.isConnected)progress.textContent=text};
@@ -114,7 +130,7 @@ window.PhoneCapture = (() => {
       progress?.classList.toggle('ui-busy',importing||micPending||finishing);
       if(savedMoment)return;
       form.querySelector('[data-cs-publish]').disabled=saving||importing||Boolean(record)||micPending||!content(d)||d.attachments.some(a=>a.parts);
-      form.querySelectorAll('[data-cs-tool], [data-cs-drafts], [data-cs-remove], [data-cs-cover-picker], [data-cs-camera], [data-cs-album], [data-cs-import], [data-cs-time], [data-cs-new-book], [data-cs-create-book], select[name=trip]').forEach(b=>b.disabled=saving||importing||Boolean(record)||micPending);
+      form.querySelectorAll('[data-cs-tool], [data-cs-drafts], [data-cs-remove], [data-cs-cover-picker], [data-cs-camera], [data-cs-album], [data-cs-import], [data-cs-time], [data-cs-new-book], [data-cs-create-book], [data-cs-location], [data-cs-locate], [data-cs-clear-location], [name=placeDetail], select[name=trip]').forEach(b=>b.disabled=saving||importing||Boolean(record)||micPending);
       form.querySelector('[data-cs-later]').disabled=saving||importing||micPending||(!draftContent(d)&&!record);
     }
     function leave(callback) {
@@ -124,17 +140,40 @@ window.PhoneCapture = (() => {
         if(micPending){permission++;micPending=false}
         if(record && !(await finishRecording()))return false;
         if(!persist()){fail('本机空间不足，未能保存草稿。请先复制文字或移除大图后重试。');return false}
-        allowClose=true;return true;
+        cancelLocation?.();cancelLocation=null;allowClose=true;return true;
       })().finally(()=>{leaveTask=null});
       return leaveTask.then(allowed=>{if(allowed)callback?.();return allowed});
     }
-    const beforeClose=()=>allowClose||leave();
+    const beforeClose=()=>{cancelLocation?.();cancelLocation=null;return allowClose||leave()};
     function markup(){
       return '<form class="cs-compose" autocomplete="off"><div class="cs-scroll"><div class="cs-top">'+datebar(d.eventAt||d.created)+'<button type="button" class="cs-draft-btn" data-cs-drafts>'+icon('draft')+'草稿箱<span data-cs-count></span></button></div><section id="csClock" class="cs-clock" aria-label="修改片刻时间" hidden></section>'+
-        '<label class="cs-writing"><span class="cs-reader">这一刻的文字</span><textarea name="body" id="pcBody" placeholder="此刻，想记下什么？" aria-label="这一刻的文字" rows="4">'+esc(d.body)+'</textarea></label>'+
+        '<label class="cs-writing"><span class="cs-reader">这一刻的文字</span><textarea name="body" id="pcBody" placeholder="此刻，想记下什么？" aria-label="这一刻的文字" rows="4">'+esc(d.body)+'</textarea><span class="cs-entry-caret" aria-hidden="true"></span></label>'+
         '<div class="cs-proof"></div><div class="cs-media-tools" role="group" aria-label="添加素材">'+Object.entries(names).map(([k,n])=>instrument(k,n)).join('')+'</div>'+
-        '<div class="cs-picker" id="csMediaPicker"></div><input hidden type="file" data-cs-file><div class="cs-journey"><div class="cs-journey-line"><label class="cs-trip">'+icon('pin')+'<select aria-label="片刻所属行程" name="trip"></select></label><button type="button" data-cs-new-book aria-controls="csBookFields">＋ 新建行程</button></div><div id="csBookFields" class="cs-journey-fields" hidden></div></div></div>'+
+        '<div class="cs-picker" id="csMediaPicker"></div><input hidden type="file" data-cs-file><section class="cs-location" aria-label="这条片刻的地点"><div class="cs-location-row"><button type="button" data-cs-location aria-haspopup="dialog">'+icon('pin')+'<span></span><i aria-hidden="true">⌄</i></button><button type="button" data-cs-locate aria-label="定位这条片刻的地点"><span aria-hidden="true">◎</span> 定位</button><button type="button" data-cs-clear-location aria-label="清除这条片刻的全部地点信息" hidden>清除</button></div><label class="cs-location-detail"><span class="cs-reader">补充具体位置</span><input type="text" name="placeDetail" maxlength="100" placeholder="补充具体位置，如街道、店名（选填）" value="'+esc(d.placeDetail)+'"></label><small class="cs-location-note">地点只记在这条片刻，回忆页的筛选保持不变。</small></section><div class="cs-journey"><div class="cs-journey-line"><label class="cs-trip">'+icon('pin')+'<select aria-label="片刻所属行程" name="trip"></select></label><button type="button" data-cs-new-book aria-controls="csBookFields">＋ 新建行程</button></div><div id="csBookFields" class="cs-journey-fields" hidden></div></div></div>'+
         '<footer class="cs-foot"><div aria-live="polite" class="cs-notice"></div><div class="cs-actions"><button type="button" data-cs-later>存草稿</button><button type="submit" data-cs-publish>存入回忆<span aria-hidden="true">↗</span></button></div><small class="cs-status ui-status" role="status"></small></footer></form>';
+    }
+    function renderLocation(){
+      if(!form?.isConnected)return;
+      const selected=form.querySelector('[data-cs-location]');
+      selected.querySelector('span:not(.cs-icon)').textContent=d.location?(d.location.source==='geo'&&d.location.name!=='当前位置'?d.location.name+'附近':d.location.name):'选择地点（选填）';
+      selected.dataset.selected=String(Boolean(d.location));
+      selected.setAttribute('aria-label',d.location?'片刻地点：'+d.location.name+'，点击更换':'选择这条片刻的地点');
+      form.querySelector('[data-cs-clear-location]').hidden=!d.location&&!d.placeDetail;
+      const note=form.querySelector('.cs-location-note');
+      note.textContent=d.location?.source==='geo'?'定位已记录，可补充具体位置；不会改变回忆页筛选。':'地点只记在这条片刻，回忆页的筛选保持不变。';
+    }
+    function chooseLocation(value){
+      if(!form?.isConnected||savedMoment)return;
+      const previous=d.location,detail=d.placeDetail;
+      d.location=locationRecord(value);if(!value)d.placeDetail='';
+      if(!persist(true)){d.location=previous;d.placeDetail=detail;fail('地点未能保存，请检查本机空间后重试。')}
+      else fail('');
+      form.elements.placeDetail.value=d.placeDetail;renderLocation();refreshActions();
+    }
+    function openLocation(autoLocate=false){
+      if(saving||importing||record||micPending||savedMoment)return;
+      cancelLocation?.();
+      cancelLocation=window.PlacePicker?.open({mode:'moment',value:d.location,autoLocate,available:c.store.moments.map(m=>m.city||m.place).filter(Boolean),onPick:chooseLocation});
     }
     function journeyOptions(){
       tripSelect.replaceChildren(new Option('添加行程（选填）',''));
@@ -344,11 +383,12 @@ window.PhoneCapture = (() => {
       updateAudio();refreshActions();status('正在保存录音…');
       try{return await r.ending}finally{updateAudio();refreshActions();if(!record)status(r.saved?'录音已保存到草稿':'仅自己可见');else if(!r.ending)status('录音片段已保留，可重试保存')}
     }
-    function onHide(){if(record?.engine.state==='recording'){try{record.engine.requestData()}catch{}}if(content(d))persist()}
+    function onHide(){if(record?.engine.state==='recording'){try{record.engine.requestData()}catch{}}if(draftContent(d))persist()}
     function onVisibility(){if(document.hidden)onHide()}
     function onClose(){
       if(currentEditor?.form===form)currentEditor=null;
       permission++;micPending=false;
+      cancelLocation?.();cancelLocation=null;
       window.removeEventListener('pagehide',onHide);document.removeEventListener('visibilitychange',onVisibility);
       if(record)finishRecording();
       if(savedMoment){const moment=savedMoment;savedMoment=null;c.onSaved?.(moment);}
@@ -386,6 +426,12 @@ window.PhoneCapture = (() => {
       const body=form.elements.body;body.setSelectionRange(Math.min(d.cursor||0,body.value.length),Math.min(d.cursor||0,body.value.length));
       body.oninput=()=>{d.body=body.value;d.cursor=body.selectionStart;fail('');persist(true);refreshActions()};
       body.onselect=()=>{if(d.cursor!==body.selectionStart){d.cursor=body.selectionStart;if(content(d))persist()}};
+      form.querySelector('[data-cs-location]').onclick=()=>openLocation();
+      form.querySelector('[data-cs-locate]').onclick=()=>openLocation(true);
+      form.querySelector('[data-cs-clear-location]').onclick=()=>{cancelLocation?.();cancelLocation=null;chooseLocation(null)};
+      form.elements.placeDetail.oninput=()=>{d.placeDetail=form.elements.placeDetail.value;fail('');if(!persist(true))fail('具体位置暂未保存，请检查本机空间后重试。');renderLocation();refreshActions()};
+      form.elements.placeDetail.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();form.elements.placeDetail.blur()}};
+      renderLocation();
       journeyOptions();journeyFields();
       tripSelect.onchange=()=>{d.journeyFormOpen=false;chooseBook(bookList(c).find(b=>b.id===tripSelect.value));journeyFields()};
       form.querySelector('[data-cs-new-book]').onclick=()=>{
@@ -404,7 +450,7 @@ window.PhoneCapture = (() => {
         if(d.bookId&&!book){fail('所选手账已不可用，请选择另一本或清空行程。');return;}
         if(d.eventAt&&!allowedTime(d.eventAt)){fail('所选时间已超出七天，请在左上角重新选择。');return;}
         saving=true;refreshActions();const date=new Date(d.eventAt||d.created),first=d.attachments[0];
-        const m={id:'m-'+d.id,createdAt:d.eventAt||d.created,authorName:'我',type:first?.kind||'text',title:title(d).slice(0,46),body:d.body.trim(),trip:d.trip,place:'',date:day(date)+' '+time(date),attachments:d.attachments.map(a=>({...a}))};
+        const m={id:'m-'+d.id,createdAt:d.eventAt||d.created,authorName:'我',type:first?.kind||'text',title:title(d).slice(0,46),body:d.body.trim(),trip:d.trip,...momentLocation(d),date:day(date)+' '+time(date),attachments:d.attachments.map(a=>({...a}))};
         const appendBook=book&&!c.journeys?.isPlanOnly?.(book);if(book){m.bookId=book.id;m.bookTitle=book.title;if(appendBook)d.pendingBook=book.id;lib.items[d.id]=d;}
         if(first){m.file=first.file;m.poster=first.poster}
         const at=c.store.moments.findIndex(x=>x.id===m.id),previous=c.store.moments[at];
@@ -421,6 +467,8 @@ window.PhoneCapture = (() => {
         for(const control of form.querySelectorAll('input,select,button'))control.disabled=true;
         form.querySelector('[data-cs-count]').textContent=hasDrafts()?' · '+hasDrafts():'';
         body.readOnly=true;fail('');status('已存入回忆 · 仅自己可见');
+        const filter=window.PlacePicker?.current('memory');
+        if(filter&&!PlacePicker.matchesMoment(m))fail('已保存。当前回忆只看「'+filter.name+'」，这条片刻'+(m.place?'记录在「'+m.place+'」':'未填写地点')+'，可点下方直接查看。','info');
         const next=form.querySelector('[data-cs-later]'),view=form.querySelector('[data-cs-publish]');
         next.disabled=false;next.textContent='继续记录';next.onclick=()=>{onClose();open({...c,trip:d.trip,bookId:d.bookId},'new')};
         view.disabled=false;view.type='button';view.textContent='查看片刻';view.onclick=()=>{onClose();c.openMoment(m.id)};

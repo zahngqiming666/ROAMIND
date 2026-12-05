@@ -280,7 +280,7 @@ window.CommerceTours=(()=>{
   return '<div class="ct-journey"><div class="ct-pass">'+TourPosters.detailPoster(c,p,false)+
    '<div class="ct-buyline"><span><small>最近班期</small><strong class="ct-next-date">'+(leading?[shortDate(leading.date),published?'':p.times[0][0]].filter(Boolean).join(' '):'暂无可订班期')+'</strong></span>'+
    '<button type="button" class="ct-primary" data-route-action="book" '+(!leading?'disabled':'')+'>'+icon('calendar')+'<span>'+(unit(p)==='人'?'选班期与人数':'选班期与数量')+'</span></button></div>'+
-   '<div class="ct-route-actions" aria-label="路线操作"><button type="button" class="ct-link" data-route-action="keep">'+icon('plus')+'<span>加入行程安排</span></button><button type="button" class="ct-link" data-route-action="share">'+icon('up')+'<span>分享这条路线</span></button></div></div>'+
+   '<button type="button" class="tc-add-detail" data-route-action="cart"><span aria-hidden="true">＋</span> 加入行程清单 <small>与服务一起确认</small></button><div class="ct-route-actions" aria-label="路线操作"><button type="button" class="ct-link" data-route-action="keep">'+icon('plus')+'<span>加入行程安排</span></button><button type="button" class="ct-link" data-route-action="share">'+icon('up')+'<span>分享这条路线</span></button></div></div>'+
    '<div class="ct-manual"><p class="ct-provider"><b>'+clean(s.name)+' 承办</b><small>第三方旅行社 · '+(published?'已发布':'演示')+'</small></p>'+
    '<section class="ct-plan"><p>'+clean(p.summary)+'</p><h3>行程安排</h3>'+itinerary+'</section>'+
    (departureNote?'<p class="ct-slotnote">'+clean(departureNote)+'</p>':'')+
@@ -336,6 +336,7 @@ window.CommerceTours=(()=>{
     const p=pageAt(index),date=p.id===initial.id?preferredDate:undefined,oldScroll=h.scrollTop;
     const restore=()=>{detail(c,product(p.id),back,date);h.scrollTop=oldScroll};
     if(action.dataset.routeAction==='share')return RoamindShare.open({kind:'tour',id:p.id,back:restore});
+    if(action.dataset.routeAction==='cart')return window.TravelCart?.addTour(p,{back:restore});
     if(action.dataset.routeAction==='book')return checkout(c,p,back,date);
     if(action.dataset.routeAction==='enlarge'){
      const returnTo=()=>{restore();h.querySelector('[data-to-enlarge]')?.focus({preventScroll:true})};
@@ -522,6 +523,6 @@ window.CommerceTours=(()=>{
   }else panel.addEventListener('close',()=>{if(document.querySelector('[data-area=tour][aria-current=true]'))ctx.refresh()},{once:true});
  });
  const baseDepartures=id=>{const p=baseProducts().find(item=>item.id===id);return p?departures(p):[]};
- return {baseProducts,baseDepartures,axes,select,render,search,openItem,openPlaceFilter:()=>openFilters('location'),placeLabel,resetBrowse(){Object.assign(filter,{primary:'all',secondary:'all',rail:'all',minePlace:'all',mineGroup:'all'})}};
+ return {cartProduct(id){const p=product(id);return p?{...p,priceUnit:unit(p),departures:departures(p).map(d=>({...d,remaining:seats(p,d)}))}:null},baseProducts,baseDepartures,axes,select,render,search,openItem,openPlaceFilter:()=>openFilters('location'),placeLabel,resetBrowse(){Object.assign(filter,{primary:'all',secondary:'all',rail:'all',minePlace:'all',mineGroup:'all'})}};
 })();
 

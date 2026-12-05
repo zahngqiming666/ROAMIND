@@ -4,7 +4,7 @@
  <view class="mk-header" style="padding-right:{{safeRight}}px">
 
   <image class="mk-brand" wx:if="{{assets}}" src="/market/art/brand.jpg" mode="aspectFit"/>
-  <view class="mk-head-tools"><button class="mk-tool" aria-label="搜索本栏目" bindtap="openSearch"><view class="mk-lens"/></button><button class="mk-tool" aria-label="游心 AI" bindtap="assistant"><image src="/market/art/ai.png"/></button><button class="mk-tool" aria-label="设置" bindtap="settings"><image src="/market/art/profile.png"/></button></view>
+  <view class="mk-head-tools"><button class="mk-tool" aria-label="搜索本栏目" bindtap="openSearch"><view class="mk-lens"/></button><button class="mk-tool mk-ai" aria-label="游心 AI" bindtap="assistant"><image src="/market/art/ai.png"/><text class="mk-ai-label" aria-hidden="true">AI</text></button><button class="mk-tool" aria-label="设置" bindtap="settings"><image src="/market/art/profile.png"/></button></view>
  </view>
  <view class="mx-axis-row"><button class="rail-trigger" bindtap="toggleRail" aria-label="{{railHidden?'展开侧栏':'收起侧栏'}}"><view class="rail-glyph"><view/></view><text>{{railHidden?'展开侧栏':'收起侧栏'}}</text></button> <scroll-view scroll-x class="mk-x mk-primary"><view class="mk-x-inner"><button wx:for="{{primary}}" wx:key="id" bindtap="axis" data-level="primary" data-id="{{item.id}}" class="mk-tab {{activePrimary===item.id?'mk-on':''}}">{{item.label}}</button></view></scroll-view></view>
  <scroll-view wx:if="{{secondary.length}}" scroll-x class="mk-x mk-secondary"><view class="mk-x-inner"><button wx:for="{{secondary}}" wx:key="id" bindtap="axis" data-level="secondary" data-id="{{item.id}}" class="mk-tab {{activeSecond===item.id?'mk-on':''}}">{{item.label}}</button></view></scroll-view>

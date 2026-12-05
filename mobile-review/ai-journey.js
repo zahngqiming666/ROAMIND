@@ -124,7 +124,7 @@ window.AIJourney=(()=>{
   const facts=[...(plan.brief||[]),...(plan.assumptions||[]).map(x=>'规划前提：'+x)];if(facts.length){const about=node('details','aj-plan-facts');about.append(node('summary','','条件与规划前提'));const list=node('ul');facts.forEach(x=>list.append(node('li','',x)));about.append(list);box.append(about);}
   if(state.incompleteRevision){box.append(node('p','aj-note','没有拿到完整的原安排，请到行程页分段调整。','warning'));if(state.activeBookId)box.append(button('打开原行程编辑',()=>{options.exit?.();closeSheet().then(()=>enterPlan(state.activeBookId));},'aj-primary'));}
   else if(proposal.omitted)box.append(node('p','aj-note','有项目尚未核实，先重新整理完整安排再保存。','warning'));
-  else box.append(button(state.revisionTarget?'预览这次调整':'预览并保存为待出发',()=>{options.exit?.();preview(proposal,{back:options.back});},'aj-primary'));
+  else box.append(button(state.revisionTarget?'预览这次调整':'预览并保存为待出发',()=>{if(!window.RoamindAccount||RoamindAccount.authenticated)options.exit?.();preview(proposal,{back:options.back});},'aj-primary'));
   host.append(box);
  }
  function render(host,proposal,options={}){
@@ -218,6 +218,7 @@ window.AIJourney=(()=>{
   changes.push('新增 '+added+' 项 · 移除 '+removed+' 项');if(!changed.length)changes.push('每日安排未变化');return {summary:changes,details};
  }
  function preview(proposal,{back=()=>YouXin.open(),values={}}={}){
+  if(window.RoamindAccount&&!RoamindAccount.authenticated)return window.requireSignedIn(null,{v:1,action:proposal.mode==='preset'?'ai-example':'ai-chat'});
   let live=true,guard;const state=proposalState.get(proposal)||{},target=state.revisionTarget;
   openSheet(target?'确认这次行程调整':'确认待出发行程','<section class="aj-preview"><p class="aj-origin"></p><div class="aj-saved-summary" hidden></div><form class="aj-save-form"><div class="aj-draft-fields"><label>行程名称<input name="title" maxlength="60" required></label><label>出发日 <small>可先留空</small><input name="start" type="date"></label></div><aside class="aj-revision-summary" hidden></aside><p class="ui-status" role="status" data-tone="progress" aria-live="polite"></p><div class="aj-saved-actions" hidden></div><details class="aj-preview-itinerary"><summary>查看每日安排</summary><div class="aj-preview-days"></div></details><div class="aj-preview-footer"><p class="aj-fee">规划免费 · 保存计划不会下单或占用名额</p><button type="submit" class="aj-primary" disabled>保存为待出发行程</button></div></form></section>',h=>{
    const section=h.querySelector('.aj-preview'),form=h.querySelector('form'),status=h.querySelector('[role=status]'),submit=form.querySelector('[type=submit]'),actions=h.querySelector('.aj-saved-actions'),alive=()=>live&&section.isConnected;
@@ -267,7 +268,7 @@ window.AIJourney=(()=>{
   const data={version:1,cards:[...chosen,...(route?[route]:[])].map(p=>({kind:p.kind,id:p.id,reason:'预置展示项目，可查看原示例详情。'})),journey:{title:'洱海边的两日留白（演示）',destinations:['喜洲','洱海'],days:[{title:'先安顿，再走进街巷',items:[{kind:'activity',title:'抵达后安顿行李',place:'喜洲',note:'预置安排；先按实际抵达时间留出余量。'},...(chosen[0]?[{kind:'service',id:chosen[0].id,note:'预置项目，仅演示怎样把服务接进行程。'}]:[]),{kind:'activity',title:'街巷慢走与自由记录',place:'喜洲',note:'没有预约的留白，不产生费用或订单。'}]},{title:'湖边留白与返程',items:[{kind:'activity',title:'湖岸散步',place:'洱海',note:'按实际天气和体力调整。'},...(chosen[1]?[{kind:'service',id:chosen[1].id,note:'示例体验，实际服务需另行核实。'}]:[]),{kind:'activity',title:'核实返程与接驳',place:'大理',note:'自行核对真实车次、站点及接驳时间。'}]}]}};
   return {...M.validate(data,catalogue),catalogue,mode:'preset',text:'这是一份预置的两日行程示例，没有调用模型。你可以看看服务卡片和按天安排，再决定是否保存为自己的待出发草稿。'};
  }
- function openDIY(options={}){return gate(()=>showDIY(options));}
+ function openDIY(options={}){return typeof window.requireSignedIn==='function'?window.requireSignedIn(()=>showDIY(options),{v:1,action:'ai-diy'}):gate(()=>showDIY(options));}
  function showDIY({prefill='',back}={}){
   openSheet('行程 DIY','<form class="aj-diy-form"><small class="aj-origin">和游心一起，把下一程慢慢排好</small><h3>你的下一程，想怎么走？</h3><p>规划与定制文案免费。可以只找一项服务，也可以安排整段旅行；实际服务费用按产品计算。</p><label>想去哪里，或需要什么<textarea name="brief" rows="4" maxlength="1500" placeholder="例如：从昆明出发去大理三天，想试一次手作，晚上留些空闲。" required></textarea></label><p class="aj-note">在线建议须由你授权模型处理。本机模型调用费用由你的供应商账户决定。</p><button type="submit" class="aj-primary">和游心一起安排</button><button type="button" data-example>先看预置演示</button></form>',h=>{
    const form=h.querySelector('form');form.elements.brief.value=prefill;form.onsubmit=e=>{e.preventDefault();const brief=form.elements.brief.value.trim();if(!brief)return;YouXin.open({prefill:'请帮我做免费的行程 DIY：'+brief,diy:true,back:()=>openDIY({prefill:brief,back})});};

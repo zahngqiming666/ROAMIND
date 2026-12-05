@@ -43,6 +43,7 @@
 .tabs>.on:after{left:8px;right:8px;bottom:2px}
 .tools{gap:0;flex:none}
 .tools .tool{display:flex;align-items:center;justify-content:center;position:relative;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;margin:0;border:0;background:transparent;border-radius:50%;line-height:1}
+.tools .ai-label{position:absolute;right:0;bottom:1px;z-index:1;display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:22px;height:16px;padding:0 3px;border:1px solid #be9f68;border-radius:5px;background:#f4eddf;color:#20382e;font:700 11px/1 sans-serif;letter-spacing:.02em;pointer-events:none}
 .tool .lens,.tool .sliders{position:relative;width:25px;height:28px}
 .home .filters,.home .filterrow{height:44px}
 .filterrow{gap:20px}

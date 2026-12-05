@@ -252,13 +252,14 @@ window.CommerceService=(()=>{
   const stay=o.type==='stay',transport=o.group==='transport';
   const booking=inquiryOnly(o)?'咨询项目':o.type==='custom'?'免费安排行程':stay?'询房态与报价':transport?'询用车与报价':'询档期与报价';
   const changePlace=fromProject&&new Set(matching(o.type).map(row=>row.city)).size>1?act('change-place','换地点'):'';
-  const html='<article class="svc-dossier" data-svc-detail="'+esc(o.type)+'"><div class="svc-pass">'+gallery(c,o)+'<div class="svc-provider"><span>'+(o.published?'服务方':'示例服务方')+'</span><strong>'+esc(o.provider)+'</strong>'+changePlace+'</div></div>'+
+  const html='<article class="svc-dossier" data-svc-detail="'+esc(o.type)+'" data-svc-id="'+esc(o.id)+'"><div class="svc-pass">'+gallery(c,o)+'<div class="svc-provider"><span>'+(o.published?'服务方':'示例服务方')+'</span><strong>'+esc(o.provider)+'</strong>'+changePlace+'</div></div>'+
    '<div class="svc-price svc-offer-price"><span><strong>'+esc(price)+'</strong></span>'+act('inquire',booking,'solid')+'</div>'+
    '<div class="svc-detail-spec"><div><small>'+esc(stay?'房型':transport?'用车规格':'服务安排')+'</small><strong>'+esc(o.duration)+'</strong></div><div><small>'+esc(stay?'入住地点':transport?'接送范围':'服务地点')+'</small><strong>'+esc(o.place)+'</strong></div></div>'+
    '<p class="svc-summary">'+esc(o.summary)+'</p><section class="svc-detail-includes"><h3>费用说明</h3>'+facts([['包含',o.includes||(o.published?'由服务方在报价中列明':'')],['另计',o.excludes||(o.published?'另行收费项目需事先核对':'')],['适合人群',o.audience],['退改说明',o.cancellationPolicy]])+'</section>'+
-   '<div class="svc-actions">'+act('fav',fav?'已收藏':'收藏')+act('plan',plan?'管理行程安排':'加入行程安排')+act('share','分享服务')+'</div><p class="svc-help">'+esc(supplyRole(o))+(o.published?'。':'。此处为本机示例供给，影像含 AI 场景与分镜示意。')+'档期和最终费用由顾问核对后答复。</p></article>';
+   '<button type="button" class="tc-add-detail" data-svc-action="cart"><span aria-hidden="true">＋</span> 加入行程清单 <small>与路线一起确认</small></button><div class="svc-actions">'+act('fav',fav?'已收藏':'收藏')+act('plan',plan?'管理行程安排':'加入行程安排')+act('share','分享服务')+'</div><p class="svc-help">'+esc(supplyRole(o))+(o.published?'。':'。此处为本机示例供给，影像含 AI 场景与分镜示意。')+'档期和最终费用由顾问核对后答复。</p></article>';
   panel(c,'S02',o.title,o.title,o.city,html,h=>{wireGallery(h,c,o,restore,mediaIndex,false,i=>{mediaIndex=i});h.onclick=e=>{const key=e.target.closest('[data-svc-action]')?.dataset.svcAction;
    if(key==='change-place')destination(c,o.type,false,false,o.city);
+   if(key==='cart')return window.TravelCart?.addService(o,{back:restore});
    if(key==='inquire')requestForm(c,o,o.id==='custom-day'?'day':o.id==='custom-trip'?'full':fromPlace?'place':'single',restore);
    if(key==='plan')planForm(c,o,restore);
    if(key==='share')RoamindShare.open({kind:'service',id:o.id,back:restore});

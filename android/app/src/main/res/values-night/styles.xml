@@ -1,1 +1,4 @@
-<resources><style name="AppTheme" parent="android:style/Theme.Material.NoActionBar"><item name="android:colorAccent">#EB9489</item><item name="android:windowBackground">#161917</item><item name="android:statusBarColor">#161917</item></style></resources>
+<resources>
+  <!-- Launch and WebView use one background in both system appearance modes. -->
+  <style name="AppTheme" parent="BaseAppTheme"/>
+</resources>

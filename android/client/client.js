@@ -2,7 +2,8 @@ const Client=(()=>{
  const bridge=window.AndroidClient;
  const settings=()=>JSON.parse(bridge.profile());
  const pending=new Map();
- let seq=0,featured=null,revision='',published=false,offers=null;
+ let seq=0,featured=null,revision='',published=false,offers=null,commitFailure=null;
+ window.addEventListener('roamind:auth-commit-error',event=>{document.documentElement.classList.remove('ra-switching');commitFailure?.(event.detail?.message||'登录状态未能保存，请重试。')});
  function request(action,...args){
    return new Promise((resolve,reject)=>{
      const id=String(++seq);pending.set(id,{resolve,reject});
@@ -27,7 +28,7 @@ const Client=(()=>{
      status.classList.add('client-submit-status','ui-status');
    }
  }
- function media(value){if(!value)return '';try{const url=new URL(value,settings().base);return url.origin===settings().base?'/remote-media/'+encodeURIComponent(url.pathname+url.search):''}catch{return ''}}
+ function media(value){if(!value)return '';try{const state=settings(),url=new URL(value,state.preview?'https://roamind.invalid':state.base);if(state.preview)return /^\/api\/v1\/published-journeys\/[\w-]+\/media\/[\w-]+$/.test(url.pathname)?'/remote-media/'+encodeURIComponent(url.pathname+url.search):'';return url.origin===state.base?'/remote-media/'+encodeURIComponent(url.pathname+url.search):''}catch{return ''}}
  const registerOffers=list=>{offers=list};
  async function refreshOffers(){
    if(!offers||!settings().base)return;
@@ -76,13 +77,7 @@ const Client=(()=>{
  }
  function showEdition(edition,id){
    if(!edition)return;
-   FolioReceiver.reader(id,edition);
-   const root=document.getElementById('wxfReader');
-   function back(){
-     if(root.querySelector('.client-receiver-close'))return;
-     const b=document.createElement('button');b.className='client-receiver-close';b.textContent='返回';b.onclick=()=>FolioReceiver.close();root.append(b);
-   }
-   back();new MutationObserver((_,watch)=>{if(!root.isConnected){watch.disconnect();return}back()}).observe(root,{childList:true});
+   FolioReceiver.reader(id,edition,0,'book',{onClose:()=>FolioReceiver.close()});
  }
  async function readCopy(book){
    if(featured&&book.id==='dianxi'){showEdition(featured,'featured-'+revision);return}
@@ -107,15 +102,18 @@ const Client=(()=>{
    if(!settings().signed){badge.textContent='未登录';quota.textContent='本机手账可离线保存。登录后可查询账号的媒体云空间。';return}
    try{const q=await api('/journey-media/quota'),v=q.quota;badge.textContent=q.storage_configured?'已连接':'未开通';quota.textContent='账号媒体空间：已用 '+(v.used_bytes/1048576).toFixed(1)+' MB / '+Math.round(v.limit_bytes/1048576)+' MB。备份文件使用所选文件提供方的存储空间。'}catch(e){badge.textContent='未连接';quota.textContent=e.message}
  }
- function connectAccount(back){
+ function connectAccount(back,options={}){
    const state=settings();
+   let cancel=()=>{},handoff=false;
    openSheet('账号与服务连接','<form class="client-form"><p>'+clean(state.name||'本机访客')+'</p><label>服务地址<input name="base" type="url" required placeholder="https://"></label><label>账号<input name="email" type="text" autocomplete="username" required></label><label>密码<input name="password" type="password" autocomplete="current-password" required></label><button type="submit">连接并登录</button><button type="submit" value="register">注册个人演示账号</button>'+(state.signed?'<button type="button" data-logout>退出账号</button>':'')+'<small role="status"></small></form>',h=>{
      const f=h.querySelector('form');f.elements.base.value=state.base||'';if(state.fixed)f.elements.base.readOnly=true;
-     let connecting=false;
+     let connecting=false,live=true,finishSubmit=null;
+     const failed=message=>{if(!live||!f.isConnected)return;handoff=false;connecting=false;finishSubmit?.();f.querySelectorAll('button').forEach(b=>b.disabled=false);f.querySelector('[role=status]').dataset.tone='error';f.querySelector('[role=status]').textContent=message;};commitFailure=failed;
+     cancel=()=>{if(!live)return;live=false;if(commitFailure===failed)commitFailure=null;if(connecting&&!handoff)request('auth-cancel').catch(()=>{});if(!handoff)options.onCancel?.();};
      f.querySelector('[role=status]').classList.add('ui-status');
-     f.onsubmit=async e=>{e.preventDefault();if(connecting)return;connecting=true;const b=e.submitter||f.querySelector('[type=submit]'),buttons=Array.from(f.querySelectorAll('button')),finish=pendingButton(b,e.submitter?.value==='register'?'正在注册…':'正在连接…');buttons.forEach(n=>n.disabled=true);f.querySelector('[role=status]').dataset.tone='progress';f.querySelector('[role=status]').textContent='正在连接你的账号。';try{await request(e.submitter?.value==='register'?'register':'login',f.elements.base.value,f.elements.email.value,f.elements.password.value);bridge.reloadProfile()}catch(err){if(f.isConnected){f.querySelector('[role=status]').dataset.tone='error';f.querySelector('[role=status]').textContent=err.message;}finish();buttons.forEach(n=>n.disabled=false);connecting=false}};
+     f.onsubmit=async e=>{e.preventDefault();if(connecting||!live)return;connecting=true;const b=e.submitter||f.querySelector('[type=submit]'),buttons=Array.from(f.querySelectorAll('button')),finish=pendingButton(b,e.submitter?.value==='register'?'正在注册…':'正在连接…');finishSubmit=finish;buttons.forEach(n=>n.disabled=true);f.querySelector('[role=status]').dataset.tone='progress';f.querySelector('[role=status]').textContent='正在连接你的账号。';try{await request(e.submitter?.value==='register'?'register':'login',f.elements.base.value,f.elements.email.value,f.elements.password.value,options.intent||null);if(!live||!f.isConnected)return;handoff=true;document.documentElement.classList.add('ra-switching');bridge.reloadProfile()}catch(err){failed(err.message)}};
      const logout=f.querySelector('[data-logout]');if(logout)logout.onclick=async()=>{try{await request('logout');bridge.reloadProfile()}catch(e){toast(e.message)}};
-   },{back,beforeClose:()=>true,onClose:()=>{if(!window.RoamindAccount?.authenticated)RoamindAccount?.login()}});
+   },{back:back?async()=>{cancel();await closeSheet('back');back()}:undefined,beforeClose:()=>{cancel();return true},onClose:cancel});
  }
  function account(){return window.RoamindAccount?RoamindAccount.open():connectAccount()}
  async function submit(path,payload,button){
@@ -192,8 +190,13 @@ const Client=(()=>{
    async function preference(){if(!RoamindAccount.authenticated)return;try{const p=settings().demo?await request('device-model','settings'):await request('companion-api','GET','/companion/settings',null);window.AIJourney?.setMemoryConsent(p.memory_consent);if(area==='tour'&&!panel.open)content()}catch{window.AIJourney?.setMemoryConsent(false)}}
    window.addEventListener('roamind:signed-in',preference);preference();
    TourCatalog.refresh();refreshOffers().catch(()=>{});refresh().catch(()=>{});if(RoamindAccount.authenticated)migrate().catch(e=>toast('旧资料仍保存在本机。'+e.message));else window.addEventListener('roamind:signed-in',()=>migrate().catch(e=>toast(e.message)),{once:true});
-   window.addEventListener('roamind:shared',async e=>{try{const {revision:r}=e.detail;const res=await api('/travel/featured-journal?revision='+encodeURIComponent(r));if(!res.item)throw Error('该分享已撤下');showEdition(localEdition(res.item,false),'featured-'+res.revision)}catch(err){toast(err.message)}});
-   window.addEventListener('online',flush);if(localStorage.getItem(dirty)&&RoamindAccount.authenticated)setTimeout(flush,1800);RoamindAccount.ready();bridge.ready();
+   window.addEventListener('roamind:shared',async e=>{try{const {revision:r}=e.detail;const res=await api('/travel/featured-journal?revision='+encodeURIComponent(r));if(!res.item)throw Error('该分享已撤下');showEdition(localEdition(res.item,false),'featured-'+res.revision)}catch(err){openSheet('朋友分享','<section class="client-form"><h3>暂时无法打开分享</h3><p>'+clean(err.message)+'</p></section>')}finally{window.dispatchEvent(new Event('roamind:incoming-ready'))}});
+   window.addEventListener('online',flush);if(localStorage.getItem(dirty)&&RoamindAccount.authenticated)setTimeout(flush,1800);RoamindAccount.ready();
+   const shown=()=>window.RoamindStartup?RoamindStartup.ready(()=>bridge.ready()):bridge.ready();
+   if(settings().hasIncoming&&typeof bridge.incomingReady==='function'){
+     window.addEventListener('roamind:incoming-ready',shown,{once:true});
+     try{bridge.incomingReady()}catch(e){openSheet('朋友分享','<section class="client-form"><h3>暂时无法打开分享</h3><p>'+clean(e.message)+'</p></section>');shown()}
+   }else shown();
  }
  function shareBook(book,button,status){if(settings().signed)return ClientPublication.prepare(book,button,status);return window.RoamindShare?.open({kind:JourneyBooks.isPlanOnly(book)?'journey':'book',id:book.id});}
  async function upload(blob){const key=await request('backup-start');try{const bytes=new Uint8Array(await blob.arrayBuffer());for(let pos=0;pos<bytes.length;pos+=32768)await request('backup-write',key,btoa(String.fromCharCode(...bytes.subarray(pos,pos+32768))));return await request('backup-upload',key,blob.type.split(';')[0])}catch(err){await request('backup-cancel',key);throw err}}
@@ -210,8 +213,9 @@ const Client=(()=>{
      return mode==='save'?await request('moment-save',keys[0]):await request('moment-share',keys,String(title).slice(0,80),String(text).slice(0,16000));
    }catch(error){for(const key of keys)try{await request('moment-cancel',key)}catch{}throw error}
  }
- function openLink(id){return requireSignedIn(()=>ClientPublication.receive(id));}
- return {profile:settings,connectAccount,demoLogin:()=>request('demo-login'),signOut:async()=>{await request('logout');if(!settings().demo)bridge.reloadProfile()},shareText:text=>request('share-text',text),copyText:text=>request('copy-text',text),reminderApps:()=>request('reminder-apps'),sendReminder:(text,pkg)=>request('reminder-send',text,pkg||''),openExternal:url=>request('open-external',url),get demo(){return settings().demo},get signed(){return settings().signed},deviceModel:(...args)=>request('device-model',...args),aiRequest:(...args)=>request('companion-api',...args),aiStream:(body,turn)=>request('companion-stream',body,turn),stopAI:()=>bridge.stopAdvice(),askTravel,get origin(){return settings().base},api,media,account,backup,storage,changed,ask,inquire,bookTour,readCopy,commercialList,ready,showEdition,shareBook,registerOffers,upload,exportMoment,openLink,prepareForms,shareInvite:id=>request('share-invite',id),share:link=>request('share',link)};
+ async function openLink(id){try{await ClientPublication.receive(id)}finally{window.dispatchEvent(new Event('roamind:incoming-ready'))}}
+ async function resumePublic(id){if(settings().hasIncoming)return;if(String(id).startsWith('featured-')){if(!featured)await refresh();showEdition(featured,id)}else if(String(id).startsWith('snapshot:'))toast('请重新打开朋友发来的分享，再确认保存。尚未保存任何行程。',undefined,'warning');else await openLink(id)}
+ return {profile:settings,connectAccount,demoLogin:intent=>request('demo-login',intent||null),cancelLogin:()=>request('auth-cancel'),takeLoginIntent:()=>request('auth-resume'),reloadAccount:()=>bridge.reloadProfile(),signOut:()=>request('logout'),resumePublic,shareText:text=>request('share-text',text),copyText:text=>request('copy-text',text),reminderApps:()=>request('reminder-apps'),sendReminder:(text,pkg)=>request('reminder-send',text,pkg||''),openExternal:url=>request('open-external',url),get demo(){return settings().demo},get signed(){return settings().signed},deviceModel:(...args)=>request('device-model',...args),aiRequest:(...args)=>request('companion-api',...args),aiStream:(body,turn)=>request('companion-stream',body,turn),stopAI:()=>bridge.stopAdvice(),askTravel,get origin(){return settings().base},api,media,account,backup,storage,changed,ask,inquire,bookTour,readCopy,commercialList,ready,showEdition,shareBook,registerOffers,upload,exportMoment,openLink,prepareForms,shareInvite:id=>request('share-invite',id),share:link=>request('share',link)};
 })();
 
 

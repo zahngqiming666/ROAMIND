@@ -124,3 +124,13 @@
 #ltRail .rm-time-filter{display:grid;gap:3px;justify-content:center;min-height:48px;width:100%;margin:0;padding:9px 0;color:#e2d7b8;background:none;border:0;font-size:15px;font-weight:600}#ltRail .rm-time-filter span{font-size:10px;font-weight:400;color:#adb8a4}
 .rm-date-form{display:grid;gap:16px;padding:8px 0;color:var(--rm-ink)}.rm-date-form p{line-height:1.7;color:var(--rm-muted);font-size:13px;margin:0}.rm-date-form label{display:grid;gap:8px}.rm-date-form input{min-height:46px;border:1px solid var(--rm-line);border-radius:10px;padding:10px;background:var(--rm-surface);color:var(--rm-ink);font:inherit;color-scheme:dark}.rm-date-form>button{min-height:44px;border-radius:10px;border:1px solid var(--rm-line);font:inherit}.rm-date-form>button:not(.pi-primary){background:var(--rm-surface);color:var(--rm-ink)}.rm-date-form small{font-size:11px;color:var(--rm-muted)}.rm-date-form [role=status]:empty{display:none}.rm-range-summary{width:100%;margin:8px 0 18px;padding:13px;border:1px solid var(--rm-line);border-radius:12px;color:var(--rm-ink);background:var(--rm-surface);font:12px/1.6 var(--sans)}
 #ltMain .client-edition{margin:12px 0 16px;border-top:1px solid var(--rm-line);padding-top:22px;position:relative}#ltMain .client-edition:before{content:'继续翻阅';display:block;font:11px var(--sans);letter-spacing:.16em;color:var(--rm-muted);margin-bottom:9px}
+
+/* Keep a just-saved moment discoverable without changing the user's filters. */
+.rm-saved-notice{margin:5px 0 14px;padding:12px;border:1px solid #aebcad;border-radius:11px;background:#eaf0e4;color:#294637;min-width:0}
+.rm-saved-notice>div:first-child{display:flex;align-items:center;gap:8px;font-size:13px}
+.rm-saved-notice>div:first-child>span{display:grid;place-items:center;width:22px;height:22px;flex:none;border-radius:50%;background:#446650;color:#fff;font:13px/1 sans-serif}
+.rm-saved-notice p{margin:7px 0 4px;font:12px/1.6 var(--serif);overflow-wrap:anywhere;color:#43594b}
+.rm-saved-actions{display:flex;gap:7px;flex-wrap:wrap}
+.rm-saved-actions button{min-height:44px;flex:1;border-radius:7px;padding:7px 9px;font:12px/1.4 var(--serif);white-space:nowrap;border:1px solid #bcc9b8;background:transparent;color:#355441}
+.rm-saved-actions button:first-child{background:#355441;border-color:#355441;color:#fff}
+@media(max-width:345px){.rm-saved-notice{padding:10px}.rm-saved-actions{gap:5px}.rm-saved-actions button{padding-inline:6px;font-size:11px}}

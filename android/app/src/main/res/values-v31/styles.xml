@@ -1,0 +1,8 @@
+<resources>
+  <style name="AppTheme" parent="BaseAppTheme">
+    <item name="android:windowSplashScreenBackground">#0F1F18</item>
+    <item name="android:windowSplashScreenAnimatedIcon">@drawable/launcher_mark</item>
+    <item name="android:windowSplashScreenAnimationDuration">600</item>
+    <item name="android:windowSplashScreenIconBackgroundColor">#0F1F18</item>
+  </style>
+</resources>
