@@ -68,11 +68,12 @@
 .yx-chat .yx-message-note{margin:6px 0 0;color:var(--feedback-fg,var(--rm-clay,#e0b39d));font-size:12px;line-height:1.5}
 #ltDialog[data-kind=companion] .yx-message-note{font-size:12px;line-height:1.5}
 .yx-chat .yx-latest{position:static;min-width:44px;min-height:44px;padding:8px;border-radius:9px;border:1px solid var(--rm-line);background:var(--rm-raised);color:var(--rm-ink);font-size:13px;box-shadow:none}
-.yx-topics{margin:22px 0 0 36px;border-top:1px solid var(--rm-line,#40574d)}
+.yx-topics{margin:16px 0 0 36px;border-top:1px solid var(--rm-line,#40574d)}
 .yx-topics[hidden]{display:none!important}
-.yx-topics>summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;color:var(--rm-muted,#bdcbbf);font-size:13px}
-.yx-topics>summary::-webkit-details-marker{display:none}.yx-topics>summary:after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin-left:auto;margin-right:6px}.yx-topics[open]>summary:after{transform:rotate(225deg)}
 .yx-chat .yx-seeds{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 8px}.yx-chat .yx-seeds button{padding:9px 12px;min-height:44px;background:var(--rm-surface,#20382e);border:1px solid var(--rm-line,#40574d);border-radius:12px;color:var(--rm-ink,#f4eddf);font-size:13px;line-height:1.5;text-align:left;white-space:normal}
+.yx-chat .yx-primary-topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px 0 4px}.yx-chat .yx-primary-topics button{min-width:0;padding-inline:8px;text-align:center}
+.yx-more-topics{margin:0;border:0;padding:0}.yx-more-topics>summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;color:var(--rm-muted,#bdcbbf);font-size:13px}
+.yx-more-topics>summary::-webkit-details-marker{display:none}.yx-more-topics>summary:after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin-left:auto;margin-right:6px}.yx-more-topics[open]>summary:after{transform:rotate(225deg)}
 .yx-chat .yx-origin{margin:12px 0 4px;font-size:11px;color:var(--feedback-fg,var(--rm-muted,#bdcbbf))}
 #ltDialog[data-kind=companion] .yx-origin{font-size:11px}
 .yx-stories{display:grid;gap:3px}.yx-stories:empty{display:none}.yx-chat .yx-stories button{min-height:44px;padding:9px 0;text-align:left;font-size:13px;line-height:1.6;color:var(--rm-jade,#b6cfad);background:none;border:0;border-bottom:1px solid var(--rm-line,#40574d);border-radius:0;white-space:normal}

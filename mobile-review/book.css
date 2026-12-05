@@ -63,7 +63,25 @@
 .jr-panel .jr-button{background:none;border:0;color:#435142;padding:8px 7px;font:600 14px var(--serif)}
 .jr-panel .jr-inkbutton,.jr-panel .jr-paper-button{background:#294b3a;color:#fbf0d7;border:1px solid #35533d;padding:9px 16px;border-radius:5px;box-shadow:inset 0 1px 0 #ffffff1c,0 2px 3px #373e2c1b}
 .jr-panel .jr-paper-button,.jr-wide{width:100%}
-.jr-panel .jr-sourcelist,.jr-pickbooks{display:grid}.jr-sourcelist button,.jr-pickbooks button{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:53px;text-align:left;background:none;border:0;border-bottom:1px solid #bbae8c70;color:#344b39;padding:8px 0}.jr-sourcelist button{align-items:flex-start;flex-direction:column;gap:2px}.jr-pickbooks span{flex:1}.jr-pickbooks b,.jr-pickbooks small{display:block}.jr-sourcelist small,.jr-pickbooks small{color:#666a56;font-size:12px}
+.jr-pickbooks{display:grid}.jr-pickbooks button{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:53px;text-align:left;background:none;border:0;border-bottom:1px solid #bbae8c70;color:#344b39;padding:8px 0}.jr-pickbooks span{flex:1}.jr-pickbooks b,.jr-pickbooks small{display:block}.jr-pickbooks small{color:#666a56;font-size:12px}
+#ltDialog .jr-source-picker{color:var(--rc-ink,#f4eddf)}
+.jr-source-picker .jr-source-intro{color:var(--rc-muted,#bccac0);font-size:13px;line-height:1.6;margin:0 0 12px}
+#ltDialog .jr-source-picker .jr-paper-button{display:flex;align-items:center;gap:8px;min-height:46px;padding:9px 12px;background:var(--rc-raised,#263e35);border-color:var(--rc-control-line,#829d90);color:var(--rc-ink,#f4eddf);font-size:14px;font-weight:600;box-shadow:none}
+.jr-source-picker .jr-paper-button>.ru-icon:last-child{margin-left:auto}
+.jr-source-filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:14px 0 8px}
+.jr-source-filters button{min-width:44px;min-height:44px;padding:5px 3px;border:1px solid var(--rc-line,#40574d);border-radius:7px;background:transparent;color:var(--rc-muted,#bccac0);font-size:13px;line-height:1.4}
+.jr-source-filters button[aria-pressed=true]{background:var(--rc-action,#e8c8a6);border-color:var(--rc-action,#e8c8a6);color:var(--rc-action-ink,#23382c);font-weight:700}
+.jr-source-picker .jr-source-count{color:var(--rc-muted,#bccac0);font-size:12px;line-height:1.5;margin:0 0 4px}
+.jr-source-picker .jr-sourcelist{display:grid}
+.jr-source-picker .jr-sourcelist>button{display:flex;align-items:center;gap:10px;min-height:80px;min-width:0;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--rc-line,#40574d);color:var(--rc-ink,#f4eddf);padding:10px 0}
+.jr-source-picker .jr-sourcelist>button[hidden],.jr-source-picker .jr-source-empty[hidden]{display:none}
+.jr-source-thumb{position:relative;display:grid;place-items:center;flex:0 0 56px;width:56px;height:64px;overflow:hidden;border-radius:5px;background:var(--rc-raised,#263e35);color:var(--rc-muted,#bccac0);border:1px solid var(--rc-line,#40574d)}
+.jr-source-thumb>img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}.jr-source-thumb>img[hidden],.jr-source-thumb[data-loaded=true]>.ru-icon{display:none}
+.jr-source-copy{display:block;min-width:0;flex:1}.jr-source-copy strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;font-size:15px;line-height:1.45;font-weight:600;color:inherit}
+.jr-source-copy small{display:block;color:var(--rc-muted,#bccac0);font-size:12px;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}.jr-source-copy em{font-style:normal;margin-left:8px;color:var(--rc-ink,#f4eddf)}
+.jr-source-next{display:flex;flex:none;color:var(--rc-muted,#bccac0)}
+.jr-source-picker .jr-source-empty{color:var(--rc-muted,#bccac0);font-size:14px;line-height:1.7;padding:18px 4px}
+.jr-source-picker button:focus-visible{outline:2px solid var(--rc-focus,#ddd3ff);outline-offset:2px}.jr-source-picker .jr-sourcelist>button:active{background:var(--rc-raised,#263e35)}
 .jr-pickbooks img{width:34px;height:44px;object-fit:cover;border:1px solid #b0a17a;border-radius:2px 4px 4px 2px}
 .jr-panel .jr-quote{font:600 21px/1.45 var(--serif);color:#344b39}.jr-shareproof{max-width:min(232px,34dvh);margin:0 auto 10px;box-shadow:0 2px 8px #443d282e}.jr-shareproof .jr-leaf{aspect-ratio:2/3}
 .jr-confirm{text-align:center}.jr-confirm canvas{max-width:145px;margin:0 auto 9px}.jr-confirm p,.jr-print-head p{color:#616454;font-size:13px}

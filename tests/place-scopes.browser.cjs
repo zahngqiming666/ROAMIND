@@ -69,7 +69,7 @@ async function main(){
    const baseline=await records(page);await pick(page,'dali');const feed=await page.locator('#ltMain').textContent();assert.ok(feed.includes('【位置测试】大理片刻'));assert.ok(!feed.includes('【位置测试】上海片刻'));
    assert.deepEqual(await page.evaluate(()=>({books:JourneyBooks.list().length,moments:store.moments.length})),{books:baseline.books,moments:baseline.moments});
    const visits=await page.evaluate(()=>{AIJourney.setMemoryConsent(true);return AIJourney.getRecommendationContext().visited_places;});assert.ok(visits.includes('上海'));assert.ok(visits.includes('大理 · 喜洲'));
-   await page.locator('[data-rm-plans]').click();assert.ok((await page.locator('#ltMain').textContent()).includes('位置隔离待出发'));
+   await page.locator('#ltTabs :is([data-view=itinerary],[data-rm-scope=trip])').click();assert.ok((await page.locator('#ltMain').textContent()).includes('位置隔离待出发'));
    await page.evaluate(()=>switchTo('memory','books','all'));assert.ok((await page.locator('#ltMain').textContent()).includes('位置隔离手账'));
    await page.evaluate(()=>switchTo('memory','latest','all'));assert.equal((await state(page)).memory,'dali');await page.locator('[data-rm-clear-place]').click();assert.equal((await state(page)).memory,null);assert.ok((await page.locator('#ltMain').textContent()).includes('【位置测试】上海片刻'));
   });
@@ -110,7 +110,7 @@ async function main(){
   await run('ai-reference-keeps-unsaved-settings-and-is-session-only',async page=>{
    await pick(page,'dali');await section(page,'service');await pick(page,'snow');await section(page,'tour');await routePlace(page,'沙溪');const before=await state(page);
    await page.locator('#ask').click();await page.locator('[data-settings]').click();await page.locator('.yx-config [data-save]').waitFor({state:'visible'});await page.waitForFunction(()=>!document.querySelector('.yx-config [name=secret]').disabled);
-   await page.locator('.yx-config [name=secret]').fill('fixture-only-unsaved-key');await page.locator('.yx-config details').evaluate(el=>el.open=true);await page.locator('.yx-config [name=model]').fill('fixture-unsaved-model');
+   await page.locator('.yx-config [name=secret]').fill('fixture-only-unsaved-key');await page.locator('.yx-model-options>summary').click();await page.locator('.yx-config [name=model]').fill('fixture-unsaved-model');
    await page.evaluate(()=>window.__settingsForm=document.querySelector('.yx-config'));await page.locator('[data-reference-city]').click();await page.locator('#placePicker [data-place-id=shanghai]').first().click();
    assert.equal(await page.locator('.yx-config [name=secret]').inputValue(),'fixture-only-unsaved-key');assert.equal(await page.locator('.yx-config [name=model]').inputValue(),'fixture-unsaved-model');assert.equal(await page.evaluate(()=>window.__settingsForm===document.querySelector('.yx-config')),true);
    const selected=await state(page);assert.equal(selected.reference,'上海');assert.deepEqual({...selected,reference:null},before);assert.ok((await page.locator('[data-reference-city]').textContent()).includes('上海'));

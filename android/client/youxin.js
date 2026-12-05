@@ -58,28 +58,44 @@ const YouXin = (() => {
     if(options.example&&window.AIJourney){const proposal=AIJourney.example();messages.push({role:'assistant',text:proposal.text,proposal,demo:true,status:'complete'});}
     const epoch=roomEpoch,remembered=roomStates.get(stateKey());
     openSheet(diyMode?'行程 DIY':'和游心聊聊','<section class="client-form yx-room yx-chat">'+
-      '<header class="yx-tools"><div class="yx-presence"><img src="/art/ai.webp" width="40" height="40" alt=""><div><strong>游心</strong><small>'+(diyMode?'免费规划，陪你安排下一程':'旅途的事，慢慢说')+'</small></div></div><nav aria-label="对话管理"><button type="button" data-topics aria-expanded="false">话题</button><button type="button" data-history>历史</button><button type="button" data-settings aria-label="模型与记忆设置">设置</button></nav></header>'+
-      '<div class="yx-conversation"><div class="yx-scroll" tabindex="0" aria-label="聊天记录"><div class="yx-thread" role="log" aria-label="与游心的对话" aria-live="polite" aria-relevant="additions"></div><details class="yx-topics"><summary>聊点什么</summary><div class="yx-seeds"></div><div class="yx-stories"></div></details></div><button type="button" class="yx-latest" hidden>回到最新</button></div>'+
+      '<header class="yx-tools"><div class="yx-presence"><img src="/art/ai.webp" width="40" height="40" alt=""><div><strong>游心</strong><small>'+(diyMode?'免费规划，陪你安排下一程':'旅途的事，慢慢说')+'</small></div></div><nav aria-label="对话管理"><button type="button" data-topics aria-controls="yxTopics" aria-expanded="false">话题</button><button type="button" data-history>历史</button><button type="button" data-settings aria-label="模型与记忆设置">设置</button></nav></header>'+
+      '<div class="yx-conversation"><div class="yx-scroll" tabindex="0" aria-label="聊天记录"><div class="yx-thread" role="log" aria-label="与游心的对话" aria-live="polite" aria-relevant="additions"></div><section class="yx-topics" id="yxTopics" aria-label="聊点什么"><div class="yx-seeds yx-primary-topics"></div><details class="yx-more-topics"><summary>更多话题'+(Client.demo?' / 离线示例':'')+'</summary><div class="yx-seeds yx-extra-topics"></div><div class="yx-stories"></div></details></section></div><button type="button" class="yx-latest" hidden>回到最新</button></div>'+
       '<form class="yx-composer"><div class="yx-compose-line"><label><span class="yx-sr">和游心说说</span><textarea rows="1" maxlength="1800" required placeholder="想说什么，慢慢来…" enterkeyhint="enter"></textarea></label><button class="yx-send" type="submit" disabled>发送</button><button class="yx-stop" data-stop type="button" hidden>停止</button></div><label class="yx-check"><input name="consent" type="checkbox">允许模型处理本次提问</label><small class="yx-status" role="status" data-tone="info" data-feedback-size="compact"></small></form></section>',h=>{
-      const room=h.querySelector('.yx-chat'),scroll=h.querySelector('.yx-scroll'),thread=h.querySelector('.yx-thread'),topics=h.querySelector('.yx-topics'),seeds=h.querySelector('.yx-seeds'),stories=h.querySelector('.yx-stories');
+      const room=h.querySelector('.yx-chat'),scroll=h.querySelector('.yx-scroll'),thread=h.querySelector('.yx-thread'),topics=h.querySelector('.yx-topics'),seeds=h.querySelector('.yx-primary-topics'),more=h.querySelector('.yx-more-topics'),extras=h.querySelector('.yx-extra-topics'),stories=h.querySelector('.yx-stories');
       const f=h.querySelector('form'),input=f.querySelector('textarea'),send=f.querySelector('[type=submit]'),halt=f.querySelector('[data-stop]'),status=h.querySelector('[role=status]'),latest=h.querySelector('.yx-latest'),topicToggle=h.querySelector('[data-topics]');
       h.querySelector('.yx-tools nav').prepend(latest);latest.textContent='最新';latest.setAttribute('aria-label','回到最新');
-      let busy=false,consentBusy=consentStates.get(stateKey())?.pending===true,following=remembered?.following??true,frame=0,statusRevision=0,lastScrollTop=0,heldInputHeight=0;
+      let busy=false,consentBusy=consentStates.get(stateKey())?.pending===true,following=remembered?.following??true,frame=0,topicFrame=0,topicReturn=null,statusRevision=0,lastScrollTop=0,heldInputHeight=0;
       const alive=()=>epoch===roomEpoch&&room.isConnected;
       const nearBottom=()=>scroll.scrollHeight-scroll.clientHeight-scroll.scrollTop<64;
       const notice=(text,tone='info')=>{feedback(status,text,tone);statusRevision++;};
-      function remember(){roomStates.set(stateKey(),{draft,consent,top:scroll.scrollTop,following});}
+      function remember(){roomStates.set(stateKey(),{draft,consent,top:topicReturn?.top??scroll.scrollTop,following:topicReturn?.following??following});}
       function follow(force=false){
+        if(topicReturn&&!force)return;
         if(force){following=true;latest.textContent='最新';latest.setAttribute('aria-label','回到最新');}
         latest.hidden=following;
         if(!following||frame)return;
         frame=requestAnimationFrame(()=>{frame=0;if(alive()&&following){scroll.scrollTop=scroll.scrollHeight;lastScrollTop=scroll.scrollTop;latest.hidden=true;remember();}});
       }
-      scroll.addEventListener('scroll',()=>{const top=scroll.scrollTop;if(nearBottom())following=true;else if(top<lastScrollTop-1){following=false;latest.textContent='最新';latest.setAttribute('aria-label','回到最新');}lastScrollTop=top;latest.hidden=following;remember();},{passive:true});
-      latest.onclick=()=>follow(true);
+      scroll.addEventListener('scroll',()=>{const top=scroll.scrollTop;if(topicReturn){lastScrollTop=top;return;}if(nearBottom())following=true;else if(top<lastScrollTop-1){following=false;latest.textContent='最新';latest.setAttribute('aria-label','回到最新');}lastScrollTop=top;latest.hidden=following;remember();},{passive:true});
+      // Browsing topics keeps a place in the conversation. Only an explicit
+      // new send or example discards it; background reply chunks do not.
+      function showTopics(show,{restore=true}={}){
+        cancelAnimationFrame(frame);frame=0;cancelAnimationFrame(topicFrame);topicFrame=0;
+        if(show){
+          if(!topics.hidden)return;
+          topicReturn={top:scroll.scrollTop,following};following=false;latest.hidden=true;
+          topics.hidden=false;topicToggle.setAttribute('aria-expanded','true');
+          topicFrame=requestAnimationFrame(()=>{topicFrame=0;if(!alive()||!topicReturn)return;scroll.scrollTop+=topics.getBoundingClientRect().top-scroll.getBoundingClientRect().top-12;lastScrollTop=scroll.scrollTop;});
+        }else{
+          const saved=topicReturn;topicReturn=null;topics.hidden=true;more.open=false;topicToggle.setAttribute('aria-expanded','false');
+          if(restore&&saved){scroll.scrollTop=saved.top;lastScrollTop=scroll.scrollTop;following=saved.following&&nearBottom();}
+          latest.hidden=following;remember();
+        }
+      }
+      latest.onclick=()=>{showTopics(false,{restore:false});follow(true);};
       const resize=typeof ResizeObserver==='function'?new ResizeObserver(()=>{if(following&&(messages.length||busy))follow();}):null;
       resize?.observe(scroll);
-      disposeRoom=()=>{remember();resize?.disconnect();cancelAnimationFrame(frame);};
+      disposeRoom=()=>{remember();resize?.disconnect();cancelAnimationFrame(frame);cancelAnimationFrame(topicFrame);};
       function fitInput(){input.style.height='auto';input.style.height=Math.max(heldInputHeight,input.value?Math.min(input.scrollHeight,120):48,48)+'px';}
       function syncInput(){
         send.disabled=busy||consentBusy||!input.value.trim();send.hidden=busy;halt.hidden=!busy;
@@ -116,7 +132,7 @@ const YouXin = (() => {
         cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{frame=0;if(!alive())return;const box=region.getBoundingClientRect(),area=scroll.getBoundingClientRect();scroll.scrollTop+=box.top-area.top-12;lastScrollTop=scroll.scrollTop;following=nearBottom();latest.textContent='后续';latest.setAttribute('aria-label','查看回复后续内容');latest.hidden=following;remember();});return true;
       }
       function suggest(text){
-        heldInputHeight=0;input.value=input.value.trim()&&input.value.trim()!==text?input.value.trimEnd()+'\n'+text:text;draft=input.value;topics.open=false;topics.hidden=messages.length>0;topicToggle.setAttribute('aria-expanded','false');fitInput();syncInput();remember();input.focus();notice('已放入输入框，可以补充后发送。');
+        heldInputHeight=0;input.value=input.value.trim()&&input.value.trim()!==text?input.value.trimEnd()+'\n'+text:text;draft=input.value;fitInput();syncInput();showTopics(false);remember();input.focus({preventScroll:true});notice('已放入输入框，可以补充后发送。');
       }
       function finishMessage(view,m){
         cleanActions(view);view.node.classList.remove('yx-thinking');view.node.hidden=false;
@@ -137,17 +153,18 @@ const YouXin = (() => {
       }
       const welcome=messageRow({role:'assistant',text:greeting});welcome.row.classList.add('yx-greeting');paintAnswer(welcome.node,greeting);
       messages.forEach(m=>finishMessage(messageRow(m),m));
-      const journal=button('把这一程做成手账',chooseJournal);journal.dataset.journalStart='';
-      seeds.append(button('想安排下一程',()=>suggest('想找个地方慢慢走走，你能陪我一起想想吗？')),button('回看走过的路',()=>suggest('参考我以前的行程，推荐下一次出发')),journal);
-      if(window.AIJourney)seeds.append(button('免费做行程 DIY',()=>{leaveRoom();AIJourney.openDIY({back:()=>open()});}));
-      if(localSearch)seeds.append(button('查找本机片刻',()=>{leaveRoom();localSearch();}));
+      for(const [label,prompt]of [['聊聊近况','今天想和你聊聊近况，陪我慢慢说一会儿。'],['安排下一程','想找个地方慢慢走走，你能陪我一起安排下一程吗？'],['做成手账','帮我把这段行程做成手账。']])seeds.append(button(label,()=>suggest(prompt)));
+      const journal=button('选择已有行程做手账',chooseJournal);journal.dataset.journalStart='';
+      extras.append(button('回看走过的路',()=>suggest('参考我以前的行程，推荐下一次出发')),journal);
+      if(window.AIJourney)extras.append(button('补充行程 DIY 偏好',()=>{leaveRoom();AIJourney.openDIY({back:()=>open()});}));
+      if(localSearch)extras.append(button('查找本机片刻',()=>{leaveRoom();localSearch();}));
       if(Client.demo){
         line(stories,'预置旅行故事 · 离线可读','yx-origin','warning');
         for(const story of YouXinData.stories)stories.append(button(story.title,()=>showStory(story)));
-        if(window.AIJourney)stories.append(button('看预置 DIY · 离线演示',()=>{const proposal=AIJourney.example(),m={role:'assistant',text:proposal.text,proposal,demo:true,status:'complete'},view=messageRow(m);messages.push(m);following=true;finishMessage(view,m);topics.open=false;topics.hidden=true;topicToggle.setAttribute('aria-expanded','false');notice('预置演示，没有调用模型。保存后仍是待出发草稿。','warning');if(!revealProposal(view))follow(true);}));
+        if(window.AIJourney)stories.append(button('看预置 DIY · 离线演示',()=>{showTopics(false,{restore:false});const proposal=AIJourney.example(),m={role:'assistant',text:proposal.text,proposal,demo:true,status:'complete'},view=messageRow(m);messages.push(m);following=true;finishMessage(view,m);notice('预置演示，没有调用模型。保存后仍是待出发草稿。','warning');if(!revealProposal(view))follow(true);}));
       }
-      topics.hidden=messages.length>0;topics.open=!messages.length&&!draft;topicToggle.setAttribute('aria-expanded',String(!topics.hidden&&topics.open));
-      topicToggle.onclick=()=>{const show=topics.hidden||!topics.open;topics.hidden=!show;topics.open=show;topicToggle.setAttribute('aria-expanded',String(show));if(show){following=true;follow();}};
+      topics.hidden=messages.length>0||!!draft;topicToggle.setAttribute('aria-expanded',String(!topics.hidden));
+      topicToggle.onclick=()=>showTopics(topics.hidden);
       input.value=draft;fitInput();f.elements.consent.checked=consent;
       input.oninput=()=>{heldInputHeight=0;draft=input.value;fitInput();syncInput();remember();};
       input.addEventListener('keydown',event=>{if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)&&!event.isComposing){event.preventDefault();f.requestSubmit();}});
@@ -192,7 +209,7 @@ const YouXin = (() => {
         const up=viewFor(user),out=viewFor(assistant);cleanActions(out);out.node.hidden=false;
         if(oldRaw){paintAnswer(out.node,window.AIJourney?AIJourney.visible(oldRaw):oldRaw);line(out.body,'正在重新回答，先为你保留上一段。','yx-message-note','progress');}
         else{out.node.textContent='正在想一想…';out.node.classList.add('yx-thinking');}
-        topics.open=false;topics.hidden=true;topicToggle.setAttribute('aria-expanded','false');
+        showTopics(false,{restore:false});
         const preserveDraft=keepDraft&&input.value.trim()!==message;
         heldInputHeight=!preserveDraft?Math.max(48,Math.min(120,input.getBoundingClientRect().height||48)):0;
         if(!preserveDraft){input.value='';draft='';}busy=true;fitInput();syncInput();

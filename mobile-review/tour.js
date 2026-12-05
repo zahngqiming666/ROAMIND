@@ -279,9 +279,10 @@ window.CommerceTours=(()=>{
   const section=(title,inner)=>'<details class="ct-fold"><summary>'+title+'</summary>'+inner+'</details>';
   return '<div class="ct-journey"><div class="ct-pass">'+TourPosters.detailPoster(c,p,false)+
    '<div class="ct-buyline"><span><small>最近班期</small><strong class="ct-next-date">'+(leading?[shortDate(leading.date),published?'':p.times[0][0]].filter(Boolean).join(' '):'暂无可订班期')+'</strong></span>'+
-   '<button type="button" class="ct-primary" data-route-action="book" '+(!leading?'disabled':'')+'>'+icon('calendar')+'<span>'+(unit(p)==='人'?'选班期与人数':'选班期与数量')+'</span></button></div></div>'+
+   '<button type="button" class="ct-primary" data-route-action="book" '+(!leading?'disabled':'')+'>'+icon('calendar')+'<span>'+(unit(p)==='人'?'选班期与人数':'选班期与数量')+'</span></button></div>'+
+   '<div class="ct-route-actions" aria-label="路线操作"><button type="button" class="ct-link" data-route-action="keep">'+icon('plus')+'<span>加入行程安排</span></button><button type="button" class="ct-link" data-route-action="share">'+icon('up')+'<span>分享这条路线</span></button></div></div>'+
    '<div class="ct-manual"><p class="ct-provider"><b>'+clean(s.name)+' 承办</b><small>第三方旅行社 · '+(published?'已发布':'演示')+'</small></p>'+
-   '<section class="ct-plan"><p>'+clean(p.summary)+'</p><h3>行程安排</h3>'+itinerary+'<div class="ct-plan-actions"><button type="button" class="ct-link" data-route-action="keep">'+icon('plus')+'<span>加入行程安排</span></button><button type="button" class="ct-link" data-route-action="share">'+icon('up')+'<span>分享这条路线</span></button></div></section>'+
+   '<section class="ct-plan"><p>'+clean(p.summary)+'</p><h3>行程安排</h3>'+itinerary+'</section>'+
    (departureNote?'<p class="ct-slotnote">'+clean(departureNote)+'</p>':'')+
    section('行前与活动安排',facts(preparation))+
    section('费用与退改',facts(priceTerms))+
