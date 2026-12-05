@@ -260,7 +260,7 @@ function syncRailControl(){
  railToggle.title=available?'游心 · '+label:'游心 ROAMIND';
  railToggle.setAttribute('aria-label',railToggle.title);
  if(available)railToggle.setAttribute('aria-expanded',String(visible));else railToggle.removeAttribute('aria-expanded');
- railToggle.querySelector('[data-rail-label]').textContent=available?label:'游心 ROAMIND';
+ railToggle.querySelector('[data-rail-label]').textContent='开关侧栏';
 }
 function showRail(visible,remember=true){
  const app=lt('liteApp');

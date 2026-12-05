@@ -62,19 +62,15 @@
 }
 #liteApp .lt-head .hp-brand{display:flex;align-items:center;min-width:0;gap:8px}
 #liteApp .lt-head .hp-brand #railToggle{
- display:flex;align-items:center;justify-content:flex-start;gap:6px;flex:0 0 auto;
- width:auto;min-width:88px;min-height:44px;height:44px;margin:0;padding:0 2px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;flex:0 0 auto;
+ width:76px;min-width:76px;min-height:44px;height:44px;margin:0;padding:0 2px;
  border:0;border-radius:10px;background:transparent;color:#ded9bd;
  touch-action:manipulation;
 }
-#liteApp .lt-head #railToggle #ltBrand{display:block;width:72px;height:32px;object-fit:contain}
-#railToggle .rail-indicator{display:block;position:relative;box-sizing:border-box;width:13px;height:12px;flex:none;border:1.4px solid currentColor;border-radius:3px;opacity:.82}
-#railToggle .rail-indicator::before{content:"";position:absolute;inset:0 auto 0 3px;width:1px;background:currentColor}
-#railToggle[aria-expanded=true] .rail-indicator::after{content:"";position:absolute;inset:1px auto 1px 1px;width:2px;border-radius:1px;background:#d1c49b80}
-#railToggle[aria-expanded=false] .rail-indicator{color:#f0d69c;opacity:1}
-#railToggle .brand-toggle-label{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#liteApp .lt-head #railToggle #ltBrand{display:block;flex:none;width:72px;height:29px;object-fit:contain}
+#railToggle .brand-toggle-label{display:block;font:11px/14px var(--serif);letter-spacing:.06em;white-space:nowrap;color:#d7c9a7}
 #liteApp .lt-head #railToggle:disabled{opacity:1;cursor:default}
-#railToggle:disabled .rail-indicator{visibility:hidden}
+#railToggle:disabled .brand-toggle-label{visibility:hidden}
 #liteApp .lt-head #railToggle:focus-visible,#homePlace:focus-visible,.lt-headtools button:focus-visible{outline:2px solid #ead19e;outline-offset:1px}
 #liteApp .lt-head #railToggle:enabled:active{background:#d7caa914}
 #liteApp .lt-head #homePlace{flex:1 1 auto;min-width:44px;min-height:44px;padding:0;gap:5px;font-size:13px}
@@ -84,6 +80,13 @@
 #liteApp[data-rail-hidden=true] .lt-work:has(>#ltRail){grid-template-columns:minmax(0,1fr)}
 #liteApp[data-rail-hidden=true] #ltRail{display:none}
 #liteApp[data-rail-hidden=true] #ltMain{padding-left:12px}
+/* Keep sidebar headings readable without taking more width from the content. */
+#liteApp[data-view] #ltRail .lt-rail-caption{font:600 14px/1.45 var(--serif);margin-bottom:9px;letter-spacing:0;color:#ded5ba}
+#liteApp[data-material=map] #ltRail .lt-rail-caption{color:#5b614f}
+#liteApp[data-view] #ltRail.xy-rail [data-axis]{font-size:13px;line-height:1.4}
+#liteApp[data-view] #ltRail.xy-rail [data-axis]>span{max-width:100%;text-wrap:balance}
+#liteApp[data-view=memory-books] #ltRail .jr-overview-key{font-size:14px;font-weight:600;min-height:44px}
+#liteApp[data-view=memory-books] #ltRail .jr-spine b{font-size:13px;line-height:1.4}
 @media(max-width:720px){
  #liteApp #ltTabs{min-height:0;padding-block:0}
  #liteApp[data-view=memory-latest] #ltTabs .rm-subband button,
@@ -104,8 +107,8 @@
 @media(max-width:370px){
  #liteApp .lt-head{padding-inline:8px;gap:4px}
  #liteApp .lt-head .hp-brand{gap:5px}
- #liteApp .lt-head .hp-brand #railToggle{min-width:76px;gap:4px}
- #liteApp .lt-head #railToggle #ltBrand{width:62px;height:30px}
+ #liteApp .lt-head .hp-brand #railToggle{width:68px;min-width:68px}
+ #liteApp .lt-head #railToggle #ltBrand{width:64px;height:29px}
  #liteApp .lt-head #homePlace{font-size:12px;gap:4px}
  #liteApp .lt-head .lt-headtools{gap:0}
 }

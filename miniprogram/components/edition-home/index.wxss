@@ -25,13 +25,15 @@
 
 /* Keep the native capsule clear; the logo is the single sidebar control. */
 .home .chrome{height:48px;padding-left:10px;gap:8px}
-.brand-toggle{display:flex;align-items:center;gap:3px;flex:none;height:44px;min-height:44px;padding:0;margin:0;background:transparent;color:#e6dbc1;border:0;line-height:1}
+.brand-toggle{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;flex:none;width:82px;height:44px;min-height:44px;padding:0;margin:0;background:transparent;color:#e6dbc1;border:0;line-height:1}
 .brand-toggle::after,.city::after,.tool::after,.audioKey::after{border:0}
 .brand-toggle[disabled]{background:transparent;color:#e6dbc1;opacity:1}
-.brand-toggle .brand{width:78px;height:32px}
-.brand-state{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:9px;min-width:22px}
-.brand-state .rail-glyph{width:15px;height:13px}
-.brand-toggle.is-collapsed .rail-glyph>view{background:currentColor;width:3px;left:0;border:0;border-radius:2px 0 0 2px;opacity:.65}
+.brand-toggle .brand{width:78px;height:29px;flex:none}
+.brand-state{display:block;font-size:11px;line-height:14px;letter-spacing:.06em;color:#d7c9a7;white-space:nowrap}
+.brand-state.is-unavailable{visibility:hidden}
+.home .railhead{font-size:14px;line-height:1.45;font-weight:600;letter-spacing:0;color:#ded5ba}
+.home .overview{font-size:14px;font-weight:600;min-height:44px;box-sizing:border-box;justify-content:center}
+.home .thumb text:not(.tiny){font-size:13px;line-height:1.4;overflow-wrap:anywhere}
 .home .chrome .city{display:flex;align-items:center;justify-content:flex-start;gap:4px;flex:1;min-width:0;max-width:none;min-height:44px;padding:0;margin:0;background:transparent;border:0;border-radius:0;color:#e1d6b6;font-size:12px;line-height:1.4}
 .city>text:first-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
 .city>text:last-child{flex:none}
