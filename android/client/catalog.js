@@ -2,7 +2,7 @@ window.TourCatalog=(()=>{
  let records=[];
  function apply(base){
    const published=records.map(row=>{
-     const calendar=(row.departures||[]).filter(d=>Number.isSafeInteger(d.price_cents)&&d.price_cents>=0).map(d=>({id:d.id,date:d.start_date,endDate:d.end_date,unit:d.price_cents/100,capacity:d.available_seats??null,remaining:d.available_seats??null,manual:d.available_seats==null,minimum:d.min_people,conditions:d.conditions||'',meetingPoint:d.meeting_point||''}));
+     const calendar=(row.departures||[]).filter(d=>Number.isSafeInteger(d.price_cents)&&d.price_cents>=0).map(d=>({id:d.id,date:d.start_date,endDate:d.end_date,unit:d.price_cents/100,priceValidUntil:d.price_valid_until||null,capacity:d.available_seats??null,remaining:d.available_seats??null,manual:d.available_seats==null,minimum:d.min_people,conditions:d.conditions||'',meetingPoint:d.meeting_point||''}));
      const days=(row.itinerary||[]).map((d,i)=>{
        const stops=Array.isArray(d.stops)?d.stops:[];
        return [d.title||('第 '+(i+1)+' 天'),stops.map(s=>s.name||s.place||s.title).filter(Boolean).join(' · ')||d.destination||row.destination||'',

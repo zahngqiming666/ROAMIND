@@ -2,7 +2,7 @@ window.RoamindReminders=(()=>{
  const icon=name=>window.RoamindUI?.icon(name)||'';
  const feedback=(el,text,tone='info')=>{el.textContent=text;el.dataset.tone=tone;};
  function open({journeyId,back}={}){
-  if(!window.RoamindAccount?.authenticated)return requireSignedIn(()=>open({journeyId,back}));
+  if(!window.RoamindAccount?.authenticated)return requireSignedIn(()=>open({journeyId,back}),{v:1,action:'reminders',id:journeyId});
   const book=JourneyBooks.get(journeyId);if(!book)return toast('这趟行程已不在本机。',undefined,'warning');
   const plan=ItineraryModel.read(book);let live=true,packages=[],detecting=true;
   const groups=plan.days.map((day,index)=>({id:day.id,index,title:'第 '+(index+1)+' 天',items:plan.entries.map((entry,i)=>({entry,i})).filter(x=>x.entry.dayId===day.id)}));

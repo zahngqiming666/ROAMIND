@@ -1,0 +1,2067 @@
+{
+  "schema": "roamind-release-verification/v2",
+  "release_date": "2026-12-06",
+  "version_name": "2.1.5-demo",
+  "version_code": 20105,
+  "base_commit": "5f6d922b21809fe40e2e9b01257e15563b5e12ce",
+  "verification_status": "final_binary_and_targeted_browser_checks_complete",
+  "final_delta": {
+    "purpose": "Make the existing Youxin entry visibly identifiable as AI; retain the existing icon and change the conversation heading to 游心 AI.",
+    "source_hashes": {
+      "mobile-review/index.html": "1208edb55b4cd744f3f220bab3b8009746de75612fd52b09263e87b938fe71ef",
+      "mobile-review/frame.css": "0947a05ced4eea9dea7d8590380cc8498c3ad64a93b71c7c437556cebe9f4900",
+      "android/client/youxin.js": "c7527892a4068ed5a2f3fb245dd47d858be063dbc644fff87d6e3a6f6bfe3147",
+      "miniprogram/components/edition-home/index.wxml": "c5840ed1471ecfd2c8749c0a42086f5554efef777d09b29ada517630cd37ffff",
+      "miniprogram/components/edition-home/index.wxss": "c01eb829fc681b03560d96318edf1fab1578bb202e02f226e85cbb964f3c6242",
+      "miniprogram/components/market-stage/index.wxml": "f2f249f77faf4136874e38d026170f935a4fef7f3fba249d9a43be6f49c57764",
+      "miniprogram/components/market-stage/index.wxss": "34048aa1970b7bc6d9ff86bce612c797919ffe9af48fff18caf0832751fed0e6",
+      "miniprogram/components/gallery-header.wxml": "489a0ca85c6c2b89435ae3d9974500242590c27ac80b3c61f4d18d4dd5bde563",
+      "miniprogram/styles/gallery-system.wxss": "a548bc69f97a4c7c02a302381d0da89ae2b330dd016e4991c055dd99e6e394af",
+      "miniprogram/pages/assistant/assistant.wxml": "ff2559a7d8d428d81f134fcb8edc029f80757eb8d33d134cf97ef3e00a308fe8",
+      "miniprogram/pages/companion/direct.wxml": "430ec592e6128c2a02cc3999ab3c7bf7d09210f8d6d398e56b3850f54e391702"
+    },
+    "apk_entry_comparison": {
+      "original_apk_sha256": "34f08b6c42f5d233d9dd2b18d1ddfd14ac8279ef0bf8c4c36ed949c1eaa82487",
+      "final_apk_sha256": "a1b5cad32f17c0258a19c613709c63df5615eba919d16dc773e079d95c51fd90",
+      "entries_same": true,
+      "changed_entries": [
+        "assets/client/client.css",
+        "assets/client/client.js",
+        "assets/client/index.html"
+      ],
+      "all_other_entries_identical": true,
+      "native_dex_identical": true,
+      "scope": "Uncompressed entry comparison. Packaging metadata or alignment padding may differ."
+    },
+    "report_sha256": "75ce62f9337dd03225c77294ec2a45f119212d32aa9f3a7a3fbe13a1956f9103",
+    "mini_program": {
+      "source_updated": true,
+      "scope": "Source markup/style inspection only; no WeChat developer-tool compilation or device runtime verification was performed for this label continuation.",
+      "runtime_validated": false
+    }
+  },
+  "apk": {
+    "filename": "ROAMIND-2.1.5-demo.apk",
+    "sha256": "a1b5cad32f17c0258a19c613709c63df5615eba919d16dc773e079d95c51fd90",
+    "bytes": 51109103,
+    "package": "cn.roamind.journal",
+    "min_sdk": 29,
+    "target_sdk": 36,
+    "launch_activity": "cn.roamind.journal.ClientActivity",
+    "signer_sha256": "15922ed2f52c82d880ca18cf33a8b1e8c2665c2b99af58ef47fcb2995cb0d91a",
+    "same_signer_as_2_1_4": true,
+    "signature_verified": true,
+    "signature_scheme": "v2",
+    "zipalign_verified": true,
+    "zip_crc_verified": true,
+    "zip_entry_names_unique": true,
+    "build_task": ":app:assembleDebug -ProamindShowDemoContent=true",
+    "build_report_sha256": "7c6119f309b2f1784a1493f4b953b4b8efd51e2322d63b505baeba98ba496e24"
+  },
+  "assets": {
+    "count": 173,
+    "all_match_independent_source_assembly": true,
+    "all_match_extracted_files_after_targeted_browser_checks": true,
+    "client": {
+      "index.html": "fe6497a2886c28539b7905db378879bc6b26d7c22e898be180302465af4fe2c4",
+      "client.js": "2885d35597e241a52224a1ad6b2728bba623e29b2577d02fd94c62bff13bc7a1",
+      "client.css": "c9e53d7318b688dbb7ea992fb4a176dd5f2867f4e30cc521cc8bc85de6e6f2e5",
+      "ai-persona.txt": "6f324a6658a31adc9b4e5552377c263713154ca2467a2875725405f1c90531a1"
+    },
+    "hashes": {
+      "brand/avatar-frog.png": {
+        "bytes": 11676,
+        "sha256": "df44edd13fc8a96f24421723cd769e86399f1b6534ae1f1f10a96c94894c678b"
+      },
+      "brand/nav-bell.webp": {
+        "bytes": 3388,
+        "sha256": "dde510604fc8212e3c663ed847bf731fd6217d8d8842ae61e3a03f352b64f6ac"
+      },
+      "brand/nav-case.webp": {
+        "bytes": 2646,
+        "sha256": "9d952564715af76c50eec3da2786a9bb9da359de18e6af7d02f085b268e01c16"
+      },
+      "brand/nav-journal.webp": {
+        "bytes": 2474,
+        "sha256": "1895a2bed99ce00927641d57752ec50212f46b6c0050ffebaa13a12c62c233b8"
+      },
+      "brand/nav-plus.webp": {
+        "bytes": 2144,
+        "sha256": "857e243fc0a6257f9747e66d38ec472a357a87eabd7d04a75f35cd3904cb6ca1"
+      },
+      "brand/roamind-mark.png": {
+        "bytes": 2887,
+        "sha256": "b1a7fefd5e6df6a2120239e448d52de8c97d091fc3591b2f5981093c24528d79"
+      },
+      "brand/roamind-wordmark.png": {
+        "bytes": 3684,
+        "sha256": "8c5ae2e921dd6c619f6e501154e4651f40fd72710c6212f784fcea56384825f9"
+      },
+      "brand/svc-car.webp": {
+        "bytes": 66706,
+        "sha256": "b6974133becd95e0b7423013d575071cabdbe9a235c30081f75e07ac77f874dc"
+      },
+      "brand/svc-room.webp": {
+        "bytes": 64724,
+        "sha256": "682b898e398f7e7cfd32ee9b376ecd797798ad28cf8e226967778f6634d05d72"
+      },
+      "brand/tour-poster-lake.webp": {
+        "bytes": 131132,
+        "sha256": "6534143a67163f6f13facf8dd3aecaebd3c2c1057ad596f80cdce128280d085d"
+      },
+      "brand/tour-poster-xizhou.webp": {
+        "bytes": 134484,
+        "sha256": "6ff0070f62d536a4480f6a3865daa70d83419fad08473d0d9d551969f64cdcd2"
+      },
+      "client/ai-persona.txt": {
+        "bytes": 7032,
+        "sha256": "6f324a6658a31adc9b4e5552377c263713154ca2467a2875725405f1c90531a1"
+      },
+      "client/art/ai.webp": {
+        "bytes": 2158,
+        "sha256": "d5b81de42ea0fdef64309df9f11c5a31aa93c17ec04f423fd91591c419ef2b36"
+      },
+      "client/art/approved-book.jpg": {
+        "bytes": 387028,
+        "sha256": "d707e17ba4ce1bb79e428160ab4b49756f4af9d8537295b9a886990c6f8e68ec"
+      },
+      "client/art/approved-home.jpg": {
+        "bytes": 321192,
+        "sha256": "2a89491f13154e6f98495effc2262edbf5dbcb8fc34b962883bca5dc2ccb8ed7"
+      },
+      "client/art/approved-map.jpg": {
+        "bytes": 465253,
+        "sha256": "e3e7b36d014f5f607507020742699697d7dea815b0ab65005c7e92bfd038c76a"
+      },
+      "client/art/bg.webp": {
+        "bytes": 9294,
+        "sha256": "b7f7dc64d50c212266c3b55d23f5ab0cb86780d4784244511e4c5c896ff057e8"
+      },
+      "client/art/bluevalley.webp": {
+        "bytes": 28640,
+        "sha256": "028501c92491ef61638a57de40d7149e1cc2b6a0175ab961d6b52e671cddd051"
+      },
+      "client/art/book-cover.webp": {
+        "bytes": 11040,
+        "sha256": "cd1ffeaf0d021969d78f7f7a019b496fa318bb192d02737f9fbee8b037b80ca3"
+      },
+      "client/art/book-stock.webp": {
+        "bytes": 256016,
+        "sha256": "6d281fd58b359aa1ebb18e7e26f1f549e63f45b18871558c30f90ea9cc641e75"
+      },
+      "client/art/brand-map.webp": {
+        "bytes": 5572,
+        "sha256": "93335cf87f53c23229baa1f3f2d5077a6b890250dfbec9afc67ed36dbc1e77c6"
+      },
+      "client/art/brand-mark.webp": {
+        "bytes": 1260,
+        "sha256": "ce19a52b04a7e7e38e0aaae8e90f0c460b89d130d695ced02e473616efd69d1f"
+      },
+      "client/art/brand.webp": {
+        "bytes": 5020,
+        "sha256": "d228ff24de986dab4392061c5d68c3d92d6e7fa8602f460323bb68f48f615923"
+      },
+      "client/art/brass-key.webp": {
+        "bytes": 4220,
+        "sha256": "c029769091a91d9c2eac18b77f1b40c32df72f22a8a14990720e0f916d7887cf"
+      },
+      "client/art/capture-camera.webp": {
+        "bytes": 1272,
+        "sha256": "d9532c9e3a99557f24808d23e0d3e105606a2d8d0fc24b6b61f61cd92e1cad8a"
+      },
+      "client/art/capture-picture.webp": {
+        "bytes": 1902,
+        "sha256": "c2804ea27e3c3b4f61ceafc1d20274a4367b076134b8d728a586068b4178ca39"
+      },
+      "client/art/capture-video.webp": {
+        "bytes": 1600,
+        "sha256": "bdfeb7cfae7a36e45708b28bcf4ddeb65301a8d471c5ab88efbb07e246266073"
+      },
+      "client/art/demo-bridge-live-first.webp": {
+        "bytes": 127062,
+        "sha256": "4cff1e740074b6a656938348dde4aecea2e4802bc2c3f45a454ad448f0a7c2dc"
+      },
+      "client/art/demo-bridge-live.mp4": {
+        "bytes": 468265,
+        "sha256": "f476987c140e2ce927a89dc900e2f94b7f1461b3d0848a7b3dd45ab55edd5154"
+      },
+      "client/art/demo-erhai-boat.webp": {
+        "bytes": 98152,
+        "sha256": "4ef0fe71a1cb0720a1c1f9d8e9509d4623ee3f32b93ee17cca276d4b4d02b0bb"
+      },
+      "client/art/demo-erhai-film-first.webp": {
+        "bytes": 42838,
+        "sha256": "6d11b09a9521485d7a72b1f9b55e3754b9d9e59c51cdb7e30d5a80aa19210761"
+      },
+      "client/art/demo-erhai-film.mp4": {
+        "bytes": 940229,
+        "sha256": "31d65724a5e5e6abdceda6da516117fbf12b1ed3e0f9375938bee205101d3335"
+      },
+      "client/art/demo-erhai-shore.webp": {
+        "bytes": 281812,
+        "sha256": "7114f253c8ae3146b86ba8d4df33fe401aa22f0aa48ac8a297d5497f7890aedf"
+      },
+      "client/art/demo-shore.wav": {
+        "bytes": 396978,
+        "sha256": "459a19e083d966f55a16209c1dfc73ac4c339ac2d55a64b7356ab5dc2727aa5c"
+      },
+      "client/art/demo-xizhou.webp": {
+        "bytes": 203884,
+        "sha256": "26e64d53b8e9ff02322213e875af24398d32f8a65bcc52b7080ca074c7c07f3e"
+      },
+      "client/art/demo-yunnan-birds.wav": {
+        "bytes": 432078,
+        "sha256": "cad154c98120c65fd99d884e3a9db1648101a83a53a9e25f7776e3e77dc65dfb"
+      },
+      "client/art/dock-body.webp": {
+        "bytes": 4994,
+        "sha256": "6d36b3984b497f76b7d30f895997fcee366cd1f91709fb5651bd8a1a149911fc"
+      },
+      "client/art/edition-botany.webp": {
+        "bytes": 455348,
+        "sha256": "249bd7400f43aae6a4e83cdf9c5986389f61c21ce2d9c422ac46a2ecff7c5d0b"
+      },
+      "client/art/edition-coast.webp": {
+        "bytes": 454182,
+        "sha256": "f998b3436723a96d17f04cc520f689339723d137186cddfbaf99f07aac294df3"
+      },
+      "client/art/edition-dune.webp": {
+        "bytes": 276208,
+        "sha256": "66ea7434bea93de08c37e6518f330580beb51fee4fb7bf72dd5f0420961232fc"
+      },
+      "client/art/edition-forest.webp": {
+        "bytes": 414862,
+        "sha256": "ce61f1ba0c575fb7ecba73bebf3fd30ee1a2259fb0683ba5aa6bf6f382138acc"
+      },
+      "client/art/edition-isle.webp": {
+        "bytes": 276930,
+        "sha256": "459fd989dc4d5f5f9fdf0077f85bd9a6d963e0fdcaba6521a86456737720fd5a"
+      },
+      "client/art/edition-lake.webp": {
+        "bytes": 276360,
+        "sha256": "b09591b6036c32951426cb63e115d584b72a1d5a4bf5e263df2a0e16187910e8"
+      },
+      "client/art/edition-market.webp": {
+        "bytes": 248186,
+        "sha256": "244b600ce581c296dba9e73b392f710b45e6cfc0c77dbb668718b7a79755ecaf"
+      },
+      "client/art/edition-rail.webp": {
+        "bytes": 348314,
+        "sha256": "881e75bcabbf25d87cc29358b07a3509578641eab2ff674b3522c3e60da704bc"
+      },
+      "client/art/edition-snow.webp": {
+        "bytes": 283324,
+        "sha256": "215a6894bdc2b59119ce1ed2d2b2e4a2780b3f0e7b7a2414b5955459fe069117"
+      },
+      "client/art/edition-town.webp": {
+        "bytes": 350238,
+        "sha256": "33a5b5a6acff2c3c36a61a38378efa6abc8bdd72709d758eb167ec782017b862"
+      },
+      "client/art/field-grid.webp": {
+        "bytes": 18116,
+        "sha256": "7c501a73d8a3c3357c4e7f98ffb003a97b4d637a90c5a3d40b414cd0e3148b13"
+      },
+      "client/art/field-lake.webp": {
+        "bytes": 115324,
+        "sha256": "b99c55fec0a9f9e41dd1dbf6e7ac1ba483cc1cfd7973de36b104ddbec39e9f39"
+      },
+      "client/art/field-plain.webp": {
+        "bytes": 27792,
+        "sha256": "0d9b532027007eaa5b38e0ee30bd63b4694d517726d58bc337cf0719b0a75133"
+      },
+      "client/art/field-ruled.webp": {
+        "bytes": 21934,
+        "sha256": "9d3535bd4e6b407bd7f5ec159eef4100535be737c83c1594e8278ea1903195bf"
+      },
+      "client/art/field-slip.webp": {
+        "bytes": 32232,
+        "sha256": "04099337480b95de92c414f2599c87b1acf15c0bb5cd8b24cde73fe6a8aed2c9"
+      },
+      "client/art/field-snow.webp": {
+        "bytes": 97484,
+        "sha256": "78d111e15d23acfee3e0ec7019d9e50a82ddba49b6fdf7e1bcb5423ce1ee2897"
+      },
+      "client/art/field-sprig.webp": {
+        "bytes": 64776,
+        "sha256": "6c001b03f32922b9e63ec603c14292d51b51151d95baf6d478a5aa5ec04f9d7c"
+      },
+      "client/art/field-town.webp": {
+        "bytes": 71876,
+        "sha256": "23bafa1152bbbc151f2ba7be3ecf889db69fde52aedd7c7fbf32bc98f66fff64"
+      },
+      "client/art/film-edge.webp": {
+        "bytes": 696,
+        "sha256": "42cd1d75ddc72ae0205c3348e6613818330acb1f8c07698b0e15f11c7c9bd39d"
+      },
+      "client/art/film-pocket.webp": {
+        "bytes": 46550,
+        "sha256": "80b72a2c4581018c98485e8c4ad91dc78d7c18e7547edde72ddc92cf05ae5a57"
+      },
+      "client/art/grain.webp": {
+        "bytes": 27628,
+        "sha256": "c83e21145470282e9eb30e23982dfa1580f9bc96dc5fa22057b47776e4e7df54"
+      },
+      "client/art/journal-town.webp": {
+        "bytes": 97840,
+        "sha256": "e4ac55bbc76bb1fe8f127efbf21fb255cfc359ac2f1d34907e5065c8cbfa096a"
+      },
+      "client/art/liveclip.mp4": {
+        "bytes": 388788,
+        "sha256": "9a980463fe309deb2a01ccf5e4541c0f26a157d981a3ed2349429fad53ae4fa8"
+      },
+      "client/art/movie.mp4": {
+        "bytes": 994691,
+        "sha256": "087a796db7cd969c27097b225040b2b9eed7cce788a4786aa99907f808ff5985"
+      },
+      "client/art/nav-bell.webp": {
+        "bytes": 3388,
+        "sha256": "dde510604fc8212e3c663ed847bf731fd6217d8d8842ae61e3a03f352b64f6ac"
+      },
+      "client/art/nav-case.webp": {
+        "bytes": 2646,
+        "sha256": "9d952564715af76c50eec3da2786a9bb9da359de18e6af7d02f085b268e01c16"
+      },
+      "client/art/nav-journal.webp": {
+        "bytes": 2474,
+        "sha256": "1895a2bed99ce00927641d57752ec50212f46b6c0050ffebaa13a12c62c233b8"
+      },
+      "client/art/nav-plus.webp": {
+        "bytes": 2144,
+        "sha256": "857e243fc0a6257f9747e66d38ec472a357a87eabd7d04a75f35cd3904cb6ca1"
+      },
+      "client/art/paper-pinned.webp": {
+        "bytes": 52724,
+        "sha256": "7fcb1a2b64188cb06c62fb5ad437b763d3403cc48feb2f020e552789494701c9"
+      },
+      "client/art/paper.webp": {
+        "bytes": 17630,
+        "sha256": "71361bc19934f93172511a723aaeac1168516f7e0013f83b93dccadc2a54d25c"
+      },
+      "client/art/profile.webp": {
+        "bytes": 2106,
+        "sha256": "3cf1305265c4c06e2b7ea8365d0c62d46be9eab81956ad91a797afd7fa097fdb"
+      },
+      "client/art/recorder.webp": {
+        "bytes": 47024,
+        "sha256": "4b01067ce7d63ee2ef5eb18b0ba84dc252121ad803fef7f71edc3c4e5158c0ad"
+      },
+      "client/art/shaxi.webp": {
+        "bytes": 35590,
+        "sha256": "ddce8f447402687e18598658e0b40760c25571f1e26cbba302a418d7571f471d"
+      },
+      "client/art/snowpeak.webp": {
+        "bytes": 123214,
+        "sha256": "03f50eae341fc0e35c645d76c311f5002b99e59d9ee9803060f75ab6e60c0dd5"
+      },
+      "client/art/street.webp": {
+        "bytes": 46700,
+        "sha256": "85b30929395194c666a599b59b6c84ed2cfbd65bbd90d6a7579dfe4216e3adeb"
+      },
+      "client/art/sunset.webp": {
+        "bytes": 70542,
+        "sha256": "d626a8d7bd7fc50ea8afcfe832acdd661b69f6e1117c143cd6592791bfafe777"
+      },
+      "client/art/svc-alley.webp": {
+        "bytes": 144140,
+        "sha256": "0f71c12a8834f3e07925da4eb6c1aa2f9762ffedafc8b2e4a8e279b30fd5a118"
+      },
+      "client/art/svc-atelier.mp4": {
+        "bytes": 462861,
+        "sha256": "42c4665e4240f46c9fd2d5e4dbb0372a803703865d36454a4ea72283039d0aa0"
+      },
+      "client/art/svc-camera.webp": {
+        "bytes": 75068,
+        "sha256": "33b981677e1fb23d18fa546e65e083fe7883fa749c875e0f043d31eaee436cdb"
+      },
+      "client/art/svc-car.webp": {
+        "bytes": 66706,
+        "sha256": "b6974133becd95e0b7423013d575071cabdbe9a235c30081f75e07ac77f874dc"
+      },
+      "client/art/svc-guide.webp": {
+        "bytes": 59520,
+        "sha256": "3395184afd9e9a15acb082c343e116d2d6df987346fcaf0ba8410827032d53d2"
+      },
+      "client/art/svc-hair.webp": {
+        "bytes": 65744,
+        "sha256": "a30191229cf66867a7d76fba653f4c8f9c4347613950be6cf5fe3831b5dbaa5d"
+      },
+      "client/art/svc-indigo.webp": {
+        "bytes": 65262,
+        "sha256": "cb5cce1d6cf8224bd5a4bfa94dabe7a9868c27cf5e7a5328e4f190458be38eec"
+      },
+      "client/art/svc-makeup.webp": {
+        "bytes": 32800,
+        "sha256": "81c571f784231d6650df0458005a8e48b55bada0535713b7ccfa364d3af81b97"
+      },
+      "client/art/svc-path.webp": {
+        "bytes": 35280,
+        "sha256": "1647b621f4a7fef643686460b6b4435446b585dde6503059ed036f4a9dca428c"
+      },
+      "client/art/svc-photo.webp": {
+        "bytes": 45704,
+        "sha256": "cf2d3d15c33d4ea1172e77718745b87e320e1e977f408b72d71face8e46dcd68"
+      },
+      "client/art/svc-portrait.webp": {
+        "bytes": 63186,
+        "sha256": "5b1d6099b46a0872a74c2525d47b190b00e9cd8d2e749ae170289b14e7b6725a"
+      },
+      "client/art/svc-room.webp": {
+        "bytes": 64724,
+        "sha256": "682b898e398f7e7cfd32ee9b376ecd797798ad28cf8e226967778f6634d05d72"
+      },
+      "client/art/svc-train.webp": {
+        "bytes": 25164,
+        "sha256": "9f36ea18fc55b77fa2e803aa8140e52f73193ba28c42808d6adbcee58cd6af40"
+      },
+      "client/art/terrain.webp": {
+        "bytes": 229182,
+        "sha256": "8afac7b8f09c723af67983d9bb44a89dc6c4ab327bdeff28aee34e7693558b99"
+      },
+      "client/art/tour-poster-lake.webp": {
+        "bytes": 131132,
+        "sha256": "6534143a67163f6f13facf8dd3aecaebd3c2c1057ad596f80cdce128280d085d"
+      },
+      "client/art/tour-poster-snow.webp": {
+        "bytes": 107248,
+        "sha256": "5de82d3c88d77be2c26e6211ac19c170057e993fafa488b0c3fcecf449e766e4"
+      },
+      "client/art/tour-poster-town.webp": {
+        "bytes": 167588,
+        "sha256": "23a480d938c52169217396717d4b247d13a0ad18e6cf3bdc1140938245247efd"
+      },
+      "client/art/tour-poster-xizhou.webp": {
+        "bytes": 134484,
+        "sha256": "6ff0070f62d536a4480f6a3865daa70d83419fad08473d0d9d551969f64cdcd2"
+      },
+      "client/art/tourphoto.webp": {
+        "bytes": 154506,
+        "sha256": "a394509d53e5620010743f56e74b9cdf0adf5e178a74536ae7f2a7107653f3fe"
+      },
+      "client/art/townclip.mp4": {
+        "bytes": 406878,
+        "sha256": "7363842a28183d13e56e36fd8935a8161e0ced11f33938e6d53be94e3412a387"
+      },
+      "client/art/voice.m4a": {
+        "bytes": 318650,
+        "sha256": "e5b082158fae9391fe901efb8c585becc0d35e0604857206947791088e223fd9"
+      },
+      "client/art/weekend-live.webp": {
+        "bytes": 61058,
+        "sha256": "28bf8aff5bfba5a06034b4498b5168c81fc2c5b477f1571d0139e7bc0af3e334"
+      },
+      "client/art/xy-shaxi-photo.jpg": {
+        "bytes": 58841,
+        "sha256": "81f9e7751c7f50ee061659dbbdfa4c2bd16f5fd9738fa46d38e787e41a4cdce4"
+      },
+      "client/art/xy-valley-film.mp4": {
+        "bytes": 236555,
+        "sha256": "a596ff904e861fca03ea33c22a238b16dbd0ae23c50d099747ea64426efa275f"
+      },
+      "client/art/xy-valley-poster.jpg": {
+        "bytes": 56886,
+        "sha256": "6e9591ebff69e229bc7b9dcd30c715f7413e932f698dd088febb0630a5645d62"
+      },
+      "client/credit-links.json": {
+        "bytes": 552,
+        "sha256": "55e96dd15b9f6392567c217ad24dc2d59df7d19cbf9849549bc2f0e198797b11"
+      },
+      "client/credits.html": {
+        "bytes": 3826,
+        "sha256": "67472f3f0cee90158f7b3ddc2df9272aa64428b50336c13e958fb59da295bdd3"
+      },
+      "client/fonts/SourceHanSansCN-Bold.ttf": {
+        "bytes": 10174460,
+        "sha256": "292e3d3b8a3dd2430b15a778ea9c16bdb242db438c07557910df285e439c6cdd"
+      },
+      "client/fonts/SourceHanSansCN-Regular.ttf": {
+        "bytes": 10397552,
+        "sha256": "fd056e3dc836106a41b0f565dfc89e05fcc4abd3a1b26b5d80fa3dc59950ae41"
+      },
+      "client/startup.js": {
+        "bytes": 4119,
+        "sha256": "d79bda24c3e1dca6982147c1f1f5079031f102daf7542c26d3054cbd3036c954"
+      },
+      "client/visitor-context.js": {
+        "bytes": 7017,
+        "sha256": "d9618af8685ba33ec6f3665bd8ae33b11653a06931c845ba52708ebca28608ed"
+      },
+      "credits/materials.txt": {
+        "bytes": 21630,
+        "sha256": "1f1770b80498f333a45d966ceef8b1ac4e26c00191134782101143e3b330a94b"
+      },
+      "example/book.json": {
+        "bytes": 2797,
+        "sha256": "45728134bc2fe9c545ae3a468c9515466b9fe0d057fdb7addb9fb5d1c8dda4d4"
+      },
+      "fonts/LongCang-Regular.ttf": {
+        "bytes": 5162508,
+        "sha256": "e5bf2c3f24ef2327c6f136d8f73e2f9dfdf44896fdbeb35a9515f44777bb91bc"
+      },
+      "fonts/OFL-LongCang.txt": {
+        "bytes": 4483,
+        "sha256": "98e35ae1e3a953dfdaa2c40fb1face14b37088ed074daeab03e80dcb5fefa2bd"
+      },
+      "fonts/OFL-SourceHan.txt": {
+        "bytes": 4476,
+        "sha256": "3151938f69ed4cc423e8de4132ff1bdf976a509f9e5983ff6df404b1d3644afd"
+      },
+      "fonts/SourceHanSansCN-Regular.ttf": {
+        "bytes": 10397552,
+        "sha256": "fd056e3dc836106a41b0f565dfc89e05fcc4abd3a1b26b5d80fa3dc59950ae41"
+      },
+      "images/avatar-frog.svg": {
+        "bytes": 1075,
+        "sha256": "fb502e096cc7e96ab02bda39532e0e051a8f9d0da85d13176dcc786afa69b87f"
+      },
+      "images/erhai.jpg": {
+        "bytes": 302288,
+        "sha256": "5beff429db060437a57ec8ece7f85774973c0572b20054c6769979d81fd8f1ec"
+      },
+      "images/mood/blue-evening.jpg": {
+        "bytes": 266432,
+        "sha256": "6c9f29eb15e42799f68d6ba9705b080c6555e6ef2f222d56fa21361370e77176"
+      },
+      "images/mood/coffee-morning.jpg": {
+        "bytes": 248533,
+        "sha256": "e16ba3e6efc590de28b1cde84c5aa3f246d2113d1ec46587d12b53e749b9b59e"
+      },
+      "images/mood/credits.json": {
+        "bytes": 6703,
+        "sha256": "dd6853bc25cd2ec1c8243b9c5f523608a0b5593a83fa2149c5f684269172d6af"
+      },
+      "images/mood/night-walk.jpg": {
+        "bytes": 111452,
+        "sha256": "249877e5a3b06920d2fae7ded43ce482806caa4dac04e5481eacd6788f3f5aef"
+      },
+      "images/mood/rain-train.jpg": {
+        "bytes": 156617,
+        "sha256": "ebeb93caf5685341a0e45bf92a799517a372517325489b503d8c01e5298cae24"
+      },
+      "images/mood/sunlit-room.jpg": {
+        "bytes": 268367,
+        "sha256": "0020c9d9e7bf7c01291023d2f5f0f384fa969faf6b7174dc5981be3d1b94e860"
+      },
+      "images/mood/windy-path.jpg": {
+        "bytes": 202919,
+        "sha256": "1bcb95a8b044f22f321d7f0c914ae231fd53aab6d49f8d2e257b3f5433d5620f"
+      },
+      "images/roamind/credits.json": {
+        "bytes": 980,
+        "sha256": "5f358040561459cc9f8b20a77eeed559a06b2d4dc8812c36893d637f6a18518b"
+      },
+      "images/roamind/meili-golden-cutout.png": {
+        "bytes": 1117737,
+        "sha256": "0ae37f255571dda5c28947cb716e2978f19a65627b73071fa5884eab69dff3d8"
+      },
+      "images/roamind/meili-golden-cutout.webp": {
+        "bytes": 175898,
+        "sha256": "13d50f09c42a40b565a83be7d21ffa1d0238715fec786d057b5fe80df024b26c"
+      },
+      "images/roamind/meili-golden-photo.jpg": {
+        "bytes": 492253,
+        "sha256": "030944d7b0cbf66f45461681b65945586f910b82debad01294a355e7563a374f"
+      },
+      "images/v12/photo-credits.json": {
+        "bytes": 3642,
+        "sha256": "c92c524651850b424db7bea139381c4f9d6a07be13ad5bcb6bcc0c5b08a0a233"
+      },
+      "images/v12/songzanlin-monastery.jpg": {
+        "bytes": 171398,
+        "sha256": "77a96f09731aa0402827a1f740f834aa876152627228e421793aeeec8d7386bb"
+      },
+      "images/v12/yuanyang-terraces.jpg": {
+        "bytes": 222431,
+        "sha256": "7731b2d2be375257cfa452aed72ad8965d9f7875a0d5b58fc8b3d22d5ffd19ae"
+      },
+      "images/v12/yulong-snow-mountain.jpg": {
+        "bytes": 398262,
+        "sha256": "1c58bdbfeae25b56d5afac1aa6b50cdb4761f9a0c14c2f62bf5b92674ac408ba"
+      },
+      "images/v13/blue-moon-valley.jpg": {
+        "bytes": 1105585,
+        "sha256": "7961dc726a5878018c6952cb097de79093e415a496193dab386190f2ddc919b8"
+      },
+      "images/v13/photo-credits.json": {
+        "bytes": 3062,
+        "sha256": "94253e9e5ec0bef0fc5cd7b76bf1662c1ea93662d60389a815a962ec2a664460"
+      },
+      "images/v13/shaxi-old-town.jpg": {
+        "bytes": 262223,
+        "sha256": "59ca38cd2bad34931464f1733e2bd9c7aaf8fb870030b3b74b20b29375dfdeaa"
+      },
+      "images/visual/README.md": {
+        "bytes": 1512,
+        "sha256": "52f7806697331af8b2ac73511996dfe3613566ad25d98a1eaacf5c0e312d5370"
+      },
+      "images/visual/notebook-ink.png": {
+        "bytes": 572346,
+        "sha256": "3c32dfa6c8d4c4d00f86a6d8522fdb1b3babfdaa8152eff7a6bb780b6ebca3b3"
+      },
+      "images/visual/torn-paper.jpg": {
+        "bytes": 346623,
+        "sha256": "89fd9557b14aebd69c8cad9efdbc1d526bd9851076cc89ae2361590b265c78c9"
+      },
+      "journal/audio-1.wav": {
+        "bytes": 432078,
+        "sha256": "cad154c98120c65fd99d884e3a9db1648101a83a53a9e25f7776e3e77dc65dfb"
+      },
+      "journal/clip-0.mp4": {
+        "bytes": 940229,
+        "sha256": "31d65724a5e5e6abdceda6da516117fbf12b1ed3e0f9375938bee205101d3335"
+      },
+      "journal/clip-2.mp4": {
+        "bytes": 468265,
+        "sha256": "f476987c140e2ce927a89dc900e2f94b7f1461b3d0848a7b3dd45ab55edd5154"
+      },
+      "journal/cover.jpg": {
+        "bytes": 240885,
+        "sha256": "cbdfc1f80f69f4d99266782cb48c4cb4c6e7471658db2189f9f3d49a8571dc7e"
+      },
+      "journal/credits.html": {
+        "bytes": 3826,
+        "sha256": "67472f3f0cee90158f7b3ddc2df9272aa64428b50336c13e958fb59da295bdd3"
+      },
+      "journal/edition.json": {
+        "bytes": 3934,
+        "sha256": "33ca9f3dff4c637b3a3f026ef3803d26d3745337636442297533b85473182999"
+      },
+      "journal/overlay-0.png": {
+        "bytes": 137530,
+        "sha256": "404e5102ce471b188c0fbe1974605c13e77c25fc762ffa3970d44efe63afdbb7"
+      },
+      "journal/overlay-2.png": {
+        "bytes": 425931,
+        "sha256": "82f4ed44d316803a9d1563321642a8f08a0d3728babe8522f2a4b5e30dbf3757"
+      },
+      "journal/page-0.jpg": {
+        "bytes": 158336,
+        "sha256": "a102433678f568cb9381d83809bae2b9b2d26a3d05ec8d32adb248781e9dd8c2"
+      },
+      "journal/page-1.jpg": {
+        "bytes": 168015,
+        "sha256": "251e5dd6fdeeb48e350b0be1ec43c214071e1bdad30d1652f183adfdbff72f76"
+      },
+      "journal/page-2.jpg": {
+        "bytes": 204504,
+        "sha256": "d1c972ba518bc57617a669945c499fc454be52bac23443b600db82a4607b8b4a"
+      },
+      "journal/page-3.jpg": {
+        "bytes": 136024,
+        "sha256": "aab9f2ffeb973779eaeab630355612bee22596411db88660591c1b38be665b82"
+      },
+      "journal/page-4.jpg": {
+        "bytes": 195668,
+        "sha256": "987e68ffc6132c6f6e66034707a33229dfad6d9036753fe3a9f6ed94fdfdfec9"
+      },
+      "journal/shore.webp": {
+        "bytes": 42838,
+        "sha256": "6d11b09a9521485d7a72b1f9b55e3754b9d9e59c51cdb7e30d5a80aa19210761"
+      },
+      "textures/SCANNED-PAPER.md": {
+        "bytes": 1594,
+        "sha256": "13d59807c27481c55fcb0da3a6beb96d13b3c9796e4f2c1bad6df7e5f85822b6"
+      },
+      "textures/paper-creases.svg": {
+        "bytes": 1117,
+        "sha256": "c2514b7de2b3b214b77db85d0198240726f2e4f91a2f85caed52a46039903148"
+      },
+      "textures/paper-edge-fresh.svg": {
+        "bytes": 650,
+        "sha256": "35f9380c682ecce3f4ca6063eb51222c40882a51efaa4fc8ce760fc73b1dd7f6"
+      },
+      "textures/paper-edge-worn.svg": {
+        "bytes": 892,
+        "sha256": "61545dd31bc2acfa35e732cf0c0bbc34ffb5654b0dd3f5215e7ae9988dbad626"
+      },
+      "textures/paper-fibers.svg": {
+        "bytes": 2094,
+        "sha256": "f8032807fd2063de5c1dfb43ca3b1df4c34e1a4c2ece732f45db4e775e861568"
+      },
+      "textures/paper-scan-edge-fresh.png": {
+        "bytes": 3193,
+        "sha256": "09ef6f2edcfa44ad331456ed98c2f49830379126f47a756ea09491b540d547cc"
+      },
+      "textures/paper-scan-edge-worn.png": {
+        "bytes": 2918,
+        "sha256": "05066e660cc0ed852f9d610d726c09f11de46f26c74345e8493e501871d56a9d"
+      },
+      "textures/paper-scan-grain-mobile.jpg": {
+        "bytes": 27178,
+        "sha256": "770eee0c9982a76c95c5c667cd1e67510ba9c06d3ec7b5042f9d3ed4623dd410"
+      },
+      "textures/paper-scan-grain.jpg": {
+        "bytes": 115526,
+        "sha256": "f6f397d388d43c288c76e674e0daec02b44670a32ffb60bcc3089cb6b834ac7b"
+      },
+      "textures/paper-scan-handled.jpg": {
+        "bytes": 20127,
+        "sha256": "bf3996dc43fb23fce2ce4936a87f1f9ba2325706be9c4857e3b8144f45bc7159"
+      },
+      "textures/tape-scan.png": {
+        "bytes": 25295,
+        "sha256": "d711adfa248eadbde967a0d0bb42cd66905f954474c58f07e236152c1da00390"
+      },
+      "travel-icons/bell.png": {
+        "bytes": 7473,
+        "sha256": "f78f0cfa42102c498381c29b4ff53714ab057c9e5d19c393ec6c30af03404747"
+      },
+      "travel-icons/book.png": {
+        "bytes": 7220,
+        "sha256": "223f3ef63bbc7ddb5eb2f7f1e9ca33bf7e5e1d7cd3ad7477d637e42a394d9bf5"
+      },
+      "travel-icons/calendar.png": {
+        "bytes": 6073,
+        "sha256": "252e6b6eb4ea73f344327e6e94a9e7a3d335a15e2a5da34c518656c285eb0d8f"
+      },
+      "travel-icons/compass.png": {
+        "bytes": 7504,
+        "sha256": "61aa8a8e5c182cfd3c032731d3685c6b3ba0e256eb87e2a81d6f07ebbf4223b1"
+      },
+      "travel-icons/house.png": {
+        "bytes": 8974,
+        "sha256": "0fef75361aa975ea4852081f203cefa09d795736a673e41ce010c402dae5ee43"
+      },
+      "travel-icons/lake.png": {
+        "bytes": 7462,
+        "sha256": "24cf1250b145df742bf4e0ed40b850105c5b773c034daf68e25410c0caeecdf4"
+      },
+      "travel-icons/lantern.png": {
+        "bytes": 5141,
+        "sha256": "89c1a8ca050c34042bb95ebf598997b18ff5e12213a6f95d5ab0f53735a79370"
+      },
+      "travel-icons/map.png": {
+        "bytes": 6830,
+        "sha256": "0dff3c20eafda4a28fafd146e3e446f5dd8169690016f615027fac1c7582e483"
+      },
+      "travel-icons/moments.png": {
+        "bytes": 7585,
+        "sha256": "d0717a09c4ac45fe64356b533cfc19540d57102e1563359ffdac63580cbce197"
+      },
+      "travel-icons/mountain.png": {
+        "bytes": 6734,
+        "sha256": "7b4a29d86f648b42c33fc6e51449cae5b060dae25e3d203650483c71dcbf9c73"
+      },
+      "travel-icons/suitcase.png": {
+        "bytes": 5724,
+        "sha256": "a0afd0fb815e537e841ec500e8e48236c64b18e4e05f654ffc68fd95db3ef921"
+      },
+      "travel-icons/van.png": {
+        "bytes": 7097,
+        "sha256": "6ace1500e93f47d4ce3e95291ca276649c4ba0db10b3bfc77f262098350a16cd"
+      },
+      "client/client.css": {
+        "bytes": 425686,
+        "sha256": "c9e53d7318b688dbb7ea992fb4a176dd5f2867f4e30cc521cc8bc85de6e6f2e5"
+      },
+      "client/client.js": {
+        "bytes": 868409,
+        "sha256": "2885d35597e241a52224a1ad6b2728bba623e29b2577d02fd94c62bff13bc7a1"
+      },
+      "client/index.html": {
+        "bytes": 10139,
+        "sha256": "fe6497a2886c28539b7905db378879bc6b26d7c22e898be180302465af4fe2c4"
+      }
+    },
+    "extraction_report_sha256": "4151e0d67154c8c59af91a001e9b7fd03efb6f408c52a249575e5ac8b787900d"
+  },
+  "final_apk_browser": {
+    "source_apk_sha256": "a1b5cad32f17c0258a19c613709c63df5615eba919d16dc773e079d95c51fd90",
+    "passed": 25,
+    "total": 25,
+    "unexpected_page_errors": 0,
+    "suites": [
+      {
+        "name": "entry",
+        "test": "android/qa/demo-2.1.browser.cjs",
+        "test_sha256": "f5777989e4d2f6cca9f9280ef78dd5b6a3ca7c7d5dabdf9654640482161ec270",
+        "test_source_unchanged_from_previous_candidate": true,
+        "passed": 15,
+        "total": 15,
+        "unexpected_page_errors": 0,
+        "report_sha256": "b0fe143cff9cccd4ff126680805959d02b5e30b7df9e3cb083db1bc1c6622e74",
+        "scenarios": [
+          "login-layout-320",
+          "header-menu-320",
+          "login-layout-360",
+          "header-menu-360",
+          "date-range-and-years",
+          "feed-footer-natural-spacing",
+          "new-journey-idempotent-and-invite-choice",
+          "journey-photo-covers-and-pending-state",
+          "reminders-single-task-and-calendar-export",
+          "journey-sharing-private-field-exclusion",
+          "service-and-route-grid-and-share",
+          "async-close-guard-does-not-dismiss-replacement",
+          "logout-preserves-local-journey",
+          "login-layout-390",
+          "header-menu-390"
+        ]
+      },
+      {
+        "name": "companion",
+        "test": "tests/companion-usability.browser.cjs",
+        "test_sha256": "13737d145aee9d3ae76877775574206b75ad06eac8f903f11095e1d8dc62fa3a",
+        "test_source_unchanged_from_previous_candidate": true,
+        "passed": 10,
+        "total": 10,
+        "unexpected_page_errors": 0,
+        "report_sha256": "6f72feb006cfeb852928809fbe893f15807282f4f53342c32c7bb808a1cfe875",
+        "scenarios": [
+          "settings-shortcuts-open-target-and-preserve-return",
+          "saved-ai-plan-shows-persistent-summary-and-returns-from-share-reminders",
+          "reopened-ai-proposal-reads-edited-journey-values",
+          "reminder-discovery-is-visible-preserves-input-and-cannot-reopen-after-close",
+          "reminder-day-selection-exports-only-selected-day-with-visible-footer",
+          "share-actions-visible-on-short-screen-320",
+          "share-actions-visible-on-short-screen-390",
+          "closing-share-preparation-does-not-launch-late-native-share",
+          "model-settings-short-screen-keeps-primary-fields-and-reference-city-draft",
+          "login-primary-action-visible-without-scroll-and-full-touch-targets"
+        ]
+      }
+    ],
+    "scope": "Existing entry and companion usability suites rerun on the actual final APK web assets in Chromium with synthetic native/API/model bridges. The prior 92-scenario regression was not rerun in full after the AI-label delta."
+  },
+  "ai_entry_visual_inspection": {
+    "source_apk_sha256": "a1b5cad32f17c0258a19c613709c63df5615eba919d16dc773e079d95c51fd90",
+    "home_measurements": 6,
+    "chat_measurements": 3,
+    "viewport_widths_css_px": [
+      320,
+      360,
+      390
+    ],
+    "home_themes": [
+      "dark",
+      "light"
+    ],
+    "all_measurements_passed": true,
+    "unexpected_page_errors": 0,
+    "measurements": [
+      {
+        "width": 320,
+        "theme": "dark",
+        "label": "AI",
+        "accessibleName": "游心 AI · 和游心聊聊",
+        "fontSize": "11px",
+        "foreground": "rgb(35, 56, 44)",
+        "background": "rgb(232, 200, 166)",
+        "contrast": 7.913638270712972,
+        "targetWidth": 44,
+        "targetHeight": 44,
+        "contained": true,
+        "noOverflow": true,
+        "badgeCenterHitsButton": true
+      },
+      {
+        "width": 320,
+        "theme": "light",
+        "label": "AI",
+        "accessibleName": "游心 AI · 和游心聊聊",
+        "fontSize": "11px",
+        "foreground": "rgb(255, 249, 235)",
+        "background": "rgb(40, 88, 66)",
+        "contrast": 7.79867572297587,
+        "targetWidth": 44,
+        "targetHeight": 44,
+        "contained": true,
+        "noOverflow": true,
+        "badgeCenterHitsButton": true
+      },
+      {
+        "width": 320,
+        "surface": "chat",
+        "title": "游心 AI",
+        "noOverflow": true,
+        "titleInsideViewport": true,
+        "titleUnclipped": true
+      },
+      {
+        "width": 360,
+        "theme": "dark",
+        "label": "AI",
+        "accessibleName": "游心 AI · 和游心聊聊",
+        "fontSize": "11px",
+        "foreground": "rgb(35, 56, 44)",
+        "background": "rgb(232, 200, 166)",
+        "contrast": 7.913638270712972,
+        "targetWidth": 44,
+        "targetHeight": 44,
+        "contained": true,
+        "noOverflow": true,
+        "badgeCenterHitsButton": true
+      },
+      {
+        "width": 360,
+        "theme": "light",
+        "label": "AI",
+        "accessibleName": "游心 AI · 和游心聊聊",
+        "fontSize": "11px",
+        "foreground": "rgb(255, 249, 235)",
+        "background": "rgb(40, 88, 66)",
+        "contrast": 7.79867572297587,
+        "targetWidth": 44,
+        "targetHeight": 44,
+        "contained": true,
+        "noOverflow": true,
+        "badgeCenterHitsButton": true
+      },
+      {
+        "width": 360,
+        "surface": "chat",
+        "title": "游心 AI",
+        "noOverflow": true,
+        "titleInsideViewport": true,
+        "titleUnclipped": true
+      },
+      {
+        "width": 390,
+        "theme": "dark",
+        "label": "AI",
+        "accessibleName": "游心 AI · 和游心聊聊",
+        "fontSize": "11px",
+        "foreground": "rgb(35, 56, 44)",
+        "background": "rgb(232, 200, 166)",
+        "contrast": 7.913638270712972,
+        "targetWidth": 44,
+        "targetHeight": 44,
+        "contained": true,
+        "noOverflow": true,
+        "badgeCenterHitsButton": true
+      },
+      {
+        "width": 390,
+        "theme": "light",
+        "label": "AI",
+        "accessibleName": "游心 AI · 和游心聊聊",
+        "fontSize": "11px",
+        "foreground": "rgb(255, 249, 235)",
+        "background": "rgb(40, 88, 66)",
+        "contrast": 7.79867572297587,
+        "targetWidth": 44,
+        "targetHeight": 44,
+        "contained": true,
+        "noOverflow": true,
+        "badgeCenterHitsButton": true
+      },
+      {
+        "width": 390,
+        "surface": "chat",
+        "title": "游心 AI",
+        "noOverflow": true,
+        "titleInsideViewport": true,
+        "titleUnclipped": true
+      }
+    ],
+    "report_sha256": "a7d32d302e1531a516bb77062740efecfe39f832d4af02846dd396ba1d3ca5f8",
+    "screenshots_visually_reviewed": [
+      {
+        "filename": "home-390-dark.png",
+        "sha256": "b184af9d953d317a5b7d88ec5c72d28b645af02be97e7db5b4dd1dd5e089a512"
+      },
+      {
+        "filename": "chat-320.png",
+        "sha256": "f57da7a218c2dd70b7889ea2fb68f4d7bf9efe2ddcd057cac6cf2a1b0fe658f0"
+      }
+    ],
+    "scope": "Visual and DOM inspection of actual final APK assets; synthetic signed-in Android bridge; not Android runtime."
+  },
+  "native_final_verification": {
+    "source_apk_sha256": "a1b5cad32f17c0258a19c613709c63df5615eba919d16dc773e079d95c51fd90",
+    "source_hashes_match_previous_candidate": true,
+    "dex_identical_to_previous_candidate": true,
+    "dex": {
+      "classes.dex": {
+        "bytes": 3060,
+        "sha256": "6575d23281a2dda63fa88eea1c0b813c720947b562d8dc6a4d40754fc06298d7",
+        "header_and_checksums_verified": true
+      },
+      "classes2.dex": {
+        "bytes": 580436,
+        "sha256": "d7ba2e71eb01537e77c06d240b9e10ed63566e29fb5e298cb8072c29a859c795",
+        "header_and_checksums_verified": true
+      }
+    },
+    "final_dex_api29_checked_methods": 433,
+    "final_dex_api29_unsupported": 0,
+    "final_dex_api29_unresolved": 0,
+    "jvm_tests_rerun": false,
+    "report_sha256": "c53a319d8d188871777ef61d2a931cedbf0a0275736b899fe482629e32730910",
+    "scope": "Native source hashes and DEX are identical to the original 2.1.5 candidate. Prior production compilation and JVM reports are retained with matching source hashes; final APK DEX/API checks were executed again. JVM tests were not rerun for this markup/CSS-only continuation. No emulator, physical device, native rendering, chooser or live provider claim.",
+    "device_runtime_tested": false
+  },
+  "inherited_verification": {
+    "source_apk_sha256": "34f08b6c42f5d233d9dd2b18d1ddfd14ac8279ef0bf8c4c36ed949c1eaa82487",
+    "prior_validation_report_sha256": "6cc783eeee446e134e9583b3498bb50730f55b201890f1d1bf306b293921f2c6",
+    "scope": "The complete earlier candidate report is preserved below. Its 1,148 Node checks, 100 color checks, 35 JVM checks and 92 browser scenarios remain evidence for that original candidate. They are not added to the 25 final-APK rerun scenarios or described as newly rerun tests. Native production hashes and all APK entries outside the three label-bearing assets are unchanged.",
+    "node_rerun_for_ai_label_delta": false,
+    "color_audit_rerun_for_ai_label_delta": false,
+    "jvm_rerun_for_ai_label_delta": false,
+    "full_92_scenario_browser_regression_rerun": false,
+    "previous_candidate_verification": {
+      "schema": "roamind-release-verification/v1",
+      "release_date": "2026-12-06",
+      "version_name": "2.1.5-demo",
+      "version_code": 20105,
+      "base_commit": "5f6d922b21809fe40e2e9b01257e15563b5e12ce",
+      "apk": {
+        "filename": "ROAMIND-2.1.5-demo.apk",
+        "sha256": "34f08b6c42f5d233d9dd2b18d1ddfd14ac8279ef0bf8c4c36ed949c1eaa82487",
+        "bytes": 50774612,
+        "package": "cn.roamind.journal",
+        "min_sdk": 29,
+        "target_sdk": 36,
+        "launch_activity": "cn.roamind.journal.ClientActivity",
+        "signer_sha256": "15922ed2f52c82d880ca18cf33a8b1e8c2665c2b99af58ef47fcb2995cb0d91a",
+        "same_signer_as_2_1_4": true,
+        "signature_scheme": "v2",
+        "zipalign_verified": true,
+        "zip_crc_verified": true,
+        "zip_entry_names_unique": true
+      },
+      "assets": {
+        "count": 173,
+        "all_match_independent_source_assembly": true,
+        "all_match_extracted_files_after_final_browser_tests": true,
+        "client": {
+          "index.html": "6cb628c4ef10aa473a462b23b1599241c0a2a178cdd8e8fda4a031f5b919046e",
+          "client.js": "6e452f844ed56e1860d67a003583d046ca33c02aa68fed09c3870ed71261e1fe",
+          "client.css": "c2aede41672ae1b7cf68164ef7eda2ff7c962f41d459e034763a267101be0e9d",
+          "ai-persona.txt": "6f324a6658a31adc9b4e5552377c263713154ca2467a2875725405f1c90531a1"
+        },
+        "hashes": {
+          "brand/avatar-frog.png": {
+            "bytes": 11676,
+            "sha256": "df44edd13fc8a96f24421723cd769e86399f1b6534ae1f1f10a96c94894c678b"
+          },
+          "brand/nav-bell.webp": {
+            "bytes": 3388,
+            "sha256": "dde510604fc8212e3c663ed847bf731fd6217d8d8842ae61e3a03f352b64f6ac"
+          },
+          "brand/nav-case.webp": {
+            "bytes": 2646,
+            "sha256": "9d952564715af76c50eec3da2786a9bb9da359de18e6af7d02f085b268e01c16"
+          },
+          "brand/nav-journal.webp": {
+            "bytes": 2474,
+            "sha256": "1895a2bed99ce00927641d57752ec50212f46b6c0050ffebaa13a12c62c233b8"
+          },
+          "brand/nav-plus.webp": {
+            "bytes": 2144,
+            "sha256": "857e243fc0a6257f9747e66d38ec472a357a87eabd7d04a75f35cd3904cb6ca1"
+          },
+          "brand/roamind-mark.png": {
+            "bytes": 2887,
+            "sha256": "b1a7fefd5e6df6a2120239e448d52de8c97d091fc3591b2f5981093c24528d79"
+          },
+          "brand/roamind-wordmark.png": {
+            "bytes": 3684,
+            "sha256": "8c5ae2e921dd6c619f6e501154e4651f40fd72710c6212f784fcea56384825f9"
+          },
+          "brand/svc-car.webp": {
+            "bytes": 66706,
+            "sha256": "b6974133becd95e0b7423013d575071cabdbe9a235c30081f75e07ac77f874dc"
+          },
+          "brand/svc-room.webp": {
+            "bytes": 64724,
+            "sha256": "682b898e398f7e7cfd32ee9b376ecd797798ad28cf8e226967778f6634d05d72"
+          },
+          "brand/tour-poster-lake.webp": {
+            "bytes": 131132,
+            "sha256": "6534143a67163f6f13facf8dd3aecaebd3c2c1057ad596f80cdce128280d085d"
+          },
+          "brand/tour-poster-xizhou.webp": {
+            "bytes": 134484,
+            "sha256": "6ff0070f62d536a4480f6a3865daa70d83419fad08473d0d9d551969f64cdcd2"
+          },
+          "client/ai-persona.txt": {
+            "bytes": 7032,
+            "sha256": "6f324a6658a31adc9b4e5552377c263713154ca2467a2875725405f1c90531a1"
+          },
+          "client/art/ai.webp": {
+            "bytes": 2158,
+            "sha256": "d5b81de42ea0fdef64309df9f11c5a31aa93c17ec04f423fd91591c419ef2b36"
+          },
+          "client/art/approved-book.jpg": {
+            "bytes": 387028,
+            "sha256": "d707e17ba4ce1bb79e428160ab4b49756f4af9d8537295b9a886990c6f8e68ec"
+          },
+          "client/art/approved-home.jpg": {
+            "bytes": 321192,
+            "sha256": "2a89491f13154e6f98495effc2262edbf5dbcb8fc34b962883bca5dc2ccb8ed7"
+          },
+          "client/art/approved-map.jpg": {
+            "bytes": 465253,
+            "sha256": "e3e7b36d014f5f607507020742699697d7dea815b0ab65005c7e92bfd038c76a"
+          },
+          "client/art/bg.webp": {
+            "bytes": 9294,
+            "sha256": "b7f7dc64d50c212266c3b55d23f5ab0cb86780d4784244511e4c5c896ff057e8"
+          },
+          "client/art/bluevalley.webp": {
+            "bytes": 28640,
+            "sha256": "028501c92491ef61638a57de40d7149e1cc2b6a0175ab961d6b52e671cddd051"
+          },
+          "client/art/book-cover.webp": {
+            "bytes": 11040,
+            "sha256": "cd1ffeaf0d021969d78f7f7a019b496fa318bb192d02737f9fbee8b037b80ca3"
+          },
+          "client/art/book-stock.webp": {
+            "bytes": 256016,
+            "sha256": "6d281fd58b359aa1ebb18e7e26f1f549e63f45b18871558c30f90ea9cc641e75"
+          },
+          "client/art/brand-map.webp": {
+            "bytes": 5572,
+            "sha256": "93335cf87f53c23229baa1f3f2d5077a6b890250dfbec9afc67ed36dbc1e77c6"
+          },
+          "client/art/brand-mark.webp": {
+            "bytes": 1260,
+            "sha256": "ce19a52b04a7e7e38e0aaae8e90f0c460b89d130d695ced02e473616efd69d1f"
+          },
+          "client/art/brand.webp": {
+            "bytes": 5020,
+            "sha256": "d228ff24de986dab4392061c5d68c3d92d6e7fa8602f460323bb68f48f615923"
+          },
+          "client/art/brass-key.webp": {
+            "bytes": 4220,
+            "sha256": "c029769091a91d9c2eac18b77f1b40c32df72f22a8a14990720e0f916d7887cf"
+          },
+          "client/art/capture-camera.webp": {
+            "bytes": 1272,
+            "sha256": "d9532c9e3a99557f24808d23e0d3e105606a2d8d0fc24b6b61f61cd92e1cad8a"
+          },
+          "client/art/capture-picture.webp": {
+            "bytes": 1902,
+            "sha256": "c2804ea27e3c3b4f61ceafc1d20274a4367b076134b8d728a586068b4178ca39"
+          },
+          "client/art/capture-video.webp": {
+            "bytes": 1600,
+            "sha256": "bdfeb7cfae7a36e45708b28bcf4ddeb65301a8d471c5ab88efbb07e246266073"
+          },
+          "client/art/demo-bridge-live-first.webp": {
+            "bytes": 127062,
+            "sha256": "4cff1e740074b6a656938348dde4aecea2e4802bc2c3f45a454ad448f0a7c2dc"
+          },
+          "client/art/demo-bridge-live.mp4": {
+            "bytes": 468265,
+            "sha256": "f476987c140e2ce927a89dc900e2f94b7f1461b3d0848a7b3dd45ab55edd5154"
+          },
+          "client/art/demo-erhai-boat.webp": {
+            "bytes": 98152,
+            "sha256": "4ef0fe71a1cb0720a1c1f9d8e9509d4623ee3f32b93ee17cca276d4b4d02b0bb"
+          },
+          "client/art/demo-erhai-film-first.webp": {
+            "bytes": 42838,
+            "sha256": "6d11b09a9521485d7a72b1f9b55e3754b9d9e59c51cdb7e30d5a80aa19210761"
+          },
+          "client/art/demo-erhai-film.mp4": {
+            "bytes": 940229,
+            "sha256": "31d65724a5e5e6abdceda6da516117fbf12b1ed3e0f9375938bee205101d3335"
+          },
+          "client/art/demo-erhai-shore.webp": {
+            "bytes": 281812,
+            "sha256": "7114f253c8ae3146b86ba8d4df33fe401aa22f0aa48ac8a297d5497f7890aedf"
+          },
+          "client/art/demo-shore.wav": {
+            "bytes": 396978,
+            "sha256": "459a19e083d966f55a16209c1dfc73ac4c339ac2d55a64b7356ab5dc2727aa5c"
+          },
+          "client/art/demo-xizhou.webp": {
+            "bytes": 203884,
+            "sha256": "26e64d53b8e9ff02322213e875af24398d32f8a65bcc52b7080ca074c7c07f3e"
+          },
+          "client/art/demo-yunnan-birds.wav": {
+            "bytes": 432078,
+            "sha256": "cad154c98120c65fd99d884e3a9db1648101a83a53a9e25f7776e3e77dc65dfb"
+          },
+          "client/art/dock-body.webp": {
+            "bytes": 4994,
+            "sha256": "6d36b3984b497f76b7d30f895997fcee366cd1f91709fb5651bd8a1a149911fc"
+          },
+          "client/art/edition-botany.webp": {
+            "bytes": 455348,
+            "sha256": "249bd7400f43aae6a4e83cdf9c5986389f61c21ce2d9c422ac46a2ecff7c5d0b"
+          },
+          "client/art/edition-coast.webp": {
+            "bytes": 454182,
+            "sha256": "f998b3436723a96d17f04cc520f689339723d137186cddfbaf99f07aac294df3"
+          },
+          "client/art/edition-dune.webp": {
+            "bytes": 276208,
+            "sha256": "66ea7434bea93de08c37e6518f330580beb51fee4fb7bf72dd5f0420961232fc"
+          },
+          "client/art/edition-forest.webp": {
+            "bytes": 414862,
+            "sha256": "ce61f1ba0c575fb7ecba73bebf3fd30ee1a2259fb0683ba5aa6bf6f382138acc"
+          },
+          "client/art/edition-isle.webp": {
+            "bytes": 276930,
+            "sha256": "459fd989dc4d5f5f9fdf0077f85bd9a6d963e0fdcaba6521a86456737720fd5a"
+          },
+          "client/art/edition-lake.webp": {
+            "bytes": 276360,
+            "sha256": "b09591b6036c32951426cb63e115d584b72a1d5a4bf5e263df2a0e16187910e8"
+          },
+          "client/art/edition-market.webp": {
+            "bytes": 248186,
+            "sha256": "244b600ce581c296dba9e73b392f710b45e6cfc0c77dbb668718b7a79755ecaf"
+          },
+          "client/art/edition-rail.webp": {
+            "bytes": 348314,
+            "sha256": "881e75bcabbf25d87cc29358b07a3509578641eab2ff674b3522c3e60da704bc"
+          },
+          "client/art/edition-snow.webp": {
+            "bytes": 283324,
+            "sha256": "215a6894bdc2b59119ce1ed2d2b2e4a2780b3f0e7b7a2414b5955459fe069117"
+          },
+          "client/art/edition-town.webp": {
+            "bytes": 350238,
+            "sha256": "33a5b5a6acff2c3c36a61a38378efa6abc8bdd72709d758eb167ec782017b862"
+          },
+          "client/art/field-grid.webp": {
+            "bytes": 18116,
+            "sha256": "7c501a73d8a3c3357c4e7f98ffb003a97b4d637a90c5a3d40b414cd0e3148b13"
+          },
+          "client/art/field-lake.webp": {
+            "bytes": 115324,
+            "sha256": "b99c55fec0a9f9e41dd1dbf6e7ac1ba483cc1cfd7973de36b104ddbec39e9f39"
+          },
+          "client/art/field-plain.webp": {
+            "bytes": 27792,
+            "sha256": "0d9b532027007eaa5b38e0ee30bd63b4694d517726d58bc337cf0719b0a75133"
+          },
+          "client/art/field-ruled.webp": {
+            "bytes": 21934,
+            "sha256": "9d3535bd4e6b407bd7f5ec159eef4100535be737c83c1594e8278ea1903195bf"
+          },
+          "client/art/field-slip.webp": {
+            "bytes": 32232,
+            "sha256": "04099337480b95de92c414f2599c87b1acf15c0bb5cd8b24cde73fe6a8aed2c9"
+          },
+          "client/art/field-snow.webp": {
+            "bytes": 97484,
+            "sha256": "78d111e15d23acfee3e0ec7019d9e50a82ddba49b6fdf7e1bcb5423ce1ee2897"
+          },
+          "client/art/field-sprig.webp": {
+            "bytes": 64776,
+            "sha256": "6c001b03f32922b9e63ec603c14292d51b51151d95baf6d478a5aa5ec04f9d7c"
+          },
+          "client/art/field-town.webp": {
+            "bytes": 71876,
+            "sha256": "23bafa1152bbbc151f2ba7be3ecf889db69fde52aedd7c7fbf32bc98f66fff64"
+          },
+          "client/art/film-edge.webp": {
+            "bytes": 696,
+            "sha256": "42cd1d75ddc72ae0205c3348e6613818330acb1f8c07698b0e15f11c7c9bd39d"
+          },
+          "client/art/film-pocket.webp": {
+            "bytes": 46550,
+            "sha256": "80b72a2c4581018c98485e8c4ad91dc78d7c18e7547edde72ddc92cf05ae5a57"
+          },
+          "client/art/grain.webp": {
+            "bytes": 27628,
+            "sha256": "c83e21145470282e9eb30e23982dfa1580f9bc96dc5fa22057b47776e4e7df54"
+          },
+          "client/art/journal-town.webp": {
+            "bytes": 97840,
+            "sha256": "e4ac55bbc76bb1fe8f127efbf21fb255cfc359ac2f1d34907e5065c8cbfa096a"
+          },
+          "client/art/liveclip.mp4": {
+            "bytes": 388788,
+            "sha256": "9a980463fe309deb2a01ccf5e4541c0f26a157d981a3ed2349429fad53ae4fa8"
+          },
+          "client/art/movie.mp4": {
+            "bytes": 994691,
+            "sha256": "087a796db7cd969c27097b225040b2b9eed7cce788a4786aa99907f808ff5985"
+          },
+          "client/art/nav-bell.webp": {
+            "bytes": 3388,
+            "sha256": "dde510604fc8212e3c663ed847bf731fd6217d8d8842ae61e3a03f352b64f6ac"
+          },
+          "client/art/nav-case.webp": {
+            "bytes": 2646,
+            "sha256": "9d952564715af76c50eec3da2786a9bb9da359de18e6af7d02f085b268e01c16"
+          },
+          "client/art/nav-journal.webp": {
+            "bytes": 2474,
+            "sha256": "1895a2bed99ce00927641d57752ec50212f46b6c0050ffebaa13a12c62c233b8"
+          },
+          "client/art/nav-plus.webp": {
+            "bytes": 2144,
+            "sha256": "857e243fc0a6257f9747e66d38ec472a357a87eabd7d04a75f35cd3904cb6ca1"
+          },
+          "client/art/paper-pinned.webp": {
+            "bytes": 52724,
+            "sha256": "7fcb1a2b64188cb06c62fb5ad437b763d3403cc48feb2f020e552789494701c9"
+          },
+          "client/art/paper.webp": {
+            "bytes": 17630,
+            "sha256": "71361bc19934f93172511a723aaeac1168516f7e0013f83b93dccadc2a54d25c"
+          },
+          "client/art/profile.webp": {
+            "bytes": 2106,
+            "sha256": "3cf1305265c4c06e2b7ea8365d0c62d46be9eab81956ad91a797afd7fa097fdb"
+          },
+          "client/art/recorder.webp": {
+            "bytes": 47024,
+            "sha256": "4b01067ce7d63ee2ef5eb18b0ba84dc252121ad803fef7f71edc3c4e5158c0ad"
+          },
+          "client/art/shaxi.webp": {
+            "bytes": 35590,
+            "sha256": "ddce8f447402687e18598658e0b40760c25571f1e26cbba302a418d7571f471d"
+          },
+          "client/art/snowpeak.webp": {
+            "bytes": 123214,
+            "sha256": "03f50eae341fc0e35c645d76c311f5002b99e59d9ee9803060f75ab6e60c0dd5"
+          },
+          "client/art/street.webp": {
+            "bytes": 46700,
+            "sha256": "85b30929395194c666a599b59b6c84ed2cfbd65bbd90d6a7579dfe4216e3adeb"
+          },
+          "client/art/sunset.webp": {
+            "bytes": 70542,
+            "sha256": "d626a8d7bd7fc50ea8afcfe832acdd661b69f6e1117c143cd6592791bfafe777"
+          },
+          "client/art/svc-alley.webp": {
+            "bytes": 144140,
+            "sha256": "0f71c12a8834f3e07925da4eb6c1aa2f9762ffedafc8b2e4a8e279b30fd5a118"
+          },
+          "client/art/svc-atelier.mp4": {
+            "bytes": 462861,
+            "sha256": "42c4665e4240f46c9fd2d5e4dbb0372a803703865d36454a4ea72283039d0aa0"
+          },
+          "client/art/svc-camera.webp": {
+            "bytes": 75068,
+            "sha256": "33b981677e1fb23d18fa546e65e083fe7883fa749c875e0f043d31eaee436cdb"
+          },
+          "client/art/svc-car.webp": {
+            "bytes": 66706,
+            "sha256": "b6974133becd95e0b7423013d575071cabdbe9a235c30081f75e07ac77f874dc"
+          },
+          "client/art/svc-guide.webp": {
+            "bytes": 59520,
+            "sha256": "3395184afd9e9a15acb082c343e116d2d6df987346fcaf0ba8410827032d53d2"
+          },
+          "client/art/svc-hair.webp": {
+            "bytes": 65744,
+            "sha256": "a30191229cf66867a7d76fba653f4c8f9c4347613950be6cf5fe3831b5dbaa5d"
+          },
+          "client/art/svc-indigo.webp": {
+            "bytes": 65262,
+            "sha256": "cb5cce1d6cf8224bd5a4bfa94dabe7a9868c27cf5e7a5328e4f190458be38eec"
+          },
+          "client/art/svc-makeup.webp": {
+            "bytes": 32800,
+            "sha256": "81c571f784231d6650df0458005a8e48b55bada0535713b7ccfa364d3af81b97"
+          },
+          "client/art/svc-path.webp": {
+            "bytes": 35280,
+            "sha256": "1647b621f4a7fef643686460b6b4435446b585dde6503059ed036f4a9dca428c"
+          },
+          "client/art/svc-photo.webp": {
+            "bytes": 45704,
+            "sha256": "cf2d3d15c33d4ea1172e77718745b87e320e1e977f408b72d71face8e46dcd68"
+          },
+          "client/art/svc-portrait.webp": {
+            "bytes": 63186,
+            "sha256": "5b1d6099b46a0872a74c2525d47b190b00e9cd8d2e749ae170289b14e7b6725a"
+          },
+          "client/art/svc-room.webp": {
+            "bytes": 64724,
+            "sha256": "682b898e398f7e7cfd32ee9b376ecd797798ad28cf8e226967778f6634d05d72"
+          },
+          "client/art/svc-train.webp": {
+            "bytes": 25164,
+            "sha256": "9f36ea18fc55b77fa2e803aa8140e52f73193ba28c42808d6adbcee58cd6af40"
+          },
+          "client/art/terrain.webp": {
+            "bytes": 229182,
+            "sha256": "8afac7b8f09c723af67983d9bb44a89dc6c4ab327bdeff28aee34e7693558b99"
+          },
+          "client/art/tour-poster-lake.webp": {
+            "bytes": 131132,
+            "sha256": "6534143a67163f6f13facf8dd3aecaebd3c2c1057ad596f80cdce128280d085d"
+          },
+          "client/art/tour-poster-snow.webp": {
+            "bytes": 107248,
+            "sha256": "5de82d3c88d77be2c26e6211ac19c170057e993fafa488b0c3fcecf449e766e4"
+          },
+          "client/art/tour-poster-town.webp": {
+            "bytes": 167588,
+            "sha256": "23a480d938c52169217396717d4b247d13a0ad18e6cf3bdc1140938245247efd"
+          },
+          "client/art/tour-poster-xizhou.webp": {
+            "bytes": 134484,
+            "sha256": "6ff0070f62d536a4480f6a3865daa70d83419fad08473d0d9d551969f64cdcd2"
+          },
+          "client/art/tourphoto.webp": {
+            "bytes": 154506,
+            "sha256": "a394509d53e5620010743f56e74b9cdf0adf5e178a74536ae7f2a7107653f3fe"
+          },
+          "client/art/townclip.mp4": {
+            "bytes": 406878,
+            "sha256": "7363842a28183d13e56e36fd8935a8161e0ced11f33938e6d53be94e3412a387"
+          },
+          "client/art/voice.m4a": {
+            "bytes": 318650,
+            "sha256": "e5b082158fae9391fe901efb8c585becc0d35e0604857206947791088e223fd9"
+          },
+          "client/art/weekend-live.webp": {
+            "bytes": 61058,
+            "sha256": "28bf8aff5bfba5a06034b4498b5168c81fc2c5b477f1571d0139e7bc0af3e334"
+          },
+          "client/art/xy-shaxi-photo.jpg": {
+            "bytes": 58841,
+            "sha256": "81f9e7751c7f50ee061659dbbdfa4c2bd16f5fd9738fa46d38e787e41a4cdce4"
+          },
+          "client/art/xy-valley-film.mp4": {
+            "bytes": 236555,
+            "sha256": "a596ff904e861fca03ea33c22a238b16dbd0ae23c50d099747ea64426efa275f"
+          },
+          "client/art/xy-valley-poster.jpg": {
+            "bytes": 56886,
+            "sha256": "6e9591ebff69e229bc7b9dcd30c715f7413e932f698dd088febb0630a5645d62"
+          },
+          "client/client.css": {
+            "bytes": 425349,
+            "sha256": "c2aede41672ae1b7cf68164ef7eda2ff7c962f41d459e034763a267101be0e9d"
+          },
+          "client/client.js": {
+            "bytes": 868406,
+            "sha256": "6e452f844ed56e1860d67a003583d046ca33c02aa68fed09c3870ed71261e1fe"
+          },
+          "client/credit-links.json": {
+            "bytes": 552,
+            "sha256": "55e96dd15b9f6392567c217ad24dc2d59df7d19cbf9849549bc2f0e198797b11"
+          },
+          "client/credits.html": {
+            "bytes": 3826,
+            "sha256": "67472f3f0cee90158f7b3ddc2df9272aa64428b50336c13e958fb59da295bdd3"
+          },
+          "client/fonts/SourceHanSansCN-Bold.ttf": {
+            "bytes": 10174460,
+            "sha256": "292e3d3b8a3dd2430b15a778ea9c16bdb242db438c07557910df285e439c6cdd"
+          },
+          "client/fonts/SourceHanSansCN-Regular.ttf": {
+            "bytes": 10397552,
+            "sha256": "fd056e3dc836106a41b0f565dfc89e05fcc4abd3a1b26b5d80fa3dc59950ae41"
+          },
+          "client/index.html": {
+            "bytes": 10042,
+            "sha256": "6cb628c4ef10aa473a462b23b1599241c0a2a178cdd8e8fda4a031f5b919046e"
+          },
+          "client/startup.js": {
+            "bytes": 4119,
+            "sha256": "d79bda24c3e1dca6982147c1f1f5079031f102daf7542c26d3054cbd3036c954"
+          },
+          "client/visitor-context.js": {
+            "bytes": 7017,
+            "sha256": "d9618af8685ba33ec6f3665bd8ae33b11653a06931c845ba52708ebca28608ed"
+          },
+          "credits/materials.txt": {
+            "bytes": 21630,
+            "sha256": "1f1770b80498f333a45d966ceef8b1ac4e26c00191134782101143e3b330a94b"
+          },
+          "example/book.json": {
+            "bytes": 2797,
+            "sha256": "45728134bc2fe9c545ae3a468c9515466b9fe0d057fdb7addb9fb5d1c8dda4d4"
+          },
+          "fonts/LongCang-Regular.ttf": {
+            "bytes": 5162508,
+            "sha256": "e5bf2c3f24ef2327c6f136d8f73e2f9dfdf44896fdbeb35a9515f44777bb91bc"
+          },
+          "fonts/OFL-LongCang.txt": {
+            "bytes": 4483,
+            "sha256": "98e35ae1e3a953dfdaa2c40fb1face14b37088ed074daeab03e80dcb5fefa2bd"
+          },
+          "fonts/OFL-SourceHan.txt": {
+            "bytes": 4476,
+            "sha256": "3151938f69ed4cc423e8de4132ff1bdf976a509f9e5983ff6df404b1d3644afd"
+          },
+          "fonts/SourceHanSansCN-Regular.ttf": {
+            "bytes": 10397552,
+            "sha256": "fd056e3dc836106a41b0f565dfc89e05fcc4abd3a1b26b5d80fa3dc59950ae41"
+          },
+          "images/avatar-frog.svg": {
+            "bytes": 1075,
+            "sha256": "fb502e096cc7e96ab02bda39532e0e051a8f9d0da85d13176dcc786afa69b87f"
+          },
+          "images/erhai.jpg": {
+            "bytes": 302288,
+            "sha256": "5beff429db060437a57ec8ece7f85774973c0572b20054c6769979d81fd8f1ec"
+          },
+          "images/mood/blue-evening.jpg": {
+            "bytes": 266432,
+            "sha256": "6c9f29eb15e42799f68d6ba9705b080c6555e6ef2f222d56fa21361370e77176"
+          },
+          "images/mood/coffee-morning.jpg": {
+            "bytes": 248533,
+            "sha256": "e16ba3e6efc590de28b1cde84c5aa3f246d2113d1ec46587d12b53e749b9b59e"
+          },
+          "images/mood/credits.json": {
+            "bytes": 6703,
+            "sha256": "dd6853bc25cd2ec1c8243b9c5f523608a0b5593a83fa2149c5f684269172d6af"
+          },
+          "images/mood/night-walk.jpg": {
+            "bytes": 111452,
+            "sha256": "249877e5a3b06920d2fae7ded43ce482806caa4dac04e5481eacd6788f3f5aef"
+          },
+          "images/mood/rain-train.jpg": {
+            "bytes": 156617,
+            "sha256": "ebeb93caf5685341a0e45bf92a799517a372517325489b503d8c01e5298cae24"
+          },
+          "images/mood/sunlit-room.jpg": {
+            "bytes": 268367,
+            "sha256": "0020c9d9e7bf7c01291023d2f5f0f384fa969faf6b7174dc5981be3d1b94e860"
+          },
+          "images/mood/windy-path.jpg": {
+            "bytes": 202919,
+            "sha256": "1bcb95a8b044f22f321d7f0c914ae231fd53aab6d49f8d2e257b3f5433d5620f"
+          },
+          "images/roamind/credits.json": {
+            "bytes": 980,
+            "sha256": "5f358040561459cc9f8b20a77eeed559a06b2d4dc8812c36893d637f6a18518b"
+          },
+          "images/roamind/meili-golden-cutout.png": {
+            "bytes": 1117737,
+            "sha256": "0ae37f255571dda5c28947cb716e2978f19a65627b73071fa5884eab69dff3d8"
+          },
+          "images/roamind/meili-golden-cutout.webp": {
+            "bytes": 175898,
+            "sha256": "13d50f09c42a40b565a83be7d21ffa1d0238715fec786d057b5fe80df024b26c"
+          },
+          "images/roamind/meili-golden-photo.jpg": {
+            "bytes": 492253,
+            "sha256": "030944d7b0cbf66f45461681b65945586f910b82debad01294a355e7563a374f"
+          },
+          "images/v12/photo-credits.json": {
+            "bytes": 3642,
+            "sha256": "c92c524651850b424db7bea139381c4f9d6a07be13ad5bcb6bcc0c5b08a0a233"
+          },
+          "images/v12/songzanlin-monastery.jpg": {
+            "bytes": 171398,
+            "sha256": "77a96f09731aa0402827a1f740f834aa876152627228e421793aeeec8d7386bb"
+          },
+          "images/v12/yuanyang-terraces.jpg": {
+            "bytes": 222431,
+            "sha256": "7731b2d2be375257cfa452aed72ad8965d9f7875a0d5b58fc8b3d22d5ffd19ae"
+          },
+          "images/v12/yulong-snow-mountain.jpg": {
+            "bytes": 398262,
+            "sha256": "1c58bdbfeae25b56d5afac1aa6b50cdb4761f9a0c14c2f62bf5b92674ac408ba"
+          },
+          "images/v13/blue-moon-valley.jpg": {
+            "bytes": 1105585,
+            "sha256": "7961dc726a5878018c6952cb097de79093e415a496193dab386190f2ddc919b8"
+          },
+          "images/v13/photo-credits.json": {
+            "bytes": 3062,
+            "sha256": "94253e9e5ec0bef0fc5cd7b76bf1662c1ea93662d60389a815a962ec2a664460"
+          },
+          "images/v13/shaxi-old-town.jpg": {
+            "bytes": 262223,
+            "sha256": "59ca38cd2bad34931464f1733e2bd9c7aaf8fb870030b3b74b20b29375dfdeaa"
+          },
+          "images/visual/README.md": {
+            "bytes": 1512,
+            "sha256": "52f7806697331af8b2ac73511996dfe3613566ad25d98a1eaacf5c0e312d5370"
+          },
+          "images/visual/notebook-ink.png": {
+            "bytes": 572346,
+            "sha256": "3c32dfa6c8d4c4d00f86a6d8522fdb1b3babfdaa8152eff7a6bb780b6ebca3b3"
+          },
+          "images/visual/torn-paper.jpg": {
+            "bytes": 346623,
+            "sha256": "89fd9557b14aebd69c8cad9efdbc1d526bd9851076cc89ae2361590b265c78c9"
+          },
+          "journal/audio-1.wav": {
+            "bytes": 432078,
+            "sha256": "cad154c98120c65fd99d884e3a9db1648101a83a53a9e25f7776e3e77dc65dfb"
+          },
+          "journal/clip-0.mp4": {
+            "bytes": 940229,
+            "sha256": "31d65724a5e5e6abdceda6da516117fbf12b1ed3e0f9375938bee205101d3335"
+          },
+          "journal/clip-2.mp4": {
+            "bytes": 468265,
+            "sha256": "f476987c140e2ce927a89dc900e2f94b7f1461b3d0848a7b3dd45ab55edd5154"
+          },
+          "journal/cover.jpg": {
+            "bytes": 240885,
+            "sha256": "cbdfc1f80f69f4d99266782cb48c4cb4c6e7471658db2189f9f3d49a8571dc7e"
+          },
+          "journal/credits.html": {
+            "bytes": 3826,
+            "sha256": "67472f3f0cee90158f7b3ddc2df9272aa64428b50336c13e958fb59da295bdd3"
+          },
+          "journal/edition.json": {
+            "bytes": 3934,
+            "sha256": "33ca9f3dff4c637b3a3f026ef3803d26d3745337636442297533b85473182999"
+          },
+          "journal/overlay-0.png": {
+            "bytes": 137530,
+            "sha256": "404e5102ce471b188c0fbe1974605c13e77c25fc762ffa3970d44efe63afdbb7"
+          },
+          "journal/overlay-2.png": {
+            "bytes": 425931,
+            "sha256": "82f4ed44d316803a9d1563321642a8f08a0d3728babe8522f2a4b5e30dbf3757"
+          },
+          "journal/page-0.jpg": {
+            "bytes": 158336,
+            "sha256": "a102433678f568cb9381d83809bae2b9b2d26a3d05ec8d32adb248781e9dd8c2"
+          },
+          "journal/page-1.jpg": {
+            "bytes": 168015,
+            "sha256": "251e5dd6fdeeb48e350b0be1ec43c214071e1bdad30d1652f183adfdbff72f76"
+          },
+          "journal/page-2.jpg": {
+            "bytes": 204504,
+            "sha256": "d1c972ba518bc57617a669945c499fc454be52bac23443b600db82a4607b8b4a"
+          },
+          "journal/page-3.jpg": {
+            "bytes": 136024,
+            "sha256": "aab9f2ffeb973779eaeab630355612bee22596411db88660591c1b38be665b82"
+          },
+          "journal/page-4.jpg": {
+            "bytes": 195668,
+            "sha256": "987e68ffc6132c6f6e66034707a33229dfad6d9036753fe3a9f6ed94fdfdfec9"
+          },
+          "journal/shore.webp": {
+            "bytes": 42838,
+            "sha256": "6d11b09a9521485d7a72b1f9b55e3754b9d9e59c51cdb7e30d5a80aa19210761"
+          },
+          "textures/SCANNED-PAPER.md": {
+            "bytes": 1594,
+            "sha256": "13d59807c27481c55fcb0da3a6beb96d13b3c9796e4f2c1bad6df7e5f85822b6"
+          },
+          "textures/paper-creases.svg": {
+            "bytes": 1117,
+            "sha256": "c2514b7de2b3b214b77db85d0198240726f2e4f91a2f85caed52a46039903148"
+          },
+          "textures/paper-edge-fresh.svg": {
+            "bytes": 650,
+            "sha256": "35f9380c682ecce3f4ca6063eb51222c40882a51efaa4fc8ce760fc73b1dd7f6"
+          },
+          "textures/paper-edge-worn.svg": {
+            "bytes": 892,
+            "sha256": "61545dd31bc2acfa35e732cf0c0bbc34ffb5654b0dd3f5215e7ae9988dbad626"
+          },
+          "textures/paper-fibers.svg": {
+            "bytes": 2094,
+            "sha256": "f8032807fd2063de5c1dfb43ca3b1df4c34e1a4c2ece732f45db4e775e861568"
+          },
+          "textures/paper-scan-edge-fresh.png": {
+            "bytes": 3193,
+            "sha256": "09ef6f2edcfa44ad331456ed98c2f49830379126f47a756ea09491b540d547cc"
+          },
+          "textures/paper-scan-edge-worn.png": {
+            "bytes": 2918,
+            "sha256": "05066e660cc0ed852f9d610d726c09f11de46f26c74345e8493e501871d56a9d"
+          },
+          "textures/paper-scan-grain-mobile.jpg": {
+            "bytes": 27178,
+            "sha256": "770eee0c9982a76c95c5c667cd1e67510ba9c06d3ec7b5042f9d3ed4623dd410"
+          },
+          "textures/paper-scan-grain.jpg": {
+            "bytes": 115526,
+            "sha256": "f6f397d388d43c288c76e674e0daec02b44670a32ffb60bcc3089cb6b834ac7b"
+          },
+          "textures/paper-scan-handled.jpg": {
+            "bytes": 20127,
+            "sha256": "bf3996dc43fb23fce2ce4936a87f1f9ba2325706be9c4857e3b8144f45bc7159"
+          },
+          "textures/tape-scan.png": {
+            "bytes": 25295,
+            "sha256": "d711adfa248eadbde967a0d0bb42cd66905f954474c58f07e236152c1da00390"
+          },
+          "travel-icons/bell.png": {
+            "bytes": 7473,
+            "sha256": "f78f0cfa42102c498381c29b4ff53714ab057c9e5d19c393ec6c30af03404747"
+          },
+          "travel-icons/book.png": {
+            "bytes": 7220,
+            "sha256": "223f3ef63bbc7ddb5eb2f7f1e9ca33bf7e5e1d7cd3ad7477d637e42a394d9bf5"
+          },
+          "travel-icons/calendar.png": {
+            "bytes": 6073,
+            "sha256": "252e6b6eb4ea73f344327e6e94a9e7a3d335a15e2a5da34c518656c285eb0d8f"
+          },
+          "travel-icons/compass.png": {
+            "bytes": 7504,
+            "sha256": "61aa8a8e5c182cfd3c032731d3685c6b3ba0e256eb87e2a81d6f07ebbf4223b1"
+          },
+          "travel-icons/house.png": {
+            "bytes": 8974,
+            "sha256": "0fef75361aa975ea4852081f203cefa09d795736a673e41ce010c402dae5ee43"
+          },
+          "travel-icons/lake.png": {
+            "bytes": 7462,
+            "sha256": "24cf1250b145df742bf4e0ed40b850105c5b773c034daf68e25410c0caeecdf4"
+          },
+          "travel-icons/lantern.png": {
+            "bytes": 5141,
+            "sha256": "89c1a8ca050c34042bb95ebf598997b18ff5e12213a6f95d5ab0f53735a79370"
+          },
+          "travel-icons/map.png": {
+            "bytes": 6830,
+            "sha256": "0dff3c20eafda4a28fafd146e3e446f5dd8169690016f615027fac1c7582e483"
+          },
+          "travel-icons/moments.png": {
+            "bytes": 7585,
+            "sha256": "d0717a09c4ac45fe64356b533cfc19540d57102e1563359ffdac63580cbce197"
+          },
+          "travel-icons/mountain.png": {
+            "bytes": 6734,
+            "sha256": "7b4a29d86f648b42c33fc6e51449cae5b060dae25e3d203650483c71dcbf9c73"
+          },
+          "travel-icons/suitcase.png": {
+            "bytes": 5724,
+            "sha256": "a0afd0fb815e537e841ec500e8e48236c64b18e4e05f654ffc68fd95db3ef921"
+          },
+          "travel-icons/van.png": {
+            "bytes": 7097,
+            "sha256": "6ace1500e93f47d4ce3e95291ca276649c4ba0db10b3bfc77f262098350a16cd"
+          }
+        }
+      },
+      "node_tests": {
+        "command": "npm test",
+        "passed": 1148,
+        "failed": 0,
+        "skipped": 0,
+        "log_sha256": "8f1abfcaafe3645981f3890d13a1cbddf99ca3b096febd57758264f17b07ae00"
+      },
+      "color_audit": {
+        "command": "npm run ui:audit",
+        "passed": 100,
+        "total": 100,
+        "generated_assets_match_tokens": true,
+        "report_sha256": "f545f477d4b3ffe328b0b299035e3e0c13ec418b4a4757b859cca7fa7ace9d81"
+      },
+      "native": {
+        "production_java_files_freshly_compiled": 49,
+        "jvm_passed": 35,
+        "jvm_failed": 0,
+        "jvm_commands": [
+          "node android/qa/startup-session.mjs",
+          "node android/qa/model-transport.mjs"
+        ],
+        "actual_dex_method_references": 3599,
+        "api29_java_references_checked": 433,
+        "api29_java_unsupported": 0,
+        "api29_java_unresolved": 0,
+        "compiler_bootstrap_types": [],
+        "source_hashes": {
+          "android/app/src/main/java/cn/roamind/journal/ArchiveViews.java": "f0be333bbf1a1befd9bec968a8131849932f4f9f9a3e4850baeeadce213f776d",
+          "android/app/src/main/java/cn/roamind/journal/BookRoute.java": "66700e50770fa3204d8565de65359bc0cf223781a56289a38b8c68d60eb8296a",
+          "android/app/src/main/java/cn/roamind/journal/BookStore.java": "5b94f80e4778b475861c94435573f60ccfd06064dd105b93c0184d40e29ee221",
+          "android/app/src/main/java/cn/roamind/journal/CatalogueCover.java": "a8695bc79b4edd613490cdab328580830f5e78824f5607b0678ce41ccfe21bb4",
+          "android/app/src/main/java/cn/roamind/journal/ChatHistory.java": "497ed1bdfe2fc0d96e9bca7bbc7e5c93ce7072996c7b7cafb520e819bfd171f8",
+          "android/app/src/main/java/cn/roamind/journal/ClientActivity.java": "864ce500019446663dfbaf414194c7557506524caa9a7c29af05cbd9896fb384",
+          "android/app/src/main/java/cn/roamind/journal/ClientAuthState.java": "905835ea6ef747b2cd6b51009233db025a3e942923e119129a13a3f7385da30a",
+          "android/app/src/main/java/cn/roamind/journal/CompanionContext.java": "703b459aed3c5d442176568d5649574905b3ddcd635243c48c39ac92fb3ab142",
+          "android/app/src/main/java/cn/roamind/journal/CompanionTransport.java": "e0bcf7d105074bf1c91677bd837357195beb4e4884f6ea2cc145f8b6bb0ad30e",
+          "android/app/src/main/java/cn/roamind/journal/DeviceCompanion.java": "7441a86503394c092c7d5c9b5d99c6693c83fb5a67b6e55054bf4f78d035c975",
+          "android/app/src/main/java/cn/roamind/journal/FeaturedJournal.java": "90cc8d896e3c2f38540b210f4b72e9956b649c0827c1367735923b5282d43927",
+          "android/app/src/main/java/cn/roamind/journal/Gateway.java": "656511e7167f295a1e2fbab8fa983997c631aef2dcf379a4af8011abaa84df82",
+          "android/app/src/main/java/cn/roamind/journal/InteriorChevron.java": "28aac651a3c595fc999f5e4a8ce0b231f443b483ca7bfe5abdd18362caf00567",
+          "android/app/src/main/java/cn/roamind/journal/InteriorDialog.java": "503010c223fcd75ea18611e6770bd039a34a42cecc475b54919d2306bb75d87a",
+          "android/app/src/main/java/cn/roamind/journal/JournalDock.java": "2b8335cbda735312f0e6a5ddf12a2bf74dfbc211d3c5967efa63394ade39ea28",
+          "android/app/src/main/java/cn/roamind/journal/JournalMedia.java": "6a2d07df31ac070888eb0747eea19525a4d0472a39656d6fd25c058d724f8361",
+          "android/app/src/main/java/cn/roamind/journal/JournalOffers.java": "8cb1789b48165ae7ca201b5b5c37c745e8c3993656172e96d44d6777e00e7d82",
+          "android/app/src/main/java/cn/roamind/journal/JournalReader.java": "38aed89bafc7b3905444b41dcf768d8d9a21d676a3a77c643cde9b8e28a44dce",
+          "android/app/src/main/java/cn/roamind/journal/JourneyDesk.java": "595ca0444516756a2cf9fb8cce43853398ae8c78b16179aa1c654e1888c76a8c",
+          "android/app/src/main/java/cn/roamind/journal/Json.java": "24cebf52c730eeb729cd81de2a84e82d5d3d0f3bfee79331ee7ca0a19738c2be",
+          "android/app/src/main/java/cn/roamind/journal/LocalItinerary.java": "02e8c10386ce48e73bed7e033587e226c8afb3b58250142bfe1fbe04e5bf6209",
+          "android/app/src/main/java/cn/roamind/journal/MainActivity.java": "a4b8ef361d9009bc9e78f6d9f916ea06b6c14b97ea64b6a59d14157746093db9",
+          "android/app/src/main/java/cn/roamind/journal/MediaViewer.java": "598b3abcedbe74febf1e787ed781ffb354d5a7a3cf3d5b2b98533064a27978f9",
+          "android/app/src/main/java/cn/roamind/journal/ModelJobs.java": "e2c10870696e7b24817556d324bcbbebffacd0c47069a8a7e5bb2fb9e6d39237",
+          "android/app/src/main/java/cn/roamind/journal/ModelPanel.java": "d826a9043b9bb91cfe2781feafb0e0dde5e4e0aad252dbae04fd9620d8ca0266",
+          "android/app/src/main/java/cn/roamind/journal/ModelStreams.java": "a292aa98c640ddd52f06801bb0c1234df0fe55698236cfe1ba7f19b8cb72d2ec",
+          "android/app/src/main/java/cn/roamind/journal/MomentShare.java": "e792ad16fc7f056197c6497ba8ae72143ad59656339c2cc0c9d551073c328910",
+          "android/app/src/main/java/cn/roamind/journal/MultiMomentShare.java": "0a854c16573ab8f2a90bb6f4d10861f3b05dd2315fd61f7af91e529bf0eb36d4",
+          "android/app/src/main/java/cn/roamind/journal/NativeBooks.java": "bbb8c37e284b509c83fcd387e2262bd955d0b4316ff10706fe977fc09621038e",
+          "android/app/src/main/java/cn/roamind/journal/NativeCalendar.java": "b3154f47c688fba7e574480de1fbf763c8a54bd0a74a0c2966bd9d46f6908e0c",
+          "android/app/src/main/java/cn/roamind/journal/NativeExample.java": "eb9fa79bbc7d39e441d558c0b61208ce76fa5d6c437a974020c540506cae3c10",
+          "android/app/src/main/java/cn/roamind/journal/NativeOrders.java": "7f85593cc9fa8c4d5dba4d05ca1706e377a7e7f7f621c3d0db62d2f0c5440093",
+          "android/app/src/main/java/cn/roamind/journal/NativePlan.java": "18d7c0021d657fb8e5a926deafc63bd5293777fb61491a09a2fb5cd32f68b995",
+          "android/app/src/main/java/cn/roamind/journal/NativeServices.java": "7daa2753ba565178e54b548d08d4c3d5aa5a7bb00c6774e583e238d78ab5e150",
+          "android/app/src/main/java/cn/roamind/journal/NativeTravel.java": "0db4a245eae6d2bd5444e2b9ee9e55659c629a32fb02c25b939c8b628509f73d",
+          "android/app/src/main/java/cn/roamind/journal/NativeTravelPhoto.java": "4d2f98101bc45472b5995ef92c8690a6c45a0450712212b8c2e1d4a12ca464fb",
+          "android/app/src/main/java/cn/roamind/journal/NativeVideoPoster.java": "8acd687c500762475ffade0ae2f871303959915e99af2ca54d4eb4424711c34f",
+          "android/app/src/main/java/cn/roamind/journal/NativeWall.java": "dd5e9446368d4aafa1620c3cbd343d38e6c5d827180097eb2fa8090dfd3f449b",
+          "android/app/src/main/java/cn/roamind/journal/PrivacyPanel.java": "53a6665754689a7e4f941c2d696cafc9aa5d763636d2ab6f7805a1ef5abd569e",
+          "android/app/src/main/java/cn/roamind/journal/PrivateFileProvider.java": "27b3c6672bc28502fae6520f607717c0f22642f3bccf5b7d9b785e50fad2f2c1",
+          "android/app/src/main/java/cn/roamind/journal/PrivateVideoCapture.java": "32313de9262284bd82689be07c4b703051f1488ddbd032d93a8996967bba94df",
+          "android/app/src/main/java/cn/roamind/journal/Session.java": "34884d2d71f39e027d544990e78596ecd5782e9528595011fea07aabd47c5e5d",
+          "android/app/src/main/java/cn/roamind/journal/StartupCover.java": "9faf927a9d0862e3bd9fbeea6831acade260a6449dd9a64bb1903c16a0114e2b",
+          "android/app/src/main/java/cn/roamind/journal/StartupPlatform.java": "a6c1ed02091d31543c4eb7788420628702dee325bb17b7eb4e6a03660e31ba55",
+          "android/app/src/main/java/cn/roamind/journal/StartupState.java": "94a74e36f6918db32e3c93201d85e0011b23240c7b5073265d896422909f8bd9",
+          "android/app/src/main/java/cn/roamind/journal/Store.java": "558bb1a9be320c3be757cd88642688132f262dd7de08bd9afcfcde258a7f46b0",
+          "android/app/src/main/java/cn/roamind/journal/Sync.java": "ac1cc1ff46331567e22493ce70040287ca29754608af76cb4d540de4d84b3234",
+          "android/app/src/main/java/cn/roamind/journal/ToolIcon.java": "4087b90465b2c950ac79815b9d8116676b91221adc7664fa85a58da8b9a2b61c",
+          "android/app/src/main/java/cn/roamind/journal/WindowBack.java": "13d4c2f9e5657a4665fc32e5700121517528ec88006c7c7b9288d664b6999956",
+          "android/app/src/main/AndroidManifest.xml": "3f678a97c1d576edbd928a1962245a392ea06ef11c10a7cf4ecfb91494e0838e",
+          "android/app/src/main/res/values/styles.xml": "93e9b16903d0661f86b93b54b00703059758d026e8ec611053a10bee16fd317a",
+          "android/app/src/main/res/values-night/styles.xml": "42abfe1d0549532be4c9ea2b530fbb9e146ee4e5960467b11ec71cdede8889cb",
+          "android/app/src/main/res/values-night-v31/styles.xml": "983acdce2eec4962d3defdb46c59b99e8e8b53a56798fc053a92b6b0f6540d46",
+          "android/app/src/main/res/values-v31/styles.xml": "983acdce2eec4962d3defdb46c59b99e8e8b53a56798fc053a92b6b0f6540d46"
+        },
+        "report_sha256": "341750580ef1f42ae7bf629921f2c1f35c623018c439566ae5b3a10e04386017",
+        "device_runtime_tested": false
+      },
+      "final_apk_browser": {
+        "passed": 92,
+        "total": 92,
+        "unexpected_page_errors": 0,
+        "expected_injected_errors": 1,
+        "suites": [
+          {
+            "name": "guest",
+            "test": "tests/guest-entry.browser.cjs",
+            "test_sha256": "ab2299b552124c00576c7b835c5ca9e3f810f64b2469015991dc8ef2dacaa743",
+            "passed": 13,
+            "total": 13,
+            "unexpected_page_errors": 0,
+            "expected_injected_errors": [],
+            "report_sha256": "6bfc6c12703cc50b5f2013cca37c72de5b9fe2cae535ac4e847e59cfb7dcfa17",
+            "scenarios": [
+              "cold-start-introduces-product-without-login-or-private-capabilities",
+              "guest-can-browse-examples-and-return-without-login",
+              "record-login-cancel-and-system-back-preserve-browsing",
+              "failed-login-keeps-intent-and-success-resumes-record-only-once",
+              "late-login-success-after-cancel-cannot-switch-origin-or-resume",
+              "auth-commit-failure-restores-login-controls-without-losing-intent",
+              "guest-ai-draft-survives-cancel-and-origin-switch-without-model-send",
+              "logout-preview-never-displays-retained-private-data",
+              "write-entries-request-specific-intents-and-resume-the-original-editor",
+              "public-cold-share-skips-intro-and-login-copy-reopens-without-saving",
+              "invalid-and-retired-public-shares-show-safe-errors-and-release-startup-once",
+              "service-login-cancel-ignores-late-auth-and-keeps-browsing",
+              "web-preview-isolates-storage-idb-events-and-restores-private-space-after-login"
+            ]
+          },
+          {
+            "name": "startup",
+            "test": "tests/startup.browser.cjs",
+            "test_sha256": "f1ab883b43c9a1a7acbcf514c4673187050487b268e6e3f531ce240cd7453356",
+            "passed": 6,
+            "total": 6,
+            "unexpected_page_errors": 0,
+            "expected_injected_errors": [
+              "STARTUP_EXPECTED_FIXTURE_FAILURE"
+            ],
+            "report_sha256": "350b78a66f99dc9a26aa9242532ba34012c86dc2caa23d6aad1b746547be93e5",
+            "scenarios": [
+              "slow-css-and-script-keep-brand-cover-until-real-layout-is-ready-once",
+              "fonts-first-images-and-layout-frames-complete-before-native-ready",
+              "essential-asset-or-script-errors-retain-cover-with-retry-and-user-data",
+              "reduced-motion-cover-is-static-and-removes-without-fade",
+              "active-time-timeout-pauses-in-background-and-retains-a-retry-error",
+              "public-incoming-waits-for-reader-and-never-flashes-introduction"
+            ]
+          },
+          {
+            "name": "entry",
+            "test": "android/qa/demo-2.1.browser.cjs",
+            "test_sha256": "f5777989e4d2f6cca9f9280ef78dd5b6a3ca7c7d5dabdf9654640482161ec270",
+            "passed": 15,
+            "total": 15,
+            "unexpected_page_errors": 0,
+            "expected_injected_errors": [],
+            "report_sha256": "b0fe143cff9cccd4ff126680805959d02b5e30b7df9e3cb083db1bc1c6622e74",
+            "scenarios": [
+              "login-layout-320",
+              "header-menu-320",
+              "login-layout-360",
+              "header-menu-360",
+              "date-range-and-years",
+              "feed-footer-natural-spacing",
+              "new-journey-idempotent-and-invite-choice",
+              "journey-photo-covers-and-pending-state",
+              "reminders-single-task-and-calendar-export",
+              "journey-sharing-private-field-exclusion",
+              "service-and-route-grid-and-share",
+              "async-close-guard-does-not-dismiss-replacement",
+              "logout-preserves-local-journey",
+              "login-layout-390",
+              "header-menu-390"
+            ]
+          },
+          {
+            "name": "companion",
+            "test": "tests/companion-usability.browser.cjs",
+            "test_sha256": "13737d145aee9d3ae76877775574206b75ad06eac8f903f11095e1d8dc62fa3a",
+            "passed": 10,
+            "total": 10,
+            "unexpected_page_errors": 0,
+            "expected_injected_errors": [],
+            "report_sha256": "67ea966b938c74665e0aa4970e23f5cfdde23cf714f1ee5b9bb12fe78430188b",
+            "scenarios": [
+              "settings-shortcuts-open-target-and-preserve-return",
+              "saved-ai-plan-shows-persistent-summary-and-returns-from-share-reminders",
+              "reopened-ai-proposal-reads-edited-journey-values",
+              "reminder-discovery-is-visible-preserves-input-and-cannot-reopen-after-close",
+              "reminder-day-selection-exports-only-selected-day-with-visible-footer",
+              "share-actions-visible-on-short-screen-320",
+              "share-actions-visible-on-short-screen-390",
+              "closing-share-preparation-does-not-launch-late-native-share",
+              "model-settings-short-screen-keeps-primary-fields-and-reference-city-draft",
+              "login-primary-action-visible-without-scroll-and-full-touch-targets"
+            ]
+          },
+          {
+            "name": "reading",
+            "test": "tests/journal-reading.browser.cjs",
+            "test_sha256": "ad16d5d2a9ee6c4c18bfe00f86ed3ad6bdaa93be0ac21f4b59e9129a04bbbc94",
+            "passed": 10,
+            "total": 10,
+            "unexpected_page_errors": 0,
+            "expected_injected_errors": [],
+            "report_sha256": "aca2b3f2e672a1ef19bbbcd419d90e667f503e7acb1db456bf9575f55cec3475",
+            "scenarios": [
+              "local-default-page-cover-and-bookmark",
+              "local-modes-directory-and-keyboard",
+              "local-long-text-short-screen-scroll",
+              "local-explicit-edit-and-unsaved-return",
+              "local-media-and-touch-dont-trigger-edit",
+              "shared-header-responsive-and-return",
+              "shared-cover-page-turn-and-vertical-reading",
+              "shared-audio-controls-copy-and-cleanup",
+              "rapid-turn-close-and-landscape",
+              "reduced-motion-keeps-reading-controls"
+            ]
+          },
+          {
+            "name": "location",
+            "test": "tests/moment-location.browser.cjs",
+            "test_sha256": "ad4779c76663bc93b9e683dcd190c82a0cd916c87dc4607b5783ebe17a1947a5",
+            "passed": 11,
+            "total": 11,
+            "unexpected_page_errors": 0,
+            "expected_injected_errors": [],
+            "report_sha256": "f55939e0b9e78c0cc50e7095dbeffc388629ec3b16f3268168f0641368865c11",
+            "scenarios": [
+              "gps-detail-persists-with-independent-scopes",
+              "manual-custom-location-and-location-only-draft",
+              "gps-cancel-search-and-manual-choice-ignore-late-result",
+              "gps-clear-and-navigation-ignore-late-result",
+              "gps-outside-catalog-and-invalid-fix",
+              "gps-result-during-approved-leave-is-ignored",
+              "hidden-saved-moment-has-exact-detail-and-clear-all",
+              "clear-filter-failure-retains-range-and-place",
+              "clear-recorded-place-failure-and-publish-retry",
+              "placeholder-caret-and-narrow-scroll",
+              "reduced-motion-placeholder-stays-still"
+            ]
+          },
+          {
+            "name": "submission",
+            "test": "tests/submission-stability.browser.cjs",
+            "test_sha256": "3466ce34443cf57a0ecf4ef02855cefe549f7b6b44fa24845a5799a940ab5496",
+            "passed": 6,
+            "total": 6,
+            "unexpected_page_errors": 0,
+            "expected_injected_errors": [],
+            "report_sha256": "b1f69a35607a9763648fbcf0191aaa10d8d77211be8a6657832fba65d48a205e",
+            "scenarios": [
+              "moment-edit-stays-and-retains-failure",
+              "move-stays-until-explicit-navigation",
+              "book-create-and-edit-do-not-repeat-or-jump",
+              "page-save-and-tools-preserve-context",
+              "new-book-page-stays-single-and-keeps-undo",
+              "capture-import-busy-save-result-and-continue"
+            ]
+          },
+          {
+            "name": "cart",
+            "test": "tests/travel-cart.browser.cjs",
+            "test_sha256": "9c3b3032e5cf363260d7ad455e4c71f8aaea3a473c88766e3851107af02e0fbd",
+            "passed": 13,
+            "total": 13,
+            "unexpected_page_errors": 0,
+            "expected_injected_errors": [],
+            "report_sha256": "7489a929e49b2ba23effc2b6c37df0769454209ba6e282da42f3b77350f36862",
+            "scenarios": [
+              "shared-entry-layout-320",
+              "shared-entry-layout-360",
+              "shared-entry-layout-390",
+              "mixed-services-routes-one-atomic-demo-confirmation",
+              "duplicate-update-unselected-lines-and-undo",
+              "quota-failure-keeps-cart-and-review-retry-is-once",
+              "same-date-departures-keep-exact-id-price-and-conditions",
+              "live-price-change-needs-a-second-explicit-confirmation",
+              "quote-expiry-blocks-adding-and-confirming-cached-departures",
+              "post-commit-backup-marker-failure-does-not-undo-or-duplicate-order",
+              "common-fields-route-mismatch-and-stale-review",
+              "expired-date-price-change-and-storage-corruption",
+              "narrow-cart-config-and-long-content"
+            ]
+          },
+          {
+            "name": "commerce-visual",
+            "test": "tests/commerce-visual-shortcuts.browser.cjs",
+            "test_sha256": "cae5d149274762cd54e26dbd36a4c01eb14cd6a4a9ebdd3ad41323c185a3b114",
+            "passed": 5,
+            "total": 5,
+            "unexpected_page_errors": 0,
+            "expected_injected_errors": [],
+            "report_sha256": "0932c9113e5f743f3c83b6eaddcc3e2fef2e41519a28fc89250b36292e40ca40",
+            "scenarios": [
+              "route-first-screen-360x780",
+              "route-first-screen-360x640",
+              "route-first-screen-320x568",
+              "service-inquiry-label-contrast",
+              "supplied-poster-keeps-complete-image"
+            ]
+          },
+          {
+            "name": "commerce-drafts",
+            "test": "android/qa/commerce-drafts.browser.cjs",
+            "test_sha256": "49a5fb9ee9d73c8a70795d092175bff3a932371fba3b70a1a1c012a373353128",
+            "passed": 3,
+            "total": 3,
+            "unexpected_page_errors": 0,
+            "expected_injected_errors": [],
+            "report_sha256": "d7fc0688d5ce528fd017d545b0e3e6072c2b67dadcb23b5d574b65b297551d4c",
+            "scenarios": [
+              "success-clears-only-submitted-draft",
+              "failure-keeps-draft-and-retry-idempotency",
+              "edits-made-during-request-are-not-erased"
+            ]
+          }
+        ],
+        "scope": "Actual final APK web assets in Chromium with synthetic Android, GPS, API and model bridges. One guest scenario additionally checks the standalone web assembly from frozen build.mjs inputs."
+      },
+      "earlier_source_regression": {
+        "passed": 43,
+        "total": 43,
+        "share_import_business_checks": 2,
+        "client_js_sha256": "bf93995e479a56d8f893226e0573ae64f1f1647baba24f6d6c4997f49dd495c4",
+        "client_css_sha256": "8ebea2dba56c24e2b6d96ce87ee2e53517147fa0ecd2f896063f6740fef2b59b",
+        "scope": "Earlier source-stage snapshot, not counted in the final APK 92 scenarios."
+      },
+      "test_adjustments": [
+        "Guest/login expectations updated to the requested browse-before-login behavior; import-only suite uses a synthetic signed profile while preserving import/deduplication assertions.",
+        "Submission test now clicks the already-visible button by verified pointer coordinates, avoiding Playwright locator auto-scroll. Original less-than-2px scroll assertion retained.",
+        "Companion return assertions wait at most 3 seconds for the original target heading after the existing 140ms sheet closing animation. All 10 scenarios and assertions retained."
+      ],
+      "limits": [
+        "No physical Android device or emulator runtime validation; Android keyboard, permission dialogs, GPS and native rendering require device verification.",
+        "Startup background timing in browser tests uses simulated visibility and clock, not Android lifecycle execution.",
+        "No live model provider, external share delivery, real payment or merchant booking was performed.",
+        "Cart confirmation creates one local demo order with paidCents=0 and chargePerformed=false; it does not reserve real capacity.",
+        "The ai-chat send intent carries pending text through login without automatic sending; non-send AI side-entry intents do not carry concurrent chat drafts through origin reload."
+      ]
+    }
+  },
+  "limits": [
+    "No physical Android device or emulator runtime validation; Android keyboard, permission dialogs, GPS and native rendering require device verification.",
+    "Startup background timing in browser tests uses simulated visibility and clock, not Android lifecycle execution.",
+    "No live model provider, external share delivery, real payment or merchant booking was performed.",
+    "Cart confirmation creates one local demo order with paidCents=0 and chargePerformed=false; it does not reserve real capacity.",
+    "The ai-chat send intent carries pending text through login without automatic sending; non-send AI side-entry intents do not carry concurrent chat drafts through origin reload.",
+    "The final AI-label continuation reran only the existing 15 entry and 10 companion browser scenarios, plus 9 scoped visual/DOM measurements. It did not rerun the complete prior regression.",
+    "Mini-program AI labels were updated in source; WeChat developer-tool compilation and runtime were not validated for this continuation."
+  ]
+}

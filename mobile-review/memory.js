@@ -4,7 +4,13 @@ window.RefMemory=(()=>{
  const tripTitles={all:'全部行程',dianxi:'滇西慢行',snow:'雪山周末',shaxi:'沙溪古镇'};
  const remembered=new WeakMap();
  const selection={scope:'all',sub:{all:'all',book:'all',trip:'all'},day:'',range:null};
- let feedSession=null;
+ let feedSession=null,recentSavedId='';
+ function noteSaved(moment){recentSavedId=typeof moment?.id==='string'?moment.id:''}
+ function clearFilters(){
+  const previous={...selection,sub:{...selection.sub}};resetBrowse();
+  if(window.PlacePicker&&!PlacePicker.clear('memory')){Object.assign(selection,previous);return false}
+  return true;
+ }
  const portraitSamples=[
   {id:'xy-valley-portrait',type:'video',title:'山脚下的蓝月谷',body:'水面微微晃了一下，倒影比山先动。',trip:'snow',place:'蓝月谷',date:'11月26日 14:38',cover:'xy-valley-poster',clip:'xy-valley-film',width:360,height:640,duration:'0:03',credit:'影像示例由 Liuxingy 的《丽江玉龙蓝月谷 04》摄影衍生，裁成竖幅并加入运镜。CC BY-SA 4.0。'},
   {id:'xy-shaxi-portrait',type:'photo',title:'沙溪街巷',body:'顺着街边的树荫，走回古镇中央。',trip:'shaxi',place:'沙溪古镇',date:'11月25日 10:32',cover:'xy-shaxi-photo',width:450,height:600,credit:'摄影 Matthieu Lelievre，原作《Shaxi, Yunnan, China》，竖幅裁切。CC BY-SA 2.0。'}
@@ -166,6 +172,8 @@ window.RefMemory=(()=>{
   const id=selection.sub[group],selectedBook=group==='book'&&id!=='all'?books.find(b=>b.id===id):null;
   const place=window.PlacePicker?.current('memory'),located=o.moments.filter(m=>!window.PlacePicker||PlacePicker.matchesMoment(m));
   const list=scopedList(located,group,id,books),days=new Map();
+  const recent=o.moments.find(m=>m.id===recentSavedId),hiddenRecent=recent&&!list.some(m=>m.id===recent.id);
+  const hiddenReason=hiddenRecent?(place&&!PlacePicker.matchesMoment(recent)?'它'+(recent.place?'记录在「'+recent.place+'」':'未填写地点')+'，当前只显示「'+place.name+'」。':'它不在当前的时间或行程筛选范围内。'):'';
   for(const moment of list){const d=calendar(moment);if(!days.has(d.key))days.set(d.key,{...d,items:[]});days.get(d.key).items.push(moment)}
   const dayEntries=Array.from(days.values());
   function band(items,field,active,label,classes){
@@ -219,6 +227,7 @@ window.RefMemory=(()=>{
   const lead=list.find(m=>(m.type==='video'||m.type==='live')&&(m.poster||o.art[m.cover]));
   const projection=lead?[lead,...list.filter(m=>m!==lead&&lead.trip&&lead.trip!=='all'&&m.trip===lead.trip&&['video','photo','live'].includes(m.type)&&(m.poster||o.art[m.cover])).slice(0,4)]:null;
   host.innerHTML='<div class="rm-feed"><div class="rm-feed-tools"><h1>最近片刻</h1><div class="rm-book-actions">'+(contextTrip?'<button data-rm-plans>这趟行程 ›</button>':'')+(contextBook?'<button data-rm-library>翻开这本 ›</button>':'')+'<button class="rm-key" data-rm-create>新建手账</button></div></div>'+
+   (hiddenRecent?'<section class="rm-saved-notice" aria-label="刚保存的片刻"><div><span aria-hidden="true">✓</span><strong>刚记录的片刻已保存</strong></div><p>'+esc(hiddenReason)+'</p><div class="rm-saved-actions"><button type="button" data-detail="'+esc(recent.id)+'">查看这条片刻 <span aria-hidden="true">↗</span></button><button type="button" data-rm-show-all>显示全部片刻</button></div></section>':'')+
    (place?'<div class="rm-place-summary"><span>片刻位置 · '+esc(place.name)+'<small>'+list.length+' 条片刻</small></span><button type="button" data-rm-clear-place>全部位置</button></div>':'')+
    (selection.range?'<button type="button" class="rm-range-summary" data-rm-range>'+esc(selection.range.from===selection.range.to?selection.range.from:selection.range.from+' — '+selection.range.to)+' · '+list.length+' 条片刻　编辑</button>':'')+
    (dayEntries.length?dayEntries.map(d=>'<section class="rm-day-group" data-rm-group="'+esc(d.key)+'" aria-label="'+esc(d.label)+'">'+timeline(d.items,o.art,false,projection)+'</section>').join(''):'<section class="rm-empty"><p>'+(place||selection.range||id!=='all'?'没有符合当前筛选的片刻。':'这里还没有片刻，把想记住的第一刻留下吧。')+'</p><div class="rm-empty-actions">'+(selection.range||id!=='all'?'<button type="button" data-rm-all-time>查看全部时间</button><button type="button" data-rm-adjust-time>调整时间</button>':'')+(!place&&!selection.range&&id==='all'&&o.record?'<button type="button" data-rm-record>记录片刻</button>':'')+'</div></section>')+'</div>';
@@ -228,6 +237,7 @@ window.RefMemory=(()=>{
   host.querySelector('[data-rm-all-time]')?.addEventListener('click',()=>{selection.range=null;selection.sub[group]='all';selection.day='';host.scrollTop=0;feed(host,o)});
   host.querySelector('[data-rm-record]')?.addEventListener('click',()=>o.record());
   host.querySelector('[data-rm-clear-place]')?.addEventListener('click',()=>{if(!PlacePicker.clear('memory'))toast('位置未能保存，请重试')});
+  host.querySelector('[data-rm-show-all]')?.addEventListener('click',()=>{if(!clearFilters()){toast('筛选未能清除，请重试');return}host.scrollTop=0;if(feedSession===events)feed(host,o)});
   host.querySelector('[data-rm-create]').onclick=()=>o.createBook?.();
   host.querySelector('[data-rm-plans]')?.addEventListener('click',()=>o.openPlans?.(id));
   host.querySelector('[data-rm-library]')?.addEventListener('click',()=>o.openBook?.(selectedBook.id));
@@ -356,8 +366,8 @@ window.RefMemory=(()=>{
   detail(holder,state);
  }
  function resetBrowse(){
-  selection.scope='all';selection.sub={all:'all',book:'all',trip:'all'};selection.day='';
+  selection.scope='all';selection.sub={all:'all',book:'all',trip:'all'};selection.day='';selection.range=null;
  }
  function showTrip(id){selection.scope=id==='all'?'all':'trip';selection.sub[selection.scope]=id;selection.day=''}
- return {feed,decorateBook,back,leave,search,scopeTrip,assignBook,resetBrowse,showTrip};
+ return {feed,decorateBook,back,leave,search,scopeTrip,assignBook,resetBrowse,showTrip,noteSaved,clearFilters};
 })();

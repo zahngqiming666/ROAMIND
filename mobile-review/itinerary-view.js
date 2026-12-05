@@ -15,6 +15,7 @@ window.ItineraryView=(()=>{
  const option=(value,label)=>'<option value="'+escape(value)+'">'+escape(label)+'</option>';
  const feedback='<p class="it-form-status" role="status" data-tone="neutral" aria-live="polite"></p>';
  const tell=(element,message,tone='error')=>{if(element){element.textContent=message;element.dataset.tone=tone;element.dataset.error=String(tone==='error')}};
+ let active=null;
  function mount(holder,id,actions={}){
   const getBook=()=>JourneyBooks.get(id);
   if(!getBook()){holder.textContent='当前设备找不到这趟行程。';return}
@@ -190,23 +191,35 @@ window.ItineraryView=(()=>{
     return {save:commit,message:'已保存安排',navigate:[['[data-it-browse-route]',actions.browseRoutes],['[data-it-browse-service]',actions.browseServices]].filter(([,go])=>go)};
    },'entry/'+(entryId||'new'));
   }
+  function beginEdit(control,itemId){
+   if(window.RoamindAccount&&!RoamindAccount.authenticated)return requireSignedIn(()=>beginEdit(control,itemId),{v:1,action:'edit-journey',id,control,...(itemId?{itemId}:{})});
+   const plan=getPlan();
+   if(control==='edit-day'&&!plan.days.some(day=>day.id===itemId)||control==='edit-entry'&&!plan.entries.some(entry=>entry.id===itemId)){toast('刚才选择的安排已不存在，请从这趟行程重新选择。',undefined,'warning');return false;}
+   if(control==='meta')meta();
+   else if(control==='add-day')editDay();
+   else if(control==='edit-day')editDay(itemId);
+   else if(control==='edit-entry')editEntry(itemId);
+   else if(control==='add-entry')editEntry(null,plan.days.some(day=>day.id===itemId)?itemId:'');
+   return true;
+  }
+  active={id,root,beginEdit};
   root.onclick=ev=>{
    const b=ev.target.closest('button');if(!b||!root.contains(b))return;
    if(b.hasAttribute('data-it-back')){actions.back?.();return}
-   if(b.hasAttribute('data-it-reminders')){RoamindReminders.open({journeyId:id});return}
+   if(b.hasAttribute('data-it-reminders')){requireSignedIn(()=>RoamindReminders.open({journeyId:id}),{v:1,action:'reminders',id});return}
    if(b.hasAttribute('data-it-share')){actions.share?.(id);return}
    if(b.hasAttribute('data-it-design')){JourneyBooks.designJournal(id,()=>actions.journal(id));return}
-   if(b.hasAttribute('data-it-journal')){actions.journal?.(id);return}
-   if(b.hasAttribute('data-it-meta')||b.hasAttribute('data-it-title')){meta();return}
-   if(b.hasAttribute('data-it-add-day')){editDay();return}
-   if(b.hasAttribute('data-it-edit-day')){editDay(selected);return}
-   if(b.hasAttribute('data-it-entry')){editEntry(b.dataset.itEntry);return}
-   if(b.hasAttribute('data-it-add')){editEntry(null,pending?'':selected);return}
-   if(b.hasAttribute('data-it-empty-action')){if(!pending&&byDay(getPlan(),'').length){pending=true;render()}else editEntry(null,pending?'':selected);return}
+   if(b.hasAttribute('data-it-journal')){if(window.RoamindAccount&&!RoamindAccount.authenticated&&actions.makeJournal)requireSignedIn(()=>actions.journal?.(id),{v:1,action:'design-book',id});else actions.journal?.(id);return}
+   if(b.hasAttribute('data-it-meta')||b.hasAttribute('data-it-title')){beginEdit('meta');return}
+   if(b.hasAttribute('data-it-add-day')){beginEdit('add-day');return}
+   if(b.hasAttribute('data-it-edit-day')){beginEdit('edit-day',selected);return}
+   if(b.hasAttribute('data-it-entry')){beginEdit('edit-entry',b.dataset.itEntry);return}
+   if(b.hasAttribute('data-it-add')){beginEdit('add-entry',pending?'':selected);return}
+   if(b.hasAttribute('data-it-empty-action')){if(!pending&&byDay(getPlan(),'').length){pending=true;render()}else beginEdit('add-entry',pending?'':selected);return}
    if(b.hasAttribute('data-it-tab')){pending=b.dataset.itTab==='pending';render();return}
    if(b.hasAttribute('data-it-day')){selected=b.dataset.itDay;pending=false;render()}
   };
   render();
  }
- return {mount};
+ return {mount,resumeIntent:value=>active?.root.isConnected&&active.id===value.id?active.beginEdit(value.control||'meta',value.itemId):false};
 })();

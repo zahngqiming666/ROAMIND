@@ -84,6 +84,7 @@ function bars(){
   primary=band('primary',axes.primary,axes.primaryId,'服务目录和我的服务');
  }
  scope.innerHTML=primary+(axes.secondary.length?band('secondary',axes.secondary,axes.secondaryId,axes.secondaryLabel):'');
+ window.TravelCart?.mountEntry(scope,area);
  for(const b of scope.querySelectorAll('[data-band]')){
   b.style.touchAction=b.scrollWidth<=b.clientWidth+2?'pan-y':'pan-x';
   b.scrollLeft=lastArea===area?oldX[b.dataset.band]||0:0;
@@ -264,7 +265,7 @@ function syncRailControl(){
  railToggle.title='游心 · 账号、设置与侧栏';
  railToggle.setAttribute('aria-label',railToggle.title);
  if(available)railToggle.setAttribute('aria-expanded',String(visible));else railToggle.removeAttribute('aria-expanded');
- railToggle.querySelector('[data-rail-label]').textContent='我的游心';
+ railToggle.querySelector('[data-rail-label]').textContent=window.RoamindAccount&&!RoamindAccount.authenticated?'示例浏览':'我的游心';
 }
 function showRail(visible,remember=true){
  const app=lt('liteApp');
@@ -380,13 +381,13 @@ function guardEditor(action,reason){
  }).catch(e=>toast(e.message)).finally(()=>{leavingEditor=false});return true;
 }
 function stepBack(){
+ if(window.RoamindAccount?.back())return true;
  if(window.JournalEditor?.handleLeaveBack())return true;
  if(lt('sourceDialog').open){lt('sourceDialog').close();return true}
  if(review.open){review.close();return true}
  if(window.JournalStorage?.isOpen()){JournalStorage.close();return true}
  if(window.PlacePicker?.isOpen()){PlacePicker.close();return true}
  if(lt('deckDialog').open){lt('deckDialog').close();return true}
- if(window.RoamindAccount&&!RoamindAccount.authenticated){if(panel.open){closeSheet('back');return true}return false}
  if(guardEditor(stepBack,'back'))return true;
  if(panel.open){if(typeof options.back==='function'){reversing=true;options.back();reversing=false}else closeSheet();return true}
  if(bookControl&&(XYBook.back?.()||RefMemory.back(main.querySelector('.bk-host'))))return true;
@@ -417,6 +418,10 @@ function openMoment(id,back){
   if(el){if(m.file)fileURL(m.file).then(url=>{if(el.isConnected)el.src=url}).catch(()=>toast('找不到本机媒体文件'));else el.src=mediaArt[m.clip]}
   PhoneCapture.mountExtras?.(host,m,{fileURL});
   const notes=document.createElement('section');notes.className='moment-notes';
+  if(window.RoamindAccount&&!RoamindAccount.authenticated){
+   notes.innerHTML='<p class="ra-example-note">公开示例 · 登录后可编辑片刻或留下自己的批注。</p><button type="button" class="ma-detail-manage">管理片刻</button>';
+   notes.querySelector('button').onclick=()=>MomentActions.open(id,{back:()=>openMoment(id,back)});host.querySelector('article').append(notes);return;
+  }
   notes.innerHTML='<details><summary>批注与备注</summary><form class="moment-notes-form"><div data-notes></div><label>我的备注<input maxlength="300" name="remark"></label><label>追加批注<textarea maxlength="1500" name="annotation" rows="2"></textarea></label><p class="ui-status" role="status" data-tone="neutral" aria-live="polite"></p><button type="submit" class="ui-action">保存批注与备注</button></form></details>';
   const form=notes.querySelector('form'),list=notes.querySelector('[data-notes]'),remark=notes.querySelector('[name=remark]'),annotation=notes.querySelector('textarea'),status=form.querySelector('[role=status]'),submit=form.querySelector('[type=submit]');remark.value=m.remark||'';
   function renderNotes(){list.replaceChildren();for(const note of m.annotations||[]){const node=document.createElement('p');node.textContent=note.text;list.append(node)}}
@@ -436,15 +441,16 @@ function openMoment(id,back){
   add.onclick=()=>notesGuard.run(()=>XYBook.addMoment(m),'add-to-book');host.querySelector('article').append(add);
   const manage=document.createElement('button');manage.type='button';manage.className='ma-detail-manage';manage.textContent='管理片刻';
   manage.onclick=()=>notesGuard.run(()=>MomentActions.open(id,{back:()=>openMoment(id,back)}),'manage-moment');host.querySelector('article').append(manage);
-  },{beforeClose:reason=>notesGuard?.requestLeave(reason),onClose:()=>notesGuard?.dispose(),back:back?()=>notesGuard.run(back,'back'):undefined});if(m.credit){const credit=document.createElement('small');credit.className='rm-photo-credit';credit.textContent=m.credit;paper.querySelector('article')?.append(credit)}markScreen('M02','片刻详情','panel');
+  },{beforeClose:reason=>notesGuard?.requestLeave(reason),onClose:()=>notesGuard?.dispose(),back:back?()=>notesGuard?notesGuard.run(back,'back'):back():undefined});if(m.credit){const credit=document.createElement('small');credit.className='rm-photo-credit';credit.textContent=m.credit;paper.querySelector('article')?.append(credit)}markScreen('M02','片刻详情','panel');
 }
 function record(){
+ if(window.RoamindAccount&&!RoamindAccount.authenticated)return requireSignedIn(record,{v:1,action:'record'});
  async function deleteFile(key){const conn=await db();await new Promise((ok,fail)=>{const tx=conn.transaction('clips','readwrite');tx.objectStore('clips').delete(key);tx.oncomplete=ok;tx.onabort=()=>fail(tx.error);tx.onerror=()=>fail(tx.error)});const url=mediaCache.get(key);if(url)URL.revokeObjectURL(url);mediaCache.delete(key)}
  const activeTrip=area==='memory'?(tab==='latest'?RefMemory.scopeTrip():bookView==='detail'?RoamindBooks.get(openBook)?.trip:trip):catalogTrip();
  const scoped={trip:activeTrip};if(area==='memory'&&tab==='latest')RefMemory.assignBook?.(scoped);
  const bookId=area==='memory'&&tab==='itinerary'&&trip!=='all'?trip:area==='memory'&&tab!=='latest'&&bookView==='detail'?openBook:scoped.bookId;
  PhoneCapture.open({store,save,art:mediaArt,trip:activeTrip||'all',bookId,journeys:window.JourneyBooks,openSheet,closeSheet,toast,fileURL,writeFile,deleteFile,mediaPoster,openMoment,markScreen,
-  onSaved:()=>{if(area==='memory'){const at=main.scrollTop;content();main.scrollTop=at}}});
+  onSaved:moment=>{RefMemory.noteSaved?.(moment);if(area==='memory'){content();main.scrollTop=0}}});
 }
 function catalogTrip(){
  const axes=XYMarket.axes(area,tab),value=area==='tour'&&tab!=='mine'?axes.primaryId:axes.secondaryId;
@@ -541,4 +547,33 @@ function restoreLocation(){
 window.addEventListener('hashchange',restoreLocation);
 window.addEventListener('popstate',restoreLocation);
 
-window.RoamindAccount?.ready();
+if(window.RoamindAccount){
+ const register=(name,handler)=>RoamindAccount.registerIntent(name,handler);
+ register('record',record);
+ register('create-journey',()=>{enterPlan();main.querySelector('[data-pi-create]')?.click()});
+ for(const action of ['create-book','edit-book','edit-page','add-book-page','design-book','book-summary','book-recorder'])register(action,value=>{
+  if(value.id&&!JourneyBooks.get(value.id)){switchTo('memory','books','all');toast('刚才的示例手账不在当前资料中，请重新选择。',undefined,'warning');return}
+  switchTo('memory','books','all');XYBook.resumeIntent?.(value);
+ });
+ register('edit-journey',value=>{if(!value.id||!JourneyBooks.get(value.id)){enterPlan();toast('刚才的行程不在当前资料中，请重新选择。',undefined,'warning');return}if(value.control==='cover'){enterPlan();const button=Array.from(main.querySelectorAll('[data-pi-cover]')).find(b=>b.dataset.piCover===value.id);if(button)button.click();else toast('这趟行程目前没有可替换的首图，请先查看已有素材。',undefined,'info')}else{enterPlan(value.id);ItineraryView.resumeIntent(value)}});
+ register('manage-moment',value=>MomentActions.open(value.id));
+ register('reminders',value=>RoamindReminders.open({journeyId:value.id}));
+ for(const kind of ['book','journey','moment','service','tour'])register('share-'+kind,value=>RoamindShare.open({kind,id:value.id}));
+ register('copy-shared-plan',value=>window.AndroidClient?Client.resumePublic(value.id):RoamindShare.restoreIncoming?.(value.id));
+ const serviceAction=(id,action)=>{if(CommerceService.openItem(id))paper.querySelector('[data-svc-action="'+action+'"]')?.click();else toast('这项服务暂不在当前目录中。',undefined,'warning')};
+ register('service-inquire',value=>serviceAction(value.id,'inquire'));register('service-plan',value=>serviceAction(value.id,'plan'));register('service-favorite',value=>serviceAction(value.id,'fav'));
+ const tourAction=(id,action)=>{CommerceTours.openItem(id);paper.querySelector('.ct-route-page[data-ct-current] [data-route-action="'+action+'"]')?.click()};
+ register('tour-book',value=>tourAction(value.id,'book'));register('tour-plan',value=>tourAction(value.id,'keep'));
+ document.addEventListener('click',event=>{
+  if(RoamindAccount.authenticated)return;
+  const button=event.target.closest('button');if(!button)return;let intent;
+  if(button.matches('[data-pi-create]'))intent={v:1,action:'create-journey'};
+  else if(button.matches('[data-pi-empty],[data-pi-ai]'))intent={v:1,action:'ai-diy'};
+  else if(button.matches('[data-pi-cover]'))intent={v:1,action:'edit-journey',id:button.dataset.piCover,control:'cover'};
+  else if(button.matches('[data-pi-remind]'))intent={v:1,action:'reminders',id:button.dataset.piRemind};
+  else if(button.matches('[data-svc-action]')){const action={inquire:'service-inquire',plan:'service-plan',fav:'service-favorite'}[button.dataset.svcAction],id=button.closest('[data-svc-id]')?.dataset.svcId;if(action&&id)intent={v:1,action,id};}
+  else if(button.matches('[data-route-action]')){const action={book:'tour-book',keep:'tour-plan'}[button.dataset.routeAction],id=button.closest('[data-ct-product]')?.dataset.ctProduct;if(action&&id)intent={v:1,action,id};}
+  if(!intent)return;event.preventDefault();event.stopImmediatePropagation();requireSignedIn(null,intent);
+ },true);
+ RoamindAccount.ready();
+}

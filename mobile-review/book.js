@@ -30,6 +30,30 @@ window.XYBook = (() => {
   let selected = 'dianxi';
   let undoAppend = null;
   let selectedInk = '#b64b39';
+  function userAction(intent,run){
+    if(!window.RoamindAccount||RoamindAccount.authenticated||!window.requireSignedIn)return run();
+    return window.requireSignedIn(run,{v:1,...intent});
+  }
+  function recorderSettings(id){return userAction({action:'book-recorder',id},()=>window.RoamindRecorder?.openSettings({scope:'book',bookId:id}))}
+  function resumeIntent(intent){
+    if(window.RoamindAccount&&!RoamindAccount.authenticated)return false;
+    const actions=['create-book','edit-book','edit-page','add-book-page','design-book','book-summary','book-recorder'];
+    if(!actions.includes(intent?.action))return false;
+    const book=get(intent.id)||get(selected);if(!book||intent.action!=='create-book'&&!get(intent.id))return false;
+    if(typeof window.switchTo==='function')window.switchTo('memory','books','all');
+    if(!active?.holder?.isConnected)return false;
+    if(intent.action==='create-book')active.goto('create',book.id);
+    else if(intent.action==='edit-book')active.goto('edit',book.id);
+    else{active.goto('detail',book.id);
+      if(intent.action==='edit-page'){if(!Number.isInteger(intent.index)||!book.pages[intent.index])return false;editPage(book,intent.index)}
+      if(intent.action==='add-book-page')pickSource(book);
+      if(intent.action==='design-book')designJournal(book.id,()=>enterBook(book.id));
+      if(intent.action==='book-summary')showSummary(book);
+      if(intent.action==='book-recorder')recorderSettings(book.id);
+    }
+    return true;
+  }
+
 
   function momentPage(m,layout='post'){
     return {id:uid(),momentId:m?.id||'',title:m?.title||'',text:(m?.body||'').slice(0,160),place:m?.place||'',date:m?.date||'',authorName:m?.authorName||'',createdAt:m?(m.createdAt||m.capturedAt||null):Date.now(),layout,stickers:[],strokes:[],notes:[],tape:'cream'};
@@ -137,7 +161,8 @@ window.XYBook = (() => {
     }
     return persist({...book,folioReady:true,pages});
   }
-  function designJournal(id,done){
+  function designJournal(id,done){return userAction({action:'design-book',id},()=>openDesignJournal(id,done))}
+  function openDesignJournal(id,done){
     const book=get(id);if(!book)return;
     const itinerary=ItineraryModel.read(book),places=book.destinations||[];
     const moments=store.moments.filter(m=>m.bookId===id||m.trip===id);
@@ -524,8 +549,8 @@ window.XYBook = (() => {
         if(view==='shelf'||view==='detail')selected=s.id;
         o.onChange?.({view,id:s.id});
       };
-      if(s.coverSession?.active)return s.coverSession.leave('book-navigation').then(allowed=>{if(allowed&&active===s)go()});
-      go();
+      const navigate=()=>{if(s.coverSession?.active)return s.coverSession.leave('book-navigation').then(allowed=>{if(allowed&&active===s)go()});go()};
+      return view==='create'||view==='edit'?userAction({action:view==='create'?'create-book':'edit-book',id:get(id)?id:s.id},navigate):navigate();
     };
     if(s.view==='create')s.draft=blankBook(s.id);if(s.view==='edit')s.draft=existingCoverDraft(s.id);
     active=s;return {show:s.goto,setTrip:()=>s.goto('shelf',s.id),setMoments:()=>render(s),close:()=>{s.coverSession?.cleanup();holder.replaceChildren();}};
@@ -582,8 +607,8 @@ window.XYBook = (() => {
       if(a==='editpage')editPage(b,pagePositions.get(b.id)||0);
       if(a==='add')pickSource(b);
       if(a==='summary')showSummary(b);
-      if(a==='journey-plan')JourneyShare.show(b.id);
-      if(a==='recorder')window.RoamindRecorder?.openSettings({scope:'book',bookId:b.id});
+      if(a==='journey-plan')userAction({action:'share-book',id:b.id},()=>JourneyShare.show(b.id));
+      if(a==='recorder')recorderSettings(b.id);
       if(a==='undo')undo(b);
     };
     if(view==='detail'&&b.pages.length){
@@ -714,7 +739,8 @@ window.XYBook = (() => {
     openSheet(title,'<div class="jr-panel">'+html+'</div>',host=>init(host.querySelector('.jr-panel')),{kind:'journal',back,...options});
     markScreen(id,title,'panel');
   }
-  function pickSource(b,state={type:'all',scroll:0}){
+  function pickSource(b,state={type:'all',scroll:0}){if(b)return userAction({action:'add-book-page',id:b.id},()=>sourcePicker(b,state))}
+  function sourcePicker(b,state){
     const kinds={photo:['照片','image'],video:['视频','video-camera'],audio:['录音','microphone'],text:['文字','book']};
     const normalized=type=>type==='live'?'video':Object.hasOwn(kinds,type)?type:'text';
     const entries=store.moments.map(m=>({moment:m,kinds:[...new Set([normalized(m.type),...(m.attachments||[]).filter(a=>a.file&&(Object.hasOwn(kinds,a.kind)||a.kind==='live')).map(a=>normalized(a.kind))])]}));
@@ -764,7 +790,7 @@ window.XYBook = (() => {
     },'J02');
   }
   function editPage(b,index,onSaved,tool){
-    const p=b?.pages[index];if(p){JournalPlayer.stop();pageWorkshop(b,clone(p),{isNew:false,onSaved,tool})}
+    const p=b?.pages[index];if(p)return userAction({action:'edit-page',id:b.id,index},()=>{JournalPlayer.stop();return pageWorkshop(b,clone(p),{isNew:false,onSaved,tool})})
   }
   async function importScrap(file){
     if(!file)return '';
@@ -856,7 +882,8 @@ window.XYBook = (() => {
     if(!blob){toast('图片未能生成，请重试',undefined,'error');return;}
     const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename(name)+'.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),8000);
   }
-  function showSummary(original){
+  function showSummary(original){if(original)return userAction({action:'book-summary',id:original.id},()=>summaryPanel(original))}
+  function summaryPanel(original){
     let b=clone(get(original.id));const choices=shareSources(b);
     const picks=[{id:'',label:'手账封面'}];
     b.pages.forEach(pg=>{
@@ -912,7 +939,7 @@ window.XYBook = (() => {
   }
   Object.assign(RoamindBooks,{mount,get,list:journals});
   const coverGuard={get active(){return !!active?.coverSession?.active},requestLeave:reason=>active?.coverSession?.leave(reason)||Promise.resolve(true)};
-  return {decorate,addMoment,coverGuard,coverDraft:()=>active?.coverSession?.active&&active.draft?clone(active.draft):null,restoreCoverDraft:draft=>{if(active&&draft){active.draft=clone(draft);render(active)}},drawCover:(canvas,book,resolution)=>paint(canvas,book,null,0,'cover',resolution),drawLeaf:(canvas,book,page,index,resolution)=>paint(canvas,book,page,index,'page',resolution),mountPlayer,leafAudio,leafCredit,
+  return {decorate,addMoment,resumeIntent,coverGuard,coverDraft:()=>active?.coverSession?.active&&active.draft?clone(active.draft):null,restoreCoverDraft:draft=>{if(active&&draft){active.draft=clone(draft);render(active)}},drawCover:(canvas,book,resolution)=>paint(canvas,book,null,0,'cover',resolution),drawLeaf:(canvas,book,page,index,resolution)=>paint(canvas,book,page,index,'page',resolution),mountPlayer,leafAudio,leafCredit,
     editAt:(bookId,index,onSaved,tool)=>editPage(get(bookId),index,onSaved,tool),back:()=>false,hasMoment:(bookId,momentId)=>get(bookId)?.pages.some(p=>p.momentId===momentId)||false};
 })();
 

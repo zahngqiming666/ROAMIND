@@ -1,0 +1,26 @@
+/* This small sheet is inlined before any external resource or app markup. */
+html{background:#0f1f18}
+html[data-roamind-boot],html[data-roamind-boot] body{margin:0;min-height:100%;background:#0f1f18;color-scheme:dark}
+html[data-roamind-boot="loading"] body>:not(#roamindLaunch):not(script):not(style),html[data-roamind-boot="error"] body>:not(#roamindLaunch):not(script):not(style){visibility:hidden!important}
+html[data-roamind-boot] dialog::backdrop{background:transparent}
+#roamindLaunch{position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;overflow:hidden;padding:24px;box-sizing:border-box;background:#0f1f18;color:#f4ead8;font-family:system-ui,"Microsoft YaHei",sans-serif;text-align:center;isolation:isolate}
+#roamindLaunch::before{content:"";position:absolute;width:min(92vw,400px);aspect-ratio:1;left:50%;top:46%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse,#53705a30,transparent 66%);z-index:-1;animation:rl-breathe 1800ms ease-in-out both}
+#roamindLaunch .rl-center{display:grid;justify-items:center;gap:0;transform:translateY(-18px);max-width:100%}
+#roamindLaunch .rl-mark{display:block;width:74px;height:84px;overflow:visible;color:#f4ead8;animation:rl-arrive 720ms cubic-bezier(.22,.61,.36,1) both}
+#roamindLaunch .rl-name{margin:23px 0 0;font-size:28px;font-weight:500;line-height:1.35;letter-spacing:.2em;text-indent:.2em;animation:rl-copy 650ms 80ms both}
+#roamindLaunch .rl-wordmark{margin:8px 0 0;font-size:9px;line-height:1.5;letter-spacing:.34em;text-indent:.34em;color:#c6cfbf;animation:rl-copy 650ms 120ms both}
+#roamindLaunch .rl-rule{display:block;width:38px;height:1px;margin:28px 0 22px;background:#cdb993;transform-origin:center;animation:rl-line 760ms 90ms cubic-bezier(.22,.61,.36,1) both}
+#roamindLaunch .rl-promise{margin:0;font-size:14px;font-weight:400;line-height:1.8;letter-spacing:.08em;color:#d1d7c9;animation:rl-copy 650ms 180ms both}
+#roamindLaunch .rl-status{position:absolute;bottom:max(34px,env(safe-area-inset-bottom));left:24px;right:24px;display:grid;justify-items:center;gap:13px;margin:0;color:#afc0ad;font-size:12px;line-height:1.7}
+#roamindLaunch .rl-status p{margin:0;max-width:280px}
+#roamindLaunch .rl-retry{display:inline-flex;align-items:center;justify-content:center;min-width:128px;min-height:48px;padding:0 20px;border-radius:13px;background:#e2cfaa;color:#20382b;font-size:15px;font-weight:600;text-decoration:none;box-sizing:border-box}
+#roamindLaunch [hidden]{display:none!important}
+#roamindLaunch .rl-retry:focus-visible{outline:2px solid #f4ead8;outline-offset:4px}
+#roamindLaunch[data-leaving="true"]{opacity:0;pointer-events:none;transition:opacity 200ms ease-out}
+html[data-roamind-boot="error"] #roamindLaunch .rl-rule{background:#d8a37a}
+@keyframes rl-arrive{from{opacity:.3;transform:translateY(5px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes rl-copy{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@keyframes rl-line{from{opacity:0;transform:scaleX(.15)}to{opacity:.8;transform:scaleX(1)}}
+@keyframes rl-breathe{0%{opacity:.4;transform:translate(-50%,-50%) scale(.94)}60%{opacity:1}100%{opacity:.75;transform:translate(-50%,-50%) scale(1.04)}}
+@media(max-height:480px){#roamindLaunch .rl-center{transform:translateY(-16px)}#roamindLaunch .rl-mark{width:52px;height:62px}#roamindLaunch .rl-name{margin-top:12px;font-size:24px}#roamindLaunch .rl-rule{margin:16px 0 12px}#roamindLaunch .rl-status{bottom:16px}}
+@media(prefers-reduced-motion:reduce){#roamindLaunch,#roamindLaunch *,#roamindLaunch::before{animation:none!important;transition:none!important}}

@@ -39,12 +39,16 @@
 .cs-compose .cs-draft-btn{display:inline-flex;gap:6px;align-items:center;min-height:44px;padding:0 2px;background:none;font-size:12px;color:#d5e2cf;white-space:nowrap}
 .cs-draft-btn [data-cs-count]{margin-left:-6px}
 .cs-reader{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
-.cs-compose .cs-writing{display:block;min-height:0;margin:clamp(22px,5dvh,44px) 0 12px}
+.cs-compose .cs-writing{display:block;position:relative;min-height:0;margin:clamp(22px,5dvh,44px) 0 12px}
 #ltDialog[data-kind="capture"] textarea{
-  display:block;border:0;box-shadow:none;outline:0;border-radius:0;background:transparent;resize:none;width:100%;padding:0;
+  display:block;border:0;box-shadow:none;outline:0;border-radius:0;background:transparent;resize:none;width:100%;padding:0 0 0 10px;
   min-height:112px;height:clamp(112px,21dvh,194px);font:400 19px/1.75 var(--serif);letter-spacing:.025em;color:var(--cs-ink);caret-color:#e2c799;
 }
-#ltDialog[data-kind="capture"] textarea::placeholder{font-size:clamp(20px,6vw,25px);color:#c1c6ae;opacity:1}
+#ltDialog[data-kind="capture"] textarea::placeholder{font-size:clamp(20px,6vw,25px);color:var(--cs-ink);opacity:.6}
+.cs-entry-caret{display:none;position:absolute;left:1px;top:8px;width:1.5px;height:22px;border-radius:1px;background:var(--cs-focus,#e1c093);pointer-events:none}
+#ltDialog[data-kind="capture"] textarea:placeholder-shown:not(:focus)+.cs-entry-caret{display:block;animation:cs-entry-blink 1200ms steps(1,end) infinite}
+@keyframes cs-entry-blink{0%,48%,100%{opacity:.9}49%,85%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#ltDialog[data-kind="capture"] textarea:placeholder-shown:not(:focus)+.cs-entry-caret{animation:none;opacity:.8}}
 #ltDialog[data-kind="capture"] .cs-compose:has(.cs-attachment) textarea{min-height:74px;height:clamp(74px,11dvh,104px)}
 @supports (field-sizing:content){
   #ltDialog[data-kind="capture"] .cs-compose:has(.cs-attachment) textarea{field-sizing:content;height:auto;max-height:34dvh}
@@ -197,6 +201,22 @@
  .cs-date>strong{font-size:40px}
 }
 .cs-journey{margin-top:16px;color:var(--cs-ink)}
+.cs-location{margin-top:17px;padding-top:9px;border-top:1px solid #71826b52;min-width:0}
+.cs-location-row{display:flex;align-items:center;gap:6px;min-width:0}
+.cs-compose .cs-location-row button{min-height:44px;background:transparent;color:var(--cs-ink);padding:5px 7px;border:0;border-radius:7px;font:14px/1.4 var(--serif)}
+.cs-compose [data-cs-location]{display:flex;align-items:center;gap:8px;min-width:0;flex:1;text-align:left}
+.cs-compose [data-cs-location]>.cs-icon{flex:none}
+.cs-compose [data-cs-location]>span:not(.cs-icon){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cs-compose [data-cs-location]>i{font:18px/1 sans-serif;color:var(--cs-sub);margin-left:auto;flex:none}
+.cs-compose [data-cs-locate]{flex:none;color:#e2c799!important;white-space:nowrap}
+.cs-compose [data-cs-clear-location]{flex:none;min-width:44px;color:var(--cs-sub)!important;font-size:12px!important}
+.cs-compose [data-cs-clear-location][hidden]{display:none}
+.cs-compose .cs-location-detail{display:block;margin:3px 0 0}
+#ltDialog .cs-location-detail input{box-sizing:border-box;display:block;width:100%;min-width:0;min-height:44px;border:1px solid #687b655e;border-radius:7px;padding:8px 10px;background:#172c2380;color:var(--cs-ink);font:14px/1.5 var(--serif);color-scheme:dark;caret-color:var(--cs-focus)}
+#ltDialog .cs-location-detail input::placeholder{color:#b2bfaa;opacity:.85}
+#ltDialog .cs-location-detail input:focus{border-color:var(--cs-focus);outline:2px solid #e2c79930;outline-offset:1px}
+.cs-location-note{display:block;margin:6px 2px 0;color:var(--cs-sub);font:11px/1.6 var(--serif);text-wrap:pretty}
+@media(max-width:345px){.cs-compose .cs-location-row button{padding-inline:5px;font-size:13px}#ltDialog .cs-location-detail input{font-size:13px}.cs-location-note{font-size:10px}}
 .cs-journey-line{display:flex;align-items:stretch;justify-content:space-between;gap:8px}
 .cs-journey-line .cs-trip{margin:0;min-width:0;flex:1;max-width:70%}
 #ltDialog .cs-journey-line .cs-trip select{min-width:0;width:100%;max-width:100%;text-overflow:ellipsis;padding-inline:1px;color:var(--cs-ink)}

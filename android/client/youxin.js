@@ -7,6 +7,7 @@ const YouXin = (() => {
   let roomEpoch=0,disposeRoom=null,consentTask=Promise.resolve();
   const deviceChats=new Map(),roomStates=new Map(),consentStates=new Map();let refreshConsent=null;
   const direct=()=>Client.demo&&(localMode??!Client.signed);
+  const visitor=()=>!!window.RoamindAccount&&!RoamindAccount.authenticated;
   const stateKey=()=>String(direct())+':'+(conversation||'new');
   function resetChat(){conversation='';consent=false;messages=[];draft='';retry=null;greeting=YouXinData.welcome();for(const key of ['true:new','false:new']){roomStates.delete(key);consentStates.delete(key);}}
   function persistDevice(){
@@ -58,7 +59,7 @@ const YouXin = (() => {
     if(options.example&&window.AIJourney){const proposal=AIJourney.example();messages.push({role:'assistant',text:proposal.text,proposal,demo:true,status:'complete'});}
     const epoch=roomEpoch,remembered=roomStates.get(stateKey());
     openSheet(diyMode?'行程 DIY':'和游心聊聊','<section class="client-form yx-room yx-chat">'+
-      '<header class="yx-tools"><div class="yx-presence"><img src="/art/ai.webp" width="40" height="40" alt=""><div><strong>游心</strong><small>'+(diyMode?'免费规划，陪你安排下一程':'旅途的事，慢慢说')+'</small></div></div><nav aria-label="对话管理"><button type="button" data-topics aria-controls="yxTopics" aria-expanded="false">话题</button><button type="button" data-history>历史</button><button type="button" data-settings aria-label="模型与记忆设置">设置</button></nav></header>'+
+      '<header class="yx-tools"><div class="yx-presence"><img src="/art/ai.webp" width="40" height="40" alt=""><div><strong>游心 AI</strong><small>'+(diyMode?'免费规划，陪你安排下一程':'旅途的事，慢慢说')+'</small></div></div><nav aria-label="对话管理"><button type="button" data-topics aria-controls="yxTopics" aria-expanded="false">话题</button><button type="button" data-history>历史</button><button type="button" data-settings aria-label="模型与记忆设置">设置</button></nav></header>'+
       '<div class="yx-conversation"><div class="yx-scroll" tabindex="0" aria-label="聊天记录"><div class="yx-thread" role="log" aria-label="与游心的对话" aria-live="polite" aria-relevant="additions"></div><section class="yx-topics" id="yxTopics" aria-label="聊点什么"><div class="yx-seeds yx-primary-topics"></div><details class="yx-more-topics"><summary>更多话题'+(Client.demo?' / 离线示例':'')+'</summary><div class="yx-seeds yx-extra-topics"></div><div class="yx-stories"></div></details></section></div><button type="button" class="yx-latest" hidden>回到最新</button></div>'+
       '<form class="yx-composer"><div class="yx-compose-line"><label><span class="yx-sr">和游心说说</span><textarea rows="1" maxlength="1800" required placeholder="想说什么，慢慢来…" enterkeyhint="enter"></textarea></label><button class="yx-send" type="submit" disabled>发送</button><button class="yx-stop" data-stop type="button" hidden>停止</button></div><label class="yx-check"><input name="consent" type="checkbox">允许模型处理本次提问</label><small class="yx-status" role="status" data-tone="info" data-feedback-size="compact"></small></form></section>',h=>{
       const room=h.querySelector('.yx-chat'),scroll=h.querySelector('.yx-scroll'),thread=h.querySelector('.yx-thread'),topics=h.querySelector('.yx-topics'),seeds=h.querySelector('.yx-primary-topics'),more=h.querySelector('.yx-more-topics'),extras=h.querySelector('.yx-extra-topics'),stories=h.querySelector('.yx-stories');
@@ -99,9 +100,10 @@ const YouXin = (() => {
       function fitInput(){input.style.height='auto';input.style.height=Math.max(heldInputHeight,input.value?Math.min(input.scrollHeight,120):48,48)+'px';}
       function syncInput(){
         send.disabled=busy||consentBusy||!input.value.trim();send.hidden=busy;halt.hidden=!busy;
-        send.textContent=retry?.message===input.value.trim()?'重试':'发送';
-        input.placeholder=busy?'可以先写下一句…':'想说什么，慢慢来…';
+        send.textContent=visitor()?'登录':retry?.message===input.value.trim()?'重试':'发送';send.setAttribute('aria-label',visitor()?'登录后保留输入，由你确认发送':send.textContent);
+        input.placeholder=visitor()?'先写下来，登录后再确认发送…':busy?'可以先写下一句…':'想说什么，慢慢来…';
         f.elements.consent.disabled=busy||consentBusy;
+        f.elements.consent.closest('label').hidden=visitor();
         thread.setAttribute('aria-busy',String(busy));room.dataset.busy=String(busy);status.classList.toggle('ui-busy',busy||consentBusy);
         thread.querySelectorAll('[data-retry-turn]').forEach(b=>{b.disabled=busy||consentBusy;b.textContent=b.dataset.retryTurn===messages.at(-1)?.turnId?'重新回答':'再聊这句';});
       }
@@ -185,9 +187,9 @@ const YouXin = (() => {
       };
       h.querySelector('[data-settings]').onclick=()=>{if(direct()||Client.signed)settings();else{leaveRoom();Client.account();}};
       h.querySelector('[data-history]').onclick=()=>{if(direct())localHistory();else if(Client.signed)history();else{leaveRoom();Client.account();}};
-      notice(direct()?'演示版 · 旅行故事可离线阅读。':!Client.signed?'连接个人账号后，就能接着聊。':'游心会按你的授权处理提问。',direct()||!Client.signed?'warning':'info');
+      notice(!visitor()&&!direct()&&!Client.signed?'连接个人账号后，就能接着聊。':'',!Client.signed?'warning':'info');
       applyConsentState();
-      if(direct()){
+      if(direct()&&!visitor()){
         const initial=statusRevision;Client.deviceModel('settings').then(value=>{if(!alive())return;window.AIJourney?.setMemoryConsent(value.memory_consent);if(!value.has_key){h.querySelector('[data-settings]').textContent='连接';if(statusRevision===initial&&!busy)notice('先连接模型，或读一段离线旅行故事。','warning');}}).catch(()=>{});
       }
       syncInput();
@@ -195,6 +197,7 @@ const YouXin = (() => {
       else if(messages.length)follow(true);
       async function requestTurn(message,{again=null,keepDraft=false}={}){
         if(busy||consentBusy||!message.trim())return;message=message.trim();
+        if(visitor()){draft=input.value;remember();window.requireSignedIn(()=>open({prefill:draft}),{v:1,action:'ai-chat',draft});return;}
         if(JournalDesign.asksForJournal(message)){draft=message;chooseJournal();return;}
         if(!direct()&&!Client.signed){leaveRoom();Client.account();return;}
         if(direct()&&!consent){notice('请先勾选允许模型处理本次提问。','pending');f.elements.consent.focus();return;}
@@ -253,6 +256,7 @@ const YouXin = (() => {
     },{kind:'companion',onClose:leaveRoom,...(returnTo?{back:()=>{leaveRoom();const back=returnTo;returnTo=null;back();}}:{})});
   }
   function chooseJournal(){
+    if(visitor())return window.requireSignedIn(chooseJournal,{v:1,action:'ai-journal'});
     leaveRoom();
     openSheet('为哪一程做手账？','<section class="client-form yx-room"><div class="yx-seeds"></div></section>',h=>{
       const host=h.querySelector('.yx-seeds'),books=JourneyBooks.list();
@@ -265,6 +269,7 @@ const YouXin = (() => {
     openSheet(story.title,'<article class="client-form yx-room"></article>',h=>{const a=h.querySelector('article');line(a,'预置故事 · 离线可读','yx-origin','warning');line(a,story.route);line(a,story.story,'yx-answer');line(a,story.advice);a.append(button('带着这段行程提问',()=>open({prefill:story.question})));},{back:()=>open()});
   }
   function settings(back=()=>open()){
+    if(visitor())return window.requireSignedIn(()=>settings(back),{v:1,action:'model-settings'});
     leaveRoom();const epoch=roomEpoch;let guard;
     openSheet('模型与记忆','<form class="client-form yx-config"><div class="yx-load-row"><small class="ui-status" role="status" data-tone="info" data-feedback-size="compact" aria-live="polite"></small><button type="button" data-reload hidden>重试读取</button></div><label>模型服务<select name="provider"><option value="deepseek">DeepSeek</option><option value="qwen">通义千问 · 北京</option></select></label><label>API Key<input name="secret" type="password" maxlength="512" autocomplete="new-password"></label><details class="yx-model-options"><summary>模型名称与连接方式</summary><label>模型名称<input name="model" maxlength="100"></label><div data-modes></div><p data-location data-tone="info"></p><div class="yx-remove-slot"><button type="button" data-remove hidden>移除密钥</button></div></details><label class="yx-check"><input type="checkbox" name="memory">允许参考自己的行程、记录偏好与游心参考城市</label><button type="button" data-reference-city aria-haspopup="dialog" aria-controls="placePicker">游心参考城市 · 未选择</button><details class="yx-privacy-details"><summary>参考资料的使用范围</summary><p>只发送记录摘要与参考城市名称，不含原始记录或坐标。参考城市帮助规划，不代表你实际所在位置；选择仅在本次打开期间保留。</p></details><div class="yx-config-actions"><button type="submit" data-save disabled>保存设置</button><button type="button" data-test disabled>测试连接</button></div></form>',h=>{
       const f=h.querySelector('form'),inputs=fields(h),notice=h.querySelector('[role=status]'),test=h.querySelector('[data-test]'),remove=h.querySelector('[data-remove]'),reload=h.querySelector('[data-reload]');
@@ -329,6 +334,6 @@ const YouXin = (() => {
     if(direct()){const v=await Client.deviceModel('journal-layout',{message:JournalDesign.prompt(brief),consent:true});return JournalDesign.parse(v.text);}
     const r=await api('POST','/companion/journal-layout',{...brief,consent:true});return JournalDesign.validate(r.design);
   }
-  return {open,settings,journalLayout};
+  return {open,settings,chooseJournal,journalLayout};
 })();
 

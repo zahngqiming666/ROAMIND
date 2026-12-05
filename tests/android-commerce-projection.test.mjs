@@ -14,12 +14,12 @@ async function catalogue(rows,demo=true){
 }
 function discovery(){const module={exports:{}};vm.runInNewContext(read('miniprogram/utils/travel-discovery.js'),{module});return module.exports}
 const base=[{id:'demo',image:'blue-lake',poster:'tour-poster-lake',posterName:'蓝月谷',minimum:4,length:'一日',supplier:{name:'样例旅行社',policyHours:48,lateRate:.8,audience:'样例人群'}}];
-const slot={id:'departure-real',start_date:'2030-05-10',end_date:'2030-05-12',price_cents:125050,available_seats:8,min_people:2,conditions:'两人成团，登山装备自备',meeting_point:'08:30 古镇南门'};
+const slot={id:'departure-real',start_date:'2030-05-10',end_date:'2030-05-12',price_cents:125050,price_valid_until:'2030-05-09T08:00:00.000Z',available_seats:8,min_people:2,conditions:'两人成团，登山装备自备',meeting_point:'08:30 古镇南门'};
 test('published catalogue preserves actual departure and contract facts without sample defaults',async()=>{
  const cat=await catalogue([{id:'real',title:'真实路线',destination:'沙溪',agency:{name:'已核验旅行社',contract_entity:'签约甲',payment_entity:'收款乙',refund_entity:'退款丙'},includes:'讲解与交通',excludes:'个人餐食',cancellation_policy:'以确认的合同条款办理',itinerary:[{title:'古镇',stops:[{name:'古镇南门',note:'步行体验'}],accommodation:'自理'}],departures:[slot]}]);
  const p=cat.apply(base)[0],d=p.departures[0];
  assert.equal(p.image,'');assert.equal(p.poster,'');assert.equal(p.posterName,'沙溪');assert.equal(p.minimum,undefined);
- assert.deepEqual(plain(d),{id:slot.id,date:slot.start_date,endDate:slot.end_date,unit:1250.5,capacity:8,remaining:8,manual:false,minimum:2,conditions:slot.conditions,meetingPoint:slot.meeting_point});
+ assert.deepEqual(plain(d),{id:slot.id,date:slot.start_date,endDate:slot.end_date,unit:1250.5,priceValidUntil:slot.price_valid_until,capacity:8,remaining:8,manual:false,minimum:2,conditions:slot.conditions,meetingPoint:slot.meeting_point});
  assert.equal(p.supplier.includes,'讲解与交通');assert.equal(p.supplier.extra,'个人餐食');assert.equal(p.supplier.cancellationPolicy,'以确认的合同条款办理');
  assert.equal(p.supplier.policyHours,undefined);assert.equal(p.supplier.lateRate,undefined);assert.equal(p.supplier.audience,undefined);assert.equal(p.supplier.name,'已核验旅行社');
  assert.match(p.days[0][2],/步行体验/);assert.match(p.days[0][2],/住宿：自理/);
@@ -37,7 +37,7 @@ test('missing prices never become free departures and demo fallback is explicit'
 });
 function client(){
  const calls=[],data=new Map(),scope={crypto:webcrypto,URL,Intl,Map,Blob,Uint8Array,setTimeout,clearTimeout,localStorage:{getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)}};
- scope.window=scope;scope.AndroidClient={profile:()=>JSON.stringify({signed:true,demo:true}),request(id,action,args){const values=JSON.parse(args);calls.push({action,args:values});queueMicrotask(()=>scope.roamindResult(id,true,{id:'received',message:'已收到'}))}};
+ const events=new EventTarget();scope.window=scope;scope.addEventListener=events.addEventListener.bind(events);scope.removeEventListener=events.removeEventListener.bind(events);scope.dispatchEvent=events.dispatchEvent.bind(events);scope.AndroidClient={profile:()=>JSON.stringify({signed:true,demo:true}),request(id,action,args){const values=JSON.parse(args);calls.push({action,args:values});queueMicrotask(()=>scope.roamindResult(id,true,{id:'received',message:'已收到'}))}};
  vm.runInNewContext(read('android/client/client.js')+'\nglobalThis.instance=Client;',scope);
  const button=()=>({textContent:'提交需求',style:{minWidth:''},dataset:{},disabled:false,isConnected:false,getBoundingClientRect:()=>({width:180}),closest:()=>null,classList:{add(){},remove(){}},setAttribute(){},removeAttribute(){}});
  return {api:scope.instance,calls,button};
