@@ -1,0 +1,583 @@
+{
+  "release": "2.1.7-demo",
+  "version_code": 20107,
+  "date": "2026-12-06",
+  "base_commit": "998270904b4ab9f7259ffa8093e9421fe0c99c95",
+  "apk": {
+    "sha256": "49bc8e3ca376c5ab1645145d25f6f0ed086a4b7778c9c71723707f98487d30dc",
+    "size_bytes": 50891596,
+    "package": "cn.roamind.journal",
+    "version_name": "2.1.7-demo",
+    "version_code": 20107,
+    "minimum_sdk": 29,
+    "target_sdk": 36,
+    "launch_activity": "cn.roamind.journal.ClientActivity",
+    "signature_verified": true,
+    "signature_certificate_sha256": "15922ed2f52c82d880ca18cf33a8b1e8c2665c2b99af58ef47fcb2995cb0d91a",
+    "same_signer_as_2_1_6": true,
+    "same_native_dex_as_final_2_1_6": false,
+    "zipalign_verified": true,
+    "zip_crc_verified": true,
+    "zip_entry_names_unique": true,
+    "all_assets_match_independent_source": true,
+    "asset_count": 173,
+    "payload": {
+      "index.html": {
+        "bytes": 10440,
+        "sha256": "f7ccb3bec37931c48e51de6e77daf220ad36c016b89f00594119804ac486afcd",
+        "matches_final_source": true
+      },
+      "client.js": {
+        "bytes": 915745,
+        "sha256": "848f2b4c3a61a60adf44117d041f26aee5c43c178d92de04fc76d1105adacba1",
+        "matches_final_source": true
+      },
+      "client.css": {
+        "bytes": 441899,
+        "sha256": "e1d898ec43a7d7564133b4066ad0d63cb1477eec9e2cb17bac61b2b22bce9be5",
+        "matches_final_source": true
+      },
+      "ai-persona.txt": {
+        "bytes": 7646,
+        "sha256": "728d950bf49cb54d4fc86d6201d7f69144b03b2667476ee778cfb5b70817728b",
+        "matches_final_source": true
+      }
+    }
+  },
+  "previous_apk_preserved": {
+    "path": "/workspace/scratch/871e603974b2/deliverables/ROAMIND-2.1.6-demo.apk",
+    "sha256": "a433d4eafd8a70571d4c9be0be04c7711e499fe92fd4e2f48befd2380ba7c70f",
+    "bytes": 50791176
+  },
+  "node_tests": {
+    "command": "node --test tests/*.test.mjs",
+    "passed": 1175,
+    "total": 1175,
+    "failed": 0,
+    "skipped": 0,
+    "log_sha256": "a64dadf8575b41f48677867cd7c504e4cc812bf09fd3884e3da1bad1e6c00d5d"
+  },
+  "final_apk_browser_tests": {
+    "source_apk_sha256": "49bc8e3ca376c5ab1645145d25f6f0ed086a4b7778c9c71723707f98487d30dc",
+    "passed": 164,
+    "total": 164,
+    "unexpected_page_errors": 0,
+    "suite_count": 13,
+    "suites": [
+      {
+        "name": "demo",
+        "title": "主流程与登录边界",
+        "test": "android/qa/demo-2.1.browser.cjs",
+        "test_sha256": "f5777989e4d2f6cca9f9280ef78dd5b6a3ca7c7d5dabdf9654640482161ec270",
+        "report_sha256": "b0fe143cff9cccd4ff126680805959d02b5e30b7df9e3cb083db1bc1c6622e74",
+        "passed": 15,
+        "total": 15,
+        "unexpected_page_errors": 0,
+        "expected_injected_errors": 0,
+        "cases": [
+          "login-layout-320",
+          "header-menu-320",
+          "login-layout-360",
+          "header-menu-360",
+          "date-range-and-years",
+          "feed-footer-natural-spacing",
+          "new-journey-idempotent-and-invite-choice",
+          "journey-photo-covers-and-pending-state",
+          "reminders-single-task-and-calendar-export",
+          "journey-sharing-private-field-exclusion",
+          "service-and-route-grid-and-share",
+          "async-close-guard-does-not-dismiss-replacement",
+          "logout-preserves-local-journey",
+          "login-layout-390",
+          "header-menu-390"
+        ]
+      },
+      {
+        "name": "place-scopes",
+        "title": "顶部位置、图标与筛选隔离",
+        "test": "tests/place-scopes.browser.cjs",
+        "test_sha256": "882e351007e29cfb15eb9356d9c74dbdad30cab1fc5153310985ed3b893b413f",
+        "report_sha256": "8bd744e31ac8296b67dddf7e4bc7e4cece63b27dfdac4467983eb8a8c21e979b",
+        "passed": 12,
+        "total": 12,
+        "unexpected_page_errors": 0,
+        "expected_injected_errors": 0,
+        "cases": [
+          "legacy-migrates-memory-only",
+          "memory-location-only-filters-moments",
+          "three-sections-stay-independent-and-persist",
+          "clear-route-location-preserves-other-filters",
+          "clear-location-is-visible-and-touch-sized",
+          "late-gps-result-cannot-update-another-scope",
+          "late-gps-after-share-or-programmatic-navigation",
+          "ai-reference-keeps-unsaved-settings-and-is-session-only",
+          "ai-request-uses-explicit-city-only-with-consent",
+          "header-controls-320",
+          "header-controls-360",
+          "header-controls-390"
+        ]
+      },
+      {
+        "name": "moment-location",
+        "title": "片刻位置与迟到定位",
+        "test": "tests/moment-location.browser.cjs",
+        "test_sha256": "ad4779c76663bc93b9e683dcd190c82a0cd916c87dc4607b5783ebe17a1947a5",
+        "report_sha256": "f3ae36481df6e70b82b553656a677dbde46b120c3b6f684e0003215cfd1442a2",
+        "passed": 11,
+        "total": 11,
+        "unexpected_page_errors": 0,
+        "expected_injected_errors": 0,
+        "cases": [
+          "gps-detail-persists-with-independent-scopes",
+          "manual-custom-location-and-location-only-draft",
+          "gps-cancel-search-and-manual-choice-ignore-late-result",
+          "gps-clear-and-navigation-ignore-late-result",
+          "gps-outside-catalog-and-invalid-fix",
+          "gps-result-during-approved-leave-is-ignored",
+          "hidden-saved-moment-has-exact-detail-and-clear-all",
+          "clear-filter-failure-retains-range-and-place",
+          "clear-recorded-place-failure-and-publish-retry",
+          "placeholder-caret-and-narrow-scroll",
+          "reduced-motion-placeholder-stays-still"
+        ]
+      },
+      {
+        "name": "startup",
+        "title": "启动标识与加载边界",
+        "test": "tests/startup.browser.cjs",
+        "test_sha256": "f1ab883b43c9a1a7acbcf514c4673187050487b268e6e3f531ce240cd7453356",
+        "report_sha256": "4f5b4fe9164ff3aa9e082a6dc8625fc9fb10d314f5ae336b59b57f3ca587646e",
+        "passed": 6,
+        "total": 6,
+        "unexpected_page_errors": 0,
+        "expected_injected_errors": 1,
+        "cases": [
+          "slow-css-and-script-keep-brand-cover-until-real-layout-is-ready-once",
+          "fonts-first-images-and-layout-frames-complete-before-native-ready",
+          "essential-asset-or-script-errors-retain-cover-with-retry-and-user-data",
+          "reduced-motion-cover-is-static-and-removes-without-fade",
+          "active-time-timeout-pauses-in-background-and-retains-a-retry-error",
+          "public-incoming-waits-for-reader-and-never-flashes-introduction"
+        ]
+      },
+      {
+        "name": "companion-voice",
+        "title": "语音手势、取消竞态、紧凑输入与历史返回",
+        "test": "tests/companion-voice.browser.cjs",
+        "test_sha256": "8842509dd4ca262f0f976d57315c58fd8eaddb70c37665bb92d62f42b6528fee",
+        "report_sha256": "7554f014aca66d467d1343ae23fc79fe397c58e48164fd1122d178fbbfc4c7e2",
+        "passed": 16,
+        "total": 16,
+        "unexpected_page_errors": 0,
+        "expected_injected_errors": 0,
+        "cases": [
+          "history-close-returns-to-same-chat-local",
+          "history-close-returns-to-same-chat-account",
+          "empty-composer-has-no-reserved-status-space",
+          "history-all-dismissals-and-late-selection-local",
+          "history-all-dismissals-and-late-selection-account",
+          "voice-hold-release-only-appends-draft-without-consent-or-send",
+          "voice-slide-cancel-and-transcribing-cancel-reject-late-results",
+          "voice-permission-grant-never-starts-without-a-new-hold",
+          "voice-grant-while-held-and-slow-status-release-do-not-start-recording",
+          "voice-auto-stop-allows-final-but-armed-cancel-discards-it",
+          "voice-system-early-ended-still-requires-release",
+          "voice-system-early-result-still-requires-release",
+          "voice-early-candidate-can-slide-cancel-and-final-cannot-bypass-hold",
+          "voice-keyboard-and-screen-reader-actions-have-explicit-stop-and-cancel",
+          "voice-pointer-loss-background-history-and-input-change-cancel",
+          "voice-empty-too-long-and-unavailable-preserve-the-original-draft"
+        ]
+      },
+      {
+        "name": "companion-dialogue",
+        "title": "对话草稿、重试、卡片与保存边界",
+        "test": "tests/companion-dialogue.browser.cjs",
+        "test_sha256": "faaeaf0632d2c439811058e762f258d04ea7fe27a32e45f788b4564e8c98095e",
+        "report_sha256": "2bbbd5d1de1d53a3d93b21ca87ea0ed595a7f9f19202406429b90495c696f977",
+        "passed": 18,
+        "total": 18,
+        "unexpected_page_errors": 0,
+        "expected_injected_errors": 0,
+        "cases": [
+          "ai-display-thinking-split-card-and-history",
+          "ai-display-malformed-and-reasoning-only-recovery",
+          "ai-display-stopped-and-length-limited-cards-cannot-save",
+          "ai-display-keeps-user-input-and-ordinary-code",
+          "ai-display-account-history-only-cleans-assistant",
+          "followup-carries-visible-plan-and-permission-boundary",
+          "question-options-fill-without-sending-or-erasing-draft",
+          "partial-answer-survives-stop-error-and-deduplicated-retry",
+          "multiline-send-releases-empty-height-and-allows-next-draft",
+          "each-local-conversation-retains-only-its-own-draft",
+          "reading-position-and-manual-scroll-survive-navigation-and-stream",
+          "model-unsaved-guard-cancel-failure-and-no-plaintext-draft",
+          "preview-draft-can-stay-in-memory-and-restore-after-back",
+          "reply-text-safe-structure-and-compact-proposal-first-view",
+          "saved-plan-revision-shows-diff-preserves-book-and-deduplicates-reload",
+          "revision-conflict-and-storage-failure-keep-original-data",
+          "consent-revocation-survives-navigation-and-failed-sync",
+          "incomplete-active-plan-and-native-rejection-cannot-overwrite"
+        ]
+      },
+      {
+        "name": "companion-controls",
+        "title": "四个对话按钮与本机/账号历史",
+        "test": "tests/companion-controls.browser.cjs",
+        "test_sha256": "95f17f9a74181ee32dd0a1feb60b1b1673881424adf162fa45a7d4605390691a",
+        "report_sha256": "4dc0310f16cac058cf08651074f01d2a5b1c35425db857c78577d5bc8d23078d",
+        "passed": 6,
+        "total": 6,
+        "unexpected_page_errors": 0,
+        "expected_injected_errors": 0,
+        "cases": [
+          "clear-stable-conversation-controls-320",
+          "clear-stable-conversation-controls-360",
+          "clear-stable-conversation-controls-390",
+          "local-history-layout-search-delete-and-draft-320",
+          "local-history-layout-search-delete-and-draft-390",
+          "server-history-loading-error-long-row-and-user-text"
+        ]
+      },
+      {
+        "name": "companion-topics",
+        "title": "话题选择",
+        "test": "tests/companion-topics.browser.cjs",
+        "test_sha256": "3e7e8d82c1bec16d030fae0f58f266873a6278a161abcf15e5a33fe703a5e458",
+        "report_sha256": "e7ed44ef3f2b10984b1f39d0bfc0bc533ff7ea5e7dc5cf626b719407987ba13b",
+        "passed": 6,
+        "total": 6,
+        "unexpected_page_errors": 0,
+        "expected_injected_errors": 0,
+        "cases": [
+          "compact-three-topics-360",
+          "compact-three-topics-320",
+          "primary-topics-only-fill-and-preserve-draft",
+          "secondary-actions-and-offline-examples-stay-explicit",
+          "topic-toggle-and-navigation-restore-reading-position",
+          "topic-bookmark-survives-stream-but-new-send-follows-latest"
+        ]
+      },
+      {
+        "name": "companion-usability",
+        "title": "对话滚动与输入可用性",
+        "test": "tests/companion-usability.browser.cjs",
+        "test_sha256": "13737d145aee9d3ae76877775574206b75ad06eac8f903f11095e1d8dc62fa3a",
+        "report_sha256": "628919d39e469362b92a8f7b01f838be70128dcf33c8669b432fb0a095933511",
+        "passed": 10,
+        "total": 10,
+        "unexpected_page_errors": 0,
+        "expected_injected_errors": 0,
+        "cases": [
+          "settings-shortcuts-open-target-and-preserve-return",
+          "saved-ai-plan-shows-persistent-summary-and-returns-from-share-reminders",
+          "reopened-ai-proposal-reads-edited-journey-values",
+          "reminder-discovery-is-visible-preserves-input-and-cannot-reopen-after-close",
+          "reminder-day-selection-exports-only-selected-day-with-visible-footer",
+          "share-actions-visible-on-short-screen-320",
+          "share-actions-visible-on-short-screen-390",
+          "closing-share-preparation-does-not-launch-late-native-share",
+          "model-settings-short-screen-keeps-primary-fields-and-reference-city-draft",
+          "login-primary-action-visible-without-scroll-and-full-touch-targets"
+        ]
+      },
+      {
+        "name": "date-time",
+        "title": "日期时间选择及实际调用入口",
+        "test": "tests/date-time-picker.browser.cjs",
+        "test_sha256": "8ce30398c824740a354bd9109f7957553d18c42cd062dae3328fc816df3475f2",
+        "report_sha256": "d81782541f369fb8b9738b6c87f4d99e4574b6d43753fe0572964626b31c7b0a",
+        "passed": 23,
+        "total": 23,
+        "unexpected_page_errors": 0,
+        "expected_injected_errors": 0,
+        "cases": [
+          "ai-preview-date-is-draft-until-confirm-and-never-saves-plan",
+          "date-range-step-leap-day-and-required-clear",
+          "date-keyboard-cross-month-focus-and-back",
+          "external-close-disable-replace-and-value-change-discard-draft",
+          "date-dynamic-limits-backdrop-and-rapid-reopen",
+          "service-time-confirm-updates-field-without-adding-to-cart",
+          "time-range-quarter-hours-overnight-seconds-and-cancel",
+          "shared-cart-common-date-waits-for-explicit-apply",
+          "time-keyboard-empty-bounds-and-disabled-fieldset",
+          "new-plan-and-composer-use-shared-date-without-creation",
+          "book-cover-date-retains-unsaved-edit-semantics",
+          "itinerary-date-and-entry-time-stay-unsaved-until-form-submit",
+          "reminder-date-time-change-sync-and-disabled-pending-entry",
+          "memory-date-range-keeps-required-and-caller-validation",
+          "date-visual-dark-320",
+          "date-visual-dark-360",
+          "date-visual-dark-390",
+          "date-visual-light-320",
+          "date-visual-light-360",
+          "date-visual-light-390",
+          "time-visual-dark-320",
+          "time-visual-light-320",
+          "short-screen-calendar-scroll-keeps-confirm-reachable"
+        ]
+      },
+      {
+        "name": "service-video",
+        "title": "视频按钮、切换与关闭",
+        "test": "tests/service-video.browser.cjs",
+        "test_sha256": "ad724a2cabce8bcc745757596a585ef941758c3a00406351186821c63872ab8f",
+        "report_sha256": "2ff7b52bea66bb5ee87b481ed5b0a6bd7282923e4008f737f90a811e374d0fd3",
+        "passed": 8,
+        "total": 8,
+        "unexpected_page_errors": 0,
+        "expected_injected_errors": 0,
+        "cases": [
+          "service-video-centered-before-play-320",
+          "service-video-centered-before-play-360",
+          "service-video-centered-before-play-390",
+          "service-video-real-play-pause-end-slide-and-close",
+          "expanded-gallery-playback-failure-retry-and-return",
+          "closing-pending-video-cannot-start-late-audio",
+          "memory-and-book-video-cues-follow-the-media-frame",
+          "shared-book-video-cue-is-centered-with-page-turn-cleanup"
+        ]
+      },
+      {
+        "name": "ui-consistency",
+        "title": "主要页面与展开/滚动状态",
+        "test": "tests/ui-consistency.browser.cjs",
+        "test_sha256": "bd9459fa41eaa9bd867fb9b5eeb914eaa5708ca0b2e49efa3f576b9b2fba89c1",
+        "report_sha256": "4f6fdc6782b117b0bfd4ea2d3c36d0b6d336942a4842eab544961f9dcb0009dd",
+        "passed": 20,
+        "total": 20,
+        "unexpected_page_errors": 0,
+        "expected_injected_errors": 0,
+        "cases": [
+          "account-320x450",
+          "settings-320x450",
+          "storage-320x450",
+          "recorder-320x450",
+          "connection-320x450",
+          "diy-320x450",
+          "share-320x450",
+          "reminders-320x450",
+          "cart-320x450",
+          "itinerary-320x450",
+          "account-390x780",
+          "settings-390x780",
+          "storage-390x780",
+          "recorder-390x780",
+          "connection-390x780",
+          "diy-390x780",
+          "share-390x780",
+          "reminders-390x780",
+          "cart-390x780",
+          "itinerary-390x780"
+        ]
+      },
+      {
+        "name": "travel-cart",
+        "title": "服务清单与核对流程",
+        "test": "tests/travel-cart.browser.cjs",
+        "test_sha256": "9c3b3032e5cf363260d7ad455e4c71f8aaea3a473c88766e3851107af02e0fbd",
+        "report_sha256": "7489a929e49b2ba23effc2b6c37df0769454209ba6e282da42f3b77350f36862",
+        "passed": 13,
+        "total": 13,
+        "unexpected_page_errors": 0,
+        "expected_injected_errors": 0,
+        "cases": [
+          "shared-entry-layout-320",
+          "shared-entry-layout-360",
+          "shared-entry-layout-390",
+          "mixed-services-routes-one-atomic-demo-confirmation",
+          "duplicate-update-unselected-lines-and-undo",
+          "quota-failure-keeps-cart-and-review-retry-is-once",
+          "same-date-departures-keep-exact-id-price-and-conditions",
+          "live-price-change-needs-a-second-explicit-confirmation",
+          "quote-expiry-blocks-adding-and-confirming-cached-departures",
+          "post-commit-backup-marker-failure-does-not-undo-or-duplicate-order",
+          "common-fields-route-mismatch-and-stale-review",
+          "expired-date-price-change-and-storage-corruption",
+          "narrow-cart-config-and-long-content"
+        ]
+      }
+    ]
+  },
+  "visual_audit": {
+    "viewports_include": [
+      "320x450",
+      "360x780",
+      "390x780"
+    ],
+    "composer_320x450": {
+      "before_height": 149,
+      "after_height": 107,
+      "before_empty_status_height": 48,
+      "after_empty_status_height": 0,
+      "before_reading_height": 159,
+      "after_reading_height": 201,
+      "consent_target_height": 44
+    },
+    "inspected_final_screens": [
+      {
+        "path": "companion-voice/compact-composer-320.png",
+        "sha256": "c31b3670759a93c781b71804482e78d1acccee65d23adc2308a38a2927d7b09b"
+      },
+      {
+        "path": "companion-voice/voice-listening-320.png",
+        "sha256": "d717039f69bbd63fd3d328433274a30bb97766c9cf4003f2707eeede91218436"
+      },
+      {
+        "path": "companion-voice/voice-slide-cancel-320.png",
+        "sha256": "e92a6e2f35c577c000b0bbcfcf20981ccc5c9fb057f653e1a99f5644f8eeaa8f"
+      },
+      {
+        "path": "companion-voice/voice-transcribing-320.png",
+        "sha256": "0bad59af78486d618c7b7637de272545d89c1936272b012189aa4fe9acdb0678"
+      },
+      {
+        "path": "companion-voice/history-return-account.png",
+        "sha256": "f063d5cfcea62380bce2a84c168174881cd41b5fa0217ae7cff13321c302827b"
+      }
+    ],
+    "scope": "Actual final APK resources in Chromium, including short-screen text/voice/cancel/history states and header geometry. This is scoped visual evidence, not a physical Android or WeChat screenshot."
+  },
+  "native": {
+    "runtime_tested": false,
+    "fresh_all_java_compile_sources": 51,
+    "compile_report_sha256": "04e1b238dec81fec4eb95acdabebac6e331803adfabbd9635eebb86c68bf8ad8",
+    "jvm_tests_rerun": true,
+    "jvm_passed": 57,
+    "jvm_failed": 0,
+    "jvm_suites": [
+      {
+        "name": "startup-session-2.1.7.json",
+        "sha256": "779258d47ee061a45992950320c204f3abbd47bd537ab644c6831084a1cdadb6",
+        "passed": 17
+      },
+      {
+        "name": "model-transport-2.1.7.json",
+        "sha256": "d849872887648afba3b7beab545bf3284ff1cd8e664b08dbed02fb0b13239b35",
+        "passed": 18
+      },
+      {
+        "name": "speech-input-2.1.7.json",
+        "sha256": "0991f44aaeaea08e61dbce5e0e2408afddab1960150131ce4167090e7a2aca93",
+        "passed": 22
+      }
+    ],
+    "compiled_framework_classes": 34,
+    "compiled_framework_references": 628,
+    "compiled_framework_report_sha256": "40563afd4d658dcb7af6bf7b3e8c266f3f8e48ad56911c975ff2777ac5d2b9ed",
+    "api_guard_evidence_sha256": "7a8e5f2375b74e895e9dbae49a8577c7ad726edf61d62000bd58308d0fe8be4b",
+    "guarded_higher_api_references": 12,
+    "unsupported_unguarded": 0,
+    "unresolved": 0,
+    "fresh_dex_java_api_reference_count": 439,
+    "native_dex": {
+      "classes.dex": {
+        "bytes": 3176,
+        "sha256": "766a5d08f9523b4cd4123d96d15b0f6f35afb52f7d2c53844957794df139f0d1",
+        "header_and_checksums_verified": true
+      },
+      "classes2.dex": {
+        "bytes": 610520,
+        "sha256": "776ab277d6c93b4148d6e811d485507720b61508f201095e7fb1e8c630735d6d",
+        "header_and_checksums_verified": true
+      }
+    },
+    "source_hashes": {
+      "android/app/src/main/java/cn/roamind/journal/ArchiveViews.java": "f0be333bbf1a1befd9bec968a8131849932f4f9f9a3e4850baeeadce213f776d",
+      "android/app/src/main/java/cn/roamind/journal/BookRoute.java": "66700e50770fa3204d8565de65359bc0cf223781a56289a38b8c68d60eb8296a",
+      "android/app/src/main/java/cn/roamind/journal/BookStore.java": "5b94f80e4778b475861c94435573f60ccfd06064dd105b93c0184d40e29ee221",
+      "android/app/src/main/java/cn/roamind/journal/CatalogueCover.java": "a8695bc79b4edd613490cdab328580830f5e78824f5607b0678ce41ccfe21bb4",
+      "android/app/src/main/java/cn/roamind/journal/ChatHistory.java": "497ed1bdfe2fc0d96e9bca7bbc7e5c93ce7072996c7b7cafb520e819bfd171f8",
+      "android/app/src/main/java/cn/roamind/journal/ClientActivity.java": "1d799e2d494ed1aecc6b4894f08eeea4000081091b62354fcc54825407be9e47",
+      "android/app/src/main/java/cn/roamind/journal/ClientAuthState.java": "905835ea6ef747b2cd6b51009233db025a3e942923e119129a13a3f7385da30a",
+      "android/app/src/main/java/cn/roamind/journal/CompanionContext.java": "703b459aed3c5d442176568d5649574905b3ddcd635243c48c39ac92fb3ab142",
+      "android/app/src/main/java/cn/roamind/journal/CompanionTransport.java": "e0bcf7d105074bf1c91677bd837357195beb4e4884f6ea2cc145f8b6bb0ad30e",
+      "android/app/src/main/java/cn/roamind/journal/DeviceCompanion.java": "7441a86503394c092c7d5c9b5d99c6693c83fb5a67b6e55054bf4f78d035c975",
+      "android/app/src/main/java/cn/roamind/journal/FeaturedJournal.java": "90cc8d896e3c2f38540b210f4b72e9956b649c0827c1367735923b5282d43927",
+      "android/app/src/main/java/cn/roamind/journal/Gateway.java": "656511e7167f295a1e2fbab8fa983997c631aef2dcf379a4af8011abaa84df82",
+      "android/app/src/main/java/cn/roamind/journal/InteriorChevron.java": "28aac651a3c595fc999f5e4a8ce0b231f443b483ca7bfe5abdd18362caf00567",
+      "android/app/src/main/java/cn/roamind/journal/InteriorDialog.java": "503010c223fcd75ea18611e6770bd039a34a42cecc475b54919d2306bb75d87a",
+      "android/app/src/main/java/cn/roamind/journal/JournalDock.java": "2b8335cbda735312f0e6a5ddf12a2bf74dfbc211d3c5967efa63394ade39ea28",
+      "android/app/src/main/java/cn/roamind/journal/JournalMedia.java": "6a2d07df31ac070888eb0747eea19525a4d0472a39656d6fd25c058d724f8361",
+      "android/app/src/main/java/cn/roamind/journal/JournalOffers.java": "8cb1789b48165ae7ca201b5b5c37c745e8c3993656172e96d44d6777e00e7d82",
+      "android/app/src/main/java/cn/roamind/journal/JournalReader.java": "38aed89bafc7b3905444b41dcf768d8d9a21d676a3a77c643cde9b8e28a44dce",
+      "android/app/src/main/java/cn/roamind/journal/JourneyDesk.java": "595ca0444516756a2cf9fb8cce43853398ae8c78b16179aa1c654e1888c76a8c",
+      "android/app/src/main/java/cn/roamind/journal/Json.java": "24cebf52c730eeb729cd81de2a84e82d5d3d0f3bfee79331ee7ca0a19738c2be",
+      "android/app/src/main/java/cn/roamind/journal/LocalItinerary.java": "02e8c10386ce48e73bed7e033587e226c8afb3b58250142bfe1fbe04e5bf6209",
+      "android/app/src/main/java/cn/roamind/journal/MainActivity.java": "a4b8ef361d9009bc9e78f6d9f916ea06b6c14b97ea64b6a59d14157746093db9",
+      "android/app/src/main/java/cn/roamind/journal/MediaViewer.java": "598b3abcedbe74febf1e787ed781ffb354d5a7a3cf3d5b2b98533064a27978f9",
+      "android/app/src/main/java/cn/roamind/journal/ModelJobs.java": "e2c10870696e7b24817556d324bcbbebffacd0c47069a8a7e5bb2fb9e6d39237",
+      "android/app/src/main/java/cn/roamind/journal/ModelPanel.java": "d826a9043b9bb91cfe2781feafb0e0dde5e4e0aad252dbae04fd9620d8ca0266",
+      "android/app/src/main/java/cn/roamind/journal/ModelStreams.java": "a292aa98c640ddd52f06801bb0c1234df0fe55698236cfe1ba7f19b8cb72d2ec",
+      "android/app/src/main/java/cn/roamind/journal/MomentShare.java": "e792ad16fc7f056197c6497ba8ae72143ad59656339c2cc0c9d551073c328910",
+      "android/app/src/main/java/cn/roamind/journal/MultiMomentShare.java": "0a854c16573ab8f2a90bb6f4d10861f3b05dd2315fd61f7af91e529bf0eb36d4",
+      "android/app/src/main/java/cn/roamind/journal/NativeBooks.java": "bbb8c37e284b509c83fcd387e2262bd955d0b4316ff10706fe977fc09621038e",
+      "android/app/src/main/java/cn/roamind/journal/NativeCalendar.java": "b3154f47c688fba7e574480de1fbf763c8a54bd0a74a0c2966bd9d46f6908e0c",
+      "android/app/src/main/java/cn/roamind/journal/NativeExample.java": "eb9fa79bbc7d39e441d558c0b61208ce76fa5d6c437a974020c540506cae3c10",
+      "android/app/src/main/java/cn/roamind/journal/NativeOrders.java": "7f85593cc9fa8c4d5dba4d05ca1706e377a7e7f7f621c3d0db62d2f0c5440093",
+      "android/app/src/main/java/cn/roamind/journal/NativePlan.java": "18d7c0021d657fb8e5a926deafc63bd5293777fb61491a09a2fb5cd32f68b995",
+      "android/app/src/main/java/cn/roamind/journal/NativeServices.java": "7daa2753ba565178e54b548d08d4c3d5aa5a7bb00c6774e583e238d78ab5e150",
+      "android/app/src/main/java/cn/roamind/journal/NativeTravel.java": "0db4a245eae6d2bd5444e2b9ee9e55659c629a32fb02c25b939c8b628509f73d",
+      "android/app/src/main/java/cn/roamind/journal/NativeTravelPhoto.java": "4d2f98101bc45472b5995ef92c8690a6c45a0450712212b8c2e1d4a12ca464fb",
+      "android/app/src/main/java/cn/roamind/journal/NativeVideoPoster.java": "8acd687c500762475ffade0ae2f871303959915e99af2ca54d4eb4424711c34f",
+      "android/app/src/main/java/cn/roamind/journal/NativeWall.java": "dd5e9446368d4aafa1620c3cbd343d38e6c5d827180097eb2fa8090dfd3f449b",
+      "android/app/src/main/java/cn/roamind/journal/PrivacyPanel.java": "53a6665754689a7e4f941c2d696cafc9aa5d763636d2ab6f7805a1ef5abd569e",
+      "android/app/src/main/java/cn/roamind/journal/PrivateFileProvider.java": "27b3c6672bc28502fae6520f607717c0f22642f3bccf5b7d9b785e50fad2f2c1",
+      "android/app/src/main/java/cn/roamind/journal/PrivateVideoCapture.java": "32313de9262284bd82689be07c4b703051f1488ddbd032d93a8996967bba94df",
+      "android/app/src/main/java/cn/roamind/journal/Session.java": "34884d2d71f39e027d544990e78596ecd5782e9528595011fea07aabd47c5e5d",
+      "android/app/src/main/java/cn/roamind/journal/SpeechInput.java": "ffc91a951ca384e6637d73f201edc3b099c8f272d23860240d1119c30b37ff5a",
+      "android/app/src/main/java/cn/roamind/journal/SpeechInputSession.java": "215781eda29a4a13530b57f8df88a8f419c86ddff6cc8916c180bf7a6bdb36df",
+      "android/app/src/main/java/cn/roamind/journal/StartupCover.java": "9faf927a9d0862e3bd9fbeea6831acade260a6449dd9a64bb1903c16a0114e2b",
+      "android/app/src/main/java/cn/roamind/journal/StartupPlatform.java": "a6c1ed02091d31543c4eb7788420628702dee325bb17b7eb4e6a03660e31ba55",
+      "android/app/src/main/java/cn/roamind/journal/StartupState.java": "94a74e36f6918db32e3c93201d85e0011b23240c7b5073265d896422909f8bd9",
+      "android/app/src/main/java/cn/roamind/journal/Store.java": "558bb1a9be320c3be757cd88642688132f262dd7de08bd9afcfcde258a7f46b0",
+      "android/app/src/main/java/cn/roamind/journal/Sync.java": "ac1cc1ff46331567e22493ce70040287ca29754608af76cb4d540de4d84b3234",
+      "android/app/src/main/java/cn/roamind/journal/ToolIcon.java": "4087b90465b2c950ac79815b9d8116676b91221adc7664fa85a58da8b9a2b61c",
+      "android/app/src/main/java/cn/roamind/journal/WindowBack.java": "13d4c2f9e5657a4665fc32e5700121517528ec88006c7c7b9288d664b6999956",
+      "android/app/src/main/AndroidManifest.xml": "e68471deb7a146bbc3b39d913297c56be2bc867ec4bbe013c0888c8c51ac64b2",
+      "android/app/src/main/res/drawable/launcher_background.xml": "c4b1c3906d035ceef98d4ef8d63ee28418b98755089590aae9e0ba4b4a98a1ab",
+      "android/app/src/main/res/drawable/launcher_mark.xml": "4ca4cf01755c4a486bde9e7b75ff66af90ec22b1a224fd8b9b6d55cf2907cdf1",
+      "android/app/src/main/res/drawable/launcher_monochrome.xml": "5386b61a7793b82809bde2a9fca2e449cecef9fad68b294a531b77d776f980b9",
+      "android/app/src/main/res/drawable-nodpi/moments_dark.png": "2b4679335a45e3bf193aac07d0978256c463101d369be7e6f627e099693460a6",
+      "android/app/src/main/res/drawable-nodpi/moments_dark_active.png": "55ab7d8a35c91fc33ccfd4685bf2d694ce6c120c0321b5ac52116a00f7ddab23",
+      "android/app/src/main/res/drawable-nodpi/moments_light.png": "9a6c9d842cc0944fb07110f559b82b9e49261f107afa755ccd0d77b8e214dbcc",
+      "android/app/src/main/res/drawable-nodpi/moments_light_active.png": "ac0bee2ae4c8ec7c8c412f4aeb2f57c4389700771318292f32928235f64b85ee",
+      "android/app/src/main/res/drawable-nodpi/paper_fibers.png": "aa1c8636681b6adf66144611a427b64c8bb9075bf39d618c1269a7b942db9a68",
+      "android/app/src/main/res/drawable-nodpi/record_dark.png": "4a4d858a66509e7ab953644bcdced14ccc5d19d144f669d240e0e453bf49fe61",
+      "android/app/src/main/res/drawable-nodpi/record_dark_active.png": "340132fab4a9efb69d114263e31504837c9c52b6041797d67c5382c18cb278ad",
+      "android/app/src/main/res/drawable-nodpi/record_light.png": "f0bf363f838fa0dc6373894b67f38c3d3b9e2aa0b5e288d957b2a1039553325b",
+      "android/app/src/main/res/drawable-nodpi/record_light_active.png": "99ea901f542e74a81be47bb2d86fb8d59fb446a357edf96494d3cbec65a826f4",
+      "android/app/src/main/res/drawable-nodpi/roamind_mark.png": "b1a7fefd5e6df6a2120239e448d52de8c97d091fc3591b2f5981093c24528d79",
+      "android/app/src/main/res/drawable-nodpi/services_dark.png": "b5aaa2ad9ee15567864cfb8b9634440cc22760d89bfba64b9c2f7ddc6dc580b5",
+      "android/app/src/main/res/drawable-nodpi/services_dark_active.png": "527381965e1e2e99339b227cc327645dd53955e57b28d34f5f1199ea300fe960",
+      "android/app/src/main/res/drawable-nodpi/services_light.png": "e016e6ab37ea04d42da25e9a5a302b2fe3b3c4a1c62170b0b81c9f0bf46441b4",
+      "android/app/src/main/res/drawable-nodpi/services_light_active.png": "588ed6ba855157066b269c3a55918fff36376e71ad1d7f260f2ed3955926b3b5",
+      "android/app/src/main/res/drawable-nodpi/tours_dark.png": "e904b6d02943e4368a3fbf4f3f60caffa9c554f7903325d168d984e6a91723b3",
+      "android/app/src/main/res/drawable-nodpi/tours_dark_active.png": "7319379929025be70feec694e7517b90e0211dca10c89a01fd1f464d7e95ae12",
+      "android/app/src/main/res/drawable-nodpi/tours_light.png": "182c6ec34b7c3cae0f5abc246b6ccefed4968add8913cbb0a097ac1ae13032e1",
+      "android/app/src/main/res/drawable-nodpi/tours_light_active.png": "c9bfb6c4f33fd74e232b212e873b2e33e475591e87c3ae50a947e22b9f192839",
+      "android/app/src/main/res/mipmap-anydpi-v26/roamind_launcher.xml": "f22783c77a02e1284326588c8510076dde37444e1183dbca15124106f6b3cb8b",
+      "android/app/src/main/res/mipmap-anydpi-v33/roamind_launcher.xml": "81ab9b9f0f675522c3bdcf9c6ffcabcdfecdc339f069a39b91e575940745eaab",
+      "android/app/src/main/res/values/distribution.xml": "2262d079e442ea57590c1dcee3a4cd23181a9d248524635117fefa51397d6a06",
+      "android/app/src/main/res/values/launcher_colors.xml": "0599fb30413f4f980847bc2bbef955bd45be7421fa4466f3726b7190a5675d90",
+      "android/app/src/main/res/values/styles.xml": "93e9b16903d0661f86b93b54b00703059758d026e8ec611053a10bee16fd317a",
+      "android/app/src/main/res/values-night/styles.xml": "42abfe1d0549532be4c9ea2b530fbb9e146ee4e5960467b11ec71cdede8889cb",
+      "android/app/src/main/res/values-night-v31/styles.xml": "983acdce2eec4962d3defdb46c59b99e8e8b53a56798fc053a92b6b0f6540d46",
+      "android/app/src/main/res/values-v31/styles.xml": "983acdce2eec4962d3defdb46c59b99e8e8b53a56798fc053a92b6b0f6540d46"
+    },
+    "scope": "Fresh 51-source compilation and 57 source-bound JVM tests. Speech uses fake engine/permission/lifecycle/clock callbacks, not an actual Android recognizer or microphone."
+  },
+  "web_offline": {
+    "unique_paths": 145,
+    "baseline_paths_retained": 140,
+    "new_brand_svg_paths": 5,
+    "production_input_changes_during_generation": 0,
+    "report_sha256": "45e361cedb2b44e2b4a145c28ce137898430b781b41031d123cf34fc4c9552b1"
+  },
+  "limits": [
+    "Browser tests run all final APK page resources with explicit synthetic Android identity, speech, model and service callbacks.",
+    "No physical Android/emulator speech runtime, actual permission dialogs/keyboard, recognition accuracy, live model, booking/payment or WeChat runtime claim.",
+    "System recognizers may use the network even with offline preference; the UI discloses this. Unavailable services keep keyboard input usable.",
+    "Mini-program and Web changes synchronize brand assets/entrances; this release does not add a WeChat transcription plugin."
+  ]
+}

@@ -61,15 +61,15 @@ const YouXin = (() => {
     openSheet(diyMode?'行程 DIY':'和游心聊聊','<section class="client-form yx-room yx-chat">'+
       '<header class="yx-tools"><div class="yx-presence"><img src="/art/ai.webp" width="40" height="40" alt=""><div><strong>游心AI</strong><small>'+(diyMode?'行程 DIY 功能免费'+(diyScope==='day'?' · 一天':diyScope==='full'?' · 多日':''):'旅途的事，慢慢说')+'</small></div></div><nav aria-label="对话管理"><button type="button" data-topics aria-controls="yxTopics" aria-expanded="false">话题</button><button type="button" data-history>历史</button><button type="button" data-settings aria-label="模型与记忆设置">设置</button></nav></header>'+
       '<div class="yx-conversation"><div class="yx-scroll" tabindex="0" aria-label="聊天记录"><div class="yx-thread" role="log" aria-label="与游心的对话" aria-live="polite" aria-relevant="additions"></div><section class="yx-topics" id="yxTopics" aria-label="聊点什么"><div class="yx-seeds yx-primary-topics"></div><details class="yx-more-topics"><summary>更多话题'+(Client.demo?' / 离线示例':'')+'</summary><div class="yx-seeds yx-extra-topics"></div><div class="yx-stories"></div></details></section></div><button type="button" class="yx-latest" hidden>回到最新</button></div>'+
-      '<form class="yx-composer"><div class="yx-compose-line"><label><span class="yx-sr">和游心说说</span><textarea rows="1" maxlength="1800" required placeholder="想说什么，慢慢来…" enterkeyhint="enter"></textarea></label><button class="yx-send" type="submit" disabled>发送</button><button class="yx-stop" data-stop type="button" hidden>停止</button></div><label class="yx-check"><input name="consent" type="checkbox">允许模型处理本次提问</label><small class="yx-status" role="status" data-tone="info" data-feedback-size="compact"></small></form></section>',h=>{
+      '<form class="yx-composer"><div class="yx-voice-feedback" hidden aria-live="polite"><div><strong data-voice-title></strong><span data-voice-time aria-hidden="true"></span><small data-voice-hint></small></div><button type="button" data-voice-cancel>取消</button></div><div class="yx-compose-line"><button type="button" class="yx-voice-toggle" aria-label="切换到语音输入" aria-pressed="false"><span class="yx-voice-toggle-icon" aria-hidden="true"></span></button><label class="yx-input-label"><span class="yx-sr">和游心说说</span><textarea rows="1" maxlength="1800" required placeholder="想说什么，慢慢来…" enterkeyhint="enter"></textarea></label><button type="button" class="yx-hold-to-talk" hidden aria-label="按住说话，松开转文字，上滑取消。键盘可按住空格或回车；读屏可点按开始，再点按结束。"><strong>按住说话</strong><small>松开转文字 · 上滑取消</small></button><button class="yx-send" type="submit" disabled>发送</button><button class="yx-stop" data-stop type="button" hidden>停止</button></div><small class="yx-voice-privacy" hidden>手机识别服务可能联网；文字仅回填草稿，确认后再发送。</small><div class="yx-compose-meta"><label class="yx-check"><input name="consent" type="checkbox">允许模型处理本次提问</label><small class="yx-status" role="status" data-tone="info" data-feedback-size="compact"></small></div></form></section>',h=>{
       const room=h.querySelector('.yx-chat'),scroll=h.querySelector('.yx-scroll'),thread=h.querySelector('.yx-thread'),topics=h.querySelector('.yx-topics'),seeds=h.querySelector('.yx-primary-topics'),more=h.querySelector('.yx-more-topics'),extras=h.querySelector('.yx-extra-topics'),stories=h.querySelector('.yx-stories');
-      const f=h.querySelector('form'),input=f.querySelector('textarea'),send=f.querySelector('[type=submit]'),halt=f.querySelector('[data-stop]'),status=h.querySelector('[role=status]'),latest=h.querySelector('.yx-latest'),topicToggle=h.querySelector('[data-topics]');
+      const f=h.querySelector('form'),input=f.querySelector('textarea'),send=f.querySelector('[type=submit]'),halt=f.querySelector('[data-stop]'),status=h.querySelector('.yx-status'),latest=h.querySelector('.yx-latest'),topicToggle=h.querySelector('[data-topics]');
       h.querySelector('.yx-tools nav').prepend(latest);latest.hidden=false;latest.textContent='最新';latest.setAttribute('aria-label','回到最新');
-      let busy=false,consentBusy=consentStates.get(stateKey())?.pending===true,following=remembered?.following??true,frame=0,topicFrame=0,topicReturn=null,statusRevision=0,lastScrollTop=0,heldInputHeight=0;
+      let busy=false,consentBusy=consentStates.get(stateKey())?.pending===true,following=remembered?.following??true,frame=0,topicFrame=0,topicReturn=null,statusRevision=0,lastScrollTop=0,heldInputHeight=0,voice=null;
       const alive=()=>epoch===roomEpoch&&room.isConnected;
       const nearBottom=()=>scroll.scrollHeight-scroll.clientHeight-scroll.scrollTop<64;
       const notice=(text,tone='info')=>{feedback(status,text,tone);statusRevision++;};
-      function remember(){roomStates.set(stateKey(),{draft,consent,top:topicReturn?.top??scroll.scrollTop,following:topicReturn?.following??following});}
+      function remember(){roomStates.set(stateKey(),{draft,consent,inputMode:voice?.mode||'text',top:topicReturn?.top??scroll.scrollTop,following:topicReturn?.following??following});}
       function follow(force=false){
         if(topicReturn&&!force)return;
         if(force){following=true;latest.textContent='最新';latest.setAttribute('aria-label','回到最新');}
@@ -96,10 +96,10 @@ const YouXin = (() => {
       latest.onclick=()=>{showTopics(false,{restore:false});follow(true);};
       const resize=typeof ResizeObserver==='function'?new ResizeObserver(()=>{if(following&&(messages.length||busy))follow();}):null;
       resize?.observe(scroll);
-      disposeRoom=()=>{remember();resize?.disconnect();cancelAnimationFrame(frame);cancelAnimationFrame(topicFrame);};
+      disposeRoom=()=>{remember();voice?.dispose();resize?.disconnect();cancelAnimationFrame(frame);cancelAnimationFrame(topicFrame);};
       function fitInput(){input.style.height='auto';input.style.height=Math.max(heldInputHeight,input.value?Math.min(input.scrollHeight,120):48,48)+'px';}
       function syncInput(){
-        send.disabled=busy||consentBusy||!input.value.trim();send.hidden=busy;halt.hidden=!busy;
+        send.disabled=busy||consentBusy||voice?.busy||!input.value.trim();send.hidden=busy||voice?.mode==='voice';halt.hidden=!busy;
         send.textContent=visitor()?'登录':retry?.message===input.value.trim()?'重试':'发送';send.setAttribute('aria-label',visitor()?'登录后保留输入，由你确认发送':send.textContent);
         input.placeholder=visitor()?'先写下来，登录后再确认发送…':busy?'可以先写下一句…':diyMode?'目的地、天数和想做的事…':'想说什么，慢慢来…';
         f.elements.consent.disabled=busy||consentBusy;
@@ -134,7 +134,7 @@ const YouXin = (() => {
         cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{frame=0;if(!alive())return;const box=region.getBoundingClientRect(),area=scroll.getBoundingClientRect();scroll.scrollTop+=box.top-area.top-12;lastScrollTop=scroll.scrollTop;following=nearBottom();latest.textContent='最新';latest.setAttribute('aria-label','回到最新');latest.hidden=false;remember();});return true;
       }
       function suggest(text){
-        heldInputHeight=0;input.value=input.value.trim()&&input.value.trim()!==text?input.value.trimEnd()+'\n'+text:text;draft=input.value;fitInput();syncInput();showTopics(false);remember();input.focus({preventScroll:true});notice('已放入输入框，可以补充后发送。');
+        voice?.edit();heldInputHeight=0;input.value=input.value.trim()&&input.value.trim()!==text?input.value.trimEnd()+'\n'+text:text;draft=input.value;fitInput();syncInput();showTopics(false);remember();input.focus({preventScroll:true});notice('已放入输入框，可以补充后发送。');
       }
       function finishMessage(view,m){
         cleanActions(view);view.node.classList.remove('yx-thinking');view.node.hidden=false;
@@ -170,6 +170,7 @@ const YouXin = (() => {
       topicToggle.onclick=()=>showTopics(topics.hidden);
       input.value=draft;fitInput();f.elements.consent.checked=consent;
       input.oninput=()=>{heldInputHeight=0;draft=input.value;fitInput();syncInput();remember();};
+      if(typeof YouXinVoice!=='undefined')voice=YouXinVoice.attach({root:f,request:(...args)=>Client.speech(...args),alive,getDraft:()=>input.value,setDraft:value=>{heldInputHeight=0;input.value=value;draft=value;fitInput();syncInput();remember();},notice,changed:()=>{fitInput();syncInput();remember();},initialMode:remembered?.inputMode});
       input.addEventListener('keydown',event=>{if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)&&!event.isComposing){event.preventDefault();f.requestSubmit();}});
       f.elements.consent.onchange=async()=>{
         const now=f.elements.consent.checked,at=conversation,key=stateKey(),remote=at&&!direct(),previous=consentStates.get(key),version=(previous?.version||0)+1;
@@ -197,7 +198,7 @@ const YouXin = (() => {
       if(remembered&&!options.prefill&&!options.example&&!remembered.following){following=false;requestAnimationFrame(()=>{if(alive()){scroll.scrollTop=remembered.top;lastScrollTop=scroll.scrollTop;latest.hidden=false;}});}
       else if(messages.length)follow(true);
       async function requestTurn(message,{again=null,keepDraft=false}={}){
-        if(busy||consentBusy||!message.trim())return;message=message.trim();
+        if(busy||consentBusy||voice?.busy||voice?.mode==='voice'||!message.trim())return;message=message.trim();
         if(visitor()){draft=input.value;remember();window.requireSignedIn(()=>open({prefill:draft}),{v:1,action:'ai-chat',draft});return;}
         if(JournalDesign.asksForJournal(message)){draft=message;chooseJournal();return;}
         if(!direct()&&!Client.signed){leaveRoom();Client.account();return;}
@@ -225,7 +226,7 @@ const YouXin = (() => {
           retry={message,conversation,error,turnId};persistDevice();
           if(!alive())return;
           finishMessage(out,assistant);busy=false;heldInputHeight=0;
-          if(!input.value.trim()&&!preserveDraft){input.value=message;draft=message;}
+          if(!input.value.trim()&&!preserveDraft&&!voice?.busy){input.value=message;draft=message;}
           fitInput();syncInput();remember();
           if(!silent)notice(state==='stopped'?'已停止，已收到的内容留在对话里。':error+(assistant.text.trim()?'。部分回答已保留，可点重新回答。':'。可以改好文字再重试。'),state==='stopped'?'neutral':'error');
         }
@@ -305,8 +306,12 @@ const YouXin = (() => {
     entry.className='yx-history-entry';entry.replaceChildren();const name=document.createElement('strong');name.textContent=title;entry.append(name);entry.title=title;
     if(detail){const meta=document.createElement('small');meta.textContent=detail;entry.append(meta);}
   }
+  function historyOptions(epoch){
+    const back=()=>{if(epoch===roomEpoch)open();};
+    return {back,beforeClose:()=>{if(epoch!==roomEpoch)return true;back();return false;},kind:'companion-history'};
+  }
   function localHistory(){
-    leaveRoom();
+    leaveRoom();const epoch=roomEpoch;
     openSheet('本机对话','<section class="client-form yx-history yx-history--local"><div class="yx-history-search"><input type="search" aria-label="搜索本机对话" placeholder="搜索本机对话"></div><div class="yx-history-actions"><span data-history-count></span><button type="button" data-new-chat>新对话</button></div><div data-history data-rows></div></section>',h=>{
       const list=h.querySelector('[data-history]'),search=h.querySelector('input'),count=h.querySelector('[data-history-count]');
       h.querySelector('[data-new-chat]').onclick=()=>{resetChat();draft='';open();};
@@ -324,7 +329,7 @@ const YouXin = (() => {
         if(!matches)line(list,query?'没有找到，换个词试试。':'还没有对话，和游心聊聊吧。','yx-history-empty');
       };
       search.oninput=render;render();
-    },{back:()=>open(),kind:'companion-history'});
+    },historyOptions(epoch));
   }
   function history(){
     leaveRoom();const epoch=roomEpoch;
@@ -346,7 +351,7 @@ const YouXin = (() => {
           list.querySelectorAll('[data-history-item]').forEach(n=>n.remove());list.append(rows);feedback(status,r.items?.length?'已读取 '+r.items.length+' 条结果。':q?'没有找到这句话，可以换个词。':'这里还没有对话，可以从新对话开始。','neutral');
         }catch(e){if(alive()&&revision===searchRevision)feedback(status,e.message,'error');}finally{if(alive()&&revision===searchRevision){loadingQuery=null;sync();}}}
       const searchNow=()=>load(search.value.trim().slice(0,120));searchButton.onclick=searchNow;search.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();searchNow();}};load('');
-    },{back:()=>open(),beforeClose:leaveRoom,kind:'companion-history'});
+    },historyOptions(epoch));
   }
   async function journalLayout(brief){
     if(direct()){const v=await Client.deviceModel('journal-layout',{message:JournalDesign.prompt(brief),consent:true});return JournalDesign.parse(v.text);}

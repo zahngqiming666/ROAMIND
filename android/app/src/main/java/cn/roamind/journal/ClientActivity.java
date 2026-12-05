@@ -27,6 +27,7 @@ public final class ClientActivity extends Activity {
     private final StartupState startup=new StartupState();
     private final Handler startupHandler=new Handler(Looper.getMainLooper());
     private final Handler authExpiryHandler=new Handler(Looper.getMainLooper());
+    private SpeechInput speechInput;
     private static boolean nativeLaunchSeen;
     private StartupCover cover;
     private ClientAuthState.Identity mountedIdentity;
@@ -39,6 +40,7 @@ public final class ClientActivity extends Activity {
     private String host,base="",name="",owner="guest",token="";
     private boolean demo,fixed,ready;
     private volatile int epoch;
+    private volatile int speechEpoch;
     private ValueCallback<Uri[]> picker;
     private PermissionRequest media;
     private GeolocationPermissions.Callback geo;
@@ -54,7 +56,7 @@ public final class ClientActivity extends Activity {
     private boolean rememberExport;
     private Uri incoming;
     private SharedPreferences prefs;
-    private static final int FILES=7301, PERMS=7302, LOCATION=7303, EXPORT=7304,CAPTURE_PERMS=7305,CAPTURE=7306,MOMENT_EXPORT=7307;
+    private static final int FILES=7301, PERMS=7302, LOCATION=7303, EXPORT=7304,CAPTURE_PERMS=7305,CAPTURE=7306,MOMENT_EXPORT=7307,SPEECH_PERMS=7308;
     private String captureKind,captureName;
     private Store archive;
     @Override public void onCreate(Bundle b){
@@ -64,6 +66,9 @@ public final class ClientActivity extends Activity {
         prefs=getSharedPreferences("device",MODE_PRIVATE);
         archive=new Store(this);
         deviceCompanion=new DeviceCompanion(this);
+        speechInput=new SpeechInput(this,SPEECH_PERMS,()->speechEpoch,()->foreground&&ready,(generation,detail)->{
+            if(generation==speechEpoch&&!isDestroyed()&&web!=null)web.evaluateJavascript("dispatchEvent(new CustomEvent('roamind:speech',{detail:"+detail.toString()+"}))",null);
+        });
         clearOldMomentShares();
         restoreMomentExport(b);
         int green=Color.rgb(15,31,24);
@@ -80,6 +85,7 @@ public final class ClientActivity extends Activity {
     private String provisioned(){int id=getResources().getIdentifier("market_service_origin","string",getPackageName());return id==0?"":getString(id);}
     private ClientAuthState.Identity committedIdentity(){String configured=provisioned();return new ClientAuthState.Identity(configured.isEmpty()?prefs.getString("base",""):configured,prefs.getString("session",""),prefs.getString("owner","guest"),prefs.getBoolean("demo_signed",false));}
     private void mount(){
+        speechEpoch++;if(speechInput!=null)speechInput.reset();
         ready=false;incomingListening=false;epoch++;authState.mount();modelJobs.cancelAll("账号界面已更新，本次请求已停止");profileChangeRequest=null;String target=provisioned();fixed=!target.isEmpty();
         startupHandler.removeCallbacksAndMessages(null);boolean intro=firstIntro&&StartupCover.animationsEnabled();firstIntro=false;
         startup.begin(epoch,SystemClock.elapsedRealtime(),intro);showStartupCover(intro);
@@ -105,13 +111,14 @@ public final class ClientActivity extends Activity {
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);s.setMediaPlaybackRequiresUserGesture(true);s.setGeolocationEnabled(true);
         if(getApplicationInfo()!=null&&(getApplicationInfo().flags&android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE)!=0)WebView.setWebContentsDebuggingEnabled(true);
         web.setWebViewClient(new WebViewClient(){
+            @Override public void onPageStarted(WebView v,String url,android.graphics.Bitmap icon){if(v==web){speechEpoch++;if(speechInput!=null)speechInput.reset();}}
             @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest req){return mountedGeneration!=epoch||!local(req.getUrl(),mountedHost);}
             @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest req){
                 if(mountedGeneration!=epoch||!local(req.getUrl(),mountedHost))return error(403,"Forbidden");try{return asset(req,mountedBase,mountedToken,mountedDemo);}catch(Exception e){return error(404,"Not Found");}
             }
             @Override public void onReceivedError(WebView v,WebResourceRequest request,WebResourceError error){if(request.isForMainFrame()&&v==web)failStartup(mountedGeneration);}
             @Override public void onReceivedHttpError(WebView v,WebResourceRequest request,WebResourceResponse response){if(request.isForMainFrame()&&response.getStatusCode()>=400&&v==web)failStartup(mountedGeneration);}
-            @Override public boolean onRenderProcessGone(WebView v,RenderProcessGoneDetail detail){if(v==web){failStartup(mountedGeneration);v.removeJavascriptInterface("AndroidClient");frame.removeView(v);v.destroy();web=null;}return true;}
+            @Override public boolean onRenderProcessGone(WebView v,RenderProcessGoneDetail detail){if(v==web){if(speechInput!=null)speechInput.reset();failStartup(mountedGeneration);v.removeJavascriptInterface("AndroidClient");frame.removeView(v);v.destroy();web=null;}return true;}
         });
         web.setWebChromeClient(new WebChromeClient(){
             @Override public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> callback,FileChooserParams p){
@@ -200,6 +207,7 @@ public final class ClientActivity extends Activity {
     private boolean allowed(String permission){return checkSelfPermission(permission)==PackageManager.PERMISSION_GRANTED;}
     private void askMedia(PermissionRequest r){
         if(!local(r.getOrigin())){r.deny();return;}if(media!=null)media.deny();media=r;List<String> ask=new ArrayList<>();
+        if(speechInput!=null&&Arrays.asList(r.getResources()).contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE))speechInput.cancelAll("other_recording","已切换到其他录音，本次语音输入已取消。");
         for(String item:r.getResources()){String perm=permission(item);if(perm!=null&&!allowed(perm))ask.add(perm);}
         if(ask.isEmpty())grant();else requestPermissions(ask.toArray(new String[0]),PERMS);
     }
@@ -213,7 +221,7 @@ public final class ClientActivity extends Activity {
         try{startActivityForResult(intent,CAPTURE);}catch(Exception e){if(picker!=null)picker.onReceiveValue(null);picker=null;captureName=null;}
     }
     private void grant(){if(media==null)return;List<String> values=new ArrayList<>();for(String r:media.getResources()){String p=permission(r);if(p!=null&&allowed(p))values.add(r);}if(values.isEmpty())media.deny();else media.grant(values.toArray(new String[0]));media=null;}
-    @Override public void onRequestPermissionsResult(int request,String[] p,int[] result){super.onRequestPermissionsResult(request,p,result);if(request==PERMS)grant();if(request==CAPTURE_PERMS&&picker!=null){if(allowed(Manifest.permission.CAMERA))capture();else{picker.onReceiveValue(null);picker=null;}}if(request==LOCATION&&geo!=null){geo.invoke(geoOrigin,allowed(Manifest.permission.ACCESS_COARSE_LOCATION),false);geo=null;}}
+    @Override public void onRequestPermissionsResult(int request,String[] p,int[] result){super.onRequestPermissionsResult(request,p,result);if(request==SPEECH_PERMS&&speechInput!=null)speechInput.permissionResult();if(request==PERMS)grant();if(request==CAPTURE_PERMS&&picker!=null){if(allowed(Manifest.permission.CAMERA))capture();else{picker.onReceiveValue(null);picker=null;}}if(request==LOCATION&&geo!=null){geo.invoke(geoOrigin,allowed(Manifest.permission.ACCESS_COARSE_LOCATION),false);geo=null;}}
     private final CompanionTransport companion=new CompanionTransport();
     private DeviceCompanion deviceCompanion;
     private final class Bridge {
@@ -285,6 +293,17 @@ public final class ClientActivity extends Activity {
             final JSONArray a;final ClientAuthState.Attempt authAttempt;final boolean changing=action.equals("login")||action.equals("register")||action.equals("demo-login")||action.equals("logout");
             try{
                 a=new JSONArray(args);
+                if(action.equals("speech-input")){
+                    if(args.length()>4096||a.length()>2){respond(generation,id,true,obj("ok",false,"code","invalid_request","message","语音请求无效，请重新按住说话。"));return;}
+                    final String operation=a.optString(0);final JSONObject payload=a.optJSONObject(1);final int page=speechEpoch;
+                    runOnUiThread(()->{
+                        if(generation!=epoch||page!=speechEpoch||isDestroyed()||speechInput==null)return;
+                        if((operation.equals("prepare")||operation.equals("start"))&&(profilePreview||profileChangeRequest!=null)){
+                            respond(generation,id,true,obj("ok",false,"code","inactive","message","请先进入已登录的聊天页面，再按住说话。"));return;
+                        }
+                        speechInput.request(page,operation,payload,result->{if(page==speechEpoch)respond(generation,id,true,result);});
+                    });return;
+                }
                 if(action.equals("auth-cancel")){if(authState.cancel(generation))profileChangeRequest=null;scheduleAuthExpiry();respond(generation,id,true,true);return;}
                 if(action.equals("auth-resume")){respond(generation,id,true,authState.resume(profileHost,!profilePreview,SystemClock.elapsedRealtime()));return;}
                 if(changing&&args.length()>32000)throw new IOException("登录资料过长，请重新填写");
@@ -298,7 +317,7 @@ public final class ClientActivity extends Activity {
                     });return;
                 }
                 authAttempt=changing?authState.begin(generation,id,action.equals("demo-login")?a.optJSONObject(0):action.equals("logout")?null:a.optJSONObject(3),SystemClock.elapsedRealtime()):null;
-                if(changing){profileChangeRequest=id;modelJobs.cancelAll("账号正在切换，本次请求已停止");scheduleAuthExpiry();}
+                if(changing){profileChangeRequest=id;modelJobs.cancelAll("账号正在切换，本次请求已停止");runOnUiThread(()->{if(generation==epoch&&speechInput!=null)speechInput.cancelAll("account_changed","账号正在切换，本次语音已取消。");});scheduleAuthExpiry();}
                 if(action.equals("device-model")&&a.optString(0).equals("save")||action.equals("companion-api")&&a.optString(0).equals("PUT")&&a.optString(1).equals("/companion/settings"))modelJobs.cancelAll("模型设置正在更新，本次请求已停止");
             }catch(Exception error){respond(generation,id,false,error.getMessage());return;}
             (action.startsWith("moment-")?mediaIo:io).execute(()->{try{
@@ -477,14 +496,16 @@ public final class ClientActivity extends Activity {
     }
     @Override protected void onNewIntent(Intent i){super.onNewIntent(i);setIntent(i);incoming=readIntent(i);if(!supportedIncoming(incoming))incoming=null;if(incoming!=null)authState.rememberSource(incoming.toString(),SystemClock.elapsedRealtime());scheduleAuthExpiry();dispatchIncoming();}
     private void dispatchIncoming(){if((!ready&&!incomingListening)||incoming==null||web==null)return;Uri u=incoming;incoming=null;
+        if(speechInput!=null)speechInput.cancelAll("page_changed","已打开其他内容，本次语音已取消。");
         if("roamind".equals(u.getScheme())&&("share".equals(u.getHost())||"open".equals(u.getHost()))&&u.toString().length()<=64000){web.evaluateJavascript("dispatchEvent(new CustomEvent('roamind:incoming',{detail:{url:"+JSONObject.quote(u.toString())+"}}))",null);return;}
         String rev=u.isHierarchical()?u.getQueryParameter("revision"):null;if(!base.isEmpty()&&u.toString().startsWith(base+"/")){
         if(rev!=null&&rev.matches("[0-9]{1,10}"))web.evaluateJavascript("dispatchEvent(new CustomEvent('roamind:shared',{detail:{revision:"+JSONObject.quote(rev)+"}}))",null);
         else if(u.getPath()!=null&&u.getPath().matches("/s/[a-zA-Z0-9_-]{6,200}/?"))web.evaluateJavascript("Client.openLink("+JSONObject.quote(u.getPath().split("/")[2])+")",null);
     }}
-    private void back(){if(web==null||!ready){finish();return;}web.evaluateJavascript("!!(window.clientBack&&clientBack())",v->{if(!"true".equals(v))finish();});}
+    private void back(){if(speechInput!=null&&speechInput.active()){speechInput.cancelAll("cancelled","已取消本次语音。");return;}if(web==null||!ready){finish();return;}web.evaluateJavascript("!!(window.clientBack&&clientBack())",v->{if(!"true".equals(v))finish();});}
     @Override public void onBackPressed(){back();}
-    @Override protected void onPause(){foreground=false;if(startupTimeout!=null)startupHandler.removeCallbacks(startupTimeout);if(cover!=null)cover.pauseMotion();if(web!=null){web.evaluateJavascript("document.querySelectorAll('video,audio').forEach(m=>m.pause())",null);web.onPause();}super.onPause();}
+    @Override protected void onPause(){foreground=false;if(speechInput!=null)speechInput.pause();if(startupTimeout!=null)startupHandler.removeCallbacks(startupTimeout);if(cover!=null)cover.pauseMotion();if(web!=null){web.evaluateJavascript("document.querySelectorAll('video,audio').forEach(m=>m.pause())",null);web.onPause();}super.onPause();}
+    @Override protected void onStop(){if(speechInput!=null)speechInput.cancelAll("background","已离开前台，本次语音已取消。");super.onStop();}
     @Override protected void onResume(){
         super.onResume();foreground=true;
         if(mountedIdentity!=null&&!mountedIdentity.matches(committedIdentity())){
@@ -495,5 +516,5 @@ public final class ClientActivity extends Activity {
         }
         if(web!=null)web.onResume();if(cover!=null)cover.resumeMotion();armStartupTimeout();if(web!=null)revealStartup(epoch,web);
     }
-    @Override protected void onDestroy(){epoch++;authState.close();startup.close();startupHandler.removeCallbacksAndMessages(null);authExpiryHandler.removeCallbacksAndMessages(null);if(cover!=null){cover.dispose();frame.removeView(cover);cover=null;}modelJobs.close();io.shutdownNow();final String keep=isChangingConfigurations()&&pendingMomentExport!=null?pendingMomentKey:null;mediaIo.execute(()->{for(String key:new ArrayList<>(momentExports.keySet()))if(!key.equals(keep))discardMomentExport(key);});mediaIo.shutdown();if(web!=null){frame.removeView(web);web.removeJavascriptInterface("AndroidClient");web.destroy();web=null;}super.onDestroy();}
+    @Override protected void onDestroy(){if(speechInput!=null)speechInput.close();epoch++;authState.close();startup.close();startupHandler.removeCallbacksAndMessages(null);authExpiryHandler.removeCallbacksAndMessages(null);if(cover!=null){cover.dispose();frame.removeView(cover);cover=null;}modelJobs.close();io.shutdownNow();final String keep=isChangingConfigurations()&&pendingMomentExport!=null?pendingMomentKey:null;mediaIo.execute(()->{for(String key:new ArrayList<>(momentExports.keySet()))if(!key.equals(keep))discardMomentExport(key);});mediaIo.shutdown();if(web!=null){frame.removeView(web);web.removeJavascriptInterface("AndroidClient");web.destroy();web=null;}super.onDestroy();}
 }

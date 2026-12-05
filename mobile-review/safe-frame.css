@@ -65,9 +65,9 @@
  border:0;border-radius:10px;background:transparent;color:#ded9bd;
  touch-action:manipulation;
 }
-/* Compensate for the wordmark artwork's unequal side margins. */
-#liteApp .lt-head #railToggle #ltBrand{display:block;flex:none;width:72px;height:29px;object-fit:contain;transform:translateX(3%)}
-#liteApp[data-material=map] .lt-head #railToggle #ltBrand{transform:translateX(-.8%)}
+/* Transparent vector exports keep their own colours and balanced margins. */
+#liteApp .lt-head #railToggle #ltBrand{display:block;flex:none;width:76px;height:30px;object-fit:contain;transform:none}
+#liteApp[data-material=map] .lt-head #railToggle #ltBrand{transform:none}
 #railToggle .brand-toggle-label{display:block;width:100%;text-align:center;font:11px/14px var(--serif);letter-spacing:.06em;white-space:nowrap;color:#d7c9a7}
 #liteApp .lt-head #railToggle:disabled{opacity:1;cursor:default}
 #railToggle:disabled .brand-toggle-label{visibility:hidden}
@@ -113,7 +113,7 @@
  #liteApp .lt-head{padding-inline:8px;gap:4px}
  #liteApp .lt-head .hp-brand{gap:5px}
  #liteApp .lt-head .hp-brand #railToggle{width:68px;min-width:68px}
- #liteApp .lt-head #railToggle #ltBrand{width:64px;height:29px}
+ #liteApp .lt-head #railToggle #ltBrand{width:72px;height:30px}
  #liteApp .lt-head #homePlace{font-size:12px;gap:4px}
  #liteApp .lt-head .lt-headtools{gap:0}
 }

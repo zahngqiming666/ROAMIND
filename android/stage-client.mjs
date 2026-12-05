@@ -89,7 +89,7 @@ export async function stageClient(dir){
   const {persona}=await import('../server/travel-advice.js');
   await writeFile(path.join(dest,'ai-persona.txt'),persona,'utf8');
   const prompts=await read('../miniprogram/utils/youxin-start.js');
-  const js=[await read('../miniprogram/utils/journal-design.js'),await read('../miniprogram/utils/travel-discovery.js'),'const YouXinData=(()=>{const module={exports:{}};'+prompts+';return module.exports})();',await readFile(path.join(adapters,'youxin.js'),'utf8'),await readFile(path.join(adapters,'client.js'),'utf8')];
+  const js=[await read('../miniprogram/utils/journal-design.js'),await read('../miniprogram/utils/travel-discovery.js'),'const YouXinData=(()=>{const module={exports:{}};'+prompts+';return module.exports})();',await readFile(path.join(adapters,'youxin-voice.js'),'utf8'),await readFile(path.join(adapters,'youxin.js'),'utf8'),await readFile(path.join(adapters,'client.js'),'utf8')];
   for(const name of components)js.push(await appComponent(name,await read(name+'.js')));
   js.push(await read('../miniprogram/field/folio-session.js'),await readFile(path.join(adapters,'folio-room.js'),'utf8'),await readFile(path.join(adapters,'publication.js'),'utf8'),'Client.ready();');
   const code=js.join('\n');
@@ -97,10 +97,9 @@ export async function stageClient(dir){
   await writeFile(path.join(dest,'client.js'),code);
   let html=await read('index.html');
   const launchCSS=await readFile(path.join(adapters,'startup.css'),'utf8');
-  const nativeMark=await readFile(new URL('app/src/main/res/drawable/launcher_mark.xml',import.meta.url),'utf8');
-  const markPath=nativeMark.match(/android:pathData="([\s\S]*?)"/)?.[1];
-  if(!markPath)throw Error('Launch brand mark is missing');
-  const launchMark='<svg class="rl-mark" viewBox="230 180 550 650" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="'+markPath.replace(/\s+/g,' ').trim()+'"/></svg>';
+  // Use the complete brand vector; do not discard additional paths or transforms.
+  const launchMark=(await read('art/roamind-mark-mono.svg')).trim().replace('<svg ','<svg class="rl-mark" aria-hidden="true" focusable="false" ');
+  if(!launchMark.includes('viewBox=')||!launchMark.includes('<path'))throw Error('Launch brand vector is missing');
   const launchHTML=(await readFile(path.join(adapters,'startup.html'),'utf8')).replace('__LAUNCH_MARK__',launchMark);
   html=html.replace('<html lang="zh-CN">','<html lang="zh-CN" data-roamind-boot="loading">').replace('<body>','<body>'+launchHTML);
   html=replace(html,'<dialog id="rvDialog"','<div id="ltToast"','');

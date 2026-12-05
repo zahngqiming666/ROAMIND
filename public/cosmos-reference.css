@@ -5,7 +5,7 @@ html,body{background:var(--ui-bg)!important;color:var(--ui-ink);color-scheme:inh
 #youxin-root>main{padding:16px 22px 36px;max-width:1240px}
 .yx-topbar{height:78px;background:var(--ui-bg)!important;backdrop-filter:none;display:grid;grid-template-columns:44px 1fr 44px;padding:0 max(22px,calc((100vw - 1196px)/2));color:var(--ui-ink)}
 .yx-brand{width:44px;height:44px;justify-content:center}.yx-brand img{width:26px;height:31px;filter:grayscale(1) brightness(0)}
-.yx-assistant-entry{width:44px;height:44px;justify-content:center;color:var(--ui-ink)}.yx-assistant-entry svg{color:var(--ui-ink)}
+.yx-assistant-entry{width:44px;height:44px;justify-content:center;color:var(--ui-ink)}.yx-assistant-entry .yx-assistant-symbol{display:block;width:36px;height:36px;flex:none;object-fit:contain;pointer-events:none}
 .sx-header-tabs{display:flex;justify-content:center;gap:30px}.sx-header-tabs a{font:400 17px/44px var(--font-body);color:var(--ui-muted);text-decoration:none}.sx-header-tabs a.is-current{color:var(--ui-ink)}
 .sx-header-title{font:500 16px var(--font-body);text-align:center}
 .sx-library-menu{position:relative}.sx-library-menu>summary{display:flex;align-items:center;list-style:none;cursor:pointer}.sx-library-menu>summary::-webkit-details-marker{display:none}.sx-library-menu>nav{position:absolute;left:0;top:52px;width:174px;padding:8px;background:var(--ui-bg);border:1px solid var(--ui-line);border-radius:22px;box-shadow:0 12px 40px #00000014;display:flex;flex-direction:column}.sx-library-menu>nav>a{padding:12px 16px;min-height:44px;font-size:14px;color:var(--ui-ink);text-decoration:none;border-radius:14px}.sx-library-menu>nav>a:hover{background:var(--ui-surface)}
