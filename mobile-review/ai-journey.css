@@ -1,0 +1,24 @@
+/* Companion proposals and free DIY previews use the existing ink / paper palette. */
+.aj-proposal{display:grid;gap:12px;min-width:0;margin-top:12px;overflow-wrap:anywhere}
+.aj-cards{display:grid;gap:12px;min-width:0}
+.yx-chat .aj-catalog-card{display:block;width:100%;min-width:0;padding:0;overflow:hidden;text-align:left;background:#eee7d8;color:#293d31;border:1px solid #d5c8ae;border-radius:12px;box-shadow:0 3px 10px #081b1720;font-family:inherit}
+.aj-photo{position:relative;display:grid;place-items:center;min-height:72px;height:108px;background:linear-gradient(145deg,#43594a,#2b4034);color:#ede2c9;overflow:hidden}
+.aj-photo>img{display:block;width:100%;height:100%;object-fit:cover}.aj-photo>span{font:24px/1.4 var(--serif);letter-spacing:.2em}
+.aj-photo--tour>img{object-fit:contain}
+.aj-badge{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);padding:3px 7px;border-radius:4px;background:#1c302be6;color:#f1e5cc;font:11px/1.5 var(--sans,sans-serif)}
+.aj-card-copy{display:grid;gap:4px;min-width:0;padding:11px 12px}.aj-card-copy>strong{font:600 16px/1.45 var(--serif);color:#263a2d}.aj-place{margin:0;color:#69705e;font:12px/1.5 var(--sans,sans-serif)}
+.aj-reason{font:13px/1.6 var(--sans,sans-serif);color:#485948}.aj-price{margin-top:3px;color:#805439;font:600 15px/1.5 var(--serif)}
+.aj-note{margin:0;color:#aebcae;font:12px/1.6 var(--sans,sans-serif)}.aj-card-copy>.aj-note{color:#6f7462;font-size:11px}
+.aj-origin{display:block;margin:0;color:#d6bf95;font:12px/1.6 var(--sans,sans-serif)}
+.aj-plan{padding:14px 13px;border:1px solid #9dba9866;border-radius:14px;background:#294335;color:#f0e8d4;min-width:0}.aj-plan h3{margin:5px 0 7px;font:600 19px/1.45 var(--serif)}.aj-plan>.aj-place{color:#c2cbb6}
+.aj-days{display:grid;gap:12px;list-style:none;margin:16px 0;padding:0}.aj-days li{display:flex;align-items:flex-start;gap:9px;min-width:0}.aj-day-number{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;border:1px solid #b9c69d70;color:#e4cf9f;font:13px/1 Georgia,serif}.aj-days li>div{display:grid;min-width:0;gap:3px}.aj-days strong{font:600 14px/1.5 var(--sans,sans-serif)}.aj-days small{font:12px/1.6 var(--sans,sans-serif);color:#bec9b7}
+.yx-chat .aj-primary,.aj-preview .aj-primary,.aj-diy-form .aj-primary,.aj-detail .aj-primary{display:block;min-height:44px;width:100%;box-sizing:border-box;margin-top:12px;padding:10px 12px;text-align:center;border:1px solid transparent;border-radius:9px;background:#d9c9a9;color:#24382d;font:600 14px/1.5 var(--sans,sans-serif)}
+.aj-preview,.aj-diy-form,.aj-detail{display:grid;gap:14px;min-width:0;color:var(--rm-ink,#ece5d4);font-family:var(--sans,sans-serif)}
+.aj-save-form,.aj-diy-form{display:grid;gap:14px;min-width:0}.aj-save-form label,.aj-diy-form label{display:grid;gap:7px;font-size:13px}.aj-save-form label small{color:var(--rm-muted,#b9c7bb)}
+.aj-save-form input,.aj-diy-form textarea{box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:11px 12px;border:1px solid #6d8272;border-radius:8px;color:#f3ead7;background:#1f342b;font:16px/1.6 var(--sans,sans-serif)}.aj-diy-form textarea{min-height:112px;resize:vertical}
+.aj-diy-form h3{margin:0;font:600 23px/1.45 var(--serif)}.aj-diy-form p{margin:0;line-height:1.7}.aj-preview-days{display:grid;gap:18px}.aj-preview-day h3{margin:5px 0 12px;font:600 17px/1.5 var(--serif);color:#e7d1a7}
+.aj-stop{display:grid;gap:4px;padding:0 0 13px 13px;margin-left:4px;border-left:1px solid #77917c70}.aj-stop strong{font-size:14px;line-height:1.5}.aj-stop span,.aj-stop p{margin:0;color:#b9c9ba;font-size:12px;line-height:1.65}.aj-fee{margin:0;padding:11px 12px;border-radius:8px;background:#cdbf9430;font-size:12px;line-height:1.7;color:#dfd6be}
+.aj-saved-actions{display:grid;grid-template-columns:1fr;gap:8px}.aj-saved-actions button,.aj-diy-form [data-example]{min-height:44px;padding:9px 12px;border:1px solid #718777;border-radius:8px;background:transparent;color:#dce7d7;font:14px/1.5 var(--sans,sans-serif)}
+.aj-preview [hidden],.aj-diy-form [hidden]{display:none!important}.aj-preview button:disabled,.aj-diy-form button:disabled{opacity:.65}.aj-preview :is(button,input):focus-visible,.aj-diy-form :is(button,textarea):focus-visible,.aj-catalog-card:focus-visible{outline:2px solid #c4d5ac;outline-offset:3px}
+#ltDialog[data-kind=ai-journey] .aj-preview :is(p,small),#ltDialog[data-kind=ai-journey] .aj-diy-form :is(p,small){font-size:13px;line-height:1.7}
+@media(max-width:345px){.aj-card-copy{padding:10px}.aj-plan{padding:12px}.aj-photo{height:96px}}

@@ -22,22 +22,28 @@ import static cn.roamind.journal.Json.*;
 /** Local-first client. Only packaged application code ever runs in the bridged origin. */
 public final class ClientActivity extends Activity {
     private final ExecutorService io=Executors.newSingleThreadExecutor();
+    private final ExecutorService mediaIo=Executors.newSingleThreadExecutor();
     private WebView web;
     private FrameLayout frame;
     private String host,base="",name="",owner="guest",token="";
     private boolean demo,fixed,ready;
-    private int epoch;
+    private volatile int epoch;
     private ValueCallback<Uri[]> picker;
     private PermissionRequest media;
     private GeolocationPermissions.Callback geo;
     private String geoOrigin;
     private final Map<String,File> backups=new HashMap<>();
+    private final Map<String,File> momentExports=new HashMap<>();
+    private final Map<String,String> momentMimes=new HashMap<>();
+    private volatile File pendingMomentExport;
+    private volatile String pendingMomentId,pendingMomentKey,pendingMomentMime;
+    private volatile int pendingMomentGeneration;
     private File exportFile;
     private String exportId,exportScope;
     private boolean rememberExport;
     private Uri incoming;
     private SharedPreferences prefs;
-    private static final int FILES=7301, PERMS=7302, LOCATION=7303, EXPORT=7304,CAPTURE_PERMS=7305,CAPTURE=7306;
+    private static final int FILES=7301, PERMS=7302, LOCATION=7303, EXPORT=7304,CAPTURE_PERMS=7305,CAPTURE=7306,MOMENT_EXPORT=7307;
     private String captureKind,captureName;
     private Store archive;
     @Override public void onCreate(Bundle b){
@@ -45,6 +51,8 @@ public final class ClientActivity extends Activity {
         prefs=getSharedPreferences("device",MODE_PRIVATE);
         archive=new Store(this);
         deviceCompanion=new DeviceCompanion(this);
+        clearOldMomentShares();
+        restoreMomentExport(b);
         int green=Color.rgb(15,31,24);
         getWindow().setStatusBarColor(green);getWindow().setNavigationBarColor(green);
         frame=new FrameLayout(this);frame.setBackgroundColor(green);setContentView(frame);
@@ -59,6 +67,7 @@ public final class ClientActivity extends Activity {
     private String provisioned(){int id=getResources().getIdentifier("market_service_origin","string",getPackageName());return id==0?"":getString(id);}
     private void mount(){
         ready=false;epoch++; String target=provisioned();fixed=!target.isEmpty();
+        mediaIo.execute(()->{for(String key:new ArrayList<>(momentExports.keySet()))if(!key.equals(pendingMomentKey))discardMomentExport(key);});
         base=target.isEmpty()?prefs.getString("base",""):target;
         name="";owner="guest";token="";
         try{if(!prefs.getString("session","").isEmpty()&&base.equals(prefs.getString("base",""))){
@@ -146,13 +155,16 @@ public final class ClientActivity extends Activity {
     private final class Bridge {
         @JavascriptInterface public void stopAdvice(){if(generation==epoch){companion.stop();deviceCompanion.stop();}}
         final int generation;Bridge(int n){generation=n;}
-        @JavascriptInterface public String profile(){return obj("base",base,"name",name,"signed",!token.isEmpty(),"demo",demo,"fixed",fixed).toString();}
+        @JavascriptInterface public String profile(){return obj("base",base,"name",name,"signed",!token.isEmpty(),"demo",demo,"demoSigned",demo&&prefs.getBoolean("demo_signed",false),"fixed",fixed).toString();}
         @JavascriptInterface public void ready(){runOnUiThread(()->{if(generation==epoch){ready=true;dispatchIncoming();}});}
         @JavascriptInterface public void reloadProfile(){runOnUiThread(()->{if(generation==epoch)mount();});}
         @JavascriptInterface public void request(String id,String action,String args){
             if(!id.matches("[0-9]{1,12}")||generation!=epoch)return;
-            io.execute(()->{try{
+            (action.startsWith("moment-")?mediaIo:io).execute(()->{try{
                 if(generation!=epoch)return;JSONArray a=new JSONArray(args);Object result;
+                boolean signedIn=!token.isEmpty()||(demo&&prefs.getBoolean("demo_signed",false));
+                boolean bootstrap=action.equals("login")||action.equals("register")||action.equals("demo-login")||action.equals("logout")||action.equals("credit-link")||action.equals("api")&&a.optJSONObject(1)==null;
+                if(!signedIn&&!bootstrap)throw new IOException("请先登录游心，已有资料仍保存在本机");
                 if(action.equals("device-model")){
                     if(!demo)throw new IOException("本机直连只在个人演示版提供");
                     String kind=a.getString(0);JSONObject data=a.optJSONObject(1);if(data==null)data=new JSONObject();
@@ -178,8 +190,8 @@ public final class ClientActivity extends Activity {
                     }));
                 }else if(action.equals("api")){
                     String path=a.getString(0);JSONObject data=a.optJSONObject(1);
-                    boolean permit=data==null?path.matches("/(?:travel/featured-journal(?:\\?revision=[0-9]+)?|tours|catalog/search|journey-media/quota|me/(?:tour-bookings|tour-orders|service-demands|service-bookings)|journey-shares/[a-zA-Z0-9_-]+|published-journeys/[a-zA-Z0-9_-]+(?:/copy-template)?)"):
-                        path.matches("/(?:service-demands|tour-bookings|ai/(?:conversations|dialogue)|journeys|journeys/[a-zA-Z0-9_-]+/(?:moments|plan|shares|plan/shares)|journey-shares/[a-zA-Z0-9_-]+/(?:preview|publish|revoke|copy-template/(?:preview|allow)))");
+                    boolean permit=data==null?path.matches("/(?:travel/featured-journal(?:\\?revision=[0-9]+)?|tours|catalog/search|journey-media/quota|me/(?:tour-bookings|tour-orders|service-demands|service-bookings|trip-requests)|journey-shares/[a-zA-Z0-9_-]+|published-journeys/[a-zA-Z0-9_-]+(?:/copy-template)?)"):
+                        path.matches("/(?:service-demands|tour-bookings|trip-requests|ai/(?:conversations|dialogue)|journeys|journeys/[a-zA-Z0-9_-]+/(?:moments|plan|shares|plan/shares)|journey-shares/[a-zA-Z0-9_-]+/(?:preview|publish|revoke|copy-template/(?:preview|allow)))");
                     String idPattern="[a-zA-Z0-9_-]+";
                     boolean folioRead=data==null && (path.equals("/me")||path.equals("/journeys")||path.matches("/journeys\\?limit=100(?:&cursor=[a-zA-Z0-9%._~-]+)?")||path.matches("/journey-invitations\\?direction=(?:received|sent)&limit=100(?:&cursor=[a-zA-Z0-9%._~-]+)?")||path.matches("/journeys/"+idPattern+"/(?:folios/"+idPattern+"|folio-grants|members\\?limit=100|moments\\?limit=100(?:&cursor=[a-zA-Z0-9%._~-]+)?)"));
                     boolean folioWrite=data!=null && (path.matches("/journeys/"+idPattern+"/(?:invitations|folio-grants|folios/"+idPattern+"/(?:accept|edit))")||path.matches("/journey-invitations/"+idPattern+"/accept"));
@@ -210,13 +222,68 @@ public final class ClientActivity extends Activity {
                 }else if(action.equals("share")){
                     String link=a.getString(0);if(base.isEmpty()||!link.startsWith(base+"/s/")||!link.substring((base+"/s/").length()).matches("[a-zA-Z0-9_-]{6,200}"))throw new IOException("分享地址无效");
                     Intent send=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,link);runOnUiThread(()->startActivity(Intent.createChooser(send,"分享旅行手账")));result=true;
+                }else if(action.equals("demo-login")){
+                    if(!demo)throw new IOException("当前不是演示模式");
+                    if(!prefs.edit().putBoolean("demo_signed",true).commit())throw new IOException("登录状态未能保存");result=true;
+                }else if(action.equals("copy-text")){
+                    String text=a.getString(0);if(text.isEmpty()||text.length()>64000)throw new IOException("复制内容过长");
+                    runOnUiThread(()->{try{((ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("游心分享",text));respond(generation,id,true,true);}catch(Exception e){respond(generation,id,false,"当前无法复制，请使用分享文件");}});return;
+                }else if(action.equals("share-text")){
+                    String text=a.getString(0);if(text.isEmpty()||text.length()>64000)throw new IOException("分享内容过长");
+                    Intent send=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,text);
+                    runOnUiThread(()->{try{startActivity(Intent.createChooser(send,"分享游心"));respond(generation,id,true,true);}catch(Exception e){respond(generation,id,false,"没有可接收分享的应用");}});return;
+                }else if(action.equals("open-external")){
+                    Uri u=Uri.parse(a.getString(0));if(!"https".equals(u.getScheme())||u.getHost()==null||u.getUserInfo()!=null)throw new IOException("链接格式无效");
+                    runOnUiThread(()->{try{startActivity(new Intent(Intent.ACTION_VIEW,u));respond(generation,id,true,true);}catch(Exception e){respond(generation,id,false,"当前设备无法打开链接");}});return;
+                }else if(action.equals("reminder-apps")){
+                    JSONArray apps=new JSONArray();for(String pkg:reminderPackages()){try{getPackageManager().getPackageInfo(pkg,0);apps.put(obj("package",pkg,"name",pkg.equals("com.banleme.app")?"办了么":pkg.endsWith("preview")?"办了么预览版":"办了么个人版"));}catch(PackageManager.NameNotFoundException ignored){}}result=apps;
+                }else if(action.equals("reminder-send")){
+                    String text=a.getString(0),pkg=a.optString(1);if(!Arrays.asList(reminderPackages()).contains(pkg)||text.length()>24000||!text.matches("bangtask:v1:[A-Za-z0-9_-]+"))throw new IOException("提醒导入内容无效");
+                    JSONObject task=new JSONObject(new String(android.util.Base64.decode(text.substring(12),android.util.Base64.URL_SAFE|android.util.Base64.NO_WRAP|android.util.Base64.NO_PADDING),StandardCharsets.UTF_8));
+                    if(task.optInt("v")!=1||task.optString("title").isEmpty()||task.optString("title").length()>120||task.optLong("due")<=0)throw new IOException("提醒需要有效的标题与时间");
+                    Intent send=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,text).setPackage(pkg);
+                    runOnUiThread(()->{try{startActivity(send);respond(generation,id,true,obj("opened",true));}catch(Exception e){respond(generation,id,false,"未能打开办了么，请检查是否安装或导出日历文件");}});return;
                 }else if(action.equals("login")||action.equals("register")){
                     String endpoint=Gateway.normalize(a.getString(0));if(fixed&&!endpoint.equals(provisioned()))throw new IOException("请选择配置的服务地址");
                     JSONObject login=new Gateway(endpoint,"").call(action.equals("register")?"/auth/register":"/auth/login","POST",obj("username",a.getString(1),"password",a.getString(2)),null),user=login.getJSONObject("customer");
                     prefs.edit().putString("base",endpoint).putString("session",Session.seal(login.getString("token"))).putString("owner",user.getString("id")).putString("name",a.getString(1)).commit();result=true;
                 }else if(action.equals("logout")){
                     if(!token.isEmpty())new Gateway(base,token).call("/auth/logout","POST",obj(),null);
-                    prefs.edit().remove("session").remove("owner").remove("name").commit();result=true;
+                    prefs.edit().remove("session").remove("owner").remove("name").remove("demo_signed").commit();result=true;
+                }else if(action.equals("moment-start")){
+                    String filename=a.getString(0),mime=a.getString(1);
+                    if(momentExports.size()>=32||filename.isEmpty()||filename.length()>120||filename.contains("/")||filename.contains("\\")||java.util.regex.Pattern.compile("[\\p{Cntrl}]").matcher(filename).find()||!filename.matches(".+\\.[a-zA-Z0-9]{1,12}"))throw new IOException("导出文件名无效");
+                    if(!mime.matches("(?:(?:image|audio|video)/[a-z0-9][a-z0-9.+-]{0,79}|text/(?:calendar|html|plain)|application/json)"))throw new IOException("暂不支持这份原文件的格式");
+                    String key=UUID.randomUUID().toString();File dir=new File(new File(getCacheDir(),"moment-shares"),key);
+                    if(!dir.mkdirs())throw new IOException("没有足够空间整理原文件");File f=new File(dir,filename);
+                    if(!f.createNewFile())throw new IOException("未能准备原文件");try(FileOutputStream type=new FileOutputStream(new File(dir,".type"))){type.write(mime.getBytes(StandardCharsets.UTF_8));}momentExports.put(key,f);momentMimes.put(key,mime);result=key;
+                }else if(action.equals("moment-write")){
+                    File f=momentExports.get(a.getString(0));String encoded=a.getString(1);
+                    if(f==null||encoded.length()>180000)throw new IOException("原文件导出已失效");
+                    byte[] bytes=android.util.Base64.decode(encoded,android.util.Base64.NO_WRAP);
+                    if(f.length()+bytes.length>256L*1024*1024)throw new IOException("本次原文件超过 256 MB，请拆分后再保存");
+                    try(FileOutputStream out=new FileOutputStream(f,true)){out.write(bytes);}result=true;
+                }else if(action.equals("moment-cancel")){
+                    discardMomentExport(a.getString(0));result=true;
+                }else if(action.equals("moment-share")){
+                    JSONArray keys=a.getJSONArray(0);if(keys.length()<1||keys.length()>32)throw new IOException("分享文件数量无效");
+                    ArrayList<Uri> uris=new ArrayList<>();String mime=null;
+                    for(int i=0;i<keys.length();i++){String key=keys.getString(i);File f=momentExports.get(key);String type=momentMimes.get(key);if(f==null||f.length()==0||type==null)throw new IOException("原文件尚未准备完成");uris.add(PrivateFileProvider.shared(key,f.getName()));mime=mime==null?type:mime.equals(type)?mime:mime.split("/")[0].equals(type.split("/")[0])?type.split("/")[0]+"/*":"*/*";}
+                    Intent send=new Intent(uris.size()==1?Intent.ACTION_SEND:Intent.ACTION_SEND_MULTIPLE).setType(mime).putExtra(Intent.EXTRA_SUBJECT,a.optString(1)).putExtra(Intent.EXTRA_TEXT,a.optString(2));
+                    if(uris.size()==1)send.putExtra(Intent.EXTRA_STREAM,uris.get(0));else send.putParcelableArrayListExtra(Intent.EXTRA_STREAM,uris);
+                    ClipData clips=ClipData.newRawUri("游心片刻",uris.get(0));for(int i=1;i<uris.size();i++)clips.addItem(new ClipData.Item(uris.get(i)));send.setClipData(clips);send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    for(int i=0;i<keys.length();i++){momentExports.remove(keys.getString(i));momentMimes.remove(keys.getString(i));}
+                    runOnUiThread(()->{if(generation!=epoch||isDestroyed())return;try{startActivity(Intent.createChooser(send,"分享这条片刻"));respond(generation,id,true,obj("destination","share"));}catch(Exception error){respond(generation,id,false,"当前设备未找到可接收文件的应用");}});return;
+                }else if(action.equals("moment-save")){
+                    String key=a.getString(0);File f=momentExports.get(key);String mime=momentMimes.get(key);
+                    if(f==null||f.length()==0||mime==null)throw new IOException("原文件尚未准备完成");
+                    if(Build.VERSION.SDK_INT>=29&&(mime.startsWith("image/")||mime.startsWith("video/"))){
+                        saveToGallery(f,mime);discardMomentExport(key);result=obj("destination","gallery");
+                    }else{
+                        if(pendingMomentExport!=null)throw new IOException("已有文件正在等待保存");
+                        pendingMomentKey=key;pendingMomentId=id;pendingMomentMime=mime;pendingMomentGeneration=generation;pendingMomentExport=f;
+                        runOnUiThread(()->{if(generation!=epoch||isDestroyed())return;try{Intent save=new Intent(Intent.ACTION_CREATE_DOCUMENT).setType(mime).putExtra(Intent.EXTRA_TITLE,f.getName()).addCategory(Intent.CATEGORY_OPENABLE);save.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION);startActivityForResult(save,MOMENT_EXPORT);}catch(Exception error){pendingMomentExport=null;mediaIo.execute(()->discardMomentExport(key));respond(generation,id,false,"当前设备未提供文件保存选择器");}});return;
+                    }
                 }else if(action.equals("backup-start")){
                     String key=UUID.randomUUID().toString();backups.put(key,File.createTempFile("folio-",".roamind",getCacheDir()));result=key;
                 }else if(action.startsWith("backup-")){
@@ -234,15 +301,50 @@ public final class ClientActivity extends Activity {
     private void respond(int gen,String id,boolean ok,Object v){runOnUiThread(()->{if(gen==epoch&&!isDestroyed())web.evaluateJavascript("window.roamindResult("+JSONObject.quote(id)+","+ok+","+(v instanceof JSONObject||v instanceof JSONArray?v.toString():v instanceof Boolean?v.toString():JSONObject.quote(String.valueOf(v)))+")",null);});}
     @Override public void onActivityResult(int req,int code,Intent data){
         super.onActivityResult(req,code,data);
+        if(req==MOMENT_EXPORT&&pendingMomentExport!=null){
+            final File f=pendingMomentExport;final String key=pendingMomentKey,id=pendingMomentId;final int gen=pendingMomentGeneration;pendingMomentExport=null;
+            mediaIo.execute(()->{try{if(code!=RESULT_OK||data==null||data.getData()==null)throw new IOException("已取消保存");copyBackup(f,data.getData());momentExportResult(gen,id,true,"文件已保存");}catch(Exception error){momentExportResult(gen,id,false,error.getMessage());}finally{discardMomentExport(key);}});return;
+        }
         if(req==CAPTURE&&picker!=null){File file=captureName==null?null:new File(getFilesDir(),captureName);Uri u=file!=null&&file.length()>0?PrivateFileProvider.uri(captureName):data==null?null:data.getData();picker.onReceiveValue(code==RESULT_OK&&u!=null&&"content".equals(u.getScheme())?new Uri[]{u}:null);if(file!=null&&(code!=RESULT_OK||file.length()==0))file.delete();picker=null;captureName=null;return;}
         if(req==FILES&&picker!=null){List<Uri> all=new ArrayList<>();if(code==RESULT_OK&&data!=null){if(data.getClipData()!=null){ClipData clip=data.getClipData();for(int i=0;i<clip.getItemCount();i++)all.add(clip.getItemAt(i).getUri());}else if(data.getData()!=null)all.add(data.getData());}
             all.removeIf(u->u==null||!"content".equals(u.getScheme()));picker.onReceiveValue(all.isEmpty()?null:all.toArray(new Uri[0]));picker=null;}
         if(req==EXPORT&&exportFile!=null){final File f=exportFile;final String id=exportId,scope=exportScope;final boolean persist=rememberExport;final int gen=epoch;exportFile=null;io.execute(()->{try{if(code!=RESULT_OK||data==null||data.getData()==null)throw new IOException("已取消保存");Uri uri=data.getData();if(persist)getContentResolver().takePersistableUriPermission(uri,Intent.FLAG_GRANT_WRITE_URI_PERMISSION);copyBackup(f,uri);if(persist)prefs.edit().putString("backup-uri:"+scope,uri.toString()).commit();respond(gen,id,true,true);}catch(Exception e){respond(gen,id,false,e.getMessage());}finally{backups.values().remove(f);f.delete();}});}
     }
     private void copyBackup(File source,Uri target)throws IOException{try(InputStream in=new FileInputStream(source);OutputStream out=getContentResolver().openOutputStream(target,"wt")){if(out==null)throw new IOException("文件位置不可写");byte[] b=new byte[32768];int n;while((n=in.read(b))!=-1)out.write(b,0,n);}}
-    private Uri readIntent(Intent i){if(i==null)return null;String text=Intent.ACTION_SEND.equals(i.getAction())?i.getStringExtra(Intent.EXTRA_TEXT):null;return text==null?i.getData():Uri.parse(text.trim());}
+    private void discardMomentExport(String key){File f=momentExports.remove(key);momentMimes.remove(key);if(f!=null){f.delete();new File(f.getParentFile(),".type").delete();f.getParentFile().delete();}}
+    private void momentExportResult(int gen,String id,boolean success,String message){
+        if(gen>=0){respond(gen,id,success,success?obj("destination","document"):message);return;}
+        runOnUiThread(()->{if(!isDestroyed())android.widget.Toast.makeText(this,message,android.widget.Toast.LENGTH_LONG).show();});
+    }
+    @Override protected void onSaveInstanceState(Bundle state){
+        File pending=pendingMomentExport;
+        if(pending!=null){state.putString("moment-export-key",pendingMomentKey);state.putString("moment-export-name",pending.getName());state.putString("moment-export-mime",pendingMomentMime);}
+        super.onSaveInstanceState(state);
+    }
+    private void restoreMomentExport(Bundle state){
+        if(state==null)return;String key=state.getString("moment-export-key",""),filename=state.getString("moment-export-name",""),mime=state.getString("moment-export-mime","");
+        if(!key.matches("[0-9a-f-]{36}")||filename.isEmpty()||filename.contains("/")||filename.contains("\\")||filename.equals(".")||filename.equals("..")||!mime.matches("(?:image|audio|video)/[a-z0-9.+-]+"))return;
+        File file=new File(new File(new File(getCacheDir(),"moment-shares"),key),filename);if(!file.isFile()||file.length()==0)return;
+        momentExports.put(key,file);momentMimes.put(key,mime);pendingMomentKey=key;pendingMomentMime=mime;pendingMomentId="";pendingMomentGeneration=-1;pendingMomentExport=file;
+    }
+    private void clearOldMomentShares(){
+        File root=new File(getCacheDir(),"moment-shares");File[] dirs=root.listFiles();if(dirs==null)return;long cutoff=System.currentTimeMillis()-24L*60*60*1000;
+        for(File dir:dirs){if(!dir.isDirectory()||!dir.getName().matches("[0-9a-f-]{36}"))continue;File[] files=dir.listFiles();if(files==null)continue;for(File f:files)if(f.isFile()&&f.lastModified()<cutoff)f.delete();dir.delete();}
+    }
+    private void saveToGallery(File source,String mime)throws IOException{
+        boolean video=mime.startsWith("video/");Uri collection=video?android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI:android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
+        ContentValues values=new ContentValues();values.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME,source.getName());values.put(android.provider.MediaStore.MediaColumns.MIME_TYPE,mime);
+        values.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH,(video?Environment.DIRECTORY_MOVIES:Environment.DIRECTORY_PICTURES)+"/游心");values.put(android.provider.MediaStore.MediaColumns.IS_PENDING,1);
+        Uri item=getContentResolver().insert(collection,values);if(item==null)throw new IOException("相册暂时无法保存");
+        try{copyBackup(source,item);ContentValues ready=new ContentValues();ready.put(android.provider.MediaStore.MediaColumns.IS_PENDING,0);if(getContentResolver().update(item,ready,null,null)<1)throw new IOException("相册保存尚未完成");}
+        catch(Exception error){try{getContentResolver().delete(item,null,null);}catch(Exception ignored){}throw new IOException("未能保存到相册，请检查可用空间",error);}
+    }
+    private String[] reminderPackages(){return new String[]{"com.banleme.app","com.banleme.personal.circles","com.banleme.app.preview"};}
+    private Uri readIntent(Intent i){if(i==null)return null;String text=Intent.ACTION_SEND.equals(i.getAction())?i.getStringExtra(Intent.EXTRA_TEXT):null;if(text!=null){if(text.length()>65000)return null;java.util.regex.Matcher match=java.util.regex.Pattern.compile("roamind://(?:share|open)\\?[^\\s]+|https://[^\\s]+").matcher(text);return match.find()?Uri.parse(match.group()):null;}return i.getData();}
     @Override protected void onNewIntent(Intent i){super.onNewIntent(i);setIntent(i);incoming=readIntent(i);dispatchIncoming();}
-    private void dispatchIncoming(){if(!ready||incoming==null)return;Uri u=incoming;incoming=null;String rev=u.isHierarchical()?u.getQueryParameter("revision"):null;if(!base.isEmpty()&&u.toString().startsWith(base+"/")){
+    private void dispatchIncoming(){if(!ready||incoming==null)return;Uri u=incoming;incoming=null;
+        if("roamind".equals(u.getScheme())&&("share".equals(u.getHost())||"open".equals(u.getHost()))&&u.toString().length()<=64000){web.evaluateJavascript("dispatchEvent(new CustomEvent('roamind:incoming',{detail:{url:"+JSONObject.quote(u.toString())+"}}))",null);return;}
+        String rev=u.isHierarchical()?u.getQueryParameter("revision"):null;if(!base.isEmpty()&&u.toString().startsWith(base+"/")){
         if(rev!=null&&rev.matches("[0-9]{1,10}"))web.evaluateJavascript("dispatchEvent(new CustomEvent('roamind:shared',{detail:{revision:"+JSONObject.quote(rev)+"}}))",null);
         else if(u.getPath()!=null&&u.getPath().matches("/s/[a-zA-Z0-9_-]{6,200}/?"))web.evaluateJavascript("Client.openLink("+JSONObject.quote(u.getPath().split("/")[2])+")",null);
     }}
@@ -250,5 +352,5 @@ public final class ClientActivity extends Activity {
     @Override public void onBackPressed(){back();}
     @Override protected void onPause(){if(web!=null){web.evaluateJavascript("document.querySelectorAll('video,audio').forEach(m=>m.pause())",null);web.onPause();}super.onPause();}
     @Override protected void onResume(){super.onResume();if(web!=null)web.onResume();}
-    @Override protected void onDestroy(){epoch++;companion.stop();deviceCompanion.stop();io.shutdownNow();if(web!=null){frame.removeView(web);web.removeJavascriptInterface("AndroidClient");web.destroy();}super.onDestroy();}
+    @Override protected void onDestroy(){epoch++;companion.stop();deviceCompanion.stop();io.shutdownNow();final String keep=isChangingConfigurations()&&pendingMomentExport!=null?pendingMomentKey:null;mediaIo.execute(()->{for(String key:new ArrayList<>(momentExports.keySet()))if(!key.equals(keep))discardMomentExport(key);});mediaIo.shutdown();if(web!=null){frame.removeView(web);web.removeJavascriptInterface("AndroidClient");web.destroy();}super.onDestroy();}
 }

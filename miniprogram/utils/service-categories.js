@@ -3,7 +3,7 @@ const serviceRows=[
  {id:'stay',group:'stay',title:'住一晚',note:'填写入住日期与房型',image:'sunlit-room',kind:'stay'},
  {id:'transfer',group:'transport',title:'接送用车',note:'安排抵达或离开的车',image:'rain-train',kind:'transfer'},
  {id:'experience',group:'experience',title:'在地体验',note:'向当地人了解的一天',image:'blue-evening',kind:'experience'},
- {id:'full',group:'custom',title:'定制行程',note:'按时间和喜好编排行程',image:'windy-path',route:'/pages/diy/diy'},
+ {id:'full',group:'custom',title:'行程 DIY',note:'按时间和喜好编排行程',image:'windy-path',route:'/pages/diy/diy'},
  {id:'photo',group:'experience',title:'旅途摄影',note:'商量拍摄风格和时长',image:'coffee-morning',kind:'photo'},
  {id:'charter',group:'transport',title:'包车出发',note:'按停靠点与时长咨询',image:'windy-path',kind:'charter'}
 ];

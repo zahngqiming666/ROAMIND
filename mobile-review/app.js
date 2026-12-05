@@ -17,11 +17,21 @@ const seed=[
  {id:'ref-erhai-shore',type:'photo',title:'岸边的石头还暖着',body:'走过这片浅滩，才发现云的影子已经挪到了对岸。',place:'洱海湖畔',trip:'dianxi',date:'11月27日 16:40',cover:'demo-erhai-shore',credit:'demo-erhai'}
 ];
 const localKey='roamind.light-review.v2';
+let momentRecoveryBlocked=false;
+// Restore interrupted multi-document edits before either moments or books are read.
+try{
+ const key=localKey+'.moment-transaction',pending=JSON.parse(localStorage.getItem(key)||'null');
+ if(pending){
+  if(pending.version!==1||!Array.isArray(pending.before)||pending.before.some(v=>!v||!(v.key===localKey||v.key.startsWith('roamind.journal-studio.v1.'))||v.value!==null&&typeof v.value!=='string'))throw Error('Invalid moment transaction');
+  for(const item of pending.before){if(item.value===null)localStorage.removeItem(item.key);else localStorage.setItem(item.key,item.value)}
+  localStorage.removeItem(key);
+ }
+}catch{momentRecoveryBlocked=true}
 const originalDemoMoments=new Map(seed.map(m=>[m.id,{...m}]));
 for(const m of seed)Object.assign(m,window.TripDemo?.moments[m.id]||{});
-let store={moments:seed.map(m=>({...m}))},storageOK=true;
+let store={moments:seed.map(m=>({...m}))},storageOK=!momentRecoveryBlocked;
 try{const raw=localStorage.getItem(localKey);if(raw){const value=JSON.parse(raw);if(Array.isArray(value.moments))store=value}}catch{storageOK=false}
-function save(){try{localStorage.setItem(localKey,JSON.stringify(store));return true}catch{storageOK=false;return false}}
+function save(){if(momentRecoveryBlocked){storageOK=false;return false}try{localStorage.setItem(localKey,JSON.stringify(store));return true}catch{storageOK=false;return false}}
 if(window.TripDemo&&!store.tripDemoMediaV3){
  for(const m of store.moments){
   const original=originalDemoMoments.get(m.id),replacement=TripDemo.moments[m.id];
@@ -66,14 +76,14 @@ async function playMedia(btn){
  const m=store.moments.find(x=>x.id===btn.dataset.media);if(!m)return;
  if(btn.dataset.busy)return;btn.dataset.busy='1';
  try{
-  const host=btn.parentElement;
+  const host=m.type==='audio'?(btn.closest('.rm-recorder')||btn.parentElement):btn.parentElement;
   if(m.type==='audio'&&host.querySelector('audio')){const a=host.querySelector('audio');if(a.paused)await a.play();else a.pause();return}
   const src=m.file?await fileURL(m.file):mediaArt[m.clip];
   document.querySelectorAll('#ltMain video,#ltMain audio').forEach(v=>v.pause());
   const el=document.createElement(m.type==='audio'?'audio':'video');el.src=src;el.playsInline=true;
   if(m.type==='audio'){
-   const label=btn.querySelector('small');host.appendChild(el);el.onpause=()=>label.textContent='▶　继续播放';el.onplay=()=>label.textContent='Ⅱ　暂停录音';
-   el.onended=()=>{label.textContent='▶　播放录音';el.remove()};
+   const label=btn.querySelector('small');host.appendChild(el);el.onpause=()=>{if(label)label.textContent='继续播放录音'};el.onplay=()=>{if(label)label.textContent='暂停录音'};
+   el.onended=()=>{if(label)label.textContent='播放录音';el.remove()};
   }else{
    el.controls=true;el.poster=m.poster||mediaArt[m.cover]||'';el.muted=m.type==='live';host.appendChild(el);btn.hidden=true;
    const restore=()=>{el.remove();btn.hidden=false};el.onended=restore;el.onerror=()=>{restore();toast('这段影像暂时无法播放')};
@@ -92,3 +102,4 @@ function mediaPoster(file,kind){
   if(kind==='video'){el.muted=true;el.playsInline=true;el.preload='auto';el.onloadeddata=capture}else el.onload=capture;el.src=url;
  });
 }
+

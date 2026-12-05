@@ -1,4 +1,4 @@
-/* City preferences and service destinations have separate scopes. GPS is matched on-device. */
+/* Page filters are independent. The companion reference city is explicit and session-only. */
 window.PlacePicker=(()=>{
  const catalog=[
   ['dali','大理','大理白族自治州','dali dl 云南 大理市 大理州',25.607,100.266,'dali'],
@@ -22,7 +22,7 @@ window.PlacePicker=(()=>{
   ['snow','丽江城区与玉龙周边','丽江市 · 古城区 / 玉龙县','lijiang lj yuhu yulong 玉湖村 蓝月谷 雪山 丽江',26.873,100.231,'lijiang']
  ].map(([id,name,subtitle,terms,lat,lng,region=id])=>({id,name,subtitle,terms,lat,lng,region}));
  const sites=new Set(['dianxi','shaxi','snow']),places=new Map(catalog.map(p=>[p.id,p]));
- const storageKey='roamind.review.place.v1',listeners=new Set();
+ const storageKey='roamind.review.place.v2',legacyKey='roamind.review.place.v1',listeners=new Set();
  const fold=v=>String(v||'').normalize('NFKC').toLocaleLowerCase('zh-CN').trim();
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const icons={
@@ -32,35 +32,43 @@ window.PlacePicker=(()=>{
   next:'<path d="m9 5 7 7-7 7"/>',check:'<path d="m5 12 4.3 4.3L19 6.5"/>'
  };
  const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+icons[k]+'</svg>';
- let state={home:null,recent:[]},dialog=null,session=null;
- function load(raw){
-  try{const v=JSON.parse(raw||'{}');state={home:valid(v?.home)?v.home:null,recent:Array.isArray(v?.recent)?v.recent.filter(valid).slice(0,4):[]}}
-  catch{state={home:null,recent:[]}}
- }
- function valid(v){return v&&typeof v.id==='string'&&(places.has(v.id)||v.id.startsWith('custom:')&&typeof v.name==='string'&&v.name.length<=40&&v.name.trim())}
- try{load(localStorage.getItem(storageKey))}catch{}
- function save(){try{localStorage.setItem(storageKey,JSON.stringify(state))}catch{}}
- function current(){const h=state.home;if(!h)return null;const p=places.get(h.id)||h;return {id:p.id,name:p.name,region:p.region||p.id,source:h.source==='geo'?'geo':'manual'}}
- function broadcast(){for(const fn of listeners)fn(current())}
- window.addEventListener('storage',e=>{if(e.key===storageKey||e.key===null){load(e.newValue);broadcast()}});
- function subscribe(fn){listeners.add(fn);return ()=>listeners.delete(fn)}
+ const empty=()=>({selected:null,recent:[]}),fresh=()=>({version:2,memory:empty(),service:empty()});
+ let state=fresh(),companion=empty(),dialog=null,session=null;
+ const scopeKey=(scope='memory')=>{if(!['memory','service','companion'].includes(scope))throw Error('未知的位置范围');return scope};
+ const bucket=scope=>scopeKey(scope)==='companion'?companion:state[scopeKey(scope)];
+ function valid(v){return v&&typeof v.id==='string'&&v.id.length>0&&v.id.length<=160&&!/[\u0000-\u001f\u007f]/.test(v.id)&&typeof v.name==='string'&&v.name.trim()&&v.name.length<=40&&!/[\u0000-\u001f\u007f]/.test(v.name)}
+ function record(p,source=p?.source){const item=places.get(p?.id)||p;return {id:item.id,name:item.name,source:source==='geo'?'geo':'manual'}}
+ function readBucket(v){return {selected:valid(v?.selected)?record(v.selected):null,recent:Array.isArray(v?.recent)?v.recent.filter(valid).slice(0,4).map(p=>record(p)):[]}}
+ function load(raw){try{const v=JSON.parse(raw||'{}');state={version:2,memory:readBucket(v.memory),service:readBucket(v.service)}}catch{state=fresh()}}
+ try{
+  const raw=localStorage.getItem(storageKey);
+  if(raw!==null)load(raw);
+  else{const old=JSON.parse(localStorage.getItem(legacyKey)||'{}');state.memory=readBucket({selected:old.home,recent:old.recent});localStorage.setItem(storageKey,JSON.stringify(state))}
+ }catch{}
+ function persist(next){try{localStorage.setItem(storageKey,JSON.stringify(next));state=next;return true}catch{return false}}
+ function current(scope='memory'){const h=bucket(scope).selected;if(!h)return null;const p=places.get(h.id)||h;return {id:p.id,name:p.name,region:p.region||p.id,source:h.source}}
+ function broadcast(scope){for(const item of listeners)if(item.scope===scope)item.fn(current(scope),scope)}
+ window.addEventListener('storage',e=>{if(e.key!==storageKey&&e.key!==null)return;const prior=state;load(e.newValue);for(const scope of ['memory','service'])if(JSON.stringify(prior[scope])!==JSON.stringify(state[scope]))broadcast(scope)});
+ function subscribe(scope,fn){if(typeof scope==='function'){fn=scope;scope='memory'}const item={scope:scopeKey(scope),fn};listeners.add(item);return ()=>listeners.delete(item)}
  function servicePlaces(ids){
   const available=[...new Set(ids)].filter(id=>typeof id==='string'&&id&&id!=='all');
-  for(const id of available)if(!places.has(id))places.set(id,{id,name:id,region:id,subtitle:'已收录服务地点'});
+  for(const id of available)if(!places.has(id))places.set(id,{id,name:id.slice(0,40),region:id,subtitle:'已收录服务地点'});
   return available.map(id=>places.get(id));
  }
- function homeSites(){
-  const h=current();if(!h)return [];
-  if(sites.has(h.id)||!catalog.some(p=>p.id===h.id))return [h.id];
-  return catalog.filter(p=>sites.has(p.id)&&p.region===h.region).map(p=>p.id);
- }
+ const aliases={dali:['大理','喜洲','洱海','沙溪','剑川','双廊','苍山','玉津桥','寺登街'],lijiang:['丽江','玉龙','蓝月谷','玉湖','白水河','束河','白沙'],dianxi:['喜洲'],shaxi:['沙溪','玉津桥','寺登街'],snow:['丽江','玉龙','蓝月谷','玉湖','白水河','束河','白沙']};
+ function locationText(value){if(Array.isArray(value))return value.map(locationText).filter(Boolean).join(' · ');if(value&&typeof value==='object')return [value.name,value.city,value.region,value.district,value.address].filter(v=>typeof v==='string').join(' · ');return typeof value==='string'?value:''}
+ function matchLocation(selected,value){if(!selected)return true;const text=fold(locationText(value));if(!text)return false;return [selected.name,...(aliases[selected.id]||[])].some(name=>name&&text.includes(fold(name)))}
+ function matchesMoment(moment){return matchLocation(current('memory'),[moment.place,moment.city])}
+ function matchesService(offer){return matchLocation(current('service'),[places.get(offer.city)?.name||offer.city,offer.place])}
+ function scopeSites(scope='memory'){const h=current(scope);return h?[...places.values()].filter(p=>p.id===h.id||matchLocation(h,[p.name,p.subtitle])).map(p=>p.id):[]}
  function resolve(item){return places.get(item?.id)||item}
- function record(p,source){return {id:p.id,name:p.name,source}}
- function homeCommit(p,source){
-  state.home=p?record(p,source):null;
-  if(p)state.recent=[record(p,source),...state.recent.filter(x=>x.id!==p.id)].slice(0,4);
-  save();broadcast();
+ function commit(scope,p,source){
+  scope=scopeKey(scope);const old=bucket(scope),selected=p?record(p,source):null;
+  const next={selected,recent:p?[selected,...old.recent.filter(x=>x.id!==p.id)].slice(0,4):old.recent};
+  if(scope==='companion')companion=next;else if(!persist({...state,[scope]:next}))return false;
+  broadcast(scope);return true;
  }
+ const clear=scope=>commit(scope,null);
  function matches(p,q){
   const text=fold(p.name+' '+p.subtitle+' '+(p.terms||''));
   return q.split(/\s+/).filter(Boolean).every(t=>text.includes(t));
@@ -88,61 +96,60 @@ window.PlacePicker=(()=>{
   dialog.addEventListener('click',e=>{if(e.target===dialog){const rect=dialog.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)close()}});
  }
  function close(){if(!dialog?.open)return;session=null;dialog.close()}
- function open({mode='home',project='',available=[],counts={},value=null,onPick=null,autoLocate=false,focusSearch=false}={}){
-  mount();if(dialog.open)close();
-  const service=mode==='service',catalogOnly=mode==='catalog'||service,city=current(),scope=service?servicePlaces(Object.keys(counts).filter(id=>counts[id]>0)):mode==='catalog'?servicePlaces(available):catalog.filter(p=>p.id!=='snow');
-  const s={};session=s;dialog.dataset.placeMode=service?'service':'home';
-  const title=service?'选择服务地点':'选择位置';
-  dialog.innerHTML='<div class="pp-head"><div><p>'+esc(service?(project||'在地行家'):mode==='catalog'?'在地行家 · 选项目':'首页位置')+'</p><h2 id="placeTitle">'+title+'</h2></div><button type="button" data-place-close aria-label="关闭地点选择">'+icon('close')+'</button></div>'+
-   (catalogOnly?'':'<label class="pp-search">'+icon('search')+'<input type="search" id="placeQuery" aria-label="搜索地点" autocomplete="off" maxlength="40" placeholder="输入城市、古镇或拼音"></label>')+
-   '<div class="pp-scroll"><button type="button" class="pp-locate" data-place-locate data-svc-locate>'+icon('aim')+'<span><b>使用当前位置</b><small>查找附近已收录的地点</small></span>'+icon('next')+'</button><p class="pp-status" role="status" aria-live="polite"></p><div class="pp-content"></div></div>'+
-   '<footer class="pp-footer"><span>'+esc(city?'首页位置 · '+city.name:'首页位置 · 未设置')+'</span>'+(!service&&city?'<button type="button" data-place-reset>取消位置选择</button>':'')+'</footer>';
+ function open({scope='memory',mode='home',project='',available=[],counts={},value=null,onPick=null,autoLocate=false,focusSearch=false}={}){
+  scope=scopeKey(scope);mount();if(dialog.open)close();
+  const service=mode==='service',catalogOnly=mode==='catalog'||service,city=current(scope),recent=bucket(scope).recent;
+  const supplied=catalogOnly?servicePlaces(service?Object.keys(counts).filter(id=>counts[id]>0):available):[];
+  const recorded=scope==='memory'?[...new Map(available.map(name=>{const text=locationText(name).trim().slice(0,40);return catalog.find(p=>fold(p.name)===fold(text))||{id:'custom:'+text,name:text,subtitle:'片刻中记录的位置'}}).filter(p=>p.name).map(p=>[p.id,p])).values()]:[];
+  let options=catalogOnly?supplied:catalog.filter(p=>p.id!=='snow');
+  if(mode==='catalog')options=[...catalog.filter(p=>!sites.has(p.id)&&supplied.some(item=>item.region===p.id)),...options];
+  if(scope==='memory')options=[...recorded,...options];
+  options=[...new Map(options.map(p=>[p.id,p])).values()];
+  const s={};session=s;dialog.dataset.placeMode=mode;dialog.dataset.placeScope=scope;
+  const label=scope==='memory'?'片刻位置':scope==='service'?'服务位置':'游心参考城市';
+  const title=scope==='memory'?'筛选片刻位置':scope==='service'?'筛选服务位置':'游心参考城市';
+  const hint=scope==='memory'?'只筛选回忆中的片刻，不改变其他页面。':scope==='service'?'只筛选在地行家，不改变回忆和精选路线。':'只为游心提供本次打开期间的参考城市，不改变三个栏目的筛选。';
+  dialog.innerHTML='<div class="pp-head"><div><p>'+esc(project||label)+'</p><h2 id="placeTitle">'+title+'</h2></div><button type="button" data-place-close aria-label="关闭地点选择">'+icon('close')+'</button></div>'+
+   '<p class="pp-scope-note">'+esc(hint)+'</p><label class="pp-search">'+icon('search')+'<input type="search" id="placeQuery" aria-label="搜索地点" autocomplete="off" maxlength="40" placeholder="输入城市、古镇或片刻地点"></label>'+
+   '<div class="pp-scroll"><button type="button" class="pp-locate" data-place-locate data-svc-locate>'+icon('aim')+'<span><b>使用当前位置</b><small>'+(scope==='companion'?'只提供匹配的城市名，不发送坐标':'按附近已收录地点筛选本栏')+'</small></span>'+icon('next')+'</button><p class="pp-status" role="status" aria-live="polite"></p><div class="pp-content"></div></div>'+
+   '<footer class="pp-footer"><span>'+esc(label+' · '+(city?.name||'未选择'))+'</span><button type="button" data-place-reset>'+(scope==='companion'?'不提供参考城市':'显示全部位置')+'</button></footer>';
   const input=dialog.querySelector('#placeQuery'),content=dialog.querySelector('.pp-content'),status=dialog.querySelector('.pp-status'),locate=dialog.querySelector('[data-place-locate]');
-  const active=value||(!service?city?.id:null),shown=new Map();
+  const active=value||city?.id,shown=new Map();
   function chip(p){shown.set(p.id,p);return '<button type="button" class="pp-chip" data-place-id="'+esc(p.id)+'" aria-pressed="'+(p.id===active)+'">'+esc(p.name)+'</button>'}
-  function row(p){
-   shown.set(p.id,p);
-   return '<button type="button" class="pp-place" data-place-id="'+esc(p.id)+'" '+(service?'data-svc-city="'+esc(p.id)+'"':'')+' aria-pressed="'+(p.id===active)+'"><span class="pp-marker">'+icon('pin')+'</span><span class="pp-row-title"><b>'+esc(p.name)+'</b><small>'+esc(p.subtitle||'手选地点')+'</small></span>'+(service?'<em>'+counts[p.id]+' 项</em>':'')+icon(p.id===active?'check':'next')+'</button>';
-  }
+  function row(p){shown.set(p.id,p);return '<button type="button" class="pp-place" data-place-id="'+esc(p.id)+'" '+(service?'data-svc-city="'+esc(p.id)+'"':'')+' aria-pressed="'+(p.id===active)+'"><span class="pp-marker">'+icon('pin')+'</span><span class="pp-row-title"><b>'+esc(p.name)+'</b><small>'+esc(p.subtitle||'手选地点')+'</small></span>'+(service?'<em>'+counts[p.id]+' 项</em>':'')+icon(p.id===active?'check':'next')+'</button>'}
   const heading=(text,extra='')=>'<div class="pp-label"><h3>'+esc(text)+'</h3>'+extra+'</div>';
   function render(){
-   shown.clear();const q=fold(input?.value||''),found=scope.filter(p=>matches(p,q));
+   shown.clear();const q=fold(input.value),found=options.filter(p=>matches(p,q));
    if(q){
-    let list=found.slice();if(!service)for(const p of state.recent.map(resolve))if(!places.has(p.id)&&matches(p,q))list.push(p);
-    let html=heading('搜索结果');
-    if(list.length)html+=list.map(row).join('');
-    else if(service)html+='<p class="pp-empty">这个项目暂未收录「'+esc(input.value.trim())+'」。可清除搜索，查看其他可约地点。</p>';
-    else{const name=input.value.trim();html+=row({id:'custom:'+name,name,subtitle:'设为手选地点 · 供给以项目为准'})}
-    content.innerHTML=html;return;
+    const list=[...new Map([...found,...(!catalogOnly?recent.map(resolve).filter(p=>matches(p,q)):[])].map(p=>[p.id,p])).values()];
+    content.innerHTML=heading('搜索结果')+(list.length?list.map(row).join(''):catalogOnly?'<p class="pp-empty">这里暂未收录这个地点的服务。可换一个位置，或显示全部位置。</p>':row({id:'custom:'+input.value.trim(),name:input.value.trim(),subtitle:scope==='memory'?'按片刻记录的位置筛选':'仅作为游心的参考城市'}));return;
    }
    let html='';
-   if(service){
-    const preferred=city?scope.filter(p=>homeSites().includes(p.id)):[],first=preferred;
-    const other=scope.filter(p=>!preferred.includes(p));
-    if(city){html+=heading('首页所选 · '+city.name);if(first.length)html+=first.map(row).join('');else html+='<p class="pp-empty">「'+esc(city.name)+'」当前没有这项示例服务。</p>'}
-    if(other.length)html+=heading(city?'其他可约地点':'可约地点')+other.map(row).join('');
-   }else if(catalogOnly){
-    html+=heading('选择城市或古镇')+(scope.map(row).join('')||'<p class="pp-empty">暂无已发布的服务地点。</p>');
+   if(catalogOnly){
+    const preferred=city?options.filter(p=>scopeSites(scope).includes(p.id)):[],other=options.filter(p=>!preferred.includes(p));
+    if(preferred.length)html+=heading('本栏已选 · '+city.name)+preferred.map(row).join('');
+    html+=heading(preferred.length?'其他服务位置':'已收录服务位置')+(other.map(row).join('')||(!preferred.length?'<p class="pp-empty">暂无已发布的服务地点。</p>':''));
    }else{
-    if(state.recent.length)html+=heading('最近选择','<button type="button" data-place-history-clear>清除</button>')+'<div class="pp-chips">'+state.recent.map(resolve).map(chip).join('')+'</div>';
-    html+=heading('常用城市')+'<div class="pp-chips">'+scope.slice(0,8).map(chip).join('')+'</div>'+
-      heading('古镇与目的地')+scope.filter(p=>sites.has(p.id)).map(row).join('')+heading('更多城市')+'<div class="pp-chips">'+scope.slice(8).filter(p=>!sites.has(p.id)).map(chip).join('')+'</div>';
+    if(recent.length)html+=heading('本栏最近选择','<button type="button" data-place-history-clear>清除记录</button>')+'<div class="pp-chips">'+recent.map(resolve).map(chip).join('')+'</div>';
+    if(recorded.length)html+=heading('片刻中记录的位置')+recorded.slice(0,24).map(row).join('');
+    html+=heading('常用城市')+'<div class="pp-chips">'+catalog.slice(0,8).map(chip).join('')+'</div>'+heading('古镇与目的地')+catalog.filter(p=>sites.has(p.id)&&p.id!=='snow').map(row).join('')+heading('更多城市')+'<div class="pp-chips">'+catalog.slice(8).filter(p=>!sites.has(p.id)).map(chip).join('')+'</div>';
    }
    content.innerHTML=html;
   }
   function choose(p,source='manual'){
-   if(!p||session!==s)return;
-   close();if(!service)homeCommit(p,source);onPick?.(p,source);
+   if(session!==s)return;
+   if(!commit(scope,p,source)){status.textContent='位置未能保存，请检查本机空间后重试。';return}
+   close();onPick?.(p,source);
   }
-  content.onclick=e=>{if(e.target.closest('[data-place-history-clear]')){state.recent=[];save();render();input.focus();return}const b=e.target.closest('[data-place-id]');if(b)choose(shown.get(b.dataset.placeId))};
-  if(input)input.oninput=()=>{render();dialog.querySelector('.pp-scroll').scrollTop=0};
-  dialog.querySelector('[data-place-close]').onclick=close;
-  const reset=dialog.querySelector('[data-place-reset]');if(reset)reset.onclick=()=>{close();homeCommit(null)};
-  locate.onclick=()=>{
-   locate.disabled=true;status.textContent='正在匹配附近地点…';
-   nearby(scope.map(p=>p.id),p=>{if(session===s)choose(p,'geo')},msg=>{if(session!==s)return;status.textContent=msg;locate.disabled=false});
+  content.onclick=e=>{
+   if(e.target.closest('[data-place-history-clear]')){const next={...bucket(scope),recent:[]};if(scope==='companion')companion=next;else if(!persist({...state,[scope]:next})){status.textContent='选择记录未能清除，请重试。';return}recent.splice(0,recent.length);render();input.focus();return}
+   const b=e.target.closest('[data-place-id]');if(b)choose(shown.get(b.dataset.placeId));
   };
+  input.oninput=()=>{render();dialog.querySelector('.pp-scroll').scrollTop=0};dialog.querySelector('[data-place-close]').onclick=close;
+  dialog.querySelector('[data-place-reset]').onclick=()=>choose(null);
+  locate.onclick=()=>{locate.disabled=true;status.textContent='正在匹配附近地点…';nearby(options.map(p=>p.id),p=>{if(session===s)choose(p,'geo')},msg=>{if(session!==s)return;status.textContent=msg;locate.disabled=false})};
   render();dialog.showModal();(focusSearch?input:dialog.querySelector('[data-place-close]')).focus({preventScroll:true});if(autoLocate)locate.click();
  }
- return {open,close,isOpen:()=>!!dialog?.open,current,subscribe,homeSites};
+
+ return {open,close,isOpen:()=>!!dialog?.open,current,subscribe,sites:scopeSites,clear,matchesMoment,matchesService,currentLocation:()=>current('companion')};
 })();

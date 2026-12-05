@@ -4,6 +4,7 @@ COPY --chown=node:node server ./server
 COPY --chown=node:node operations/desk.js operations/support.js operations/project-cover.js ./operations/
 COPY --chown=node:node operations/ui ./operations/ui
 COPY --chown=node:node web ./web
+COPY --chown=node:node mobile-review/ai-journey-model.js ./mobile-review/
 COPY --chown=node:node public ./public
 COPY --chown=node:node drizzle ./drizzle
 COPY --chown=node:node scripts/backup.mjs scripts/bootstrap-staff.mjs scripts/sync-offline-assets.mjs scripts/public-shell-revisions.mjs ./scripts/

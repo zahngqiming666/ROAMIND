@@ -36,5 +36,15 @@
 #placePicker .pp-place[aria-pressed=true]{color:#34583f}
 #placePicker .pp-footer{border-top:1px solid #d6cfbb;margin-top:8px;padding:6px 18px;min-height:35px;display:flex;align-items:center;justify-content:space-between;gap:7px;font:12px/1.45 sans-serif;color:#60644e;background:#ebe8d965;overflow-wrap:anywhere;flex:none}
 #placePicker button:disabled{opacity:.55}
+#placePicker .pp-head>div{min-width:0}
+#placePicker .pp-head>button{flex:none}
+#placePicker .pp-head h2{overflow-wrap:anywhere}
+#placePicker .pp-scope-note{margin:0 18px 12px;font:13px/1.55 sans-serif;color:#58634e;overflow-wrap:anywhere}
+#placePicker .pp-footer{flex-wrap:wrap;gap:4px 12px}
+#placePicker .pp-footer span{flex:1 1 120px;min-width:0}
+#placePicker .pp-footer button,#placePicker .pp-label button{min-height:44px;flex:none}
+#placePicker .pp-chip{min-height:44px}
+#placePicker .pp-locate span{min-width:0}
+#placePicker .pp-locate small{overflow-wrap:anywhere}
 @media (max-height:540px){#placePicker[open]{max-height:92dvh}.pp-scroll{min-height:50px}#placePicker .pp-head{padding-top:9px;padding-bottom:5px}#placePicker .pp-head h2{font-size:21px}#placePicker .pp-head p{display:none}}
 @media(prefers-reduced-motion:no-preference){#placePicker[open]{animation:pp-appear .16s ease-out}@keyframes pp-appear{from{opacity:.65;transform:translateY(5px) scale(.988)}to{opacity:1;transform:none}}}

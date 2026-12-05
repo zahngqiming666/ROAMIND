@@ -19,25 +19,12 @@
 #ltDialog .mf-hero small{color:#f0ebde;font-size:12px}
 #ltDialog .mf-hero h3{color:#fff8ed;font-size:clamp(21px,5.7vw,27px);font-weight:650;line-height:1.25;margin:0;letter-spacing:.015em}
 #ltDialog .mf-hero span{color:#ffde9e;font-size:14px;font-weight:650;font-variant-numeric:tabular-nums}
-#ltDialog .svc-form,#ltDialog .mf-step,#ltDialog .mf-more>div{display:grid;gap:15px}
-#ltDialog[open]:has(.mf-steps){height:min(var(--usable-height),86dvh,740px)}
-#ltDialog:has(.mf-steps) #ltSheetBody{flex:1}
-#ltDialog .svc-paper:has(.mf-steps){min-height:100%;display:flex;flex-direction:column}
-#ltDialog .svc-paper:has(.mf-steps) .mf-hero{flex:none}
-#ltDialog .svc-form:has(.mf-steps),#ltDialog .mf-step:not([hidden]){display:flex;flex-direction:column;flex:1}
-#ltDialog .mf-step :is([data-mf-next],.mf-nav){margin-top:auto}
+#ltDialog .svc-form,#ltDialog .mf-more>div{display:grid;gap:15px}
 #ltDialog .mf-native-time{position:relative;display:block;min-width:0}
 #ltDialog .mf-native-time>span{display:none;pointer-events:none;font-weight:400}
 #ltDialog .mf-native-time[data-empty=true]:not(:focus-within)>span{display:block;position:absolute;inset:2px 29px 2px 8px;align-content:center;color:var(--mf-soft);background:var(--mf-field);white-space:nowrap}
 #ltDialog .mf-native-time[data-empty=true]:not(:focus-within) input::-webkit-datetime-edit{color:transparent}
-#ltDialog .svc-checks label,#ltDialog .ct-slot{-webkit-tap-highlight-color:transparent}
-#ltDialog .mf-step[hidden]{display:none}
-#ltDialog .mf-steps{display:flex;gap:8px;margin:0 0 1px}
-#ltDialog .mf-steps span{flex:1;min-width:0;border-top:2px solid var(--mf-line);padding-top:6px;color:var(--mf-soft);font-size:12px;font-weight:500}
-#ltDialog .mf-steps [aria-current=step]{border-color:var(--mf-gold);color:var(--mf-gold)}
-#ltDialog .mf-step h3{margin:0;color:var(--mf-text);font-size:19px;line-height:1.35;letter-spacing:0}
-#ltDialog .mf-step h3:focus{outline:0}
-#ltDialog .mf-nav{display:grid;grid-template-columns:minmax(78px,.34fr) 1fr;gap:10px}
+#ltDialog .ct-slot{-webkit-tap-highlight-color:transparent}
 #ltDialog .svc-form label,#ltDialog .ct-form :is(legend,.ct-inputline,.ct-inputstack),#ltDialog .svc-form legend{color:var(--mf-text);font-size:13px;font-weight:550}
 #ltDialog .svc-form label{gap:6px}
 #ltDialog .svc-duo{gap:10px}
@@ -49,12 +36,6 @@
 #ltDialog :is(.svc-form,.ct-form) :is(input,textarea)::placeholder{color:#afbeb4;opacity:1}
 #ltDialog :is(.svc-form,.ct-form) :is(input,select,textarea):focus-visible{outline:2px solid var(--mf-gold);outline-offset:1px}
 #ltDialog :is(.svc-form,.ct-form) fieldset{border:0;margin:0;padding:0}
-#ltDialog .svc-checks{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}
-#ltDialog .svc-checks label{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:6px 11px;border:1px solid var(--mf-line);border-radius:9px;background:var(--mf-field);color:var(--mf-soft);font-weight:500;cursor:pointer}
-#ltDialog .svc-checks input{appearance:none;display:inline-grid;place-items:center;width:14px;height:14px;margin:0;border:1px solid #9cae9f;border-radius:4px;color:#24352b}
-#ltDialog .svc-checks label:has(:checked){color:#f6e0b9;background:#354738;border-color:var(--mf-gold)}
-#ltDialog .svc-checks input:checked{background:var(--mf-gold);border-color:var(--mf-gold)}
-#ltDialog .svc-checks input:checked:after{content:"";width:6px;height:3px;border:solid currentColor;border-width:0 0 1.5px 1.5px;transform:translateY(-1px) rotate(-45deg)}
 #ltDialog .mf-more{border-block:1px solid var(--mf-line)}
 #ltDialog .mf-more summary{display:flex;align-items:center;justify-content:space-between;min-height:46px;cursor:pointer;list-style:none;color:var(--mf-soft);font-size:14px}
 #ltDialog .mf-more summary::-webkit-details-marker{display:none}

@@ -3,10 +3,12 @@ import { runWithConnectorBinding } from "../lib/connector-context";
 import type { ConnectorBinding } from "../lib/connector-contract.mjs";
 import { handleApi } from '../server/api.js';
 import { handleJourneySharePage } from '../server/journey-share-http.js';
+import {handleCatalogShare} from '../server/catalog-share.js';
 import { runMaintenance } from '../server/jobs.js';
 
 const worker = {
   fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>) {
+    if (new URL(request.url).pathname.startsWith('/r/')) return handleCatalogShare(request, { ...env, AUTH_MODE: 'sites' });
     if (new URL(request.url).pathname.startsWith('/s/')) return handleJourneySharePage(request, { ...env, AUTH_MODE: 'sites' });
     if (new URL(request.url).pathname.startsWith('/api/v1/')) return handleApi(request, { ...env, AUTH_MODE: 'sites' }, ctx);
     let binding = ctx.props?.CONNECTORS;
@@ -34,3 +36,4 @@ const worker = {
 };
 
 export default worker;
+

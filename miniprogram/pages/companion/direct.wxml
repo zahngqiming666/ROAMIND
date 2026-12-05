@@ -1,10 +1,25 @@
 <page-meta page-style="{{appearanceStyle}}"/>
-<view class="yx"><view wx:if="{{!enabled}}">请使用「游心 → 对话选项 → 模型与记忆」连接账号网关。</view><block wx:else>
+<view class="yx {{!edit&&enabled?'chat-mode':''}} {{keyboardHeight?'keyboard-open':''}}" style="{{!edit&&enabled&&viewportHeight?'height:'+viewportHeight+'px':''}}"><view wx:if="{{!enabled}}">请使用「游心 → 对话选项 → 模型与记忆」连接账号网关。</view><block wx:else>
 <view wx:if="{{edit}}" class="section"><text class="title">个人密钥直连</text><text>从微信直接连接供应商。密钥只保留在本次小程序进程内，退出直连页或小程序进程后需要重新输入。</text>
 <text>模型供应商</text><picker disabled="{{busy}}" range="{{labels}}" value="{{index}}" bindchange="pick"><view class="field">{{labels[index]}}　⌄</view></picker>
 <text>个人 API Key</text><input disabled="{{busy}}" wx:for="{{nonce}}" wx:key="*this" password bindinput="key" placeholder="{{hasKey?'已设置 · 留空保留':'个人 API Key'}}" maxlength="512" class="field"/>
 <label>模型名称<input value="{{model}}" bindinput="model" class="field" maxlength="100"/></label><label class="toggle">参考本机保存的行程目的地<switch checked="{{scope}}" bindchange="scope"/></label>
 <text class="hint">微信须已允许向所选供应商请求。DeepSeek 使用 api.deepseek.com，千问使用 dashscope.aliyuncs.com（北京按量付费密钥）。</text><button class="primary" bindtap="save" disabled="{{busy}}">保存并开始</button><button wx:if="{{hasKey}}" bindtap="test" disabled="{{busy||dirty}}">测试已保存的连接</button><button wx:if="{{hasKey}}" bindtap="backChat">返回对话</button><button class="danger" wx:if="{{hasKey}}" bindtap="forget">清除个人密钥</button></view>
-<view wx:else class="section"><view class="heading"><text class="title">游心</text><button bindtap="settings">直连设置</button></view><text>{{journal?'仅发送目的地和素材类型；结果先返回手账预览。':welcome}}</text><view wx:for="{{turns}}" wx:key="index" class="bubble"><text class="hint">{{item.role==='user'?'你':'游心'}}</text><text selectable>{{item.text}}</text><button wx:if="{{item.role==='assistant'}}" data-index="{{index}}" bindtap="copy">复制</button><button wx:if="{{trip&&item.role==='assistant'}}" data-index="{{index}}" bindtap="adopt">采用到定制草稿</button></view>
-<text wx:if="{{pending}}" selectable>{{stream||'正在生成…'}}</text><textarea wx:if="{{!journal}}" class="field" value="{{message}}" bindinput="input" maxlength="1800" placeholder="想去哪里，或想找回哪一程？"/><text wx:if="{{!journal}}" class="hint">发送时将问题及必要的对话上下文交给所选供应商。</text><button wx:if="{{busy}}" bindtap="stop">停止生成</button><button wx:else class="primary" disabled="{{!journal&&!message}}" bindtap="send">{{journal?'生成手账排版':'发送'}}</button><button bindtap="test" disabled="{{busy}}">测试连接</button></view>
-<text class="status">{{status}}</text></block></view>
+<view wx:else class="direct-room">
+ <view class="heading"><image class="companion-avatar" src="/assets/journal-assistant.png" mode="aspectFit"/><view class="companion-name"><text class="title">游心</text><text class="hint">{{journal?'一起把旅程整理成手账':'旅途的事，慢慢说'}}</text></view><button bindtap="settings" aria-label="个人直连设置">设置</button></view>
+ <scroll-view class="direct-reading" scroll-y="true" scroll-into-view="{{scrollTarget}}" bindscroll="scrolled">
+  <view wx:if="{{!turns.length&&!pending}}" class="direct-welcome"><image src="/assets/journal-assistant.png" mode="aspectFit"/><text class="welcome-title">{{journal?'把这一程，好好留下':'这一程，我陪你想一想'}}</text><text>{{journal?'只发送目的地和素材类型，生成后先回到手账预览，由你决定采用。':welcome}}</text></view>
+  <view wx:for="{{turns}}" wx:key="index" class="chat-turn {{item.role}}"><image wx:if="{{item.role==='assistant'}}" class="turn-avatar" src="/assets/journal-assistant.png" mode="aspectFit"/><view class="bubble"><text class="speaker">{{item.role==='user'?'你':'游心'}}</text><text class="message-text" selectable>{{item.text}}</text><view wx:if="{{item.role==='assistant'}}" class="message-actions"><button data-index="{{index}}" bindtap="copy">复制</button><button wx:if="{{trip}}" data-index="{{index}}" bindtap="adopt">采用到定制草稿</button></view></view></view>
+  <block wx:if="{{pending}}"><view wx:if="{{!journal}}" class="chat-turn user"><view class="bubble"><text class="speaker">你</text><text class="message-text" selectable>{{pendingMessage}}</text></view></view><view class="chat-turn assistant"><image class="turn-avatar" src="/assets/journal-assistant.png" mode="aspectFit"/><view class="bubble"><text class="speaker">游心<text wx:if="{{!stream}}" class="replying"> · 正在回复</text></text><text class="message-text {{!stream?'waiting':''}}" selectable>{{stream||'正在想一想…'}}</text></view></view></block>
+  <view id="direct-bottom-a" class="reading-end"/><view id="direct-bottom-b" class="reading-end"/>
+ </scroll-view>
+ <view class="direct-composer"><button wx:if="{{showLatest}}" class="latest" bindtap="latest">回到最新 ↓</button>
+  <view class="status-row {{error?'has-error':''}}"><view wx:if="{{busy}}" class="loading-dot"/><text selectable>{{busy?(stream?'正在接收回复…':'正在连接所选模型…'):(status||'想好一句，再按发送。')}}</text><button wx:if="{{error&&!busy&&(message||journal)}}" bindtap="send">重试</button></view>
+  <view wx:if="{{!journal}}" class="input-wrap" style="min-height:{{composerFloor||56}}px"><textarea bindlinechange="composerLines" disabled="{{busy}}" value="{{message}}" bindinput="input" maxlength="1800" auto-height="true" adjust-position="false" bindkeyboardheightchange="keyboard" placeholder="说说此刻的想法…" aria-label="与游心聊聊旅行"/><button wx:if="{{busy}}" class="stop" bindtap="stop" aria-label="停止生成">停止</button><button wx:else class="send primary" disabled="{{!message}}" bindtap="send" aria-label="发送消息">↑</button></view>
+  <button wx:elif="{{busy}}" bindtap="stop">停止生成</button><button wx:else class="primary" bindtap="send">生成手账排版</button>
+  <text class="input-note">{{labels[index]}} · 发送时会处理本句及必要的对话上下文</text>
+ </view>
+</view>
+<text wx:if="{{edit}}" class="status {{error?'has-error':''}}">{{status}}</text></block></view>
+
+

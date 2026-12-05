@@ -48,7 +48,7 @@
       },
       {
         "pagePath": "pages/tours-home/tours-home",
-        "text": "旅行社线路",
+        "text": "精选路线",
         "iconPath": "assets/ui-icons/compass-muted.png",
         "selectedIconPath": "assets/ui-icons/compass.png"
       }
@@ -186,3 +186,4 @@
     }
   }
 }
+

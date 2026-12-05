@@ -6,7 +6,7 @@ import android.widget.*;
 
 final class JournalDock {
     static final String[] IDS={"回忆","游心服务","跟团"};
-    static final String[] NAMES={"回忆","在地行家","旅行社线路"};
+    static final String[] NAMES={"回忆","在地行家","精选路线"};
     static final String[] ICONS={"nav-journal","nav-bell","nav-case"};
     static LinearLayout make(MainActivity a,int from){
         LinearLayout nav=a.box(0);nav.setGravity(Gravity.CENTER_VERTICAL);nav.setClipChildren(false);nav.setClipToPadding(false);a.pad(nav,12,5,9);

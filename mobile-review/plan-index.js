@@ -1,27 +1,33 @@
 window.PlanIndex=(()=>{
+ const prefsKey='roamind.journey-cover.v1';
+ const prefs=()=>{try{return JSON.parse(localStorage.getItem(prefsKey)||'{}')}catch{return {}}};
+ const sources=b=>{const ids=new Set((b.pages||[]).map(p=>p.momentId).filter(Boolean));return store.moments.filter(m=>['photo','image','video','live'].includes(m.type)&&(m.bookId===b.id||m.trip===b.id||m.trip===b.trip||ids.has(m.id))).sort((a,b)=>Number(!!b.file)-Number(!!a.file));};
+ function cover(b){const items=sources(b),chosen=items.find(m=>m.id===prefs()[b.id])||items.find(m=>m.poster)||items[0];const src=chosen&&(chosen.poster||mediaArt[chosen.cover]);return typeof src==='string'&&/^(?:data:image\/|blob:|\/art\/|\/remote-media\/)/.test(src)?src:'';}
  function mount(host,{enter,back,missing}){
   const books=JourneyBooks.list().slice().reverse().sort((a,b)=>Number(!!a.fieldSample)-Number(!!b.fieldSample));
-  function create(){
-   openSheet('新建行程','<form class="pi-create"><label>行程名称<input name="title" maxlength="60" required placeholder="给这趟旅行起个名字"></label><label>目的地 <small>选填，可填多个</small><input name="places" placeholder="例如 喜洲、沙溪"></label><label>出发日 <small>选填</small><input name="start" type="date"></label><p role="status"></p><button class="pi-primary">创建行程</button></form>',paper=>{
-    const form=paper.querySelector('form');
-    form.onsubmit=e=>{
-     e.preventDefault();const values=form.elements;
-     const book=JourneyBooks.create({kind:'plan',title:values.title.value.trim(),destinations:JourneyBooks.places(values.places.value),startDate:values.start.value});
-     if(!book){form.querySelector('[role=status]').textContent='请填写有效的行程名称和日期。';return}
-     closeSheet();enter(book.id);
+  function create(){return requireSignedIn(()=>{
+   openSheet('新建行程','<form class="pi-create"><label>行程名称<input name="title" maxlength="60" required placeholder="给这趟旅行起个名字"></label><label>目的地 <small>选填，可填多个</small><input name="places" placeholder="例如 喜洲、沙溪"></label><label>出发日 <small>选填</small><input name="start" type="date"></label><label class="pi-invite"><input type="checkbox" name="invite"><span><b>邀请同行，一起记录</b><small>创建后再选择旅伴并发送邀请</small></span></label><p role="status" aria-live="polite"></p><button class="pi-primary" type="submit">创建待出发行程</button><button type="button" data-pi-ai>交给游心安排 · 免费 DIY</button><div class="pi-created-actions" hidden><button class="pi-primary" type="button" data-pi-open>查看我的行程</button><button type="button" data-pi-invite hidden>选择同行旅伴</button></div></form>',paper=>{
+    const form=paper.querySelector('form');let created=null,working=false;
+    form.querySelector('[data-pi-ai]').onclick=()=>AIJourney.openDIY({prefill:form.elements.places.value?'帮我安排去'+form.elements.places.value+'的行程':''});
+    form.onsubmit=e=>{e.preventDefault();if(created||working)return;working=true;const values=form.elements,b=form.querySelector('[type=submit]');b.disabled=true;
+     try{created=JourneyBooks.create({kind:'plan',title:values.title.value.trim(),destinations:JourneyBooks.places(values.places.value),startDate:values.start.value});if(!created)throw Error('请填写有效的行程名称和日期，并检查本机剩余空间。');
+      form.querySelector('[role=status]').textContent='待出发行程已创建，可以继续查看和调整。';b.textContent='已创建';form.querySelector('.pi-created-actions').hidden=false;
+      const invitation=form.querySelector('[data-pi-invite]');invitation.hidden=!values.invite.checked;invitation.onclick=()=>window.ClientFolio?.inviteJourney?ClientFolio.inviteJourney(created):toast('同行邀请请在 App 中体验');
+      form.querySelector('[data-pi-open]').onclick=async()=>{await closeSheet();enter(created.id)};
+      for(const input of form.querySelectorAll('input'))input.disabled=true;mount(host,{enter,back,missing:false});
+     }catch(err){form.querySelector('[role=status]').textContent=err.message;b.disabled=false}finally{working=false}
     };
    },{kind:'itinerary'});
-  }
-  const cards=books.map(b=>{
-   const plan=ItineraryModel.read(b),places=b.destinations.join(' → '),date=b.startDate?b.startDate.replaceAll('-','.'):'出发日待定';
-   return '<button type="button" class="pi-card" data-pi-plan="'+clean(b.id)+'"><span class="pi-dateline">'+clean(date)+'</span><strong>'+clean(b.title)+'</strong><span>'+clean(places||'目的地待定')+'</span><small>'+plan.days.length+' 天 · '+plan.entries.length+' 项安排</small></button>';
+  });}
+  const cards=books.map(b=>{const plan=ItineraryModel.read(b),image=cover(b),places=(b.destinations||[]).join(' → '),date=b.startDate?b.startDate.replaceAll('-','.'):'出发日待定',recorded=store.moments.some(m=>m.bookId===b.id||m.trip===b.id)&&(!b.startDate||b.startDate<=new Date(Date.now()+28800000).toISOString().slice(0,10));
+   return '<article class="pi-card"><button type="button" class="pi-card-open" data-pi-plan="'+clean(b.id)+'"><div class="pi-photo'+(image?'':' pi-photo-empty')+'">'+(image?'<img src="'+clean(image)+'" alt="'+clean(b.title)+'的旅行素材" loading="lazy">':'<span>下一程<br><small>等你留下第一张风景</small></span>')+'<small class="pi-state">'+(recorded?'旅途回忆':'待出发')+'</small></div><div class="pi-card-copy"><span class="pi-dateline">'+clean(date)+'</span><strong>'+clean(b.title)+'</strong><span>'+clean(places||'目的地待定')+'</span><small>'+plan.days.length+' 天 · '+plan.entries.length+' 项安排</small></div></button><div class="pi-card-actions"><button type="button" data-pi-share="'+clean(b.id)+'">分享</button><button type="button" data-pi-remind="'+clean(b.id)+'">行程提醒</button>'+(sources(b).length>1?'<button type="button" data-pi-cover="'+clean(b.id)+'">更换首图</button>':'')+'</div></article>';
   }).join('');
-  host.innerHTML='<section class="pi-index"><div class="pi-top"><button type="button" data-pi-back>‹ 回忆</button><button type="button" data-pi-create>＋ 新建行程</button></div><h1>我的行程安排</h1>'+(window.ClientFolio?'<button class="pi-card" data-cf-open><strong>邀请同行 <span aria-hidden="true">↗</span></strong><small>邀请旅伴共建行程，或查看收到的邀请</small></button>':'')+
-   (missing?'<p role="status">当前设备没有这趟行程。可以从朋友发来的分享重新复制。</p>':'')+
-   (cards||'<p>还没有行程。可以新建一趟，也可以从朋友的分享里复制路线。</p>')+'</section>';
-  host.querySelector('[data-pi-back]').onclick=back;
-  host.querySelector('[data-pi-create]').onclick=create;const collab=host.querySelector('[data-cf-open]');if(collab)collab.onclick=()=>ClientFolio.open();
-  for(const button of host.querySelectorAll('[data-pi-plan]'))button.onclick=()=>enter(button.dataset.piPlan);
+  host.innerHTML='<section class="pi-index"><div class="pi-top"><button type="button" data-pi-back>‹ 回忆</button><button type="button" class="pi-new" data-pi-create>＋ 新建行程</button></div><header class="pi-heading"><p>旅途从期待开始</p><h1>我的行程</h1><small>用自己的风景，留住走过的每一程。</small></header>'+(missing?'<p role="status">当前设备没有这趟行程，可以从朋友分享中复制。</p>':'')+(cards||'<div class="pi-empty"><b>下一程，想去哪里？</b><p>新建一趟行程，或请游心陪你安排。</p><button type="button" class="pi-primary" data-pi-empty>免费行程 DIY</button></div>')+'</section>';
+  host.querySelector('[data-pi-back]').onclick=back;host.querySelector('[data-pi-create]').onclick=create;host.querySelector('[data-pi-empty]')?.addEventListener('click',()=>AIJourney.openDIY());
+  for(const b of host.querySelectorAll('[data-pi-plan]'))b.onclick=()=>enter(b.dataset.piPlan);
+  for(const b of host.querySelectorAll('[data-pi-share]'))b.onclick=()=>RoamindShare.open({kind:'journey',id:b.dataset.piShare});
+  for(const b of host.querySelectorAll('[data-pi-remind]'))b.onclick=()=>RoamindReminders.open({journeyId:b.dataset.piRemind});
+  for(const b of host.querySelectorAll('[data-pi-cover]'))b.onclick=()=>{const book=JourneyBooks.get(b.dataset.piCover),items=sources(book).filter(m=>m.poster||mediaArt[m.cover]);openSheet('选择行程首图','<div class="pi-cover-grid">'+items.map(m=>'<button type="button" data-cover-moment="'+clean(m.id)+'"><img alt="" src="'+clean(m.poster||mediaArt[m.cover])+'"><span>'+clean(m.title)+'</span></button>').join('')+'</div>',h=>{h.onclick=e=>{const x=e.target.closest('[data-cover-moment]');if(!x)return;try{localStorage.setItem(prefsKey,JSON.stringify({...prefs(),[book.id]:x.dataset.coverMoment}));mount(host,{enter,back,missing});closeSheet()}catch{toast('首图未保存，请检查本机空间。')}}});};
  }
- return {mount};
+ return {mount,cover};
 })();

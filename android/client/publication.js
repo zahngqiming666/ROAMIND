@@ -79,8 +79,9 @@ window.ClientPublication=(()=>{
        if(video){const overlay=document.createElement('canvas');overlay.width=384;overlay.height=480;page.motion={kind:'video',src:Client.media(video.content_url),overlay:overlay.toDataURL(),frame:{cx:192,cy:190,width:346,height:195,angle:0,fit:'contain'}}}
        if(audio)page.audio=Client.media(audio.content_url);return page;
      });
-     Client.showEdition({version:1,cover:pages[0]?.image||mediaArt['edition-lake'],pages,plan:{title:share.title,destinations:[copy?.plan?.destination].filter(Boolean),startDate:'',routes,services,itinerary:{days,entries}}},token);
-   }catch(e){openSheet('分享的手账','<section class="client-form"><h3>暂时无法阅读</h3><p>'+clean(e.message)+'</p><button>重试</button></section>',h=>h.querySelector('button').onclick=()=>receive(token))}
+     const show=()=>Client.showEdition({version:1,cover:pages[0]?.image||mediaArt['edition-lake'],pages,plan:{title:share.title,destinations:[copy?.plan?.destination].filter(Boolean),startDate:'',routes,services,itinerary:{days,entries}}},token);
+     if(window.RoamindShare)RoamindShare.presentIncoming(show);else show();
+   }catch(e){const show=()=>openSheet('分享的手账','<section class="client-form"><h3>暂时无法阅读</h3><p>'+clean(e.message)+'</p><button>重试</button></section>',h=>h.querySelector('button').onclick=()=>receive(token));if(window.RoamindShare)RoamindShare.presentIncoming(show);else show()}
  }
  return {prepare,receive};
 })();

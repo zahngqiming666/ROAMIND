@@ -1,5 +1,48 @@
 # 游心 Android
 
+## 2.0.11-demo 当前入口与构建
+
+当前演示版为 `2.0.11-demo`，`versionCode 20011`，包名 `cn.roamind.journal`，最低 Android 8（API 26），目标 API 36。安装后桌面入口为 `ClientActivity`，展示 `android/stage-client.mjs` 生成的共享手机界面；系统文件、媒体保存和分享由 Android 桥接处理。源码中的旧 `MainActivity` 保留兼容逻辑。
+
+底部导航为「回忆 / 在地行家 / 精选路线」。回忆顶部依次为「行程 / 手账 / 片刻」。游心 Logo 是侧栏开关。长按片刻可编辑标题与附文、查看批注和备注、移动所属行程、删除、保存原始素材和单独分享。删除需再次确认。录音仅由卡片左侧播放按钮启动。照片和视频在 Android 10 及以后保存到系统媒体库的「游心」目录；录音通过系统文件选择器保存。Android 8 / 9 的媒体保存也使用系统文件选择器。
+
+文字分享会生成品牌卡，长文分为多张卡保留全文；随附媒体按当前片刻一起准备。分享不附带其他片刻、批注和私人备注。单个导出原文件的上限为 256 MB；系统分享的最终接收能力由接收应用决定。
+
+游心 AI 使用独立滚动对话区、左右气泡与固定输入区，支持停止、失败重试及回到最新。未连接模型时，预置故事会明确标注。模型设置、记忆授权、历史来源和采用行程等已有入口保留。真实模型回复仍需要用户配置有效的服务连接或个人模型。
+
+编辑片刻、手账资料和书页时，保存会保留当前表单与滚动位置。新记录保存后由用户选择「继续记录」或「查看片刻」。服务需求提交保留原表单并显示回执，失败保留输入；迟到的响应不会重新打开已离开的页面。加载指示仅用于实际等待，页面转场、面板尺寸变化和返回使用统一短过渡；系统启用减少动态效果时关闭这些动画。
+
+当前访客界面以本机 WebView 的 localStorage / IndexedDB 保存记录与素材，并保留旧原生资料迁移入口。请通过设置导出完整 `.roamind` 备份。新机器生成的测试签名可能与旧 APK 不同；安装提示签名冲突时，先从旧版导出备份，确认备份文件存在，再决定是否卸载。卸载会删除未导出的本机数据。
+
+### 标准 Gradle 构建
+
+需要 Node.js、JDK 17 或更新版本、Android SDK Platform 36、Build Tools 36.0.0、Gradle 8.11.1。模块使用 Android Gradle Plugin 8.9.2。设置好 `JAVA_HOME` 与 `ANDROID_HOME` 后，在仓库根目录运行：
+
+```bash
+gradle -p android :app:assembleDebug
+```
+
+产物为 `android/app/build/outputs/apk/debug/app-debug.apk`。debug 默认包含演示内容，版本显示 `2.0.11-demo`；设置 `-ProamindShowDemoContent=false` 会关闭演示内容并使用 `-dev` 后缀。本次交付使用标准 Gradle debug 包，当前微调见 [2.0.11 验收记录](../docs/DEMO-2.0.11.md)，基础版验收范围见 [2.0.8 演示版验收记录](../docs/DEMO-2.0.8.md)。
+
+### 独立 SDK 构建
+
+Linux 可直接调用本地 SDK 工具。脚本从 `app/build.gradle` 读取 API、Build Tools 和版本号；测试签名存于指定的构建目录，不进入源码仓库。
+
+```bash
+bash android/build-local.sh \
+  --sdk /path/to/android-sdk \
+  --jdk /path/to/jdk-21 \
+  --build-root /path/to/roamind-build
+```
+
+默认输出 `deliverables/ROAMIND-2.0.11-demo.apk`。该脚本执行资源编译、Java 编译、D8、zipalign、签名和验签；独立 SDK 流程已在 2.0.8 完整执行成功，本次交付使用上方的 Gradle 流程。Windows 继续使用下方的 `build-local.ps1`，版本号已同步到 2.0.11。
+
+---
+
+## 2.0.4 历史入口与验收资料
+
+以下保留原生旧入口的历史说明和当时的验收链接。当前 2.0.11 APK 的入口与构建方式以上文为准。
+
 2.0.4 的演示安装包为 `deliverables/ROAMIND-2.0.4-rc1.apk`，版本号 20004。已装同包名、同测试签名旧版的设备可覆盖升级。市场 APK 和 AAB 使用 API 36 release 构建。服务源站与正式签名见 [Android 分发说明](../docs/ANDROID-DISTRIBUTION.md)。
 
 应用包名为 `cn.roamind.journal`，最低 Android 8（API 26）。应用主体使用系统 Activity、SQLite、Android Keystore、录音机和播放器。分享预览使用关闭脚本、文件访问和网络请求的 WebView，展示后台已经裁剪的静态 HTML。

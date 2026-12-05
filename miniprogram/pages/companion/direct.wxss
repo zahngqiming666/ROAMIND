@@ -1,2 +1,48 @@
 page{background:#12251c;color:#f1efdf}.yx{max-width:620px;margin:0 auto;padding:16px 18px calc(20px + env(safe-area-inset-bottom));font-family:sans-serif}.section{display:flex;flex-direction:column;gap:12px}.title{font-size:23px;font-weight:600}.heading,.toggle{display:flex;align-items:center;justify-content:space-between}.heading button{width:auto;margin:0}.field,.bubble{box-sizing:border-box;border:1px solid #516e5c;background:#263d31;color:#f5eddc;border-radius:12px;padding:10px 12px;min-height:44px;width:100%}textarea.field{height:100px}.hint,.status{display:block;color:#c4d3c4;font-size:13px;line-height:1.6}.bubble text{display:block;line-height:1.65}.yx button{font-size:15px;color:#f8f1dd;background:#3c5e4b;border-radius:14px;margin:0;padding:0 14px;line-height:42px}.yx button::after{border:0}.status{margin-top:14px}
 .yx button{box-sizing:border-box;min-height:44px;background:#2a4336;color:#e6eddf;border:1px solid #556e60;border-radius:12px}.yx button.primary{background:#e6c999;color:#263026;border-color:transparent}.yx button.danger{background:transparent;color:#efb6a0}.yx button[disabled]{opacity:.55}.yx .field{background:#1c3027}.yx .section>text:not(.title){line-height:1.55}
+
+
+/* The native navigation bar owns the status/capsule safe area. */
+page{background:var(--ui-bg,#12251c);color:var(--ui-text,#f1efdf)}
+.yx{color:var(--ui-text,#f1efdf)}
+.yx.chat-mode{box-sizing:border-box;height:100vh;min-height:0;overflow:hidden;padding:0;max-width:680px;background:var(--ui-bg,#12251c)}
+.direct-room{display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden}
+.heading{flex:none;gap:10px;padding:12px 16px;border-bottom:1px solid var(--ui-line,#445848)}
+.companion-avatar{width:38px;height:38px;flex:none;border-radius:50%;background:var(--ui-raised,#263d31)}
+.companion-name{flex:1;min-width:0}
+.companion-name .title{display:block;font-size:20px;line-height:1.3}
+.companion-name .hint{font-size:11px;line-height:1.6;color:var(--ui-muted,#b2bcae)}
+.yx .heading button{flex:none;min-width:44px;height:44px;padding:0 9px;font-size:13px;background:transparent;border:0;color:var(--ui-text,#f1efdf)}
+.direct-reading{flex:1;height:0;min-height:0;box-sizing:border-box;padding:0 16px}
+.direct-welcome{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:34px 8px 30px;font-size:15px;line-height:1.9;color:var(--ui-muted,#c4d3c4)}
+.direct-welcome image{width:58px;height:58px;display:block;margin-bottom:4px}
+.direct-welcome .welcome-title{font-size:23px;line-height:1.5;color:var(--ui-text,#f1efdf);font-weight:600}
+.chat-turn{display:flex;align-items:flex-start;gap:8px;margin:20px 0}
+.turn-avatar{width:28px;height:28px;flex:0 0 28px;border-radius:50%;background:var(--ui-raised,#263d31);margin-top:3px}
+.chat-turn .bubble{min-width:0;max-width:calc(100% - 36px);padding:12px 14px;border-radius:4px 17px 17px 17px;border:1px solid var(--ui-line,#516e5c);background:var(--ui-surface,#263d31);color:var(--ui-text,#f5eddc)}
+.chat-turn.user{justify-content:flex-end}
+.chat-turn.user .bubble{width:auto;max-width:85%;border-radius:17px 4px 17px 17px;background:var(--ui-raised,#334a3b)}
+.bubble .speaker{font-size:11px;line-height:1.5;color:var(--ui-muted,#c4d3c4);margin-bottom:6px}
+.bubble .speaker .replying{display:inline}
+.bubble .message-text{font-size:16px;line-height:1.85;white-space:pre-wrap;word-break:break-word;overflow-wrap:break-word}
+.bubble .waiting{color:var(--ui-muted,#c4d3c4)}
+.message-actions{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;border-top:1px solid var(--ui-line,#516e5c);padding-top:2px}
+.yx .message-actions button{width:auto;min-height:44px;padding:0;background:transparent;color:var(--ui-accent,#e6c999);border:0;border-radius:0;font-size:12px;line-height:1.5;text-align:left}
+.reading-end{height:1px}
+.direct-composer{position:relative;flex:none;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:var(--ui-bg,#12251c);border-top:1px solid var(--ui-line,#445848)}
+.input-wrap{display:flex;align-items:flex-end;gap:8px;padding:5px 5px 5px 14px;border:1px solid var(--ui-line,#516e5c);background:var(--ui-surface,#263d31);border-radius:26px}
+.input-wrap textarea{box-sizing:border-box;flex:1;width:0;min-width:0;min-height:44px;max-height:120px;padding:10px 0;font-size:16px;line-height:24px;color:var(--ui-text,#f5eddc)}
+.yx .input-wrap .send,.yx .input-wrap .stop{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:44px;padding:0;margin:0;border-radius:50%;border:0;font-size:25px;line-height:1}
+.yx .input-wrap .send{background:var(--ui-accent,#e6c999);color:var(--ui-on-accent,#263026)}
+.yx .input-wrap .stop{font-size:12px;background:var(--ui-raised,#334a3b);color:var(--ui-text,#f5eddc)}
+.input-note{display:block;margin:7px 7px 0;font-size:10px;line-height:1.6;color:var(--ui-muted,#c4d3c4)}
+.status-row{display:flex;align-items:center;gap:10px;margin:0 6px 8px;font-size:12px;line-height:1.7;color:var(--ui-muted,#c4d3c4)}
+.status-row>text{flex:1;min-width:0;word-break:break-word}
+.yx .status-row button{flex:none;min-height:44px;background:transparent;padding:0 10px;color:var(--ui-text,#f5eddc);font-size:12px}
+.has-error{color:var(--ui-danger,#efb6a0)}
+.yx .latest{position:absolute;right:16px;top:-51px;min-height:44px;font-size:12px;line-height:42px;border-radius:22px;color:var(--ui-text,#f5eddc);background:var(--ui-surface,#263d31);box-shadow:0 3px 14px #0003}
+@media(max-width:340px){.heading{padding:10px 12px}.direct-reading{padding:0 12px}.chat-turn .bubble{padding:11px 12px}.direct-welcome{padding:26px 3px}.input-note{font-size:9px}}
+.yx.keyboard-open .direct-composer{padding-bottom:10px}
+.input-wrap{box-sizing:border-box}.status-row{height:44px;min-height:44px;max-height:44px;margin:0 6px 6px;overflow:hidden}.status-row>text{max-height:40px;overflow-y:auto;font-size:11px;line-height:20px}.loading-dot{flex:none;width:12px;height:12px;box-sizing:border-box;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:companion-loading .9s linear infinite;color:var(--ui-muted,#c4d3c4)}
+@keyframes companion-loading{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.loading-dot{animation:none}}

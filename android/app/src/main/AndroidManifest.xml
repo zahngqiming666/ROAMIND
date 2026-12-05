@@ -8,9 +8,11 @@
   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
   <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
   <uses-feature android:name="android.hardware.microphone" android:required="false"/>
+  <queries><package android:name="com.banleme.app"/><package android:name="com.banleme.personal.circles"/><package android:name="com.banleme.app.preview"/></queries>
   <application android:allowBackup="false" android:enableOnBackInvokedCallback="true" android:label="游心" android:icon="@mipmap/roamind_launcher" android:roundIcon="@mipmap/roamind_launcher" android:theme="@style/AppTheme" android:usesCleartextTraffic="false">
     <activity android:name=".ClientActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+      <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="roamind" android:host="open"/><data android:scheme="roamind" android:host="share"/></intent-filter>
       <intent-filter><action android:name="android.intent.action.SEND"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="text/plain"/></intent-filter>
     </activity>
     <activity android:name=".PrivateVideoCapture" android:exported="false" android:screenOrientation="locked"/>

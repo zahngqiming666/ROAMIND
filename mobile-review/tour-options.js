@@ -1,5 +1,6 @@
 /* A single poster renderer for the featured route, shelf, detail and full-size proof. */
 window.TourPosters=(()=>{
+ let includeVisited=false,filterKey='';
  const originals={
   'lake-story':['tour-poster-lake','蓝月谷'],'town-story':['tour-poster-town','沙溪'],'ridge-story':['tour-poster-snow','白水河'],
   'shaxi-main':['tour-poster-town','沙溪'],'shaxi-dusk':['tour-poster-town','玉津桥'],'dianxi-main':['tour-poster-xizhou','喜洲'],
@@ -25,14 +26,16 @@ window.TourPosters=(()=>{
  const proof=(c,p)=>'<figure class="to-proof">'+cover(c,p,'full')+'<figcaption><strong>'+clean(p.title)+'</strong><span>'+clean(p.supplier.name)+' 承办</span></figcaption></figure>';
  const button=(p,type)=>'<button type="button" class="'+type+'" data-tour="'+clean(p.id)+'" aria-label="查看'+clean(p.title)+'的行程">';
  function render(c){
-  const {host,routes}=c,lead=routes[0],others=routes.slice(1);
-  host.innerHTML='<section class="to-options ct-index" aria-label="旅行社线路">'+(c.summary?'<div class="ct-filter-summary">'+clean(c.summary)+' <button type="button" class="ct-link" data-tr-reset>清空</button></div>':'')+(lead?
-   '<article class="to-feature">'+button(lead,'to-feature-open')+cover(c,lead,'lead')+'<span class="to-letter"><small>'+clean(lead.supplier.name)+' 承办</small>'+
-    '<strong>'+clean(lead.title)+'</strong></span><span class="to-start">'+clean(lead.first?short(lead.first.date)+' 出发':'暂无可订班期')+' · '+clean(lead.length)+'</span></button></article>'+
+  const {host}=c,key=c.routes.map(p=>p.id).join('|');if(key!==filterKey){filterKey=key;includeVisited=false}const recommended=window.AIJourney?.filterRecommendedTours(c.routes)||{items:c.routes,hiddenCount:0,contextUsed:false},routes=includeVisited?c.routes:recommended.items,lead=routes[0],others=routes.slice(1);
+  const preferenceNotice=recommended.hiddenCount?'<div class="to-preference-note"><span>'+clean(includeVisited?'正在查看全部路线':recommended.contextUsed?'已避开去过或相近的路线':'已合并重复展示的路线')+'</span><button type="button" data-to-include>'+clean(includeVisited?'恢复精选推荐':'查看全部（'+c.routes.length+'）')+'</button></div>':'';
+  host.innerHTML='<section class="to-options ct-index" aria-label="精选路线">'+preferenceNotice+(c.summary?'<div class="ct-filter-summary">'+clean(c.summary)+' <button type="button" class="ct-link" data-tr-reset>清空</button></div>':'')+(lead?
+   '<article class="to-feature">'+button(lead,'to-feature-open')+cover(c,lead,'lead')+'<span class="to-letter"><strong>'+clean(lead.title)+'</strong>'+
+    '<span class="to-meta"><small>'+clean(lead.supplier.name)+' 承办</small><span class="to-start" aria-label="'+clean(lead.first?short(lead.first.date)+'出发，'+lead.length:'暂无可订班期')+'">'+clean(lead.first?short(lead.first.date)+' · '+lead.length:'暂无可订班期')+'</span></span></span></button></article>'+
     (others.length?'<section class="to-shelf"><header class="to-section"><h2>线路书架</h2><button type="button" class="to-compare" data-ct-compare>比较线路</button></header>'+
-     '<div class="to-rack">'+others.map(p=>'<article>'+button(p,'to-jacket')+cover(c,p,'print')+'<span class="to-imprint"><strong>'+clean(p.title)+'</strong><small>'+clean(p.supplier.name)+'</small></span></button></article>').join('')+'</div></section>':''):
+     '<div class="to-rack">'+others.map(p=>'<article>'+button(p,'to-jacket')+cover(c,p,'print')+'<span class="to-imprint"><strong>'+clean(p.title)+'</strong><small>'+clean(p.supplier.name)+'</small></span></button></article>').join('')+(others.length%2?'<article class="catalog-coming to-coming"><span aria-hidden="true">＋</span><b>更多路线正在开发中</b><small>下一段风景<br>敬请期待</small></article>':'')+'</div></section>':''):
     '<p class="ct-empty">当前条件下暂无线路。<button type="button" class="ct-link" data-tr-reset>清空筛选</button></p>')+'</section>';
   host.firstChild.onclick=e=>{
+   if(e.target.closest('[data-to-include]')){includeVisited=!includeVisited;render(c);return}
    if(e.target.closest('[data-tr-reset]'))return c.reset(); const card=e.target.closest('[data-tour]');if(card)return c.open(card.dataset.tour);
    if(e.target.closest('[data-ct-compare]'))c.compare();
   };

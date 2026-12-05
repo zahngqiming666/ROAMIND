@@ -24,10 +24,10 @@ test('WeChat market pages restore a custom draft, confirm the onward route and c
  function load(n){if(modules[n])return modules[n];const m={exports:{}};
   vm.runInNewContext(readFileSync(new URL('../miniprogram/utils/'+n.slice(2)+'.js',import.meta.url),'utf8'),{module:m,require:load,wx,getApp:()=>({globalData:{apiBase:''}})});return modules[n]=m.exports}
  function page(area){const p=load('./market-page')(area);p.data=JSON.parse(JSON.stringify(p.data));p.setData=o=>{for(const [k,v] of Object.entries(o)){const bits=k.split('.'),last=bits.pop();let root=p.data;for(const bit of bits)root=root[bit];root[last]=v}};p.stack=[];p.userKey=load('./market-model').scope(area);p.data.local=true;p.rows=load('./market-model').demo(area);p.rebuild();return p}
- const event=(id,level)=>({currentTarget:{dataset:{id,level}}}),service=page('service');service.axis(event('plan','primary'));assert.equal(service.data.sectionTitle,'行程定制');
+ const event=(id,level)=>({currentTarget:{dataset:{id,level}}}),service=page('service');service.axis(event('plan','primary'));assert.equal(service.data.sectionTitle,'行程 DIY');
  service.custom(event('full'));service.nextForm();assert.match(service.data.sheetError,/抵达地/);
  const date=new Date(Date.now()+8*86400000).toISOString().slice(0,10);Object.assign(service.data.form,{origin:'南京',arrival:'大理',stops:'喜洲、沙溪、丽江',date,end:date,people:4,retained:'有高铁票'});service.nextForm();service.nextForm();assert.equal(service.data.step,2);
- service.dismiss();service.custom(event('full'));assert.equal(service.data.step,2);assert.equal(service.data.form.origin,'南京');await service.submit();assert.equal(service.data.record.title,'南京 → 大理 定制行程');assert.equal(service.data.record.values.stops,'喜洲、沙溪、丽江');
+ service.dismiss();service.custom(event('full'));assert.equal(service.data.step,2);assert.equal(service.data.form.origin,'南京');await service.submit();assert.equal(service.data.record.title,'南京 → 大理 行程 DIY');assert.equal(service.data.record.values.stops,'喜洲、沙溪、丽江');
  const tours=page('tour');tours.openFilter('all');for(const name of ['喜洲','丽江'])tours.filterPlace({currentTarget:{dataset:{name,mode:'include'}}});tours.applyFilter();assert.equal(tours.data.results.length,1);tours.openFilter('party');tours.filterValue({currentTarget:{dataset:{name:'people'}},detail:{value:3}});tours.applyFilter();tours.beginForm(tours.data.lead);assert.equal(tours.data.form.people,3);
 });
 

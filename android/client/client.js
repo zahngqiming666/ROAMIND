@@ -14,6 +14,19 @@ const Client=(()=>{
    if(ok)item.resolve(result);else item.reject(new Error(result||'连接失败，请重试'));
  };
  const api=(path,body,operation)=>request('api',path,body??null,operation||'');
+ function pendingButton(button,label){
+   const text=button.textContent,width=button.style.minWidth;
+   button.style.minWidth='min('+Math.ceil(button.getBoundingClientRect().width)+'px,100%)';button.textContent=label;button.disabled=true;button.classList.add('ui-busy');button.setAttribute('aria-busy','true');button.dataset.pending='true';
+   return (next=text,disabled=false)=>{button.classList.remove('ui-busy');button.removeAttribute('aria-busy');delete button.dataset.pending;button.textContent=next;button.disabled=disabled;button.style.minWidth=width};
+ }
+ function prepareForms(root){
+   const forms=root.matches?.('form')?[root]:Array.from(root.querySelectorAll('form'));
+   for(const form of forms){
+     if(!form.querySelector('[data-svc-submit],.ct-primary[type=submit]'))continue;
+     let status=form.querySelector('[role=status]');if(!status){status=document.createElement('p');status.setAttribute('role','status');status.setAttribute('aria-live','polite');form.append(status)}
+     status.classList.add('client-submit-status','ui-status');
+   }
+ }
  function media(value){if(!value)return '';try{const url=new URL(value,settings().base);return url.origin===settings().base?'/remote-media/'+encodeURIComponent(url.pathname+url.search):''}catch{return ''}}
  const registerOffers=list=>{offers=list};
  async function refreshOffers(){
@@ -94,19 +107,30 @@ const Client=(()=>{
    if(!settings().signed){badge.textContent='未登录';quota.textContent='本机手账可离线保存。登录后可查询账号的媒体云空间。';return}
    try{const q=await api('/journey-media/quota'),v=q.quota;badge.textContent=q.storage_configured?'已连接':'未开通';quota.textContent='账号媒体空间：已用 '+(v.used_bytes/1048576).toFixed(1)+' MB / '+Math.round(v.limit_bytes/1048576)+' MB。备份文件使用所选文件提供方的存储空间。'}catch(e){badge.textContent='未连接';quota.textContent=e.message}
  }
- function account(){
+ function connectAccount(back){
    const state=settings();
    openSheet('账号与服务连接','<form class="client-form"><p>'+clean(state.name||'本机访客')+'</p><label>服务地址<input name="base" type="url" required placeholder="https://"></label><label>账号<input name="email" type="text" autocomplete="username" required></label><label>密码<input name="password" type="password" autocomplete="current-password" required></label><button type="submit">连接并登录</button><button type="submit" value="register">注册个人演示账号</button>'+(state.signed?'<button type="button" data-logout>退出账号</button>':'')+'<small role="status"></small></form>',h=>{
      const f=h.querySelector('form');f.elements.base.value=state.base||'';if(state.fixed)f.elements.base.readOnly=true;
-     f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('[type=submit]');b.disabled=true;try{await request(e.submitter?.value==='register'?'register':'login',f.elements.base.value,f.elements.email.value,f.elements.password.value);bridge.reloadProfile()}catch(err){f.querySelector('[role=status]').textContent=err.message;b.disabled=false}};
+     let connecting=false;
+     f.querySelector('[role=status]').classList.add('ui-status');
+     f.onsubmit=async e=>{e.preventDefault();if(connecting)return;connecting=true;const b=e.submitter||f.querySelector('[type=submit]'),buttons=Array.from(f.querySelectorAll('button')),finish=pendingButton(b,e.submitter?.value==='register'?'正在注册…':'正在连接…');buttons.forEach(n=>n.disabled=true);f.querySelector('[role=status]').textContent='正在连接你的账号。';try{await request(e.submitter?.value==='register'?'register':'login',f.elements.base.value,f.elements.email.value,f.elements.password.value);bridge.reloadProfile()}catch(err){if(f.isConnected)f.querySelector('[role=status]').textContent=err.message;finish();buttons.forEach(n=>n.disabled=false);connecting=false}};
      const logout=f.querySelector('[data-logout]');if(logout)logout.onclick=async()=>{try{await request('logout');bridge.reloadProfile()}catch(e){toast(e.message)}};
-   });
+   },{back,beforeClose:()=>true,onClose:()=>{if(!window.RoamindAccount?.authenticated)RoamindAccount?.login()}});
  }
+ function account(){return window.RoamindAccount?RoamindAccount.open():connectAccount()}
  async function submit(path,payload,button){
+   if(button.dataset.pending==='true'||button.dataset.submitted)return;
    if(!settings().signed){toast('请先连接账号，填写的草稿已保存在本机');account();return}
-   button.disabled=true;
-   const key='roamind.submit.'+path+JSON.stringify(payload),op=localStorage.getItem(key)||crypto.randomUUID();localStorage.setItem(key,op);
-   try{const value=await api(path,payload,op);localStorage.removeItem(key);openSheet('提交回执','<section class="client-form"><h3>已提交</h3><p>'+clean(value.message||'已收到你的申请。可在账号对应的记录中查看进度。')+'</p></section>')}catch(e){button.disabled=false;toast(e.message)}
+   const form=button.closest('form');if(form)prepareForms(form);
+   const status=form?.querySelector('[role=status]'),dialog=button.closest('dialog'),alive=()=>button.isConnected&&(!dialog||dialog.open&&!dialog.dataset.closing);
+   const finish=pendingButton(button,'正在提交…');if(status){status.dataset.state='pending';status.textContent='正在提交，请稍候。'}
+   try{
+     const key='roamind.submit.'+path+JSON.stringify(payload),op=localStorage.getItem(key)||crypto.randomUUID();localStorage.setItem(key,op);
+     const value=await api(path,payload,op);try{localStorage.removeItem(key)}catch{}
+     button.dataset.submitted=op;finish('已提交',true);
+     if(alive()){const message=value.message||'已收到你的申请。可在对应的订单或咨询记录中查看进度。';if(status){status.dataset.state='success';status.textContent=message}else toast(message)}
+     return value;
+   }catch(e){finish();if(alive()){if(status){status.dataset.state='error';status.textContent=e.message}else toast(e.message)}}
  }
  function inquire(o,v,b){if(o.type==='custom')return submit('/trip-requests',TravelDiscovery.tripPayload(v),b);const type=({stay:'stay',photo:'photo',makeup:'makeup',transfer:'transfer',charter:'charter',guide:'guide'})[o.type]||'experience';return submit('/service-demands',{service_type:type,description:[o.title,v.specific,v.extra,v.notes,...(v.details||[])].filter(Boolean).join(' · '),destination:v.city||o.place||'',people:Number(v.people)||1,...(v.date?{service_date:v.date}:{})},b)}
  function bookTour(p,d,n,notes,b){if(!p.published||!d.id){toast('示例班期仅供浏览。正式预订需选择已发布班期。');return}return submit('/tour-bookings',{departure_id:d.id,people:n,notes},b)}
@@ -114,9 +138,16 @@ const Client=(()=>{
  function askTravel(context,back,apply){YouXin.open({prefill:YouXinData.travelPrompt(context),back,apply});}
  async function commercialList(host,kind){
    const targets=kind==='tour'?['/me/tour-bookings','/me/tour-orders']:['/me/service-demands','/me/service-bookings','/me/trip-requests'];
-   const section=document.createElement('section');section.className='client-form';section.innerHTML='<h3>'+(kind==='tour'?'我的订单':'咨询与预约')+'</h3><p role="status"></p>';host.append(section);
+   const section=document.createElement('section');section.className='client-form client-request-list';section.innerHTML='<h3>'+(kind==='tour'?'我的订单':'咨询与预约')+'</h3><p class="ui-status" role="status" aria-live="polite"></p><div data-request-items></div>';host.append(section);
    if(!settings().signed){const b=document.createElement('button');b.textContent='登录后查看';b.onclick=account;section.append(b);return}
-   try{const all=(await Promise.all(targets.map(p=>api(p)))).flatMap(v=>v.items||[]);section.querySelector('p').textContent=all.length?'':'暂无记录';for(const row of all){const b=document.createElement('button');b.textContent=row.title||row.description||row.service_type||(row.destination?row.destination+' · 定制行程':row.id);b.onclick=()=>openSheet('记录详情','<section class="client-form"><h3>'+clean(b.textContent)+'</h3><p>'+clean(row.status||'')+'</p><small>'+clean(row.id)+'</small></section>');section.append(b)}}catch(e){section.querySelector('p').textContent=e.message}
+   const status=section.querySelector('[role=status]'),items=section.querySelector('[data-request-items]');let loading=false;
+   async function load(){
+     if(loading)return;loading=true;section.querySelector('[data-request-retry]')?.remove();status.textContent='正在读取记录…';status.classList.add('ui-busy');status.setAttribute('aria-busy','true');
+     try{const all=(await Promise.all(targets.map(p=>api(p)))).flatMap(v=>v.items||[]);if(!section.isConnected)return;items.replaceChildren();status.textContent=all.length?'':'还没有记录。';for(const row of all){const b=document.createElement('button');b.textContent=row.title||row.description||row.service_type||(row.destination?row.destination+' · 行程 DIY':row.id);b.onclick=()=>openSheet('记录详情','<section class="client-form"><h3>'+clean(b.textContent)+'</h3><p>'+clean(row.status||'')+'</p><small>'+clean(row.id)+'</small></section>');items.append(b)}}
+     catch(e){if(section.isConnected){status.textContent=e.message;const retry=document.createElement('button');retry.type='button';retry.dataset.requestRetry='';retry.textContent='重新加载';retry.onclick=load;section.append(retry)}}
+     finally{loading=false;status.classList.remove('ui-busy');status.removeAttribute('aria-busy')}
+   }
+   await load();
  }
  function ready(){
    document.addEventListener('click',async event=>{
@@ -135,15 +166,31 @@ const Client=(()=>{
      }catch(e){toast(e.message)}
    },true);
    new MutationObserver(()=>decorate()).observe(main,{childList:true,subtree:true});
-   TourCatalog.refresh();refreshOffers().catch(()=>{});refresh().catch(()=>{});migrate().catch(e=>toast('旧资料仍保存在本机。'+e.message));
+   async function preference(){if(!RoamindAccount.authenticated)return;try{const p=settings().demo?await request('device-model','settings'):await request('companion-api','GET','/companion/settings',null);window.AIJourney?.setMemoryConsent(p.memory_consent);if(area==='tour'&&!panel.open)content()}catch{window.AIJourney?.setMemoryConsent(false)}}
+   window.addEventListener('roamind:signed-in',preference);preference();
+   TourCatalog.refresh();refreshOffers().catch(()=>{});refresh().catch(()=>{});if(RoamindAccount.authenticated)migrate().catch(e=>toast('旧资料仍保存在本机。'+e.message));else window.addEventListener('roamind:signed-in',()=>migrate().catch(e=>toast(e.message)),{once:true});
    window.addEventListener('roamind:shared',async e=>{try{const {revision:r}=e.detail;const res=await api('/travel/featured-journal?revision='+encodeURIComponent(r));if(!res.item)throw Error('该分享已撤下');showEdition(localEdition(res.item,false),'featured-'+res.revision)}catch(err){toast(err.message)}});
-   window.addEventListener('online',flush);if(localStorage.getItem(dirty))setTimeout(flush,1800);bridge.ready();
+   window.addEventListener('online',flush);if(localStorage.getItem(dirty)&&RoamindAccount.authenticated)setTimeout(flush,1800);RoamindAccount.ready();bridge.ready();
  }
- function shareBook(book,button,status){if(!settings().signed){account();return}ClientPublication.prepare(book,button,status);}
+ function shareBook(book,button,status){if(settings().signed)return ClientPublication.prepare(book,button,status);return window.RoamindShare?.open({kind:JourneyBooks.isPlanOnly(book)?'journey':'book',id:book.id});}
  async function upload(blob){const key=await request('backup-start');try{const bytes=new Uint8Array(await blob.arrayBuffer());for(let pos=0;pos<bytes.length;pos+=32768)await request('backup-write',key,btoa(String.fromCharCode(...bytes.subarray(pos,pos+32768))));return await request('backup-upload',key,blob.type.split(';')[0])}catch(err){await request('backup-cancel',key);throw err}}
- function openLink(id){ClientPublication.receive(id);}
- return {get demo(){return settings().demo},get signed(){return settings().signed},deviceModel:(...args)=>request('device-model',...args),aiRequest:(...args)=>request('companion-api',...args),aiStream:(body,turn)=>request('companion-stream',body,turn),stopAI:()=>bridge.stopAdvice(),askTravel,get origin(){return settings().base},api,media,account,backup,storage,changed,ask,inquire,bookTour,readCopy,commercialList,ready,showEdition,shareBook,registerOffers,upload,openLink,shareInvite:id=>request('share-invite',id),share:link=>request('share',link)};
+ async function exportMoment(files,{mode='share',title='',text=''}={}){
+   if(!Array.isArray(files)||!files.length||files.length>32||!['share','save'].includes(mode))throw Error('本次分享的文件数量无效。');
+   if(mode==='save'&&files.length!==1)throw Error('请逐份选择要保存的原文件。');
+   const keys=[];
+   try{
+     for(const file of files){
+       if(!(file.blob instanceof Blob)||!file.blob.size)throw Error('原始文件为空。');
+       const key=await request('moment-start',file.filename,file.blob.type.split(';')[0]);keys.push(key);
+       for(let pos=0;pos<file.blob.size;pos+=32768){const bytes=new Uint8Array(await file.blob.slice(pos,pos+32768).arrayBuffer());await request('moment-write',key,btoa(String.fromCharCode(...bytes)))}
+     }
+     return mode==='save'?await request('moment-save',keys[0]):await request('moment-share',keys,String(title).slice(0,80),String(text).slice(0,16000));
+   }catch(error){for(const key of keys)try{await request('moment-cancel',key)}catch{}throw error}
+ }
+ function openLink(id){return requireSignedIn(()=>ClientPublication.receive(id));}
+ return {profile:settings,connectAccount,demoLogin:()=>request('demo-login'),signOut:async()=>{await request('logout');if(!settings().demo)bridge.reloadProfile()},shareText:text=>request('share-text',text),copyText:text=>request('copy-text',text),reminderApps:()=>request('reminder-apps'),sendReminder:(text,pkg)=>request('reminder-send',text,pkg||''),openExternal:url=>request('open-external',url),get demo(){return settings().demo},get signed(){return settings().signed},deviceModel:(...args)=>request('device-model',...args),aiRequest:(...args)=>request('companion-api',...args),aiStream:(body,turn)=>request('companion-stream',body,turn),stopAI:()=>bridge.stopAdvice(),askTravel,get origin(){return settings().base},api,media,account,backup,storage,changed,ask,inquire,bookTour,readCopy,commercialList,ready,showEdition,shareBook,registerOffers,upload,exportMoment,openLink,prepareForms,shareInvite:id=>request('share-invite',id),share:link=>request('share',link)};
 })();
+
 
 
 

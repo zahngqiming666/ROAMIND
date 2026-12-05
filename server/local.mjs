@@ -10,6 +10,7 @@ import {fileURLToPath} from 'node:url';
 import {SQLiteD1} from './sqlite.js';
 import {handleApi} from './api.js';
 import {handleJourneySharePage} from './journey-share-http.js';
+import {handleCatalogShare} from './catalog-share.js';
 import {runMaintenance} from './jobs.js';
 import {runAccountDeletionMaintenance} from './account-deletion.js';
 import {Context,authenticate} from './core.js';
@@ -44,8 +45,9 @@ const server=http.createServer(async(req,res)=>{try{
   if(req.headers.origin&&new URL(req.headers.origin).host!==url.host){res.writeHead(403);res.end();return}
   let data='';for await(const chunk of req){data+=chunk;if(data.length>1000)throw new Error('body limit')}const b=JSON.parse(data);if(!['traveler','other','admin','parttime','visitor'].includes(b.persona)){res.writeHead(400);res.end();return}res.writeHead(200,{'Content-Type':'application/json','Set-Cookie':`yx_local=${b.persona}; HttpOnly; SameSite=Strict; Path=/`});res.end('{"development_identity":true}');return;
  }
- const publicShare=url.pathname.startsWith('/s/')||url.pathname.startsWith('/api/v1/published-journeys/');
+ const publicShare=url.pathname.startsWith('/r/')||url.pathname.startsWith('/s/')||url.pathname.startsWith('/api/v1/published-journeys/');
  if(!production&&cookie?.[1]!=='visitor'&&(cookie||!publicShare))headers.set('x-local-persona',cookie?.[1]||'traveler');
+ if(url.pathname.startsWith('/r/')){const response=await handleCatalogShare(new Request(url,{method:req.method,headers}),env);await sendResponse(res,response);return}
  if(url.pathname.startsWith('/s/')){const request=new Request(url,{method:req.method,headers});const response=await handleJourneySharePage(request,env);await sendResponse(res,response);return}
  if(url.pathname.startsWith('/api/v1')){let body; if(!['GET','HEAD'].includes(req.method)){const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>1700000){res.writeHead(413);res.end();return}chunks.push(chunk)}body=Buffer.concat(chunks)}const aborter=new AbortController();res.once('close',()=>{if(!res.writableEnded)aborter.abort();});const request=new Request(url,{method:req.method,headers,body,duplex:'half',signal:aborter.signal});let response=await handleApi(request,env);if(['/api/v1/auth/register','/api/v1/auth/login'].includes(url.pathname)&&response.ok&&req.headers['x-roamind-browser']==='1'){const payload=await response.json();const h=new Headers(response.headers);h.append('Set-Cookie','roamind_session='+payload.token+'; HttpOnly; SameSite=Strict; Path=/; Max-Age=604800'+(process.env.COOKIE_SECURE==='true'?'; Secure':''));delete payload.token;response=new Response(JSON.stringify(payload),{headers:h});}if(url.pathname==='/api/v1/auth/logout'&&response.ok){const h=new Headers(response.headers);h.append('Set-Cookie','roamind_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0');h.append('Set-Cookie','yx_local=visitor; HttpOnly; SameSite=Strict; Path=/');response=new Response(response.body,{status:response.status,headers:h});}await sendResponse(res,response);return}
  const filename=staticFile(root,url.pathname);

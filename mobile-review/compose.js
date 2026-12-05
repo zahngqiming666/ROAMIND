@@ -95,6 +95,7 @@ window.PhoneCapture = (() => {
     const hasDrafts=()=>Object.keys(lib.items).length;
     const status=text=>{if(progress?.isConnected)progress.textContent=text};
     function persist(touch=false) {
+      if(savedMoment)return true;
       if(touch)d.modified=Date.now();
       if(draftContent(d))lib.items[d.id]=d;else delete lib.items[d.id];
       lib.active=d.id;
@@ -106,12 +107,16 @@ window.PhoneCapture = (() => {
     function mark(){c.markScreen?.(d.attachments.length?'P02':'P01',d.attachments.length?'片刻与素材':'记录片刻')}
     function refreshActions(){
       if(!form?.isConnected)return;
+      const finishing=Boolean(record?.ending);
+      form.setAttribute('aria-busy',String(saving||importing||micPending||finishing));
+      progress?.classList.toggle('ui-busy',importing||micPending||finishing);
+      if(savedMoment)return;
       form.querySelector('[data-cs-publish]').disabled=saving||importing||Boolean(record)||micPending||!content(d)||d.attachments.some(a=>a.parts);
-      form.querySelectorAll('[data-cs-tool], [data-cs-drafts], [data-cs-remove], [data-cs-cover-picker]').forEach(b=>b.disabled=saving||importing||Boolean(record)||micPending);
+      form.querySelectorAll('[data-cs-tool], [data-cs-drafts], [data-cs-remove], [data-cs-cover-picker], [data-cs-camera], [data-cs-album], [data-cs-import], [data-cs-time], [data-cs-new-book], [data-cs-create-book], select[name=trip]').forEach(b=>b.disabled=saving||importing||Boolean(record)||micPending);
       form.querySelector('[data-cs-later]').disabled=saving||importing||micPending||(!draftContent(d)&&!record);
     }
     async function leave(callback) {
-      if(leaving)return; if(importing){fail('正在保存素材，完成后即可退出。');return}
+      if(leaving||saving)return; if(importing){fail('正在保存素材，完成后即可退出。');return}
       leaving=true;
       if(micPending){permission++;micPending=false}
       if(record && !(await finishRecording())){leaving=false;return}
@@ -124,7 +129,7 @@ window.PhoneCapture = (() => {
         '<label class="cs-writing"><span class="cs-reader">这一刻的文字</span><textarea name="body" id="pcBody" placeholder="此刻，想记下什么？" aria-label="这一刻的文字" rows="4">'+esc(d.body)+'</textarea></label>'+
         '<div class="cs-proof"></div><div class="cs-media-tools" role="group" aria-label="添加素材">'+Object.entries(names).map(([k,n])=>instrument(k,n)).join('')+'</div>'+
         '<div class="cs-picker" id="csMediaPicker"></div><input hidden type="file" data-cs-file><div class="cs-journey"><div class="cs-journey-line"><label class="cs-trip">'+icon('pin')+'<select aria-label="片刻所属行程" name="trip"></select></label><button type="button" data-cs-new-book aria-controls="csBookFields">＋ 新建行程</button></div><div id="csBookFields" class="cs-journey-fields" hidden></div></div></div>'+
-        '<footer class="cs-foot"><div aria-live="polite" class="cs-notice"></div><div class="cs-actions"><button type="button" data-cs-later>存草稿</button><button type="submit" data-cs-publish>存入回忆<span aria-hidden="true">↗</span></button></div><small class="cs-status" role="status"></small></footer></form>';
+        '<footer class="cs-foot"><div aria-live="polite" class="cs-notice"></div><div class="cs-actions"><button type="button" data-cs-later>存草稿</button><button type="submit" data-cs-publish>存入回忆<span aria-hidden="true">↗</span></button></div><small class="cs-status ui-status" role="status"></small></footer></form>';
     }
     function journeyOptions(){
       tripSelect.replaceChildren(new Option('添加行程（选填）',''));
@@ -233,6 +238,7 @@ window.PhoneCapture = (() => {
       }
     }
     async function importFiles(){
+      if(importing||saving||record||micPending||savedMoment)return;
       const chosen=Array.from(files.files||[]),kind=files.dataset.kind;if(!chosen.length)return;
       importing=true;refreshActions();fail('');
       let good=0;
@@ -266,6 +272,7 @@ window.PhoneCapture = (() => {
       }
       const r=record,paused=r.engine.state==='paused';
       audioPane.innerHTML='<div class="cs-rec-line" data-transport="'+(paused?'paused':'recording')+'"><b><i></i><time>'+seconds(elapsed(r))+'</time></b><button type="button" data-cs-pause>'+(paused?'继续':'暂停')+'</button><button type="button" data-cs-stop>完成录音</button></div>';
+      if(r.ending){audioPane.querySelector('[data-cs-pause]').disabled=true;const end=audioPane.querySelector('[data-cs-stop]');end.disabled=true;end.textContent='正在保存';end.classList.add('ui-busy')}
       audioPane.querySelector('[data-cs-pause]').onclick=()=>{
         if(r.ending)return;
         try{
@@ -329,7 +336,8 @@ window.PhoneCapture = (() => {
         if(!r.saved)fail('这一段太短，尚未取得录音。');
         displayPicker('');renderProof();refreshActions();return true;
       })();
-      return r.ending;
+      updateAudio();refreshActions();status('正在保存录音…');
+      try{return await r.ending}finally{updateAudio();refreshActions();if(!record)status(r.saved?'录音已保存到草稿':'仅自己可见');else if(!r.ending)status('录音片段已保留，可重试保存')}
     }
     function onHide(){if(record?.engine.state==='recording'){try{record.engine.requestData()}catch{}}if(content(d))persist()}
     function onVisibility(){if(document.hidden)onHide()}
@@ -337,7 +345,7 @@ window.PhoneCapture = (() => {
       permission++;micPending=false;
       window.removeEventListener('pagehide',onHide);document.removeEventListener('visibilitychange',onVisibility);
       if(record)finishRecording();
-      if(savedMoment){const id=savedMoment.id;savedMoment=null;c.toast('片刻已存入回忆',{label:'查看',run:()=>c.openMoment(id)});}
+      if(savedMoment){const moment=savedMoment;savedMoment=null;c.onSaved?.(moment);}
     }
     c.openSheet('记录片刻',markup(),h=>{
       host=h;form=host.querySelector('form');proof=form.querySelector('.cs-proof');notice=form.querySelector('.cs-notice');progress=form.querySelector('.cs-status');files=form.querySelector('[data-cs-file]');picker=form.querySelector('.cs-picker');tripSelect=form.elements.trip;
@@ -383,7 +391,7 @@ window.PhoneCapture = (() => {
       form.querySelector('[data-cs-later]').onclick=()=>leave(()=>{c.closeSheet();c.toast(draftContent(d)?'已保留草稿':'已收起')});
       form.querySelectorAll('[data-cs-tool]').forEach(b=>b.onclick=()=>displayPicker(mode===b.dataset.csTool?'':b.dataset.csTool));
       form.onsubmit=e=>{
-        e.preventDefault();if(!content(d)||saving||importing||micPending||record||d.attachments.some(a=>a.parts))return;
+        e.preventDefault();if(savedMoment||!content(d)||saving||importing||micPending||record||d.attachments.some(a=>a.parts))return;
         if(d.journeyDraft&&d.journeyFormOpen!==false){fail('请先创建行程，或收起新建面板再保存片刻。');return;}
         const book=bookList(c).find(item=>item.id===d.bookId);
         if(d.bookId&&!book){fail('所选手账已不可用，请选择另一本或清空行程。');return;}
@@ -402,7 +410,13 @@ window.PhoneCapture = (() => {
           saving=false;refreshActions();fail(saved?'未能写入所选手账，片刻仍在草稿中。':'本机未能保存，草稿仍在这里。');return;
         }
         if(book){delete lib.items[d.id];lib.active='';c.save();}
-        savedMoment=m;allowClose=true;c.onSaved?.(m);c.closeSheet();
+        savedMoment=m;allowClose=true;saving=false;form.dataset.saved='true';form.setAttribute('aria-busy','false');
+        for(const control of form.querySelectorAll('input,select,button'))control.disabled=true;
+        form.querySelector('[data-cs-count]').textContent=hasDrafts()?' · '+hasDrafts():'';
+        body.readOnly=true;fail('');status('已存入回忆 · 仅自己可见');
+        const next=form.querySelector('[data-cs-later]'),view=form.querySelector('[data-cs-publish]');
+        next.disabled=false;next.textContent='继续记录';next.onclick=()=>{onClose();open({...c,trip:d.trip,bookId:d.bookId},'new')};
+        view.disabled=false;view.type='button';view.textContent='查看片刻';view.onclick=()=>{onClose();c.openMoment(m.id)};
       };
       renderProof();refreshActions();const count=form.querySelector('[data-cs-count]');count.textContent=hasDrafts()?' · '+hasDrafts():'';
       status(draftContent(d)?'已接着上次的草稿':'仅自己可见');

@@ -2,7 +2,7 @@ const allSlides=JSON.parse(lt('deckData').textContent);
 const slides=marketReviewEntry?allSlides.filter(slide=>slide.marketReview):allSlides;
 const deckDialog=lt('deckDialog');let slidePos=0,zoomed=false,deckTouch=null;
 const picker=lt('deckPick');
-for(const [id,label] of [['memory','回忆、记录与手账'],['service','在地行家'],['tour','旅行社线路']]){
+for(const [id,label] of [['memory','回忆、记录与手账'],['service','在地行家'],['tour','精选路线']]){
  const group=document.createElement('optgroup');group.label=label;
  slides.forEach((slide,index)=>{if(slide.area!==id)return;const option=new Option(slide.title,String(index));group.append(option)});
  if(group.children.length)picker.append(group);
