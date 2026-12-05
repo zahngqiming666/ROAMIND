@@ -18,6 +18,7 @@ def assetDir = layout.buildDirectory.dir('generated/roamindCommonArtwork')
 def prepareArt = tasks.register('syncVisualAssets', Exec) {
     inputs.files(rootProject.file('sync-visual-assets.mjs'), rootProject.file('stage-journal.mjs'), rootProject.fileTree('../mobile-review/fonts'), rootProject.fileTree('../mobile-review/art') { include 'nav-*.webp','tour-poster-xizhou.webp','tour-poster-lake.webp','svc-room.webp','svc-car.webp' }, rootProject.fileTree('native-fonts'), rootProject.fileTree('../public/images'), rootProject.fileTree('../public/travel-icons'), rootProject.fileTree('../public/textures'), rootProject.file('../public/fonts/OFL-LongCang.txt'),rootProject.file('../docs/IMAGE-LICENSES.md'),rootProject.fileTree('../miniprogram/assets'))
     inputs.files(rootProject.file('stage-client.mjs'),rootProject.fileTree('client'),rootProject.fileTree('../mobile-review') { exclude 'build/**','deck/**' })
+    inputs.files(rootProject.file('../design/ui-tokens.json'),rootProject.file('../scripts/generate-ui-colors.mjs'),rootProject.file('../web/icons.js'),rootProject.file('../public/icons/phosphor/LICENSE.txt'))
     outputs.dir(assetDir)
     commandLine 'node',rootProject.file('sync-visual-assets.mjs'), '--output',assetDir.get().asFile,'--include-example','false'
 }
@@ -41,8 +42,8 @@ android {
         applicationId 'cn.roamind.journal'
         minSdk 26
         targetSdk 36
-        versionCode 20101
-        versionName '2.1.1'
+        versionCode 20102
+        versionName '2.1.2'
     }
     if (wantsSigning) {
         signingConfigs {

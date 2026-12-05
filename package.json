@@ -29,7 +29,10 @@
     "start:local": "node scripts/start-local.mjs",
     "start:lan": "node scripts/start-local.mjs --lan",
     "start:demo": "node scripts/demo.mjs",
-    "review:mobile": "node scripts/start-mobile-review.mjs"
+    "review:mobile": "node scripts/start-mobile-review.mjs",
+    "ui:tokens": "node scripts/generate-ui-colors.mjs",
+    "ui:audit": "node scripts/audit-ui.mjs",
+    "ui:review": "node design/review/serve.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

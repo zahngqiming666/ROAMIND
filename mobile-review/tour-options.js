@@ -14,8 +14,9 @@ window.TourPosters=(()=>{
   (p.rate==null?'<strong>暂无团期</strong>':'<strong>¥'+clean(p.rate)+'</strong><small>起 / '+measure(p)+'</small>')+'</span>'}
  function cover(c,p,size){
   const defaults=seed(p),key=p.poster||defaults[0],external=key!==defaults[0]||key.startsWith('data:'),widescreen=!external&&!key.startsWith('tour-poster-');
-  return '<span class="to-print to-'+size+(external?' to-supplied':widescreen?' to-typeset':'')+'">'+
-   '<img src="'+clean(source(c,p))+'" alt="" draggable="false" decoding="async">'+
+  const src=source(c,p);
+  return '<span class="to-print to-'+size+(!src?' to-brand-cover':external?' to-supplied':widescreen?' to-typeset':'')+'">'+
+   (src?'<img src="'+clean(src)+'" alt="" draggable="false" decoding="async">':'<span class="to-brand-mark">'+(window.RoamindUI?.icon('route',36)||'')+'<span>游心 · 精选路线</span><small>封面待补充</small></span>')+
    (external?'':'<span class="to-cover-meta">'+clean(p.kind)+'<i></i>'+clean(p.length)+'</span><span class="to-cover-name">'+clean(p.posterName||defaults[1])+'</span>')+
    tag(p)+'</span>';
  }

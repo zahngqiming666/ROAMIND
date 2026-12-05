@@ -30,9 +30,7 @@
 .ui-status{min-height:1.5em;line-height:1.5}
 .ui-busy{cursor:progress}
 .ui-busy::before{content:"";display:inline-block;flex:none;width:.8em;height:.8em;margin-inline-end:.5em;vertical-align:-.08em;border:1.5px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:ui-wait 800ms linear infinite}
-.client-submit-status{min-height:3.2em;margin:9px 0 0;color:var(--rm-muted,#bccac0);font-size:13px;line-height:1.6}
-.client-submit-status[data-state=success]{color:var(--rm-jade,#b4d6bf)}
-.client-submit-status[data-state=error]{color:var(--rm-error,#ffb6a0)}
+.client-submit-status{min-height:3.2em;margin:9px 0 0;color:var(--feedback-fg,var(--rm-muted,#bccac0));font-size:13px;line-height:1.6}
 .client-request-list{min-height:120px}
 .client-request-list>[role=status]{min-height:1.6em}
 .client-request-list>[data-request-items]{display:grid;gap:10px}

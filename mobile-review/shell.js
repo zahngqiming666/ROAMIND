@@ -220,12 +220,12 @@ function selectSection(destination,remember=true){
   main.scrollTop=0;
   return;
  }
- const form=main.querySelector('.jr-coverform'),reader=main.querySelector('.rr-viewport');
+ const form=main.querySelector('.jr-coverform'),coverDraft=form?XYBook.coverDraft():null,reader=main.querySelector('.rr-viewport');
  const reel=main.querySelector('.cine-nav output');
  sectionPages.set(area,{trip,tab,bookView,openBook:openBook||lt('ltRail').querySelector('[data-jr-book][aria-current=true]')?.dataset.jrBook,map:baseScreen.id==='B05',offset:main.scrollTop,
   reading:reader?{offset:reader.scrollTop,width:reader.clientWidth,mode:reader.closest('.rr-room').dataset.mode}:null,
   slide:reel?Number.parseInt(reel.textContent,10)-1:0,
-  draft:form?{book:XYBook.coverDraft(),pending:form.elements.destinations.value}:null});
+  draft:coverDraft?{book:coverDraft,pending:form.elements.destinations.value}:null});
  if(remember){
   const old=sectionTrail.indexOf(destination);
   if(old>=0)sectionTrail.splice(old);else sectionTrail.push(area);
@@ -345,8 +345,8 @@ function openSheet(title,html,ready,opts={}){
  if(update)restoreSheetPosition(position);else enterSurface(panel.dataset.kind,backward,first,previous);
 }
 function closeSheet(reason='close'){
- if(!panel.open||closing)return Promise.resolve(false);
  if(closeGuard)return closeGuard;
+ if(!panel.open)return Promise.resolve(false);
  const generation=sheetGeneration,current=options;
  const finish=()=>{closing=null;if(!panel.open||generation!==sheetGeneration)return;panel.close();delete panel.dataset.closing;panel.style.minHeight='';const reset=current.onClose;options={};panelScreen=null;paper.replaceChildren();markScreen(baseScreen.id,baseScreen.name,'base');reset?.();returnFocus(previousFocus)};
  const perform=allowed=>{
@@ -357,27 +357,37 @@ function closeSheet(reason='close'){
  };
  try{
   const permitted=current.beforeClose?.(reason);
-  if(permitted&&typeof permitted.then==='function'){
-   const pending=Promise.resolve(permitted).then(perform).catch(e=>{toast(e.message||'请先处理未保存的修改');return false}).finally(()=>{if(closeGuard===pending)closeGuard=null});
-   closeGuard=pending;return pending;
-  }
-  return Promise.resolve(perform(permitted));
+  if(generation!==sheetGeneration)return Promise.resolve(false);
+  const pending=Promise.resolve(permitted).then(perform).catch(e=>{toast(e.message||'请先处理未保存的修改');return false}).finally(()=>{if(closeGuard===pending)closeGuard=null});
+  closeGuard=pending;return pending;
  }catch(e){toast(e.message||'请先处理未保存的修改');return Promise.resolve(false)}
 }
 let leavingEditor=false;
 function guardEditor(action,reason){
- if(leavingEditor)return true;if(!window.RoamindEditorGuard?.active)return false;
- const editingPanel=panel.open&&(paper.matches('.jr-studio-editor')||!!paper.querySelector('.jr-studio-editor')),generation=sheetGeneration;
- leavingEditor=true;Promise.resolve(RoamindEditorGuard.requestLeave(reason)).then(async ok=>{if(ok&&editingPanel&&generation!==sheetGeneration)return;if(ok&&reason!=='back'&&editingPanel)await closeSheet(reason);leavingEditor=false;if(ok)action()}).catch(e=>toast(e.message)).finally(()=>{leavingEditor=false});return true;
+ if(leavingEditor)return true;
+ const guard=[window.RoamindEditorGuard,window.MomentActions?.editGuard,!(reason==='back'&&panel.open)&&window.XYBook?.coverGuard].find(candidate=>candidate?.active);
+ if(!guard){
+  if(!closeGuard)return false;
+  if(reason==='back')return true;
+  const pending=closeGuard,generation=sheetGeneration;leavingEditor=true;
+  Promise.resolve(pending).then(closed=>{if(closed&&generation===sheetGeneration){leavingEditor=false;action()}}).finally(()=>{leavingEditor=false});return true;
+ }
+ const editingPanel=panel.open&&guard!==window.XYBook?.coverGuard,generation=sheetGeneration;
+ leavingEditor=true;Promise.resolve(guard.requestLeave(reason)).then(async ok=>{
+  if(!ok||editingPanel&&generation!==sheetGeneration)return;
+  if(reason!=='back'&&editingPanel&&panel.open){if(!await closeSheet(reason)||generation!==sheetGeneration)return}
+  leavingEditor=false;action();
+ }).catch(e=>toast(e.message)).finally(()=>{leavingEditor=false});return true;
 }
 function stepBack(){
- if(window.RoamindAccount&&!RoamindAccount.authenticated){if(panel.open){closeSheet('back');return true}return false}
- if(guardEditor(stepBack,'back'))return true;
+ if(window.JournalEditor?.handleLeaveBack())return true;
  if(lt('sourceDialog').open){lt('sourceDialog').close();return true}
  if(review.open){review.close();return true}
  if(window.JournalStorage?.isOpen()){JournalStorage.close();return true}
  if(window.PlacePicker?.isOpen()){PlacePicker.close();return true}
  if(lt('deckDialog').open){lt('deckDialog').close();return true}
+ if(window.RoamindAccount&&!RoamindAccount.authenticated){if(panel.open){closeSheet('back');return true}return false}
+ if(guardEditor(stepBack,'back'))return true;
  if(panel.open){if(typeof options.back==='function'){reversing=true;options.back();reversing=false}else closeSheet();return true}
  if(bookControl&&(XYBook.back?.()||RefMemory.back(main.querySelector('.bk-host'))))return true;
  if(XYSearch.returnFromBook())return true;

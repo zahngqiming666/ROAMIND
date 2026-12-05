@@ -5,6 +5,20 @@
 .to-print{--print-color:#d2ddce;position:relative;display:block;isolation:isolate;aspect-ratio:2/3;overflow:hidden;container-type:inline-size;background:var(--print-color);color:#fff2d9;text-align:left}
 .to-clay{--print-color:#d6b394}.to-ash{--print-color:#ced3d0}.to-field{--print-color:#e3d9b1}
 .to-print img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
+.to-print.to-brand-cover{background:linear-gradient(150deg,#395543,#172d25)}
+.to-brand-mark{position:absolute;inset:20% 12% 35%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#e4ddc5;font:12px/1.5 var(--sans);text-align:center}
+.to-brand-mark .ru-icon{width:44px;height:44px;opacity:.8}
+.to-brand-cover .to-cover-name{font-size:12cqw;line-height:1.35;right:8%;overflow-wrap:anywhere}
+.ct-brand-placeholder{display:flex;align-items:center;justify-content:center;min-height:80px;background:linear-gradient(145deg,#34513e,#182d24);color:#c6d5b8}
+.mf-hero>.ct-brand-placeholder{position:absolute;inset:0;z-index:-2;justify-content:flex-end;padding-right:20px}
+.mf-hero>.ct-brand-placeholder .ru-icon{width:54px;height:54px;opacity:.2}
+.ct-plan-actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.ct-plan-actions .ct-link,.ct-buyline .ct-primary,.ct-form>[type=submit],[data-tour-action]{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.ct-plan-actions .ru-icon,.ct-buyline .ru-icon,.ct-form>[type=submit] .ru-icon{flex:none}
+.ct-facts dd,.ct-thread p{white-space:pre-line;overflow-wrap:anywhere}
+.ct-departure-facts{border:1px solid var(--mf-line);border-radius:10px;padding:8px 12px;background:var(--mf-field)}
+.ct-departure-facts .ct-facts{margin:0}
+.ct-history-heading small{color:var(--mf-soft);font-size:12px}
 .to-print:after{content:"";position:absolute;z-index:0;inset:0;pointer-events:none;background:linear-gradient(to bottom,#0b1b16c9 0,#0c1c179f 10%,transparent 24%),linear-gradient(to top,#0b1c17cd 0,#11261dae 32%,transparent 54%)}
 .to-cover-meta,.to-cover-name{position:absolute;z-index:1;text-shadow:0 1px 4px #17211a88}
 .to-cover-meta{top:14px;left:13px;display:flex;align-items:center;gap:5px;color:#fff3d9;font:600 11px/1.3 var(--serif);letter-spacing:.03em}

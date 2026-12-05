@@ -50,7 +50,7 @@ window.ItineraryView=(()=>{
    }).join('');
    const label=pending?'待安排行程':day?.title||dayNumber(Math.max(0,index));
    root.innerHTML='<header class="it-nav"><button type="button" data-it-back aria-label="返回">'+icon('back')+'<span>返回</span></button><strong>行程安排</strong><span class="it-nav-end">'+(actions.share?'<button type="button" data-it-share>'+icon('share')+'分享</button>':'')+'</span></header>'+
-    '<section class="it-hero">'+(heroImage?'<img class="it-landscape" alt="">':'')+'<div class="it-hero-type">'+(book.destinations?.length?'<p class="it-destinations">'+icon('pin')+'<span>'+escape(book.destinations.join(' → '))+'</span></p>':'')+'<h1>'+escape(book.title)+'</h1>'+
+    '<section class="it-hero">'+(heroImage?'<img class="it-landscape" alt="">':'')+'<div class="it-hero-type">'+(book.destinations?.length?'<p class="it-destinations">'+icon('pin')+'<span>'+escape(book.destinations.join(' → '))+'</span></p>':'')+'<h1><button type="button" class="it-title-open" data-it-title aria-label="查看和编辑行程：'+escape(book.title)+'"><span>'+escape(book.title)+'</span>'+icon('pen')+'</button></h1>'+
     '<button type="button" data-it-meta aria-label="编辑行程名称和出发日期">'+icon('calendar')+'<span>'+escape(book.startDate?book.startDate.replaceAll('-','.')+' 出发':'设置出发日')+'</span>'+icon('pen')+'</button></div></section>'+
     '<nav class="it-tabs" aria-label="安排行程"><button type="button" data-it-tab="days" aria-pressed="'+(!pending)+'">每日安排</button><button type="button" data-it-tab="pending" aria-pressed="'+pending+'">待安排'+(unscheduled?'<span>'+unscheduled+'</span>':'')+'</button>'+
     '<button type="button" class="it-remind" data-it-reminders>提醒</button><button type="button" class="it-add" data-it-add>'+icon('plus')+'添加安排</button></nav>'+
@@ -97,7 +97,7 @@ window.ItineraryView=(()=>{
   function finish(message){closeSheet();render(true);toast(message)}
   function meta(){
    const book=getBook();
-   modal('编辑行程','<form class="it-form" data-it-meta-form><label>行程名称<input name="title" required maxlength="60" value="'+escape(book.title)+'"></label>'+
+   modal('编辑行程','<form class="it-form" data-it-meta-form><label>行程名称<textarea name="title" required maxlength="60" rows="'+Math.max(1,Math.ceil(book.title.length/16))+'">'+escape(book.title)+'</textarea></label>'+
     '<label>出发日期<input type="date" name="startDate" value="'+escape(book.startDate||'')+'"></label><p class="it-hint">修改出发日后，每一天的日期会一起顺延或提前。</p>'+feedback+'<button class="it-submit" type="submit">保存行程</button></form>',host=>{
     const f=host.querySelector('form');f.onsubmit=ev=>{ev.preventDefault();const title=f.elements.title.value.trim();if(!title){f.querySelector('[role=status]').textContent='请填写行程名称。';return}
      if(save(f,getPlan(),f.elements.startDate.value,title))finish('行程已更新');
@@ -177,7 +177,7 @@ window.ItineraryView=(()=>{
    if(b.hasAttribute('data-it-share')){actions.share?.(id);return}
    if(b.hasAttribute('data-it-design')){JourneyBooks.designJournal(id,()=>actions.journal(id));return}
    if(b.hasAttribute('data-it-journal')){actions.journal?.(id);return}
-   if(b.hasAttribute('data-it-meta')){meta();return}
+   if(b.hasAttribute('data-it-meta')||b.hasAttribute('data-it-title')){meta();return}
    if(b.hasAttribute('data-it-add-day')){editDay();return}
    if(b.hasAttribute('data-it-edit-day')){editDay(selected);return}
    if(b.hasAttribute('data-it-entry')){editEntry(b.dataset.itEntry);return}

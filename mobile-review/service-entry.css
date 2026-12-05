@@ -30,4 +30,25 @@
 .svc-dossier .svc-detail-includes dt{color:var(--rm-muted,#bccac0)}.svc-dossier .svc-detail-includes dd{color:var(--rm-ink,#f4eddf)}
 #ltDialog .svc-result .svc-local-head>span,#ltDialog .svc-result .svc-local-head button{color:#e6dfc7}
 .svc-result .svc-local-offer{background:#2e4438;color:#f5ebd5;border-color:#758673}
+.svc-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.svc-btn>.ru-icon,.svc-project-caption .ru-icon{flex:none}
+.svc-project-caption b{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.svc-media-placeholder,.svc-gallery-placeholder{display:flex;align-items:center;justify-content:center;color:var(--rm-jade,#b7cdb1);background:linear-gradient(145deg,#2e4939,#172c24)}
+.svc-row>.svc-media-placeholder{width:65px;height:57px;border-radius:4px}
+.svc-gallery-placeholder{min-height:190px;flex-direction:column;gap:9px;padding:24px;text-align:center}
+.svc-gallery-placeholder>span{font-size:12px;color:var(--rm-muted,#bccac0)}
+.mf-hero>.svc-media-placeholder{position:absolute;inset:0;z-index:-2;justify-content:flex-end;padding-right:22px}
+.mf-hero>.svc-media-placeholder .ru-icon{width:54px;height:54px;opacity:.22}
+@media(max-width:345px){.svc-row>.svc-media-placeholder{width:48px;height:43px;grid-row:span 2}}
+.client-request-list .client-record-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;text-align:left;padding:12px}
+.client-record-entry>span{display:grid;gap:5px;min-width:0}
+.client-record-entry b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:600 15px/1.5 var(--ui);overflow-wrap:anywhere}
+.client-record-entry small{font-size:12px;color:var(--rm-muted)}
+.client-record-entry>.ru-icon{flex:none}
+.client-record-detail dl{margin:0;display:grid;gap:10px}
+.client-record-detail dl>div{display:grid;gap:4px;border-bottom:1px solid var(--rm-line);padding-bottom:10px}
+.client-record-detail dt{font-size:12px;color:var(--rm-muted)}
+.client-record-detail dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.client-record-detail details{padding-top:6px;overflow-wrap:anywhere}
+.client-record-detail summary{min-height:44px;cursor:pointer;font-size:13px;color:var(--rm-muted)}
 .svc-result .svc-local-copy>small,.svc-result .svc-local-copy>span,.svc-result .svc-local-copy>span:not(.svc-local-spec){color:#d8dbc9}.svc-result .svc-local-spec strong{color:#f2d49e}

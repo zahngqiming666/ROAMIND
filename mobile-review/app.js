@@ -56,8 +56,8 @@ const tabs={memory:[['latest','最近片刻'],['books','我的手账'],['itinera
 function db(){if(!dbPromise)dbPromise=new Promise((res,rej)=>{const r=indexedDB.open('roamind.light-review.media.v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('clips');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});return dbPromise}
 async function writeFile(key,file){const d=await db();await new Promise((res,rej)=>{const tx=d.transaction('clips','readwrite');tx.objectStore('clips').put(file,key);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)})}
 async function fileURL(key){if(mediaCache.has(key))return mediaCache.get(key);const d=await db();const blob=await new Promise((res,rej)=>{const r=d.transaction('clips').objectStore('clips').get(key);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});if(!blob)throw Error('missing');const src=URL.createObjectURL(blob);mediaCache.set(key,src);return src}
-function toast(msg,action){
- const bar=lt('ltToast');clearTimeout(toastTimer);bar.textContent=msg;
+function toast(msg,action,tone='info'){
+ const bar=lt('ltToast');clearTimeout(toastTimer);bar.dataset.tone=['success','progress','pending','warning','error','info','neutral'].includes(tone)?tone:'info';bar.setAttribute('role','status');bar.textContent=msg;
  if(action){
   const button=document.createElement('button');button.type='button';button.textContent=action.label;
   button.onclick=()=>{clearTimeout(toastTimer);bar.replaceChildren();action.run()};bar.append(button);
@@ -86,10 +86,10 @@ async function playMedia(btn){
    el.onended=()=>{if(label)label.textContent='播放录音';el.remove()};
   }else{
    el.controls=true;el.poster=m.poster||mediaArt[m.cover]||'';el.muted=m.type==='live';host.appendChild(el);btn.hidden=true;
-   const restore=()=>{el.remove();btn.hidden=false};el.onended=restore;el.onerror=()=>{restore();toast('这段影像暂时无法播放')};
+   const restore=()=>{el.remove();btn.hidden=false};el.onended=restore;el.onerror=()=>{restore();toast('这段影像暂时无法播放',undefined,'error')};
   }
-  try{await el.play()}catch{el.remove();btn.hidden=false;toast('媒体暂时无法播放')}
- }catch{toast('这份媒体在当前浏览器中不可用')}finally{delete btn.dataset.busy}
+  try{await el.play()}catch{el.remove();btn.hidden=false;toast('媒体暂时无法播放',undefined,'error')}
+ }catch{toast('这份媒体在当前浏览器中不可用',undefined,'warning')}finally{delete btn.dataset.busy}
 }
 lt('ltMain').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.media)playMedia(b);else if(b.dataset.detail)openMoment(b.dataset.detail)};
 function mediaPoster(file,kind){

@@ -53,7 +53,8 @@ window.CommerceTours=(()=>{
  const product=id=>products().find(p=>p.id===id);
  const unit=TourPosters.measure;
  const countUnit=p=>unit(p)==='车'?'辆':unit(p);
- const minimum=p=>unit(p)==='人'?(p.minimum||1):1;
+ const minimum=(p,d)=>unit(p)==='人'?(p.published?(Number.isInteger(d?.minimum)&&d.minimum>0?d.minimum:null):(p.minimum||1)):1;
+ const icon=(name,size=18)=>window.RoamindUI?.icon(name,size)||'';
  const hourKey=p=>{const hour=Number(p.times[0][0].slice(0,2));return hour<9?'early':hour<12?'morning':'afternoon'};
  const lengthKey=p=>p.days?'multi':p.length==='半日'?'half':p.length==='一日'?'day':'short';
  const amount=n=>new Intl.NumberFormat('zh-CN',{maximumFractionDigits:2}).format(n);
@@ -71,7 +72,8 @@ window.CommerceTours=(()=>{
  }
  function departures(p){
   if(Array.isArray(p.departures)){
-   return p.departures.filter(d=>startTime({date:d.date,time:p.times[0][0]})>Date.now()).map(d=>({...d,unit:d.unit??p.yuan,joined:d.joined||0})).sort((a,b)=>a.date.localeCompare(b.date));
+   const today=new Date(Date.now()+28800000).toISOString().slice(0,10);
+   return p.departures.filter(d=>p.published?d.date>=today:startTime({date:d.date,time:p.times[0][0]})>Date.now()).map(d=>({...d,unit:d.unit??p.yuan,joined:p.published?null:d.joined||0})).sort((a,b)=>a.date.localeCompare(b.date));
   }
   const next=new Date();next.setHours(12,0,0,0);next.setDate(next.getDate()+((6-next.getDay()+7)%7||7));
   return (p.days?[7,28]:[0,7,14]).map((offset,i)=>{
@@ -81,7 +83,7 @@ window.CommerceTours=(()=>{
  }
  const listOrders=()=>ctx?.store[orderKey]||[];
  const reserved=new Set(['awaiting_contract','awaiting_payment','confirmed','travelling','completed','cancelling']);
- const seats=(p,d)=>Math.max(0,d.capacity-(d.joined||0)-listOrders().filter(o=>o.productId===p.id&&o.date===d.date&&reserved.has(o.status)&&!outdated(o)).reduce((n,o)=>n+o.count,0));
+ const seats=(p,d)=>p.published?(d.manual?100:Math.max(0,Number(d.remaining??d.capacity)||0)):Math.max(0,d.capacity-(d.joined||0)-listOrders().filter(o=>o.productId===p.id&&o.date===d.date&&reserved.has(o.status)&&!outdated(o)).reduce((n,o)=>n+o.count,0));
  const joined=(p,d)=>(d.joined||0)+listOrders().filter(o=>o.productId===p.id&&o.date===d.date&&['confirmed','travelling','completed'].includes(o.status)).reduce((n,o)=>n+o.count,0);
  function orderGroup(order){
   if(order.legacy)return 'pending';
@@ -202,16 +204,16 @@ window.CommerceTours=(()=>{
   return 'browse';
  }
  function mainTitle(title,aside){return '<header class="ct-pagehead"><h1>'+title+'</h1>'+aside+'</header>'}
- function photo(c,p){return '<img src="'+clean(TourPosters.source(c,p))+'" alt="" draggable="false">'}
+ function photo(c,p){const src=TourPosters.source(c,p);return src?'<img src="'+clean(src)+'" alt="" draggable="false">':'<span class="ct-brand-placeholder" aria-label="线路封面待补充">'+icon('route',30)+'</span>'}
  const routeStops=p=>p.days?p.days.map(day=>day[1]):p.times.map(stop=>stop[1]);
  function availability(p){
   const slots=departures(p).filter(d=>seats(p,d)>0),filtered=slots.filter(d=>TD.slotMatch({...d,remaining:d.manual?null:seats(p,d)},choice));
   const available=choice.date||choice.people||choice.maxPrice!==''?filtered:slots;
   return {first:available[0],rate:available.length?Math.min(...available.map(d=>d.unit)):null};
  }
- const fact=(key,value)=>'<div><dt>'+key+'</dt><dd>'+clean(value)+'</dd></div>';
+ const fact=(key,value)=>value===null||value===undefined||value===''?'':'<div><dt>'+key+'</dt><dd>'+clean(value)+'</dd></div>';
  const facts=html=>'<dl class="ct-facts">'+html+'</dl>';
- const action=(id,text,primary=false)=>'<button type="button" data-tour-action="'+id+'" class="'+(primary?'ct-primary':'ct-link')+'">'+text+'</button>';
+ const action=(id,text,primary=false)=>'<button type="button" data-tour-action="'+id+'" class="'+(primary?'ct-primary':'ct-link')+'">'+icon('arrow')+'<span>'+text+'</span></button>';
  const feedback='<p class="ct-feedback" role="status" aria-live="polite"></p>';
  function sheet(c,screen,title,body,setup,back,subject,trip,options){
   stopTracking?.();stopTracking=null;refreshLayer=null;
@@ -250,7 +252,7 @@ window.CommerceTours=(()=>{
   const rates=entries.map(availability);
   const body='<section class="ct-comparison"><div class="ct-compare-picks">'+pick(0)+pick(1)+'</div><div class="ct-compare-photos">'+entries.map(p=>photo(c,p)).join('')+'</div>'+
    row('路线时长',entries.map(p=>p.length+' · '+p.kind))+row('沿途看点',entries.map(p=>routeStops(p).join(' → ')))+
-   row('最近出发',entries.map((p,i)=>rates[i].first?shortDate(rates[i].first.date)+' '+p.times[0][0]:'暂无可订班期'))+
+   row('最近出发',entries.map((p,i)=>rates[i].first?[shortDate(rates[i].first.date),p.published?'':p.times[0][0]].filter(Boolean).join(' '):'暂无可订班期'))+
    row('线路售价',rates.map((a,i)=>a.rate===null?'暂无可订班期':'¥'+amount(a.rate)+' 起 / '+unit(entries[i])))+row('第三方承办',entries.map(p=>p.supplier.name))+
    '<div class="ct-compare-open">'+entries.map(p=>'<button type="button" class="ct-primary" data-ct-open="'+p.id+'">查看行程 ›</button>').join('')+'</div></section>';
   sheet(c,'T09','比较线路',body,h=>{
@@ -263,23 +265,27 @@ window.CommerceTours=(()=>{
  }
  function routeBody(c,p,preferredDate){
   const s=p.supplier,slots=departures(p),leading=slots.find(d=>d.date===preferredDate&&seats(p,d)>0)||p.first;
+  const published=p.published,meeting=leading?.meetingPoint||'集合安排待旅行社核实',groupSize=minimum(p,leading);
+  const departureNote=leading?(published?(leading.manual?'余位由旅行社核实。':'可申请余位 '+seats(p,leading)+' '+countUnit(p)+'。')+(groupSize?' 最低成团人数 '+groupSize+' 人。':''):leading.manual?'余位由旅行社核实。':'本班期余 '+seats(p,leading)+' '+countUnit(p)+(groupSize>1?'，已报 '+joined(p,leading)+' 人，'+groupSize+' 人成团':'')+'。'):'';
+  const preparation=published?fact('集合说明',meeting)+fact('班期条件',leading?.conditions||'具体成团与服务条件待旅行社核实')+fact('服务责任',s.responsibility):fact('强度',s.strength)+fact('适合',s.audience)+fact('集合',p.place)+fact('准备',s.prep)+fact('自由活动','沿途停留时间以领队现场安排为准。');
+  const priceTerms=published?fact('费用包含',s.includes||'费用包含项目待旅行社核实')+fact('费用不含',s.extra||'另行收费项目待旅行社核实')+fact('退改条款',s.cancellationPolicy||'退改条款待旅行社提供，请在确认前核对'):fact('费用含',s.includes)+fact('自理',s.extra)+fact('食宿',p.days?(s.extra||'食宿安排以旅行社说明为准。'):'当日结束，无住宿安排。')+fact('示例条款',s.name+' 本线路合同约定：'+refundTerms(s));
   const blocks=day=>(p.blocks||[]).filter(b=>Number(b.day||1)===day).map(block=>{
    const key=String(block.image||''),src=/^data:image\/(?:webp|jpeg|png);base64,/i.test(key)?key:c.art[key];
    return '<section class="ct-day-block" data-block-day="'+day+'">'+(block.title?'<h4>'+clean(block.title)+'</h4>':'')+
     (src?'<figure><img loading="lazy" src="'+clean(src)+'" alt="'+clean(block.caption||block.title||'路线影像')+'">'+(block.caption?'<figcaption>'+clean(block.caption)+'</figcaption>':'')+'</figure>':'')+
     (block.text?'<p>'+clean(block.text)+'</p>':'')+'</section>';
   }).join('');
-  const itinerary=p.days?'<ol class="ct-days ct-thread">'+p.days.map(([title,stop,description],i)=>'<li><span>第'+(i+1)+'天</span><div><small>'+clean(stop)+'</small><strong>'+clean(title)+'</strong><p>'+clean(description)+'</p>'+blocks(i+1)+'</div></li>').join('')+'</ol>':'<ol class="ct-stops ct-thread">'+p.times.map(([time,stop])=>'<li><time>'+clean(time)+'</time><b>'+clean(stop)+'</b></li>').join('')+'</ol>'+blocks(1);
+  const itinerary=p.days?.length?'<ol class="ct-days ct-thread">'+p.days.map(([title,stop,description],i)=>'<li><span>第'+(i+1)+'天</span><div><small>'+clean(stop)+'</small><strong>'+clean(title)+'</strong><p>'+clean(description)+'</p>'+blocks(i+1)+'</div></li>').join('')+'</ol>':published?'<p class="ct-muted">每日行程待旅行社补充。</p>':'<ol class="ct-stops ct-thread">'+p.times.map(([time,stop])=>'<li><time>'+clean(time)+'</time><b>'+clean(stop)+'</b></li>').join('')+'</ol>'+blocks(1);
   const section=(title,inner)=>'<details class="ct-fold"><summary>'+title+'</summary>'+inner+'</details>';
   return '<div class="ct-journey"><div class="ct-pass">'+TourPosters.detailPoster(c,p,false)+
-   '<div class="ct-buyline"><span><small>最近班期</small><strong class="ct-next-date">'+(leading?shortDate(leading.date)+' '+p.times[0][0]:'暂无可订班期')+'</strong></span>'+
-   '<button type="button" class="ct-primary" data-route-action="book" '+(!leading?'disabled':'')+'>'+(unit(p)==='人'?'选班期与人数':'选班期与数量')+'</button></div></div>'+
-   '<div class="ct-manual"><p class="ct-provider"><b>'+clean(s.name)+' 承办</b><small>第三方旅行社 · 演示</small></p>'+
-   '<section class="ct-plan"><p>'+clean(p.summary)+'</p><h3>行程安排</h3>'+itinerary+'<button type="button" class="ct-link" data-route-action="keep">加入行程安排</button><button type="button" class="ct-link" data-route-action="share">分享这条路线</button></section>'+
-   (leading?.manual?'<p class="ct-slotnote">余位由旅行社核实。</p>':leading?'<p class="ct-slotnote">本班期余 '+seats(p,leading)+' '+countUnit(p)+(minimum(p)>1?'，已报 '+joined(p,leading)+' 人，'+p.minimum+' 人成团':'')+'。</p>':'')+
-   section('行前与活动安排',facts(fact('强度',s.strength)+fact('适合',s.audience)+fact('集合',p.place)+fact('准备',s.prep)+fact('自由活动','沿途停留时间以领队现场安排为准。')))+
-   section('费用与退改',facts(fact('费用含',s.includes)+fact('自理',s.extra)+fact('食宿',p.days?(s.extra||'食宿安排以旅行社说明为准。'):'当日结束，无住宿安排。')+fact('示例条款',s.name+' 本线路合同约定：'+refundTerms(s))))+
-   section('签约、收款与服务责任',facts(fact('销售渠道','游心')+fact('签约主体',s.contract||s.name)+fact('履约机构',s.name)+fact('收款 / 退款',s.payee?[s.payee,s.refund].join(' / '):s.name)+fact('售后入口','我的订单 → 退订或联系售后，由游心受理并协同旅行社处理。')))+'</div></div>';
+   '<div class="ct-buyline"><span><small>最近班期</small><strong class="ct-next-date">'+(leading?[shortDate(leading.date),published?'':p.times[0][0]].filter(Boolean).join(' '):'暂无可订班期')+'</strong></span>'+
+   '<button type="button" class="ct-primary" data-route-action="book" '+(!leading?'disabled':'')+'>'+icon('calendar')+'<span>'+(unit(p)==='人'?'选班期与人数':'选班期与数量')+'</span></button></div></div>'+
+   '<div class="ct-manual"><p class="ct-provider"><b>'+clean(s.name)+' 承办</b><small>第三方旅行社 · '+(published?'已发布':'演示')+'</small></p>'+
+   '<section class="ct-plan"><p>'+clean(p.summary)+'</p><h3>行程安排</h3>'+itinerary+'<div class="ct-plan-actions"><button type="button" class="ct-link" data-route-action="keep">'+icon('plus')+'<span>加入行程安排</span></button><button type="button" class="ct-link" data-route-action="share">'+icon('up')+'<span>分享这条路线</span></button></div></section>'+
+   (departureNote?'<p class="ct-slotnote">'+clean(departureNote)+'</p>':'')+
+   section('行前与活动安排',facts(preparation))+
+   section('费用与退改',facts(priceTerms))+
+   section('签约、收款与服务责任',facts(fact('销售渠道','游心')+fact('签约主体',s.contract||(published?'待旅行社提供':s.name))+fact('履约机构',s.name)+fact('收款主体',s.payee||(published?'待旅行社提供':s.name))+fact('退款主体',s.refund||(published?'待旅行社提供':s.name))+fact('售后说明',published?'请按已确认合同向签约旅行社申请退改；记录可在“我的订单”查看。':'我的订单 → 退订或联系售后，由游心受理并协同旅行社处理。')))+'</div></div>';
  }
  function detail(c,initial,back,preferredDate){
   if(!initial){c.toast('这条线路已下架。');return}
@@ -354,21 +360,26 @@ window.CommerceTours=(()=>{
  function checkout(c,p,back,preferredDate){
   const slots=departures(p),draft=c.store[draftKey][p.id]||{};
   const fits=d=>seats(p,d)>0&&(!choice.people||!d.manual&&seats(p,d)>=choice.people);
-  const start=slots.find(d=>d.date===preferredDate&&fits(d))||slots.find(d=>d.date===draft.date&&fits(d))||slots.find(fits)||slots.find(d=>seats(p,d)>0);
+  const selectionContext=JSON.stringify([choice.date,choice.people,choice.maxPrice]);
+  const sameSelection=draft.selectionContext?draft.selectionContext===selectionContext:!choice.date&&!choice.people&&choice.maxPrice==='';
+  const savedDate=sameSelection&&slots.find(d=>d.date===draft.date&&fits(d));
+  const start=savedDate||slots.find(d=>d.date===preferredDate&&fits(d))||slots.find(fits)||slots.find(d=>seats(p,d)>0);
   if(!start){c.toast('当前班期已满。');detail(c,p,back);return}
   const fields=slots.map(d=>{
-   const left=seats(p,d);return '<label class="ct-slot"><input type="radio" name="date" value="'+clean(d.date)+'" '+(d===start?'checked ':'')+(!left?'disabled':'')+'><span><b>'+dateRange(d.date,p.days?.length)+'</b><small>¥'+clean(d.unit)+'/'+unit(p)+' · '+(d.manual?'名额待核实':left?'余 '+left+' '+countUnit(p):'满团')+'</small>'+(minimum(p)>1?'<small>已报 '+joined(p,d)+' / '+p.minimum+' 人成团</small>':'')+'</span></label>';
+   const left=seats(p,d),groupSize=minimum(p,d),dates=p.published&&d.endDate&&d.endDate!==d.date?shortDate(d.date)+'–'+shortDate(d.endDate):dateRange(d.date,p.days?.length);return '<label class="ct-slot"><input type="radio" name="date" value="'+clean(d.date)+'" '+(d===start?'checked ':'')+(!left?'disabled':'')+'><span><b>'+dates+'</b><small>¥'+clean(d.unit)+'/'+unit(p)+' · '+(d.manual?'名额待核实':left?'余 '+left+' '+countUnit(p):'满团')+'</small>'+(groupSize>1?'<small>'+(p.published?'最低成团 '+groupSize+' 人':'已报 '+joined(p,d)+' / '+groupSize+' 人成团')+'</small>':'')+'</span></label>';
   }).join('');
-  const body='<header class="mf-hero">'+photo(c,p)+'<div><small>'+clean(p.supplier.name)+' · 示例承接方</small><h3>'+clean(p.title)+'</h3><span data-mf-unit></span></div></header><form class="ct-form"><fieldset><legend>选择出发班期</legend><div class="ct-slots">'+fields+'</div></fieldset>'+
+  const previewOnly=typeof Client!=='undefined'&&!p.published;
+  const body='<header class="mf-hero">'+photo(c,p)+'<div><small>'+clean(p.supplier.name)+(p.published?' · 已发布线路':' · 示例承接方')+'</small><h3>'+clean(p.title)+'</h3><span data-mf-unit></span></div></header><form class="ct-form"><fieldset><legend>选择出发班期</legend><div class="ct-slots">'+fields+'</div></fieldset>'+
+   (p.published?'<div class="ct-departure-facts" data-departure-facts></div>':'')+
    '<label class="ct-inputline">'+(unit(p)==='人'?'同行人数':'预订数量')+'<select name="count" required></select></label><label class="ct-inputstack">给领队的备注 <small>选填</small><textarea name="notes" rows="2" maxlength="250" placeholder="例如同行长辈的步行需要">'+clean(draft.notes||'')+'</textarea></label>'+
-   '<div class="ct-total"><span>本次预订金额</span><b data-total></b></div><p class="ct-disclosure">提交后由旅行社确认余位与报价。此为本机演示，提交不会占用真实名额或扣款。</p>'+
-   '<button class="ct-primary" type="submit">提交预订申请</button>'+feedback+'</form>';
+   '<div class="ct-total"><span>'+(p.published?'申请参考金额':'示例金额')+'</span><b data-total></b></div><p class="ct-disclosure">'+(previewOnly?'这是示例班期，可查看安排；实际申请请选择已发布线路。':p.published?'提交后由旅行社核实余位、成团条件与报价，不会自动确认出行或扣款。':'本机演示，提交不会占用真实名额或扣款。')+'</p>'+
+   '<button class="ct-primary" type="submit" '+(previewOnly?'disabled':'')+'>'+icon('ticket')+'<span>'+(previewOnly?'示例班期，仅供浏览':'提交预订申请')+'</span></button>'+feedback+'</form>';
   sheet(c,'T03','班期与预订',body,h=>{
    const f=h.querySelector('form'),selectCount=f.elements.count;
    function current(){return slots.find(d=>d.date===f.elements.date.value)}
-   function countOptions(chosen){const max=seats(p,current());selectCount.innerHTML=Array.from({length:max},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+' '+countUnit(p)+'</option>').join('');selectCount.value=String(Math.max(1,Math.min(max,Number(chosen)||1)))}
-   function update(){const count=Number(selectCount.value);h.querySelector('[data-mf-unit]').textContent='¥'+amount(current().unit)+' / '+unit(p);f.querySelector('[data-total]').textContent='¥'+amount(current().unit*count);c.store[draftKey][p.id]={date:current().date,count,notes:f.elements.notes.value};c.save()}
-   countOptions(choice.people||draft.count||1);update();
+   function countOptions(chosen){const max=Math.min(p.published?100:Infinity,seats(p,current()));selectCount.innerHTML=Array.from({length:max},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+' '+countUnit(p)+'</option>').join('');selectCount.value=String(Math.max(1,Math.min(max,Number(chosen)||1)))}
+   function update(){const count=Number(selectCount.value),slot=current();h.querySelector('[data-mf-unit]').textContent='¥'+amount(slot.unit)+' / '+unit(p);f.querySelector('[data-total]').textContent='¥'+amount(slot.unit*count);const details=f.querySelector('[data-departure-facts]');if(details)details.innerHTML=facts(fact('集合说明',slot.meetingPoint||'待旅行社核实')+fact('班期条件',slot.conditions||'待旅行社核实'));c.store[draftKey][p.id]={date:slot.date,count,notes:f.elements.notes.value,selectionContext};c.save()}
+   countOptions(sameSelection?draft.count||choice.people||1:choice.people||1);update();
    f.onchange=e=>{if(e.target.name==='date')countOptions(selectCount.value);update()};f.elements.notes.oninput=update;
    f.onsubmit=e=>{e.preventDefault();const button=f.querySelector('[type=submit]');if(button.disabled)return;
     const d=current(),count=Number(selectCount.value);if(!d||!Number.isInteger(count)||count<1||count>seats(p,d)){f.querySelector('.ct-feedback').textContent='请按可用余位重新选择人数。';return}
@@ -386,9 +397,16 @@ window.CommerceTours=(()=>{
   refreshLayer={id:p.id,reopen:()=>checkout(c,product(p.id),back)};
  }
  function myOrders(c){c.closeSheet();if(c.tab==='mine')c.refresh();else c.setTab('mine')}
+ function historicalOrder(c,o,back){
+  const price=value=>typeof value==='number'&&Number.isFinite(value)?'¥'+amount(value):'';
+  const body='<div class="ct-history-heading"><small>本机历史记录 · 只读保留</small><h3>'+clean(o.title||'历史线路记录')+'</h3></div>'+facts(
+   fact('原记录状态',o.legacy?'历史报名记录':stages[o.status]||'本机已保存')+fact('记录编号',o.number||o.id)+fact('班期',o.date?dateRange(o.date,o.days||1):'')+fact('人数',o.count?o.count+' 人':'')+fact('集合地点',o.place)+fact('时刻',o.time)+fact('原记录承办方',o.supplier)+fact('原记录金额',price(o.total))+fact('备注',o.notes)
+  )+'<p class="ct-disclosure">原记录内容保留在本机。如需继续办理，请重新联系承办方核对。</p>';
+  sheet(c,'T06','历史线路记录',body,null,back||c.closeSheet,o.title,o.trip);
+ }
  function showMine(c,a){
   const orders=saved().filter(o=>(a.secondaryId==='all'||o.trip===a.secondaryId)&&(a.railId==='all'||orderGroup(o)===a.railId));
-  c.host.innerHTML='<section class="ct-market">'+mainTitle('跟团订单','<span class="ct-muted">'+orders.length+' 笔</span>')+
+  c.host.innerHTML='<section class="ct-market">'+mainTitle(typeof Client!=='undefined'?'本机历史线路记录':'跟团订单','<span class="ct-muted">'+orders.length+' 笔</span>')+
    (orders.length?orders.map((o,i)=>'<button type="button" class="ct-booked" data-saved="'+i+'"><small>'+clean(shortDate(o.date))+' · '+clean(places[o.trip]||'目的地')+'</small><strong>'+clean(o.title)+'</strong><span>'+clean(o.legacy?'历史报名 · 仅登记':o.aftercare?.status==='open'?'售后已受理':stages[o.status])+'</span></button>').join(''):
     '<div class="ct-empty"><h2>这里收好你的跟团订单</h2><p>选好线路和班期后，可在这里查合同、出行凭证和售后进度。</p>'+action('browse','浏览线路',true)+'</div>')+'</section>';
   c.host.firstChild.onclick=e=>{if(e.target.closest('[data-tour-action=browse]'))return c.setTab('browse');const b=e.target.closest('[data-saved]');if(b)orderDetail(c,orders[Number(b.dataset.saved)])};

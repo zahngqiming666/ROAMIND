@@ -1,7 +1,8 @@
 window.AIJourney=(()=>{
  'use strict';
  const M=AIJourneyModel,saving=new Map();let memoryConsent=null,explicitPreferences=[];
- const node=(tag,cls,value)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(value!=null)el.textContent=value;return el;};
+ const node=(tag,cls,value,tone)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(value!=null)el.textContent=value;if(tone)el.dataset.tone=tone;return el;};
+ const feedback=(el,text,tone='info')=>{el.textContent=text;el.dataset.tone=tone;};
  const button=(label,action,cls='')=>{const el=node('button',cls,label);el.type='button';el.onclick=action;return el;};
  const art=key=>typeof mediaArt==='undefined'?'':mediaArt[key]||'';
  const client=()=>typeof Client==='undefined'?null:Client;
@@ -77,27 +78,27 @@ window.AIJourney=(()=>{
  function appendPlan(host,proposal,options){
   const plan=proposal.journey,box=node('section','aj-plan');box.append(node('small','aj-origin',proposal.mode==='preset'?'预置演示 · 可编辑的行程草稿':'行程 DIY · 免费规划'),node('h3','',plan.title),node('p','aj-place',plan.destinations.join(' → ')));
   const days=node('ol','aj-days');for(const [i,day]of plan.days.entries()){const row=node('li');row.append(node('span','aj-day-number',String(i+1)),node('div',''));row.lastChild.append(node('strong','',day.title),node('small','',day.items.map(x=>x.title).join(' · ')));days.append(row);}box.append(days);
-  box.append(node('p','aj-note','这是待确认的出发计划。规划免费，实际服务费用按产品计算。'));
+  box.append(node('p','aj-note','这是待确认的出发计划。规划免费，实际服务费用按产品计算。','pending'));
   box.append(button('预览并保存为待出发',()=>{options.exit?.();preview(proposal,{back:options.back});},'aj-primary'));
   host.append(box);
  }
  function render(host,proposal,options={}){
   host.replaceChildren();host.classList.add('aj-proposal');
-  if(proposal.mode==='preset')host.append(node('p','aj-origin','预置演示 · 本段没有调用模型，项目与价格均为示例。'));
+  if(proposal.mode==='preset')host.append(node('p','aj-origin','预置演示 · 本段没有调用模型，项目与价格均为示例。','warning'));
   const known=new Map(proposal.catalogue.map(x=>[M.key(x),x]));
   if(proposal.cards.length){const grid=node('div','aj-cards');for(const ref of proposal.cards){const item=known.get(M.key(ref));if(item)grid.append(card(item,ref.reason,options));}host.append(grid);}
   if(proposal.journey)appendPlan(host,proposal,options);
-  if(proposal.omitted)host.append(node('p','aj-note','有项目未在当前目录找到，已从推荐中移除。保存前还会核对一次。'));
-  if(proposal.invalid)host.append(node('p','aj-note','这次回复没有形成完整的可保存草稿，可以请游心继续补全。'));
-  if(proposal.notice)host.append(node('p','aj-note',proposal.notice));options.changed?.();
+  if(proposal.omitted)host.append(node('p','aj-note','有项目未在当前目录找到，已从推荐中移除。保存前还会核对一次。','warning'));
+  if(proposal.invalid)host.append(node('p','aj-note','这次回复没有形成完整的可保存草稿，可以请游心继续补全。','warning'));
+  if(proposal.notice)host.append(node('p','aj-note',proposal.notice,'warning'));options.changed?.();
  }
  async function decorate(host,message,options={}){
   const raw=message.raw||message.text||'';if(!message.proposal&&!raw.includes(M.MARKER))return;
   const region=node('div','aj-proposal');host.append(region);
   try{
-   if(!message.proposal){region.append(node('p','aj-note ui-busy','正在核对记录里的项目…'));const loaded=await loadCatalogue();if(options.alive&&!options.alive()||!region.isConnected)return;message.proposal={...M.parse(raw,loaded.items),catalogue:loaded.items,mode:'model',notice:loaded.notice};}
+   if(!message.proposal){region.append(node('p','aj-note ui-busy','正在核对记录里的项目…','progress'));const loaded=await loadCatalogue();if(options.alive&&!options.alive()||!region.isConnected)return;message.proposal={...M.parse(raw,loaded.items),catalogue:loaded.items,mode:'model',notice:loaded.notice};}
    if(options.alive&&!options.alive()||!region.isConnected)return;render(region,message.proposal,options);
-  }catch{if(region.isConnected){region.replaceChildren(node('p','aj-note','项目暂未核实，回复文字仍然保留。'));options.changed?.();}}
+  }catch{if(region.isConnected){region.replaceChildren(node('p','aj-note','项目暂未核实，回复文字仍然保留。','error'));options.changed?.();}}
  }
  async function fingerprint(proposal){
   const bytes=new TextEncoder().encode(JSON.stringify({mode:proposal.mode,journey:proposal.journey}));
@@ -136,23 +137,29 @@ window.AIJourney=(()=>{
  function gate(action){if(typeof window.requireSignedIn==='function')return window.requireSignedIn(action);if(client()?.signed)return action();client()?.account();}
  function preview(proposal,{back=()=>YouXin.open(),values={}}={}){
   let live=true;
-  openSheet('确认待出发行程','<section class="aj-preview"><p class="aj-origin"></p><form class="aj-save-form"><label>行程名称<input name="title" maxlength="60" required></label><label>出发日 <small>可先留空</small><input name="start" type="date"></label><div class="aj-preview-days"></div><p class="aj-fee">行程 DIY 规划免费；商品服务按各自价格结算。保存计划不会下单或占用名额。</p><p class="ui-status" role="status" aria-live="polite"></p><button type="submit" class="aj-primary">保存为待出发行程</button><div class="aj-saved-actions" hidden></div></form></section>',h=>{
+  openSheet('确认待出发行程','<section class="aj-preview"><p class="aj-origin"></p><div class="aj-saved-summary" hidden></div><form class="aj-save-form"><div class="aj-draft-fields"><label>行程名称<input name="title" maxlength="60" required></label><label>出发日 <small>可先留空</small><input name="start" type="date"></label></div><p class="ui-status" role="status" data-tone="progress" aria-live="polite"></p><div class="aj-saved-actions" hidden></div><details class="aj-preview-itinerary" open><summary>每日安排</summary><div class="aj-preview-days"></div></details><p class="aj-fee">行程 DIY 规划免费；商品服务按各自价格结算。保存计划不会下单或占用名额。</p><button type="submit" class="aj-primary" disabled>保存为待出发行程</button></form></section>',h=>{
    const section=h.querySelector('.aj-preview'),form=h.querySelector('form'),status=h.querySelector('[role=status]'),submit=form.querySelector('[type=submit]'),actions=h.querySelector('.aj-saved-actions'),alive=()=>live&&section.isConnected;
-   section.querySelector('.aj-origin').textContent=proposal.mode==='preset'?'预置演示 · 可编辑，未调用模型':'游心建议 · 请按实际出行意愿确认';
+   feedback(section.querySelector('.aj-origin'),proposal.mode==='preset'?'预置演示 · 可编辑，未调用模型':'游心建议 · 请按实际出行意愿确认',proposal.mode==='preset'?'warning':'pending');
    form.elements.title.value=values.title||proposal.journey.title;form.elements.start.value=values.startDate||'';form.elements.start.min=chinaToday();
-   const days=h.querySelector('.aj-preview-days');for(const [i,day]of proposal.journey.days.entries()){
+   const days=h.querySelector('.aj-preview-days');function paintDays(items){days.replaceChildren();for(const [i,day]of items.entries()){
     const part=node('section','aj-preview-day');part.append(node('h3','',`第 ${i+1} 天 · ${day.title}`));
     for(const item of day.items){const line=node('div','aj-stop');line.append(node('strong','',[item.time,item.title].filter(Boolean).join(' · ')),node('span','',item.place),node('p','',item.note));part.append(line);}days.append(part);
-   }
+   }}paintDays(proposal.journey.days);
    let busy=false;
    const saved=book=>{
-    status.textContent='已保存为待出发行程。可以继续编辑，尚未创建任何订单。';submit.textContent='已保存';submit.disabled=true;actions.hidden=false;
-    actions.replaceChildren(button('查看待出发行程',()=>{closeSheet();enterPlan(book.id);}),button('分享行程',()=>window.RoamindShare?.open({kind:'journey',id:book.id})),button('办了么提醒',()=>window.RoamindReminders?.open({journeyId:book.id})));
+    const current=JourneyBooks.get?.(book.id)||book,plan=ItineraryModel.read(current),summary=section.querySelector('.aj-saved-summary'),returnHere=()=>preview(proposal,{back});
+    form.elements.title.value=current.title;form.elements.start.value=current.startDate||'';
+    form.elements.title.disabled=true;form.elements.start.disabled=true;form.querySelector('.aj-draft-fields').hidden=true;
+    summary.hidden=false;summary.replaceChildren(node('small','aj-origin','已保存到我的行程'),node('h2','',current.title),node('p','',current.startDate?current.startDate+' 出发':'出发日待定'),node('p','aj-note',(current.destinations||[]).join(' → ')));
+    feedback(status,'计划已保存，尚未预订。需要调整时点「编辑行程」。','success');submit.textContent='已保存';submit.disabled=true;submit.hidden=true;actions.hidden=false;
+    paintDays(plan.days.map(day=>({title:day.title,items:plan.entries.filter(entry=>entry.dayId===day.id)})));section.querySelector('.aj-preview-itinerary').open=false;
+    actions.replaceChildren(button('编辑行程',async()=>{await closeSheet();enterPlan(current.id);}),button('分享行程',()=>window.RoamindShare?.open({kind:'journey',id:current.id,back:returnHere})),button('办了么提醒',()=>window.RoamindReminders?.open({journeyId:current.id,back:returnHere})));
    };
-   fingerprint(proposal).then(hash=>{if(!alive())return;const book=JourneyBooks.list().find(b=>b.sourcePlan===(proposal.mode==='preset'?'ai-demo:':'ai:')+hash);if(book)saved(book);}).catch(()=>{});
+   feedback(status,'正在核对保存状态…','progress');status.classList.add('ui-busy');form.elements.title.disabled=true;form.elements.start.disabled=true;
+   fingerprint(proposal).then(hash=>{if(!alive())return;const book=JourneyBooks.list().find(b=>b.sourcePlan===(proposal.mode==='preset'?'ai-demo:':'ai:')+hash);if(book)saved(book);else{feedback(status,'请确认行程名称、日期与安排。','pending');submit.disabled=false;form.elements.title.disabled=false;form.elements.start.disabled=false;}}).catch(()=>{if(alive())feedback(status,'暂时无法核对保存状态，请返回后重试。','error');}).finally(()=>{if(alive())status.classList.remove('ui-busy');});
    form.onsubmit=e=>{e.preventDefault();if(busy||submit.disabled)return;const input={title:form.elements.title.value.trim(),startDate:form.elements.start.value};
-    gate(async()=>{if(!alive()){preview(proposal,{back,values:input});return;}if(busy)return;busy=true;submit.disabled=true;submit.classList.add('ui-busy');status.textContent='正在核对项目并保存行程…';
-     try{const book=await save(proposal,input,alive);if(alive()&&book)saved(book);}catch(error){if(alive()){status.textContent=error.message;submit.disabled=false;}}finally{busy=false;if(alive())submit.classList.remove('ui-busy');}
+    gate(async()=>{if(!alive()){preview(proposal,{back,values:input});return;}if(busy)return;busy=true;submit.disabled=true;submit.classList.add('ui-busy');feedback(status,'正在核对项目并保存行程…','progress');
+     try{const book=await save(proposal,input,alive);if(alive()&&book)saved(book);}catch(error){if(alive()){feedback(status,error.message,'error');submit.disabled=false;}}finally{busy=false;if(alive())submit.classList.remove('ui-busy');}
     });
    };
   },{kind:'ai-journey',back:()=>{live=false;back();},beforeClose:()=>{live=false;}});
