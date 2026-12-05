@@ -39,14 +39,14 @@ const css = bundle([
   'frame.css','flows.css','xy.css','memory.css','market.css','book.css','service.css','tour.css','navigation.css',
   'cinema.css','capture.css','spread.css','home-place.css','memory-stock.css','reading-room.css','book-workbench.css',
   'place-picker.css','storage-settings.css','journey-share.css','tour-options.css','safe-frame.css','service-entry.css',
-  'folio-receiver.css','cover-picker.css','theme.css','itinerary-view.css','plan-index.css','modern-forms.css','moment-actions.css','fonts/typography.css'
+  'folio-receiver.css','cover-picker.css','theme.css','itinerary-view.css','plan-index.css','modern-forms.css','moment-actions.css','account.css','share-center.css','recorder.css','ai-journey.css','fonts/typography.css'
 ]);
 const scripts = bundle([
   'foundation/book-art.js','tasks.js','compose.js','trip-demo.js','app.js','memory-stock.js','portrait-note.js',
-  '../miniprogram/utils/journal-design.js','cinema.js','memory.js','field-paint.js','journal-player.js','itinerary-model.js','book.js','moment-actions.js','spread.js',
+  '../miniprogram/utils/journal-design.js','cinema.js','recorder.js','memory.js','field-paint.js','journal-player.js','itinerary-model.js','travel-transfer.js','journal-studio.js','journal-editor.js','book.js','ai-journey-model.js','ai-journey.js','moment-actions.js','spread.js',
   '../miniprogram/utils/travel-discovery.js','place-picker.js','service.js','tour-catalog.js','tour-options.js','tour.js','market.js','search.js',
   'storage-settings.js','cover-picker.js','reading-room.js','wechat-share.js','journey-share.js','folio-receiver.js',
-  'itinerary-view.js','plan-index.js','shell.js','deck.js'
+  'itinerary-view.js','plan-index.js','account.js','share-center.js','reminders.js','shell.js','deck.js'
 ]);
 const art = Object.fromEntries(Object.entries(json('art/manifest.json')).map(([key,file])=>[key,media('art',file)]));
 const deck = json('deck/manifest.json').map(({filename,...slide})=>({...slide,image:media('deck',filename)}));
@@ -60,7 +60,7 @@ const market = document.replace('<html lang="zh-CN">','<html lang="zh-CN" data-m
 writeHTML('在地行家与旅行社线路手机稿.html',market.replace('__DECK__',()=>scriptJSON(deck.filter(slide=>slide.marketReview))));
 
 const readerCSS = bundle(['journey-share.css','folio-receiver.css'])+'body{background:#15261e;margin:0}'+read('fonts/typography.css');
-const readerJS = read('reader-boot.js')+bundle(['../miniprogram/utils/journal-design.js','itinerary-model.js','book.js','wechat-share.js','journey-share.js','folio-receiver.js']);
+const readerJS = read('reader-boot.js')+bundle(['../miniprogram/utils/journal-design.js','itinerary-model.js','travel-transfer.js','journal-studio.js','journal-editor.js','book.js','ai-journey-model.js','ai-journey.js','wechat-share.js','journey-share.js','folio-receiver.js']);
 writeHTML('分享阅读器.html',read('reader.html').replace('__STYLE__',()=>readerCSS)
   .replace('__BRAND__',()=>scriptJSON({brand:art.brand})).replace('__SCRIPT__',()=>readerJS));
 writeHTML('旅行社竖版海报三案.html','<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=游心手机审稿.html#tour"><title>游心 · 精选路线</title><a href="游心手机审稿.html#tour">打开新版线路</a></html>');

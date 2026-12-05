@@ -26,3 +26,5 @@
 .fs-return{display:block;margin:5px auto 0;border-bottom:1px solid #c0af8a}
 @media (orientation:landscape) and (max-height:600px){#ltDialog[data-kind=spread][open]{width:100vw}.fs-view{padding-block:4px}.fs-desk{align-self:center;width:min(100%,104dvh);padding-block:4px}.fs-single .fs-desk{width:min(100%,51dvh)}}
 .fs-openleaf{position:absolute;inset:0;z-index:1;width:100%;height:100%;background:transparent;border:0}.fs-openleaf:focus-visible{outline:2px solid #a8733b;outline-offset:-3px}
+.fs-leaf:has(>.jr-folio-media){aspect-ratio:auto}
+.fs-leaf>.jr-folio-media{position:relative;z-index:2;background:#eee7d6;padding:8px;color:#314b3a}

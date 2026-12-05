@@ -75,10 +75,11 @@ window.ClientFolio=(()=>{
  function edit(l){const choices=[['ruled','横线纸'],['grid','方格纸'],['slip','票根纸']];panel('编辑书页','<form><small>片刻作者　'+esc(l.author_name)+'</small><label>页标题<input name="title" maxlength="100" value="'+esc(l.heading)+'"></label><label>正文<textarea name="note" maxlength="6000">'+esc(l.body)+'</textarea></label><label>贴纸<input name="sticker" maxlength="40" value="'+esc(l.sticker)+'"></label><label>纸张<select name="layout">'+choices.map(([val,label])=>'<option value="'+val+'" '+(l.layout===val?'selected':'')+'>' +label+'</option>').join('')+'</select></label><label>原片附件<select name="show_media"><option value="1">显示</option><option value="0" '+(l.show_media===0?'selected':'')+'>收起</option></select></label><button class="cf-primary">保存此页</button></form><button data-back>取消</button>',h=>{
   click(h,'[data-back]',()=>room(view.id,view.owner));h.querySelector('form').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');if(b.disabled)return;b.disabled=true;try{const values=Object.fromEntries(new FormData(e.target));values.show_media=values.show_media==='1';await session.edit(l,values);await room(view.id,view.owner)}catch(err){message(err)}finally{b.disabled=false}};
  },()=>room(view.id,view.owner));}
- async function open(){const profile=JSON.parse(AndroidClient.profile());if(!profile.signed&&!profile.demo){Client.account();return}
+ function initialize(){const profile=JSON.parse(AndroidClient.profile());if(!profile.signed&&!profile.demo){Client.account();return}
   const key='roamind:folio-demo:1';
   session=createFolioSession({demo:!profile.signed&&profile.demo,request:(p,m,data)=>Client.api(p,data),readDemo:()=>JSON.parse(localStorage.getItem(key)||'null'),writeDemo:value=>localStorage.setItem(key,JSON.stringify(value))});
-  try{await directory()}catch(e){toast(e.message)}
  }
- return {open};
+ async function open(){return requireSignedIn(async()=>{initialize();try{await directory()}catch(e){toast(e.message)}})}
+ async function inviteJourney(book){return requireSignedIn(async()=>{initialize();try{dir=await session.list();const key='roamind.folio-link.'+(Client.origin||'demo'),links=JSON.parse(localStorage.getItem(key)||'{}');let id=links[book.id];if(!dir.journeys.some(j=>j.id===id)){id=await session.create(book.title);localStorage.setItem(key,JSON.stringify({...links,[book.id]:id}));dir=await session.list()}await session.open(id);await invitation(id)}catch(e){toast(e.message)}})}
+ return {open,inviteJourney};
 })();

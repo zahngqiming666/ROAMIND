@@ -265,7 +265,7 @@ window.CommerceTours=(()=>{
    '<div class="ct-buyline"><span><small>最近班期</small><strong class="ct-next-date">'+(leading?shortDate(leading.date)+' '+p.times[0][0]:'暂无可订班期')+'</strong></span>'+
    '<button type="button" class="ct-primary" data-route-action="book" '+(!leading?'disabled':'')+'>'+(unit(p)==='人'?'选班期与人数':'选班期与数量')+'</button></div></div>'+
    '<div class="ct-manual"><p class="ct-provider"><b>'+clean(s.name)+' 承办</b><small>第三方旅行社 · 演示</small></p>'+
-   '<section class="ct-plan"><p>'+clean(p.summary)+'</p><h3>行程安排</h3>'+itinerary+'<button type="button" class="ct-link" data-route-action="keep">加入行程安排</button></section>'+
+   '<section class="ct-plan"><p>'+clean(p.summary)+'</p><h3>行程安排</h3>'+itinerary+'<button type="button" class="ct-link" data-route-action="keep">加入行程安排</button><button type="button" class="ct-link" data-route-action="share">分享这条路线</button></section>'+
    (leading?.manual?'<p class="ct-slotnote">余位由旅行社核实。</p>':leading?'<p class="ct-slotnote">本班期余 '+seats(p,leading)+' '+countUnit(p)+(minimum(p)>1?'，已报 '+joined(p,leading)+' 人，'+p.minimum+' 人成团':'')+'。</p>':'')+
    section('行前与活动安排',facts(fact('强度',s.strength)+fact('适合',s.audience)+fact('集合',p.place)+fact('准备',s.prep)+fact('自由活动','沿途停留时间以领队现场安排为准。')))+
    section('费用与退改',facts(fact('费用含',s.includes)+fact('自理',s.extra)+fact('食宿',p.days?(s.extra||'食宿安排以旅行社说明为准。'):'当日结束，无住宿安排。')+fact('示例条款',s.name+' 本线路合同约定：'+refundTerms(s))))+
@@ -318,6 +318,7 @@ window.CommerceTours=(()=>{
     const action=e.target.closest('[data-route-action]');if(!action||action.closest('.ct-route-page')!==pages[index])return;
     const p=pageAt(index),date=p.id===initial.id?preferredDate:undefined,oldScroll=h.scrollTop;
     const restore=()=>{detail(c,product(p.id),back,date);h.scrollTop=oldScroll};
+    if(action.dataset.routeAction==='share')return RoamindShare.open({kind:'tour',id:p.id,back:restore});
     if(action.dataset.routeAction==='book')return checkout(c,p,back,date);
     if(action.dataset.routeAction==='enlarge'){
      const returnTo=()=>{restore();h.querySelector('[data-to-enlarge]')?.focus({preventScroll:true})};

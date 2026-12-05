@@ -7,7 +7,7 @@ const server=http.createServer((req,res)=>{try{const pathname=decodeURIComponent
 const bridge=()=>{
  window.__bridgeCalls=[];window.__ready=false;window.__plays=0;window.__generationTimers=[];
  const actual=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){window.__plays++;return actual.call(this)};
- window.AndroidClient={profile:()=>JSON.stringify({base:'',demo:true,signed:false,name:'',fixed:false}),ready(){window.__ready=true},reloadProfile(){},stopAdvice(){window.__generationTimers.forEach(clearTimeout);window.__generationTimers=[]},request(id,action,args){
+ window.AndroidClient={profile:()=>JSON.stringify({base:'',demo:true,demoSigned:true,signed:false,name:'',fixed:false}),ready(){window.__ready=true},reloadProfile(){},stopAdvice(){window.__generationTimers.forEach(clearTimeout);window.__generationTimers=[]},request(id,action,args){
   const data=JSON.parse(args);window.__bridgeCalls.push({action,args:data});const done=value=>window.roamindResult(id,true,value),fail=value=>window.roamindResult(id,false,value);
   if(action==='legacy'){setTimeout(()=>done({books:[],moments:[]}),0);return}
   if(action==='device-model'&&data[0]==='settings'){setTimeout(()=>done({provider:'deepseek',model:'deepseek-flash',has_key:true,memory_consent:false}),0);return}

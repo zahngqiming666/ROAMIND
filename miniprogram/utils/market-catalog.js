@@ -29,7 +29,7 @@ module.exports = {
   {
    "id": "custom",
    "label": "定制",
-   "title": "旅行定制"
+   "title": "免费行程 DIY"
   },
   {
    "id": "project",
@@ -110,7 +110,7 @@ module.exports = {
   },
   {
    "id": "custom",
-   "title": "行程定制",
+   "title": "行程 DIY",
    "sub": "按天规划",
    "image": "svc-path",
    "group": "custom"
@@ -346,7 +346,7 @@ module.exports = {
    "summary": "保留已经订好的安排，补上当天需要的交通、体验或休息时间。",
    "includes": "一份单日动线与衔接方案",
    "excludes": "方案中每项住宿、用车、体验的实际消费",
-   "price": 90,
+   "price": 0,
    "unit": "份",
    "capacity": 12,
    "area": "喜洲"
@@ -360,11 +360,11 @@ module.exports = {
    "provider": "游心行程顾问",
    "image": "svc-path",
    "place": "丽江及滇西沿线",
-   "duration": "全程定制",
+   "duration": "全程 DIY",
    "summary": "按目的地、日期和预算一起编排多日路线，再逐项核对供给。",
-   "includes": "一份定制路线与分日预算建议",
+   "includes": "一份免费路线与分日预算建议",
    "excludes": "各项在地服务的实际预订及消费",
-   "price": 260,
+   "price": 0,
    "unit": "份",
    "capacity": 12,
    "area": "丽江"
@@ -667,7 +667,7 @@ module.exports = {
    "area": "喜洲",
    "blocks": [],
    "provider": "苍洱慢行旅行社",
-   "price": 260,
+   "price": 0,
    "unit": "人"
   },
   {

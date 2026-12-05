@@ -1,7 +1,7 @@
 import path from 'node:path';
 export function staticFile(root,pathname){
  if(pathname==='/ops'||pathname==='/ops/')return path.join(root,'operations/ui/index.html');
- if(['/ops/desk.js','/ops/desk.css','/ops/project-cover.js','/ops/project-editor.js','/ops/featured-journal.js','/ops/featured-journal.css','/ops/tour-workspace.js','/ops/tour-workspace.css'].includes(pathname))return path.join(root,'operations/ui',path.basename(pathname));
+ if(['/ops/desk.js','/ops/desk.css','/ops/catalog-maintenance.js','/ops/catalog-maintenance.css','/ops/project-cover.js','/ops/project-editor.js','/ops/featured-journal.js','/ops/featured-journal.css','/ops/tour-workspace.js','/ops/tour-workspace.css'].includes(pathname))return path.join(root,'operations/ui',path.basename(pathname));
  if(pathname==='/')return path.join(root,'web/index.html');
  if(pathname==='/journey-track.js')return path.join(root,'web/journey-track.js');
  if(pathname==='/travel-sections.js')return path.join(root,'web/travel-sections.js');

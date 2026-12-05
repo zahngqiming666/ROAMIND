@@ -28,7 +28,7 @@ window.ItineraryView=(()=>{
    const base=CommerceTours.baseProducts(),product=(window.TourCatalog?.apply(base)||base).find(r=>refs.has(r.id));
    return product&&typeof mediaArt!=='undefined'?mediaArt[product.image]||'':'';
   };
-  const heroImage=productImage();
+  const heroImage=window.PlanIndex?.cover(getBook())||productImage();
   function sourceFor(book,entry){return (entry.kind==='route'?book.routes:entry.kind==='service'?book.services:[])?.find(r=>r.id===entry.refId)}
   function card(book,e){
    const source=sourceFor(book,e),detail=e.place&&e.place!==e.title?e.place:'';
@@ -53,7 +53,7 @@ window.ItineraryView=(()=>{
     '<section class="it-hero">'+(heroImage?'<img class="it-landscape" alt="">':'')+'<div class="it-hero-type">'+(book.destinations?.length?'<p class="it-destinations">'+icon('pin')+'<span>'+escape(book.destinations.join(' → '))+'</span></p>':'')+'<h1>'+escape(book.title)+'</h1>'+
     '<button type="button" data-it-meta aria-label="编辑行程名称和出发日期">'+icon('calendar')+'<span>'+escape(book.startDate?book.startDate.replaceAll('-','.')+' 出发':'设置出发日')+'</span>'+icon('pen')+'</button></div></section>'+
     '<nav class="it-tabs" aria-label="安排行程"><button type="button" data-it-tab="days" aria-pressed="'+(!pending)+'">每日安排</button><button type="button" data-it-tab="pending" aria-pressed="'+pending+'">待安排'+(unscheduled?'<span>'+unscheduled+'</span>':'')+'</button>'+
-    '<button type="button" class="it-add" data-it-add>'+icon('plus')+'添加安排</button></nav>'+
+    '<button type="button" class="it-remind" data-it-reminders>提醒</button><button type="button" class="it-add" data-it-add>'+icon('plus')+'添加安排</button></nav>'+
     '<div class="it-layout'+(pending?' it-pending':'')+'">'+(!pending?'<nav class="it-days" aria-label="按天选择">'+rail+'<button type="button" data-it-add-day aria-label="添加一天">'+icon('plus')+'<small>加一天</small></button></nav>':'')+
     '<section class="it-pane" tabindex="-1"><header class="it-section-head"><div><p>'+escape(pending?'待分配日期':(day?.title?dayNumber(index)+' · ':'')+(date?date.replaceAll('-','.'):'日期待定'))+'</p><h2>'+escape(label)+'</h2></div>'+
     ((!pending&&day)?'<button type="button" class="it-day-edit" data-it-edit-day aria-label="编辑当天">'+icon('pen')+'</button>':'')+'</header>'+
@@ -173,6 +173,7 @@ window.ItineraryView=(()=>{
   root.onclick=ev=>{
    const b=ev.target.closest('button');if(!b||!root.contains(b))return;
    if(b.hasAttribute('data-it-back')){actions.back?.();return}
+   if(b.hasAttribute('data-it-reminders')){RoamindReminders.open({journeyId:id});return}
    if(b.hasAttribute('data-it-share')){actions.share?.(id);return}
    if(b.hasAttribute('data-it-design')){JourneyBooks.designJournal(id,()=>actions.journal(id));return}
    if(b.hasAttribute('data-it-journal')){actions.journal?.(id);return}

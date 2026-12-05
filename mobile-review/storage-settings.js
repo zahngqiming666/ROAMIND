@@ -2,6 +2,7 @@
 window.JournalStorage = (() => {
   const prefix = 'roamind.journal-studio.v1.';
   const syncKey = 'roamind.journal.autosync.v1';
+  const recorderKey = 'roamind.recorder.v1';
   const signature = new TextEncoder().encode('ROAMIND-JOURNAL/1\n');
   const encoder = new TextEncoder();
   const decoder = new TextDecoder('utf-8', {fatal:true});
@@ -37,6 +38,38 @@ window.JournalStorage = (() => {
   }
   const canon = value=>JSON.stringify(stable(value));
   const clone = value=>JSON.parse(JSON.stringify(value));
+  const record = value=>!!value&&typeof value==='object'&&!Array.isArray(value);
+  function recorderData(value,strict=false){
+    if(!record(value)||value.version!==1){if(strict)invalid();return null}
+    const preference=p=>{
+      if(p==null)return {};
+      if(!record(p)){if(strict)invalid();return {}}
+      const out={};
+      for(const [key,values] of [['style',['classic','cassette','reel']],['width',['auto','wide','narrow']]])if(p[key]!=null){
+        if(values.includes(p[key]))out[key]=p[key];else if(strict)invalid();
+      }
+      return out;
+    };
+    const out={version:1,global:preference(value.global),books:{},moments:{}};
+    for(const kind of ['books','moments']){
+      if(value[kind]!=null&&!record(value[kind])){if(strict)invalid();continue}
+      for(const [id,p] of Object.entries(value[kind]||{})){
+        if(!safeKey(id)){if(strict)invalid();continue}
+        const own=preference(p);if(Object.keys(own).length)out[kind][id]=own;
+      }
+    }
+    return out;
+  }
+  function storedRecorder(){try{return recorderData(JSON.parse(localStorage.getItem(recorderKey)))}catch{return null}}
+  function recorderSnapshot(books,moments){
+    const saved=storedRecorder();if(!saved)return null;
+    const bookIds=new Set(books.map(b=>b.id)),momentIds=new Set(moments.map(m=>m.id));
+    return {...saved,books:Object.fromEntries(Object.entries(saved.books).filter(([id])=>bookIds.has(id))),moments:Object.fromEntries(Object.entries(saved.moments).filter(([id])=>momentIds.has(id)))};
+  }
+  function placement(value){
+    if(!record(value))return false;
+    return ['x','y','scale','rotation','baseWidth','baseHeight'].every(key=>value[key]==null||Number.isFinite(value[key]));
+  }
   const sizeText = n=>n<1024? n+' B' : n<1048576? (n/1024).toFixed(1)+' KB' : (n/1048576).toFixed(1)+' MB';
   const request = r=>new Promise((resolve,reject)=>{r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
   async function readBlob(key){
@@ -70,7 +103,7 @@ window.JournalStorage = (() => {
   }
   async function archive(progress){
     const {books,moments}=collect(),{files,assets}=refs(books,moments);
-    const manifest={books,moments,created:new Date().toISOString(),files:[]},parts=[];
+    const recorder=recorderSnapshot(books,moments),manifest={books,moments,...(recorder?{recorder}:{}),created:new Date().toISOString(),files:[]},parts=[];
     for(const [kind,keys] of [['local',files],['asset',assets]])for(const key of keys){
       progress('整理媒体 '+(parts.length+1)+' / '+(files.size+assets.size));
       const blob=kind==='local'?await readBlob(key):await assetBlob(key);
@@ -85,15 +118,19 @@ window.JournalStorage = (() => {
   }
   function validate(m){
     if(!Array.isArray(m?.books)||!Array.isArray(m.moments)||!Array.isArray(m.files)||!unique(m.books,'id')||!unique(m.moments,'id'))invalid();
+    if(m.recorder!=null)recorderData(m.recorder,true);
     const abc=['photo','video','audio','live','text'];
     for(const b of m.books){
       if(!safeKey(b.id)||typeof b.title!=='string'||!JourneyBooks.hasTemplate(b.template)||!Array.isArray(b.pages)||!unique(b.pages,'id'))invalid();
       if(b.itinerary!=null){try{ItineraryModel.validate(b.itinerary,b)}catch{invalid()}}
       for(const p of b.pages){
         if(!safeKey(p.id)||p.momentId&&!safeKey(p.momentId)||p.visualFile&&!safeKey(p.visualFile)||!['asset:field-slip','asset:field-sprig'].includes(p.scrap)&&!imageData(p.scrap))invalid();
-        if(p.notes&&!p.notes.every(n=>typeof n.text==='string'&&Number.isFinite(n.x)&&Number.isFinite(n.y)))invalid();
-        if(p.stickers&&!p.stickers.every(n=>safeKey(n.type)&&Number.isFinite(n.x)&&Number.isFinite(n.y)))invalid();
-        if(p.strokes&&!p.strokes.every(n=>Array.isArray(n.points)&&n.points.every(v=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite))))invalid();
+        if(p.notes&&(!Array.isArray(p.notes)||!p.notes.every(n=>record(n)&&typeof n.text==='string'&&Number.isFinite(n.x)&&Number.isFinite(n.y))))invalid();
+        if(p.stickers&&(!Array.isArray(p.stickers)||!p.stickers.every(n=>record(n)&&safeKey(n.type)&&Number.isFinite(n.x)&&Number.isFinite(n.y))))invalid();
+        if(p.strokes&&(!Array.isArray(p.strokes)||!p.strokes.every(n=>record(n)&&Array.isArray(n.points)&&n.points.every(v=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite)))))invalid();
+        if(p.materials!=null&&(!Array.isArray(p.materials)||p.materials.length>24||!p.materials.every(a=>placement(a)&&safeKey(a.id)&&typeof a.src==='string'&&!!a.src&&(['asset:field-slip','asset:field-sprig'].includes(a.src)||imageData(a.src))&&(a.name==null||typeof a.name==='string'))||!unique(p.materials,'id')))invalid();
+        for(const key of ['mediaPlacement','scrapPlacement'])if(Object.hasOwn(p,key)&&!placement(p[key]))invalid();
+        if(p.layout!=null&&(typeof p.layout!=='string'||!Object.hasOwn(JournalDesign.layouts,p.layout))||p.colorTheme!=null&&(typeof p.colorTheme!=='string'||!Object.hasOwn(JournalDesign.pageThemes,p.colorTheme))||p.studioVersion!=null&&(!Number.isSafeInteger(p.studioVersion)||p.studioVersion<1)||p.hideMedia!=null&&typeof p.hideMedia!=='boolean')invalid();
         for(const k of ['text','title','place','date'])if(p[k]!=null&&typeof p[k]!=='string')invalid();
       }
     }
@@ -172,7 +209,7 @@ window.JournalStorage = (() => {
       if(f.kind==='local')renameFiles.set(f.key,key);
       else replacements.set(f.key,{key,blob:f.blob});
     }
-    const newMoments=[],newBooks=[],renameMoments=new Map();
+    const newMoments=[],newBooks=[],renameMoments=new Map(),renameBooks=new Map();
     for(const original of m.moments){
       const value=clone(original);
       for(const a of [value,...(value.attachments||[])]){
@@ -194,16 +231,22 @@ window.JournalStorage = (() => {
       }
       if(renameMoments.has(value.shareMomentId))value.shareMomentId=renameMoments.get(value.shareMomentId);
       const next=chooseRecord(value,bookList,'b');
+      renameBooks.set(original.id,next.id);
       if(next.add){value.id=next.id;bookList.set(value.id,value);newBooks.push(value);if(next.copy)copies++}
     }
-    return {base,pending,newMoments,newBooks,copies,skipped:m.books.length-newBooks.length};
+    let recorder=null;
+    if(m.recorder!=null){
+      const incoming=recorderData(m.recorder,true),remap=(table,names)=>Object.fromEntries(Object.entries(table).filter(([id])=>names.has(id)).map(([id,value])=>[names.get(id),value]));
+      recorder={...incoming,books:remap(incoming.books,renameBooks),moments:remap(incoming.moments,renameMoments)};
+    }
+    return {base,pending,newMoments,newBooks,recorder,copies,skipped:m.books.length-newBooks.length};
   }
   async function commit(m){
     const task=async()=>{
       const p=await plan(m);
-      if(!p.newBooks.length&&!p.newMoments.length&&!p.pending.size)return p;
+      if(!p.newBooks.length&&!p.newMoments.length&&!p.pending.size&&!p.recorder)return p;
       const written=[];
-      let merged,previousData,nextData;
+      let merged,previousData,nextData,previousRecorder,nextRecorder;
       function publish(){
         previousData=localStorage.getItem(localKey);
         merged=previousData?JSON.parse(previousData):clone(store);
@@ -217,6 +260,12 @@ window.JournalStorage = (() => {
         }
         if(p.newMoments.length){
           const raw=JSON.stringify(merged);localStorage.setItem(localKey,raw);nextData=raw;
+        }
+        if(p.recorder){
+          previousRecorder=localStorage.getItem(recorderKey);
+          const current=storedRecorder(),incoming=p.recorder;
+          const combined={version:1,global:{...incoming.global,...current?.global},books:{...incoming.books,...current?.books},moments:{...incoming.moments,...current?.moments}};
+          if(canon(combined)!==canon(current)){const raw=JSON.stringify(combined);localStorage.setItem(recorderKey,raw);nextRecorder=raw;}
         }
       }
       try{
@@ -240,10 +289,14 @@ window.JournalStorage = (() => {
         if(nextData!==undefined&&localStorage.getItem(localKey)===nextData){
           if(previousData===null)localStorage.removeItem(localKey);else localStorage.setItem(localKey,previousData);
         }
+        if(nextRecorder!==undefined&&localStorage.getItem(recorderKey)===nextRecorder){
+          if(previousRecorder===null)localStorage.removeItem(recorderKey);else localStorage.setItem(recorderKey,previousRecorder);
+        }
         throw err;
       }
       store.moments=merged.moments;
       for(const [key,newValue] of written)window.dispatchEvent(new StorageEvent('storage',{key,newValue}));
+      if(nextRecorder!==undefined){window.dispatchEvent(new StorageEvent('storage',{key:recorderKey,newValue:nextRecorder}));window.dispatchEvent(new CustomEvent('roamind:recorderchange',{detail:{scope:'restore'}}));}
       return p;
     };
     return navigator.locks?.request?navigator.locks.request('roamind-journal-restore',task):task();
@@ -336,5 +389,6 @@ window.JournalStorage = (() => {
     refreshSize().catch(()=>{dialogs.size.textContent='暂时无法读取'});
     dialogs.root.querySelector('[data-js-close]').focus({preventScroll:true});
   }
+  window.addEventListener('roamind:recorderchange',()=>{if(typeof Client!=='undefined')Client.changed?.();});
   return {settings,close,isOpen:()=>!!dialogs.root?.open};
 })();

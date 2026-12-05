@@ -3,18 +3,18 @@ window.CommerceService=(()=>{
  const groups=[
   ['stay','住宿','酒店民宿','svc-room'],['transport','交通','接送与包车','svc-car'],
   ['photo','影像','旅拍与妆造','svc-makeup'],['experience','体验','景区与体验','svc-indigo'],
-  ['guide','向导','当地向导','svc-guide'],['custom','定制','旅行定制','terrain'],['project','项目','在地项目','street']
+  ['guide','向导','当地向导','svc-guide'],['custom','DIY','免费行程 DIY','terrain'],['project','项目','在地项目','street']
  ];
  const cities={dianxi:'喜洲',shaxi:'沙溪',snow:'丽江'};
- const modeNames={single:'预约单项',place:'按地点找',day:'安排一天',full:'定制全程'};
- const typeNames={stay:'住宿',photo:'旅拍写真',makeup:'妆发造型',film:'短片跟拍',charter:'包车',transfer:'接送',guide:'向导',experience:'文旅体验',site:'景区服务',custom:'行程设计',project:'项目咨询'};
+ const modeNames={single:'预约单项',place:'按地点找',day:'安排一天',full:'全程 DIY'};
+ const typeNames={stay:'住宿',photo:'旅拍写真',makeup:'妆发造型',film:'短片跟拍',charter:'包车',transfer:'接送',guide:'向导',experience:'文旅体验',site:'景区服务',custom:'行程 DIY',project:'项目咨询'};
  const projects=[
   ['photo','旅拍写真','自然光人像','svc-portrait'],['makeup','妆发造型','妆面与发饰','svc-hair'],
   ['film','短片跟拍','旅行影像','svc-camera'],['stay','酒店民宿','院落与客房','svc-room'],
   ['transfer','接机接站','单程接送','svc-train'],['charter','包车用车','半日 · 含司机','svc-car'],
   ['guide','当地向导','街巷与村落','svc-guide'],['experience','手作体验','在地工艺','svc-indigo'],
   ['site','景区游览','开放与入园','bluevalley'],['project','场地到访','工作室与接待','street'],
-  ['custom','行程定制','按天规划','svc-path']
+  ['custom','行程 DIY','按天规划','svc-path']
  ];
  const places={
   dianxi:{address:'大理州 · 大理市'},
@@ -34,8 +34,8 @@ window.CommerceService=(()=>{
   ['snow-scenic','experience','site','snow','蓝月谷游览咨询','蓝月谷在地咨询台','bluevalley','蓝月谷景区','开放信息核对','按游览日期核对交通、入园要求和可预约体验。','游览动线、入园方式与开放信息答复','门票、景交车票和任何代收费用',0,'次',6],
   ['shaxi-guide','guide','guide','shaxi','屋檐与木窗导览','沙溪巷口影像室','tourphoto','沙溪古镇','90 分钟','跟当地向导辨认古镇街巷里的屋脊、门廊和木窗。','一次古镇步行讲解','餐食及另行收费的场馆',180,'组',6],
   ['snow-guide','guide','guide','snow','玉湖村山脚散步','玉湖村在地向导','snowpeak','玉湖村口','半日','按同行人的步行能力，协商一段村落慢走路线。','村内半日步行讲解','交通、装备和高山登攀',240,'组',6],
-  ['custom-day','custom','custom','dianxi','为旅程补上一天','游心行程顾问','sunset','滇西','单日安排','保留已经订好的安排，补上当天需要的交通、体验或休息时间。','一份单日动线与衔接方案','方案中每项住宿、用车、体验的实际消费',90,'份',12],
-  ['custom-trip','custom','custom','snow','设计整段旅行','游心行程顾问','terrain','丽江及滇西沿线','全程定制','按目的地、日期和预算一起编排多日路线，再逐项核对供给。','一份定制路线与分日预算建议','各项在地服务的实际预订及消费',260,'份',12],
+  ['custom-day','custom','custom','dianxi','为旅程补上一天','游心行程顾问','sunset','滇西','单日安排','保留已经订好的安排，补上当天需要的交通、体验或休息时间。','一份单日动线与衔接方案','方案中每项住宿、用车、体验的实际消费',0,'份',12],
+  ['custom-trip','custom','custom','snow','设计整段旅行','游心行程顾问','terrain','丽江及滇西沿线','全程 DIY','按目的地、日期和预算一起编排多日路线，再逐项核对供给。','一份免费行程与分日预算建议','各项在地服务的实际预订及消费',0,'份',12],
   ['shaxi-project','project','project','shaxi','沙溪巷口影像室','沙溪巷口影像室','street','沙溪古镇 · 寺登街','到访咨询','在这里安排巷口旅拍、建筑观察，或为小组咨询到访时段。','开放时段、到达方式与接待条件答复','场地、拍摄、团体接待费用另议',0,'次',16]
  ];
  const offers=data.map(([id,group,type,city,title,provider,image,place,duration,summary,includes,excludes,price,unit,capacity])=>({id,group,type,city,title,provider,image,place,duration,summary,includes,excludes,price,unit,capacity}));
@@ -74,7 +74,7 @@ window.CommerceService=(()=>{
   const contents=mine?(ctx?activeRecords(ctx).filter(v=>nav.filter==='all'||v.key===nav.filter):[]):offers;
   const groupsNow=groups.filter(g=>contents.some(e=>e.group===g[0]));
   if(nav[groupKey]!=='all'&&!groupsNow.some(g=>g[0]===nav[groupKey]))nav[groupKey]='all';
-  return {primary:[axis('browse','找行家'),axis('plan','行程定制'),axis('mine','我的服务')],primaryId:mine?'mine':nav.mode==='plan'?'plan':'browse',
+  return {primary:[axis('browse','找行家'),axis('plan','行程 DIY'),axis('mine','我的服务')],primaryId:mine?'mine':nav.mode==='plan'?'plan':'browse',
    secondary:mine?Object.entries(filters).filter(([k])=>k==='all'||ctx&&activeRecords(ctx).some(v=>v.key===k)).map(([k,v])=>axis(k,v)):nav.mode==='plan'?[]:[axis('catalog','选项目'),axis('nearby','附近推荐')],
    secondaryId:mine?nav.filter:nav.mode,secondaryLabel:mine?'办理状态':'查找方式',railId:nav[groupKey],railLabel:mine?'类型':'分类',
    rail:[axis('all',mine?'全部':'总览'),...groupsNow.map(([id,label])=>axis(id,label))]};
@@ -98,7 +98,7 @@ window.CommerceService=(()=>{
  const uid=()=>crypto.randomUUID?.()||String(Date.now())+String(Math.random()).slice(2,7);
  const refPrice=o=>inquiryOnly(o)||o.type==='custom'?'按需咨询':money(o.price)+' 起 / '+o.unit;
  function formCover(c,o){
-  return '<header class="mf-hero"><img src="'+art(c,o.id==='custom-trip'?'tour-poster-xizhou':o.image)+'" alt=""><div><small>'+esc(o.provider)+'</small><h3>'+esc(o.title)+'</h3><span>'+esc(o.type==='custom'?'按方案报价':refPrice(o))+'</span></div></header>';
+  return '<header class="mf-hero"><img src="'+art(c,o.id==='custom-trip'?'tour-poster-xizhou':o.image)+'" alt=""><div><small>'+esc(o.provider)+'</small><h3>'+esc(o.title)+'</h3><span>'+esc(o.type==='custom'?'行程 DIY 免费':refPrice(o))+'</span></div></header>';
  }
  function save(c,fn){
   const prior=JSON.stringify(state(c));fn(state(c));
@@ -118,7 +118,7 @@ window.CommerceService=(()=>{
  function projectDirectory(c,list,overview){
   const featured=overview?featuredProjects.map(projectBy):list;
   const remaining=overview?list.filter(([type])=>!featuredProjects.includes(type)):[];
-  const tiles=items=>items.map(p=>projectTile(c,p)).join('');
+  const tiles=items=>items.map(p=>projectTile(c,p)).join('')+(items.length%2?'<article class="catalog-coming svc-project-entry"><span aria-hidden="true">＋</span><b>更多服务正在开发中</b><small>把更多美好带到旅途中<br>敬请期待</small></article>':'');
   return '<section class="svc-project-shelf" aria-label="'+(overview?'在地项目':esc(groupBy(nav.group)?.[2]))+'"><div class="svc-project-wall svc-curated" data-svc-featured>'+tiles(featured)+'</div></section>'+
    (remaining.length?'<section class="svc-project-shelf svc-other-projects"><h2>更多在地项目</h2><div class="svc-project-wall">'+tiles(remaining)+'</div></section>':'');
  }
@@ -137,14 +137,14 @@ window.CommerceService=(()=>{
  }
  function home(c){
   if(nav.mode==='nearby'){nearbyHome(c);return}
-  const planning=nav.mode==='plan',overview=nav.group==='all',title=planning?'行程定制':overview?'在地行家':groupBy(nav.group)?.[2]||'在地行家';
+  const planning=nav.mode==='plan',overview=nav.group==='all',title=planning?'行程 DIY':overview?'在地行家':groupBy(nav.group)?.[2]||'在地行家';
   const list=projects.filter(([type])=>overview||offers.some(o=>o.group===nav.group&&o.type===type));
   const intro='<header class="svc-sign"><h1>'+esc(title)+'</h1>'+
    (overview&&!planning?'<button type="button" data-svc-about>为什么选我们 <i aria-hidden="true">↗</i></button>':'')+'</header>';
   const here=PlacePicker.current();
   const locationBar='<div class="svc-place-bar" role="group" aria-label="选项目的位置"><button type="button" data-svc-place-search aria-haspopup="dialog"><i aria-hidden="true"></i><span>'+esc(here?.name||'选择服务地点')+'</span></button><button type="button" data-svc-place-gps aria-haspopup="dialog"><i aria-hidden="true"></i>定位</button></div>';
   const catalog=locationBar+projectDirectory(c,list,overview);
-  const plan='<p class="svc-introline">已有的车票和酒店都可以保留，只补上需要的安排。</p><div class="svc-plans">'+
+  const plan='<p class="svc-introline">行程 DIY 免费，不收取定制费用。已有车票和酒店可以保留；住宿、用车等服务按所选项目另行付费。</p><div class="svc-plans">'+
    [['day','只安排一天','接送、向导和体验按一日衔接','svc-guide'],['full','设计整段旅行','按天看路线，按项看预算','svc-path']].map(([k,l,s,img])=>'<button type="button" data-svc-mode="'+k+'"><img src="'+art(c,img)+'" alt=""><span><b>'+l+'</b><small>'+s+'</small></span><i aria-hidden="true">›</i></button>').join('')+'</div>';
   c.host.innerHTML='<section class="svc-index svc-studio">'+intro+(planning?plan:catalog)+'</section>';
   c.host.firstChild.onclick=e=>{
@@ -243,21 +243,23 @@ window.CommerceService=(()=>{
   display();if(initial)requestAnimationFrame(()=>go(initial,false));
  }
  function detail(c,o,back,fromPlace=false,mediaIndex=0,fromProject=false){
+  if(o.type==='custom')return startMode(c,o.id==='custom-day'?'day':'full');
   const s=state(c),fav=s.favorites.includes(o.id),plan=s.plans.some(x=>x.offerId===o.id&&(!window.planCatalogTarget||(x.bookId||x.trip)===window.planCatalogTarget));
-  const price=inquiryOnly(o)?'按项目答复':o.type==='custom'?'按方案报价':'参考 '+refPrice(o);
+  const price=inquiryOnly(o)?'按项目答复':o.type==='custom'?'行程 DIY 免费':'参考 '+refPrice(o);
   const restore=(index=mediaIndex)=>detail(c,o,back,fromPlace,index,fromProject);
   const stay=o.type==='stay',transport=o.group==='transport';
-  const booking=inquiryOnly(o)?'咨询项目':o.type==='custom'?'填写定制需求':stay?'询房态与报价':transport?'询用车与报价':'询档期与报价';
+  const booking=inquiryOnly(o)?'咨询项目':o.type==='custom'?'免费安排行程':stay?'询房态与报价':transport?'询用车与报价':'询档期与报价';
   const changePlace=fromProject&&new Set(matching(o.type).map(row=>row.city)).size>1?act('change-place','换地点'):'';
   const html='<article class="svc-dossier" data-svc-detail="'+esc(o.type)+'"><div class="svc-pass">'+gallery(c,o)+'<div class="svc-provider"><span>'+(o.published?'服务方':'示例服务方')+'</span><strong>'+esc(o.provider)+'</strong>'+changePlace+'</div></div>'+
    '<div class="svc-price svc-offer-price"><span><strong>'+esc(price)+'</strong></span>'+act('inquire',booking,'solid')+'</div>'+
    '<div class="svc-detail-spec"><div><small>'+esc(stay?'房型':transport?'用车规格':'服务安排')+'</small><strong>'+esc(o.duration)+'</strong></div><div><small>'+esc(stay?'入住地点':transport?'接送范围':'服务地点')+'</small><strong>'+esc(o.place)+'</strong></div></div>'+
    '<p class="svc-summary">'+esc(o.summary)+'</p><section class="svc-detail-includes"><h3>费用说明</h3>'+facts([['包含',o.includes],['另计',o.excludes]])+'</section>'+
-   '<div class="svc-actions">'+act('fav',fav?'已收藏':'收藏')+act('plan',plan?'管理行程安排':'加入行程安排')+'</div><p class="svc-help">'+esc(supplyRole(o))+(o.published?'。':'。此处为本机示例供给，影像含 AI 场景与分镜示意。')+'档期和最终费用由顾问核对后答复。</p></article>';
+   '<div class="svc-actions">'+act('fav',fav?'已收藏':'收藏')+act('plan',plan?'管理行程安排':'加入行程安排')+act('share','分享服务')+'</div><p class="svc-help">'+esc(supplyRole(o))+(o.published?'。':'。此处为本机示例供给，影像含 AI 场景与分镜示意。')+'档期和最终费用由顾问核对后答复。</p></article>';
   panel(c,'S02',o.title,o.title,o.city,html,h=>{wireGallery(h,c,o,restore,mediaIndex,false,i=>{mediaIndex=i});h.onclick=e=>{const key=e.target.closest('[data-svc-action]')?.dataset.svcAction;
    if(key==='change-place')destination(c,o.type,false,false,o.city);
    if(key==='inquire')requestForm(c,o,o.id==='custom-day'?'day':o.id==='custom-trip'?'full':fromPlace?'place':'single',restore);
    if(key==='plan')planForm(c,o,restore);
+   if(key==='share')RoamindShare.open({kind:'service',id:o.id,back:restore});
    if(key==='fav'&&save(c,d=>{d.favorites=fav?d.favorites.filter(id=>id!==o.id):[o.id,...d.favorites]})){restore();if(c.tab==='mine')c.refresh()}
   }},back);
  }
@@ -285,8 +287,7 @@ window.CommerceService=(()=>{
    const b=h.querySelector('[data-svc-action=remove]');if(b)b.onclick=()=>write(true);
   },back);
  }
- function startMode(c,mode){
-  const id=mode==='day'?'custom-day':'custom-trip';requestForm(c,itemBy(id)||{id,type:'custom',group:'custom',provider:'游心行程顾问',title:mode==='day'?'安排一天':'设计整段旅行',image:'svc-path'},mode);
+ function startMode(c,mode){return requireSignedIn(()=>window.AIJourney?.openDIY({prefill:mode==='day'?'帮我免费安排一天的行程，保留我已有的安排。':'帮我免费规划一趟多日旅行，并推荐适合的在地服务。'}));
  }
  const profiles={
   stay:[['specific','房型','双床或大床、希望的房间数'],['extra','入住偏好','安静、楼层或加床需求']],
@@ -325,7 +326,7 @@ window.CommerceService=(()=>{
    '<section data-step="2"><h3>核对定制需求</h3><div data-review-trip-fields></div><label data-advice-field hidden>采用的游心建议<textarea name="advice" maxlength="18000" rows="3">'+esc(d.advice||'')+'</textarea></label><button type="button" class="svc-btn" data-trip-ai>请游心建议交通衔接</button><p class="svc-help">游心提供换乘与时间建议。机票、火车票请在相应售票平台购买。</p></section>'+
    '<div class="mf-nav"><button type="button" class="svc-btn" data-prev>上一步</button><button type="button" class="svc-btn solid" data-next>下一步</button><button type="submit" class="svc-btn solid" data-svc-submit>提交定制需求</button></div></form>';
   let previousStep;
-  panel(c,'S03','行程定制',o.title,'all',body,h=>{
+  panel(c,'S03','行程 DIY',o.title,'all',body,h=>{
    const f=h.querySelector('form'),field=name=>f.elements.namedItem(name);
    let step=Math.max(0,Math.min(2,d.formStep||0));
    const read=()=>{const v=Object.fromEntries(new FormData(f));v.people=Number(v.people);v.details=new FormData(f).getAll('details');v.end=mode==='day'?v.date:v.end;return v};
@@ -341,7 +342,7 @@ window.CommerceService=(()=>{
    previousStep=()=>{if(step>0){show(step-1);storeDraft()}else (back||c.closeSheet)()};f.querySelector('[data-prev]').onclick=previousStep;f.querySelector('[data-next]').onclick=()=>{if(valid()){show(step+1);storeDraft()}};
    f.querySelector('[data-trip-ai]').onclick=()=>{storeDraft();if(typeof Client!=='undefined'&&Client.askTravel)Client.askTravel(TravelDiscovery.aiContext(read()),()=>customWizard(c,o,mode,back,record),text=>{s.drafts[key]={...s.drafts[key],advice:text};c.save();customWizard(c,o,mode,back,record)});else c.toast('请在应用或小程序打开游心，查询本次交通衔接。')};
    f.onsubmit=e=>{e.preventDefault();if(!valid())return;if(step<2){show(step+1);storeDraft();return}
-    const v=read(),r={...v,id:record?.id||uid(),offerId:o.id,mode,group:'custom',city:v.arrival,title:v.origin+' → '+v.arrival+' 定制行程',stage:'new',created:record?.created||Date.now()};
+    const v=read(),r={...v,id:record?.id||uid(),offerId:o.id,mode,group:'custom',city:v.arrival,title:v.origin+' → '+v.arrival+' 行程 DIY',stage:'new',created:record?.created||Date.now()};
     if(typeof Client!=='undefined'&&(!Client.demo||Client.origin)){Client.inquire(o,v,f.querySelector('[type=submit]'));return}
     if(save(c,st=>{st.requests=[r,...st.requests.filter(x=>x.id!==r.id)];delete st.drafts[key]}))customReceipt(c,r,back);
    };
@@ -532,6 +533,6 @@ window.CommerceService=(()=>{
   const o=itemBy(id);if(!o)return false;
   const c={...taskOptions(main),area:'service',tab:'browse',setTab:t=>switchTo('service',t,'all')};ctx=c;detail(c,o,back);return true;
  }
- return {axes,select,render,search,openItem,resetBrowse(){Object.assign(nav,{group:'all',mode:'catalog',mineGroup:'all',filter:'all'})}};
+ return {axes,select,render,search,openItem,catalog(){return offers.map(o=>({...o}))},resetBrowse(){Object.assign(nav,{group:'all',mode:'catalog',mineGroup:'all',filter:'all'})}};
 })();
 

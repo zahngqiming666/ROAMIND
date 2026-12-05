@@ -1,10 +1,11 @@
 import {showTourWorkspace} from './tour-workspace.js';
+import {showCatalogMaintenance,showCustomerMaintenance} from './catalog-maintenance.js';
 import {showFeaturedJournal} from './featured-journal.js';
 import {projectEditor,wireProjectPreview} from './project-editor.js';
 import {editCover} from './project-cover.js';
 const $=s=>document.querySelector(s);
 const esc=value=>String(value??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
-const views={tours:'旅行社线路',featured:'手机端精选手账',work:'业务工作台',profile:'项目资料',visit:'到访与核销',departure:'团期与名额',review:'服务反馈'};
+const views={maintenance:'资源维护',customers:'用户资料维护',tours:'精选路线',featured:'手机端精选手账',work:'业务工作台',profile:'项目资料',visit:'到访与核销',departure:'团期与名额',review:'服务反馈'};
 const kinds={task:'供应商待办',visit:'到访核销',departure:'团期',resource:'体验资源',review:'服务反馈',inquiry:'预约咨询',enrollment:'跟团报名'};
 const statuses={awaiting_response:'待回复',submitted:'已提交',open:'开放报名',closed:'已关闭',confirmed:'已确认',fulfilling:'履约中',completed:'已完成',cancelled:'已取消',reviewed:'已评价',pending_inquiry:'待询价',awaiting_supplier:'待供应商确认',bookable:'可申请预订',consultation:'可咨询',draft:'草稿',review:'待审核',returned:'已退回',published:'已发布',hidden:'已隐藏',processing:'处理中',agency_confirmed:'旅行社已确认',ordered:'已建单',active:'已核验',pending:'待核验',suspended:'已暂停',rejected:'已拒绝',unverified:'待核验',available:'可用',needs_info:'待补充'};
 const statusText=x=>x==='pending_tasks'?'待处理':statuses[x]||x;
@@ -64,6 +65,8 @@ async function init(){
  try{
   const data=await api('/desk/tenants');if(serial!==state.serial)return;state.me=data;
   document.querySelector('[data-view=featured]').hidden=!data.is_admin;
+  for(const view of ['maintenance','customers'])document.querySelector('[data-view='+view+']').hidden=!data.is_admin;
+  if(['maintenance','customers'].includes(state.view)&&!data.is_admin)state.view='work';
   let canTours=data.is_admin;
   if(data.staff&&!canTours){try{await api('/admin/tours');canTours=true}catch{} if(serial!==state.serial)return}
   document.querySelector('[data-view=tours]').hidden=!canTours;
@@ -90,13 +93,19 @@ async function load(){
  document.querySelectorAll('[data-view]').forEach(el=>{if(el.dataset.view===state.view)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
  document.body.dataset.view=state.view;
  $('#heading').textContent=views[state.view];$('#location').textContent=state.me?.items.find(t=>t.id===state.tenant)?.destination||'游心 · 地脉';
- if(!state.tenant&&!['featured','tours'].includes(state.view)){$('#content').innerHTML='<section class="empty"><h2>暂无已授权项目</h2><p>'+(state.me?.is_admin?'先登记企业，再核验资质和配置可供服务。':'获得项目成员授权后，即可在这里处理业务。')+'</p>'+(state.me?.is_admin?'<button class="primary" id="createTenant">登记企业</button>':'')+'</section>';$('#content').setAttribute('aria-busy','false');$('#createTenant')?.addEventListener('click',newSupplier);return}
+ if(!state.tenant&&!['featured','tours','maintenance','customers'].includes(state.view)){$('#content').innerHTML='<section class="empty"><h2>暂无已授权项目</h2><p>'+(state.me?.is_admin?'先登记企业，再核验资质和配置可供服务。':'获得项目成员授权后，即可在这里处理业务。')+'</p>'+(state.me?.is_admin?'<button class="primary" id="createTenant">登记企业</button>':'')+'</section>';$('#content').setAttribute('aria-busy','false');$('#createTenant')?.addEventListener('click',newSupplier);return}
  $('#content').setAttribute('aria-busy','true');
  try{
-  if(state.view==='tours'){
+  if(state.view==='maintenance'){
+   $('#location').textContent='游心 · 资源维护';
+   await showCatalogMaintenance($('#content'),{api,message,current:()=>serial===state.serial,openTour:id=>{state.tourFocus=id;state.view='tours';load()}});
+  }else if(state.view==='customers'){
+   $('#location').textContent='游心 · 用户资料与授权';
+   await showCustomerMaintenance($('#content'),{api,message,current:()=>serial===state.serial});
+  }else if(state.view==='tours'){
    $('#location').textContent='游心 · 旅行社渠道';
    const list=await api('/admin/tours');if(serial!==state.serial)return;
-   await showTourWorkspace($('#content'),{api,message,isAdmin:state.me.is_admin,current:()=>serial===state.serial},list);
+   await showTourWorkspace($('#content'),{api,message,isAdmin:state.me.is_admin,initialId:state.tourFocus,current:()=>serial===state.serial},list);
   }else if(state.view==='featured'){
    $('#location').textContent='游心 · 全平台内容';
    const data=await api('/desk/featured-journal');if(serial!==state.serial)return;

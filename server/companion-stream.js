@@ -4,6 +4,7 @@ import {domesticReadiness} from './domestic-model.js';
 import {providerEnv} from './companion.js';
 
 import {adviceContext, persona} from './travel-advice.js';
+import {prepareJourneyAdvice,finishJourneyAdvice} from './companion-journey.js';
 
 export async function* streamDeltas(stream,onUsage){
  const reader=stream.getReader(),decoder=new TextDecoder();let buffer='',received=0;
@@ -27,7 +28,7 @@ export async function reflectionStream(c,b,fetcher=fetch){
  const chat=await c.one('SELECT * FROM ai_conversations WHERE id=? AND customer_id=? AND expires_at>?',id,c.user.id,now());
  if(!chat)fail(404,'NOT_FOUND','会话不存在或已过期');
  if(!chat.model_consent)fail(403,'MODEL_CONSENT','请为本会话授权模型处理输入');
- const turn=str(c.request.headers.get('idempotency-key'),'发言标识',150),inputHash=await sha(JSON.stringify([id,message]));
+ const turn=str(c.request.headers.get('idempotency-key'),'发言标识',150),inputHash=await sha(JSON.stringify([id,message,bodyFingerprint(b)]));
  const headers={'content-type':'application/x-ndjson; charset=utf-8','cache-control':'no-store','x-accel-buffering':'no'};
  const previous=await c.one('SELECT t.*,m.content AS reply FROM companion_turns t LEFT JOIN ai_dialogue_messages m ON m.id=t.reply_id AND m.conversation_id=t.conversation_id WHERE t.customer_id=? AND t.turn_key=?',c.user.id,turn);
  if(previous){if(previous.input_hash!==inputHash)fail(409,'TURN_CHANGED','此发言标识已用于其他内容');if(previous.reply_id&&previous.reply!=null)return new Response(JSON.stringify({delta:previous.reply})+'\n'+JSON.stringify({done:true,replayed:true})+'\n',{headers});if(previous.started_at>Date.now()-90000)fail(409,'TURN_BUSY','该发言正在生成，请稍后重试');}
@@ -35,6 +36,7 @@ export async function reflectionStream(c,b,fetcher=fetch){
  if(!cfg.ready)fail(503,'MODEL_UNCONFIGURED','尚未配置可用的模型连接');
  const prior=await c.all("SELECT role,content FROM ai_dialogue_messages WHERE conversation_id=? AND mode IN ('reflection_input','reflection_model') ORDER BY created_at DESC,rowid DESC LIMIT 6",id);
  const context=await adviceContext(c,message,chat,JSON.parse(chat.slots||'{}'));
+ const journey=await prepareJourneyAdvice(c,b,message),usedPreferences=!!journey?.context&&Object.values(journey.context).some(v=>Array.isArray(v)?v.length:!!v);
  const q=cfg.provider==='qwen',base=q?(env.QWEN_BASE_URL||'https://dashscope.aliyuncs.com/compatible-mode/v1'):'https://api.deepseek.com';
  const cancel=new AbortController(),signal=AbortSignal.any([c.request.signal,cancel.signal,AbortSignal.timeout(45000)]);
  fetcher=typeof fetcher==='function'?fetcher:fetch;
@@ -44,7 +46,7 @@ export async function reflectionStream(c,b,fetcher=fetch){
  await reservation.commit();
  const release=()=>c.stmt('DELETE FROM companion_turns WHERE id=? AND reply_id IS NULL',lease).run();
  const meter=modelMeter(c,'reflection',cfg.provider);let receipt;try{receipt=await meter.admit();}catch(e){await release();throw e;}
- let upstream;try{upstream=await fetcher(base.replace(/\/$/,'')+'/chat/completions',{method:'POST',redirect:'error',signal,headers:{'content-type':'application/json',Authorization:'Bearer '+(q?env.DASHSCOPE_API_KEY:env.DEEPSEEK_API_KEY)},body:JSON.stringify({model:cfg.model,stream:true,stream_options:{include_usage:true},max_tokens:800,...(q?{enable_thinking:false}:{thinking:{type:'disabled'}}),messages:[{role:'system',content:persona},...prior.reverse(),...(context.length?[{role:'user',content:JSON.stringify({authorized_journey_summaries:context})}]:[]),{role:'user',content:message}]})});}catch{await release();fail(503,'MODEL_UNAVAILABLE','模型连接超时或不可用');}
+ let upstream;try{upstream=await fetcher(base.replace(/\/$/,'')+'/chat/completions',{method:'POST',redirect:'error',signal,headers:{'content-type':'application/json',Authorization:'Bearer '+(q?env.DASHSCOPE_API_KEY:env.DEEPSEEK_API_KEY)},body:JSON.stringify({model:cfg.model,stream:true,stream_options:{include_usage:true},max_tokens:journey?2400:800,...(q?{enable_thinking:false}:{thinking:{type:'disabled'}}),messages:[{role:'system',content:persona},...prior.reverse(),...(context.length?[{role:'user',content:JSON.stringify({authorized_journey_summaries:context})}]:[]),...(journey?[{role:'user',content:JSON.stringify(journey.input)}]:[]),{role:'user',content:message}]})});}catch{await release();fail(503,'MODEL_UNAVAILABLE','模型连接超时或不可用');}
  if(!upstream.ok||!upstream.body){await upstream.body?.cancel();await release();fail(502,'MODEL_REJECTED','模型服务返回 HTTP '+upstream.status);}
  const encode=data=>new TextEncoder().encode(JSON.stringify(data)+'\n');
  const output=new ReadableStream({
@@ -55,14 +57,17 @@ export async function reflectionStream(c,b,fetcher=fetch){
     tx.guard('SELECT customer_id=? AND model_consent=1 AND version=? AND expires_at>? FROM ai_conversations WHERE id=?',c.user.id,chat.version,now(),id);
     tx.guard('SELECT reply_id IS NULL FROM companion_turns WHERE id=?',lease);
     tx.insert('ai_dialogue_messages',{conversation_id:id,role:'user',content:message,mode:'reflection_input',sources:'[]'});
-    const saved=context.length?'这次建议参考了当时授权的行程摘要。需要时可按当前行程重新询问。':result;
-    const reply=tx.insert('ai_dialogue_messages',{conversation_id:id,role:'assistant',content:saved,mode:context.length?'contextual_advice':'reflection_model',sources:'[]'});
+    const privateContext=context.length||usedPreferences;
+    const saved=privateContext?'这次建议参考了当时授权的行程摘要。需要时可按当前行程重新询问。':result;
+    const reply=tx.insert('ai_dialogue_messages',{conversation_id:id,role:'assistant',content:saved,mode:privateContext?'contextual_advice':'reflection_model',sources:'[]'});
     tx.add('UPDATE companion_turns SET reply_id=? WHERE id=?',reply.id,lease);
     tx.update('ai_conversations',chat,{message_count:chat.message_count+1});tx.audit('ai.reflection_completed','ai_conversation',id);await tx.commit();
-    controller.enqueue(encode({done:true,provider:cfg.provider,used_journey_context:context.length>0}));controller.close();
+    controller.enqueue(encode({done:true,provider:cfg.provider,used_journey_context:!!privateContext,journey:finishJourneyAdvice(result,journey)}));controller.close();
    }catch{await release();if(!cancel.signal.aborted){try{controller.enqueue(encode({error:'生成中断或会话已变更，本轮未保存。'}));controller.close();}catch{}}}
   },cancel(){cancel.abort();}
  });
  return new Response(output,{headers});
 }
+
+function bodyFingerprint(body){return {journey_mode:body.journey_mode===true,catalogue:(Array.isArray(body.journey_catalog)?body.journey_catalog:[]).slice(0,16).map(x=>[x?.kind,x?.id]),preferences:body.authorized_preferences||null};}
 

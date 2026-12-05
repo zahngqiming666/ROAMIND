@@ -18,7 +18,7 @@ function setPageAddress(url,replace=false){
 }
 const sectionTrail=[],sectionPages=new Map();
 const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-let baseScreen={id:'M01',name:'最近片刻'},panelScreen=null,reviewing=null,options={},closing=null;
+let baseScreen={id:'M01',name:'最近片刻'},panelScreen=null,reviewing=null,options={},closing=null,sheetGeneration=0,closeGuard=null;
 let bookControl=null,lastArea='',lastGesture=null,reversing=false,moving=null;
 const surfaceMotions=new WeakMap();
 const keyFor=()=>[area,tab,trip].join('/');
@@ -108,7 +108,7 @@ function content(){
   const selected=trip==='all'?null:JourneyBooks.get(trip);
   if(selected){
    const browse=section=>{switchTo(section,'browse','all');window.planCatalogTarget=selected.id};
-   ItineraryView.mount(main,selected.id,{back:()=>enterPlan(),share:()=>JourneyShare.show(selected.id),
+   ItineraryView.mount(main,selected.id,{back:()=>enterPlan(),share:()=>window.RoamindShare?RoamindShare.open({kind:'journey',id:selected.id}):JourneyShare.show(selected.id),
     makeJournal:JourneyBooks.isPlanOnly(selected),journal:()=>{if(JourneyBooks.makeJournal(selected.id))enterBook(selected.id)},browseRoutes:()=>browse('tour'),browseServices:()=>browse('service')});
    markScreen('I02','每日行程安排','base');
   }else{
@@ -148,6 +148,7 @@ function taskOptions(host){
   markScreen:(id,name)=>markScreen(id,name,/^[TS]0[15]$/.test(id)?'base':undefined)};
 }
 function switchTo(a,t,g=a===area?trip:'all'){
+ if(guardEditor(()=>switchTo(a,t,g),'navigate'))return;
  const old=keyFor();if(old===[a,t,g].join('/'))return;
  if(!readingLocation&&(tab==='itinerary'||t==='itinerary')){
   const url=new URL(location.href);
@@ -205,6 +206,7 @@ function bindHorizontalBands(){
 bindHorizontalBands();
 lt('ltTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.view)switchTo(area,b.dataset.view,'all');else if(b.dataset.axis)selectMarket(b)};
 function selectSection(destination,remember=true){
+ if(guardEditor(()=>selectSection(destination,remember),'section'))return;
  if(!Object.hasOwn(routes,destination))return;
  if(destination===area){
   const firstTab=area==='memory'?'latest':'browse';
@@ -256,11 +258,11 @@ function syncRailControl(){
  const available=rail.childElementCount>0&&!main.querySelector('.rr-room,.it-plan,.pi-index');
  const visible=lt('liteApp').dataset.railHidden!=='true';
  const label=visible?'收起侧栏':'展开侧栏';
- railToggle.disabled=!available;
- railToggle.title=available?'游心 · '+label:'游心 ROAMIND';
+ railToggle.disabled=false;
+ railToggle.title='游心 · 账号、设置与侧栏';
  railToggle.setAttribute('aria-label',railToggle.title);
  if(available)railToggle.setAttribute('aria-expanded',String(visible));else railToggle.removeAttribute('aria-expanded');
- railToggle.querySelector('[data-rail-label]').textContent='开关侧栏';
+ railToggle.querySelector('[data-rail-label]').textContent='我的游心';
 }
 function showRail(visible,remember=true){
  const app=lt('liteApp');
@@ -271,7 +273,7 @@ function showRail(visible,remember=true){
 let railVisible=true;
 try{railVisible=localStorage.getItem(railPreference)!=='1'}catch{}
 showRail(railVisible,false);
-railToggle.onclick=()=>showRail(railToggle.getAttribute('aria-expanded')!=='true');
+railToggle.onclick=()=>window.RoamindAccount?RoamindAccount.open():showRail(railToggle.getAttribute('aria-expanded')!=='true');
 const railObserver=new MutationObserver(syncRailControl);
 railObserver.observe(rail,{childList:true});railObserver.observe(main,{childList:true});
 let railStart=null,ignoreRailClick=0;
@@ -327,6 +329,7 @@ function restoreSheetPosition(state){
  paper.scrollTop=state.scroll;
 }
 function openSheet(title,html,ready,opts={}){
+ sheetGeneration++;closeGuard=null;
  const first=!panel.open,update=!first&&opts?.update===true,position=update?sheetPosition():null,previous=first?null:panel.getBoundingClientRect();cancelClose();
  surfaceMotions.get(panel)?.cancel();surfaceMotions.get(paper)?.cancel();
  panel.style.minHeight=update?'min('+previous.height+'px,var(--usable-height,100dvh))':'';
@@ -338,14 +341,35 @@ function openSheet(title,html,ready,opts={}){
  ready?.(paper);window.RefFlows?.decorate?.(paper);if(window.AndroidClient&&typeof Client!=='undefined')Client.prepareForms?.(paper);
  if(update)restoreSheetPosition(position);else enterSurface(panel.dataset.kind,backward,first,previous);
 }
-function closeSheet(){
- if(!panel.open||closing||options.beforeClose?.()===false)return;
- panel.dataset.closing='true';
- const finish=()=>{closing=null;if(!panel.open)return;panel.close();delete panel.dataset.closing;panel.style.minHeight='';const reset=options.onClose;options={};panelScreen=null;paper.replaceChildren();markScreen(baseScreen.id,baseScreen.name,'base');reset?.();returnFocus(previousFocus)};
- const a=animate(panel,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(18px)'}],140);
- if(!a){finish();return}closing=a;a.onfinish=finish;
+function closeSheet(reason='close'){
+ if(!panel.open||closing)return Promise.resolve(false);
+ if(closeGuard)return closeGuard;
+ const generation=sheetGeneration,current=options;
+ const finish=()=>{closing=null;if(!panel.open||generation!==sheetGeneration)return;panel.close();delete panel.dataset.closing;panel.style.minHeight='';const reset=current.onClose;options={};panelScreen=null;paper.replaceChildren();markScreen(baseScreen.id,baseScreen.name,'base');reset?.();returnFocus(previousFocus)};
+ const perform=allowed=>{
+  if(allowed===false||generation!==sheetGeneration||!panel.open)return false;
+  panel.dataset.closing='true';
+  const a=animate(panel,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(18px)'}],140);
+  if(!a){finish();return true}closing=a;return new Promise(resolve=>{a.onfinish=()=>{finish();resolve(true)};a.oncancel=()=>resolve(false)});
+ };
+ try{
+  const permitted=current.beforeClose?.(reason);
+  if(permitted&&typeof permitted.then==='function'){
+   const pending=Promise.resolve(permitted).then(perform).catch(e=>{toast(e.message||'请先处理未保存的修改');return false}).finally(()=>{if(closeGuard===pending)closeGuard=null});
+   closeGuard=pending;return pending;
+  }
+  return Promise.resolve(perform(permitted));
+ }catch(e){toast(e.message||'请先处理未保存的修改');return Promise.resolve(false)}
+}
+let leavingEditor=false;
+function guardEditor(action,reason){
+ if(leavingEditor)return true;if(!window.RoamindEditorGuard?.active)return false;
+ const editingPanel=panel.open&&(paper.matches('.jr-studio-editor')||!!paper.querySelector('.jr-studio-editor')),generation=sheetGeneration;
+ leavingEditor=true;Promise.resolve(RoamindEditorGuard.requestLeave(reason)).then(async ok=>{if(ok&&editingPanel&&generation!==sheetGeneration)return;if(ok&&reason!=='back'&&editingPanel)await closeSheet(reason);leavingEditor=false;if(ok)action()}).catch(e=>toast(e.message)).finally(()=>{leavingEditor=false});return true;
 }
 function stepBack(){
+ if(window.RoamindAccount&&!RoamindAccount.authenticated){if(panel.open){closeSheet('back');return true}return false}
+ if(guardEditor(stepBack,'back'))return true;
  if(lt('sourceDialog').open){lt('sourceDialog').close();return true}
  if(review.open){review.close();return true}
  if(window.JournalStorage?.isOpen()){JournalStorage.close();return true}
@@ -445,8 +469,8 @@ function paintHomePlace(){
 const homeSettings=document.createElement('button');
 homeSettings.type='button';homeSettings.id='homeSettings';homeSettings.setAttribute('aria-label','设置');homeSettings.title='设置 · 本机与云同步';
 homeSettings.innerHTML='<span class="hp-sliders" aria-hidden="true"><i></i><i></i><i></i></span>';
-lt('scopeSearch').parentElement.append(homeSettings);
-homeSettings.onclick=()=>window.JournalStorage?.settings();
+// Account settings live under the brand menu, keeping the compact header clear.
+homeSettings.onclick=()=>window.RoamindAccount?.settings();
 lt('homePlace').onclick=()=>PlacePicker.open({mode:'home'});
 window.PlacePicker?.subscribe(paintHomePlace);paintHomePlace();
 lt('ltBrand').src=mediaArt.brand;
@@ -492,3 +516,5 @@ function restoreLocation(){
 }
 window.addEventListener('hashchange',restoreLocation);
 window.addEventListener('popstate',restoreLocation);
+
+window.RoamindAccount?.ready();

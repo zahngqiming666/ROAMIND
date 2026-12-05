@@ -44,6 +44,41 @@ final class DeviceCompanion {
     private static String readBounded(InputStream stream,int limit)throws Exception{
         try(Reader r=new InputStreamReader(stream,StandardCharsets.UTF_8)){char[] buf=new char[1024];StringBuilder s=new StringBuilder();int n;while((n=r.read(buf))>=0){if(s.length()+n>limit)throw new IOException("响应过长");s.append(buf,0,n);}return s.toString();}
     }
+    private static JSONArray strings(JSONArray source,int count,int length){
+        JSONArray result=new JSONArray();if(source==null)return result;
+        for(int i=0;i<Math.min(count,source.length());i++){
+            Object raw=source.opt(i);if(!(raw instanceof String))continue;
+            String s=((String)raw).trim().replaceAll("[\\r\\n]"," ").replaceAll("[\\w.+-]+@[\\w.-]+|\\d{6,}","");
+            if(!s.isEmpty()&&s.length()<=length)result.put(s);
+        }return result;
+    }
+    private static JSONArray journeyCatalogue(JSONArray source)throws Exception{
+        JSONArray result=new JSONArray();if(source==null)return result;
+        for(int i=0;i<Math.min(12,source.length());i++){
+            JSONObject p=source.optJSONObject(i);if(p==null)continue;
+            String kind=p.optString("kind"),id=p.optString("id");
+            if(!(kind.equals("service")||kind.equals("tour"))||!id.matches("[a-zA-Z0-9_-]{1,160}"))continue;
+            JSONObject item=obj("kind",kind,"id",id);
+            for(String field:new String[]{"title","destination","category","duration","description"}){
+                String value=p.optString(field,"");if(value.length()>160)value=value.substring(0,160);item.put(field,value);
+            }
+            item.put("places",strings(p.optJSONArray("places"),12,64));item.put("tags",strings(p.optJSONArray("tags"),8,64));
+            if(p.optBoolean("sample"))item.put("sample",true);result.put(item);
+        }return result;
+    }
+    private static JSONObject journeyPreferences(JSONObject source)throws Exception{
+        JSONObject result=new JSONObject();if(source==null)return result;
+        for(String field:new String[]{"visited_places","saved_places","interests"}){
+            JSONArray values=strings(source.optJSONArray(field),12,64);if(values.length()>0)result.put(field,values);
+        }
+        JSONArray refs=source.optJSONArray("visited_refs"),valid=new JSONArray();
+        if(refs!=null)for(int i=0;i<Math.min(30,refs.length());i++){
+            String ref=refs.optString(i);if(ref.matches("(?:service|tour):[a-zA-Z0-9_-]{1,160}"))valid.put(ref);
+        }
+        if(valid.length()>0)result.put("visited_refs",valid);
+        String place=source.optString("location_hint","").trim();if(!place.isEmpty()&&place.length()<=64)result.put("location_hint",place);
+        return result;
+    }
     JSONObject generate(String scope, JSONObject input, boolean test, CompanionTransport.Delta delta)throws Exception{
         JSONObject cfg=saved(scope);String secret=cfg.optString("sealed");
         if(secret.isEmpty())throw new IOException("请先在本机直连设置里保存 API Key");
@@ -69,9 +104,17 @@ final class DeviceCompanion {
                 }
                 if(limited.length()>0){msgs.put(obj("role","user","content",obj("authorized_saved_destinations",limited).toString()));used=true;}
             }
+            if(input.optBoolean("journey_mode")){
+                JSONObject proposal=obj("catalogue",journeyCatalogue(input.optJSONArray("journey_catalog")));
+                if(cfg.optBoolean("memory_consent")){
+                    JSONObject preferences=journeyPreferences(input.optJSONObject("authorized_preferences"));
+                    if(preferences.length()>0){proposal.put("authorized_preferences",preferences);used=true;}
+                }
+                msgs.put(obj("role","user","content",proposal.toString()));
+            }
             msgs.put(obj("role","user","content",question));
         }
-        JSONObject body=obj("model",cfg.getString("model"),"messages",msgs,"stream",!test,"max_tokens",test?32:800);
+        JSONObject body=obj("model",cfg.getString("model"),"messages",msgs,"stream",!test,"max_tokens",test?32:input.optBoolean("journey_mode")?2400:800);
         if(qwen)body.put("enable_thinking",false);else body.put("thinking",obj("type","disabled"));
         HttpsURLConnection c=(HttpsURLConnection)new URL(url).openConnection();active=c;
         try{

@@ -119,5 +119,5 @@ export async function showTourWorkspace(host,ctx,list){
    const refreshed=await api('/admin/tours');if(!ctx.current())return;products=refreshed.items;dirty=false;await open(next,true);message('已保存 · '+(statusName[current.status]||'线路更新'));
   }catch(err){message(err.message)}finally{busy=false;if(ctx.current())drawEditor()}
  }
- drawList();if(products[0])await open(products[0].id,true);else create();
+ drawList();const initial=products.find(x=>x.id===ctx.initialId)||products[0];if(initial)await open(initial.id,true);else create();
 }

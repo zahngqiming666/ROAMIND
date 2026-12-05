@@ -155,13 +155,16 @@ public final class ClientActivity extends Activity {
     private final class Bridge {
         @JavascriptInterface public void stopAdvice(){if(generation==epoch){companion.stop();deviceCompanion.stop();}}
         final int generation;Bridge(int n){generation=n;}
-        @JavascriptInterface public String profile(){return obj("base",base,"name",name,"signed",!token.isEmpty(),"demo",demo,"fixed",fixed).toString();}
+        @JavascriptInterface public String profile(){return obj("base",base,"name",name,"signed",!token.isEmpty(),"demo",demo,"demoSigned",demo&&prefs.getBoolean("demo_signed",false),"fixed",fixed).toString();}
         @JavascriptInterface public void ready(){runOnUiThread(()->{if(generation==epoch){ready=true;dispatchIncoming();}});}
         @JavascriptInterface public void reloadProfile(){runOnUiThread(()->{if(generation==epoch)mount();});}
         @JavascriptInterface public void request(String id,String action,String args){
             if(!id.matches("[0-9]{1,12}")||generation!=epoch)return;
             (action.startsWith("moment-")?mediaIo:io).execute(()->{try{
                 if(generation!=epoch)return;JSONArray a=new JSONArray(args);Object result;
+                boolean signedIn=!token.isEmpty()||(demo&&prefs.getBoolean("demo_signed",false));
+                boolean bootstrap=action.equals("login")||action.equals("register")||action.equals("demo-login")||action.equals("logout")||action.equals("credit-link")||action.equals("api")&&a.optJSONObject(1)==null;
+                if(!signedIn&&!bootstrap)throw new IOException("请先登录游心，已有资料仍保存在本机");
                 if(action.equals("device-model")){
                     if(!demo)throw new IOException("本机直连只在个人演示版提供");
                     String kind=a.getString(0);JSONObject data=a.optJSONObject(1);if(data==null)data=new JSONObject();
@@ -219,17 +222,38 @@ public final class ClientActivity extends Activity {
                 }else if(action.equals("share")){
                     String link=a.getString(0);if(base.isEmpty()||!link.startsWith(base+"/s/")||!link.substring((base+"/s/").length()).matches("[a-zA-Z0-9_-]{6,200}"))throw new IOException("分享地址无效");
                     Intent send=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,link);runOnUiThread(()->startActivity(Intent.createChooser(send,"分享旅行手账")));result=true;
+                }else if(action.equals("demo-login")){
+                    if(!demo)throw new IOException("当前不是演示模式");
+                    if(!prefs.edit().putBoolean("demo_signed",true).commit())throw new IOException("登录状态未能保存");result=true;
+                }else if(action.equals("copy-text")){
+                    String text=a.getString(0);if(text.isEmpty()||text.length()>64000)throw new IOException("复制内容过长");
+                    runOnUiThread(()->{try{((ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("游心分享",text));respond(generation,id,true,true);}catch(Exception e){respond(generation,id,false,"当前无法复制，请使用分享文件");}});return;
+                }else if(action.equals("share-text")){
+                    String text=a.getString(0);if(text.isEmpty()||text.length()>64000)throw new IOException("分享内容过长");
+                    Intent send=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,text);
+                    runOnUiThread(()->{try{startActivity(Intent.createChooser(send,"分享游心"));respond(generation,id,true,true);}catch(Exception e){respond(generation,id,false,"没有可接收分享的应用");}});return;
+                }else if(action.equals("open-external")){
+                    Uri u=Uri.parse(a.getString(0));if(!"https".equals(u.getScheme())||u.getHost()==null||u.getUserInfo()!=null)throw new IOException("链接格式无效");
+                    runOnUiThread(()->{try{startActivity(new Intent(Intent.ACTION_VIEW,u));respond(generation,id,true,true);}catch(Exception e){respond(generation,id,false,"当前设备无法打开链接");}});return;
+                }else if(action.equals("reminder-apps")){
+                    JSONArray apps=new JSONArray();for(String pkg:reminderPackages()){try{getPackageManager().getPackageInfo(pkg,0);apps.put(obj("package",pkg,"name",pkg.equals("com.banleme.app")?"办了么":pkg.endsWith("preview")?"办了么预览版":"办了么个人版"));}catch(PackageManager.NameNotFoundException ignored){}}result=apps;
+                }else if(action.equals("reminder-send")){
+                    String text=a.getString(0),pkg=a.optString(1);if(!Arrays.asList(reminderPackages()).contains(pkg)||text.length()>24000||!text.matches("bangtask:v1:[A-Za-z0-9_-]+"))throw new IOException("提醒导入内容无效");
+                    JSONObject task=new JSONObject(new String(android.util.Base64.decode(text.substring(12),android.util.Base64.URL_SAFE|android.util.Base64.NO_WRAP|android.util.Base64.NO_PADDING),StandardCharsets.UTF_8));
+                    if(task.optInt("v")!=1||task.optString("title").isEmpty()||task.optString("title").length()>120||task.optLong("due")<=0)throw new IOException("提醒需要有效的标题与时间");
+                    Intent send=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,text).setPackage(pkg);
+                    runOnUiThread(()->{try{startActivity(send);respond(generation,id,true,obj("opened",true));}catch(Exception e){respond(generation,id,false,"未能打开办了么，请检查是否安装或导出日历文件");}});return;
                 }else if(action.equals("login")||action.equals("register")){
                     String endpoint=Gateway.normalize(a.getString(0));if(fixed&&!endpoint.equals(provisioned()))throw new IOException("请选择配置的服务地址");
                     JSONObject login=new Gateway(endpoint,"").call(action.equals("register")?"/auth/register":"/auth/login","POST",obj("username",a.getString(1),"password",a.getString(2)),null),user=login.getJSONObject("customer");
                     prefs.edit().putString("base",endpoint).putString("session",Session.seal(login.getString("token"))).putString("owner",user.getString("id")).putString("name",a.getString(1)).commit();result=true;
                 }else if(action.equals("logout")){
                     if(!token.isEmpty())new Gateway(base,token).call("/auth/logout","POST",obj(),null);
-                    prefs.edit().remove("session").remove("owner").remove("name").commit();result=true;
+                    prefs.edit().remove("session").remove("owner").remove("name").remove("demo_signed").commit();result=true;
                 }else if(action.equals("moment-start")){
                     String filename=a.getString(0),mime=a.getString(1);
                     if(momentExports.size()>=32||filename.isEmpty()||filename.length()>120||filename.contains("/")||filename.contains("\\")||java.util.regex.Pattern.compile("[\\p{Cntrl}]").matcher(filename).find()||!filename.matches(".+\\.[a-zA-Z0-9]{1,12}"))throw new IOException("导出文件名无效");
-                    if(!mime.matches("(?:image|audio|video)/[a-z0-9][a-z0-9.+-]{0,79}"))throw new IOException("暂不支持这份原文件的格式");
+                    if(!mime.matches("(?:(?:image|audio|video)/[a-z0-9][a-z0-9.+-]{0,79}|text/(?:calendar|html|plain)|application/json)"))throw new IOException("暂不支持这份原文件的格式");
                     String key=UUID.randomUUID().toString();File dir=new File(new File(getCacheDir(),"moment-shares"),key);
                     if(!dir.mkdirs())throw new IOException("没有足够空间整理原文件");File f=new File(dir,filename);
                     if(!f.createNewFile())throw new IOException("未能准备原文件");try(FileOutputStream type=new FileOutputStream(new File(dir,".type"))){type.write(mime.getBytes(StandardCharsets.UTF_8));}momentExports.put(key,f);momentMimes.put(key,mime);result=key;
@@ -315,9 +339,12 @@ public final class ClientActivity extends Activity {
         try{copyBackup(source,item);ContentValues ready=new ContentValues();ready.put(android.provider.MediaStore.MediaColumns.IS_PENDING,0);if(getContentResolver().update(item,ready,null,null)<1)throw new IOException("相册保存尚未完成");}
         catch(Exception error){try{getContentResolver().delete(item,null,null);}catch(Exception ignored){}throw new IOException("未能保存到相册，请检查可用空间",error);}
     }
-    private Uri readIntent(Intent i){if(i==null)return null;String text=Intent.ACTION_SEND.equals(i.getAction())?i.getStringExtra(Intent.EXTRA_TEXT):null;return text==null?i.getData():Uri.parse(text.trim());}
+    private String[] reminderPackages(){return new String[]{"com.banleme.app","com.banleme.personal.circles","com.banleme.app.preview"};}
+    private Uri readIntent(Intent i){if(i==null)return null;String text=Intent.ACTION_SEND.equals(i.getAction())?i.getStringExtra(Intent.EXTRA_TEXT):null;if(text!=null){if(text.length()>65000)return null;java.util.regex.Matcher match=java.util.regex.Pattern.compile("roamind://(?:share|open)\\?[^\\s]+|https://[^\\s]+").matcher(text);return match.find()?Uri.parse(match.group()):null;}return i.getData();}
     @Override protected void onNewIntent(Intent i){super.onNewIntent(i);setIntent(i);incoming=readIntent(i);dispatchIncoming();}
-    private void dispatchIncoming(){if(!ready||incoming==null)return;Uri u=incoming;incoming=null;String rev=u.isHierarchical()?u.getQueryParameter("revision"):null;if(!base.isEmpty()&&u.toString().startsWith(base+"/")){
+    private void dispatchIncoming(){if(!ready||incoming==null)return;Uri u=incoming;incoming=null;
+        if("roamind".equals(u.getScheme())&&("share".equals(u.getHost())||"open".equals(u.getHost()))&&u.toString().length()<=64000){web.evaluateJavascript("dispatchEvent(new CustomEvent('roamind:incoming',{detail:{url:"+JSONObject.quote(u.toString())+"}}))",null);return;}
+        String rev=u.isHierarchical()?u.getQueryParameter("revision"):null;if(!base.isEmpty()&&u.toString().startsWith(base+"/")){
         if(rev!=null&&rev.matches("[0-9]{1,10}"))web.evaluateJavascript("dispatchEvent(new CustomEvent('roamind:shared',{detail:{revision:"+JSONObject.quote(rev)+"}}))",null);
         else if(u.getPath()!=null&&u.getPath().matches("/s/[a-zA-Z0-9_-]{6,200}/?"))web.evaluateJavascript("Client.openLink("+JSONObject.quote(u.getPath().split("/")[2])+")",null);
     }}

@@ -2,13 +2,13 @@ const YouXin = (() => {
   const modelNames = {qwen:'qwen-plus',deepseek:'deepseek-flash'};
   const api = (method,path,data) => Client.aiRequest(method,path,data??null);
   let conversation='',consent=false,messages=[],draft='',turn='',retry=null,localSearch=null;
-  let applyTravel=null,travelRevision=0;
+  let applyTravel=null,travelRevision=0,diyMode=false;
   let greeting=YouXinData.welcome(),active=null,localMode=null,returnTo=null;
   let roomEpoch=0,disposeRoom=null,consentTask=Promise.resolve();
   const deviceChats=new Map();
   const direct=()=>Client.demo&&(localMode??!Client.signed);
   function resetChat(){conversation='';consent=false;messages=[];retry=null;greeting=YouXinData.welcome();}
-  function selectMode(on,back){if(direct()!==on){stop();resetChat();}localMode=on;settings(back);}
+  function selectMode(on,back){if(direct()!==on){stop();resetChat();window.AIJourney?.setMemoryConsent(false);}localMode=on;settings(back);}
   const fields = host => host.querySelector('form').elements;
   const button = (label,action) => {const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=action;return b;};
   function line(host,text,kind){const p=document.createElement('p');p.className=kind||'';p.textContent=text;host.append(p);return p;}
@@ -21,12 +21,14 @@ const YouXin = (() => {
   function open(options={}){
     leaveRoom();
     if(Object.hasOwn(options,'apply')){applyTravel=options.apply;travelRevision++;}
-    if(options.localSearch){applyTravel=null;localSearch=options.localSearch;returnTo=null;}
+    if(Object.hasOwn(options,'diy'))diyMode=options.diy===true;
+    if(options.localSearch){applyTravel=null;localSearch=options.localSearch;returnTo=null;diyMode=false;}
     if('back' in options){returnTo=options.back;messages=messages.map(m=>({...m,forTravel:false}));}
     if(options.prefill)draft=options.prefill;
+    if(options.example&&window.AIJourney){const proposal=AIJourney.example();messages.push({role:'assistant',text:proposal.text,proposal,demo:true});}
     const epoch=roomEpoch;
-    openSheet('和游心聊聊','<section class="client-form yx-room yx-chat">'+
-      '<header class="yx-tools"><div class="yx-presence"><img src="/art/ai.webp" width="40" height="40" alt=""><div><strong>游心</strong><small>旅途的事，慢慢说</small></div></div><nav aria-label="对话管理"><button type="button" data-history>历史</button><button type="button" data-settings aria-label="模型与记忆设置">设置</button></nav></header>'+
+    openSheet(diyMode?'行程 DIY':'和游心聊聊','<section class="client-form yx-room yx-chat">'+
+      '<header class="yx-tools"><div class="yx-presence"><img src="/art/ai.webp" width="40" height="40" alt=""><div><strong>游心</strong><small>'+(diyMode?'免费规划，陪你安排下一程':'旅途的事，慢慢说')+'</small></div></div><nav aria-label="对话管理"><button type="button" data-history>历史</button><button type="button" data-settings aria-label="模型与记忆设置">设置</button></nav></header>'+
       '<div class="yx-conversation"><div class="yx-scroll" tabindex="0" aria-label="聊天记录"><div class="yx-thread" role="log" aria-label="与游心的对话" aria-live="polite" aria-relevant="additions"></div><details class="yx-topics"><summary>聊点什么</summary><div class="yx-seeds"></div><div class="yx-stories"></div></details></div><button type="button" class="yx-latest" hidden>回到最新</button></div>'+
       '<form class="yx-composer"><div class="yx-compose-line"><label><span class="yx-sr">和游心说说</span><textarea rows="1" maxlength="1800" required placeholder="想去哪里，或想说说今天？" enterkeyhint="enter"></textarea></label><button class="yx-send" type="submit" disabled>发送</button><button class="yx-stop" data-stop type="button" hidden>停止</button></div><label class="yx-check"><input name="consent" type="checkbox">允许模型处理本次提问</label><small class="yx-status" role="status"></small></form></section>',h=>{
       const room=h.querySelector('.yx-chat'),scroll=h.querySelector('.yx-scroll'),thread=h.querySelector('.yx-thread'),topics=h.querySelector('.yx-topics'),seeds=h.querySelector('.yx-seeds'),stories=h.querySelector('.yx-stories');
@@ -67,10 +69,11 @@ const YouXin = (() => {
         return {row,body,node};
       }
       function finishMessage(view,m){
-        view.node.classList.remove('yx-thinking');view.node.textContent=m.text;
+        view.node.classList.remove('yx-thinking');view.node.textContent=window.AIJourney?AIJourney.visible(m.raw||m.text):m.text;
         if(m.role!=='assistant')return;
+        if(window.AIJourney)AIJourney.decorate(view.body,m,{alive,exit:leaveRoom,back:()=>open(),changed:()=>follow()});
         const actions=document.createElement('div');actions.className='yx-links';
-        if(applyTravel&&m.forTravel===travelRevision)actions.append(button('采用到定制草稿',()=>{const apply=applyTravel;applyTravel=null;returnTo=null;leaveRoom();apply(m.text);}));
+        if(applyTravel&&m.forTravel===travelRevision)actions.append(button('采用到 DIY 草稿',()=>{const apply=applyTravel;applyTravel=null;returnTo=null;leaveRoom();apply(m.text);}));
         actions.append(button('复制',async()=>{try{await navigator.clipboard.writeText(m.text);notice('这段话已复制。');}catch{notice('长按回复文字即可复制。');}}));
         for(const source of m.sources||[])if(source.type==='moment')actions.append(button('打开原始片刻',async()=>{
           try{
@@ -85,10 +88,12 @@ const YouXin = (() => {
       function fillTopic(text){heldInputHeight=0;input.value=text;draft=text;topics.open=false;fitInput();syncInput();input.focus();}
       const journal=button('把这一程做成手账',chooseJournal);journal.dataset.journalStart='';
       seeds.append(button('想安排下一程',()=>fillTopic('想找个地方慢慢走走，你能陪我一起想想吗？')),button('回看走过的路',()=>fillTopic('参考我以前的行程，推荐下一次出发')),journal);
+      if(window.AIJourney)seeds.append(button('免费做行程 DIY',()=>{leaveRoom();AIJourney.openDIY({back:()=>open()});}));
       if(localSearch)seeds.append(button('查找本机片刻',()=>{leaveRoom();localSearch();}));
       if(Client.demo){
         line(stories,'预置旅行故事 · 离线可读','yx-origin');
         for(const story of YouXinData.stories)stories.append(button(story.title,()=>showStory(story)));
+        if(window.AIJourney)stories.append(button('看预置 DIY · 离线演示',()=>{const proposal=AIJourney.example(),m={role:'assistant',text:proposal.text,proposal,demo:true};messages.push(m);finishMessage(messageRow(m),m);topics.open=false;notice('预置演示，没有调用模型。保存后仍是待出发草稿。');follow(true);}));
       }
       topics.open=!messages.length&&!draft;
       input.value=draft;fitInput();f.elements.consent.checked=consent;
@@ -110,6 +115,7 @@ const YouXin = (() => {
         const initial=statusRevision;
         Client.deviceModel('settings').then(value=>{
           if(!alive())return;
+          window.AIJourney?.setMemoryConsent(value.memory_consent);
           if(!value.has_key){h.querySelector('[data-settings]').textContent='连接';if(statusRevision===initial&&!busy)notice('先连接模型，或读一段离线旅行故事。');}
         }).catch(()=>{});
       }
@@ -134,7 +140,7 @@ const YouXin = (() => {
         const up=messageRow({role:'user',text:message}),out=messageRow({role:'assistant',text:''},true);
         let received='';
         active={id:requestId,node:out.node,append:chunk=>{
-          if(!current())return;received+=chunk;out.node.classList.remove('yx-thinking');out.node.textContent=received;follow();
+          if(!current())return;received+=chunk;out.node.classList.remove('yx-thinking');out.node.textContent=window.AIJourney?AIJourney.visible(received,true)||'正在整理行程卡片…':received;follow();
         },cancel:silent=>{
           up.row.remove();out.row.remove();
           if(alive()){busy=false;input.value=message;draft=message;retry=null;fitInput();syncInput();if(!silent)notice('已停止。你的话还在输入框里，可以改一改再发。');}
@@ -150,14 +156,14 @@ const YouXin = (() => {
           const lookup=/帮我找|找回|我以前录|找上次|退款|订单状态/.test(message),stream=consent&&(!lookup||device);
           let m;
           if(stream){
-            const wantsAdvice=/推荐|怎么安排|如何安排|交通衔接|交通方式|下一程|规划|换乘/.test(message);
-            const destinations=device&&wantsAdvice?[...new Set(JourneyBooks.list().filter(b=>!['dianxi','snow','shaxi'].includes(b.id)).flatMap(b=>b.destinations||[]))].sort((a,b)=>Number(message.includes(b))-Number(message.includes(a))).slice(0,3):[];
-            const result=device?await Client.deviceModel('generate',{message,consent,history:messages.filter(m=>!m.contextual).slice(-6),destinations},requestId):await Client.aiStream({conversation_id:conversation,message},requestId);
+            const prepared=window.AIJourney?await AIJourney.prepare(message,{device,force:diyMode}):null;if(!current())return;
+            if(prepared)notice(prepared.notice||'目录已核对，正在和游心安排下一程…');
+            const result=device?await Client.deviceModel('generate',{message,consent,history:messages.filter(m=>!m.contextual&&!m.demo).slice(-6).map(m=>({role:m.role,text:m.text})),...(prepared?.request||{})},requestId):await Client.aiStream({conversation_id:conversation,message,...(prepared?.request||{})},requestId);
             if(!current())return;
             if(!received.trim())throw Error('这次没有收到完整回复');
             const name=result.provider==='deepseek'?'DeepSeek':result.provider==='qwen'?'通义千问':'游心';
             notice(name+' 已回复'+(result.used_journey_context?' · 已参考授权行程':''));
-            m={text:received,role:'assistant',contextual:result.used_journey_context};
+            m={raw:received,text:window.AIJourney?AIJourney.visible(received):received,role:'assistant',contextual:result.used_journey_context,proposal:window.AIJourney?AIJourney.complete(received,prepared,result):null};
           }else{
             notice('正在查找你授权的资料…');
             const r=await api('POST','/ai/dialogue',{conversation_id:conversation,message});if(!current())return;
@@ -194,7 +200,7 @@ const YouXin = (() => {
   }
   function settings(back=()=>open()){
     leaveRoom();const epoch=roomEpoch;
-    openSheet('模型与记忆','<form class="client-form yx-config"><div data-modes></div><p data-location></p><label>模型服务<select name="provider"><option value="deepseek">DeepSeek</option><option value="qwen">通义千问 · 北京</option></select></label><label>API Key<input name="secret" type="password" maxlength="512" autocomplete="new-password"></label><details><summary>模型选项</summary><label>模型名称<input name="model" maxlength="100"></label></details><label class="yx-check"><input type="checkbox" name="memory">允许游心参考自己的行程与目的地</label><button type="submit" data-save disabled>保存设置</button><button type="button" data-test disabled>测试连接</button><div class="yx-remove-slot"><button type="button" data-remove hidden>移除密钥</button></div><div class="yx-load-row"><small class="ui-status" role="status"></small><button type="button" data-reload hidden>重试读取</button></div></form>',h=>{
+    openSheet('模型与记忆','<form class="client-form yx-config"><div data-modes></div><p data-location></p><label>模型服务<select name="provider"><option value="deepseek">DeepSeek</option><option value="qwen">通义千问 · 北京</option></select></label><label>API Key<input name="secret" type="password" maxlength="512" autocomplete="new-password"></label><details><summary>模型选项</summary><label>模型名称<input name="model" maxlength="100"></label></details><label class="yx-check"><input type="checkbox" name="memory">允许参考自己的行程、记录偏好与当前选中的城市（只发送摘要，不含坐标）</label><button type="submit" data-save disabled>保存设置</button><button type="button" data-test disabled>测试连接</button><div class="yx-remove-slot"><button type="button" data-remove hidden>移除密钥</button></div><div class="yx-load-row"><small class="ui-status" role="status"></small><button type="button" data-reload hidden>重试读取</button></div></form>',h=>{
       const f=h.querySelector('form'),inputs=fields(h),notice=h.querySelector('[role=status]'),test=h.querySelector('[data-test]'),remove=h.querySelector('[data-remove]'),reload=h.querySelector('[data-reload]');
       const alive=()=>epoch===roomEpoch&&f.isConnected,device=direct(),location=h.querySelector('[data-location]');
       location.textContent=device?'本机直连 · 无需登录。密钥由 Android Keystore 加密，模型请求从手机直接发往所选供应商。':'账号网关 · 密钥加密保存在已连接的游心服务器。';
@@ -203,7 +209,7 @@ const YouXin = (() => {
       const save=v=>device?Client.deviceModel('save',v):api('PUT','/companion/settings',v);
       const submit=f.querySelector('[data-save]');let stored,changed=false,busy=false,loading=false;
       function sync(){const locked=busy||loading;for(const key of ['provider','secret','model','memory'])inputs[key].disabled=locked||!stored;submit.disabled=locked||!stored;test.disabled=locked||!stored||changed||(device&&!stored.has_key);remove.disabled=locked;remove.hidden=!stored?.has_key;reload.disabled=locked;f.setAttribute('aria-busy',String(locked));notice.classList.toggle('ui-busy',locked);location.classList.toggle('ui-busy',locked);}
-      const set=v=>{stored=v;inputs.provider.value=v.provider||'deepseek';inputs.model.value=v.model||modelNames[inputs.provider.value];inputs.memory.checked=v.memory_consent;inputs.secret.value='';inputs.secret.placeholder=v.has_key?'已保存 · 留空保留密钥':'粘贴供应商的 API Key';changed=false;};
+      const set=v=>{stored=v;window.AIJourney?.setMemoryConsent(v.memory_consent);inputs.provider.value=v.provider||'deepseek';inputs.model.value=v.model||modelNames[inputs.provider.value];inputs.memory.checked=v.memory_consent;inputs.secret.value='';inputs.secret.placeholder=v.has_key?'已保存 · 留空保留密钥':'粘贴供应商的 API Key';changed=false;};
       async function read(){if(loading||!alive())return;loading=true;reload.hidden=true;notice.textContent='正在读取模型设置…';sync();try{const value=await get();if(!alive())return;set(value);notice.textContent='设置已就绪。';}catch(e){if(alive()){notice.textContent=e.message;reload.hidden=false;}}finally{if(alive()){loading=false;sync();}}}
       f.oninput=()=>{changed=true;notice.textContent='保存修改后可测试新设置';sync();};f.onchange=f.oninput;
       inputs.provider.onchange=()=>{inputs.model.value=modelNames[inputs.provider.value];inputs.secret.value='';};
@@ -236,7 +242,7 @@ const YouXin = (() => {
       const deleting=new Set();
       function sync(){const pending=loadingQuery!==null||loadingChoice!==null||deleting.size>0;status.classList.toggle('ui-busy',pending);list.setAttribute('aria-busy',String(pending));}
       list.append(button('新对话',()=>{conversation='';messages=[];draft='';retry=null;consent=false;greeting=YouXinData.welcome();open();}));
-      async function choose(id,entry){if(loadingChoice===id||!alive())return;const revision=++choiceRevision;loadingChoice=id;entry.disabled=true;status.textContent='正在打开这段对话…';sync();try{const r=await api('GET','/ai/conversations/'+encodeURIComponent(id));if(!alive()||revision!==choiceRevision)return;conversation=id;consent=r.item.model_consent;messages=r.messages.map(m=>({role:m.role,text:m.content,sources:m.sources}));draft='';retry=null;open();}catch(e){if(alive()&&revision===choiceRevision)status.textContent=e.message;}finally{if(alive()){entry.disabled=false;if(revision===choiceRevision)loadingChoice=null;sync();}}}
+      async function choose(id,entry){if(loadingChoice===id||!alive())return;const revision=++choiceRevision;loadingChoice=id;entry.disabled=true;status.textContent='正在打开这段对话…';sync();try{const r=await api('GET','/ai/conversations/'+encodeURIComponent(id));if(!alive()||revision!==choiceRevision)return;conversation=id;consent=r.item.model_consent;messages=r.messages.map(m=>({role:m.role,raw:m.content,text:window.AIJourney?AIJourney.visible(m.content):m.content,sources:m.sources}));draft='';retry=null;open();}catch(e){if(alive()&&revision===choiceRevision)status.textContent=e.message;}finally{if(alive()){entry.disabled=false;if(revision===choiceRevision)loadingChoice=null;sync();}}}
       async function load(q,force=false){if((loadingQuery===q&&!force)||!alive())return;const revision=++searchRevision;choiceRevision++;loadingChoice=null;loadingQuery=q;status.textContent=q?'正在查找历史消息…':'正在读取对话历史…';sync();
         try{const r=await api('GET',q?'/companion/history?q='+encodeURIComponent(q):'/ai/conversations');if(!alive()||revision!==searchRevision)return;
           const rows=document.createDocumentFragment();

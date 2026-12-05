@@ -3,7 +3,7 @@ window.RefMemory=(()=>{
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const tripTitles={all:'全部行程',dianxi:'滇西慢行',snow:'雪山周末',shaxi:'沙溪古镇'};
  const remembered=new WeakMap();
- const selection={scope:'all',sub:{all:'all',book:'all',trip:'all'},day:''};
+ const selection={scope:'all',sub:{all:'all',book:'all',trip:'all'},day:'',range:null};
  let feedSession=null;
  const portraitSamples=[
   {id:'xy-valley-portrait',type:'video',title:'山脚下的蓝月谷',body:'水面微微晃了一下，倒影比山先动。',trip:'snow',place:'蓝月谷',date:'11月26日 14:38',cover:'xy-valley-poster',clip:'xy-valley-film',width:360,height:640,duration:'0:03',credit:'影像示例由 Liuxingy 的《丽江玉龙蓝月谷 04》摄影衍生，裁成竖幅并加入运镜。CC BY-SA 4.0。'},
@@ -62,6 +62,7 @@ window.RefMemory=(()=>{
    '<div class="rm-print-label cine-caption"><span>'+esc(m.date||'')+(m.date&&tripTitle(m.trip)?'<i></i>':'')+esc(tripTitle(m.trip)||'')+'</span><button type="button" data-detail="'+esc(m.id)+'">'+esc(m.title)+'</button>'+(m.body&&m.body!==m.title?'<p>'+esc(m.body)+'</p>':'')+'</div></div>';
  }
  function audioCard(m,art){
+  if(window.RoamindRecorder)return RoamindRecorder.markup(m,{bookId:m.bookId||m.trip,art,showMemo:true});
   const duration=m.duration||(m.clip==='voice'?'00:26':'');
   return '<div class="rm-deck-wrap"><div class="rm-recorder" data-audio-id="'+esc(m.id)+'" aria-label="录音：'+esc(m.title)+'">'+
     '<img alt="" src="'+esc(art.recorder)+'"><span class="rm-lcd"><b>'+esc(m.title)+'</b><span class="rm-lcd-foot"><i class="rm-wave" aria-hidden="true">'+levels.map(h=>'<i style="height:'+h+'%"></i>').join('')+'</i><em>'+esc(duration)+'</em></span></span>'+
@@ -70,7 +71,7 @@ window.RefMemory=(()=>{
  }
  function syncTape(e){
   if(e.target.tagName!=='AUDIO')return;
-  const a=e.target,b=a.closest('.rm-recorder');if(!b)return;
+  const a=e.target,b=a.closest('.rm-recorder');if(!b||b.classList.contains('rec-device'))return;
   const active=!a.paused&&!a.ended;
   b.setAttribute('aria-pressed',String(active));
   const play=b.querySelector('.rm-audio-play');play?.setAttribute('aria-pressed',String(active));
@@ -105,7 +106,7 @@ window.RefMemory=(()=>{
   const month=Number(parts[2]),day=Number(parts[3]);
   const year=Number(parts[1])||created?.getFullYear()||(demoIds.has(m.id)?2026:0);
   const prefix=year?year+'年':'',monthName=prefix+month+'月';
-  return {key:(year||'')+'-'+month+'-'+day,monthKey:(year||'')+'-'+month,monthName,label:monthName+day+'日',short:month+'月',day,epoch:year?Date.UTC(year,month-1,day):null,order:((year||new Date().getFullYear())*100+month)*100+day};
+  return {year,iso:year?year+'-'+String(month).padStart(2,'0')+'-'+String(day).padStart(2,'0'):'',key:(year||'')+'-'+month+'-'+day,monthKey:(year||'')+'-'+month,monthName,label:monthName+day+'日',short:month+'月',day,epoch:year?Date.UTC(year,month-1,day):null,order:((year||new Date().getFullYear())*100+month)*100+day};
  };
  function timeOrder(m){const t=String(m.date||'').match(/(\d{1,2}):(\d{2})/);return t?Number(t[1])*60+Number(t[2]):-1}
  function belongs(m,book){return window.XYBook?.hasMoment?XYBook.hasMoment(book.id,m.id):m.trip===book.trip&&(m.bookId||m.trip)===book.id}
@@ -144,6 +145,7 @@ window.RefMemory=(()=>{
   const book=group==='book'&&books.find(b=>b.id===id);
   const now=new Date(),today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
   const list=moments.filter(m=>{
+   if(selection.range){const iso=calendar(m).iso;if(!iso||iso<selection.range.from||iso>selection.range.to)return false;}
    if(group==='book')return book?belongs(m,book):books.some(b=>belongs(m,b));
    if(id==='all')return true;
    if(group==='trip')return (m.bookId||m.trip)===id;
@@ -197,18 +199,29 @@ window.RefMemory=(()=>{
    if(b.dataset.rmScope==='book'){o.openLibrary();return;}
    if(b.dataset.rmScope==='trip'){o.openPlans();return;}
    if(b.dataset.rmScope)selection.scope=b.dataset.rmScope;else selection.sub[group]=b.dataset.rmSub;
+   selection.range=null;
    selection.day='';host.scrollTop=0;feed(host,o);
    const selector=b.dataset.rmScope?'[data-rm-scope][aria-pressed=true]':'[data-rm-sub][aria-pressed=true]';
    tabs.querySelector(selector)?.focus({preventScroll:true});
   });
   rail.setAttribute('aria-label','按时间节点定位回忆');rail.dataset.rmRail='time';
-  rail.innerHTML='<small class="lt-rail-caption">时间</small>'+dayEntries.map(d=>'<button type="button" data-rm-day="'+esc(d.key)+'" aria-label="'+esc(d.label)+'"><small>'+esc(d.short)+'</small><b>'+esc(d.day)+'</b></button>').join('');
+  let lastYear=null;
+  rail.innerHTML='<button type="button" class="rm-time-filter lt-rail-caption" data-rm-date-picker aria-label="选择日期或日期范围">时间<span>筛选</span></button>'+dayEntries.map(d=>{const year=d.year||'未知';const divider=lastYear!==year?'<div class="rm-year-cell" aria-label="'+esc(year)+'年">'+esc(year)+'</div>':'';lastYear=year;return divider+'<button type="button" data-rm-day="'+esc(d.key)+'" aria-label="'+esc(d.label)+'"><small>'+esc(d.short)+'</small><b>'+esc(d.day)+'</b></button>'}).join('');
+  function datePicker(){
+   openSheet('按日期找回忆','<form class="rm-date-form"><p>选一天，或一段想重温的日子。</p><label>开始日期<input type="date" name="from" required></label><label>结束日期 <small>不填则只看当天</small><input type="date" name="to"></label><p role="status"></p><button type="submit" class="pi-primary">查看这段回忆</button><button type="button" data-rm-clear-date>显示全部时间</button></form>',h=>{const f=h.querySelector('form');f.elements.from.value=selection.range?.from||'';f.elements.to.value=selection.range?.to||'';
+    f.onsubmit=e=>{e.preventDefault();const from=f.elements.from.value,to=f.elements.to.value||from;if(!from||to<from){f.querySelector('[role=status]').textContent='结束日期不能早于开始日期。';return}selection.range={from,to};selection.sub[group]='all';selection.day='';closeSheet();host.scrollTop=0;feed(host,o)};
+    h.querySelector('[data-rm-clear-date]').onclick=()=>{selection.range=null;selection.sub[group]='all';selection.day='';closeSheet();feed(host,o)};
+   });
+  }
+  rail.querySelector('[data-rm-date-picker]').onclick=datePicker;
   const trail=selectedBook?'翻开这本':'我的书架';
   const lead=list.find(m=>(m.type==='video'||m.type==='live')&&(m.poster||o.art[m.cover]));
   const projection=lead?[lead,...list.filter(m=>m!==lead&&lead.trip&&lead.trip!=='all'&&m.trip===lead.trip&&['video','photo','live'].includes(m.type)&&(m.poster||o.art[m.cover])).slice(0,4)]:null;
   host.innerHTML='<div class="rm-feed"><div class="rm-feed-tools"><h1>最近片刻</h1><div class="rm-book-actions"><button data-rm-plans>行程安排</button><button data-rm-library>'+trail+' ›</button><button class="rm-key" data-rm-create>新建手账</button></div></div>'+
+   (selection.range?'<button type="button" class="rm-range-summary" data-rm-range>'+esc(selection.range.from===selection.range.to?selection.range.from:selection.range.from+' — '+selection.range.to)+' · '+list.length+' 条片刻　编辑</button>':'')+
    (dayEntries.length?dayEntries.map(d=>'<section class="rm-day-group" data-rm-group="'+esc(d.key)+'" aria-label="'+esc(d.label)+'">'+timeline(d.items,o.art,false,projection)+'</section>').join(''):'<p class="rm-empty">这里还没有片刻，点下方加号记录。</p>')+'</div>';
   MemoryCinema.bind(host,events.signal);
+  host.querySelector('[data-rm-range]')?.addEventListener('click',datePicker);
   host.querySelector('[data-rm-create]').onclick=()=>o.createBook?.();
   host.querySelector('[data-rm-plans]').onclick=()=>o.openPlans?.(group==='trip'&&id!=='all'?id:null);
   host.querySelector('[data-rm-library]').onclick=()=>selectedBook?o.openBook?.(selectedBook.id):o.openLibrary?.();
@@ -225,8 +238,7 @@ window.RefMemory=(()=>{
    host.scrollTo({top,behavior:'instant'});highlight(key);
   }
   function updateBottom(){
-   const tail=groups.at(-1);
-   if(tail&&groups.length>1)host.firstElementChild.style.paddingBottom=Math.max(12,host.clientHeight-tail.offsetHeight-6)+'px';
+   if(host.firstElementChild)host.firstElementChild.style.paddingBottom='14px';
   }
   if(groups.length){
    updateBottom();

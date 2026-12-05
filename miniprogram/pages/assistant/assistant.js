@@ -5,7 +5,7 @@ const plans=require('../../utils/edition-library');
 const design=require('../../utils/journal-design');
 const preview = require('../../utils/edition-preview');
 const dialogue = require('../../utils/dialogue')();
-require('../../utils/appearance').registerPage(require('../../utils/ai-unread').withDialogueRead({ ...base, ...dialogue, data: { ...base.data, ...dialogue.data,composerFloor:0,loadingHistory:false,showTopics:false,showStories:false,chatWindowHeight:0,personalDirect:preview,stories:preview?prompts.stories:[],story:null,orderLineLabels:['暂不关联','定制行程','在地服务','跟团旅行'],dialogueStarters:['参考我以前的行程，推荐下一次出发','帮我找上次录过的海浪声','我想设计一段异地出发的行程'] },
+require('../../utils/appearance').registerPage(require('../../utils/ai-unread').withDialogueRead({ ...base, ...dialogue, data: { ...base.data, ...dialogue.data,composerFloor:0,loadingHistory:false,showTopics:false,showStories:false,chatWindowHeight:0,personalDirect:preview,stories:preview?prompts.stories:[],story:null,orderLineLabels:['暂不关联','行程 DIY','在地服务','跟团旅行'],dialogueStarters:['参考我以前的行程，推荐下一次出发','帮我找上次录过的海浪声','我想设计一段异地出发的行程'] },
  chooseJournal(){
   const saved=books.list(),arranged=plans.list(),rows=arranged.map(p=>({key:'plan-'+p.id,title:p.title,detail:(p.destinations||[]).join(' · ')||'行程安排',url:'/field/book?designPlan='+encodeURIComponent(p.id)}));
   for(const b of saved.filter(b=>!rows.some(r=>r.key==='plan-'+b.sourcePlanId)))rows.push({key:'book-'+b.id,title:b.title,detail:(b.places||[]).join(' · ')||'我的手账',url:'/field/book?id='+encodeURIComponent(b.id)+'&design=1'});

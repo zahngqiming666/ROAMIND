@@ -26,7 +26,7 @@ const server=http.createServer(async(req,res)=>{
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const origin='http://127.0.0.1:'+server.address().port;
 function bridge(){
- window.__ready=false;window.__serviceCalls=[];window.__profile={base:'',demo:true,signed:false,name:'',fixed:false};
+ window.__ready=false;window.__serviceCalls=[];window.__profile={base:'',demo:true,demoSigned:true,signed:false,name:'',fixed:false};
  window.AndroidClient={profile:()=>JSON.stringify(window.__profile),ready(){window.__ready=true;},reloadProfile(){},stopAdvice(){},request(id,action,args){
   const values=JSON.parse(args),ok=value=>window.roamindResult(id,true,value);
   if(action==='legacy'){setTimeout(()=>ok({books:[],moments:[]}),0);return;}

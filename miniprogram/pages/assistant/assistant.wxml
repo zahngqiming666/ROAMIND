@@ -11,7 +11,7 @@
  <text class="ri-sub">授权可随时关闭。普通会话保存 30 天，旅程与归档对话保留至删除。</text>
  <button class="ri-row" bindtap="newConversation" disabled="{{busy}}">开始新对话 <text>＋</text></button><button wx:if="{{conversationId}}" class="ri-row" bindtap="deleteConversation" disabled="{{busy}}">删除当前会话</button>
  <view class="ri-section-title">关联我的订单</view>
- <picker range="{{orderLineLabels}}" bindchange="pickOrderLine"><view class="ri-row">{{dialogueContext.line==='diy'?'定制行程':dialogueContext.line==='service'?'在地服务':dialogueContext.line==='tour'?'跟团旅行':'选择订单类型'}} <text>⌄</text></view></picker>
+ <picker range="{{orderLineLabels}}" bindchange="pickOrderLine"><view class="ri-row">{{dialogueContext.line==='diy'?'行程 DIY':dialogueContext.line==='service'?'在地服务':dialogueContext.line==='tour'?'跟团旅行':'选择订单类型'}} <text>⌄</text></view></picker>
  <input class="ri-input" value="{{dialogueContext.order_id}}" placeholder="订单编号（可选）" data-key="order_id" bindinput="contextInput"/>
  <text wx:if="{{dialogueNotice}}" class="ri-sub">{{dialogueNotice}}</text><button class="ri-row" bindtap="handoff">请人工客服协助 <text>→</text></button><button class="ri-row" bindtap="contact">人工联系方式 <text>→</text></button>
  </view></scroll-view></view></view>

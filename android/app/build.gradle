@@ -41,8 +41,8 @@ android {
         applicationId 'cn.roamind.journal'
         minSdk 26
         targetSdk 36
-        versionCode 20011
-        versionName '2.0.11'
+        versionCode 20100
+        versionName '2.1.0'
     }
     if (wantsSigning) {
         signingConfigs {

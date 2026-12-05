@@ -55,7 +55,7 @@ async function live(area){
 }
 async function records(area){
  const groups=await Promise.all((area==='tour'?['/me/tour-bookings','/me/tour-orders']:['/me/service-demands','/me/trip-requests','/me/service-bookings']).map(url=>api.request(url)));
- return groups.flatMap((r,i)=>(r.items||[]).map(x=>({...x,kind:area==='tour'?(i?'order':'booking'):['demand','custom','serviceBooking'][i],group:catalogue.projects.find(p=>p.id===x.service_type)?.group||(i===1?'custom':''),area:x.destination||x.place||'',title:x.title||x.snapshot?.product?.title||x.description||(i===1?x.destination+' · 定制行程':'在地服务需求'),stage:x.status,stageText:status[x.status]||x.status})));
+ return groups.flatMap((r,i)=>(r.items||[]).map(x=>({...x,kind:area==='tour'?(i?'order':'booking'):['demand','custom','serviceBooking'][i],group:catalogue.projects.find(p=>p.id===x.service_type)?.group||(i===1?'custom':''),area:x.destination||x.place||'',title:x.title||x.snapshot?.product?.title||x.description||(i===1?x.destination+' · 行程 DIY':'在地服务需求'),stage:x.status,stageText:status[x.status]||x.status})));
 }
 function previewQuote(record,offer){
  const values=record.values||{},people=Number(values.people)||1;

@@ -44,7 +44,7 @@ public final class PrivateFileProvider extends ContentProvider {
         if (u.getPathSegments().size() == 3) {
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(new FileInputStream(new File(target.getParentFile(), ".type")), java.nio.charset.StandardCharsets.UTF_8))) {
                 String mime = reader.readLine();
-                if (mime != null && mime.matches("(?:image|video|audio)/[a-z0-9.+-]+")) return mime;
+                if (mime != null && mime.matches("(?:(?:image|video|audio)/[a-z0-9.+-]+|text/(?:calendar|html|plain)|application/json)")) return mime;
             } catch (IOException ignored) { }
         }
         String n = target.getName();
