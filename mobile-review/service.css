@@ -196,7 +196,7 @@
 .svc-detail-spec strong{font:600 15px/1.5 var(--serif);color:#34493b}
 .svc-dossier .svc-summary{margin:9px 0 13px}
 .svc-detail-includes{border-block:1px solid var(--svc-rule);padding:11px 0 7px}
-#ltDialog .svc-detail-includes h3{margin:0;color:#304535;font:600 19px/1.35 var(--serif)}
+#ltDialog .svc-detail-includes h3{margin:0;color:inherit;font:600 19px/1.35 var(--serif)}
 .svc-detail-includes .svc-facts{margin:5px 0 0}
 .svc-detail-includes .svc-facts div{grid-template-columns:35px minmax(0,1fr);gap:9px}
 .svc-detail-includes .svc-facts dt,.svc-help{font-size:12px}

@@ -19,3 +19,11 @@
 .cf-room .cf-primary{background:var(--rm-jade);color:#193329;border-color:transparent;font-weight:650}
 .cf-room input,.cf-room textarea{box-sizing:border-box}
 #ltDialog:has(.cf-room){max-height:min(82dvh,var(--usable-height,100dvh))}
+.cf-room button{min-height:44px;border-radius:var(--rm-action-radius)}
+.cf-room .cf-primary{background:var(--rm-action-fill);color:var(--rm-action-ink)}
+.cf-room .cf-primary[data-invite]{background:var(--rm-raised);color:var(--rm-jade);border:1px solid #668471}
+.cf-room button:disabled{background:var(--rm-raised);color:var(--rm-muted);border-color:var(--rm-line);opacity:.65}
+.client-form.cf-room .cf-source{display:grid;grid-template-columns:minmax(0,1fr) 24px;align-items:center;gap:12px;min-height:48px;border:1px solid var(--rm-line);background:var(--rm-surface);overflow-wrap:anywhere}
+.cf-room .cf-source:has(:checked){border-color:var(--rm-jade);background:#2d493c}
+.cf-room .cf-source input{margin:0;accent-color:var(--rm-jade)}
+.cf-room .cf-source small,.cf-room .cf-tools small{color:var(--rm-muted)}

@@ -18,7 +18,7 @@ require('../utils/appearance').registerPage({
     const book=bundle?require('./seed'):response.book;
     this.source={book,local:bundle,base:response.base,key:bundle?'dianxi:1':response.key};
     this.card=response.card;
-    this.setData({shareStops:book.plan.destinations||[],title:book.plan.title,total:book.pages.length,dayCount:book.plan.itinerary.days.length,entryCount:book.plan.itinerary.entries.length,local:!!bundle,loading:false});
+    this.setData({alreadyCopied:library.list().some(i=>i.source===this.source.key),shareStops:book.plan.destinations||[],title:book.plan.title,total:book.pages.length,dayCount:book.plan.itinerary.days.length,entryCount:book.plan.itinerary.entries.length,local:!!bundle,loading:false});
     this.turn(this.pendingPage == null ? 0 : Math.min(this.pendingPage,book.pages.length-1));
     this.pendingPage=null;
   }catch(e){if(!this.temp.closed)this.setData({loading:false,error:e.message});}
@@ -77,17 +77,18 @@ require('../utils/appearance').registerPage({
  filmEnded(){this.stop();},failure(){this.stop();this.setData({mediaError:'媒体暂时无法播放，请重试'});},
  async copyPlan(){
   if(!this.source||this.copying)return;
-  this.copying=true;
+  this.copying=true;this.setData({copyBusy:true});
   try{
     const original=this.source;
-    if(!original.local){
+    const existing=library.list().find(i=>i.source===original.key);
+    if(!existing&&!original.local){
       const fresh=await library.fetchFeatured({revision:this.card.revision});
       if(!fresh.card||fresh.key!==original.key)throw Error('这本手账暂时不可复制');
       if(this.source!==original||this.temp.closed)return;
     }
-    const item=library.copy(original);
-    wx.navigateTo({url:'/folio/plan?id='+encodeURIComponent(item.id)});
-  }catch(e){this.setData({mediaError:e.message||'本机保存失败，请检查空间后重试'});}finally{this.copying=false;}
+    const item=existing||library.copy(original);this.setData({alreadyCopied:true});
+    await new Promise((resolve,reject)=>wx.navigateTo({url:'/folio/plan?id='+encodeURIComponent(item.id),success:resolve,fail:()=>reject(Error('行程已保存，可从「回忆 → 行程」打开。'))}));
+  }catch(e){this.setData({mediaError:e.message||'本机保存失败，请检查空间后重试'});}finally{this.copying=false;if(!this.temp.closed)this.setData({copyBusy:false})}
  },
  onShareAppMessage(){return {title:this.data.title||'游心手账',path:this.card?library.bookPath(this.card):'/pages/journey/journey'};},
  onShow(){wx.setNavigationBarColor?.({frontColor:'#ffffff',backgroundColor:'#101f1b'});if(this.resumeRemote){this.resumeRemote=false;this.pendingPage=this.data.index;this.source=null;this.load();}},

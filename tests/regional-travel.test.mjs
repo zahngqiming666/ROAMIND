@@ -9,6 +9,15 @@ const module={exports:{}};
 vm.runInNewContext(readFileSync(new URL('../miniprogram/utils/travel-discovery.js',import.meta.url),'utf8'),{module});
 const travel=module.exports;
 
+test('project shortcuts preserve a real location choice and competing offers',()=>{
+ const offers=[{id:'a',city:'shaxi'},{id:'b',city:'snow'}];
+ assert.equal(travel.projectEntry(offers,['shaxi'],true).offer.id,'a');
+ assert.equal(travel.projectEntry(offers).city,'');
+ assert.equal(travel.projectEntry(offers.slice(0,1)).offer.id,'a');
+ assert.equal(travel.projectEntry(offers.slice(0,1),['elsewhere'],true).city,'');
+ assert.equal(travel.projectEntry([...offers,{id:'c',city:'shaxi'}],['shaxi'],true).offer,null);
+});
+
 test('WeChat market pages restore a custom draft, confirm the onward route and carry filters into booking',async()=>{
  const storage=new Map(),wx={getStorageSync:k=>storage.get(k),setStorageSync:(k,v)=>storage.set(k,v),removeStorageSync:k=>storage.delete(k),showToast(){},getAccountInfoSync:()=>({miniProgram:{envVersion:'develop'}})};
  const modules={'./travel-discovery':travel,'./edition-library':{scope:()=>'test-user'},'./api':{key:()=>'request-test'},'./edition-preview':true,'./rail-control':{}};

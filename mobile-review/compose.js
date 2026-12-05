@@ -89,7 +89,7 @@ window.PhoneCapture = (() => {
   }
   function editor(c,lib,d) {
     let host, form, files, proof, notice, progress, picker, audioPane, tripSelect;
-    let mode='',saving=false,importing=false,record=null,permission=0,micPending=false,leaving=false,allowClose=false;
+    let mode='',saving=false,importing=false,record=null,permission=0,micPending=false,leaving=false,allowClose=false,savedMoment=null;
     let timer=null;
     const fail=msg=>{if(notice?.isConnected)notice.textContent=msg};
     const hasDrafts=()=>Object.keys(lib.items).length;
@@ -337,6 +337,7 @@ window.PhoneCapture = (() => {
       permission++;micPending=false;
       window.removeEventListener('pagehide',onHide);document.removeEventListener('visibilitychange',onVisibility);
       if(record)finishRecording();
+      if(savedMoment){const id=savedMoment.id;savedMoment=null;c.toast('片刻已存入回忆',{label:'查看',run:()=>c.openMoment(id)});}
     }
     c.openSheet('记录片刻',markup(),h=>{
       host=h;form=host.querySelector('form');proof=form.querySelector('.cs-proof');notice=form.querySelector('.cs-notice');progress=form.querySelector('.cs-status');files=form.querySelector('[data-cs-file]');picker=form.querySelector('.cs-picker');tripSelect=form.elements.trip;
@@ -401,7 +402,7 @@ window.PhoneCapture = (() => {
           saving=false;refreshActions();fail(saved?'未能写入所选手账，片刻仍在草稿中。':'本机未能保存，草稿仍在这里。');return;
         }
         if(book){delete lib.items[d.id];lib.active='';c.save();}
-        onClose();allowClose=true;c.onSaved?.(m);receipt(c,m);
+        savedMoment=m;allowClose=true;c.onSaved?.(m);c.closeSheet();
       };
       renderProof();refreshActions();const count=form.querySelector('[data-cs-count]');count.textContent=hasDrafts()?' · '+hasDrafts():'';
       status(draftContent(d)?'已接着上次的草稿':'仅自己可见');
@@ -440,12 +441,6 @@ window.PhoneCapture = (() => {
       };render();
     },{kind:'capture-library',back:()=>open(c,lib.items[returnTo.id]?returnTo.id:'new')});
     c.markScreen?.('P04','草稿箱');
-  }
-  function receipt(c,m) {
-    c.openSheet('片刻已保存','<section class="cs-receipt"><span class="cs-check" aria-hidden="true">✓</span><small>'+esc(m.date)+'</small><h3 class="pc-saved-title">'+esc(m.title)+'</h3><p>'+esc(m.bookTitle?'已收入《'+m.bookTitle+'》':trips[m.trip]||'最近片刻')+' · 仅自己可见</p><button type="button" data-cs-view>查看片刻 ↗</button><button type="button" data-cs-done>完成</button></section>',h=>{
-      h.querySelector('[data-cs-view]').onclick=()=>c.openMoment(m.id);
-      h.querySelector('[data-cs-done]').onclick=c.closeSheet;
-    },{kind:'capture-receipt'});c.markScreen?.('P03','片刻已保存');
   }
   function mountExtras(host,m,{fileURL}){
     if(!m.attachments?.length)return;

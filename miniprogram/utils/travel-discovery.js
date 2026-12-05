@@ -66,6 +66,14 @@ const TravelDiscovery = (() => {
         interests:v.extras||v.details||[],notes:v.description||v.notes||'',wishes:v.requirements||v.wishes||'',transport_advice_only:true}};
   }
   const aiContext=v=>({question:'请帮我梳理城际交通和在地行程的衔接，保留已订安排。'+((v.extra||v.retained)?'已订：'+(v.extra||v.retained):''),origin:v.origin,arrival:v.arrival,destinations:splitPlaces(v.stops||v.specific),startDate:v.date,endDate:v.end||v.date,people:Number(v.people)});
+  // Go directly to the part of the catalogue that still requires a decision.
+  function projectEntry(offers,preferred=[],hasPreference=false){
+    const cities=[...new Set(offers.map(o=>o.city).filter(Boolean))];
+    const matches=cities.filter(id=>preferred.includes(id));
+    const city=matches.length===1?matches[0]:!hasPreference&&cities.length===1?cities[0]:'';
+    const options=city?offers.filter(o=>o.city===city):[];
+    return {city,offer:options.length===1?options[0]:null};
+  }
   function sampleTour(){
     return {id:'three-stops-yunnan',title:'从洱海慢走到雪山',area:'大理、丽江',trip:'dianxi',place:'喜洲古镇',kind:'山水慢行',length:'3天2夜',
       image:'tour-poster-xizhou',poster:'tour-poster-xizhou',posterName:'洱海与雪山',yuan:1280,price:1280,provider:'苍洱慢行旅行社',
@@ -73,6 +81,6 @@ const TravelDiscovery = (() => {
       days:[['听洱海的风','大理 · 喜洲 · 洱海','从喜洲村口步行至湖岸，傍晚记下渔船收网的声音。'],['沙溪的午后','剑川 · 沙溪','把午后留给寺登街和玉津桥，傍晚抵达丽江。'],['看山再返程','丽江 · 玉湖村','在山脚散步，午后送至丽江城区。']],
       times:[['09:00','喜洲集市集合']],supplier:{name:'苍洱慢行旅行社',includes:'当地带队、两晚住宿与沿途接驳',extra:'城际往返车票、机票及正餐',prep:'请带便于步行的鞋。',policyHours:48,lateRate:.8}};
   }
-  return {sampleTour,fresh,places,regions,periods,periodOf,slotMatch,matches,sorted,setPlace,splitPlaces,tripPayload,aiContext};
+  return {projectEntry,sampleTour,fresh,places,regions,periods,periodOf,slotMatch,matches,sorted,setPlace,splitPlaces,tripPayload,aiContext};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=TravelDiscovery;

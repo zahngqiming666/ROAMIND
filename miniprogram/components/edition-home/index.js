@@ -25,7 +25,7 @@ Component({
   this.temp={id:Date.now().toString(36),files:new Set()};wx.loadSubpackage({name:'field',success:()=>this.setData({art:true})});
   this.refresh();
  },detached(){this.readyHome=false;this.sequence++;this.stop();this.media?.release(this.temp);}},
- pageLifetimes:{show(){side.sync.call(this);if(wx.getStorageSync('roamind:memory:section')==='shelf'){wx.removeStorageSync('roamind:memory:section');this.setData({tab:'books',shelfIndex:-1});}if(this.readyHome)this.refresh();},hide(){this.stop();}},
+ pageLifetimes:{show(){side.sync.call(this);this.setData({city:wx.getStorageSync('roamind:home:city')||'选择位置'});if(wx.getStorageSync('roamind:memory:section')==='shelf'){wx.removeStorageSync('roamind:memory:section');this.setData({tab:'books',shelfIndex:-1});}if(this.readyHome)this.refresh();},hide(){this.stop();}},
  methods:{
   toggleRail:side.toggleRail,railStart:side.railStart,railFinish:side.railFinish,
   async refresh(){

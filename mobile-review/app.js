@@ -46,7 +46,14 @@ const tabs={memory:[['latest','最近片刻'],['books','我的手账'],['itinera
 function db(){if(!dbPromise)dbPromise=new Promise((res,rej)=>{const r=indexedDB.open('roamind.light-review.media.v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('clips');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});return dbPromise}
 async function writeFile(key,file){const d=await db();await new Promise((res,rej)=>{const tx=d.transaction('clips','readwrite');tx.objectStore('clips').put(file,key);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)})}
 async function fileURL(key){if(mediaCache.has(key))return mediaCache.get(key);const d=await db();const blob=await new Promise((res,rej)=>{const r=d.transaction('clips').objectStore('clips').get(key);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});if(!blob)throw Error('missing');const src=URL.createObjectURL(blob);mediaCache.set(key,src);return src}
-function toast(msg){lt('ltToast').textContent=msg;clearTimeout(toastTimer);toastTimer=setTimeout(()=>lt('ltToast').textContent='',2800)}
+function toast(msg,action){
+ const bar=lt('ltToast');clearTimeout(toastTimer);bar.textContent=msg;
+ if(action){
+  const button=document.createElement('button');button.type='button';button.textContent=action.label;
+  button.onclick=()=>{clearTimeout(toastTimer);bar.replaceChildren();action.run()};bar.append(button);
+ }
+ toastTimer=setTimeout(()=>bar.replaceChildren(),action?8000:2800);
+}
 function titleBlock(title,detail=''){return '<div class="lt-title"><h1>'+clean(title)+'</h1><span>'+clean(detail)+'</span></div>'}
 function card(m){
  const id=clean(m.id),caption='<div class="lt-meta">'+clean(m.date)+' · '+clean(m.place||tripNames[m.trip]||'行程')+'</div>',label='<button class="lt-textbtn" data-detail="'+id+'"><h3>'+clean(m.title)+'</h3></button>';

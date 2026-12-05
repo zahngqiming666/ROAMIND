@@ -117,7 +117,7 @@ window.CommerceTours=(()=>{
   const geo=mode==='all'||Boolean(region),party=mode==='party';
   let draft={...choice,include:[...choice.include],exclude:[...choice.exclude]};
   if(geo)draft.region=region?.name||'';
-  let area=region?.name||groups[0]?.name,rule='include';
+  let area=region?.name||groups[0]?.name,rule='include',peopleText=String(draft.people||''),peopleError='';
   const calendar=new Map(rows.map(row=>[row.id,departures(row).map(d=>({...d,remaining:d.manual?null:seats(row,d)}))]));
   const dates=[...new Set([...calendar.values()].flat().map(d=>d.date).filter(Boolean))].sort();
   if(draft.date&&!dates.includes(draft.date))dates.push(draft.date);
@@ -126,7 +126,11 @@ window.CommerceTours=(()=>{
   const title=geo?'途经地区':party?'出发日期与人数':'线路时长';
   c.openSheet(title,'<form class="tr-filter"><div class="tf-fields"></div><footer class="tf-actions"><button type="button" data-tr-clear>重置本项</button><button type="submit"></button></footer></form>',h=>{
    const f=h.querySelector('form'),fields=f.querySelector('.tf-fields');
-   function count(){f.querySelector('[type=submit]').textContent='查看 '+rows.filter(row=>TD.matches(row,draft,calendar.get(row.id))).length+' 条线路'}
+   function count(){
+    const total=rows.filter(row=>TD.matches(row,draft,calendar.get(row.id))).length;
+    f.querySelector('[type=submit]').textContent='查看 '+total+' 条线路';
+    const hint=f.querySelector('.tf-match');if(hint)hint.textContent=total?'':'当前条件没有匹配线路，可减少人数或调整班期。';
+   }
    function paint(){
     if(geo){
      const chosen=['include','exclude'].flatMap(k=>draft[k].map(p=>chip('remove',p,(k==='include'?'要去 · ':'避开 · ')+p+' ×',true,'data-tone="'+k+'"')));
@@ -138,26 +142,40 @@ window.CommerceTours=(()=>{
        return chip('tr-place',p,(tone==='include'?'✓ ':tone==='exclude'?'− ':'')+p,Boolean(tone),'data-tone="'+tone+'"');
       }).join(''))+(chosen.length?group('已选地点',chosen.join('')):'');
     }else if(party){
-     fields.innerHTML=group('可出发的班期',chip('date','','不限日期',!draft.date)+dates.map(v=>chip('date',v,shortDate(v),draft.date===v,'aria-label="'+clean(v)+'"')).join(''))+
-      '<fieldset><legend>同行人数</legend><div class="tf-step"><span class="tf-value">'+(draft.people?draft.people+' 人':'人数不限')+'</span><button type="button" data-step="-1" aria-label="减少人数" '+(!draft.people?'disabled':'')+'>−</button><button type="button" data-step="1" aria-label="增加人数" '+(draft.people===100?'disabled':'')+'>＋</button></div></fieldset>';
+     fields.innerHTML=group('可出发的班期',chip('date','','不限日期',!draft.date)+dates.map(v=>chip('date',v,(v.slice(0,4)!==String(new Date().getFullYear())?v.slice(0,4)+'年':'')+shortDate(v),draft.date===v,'aria-label="'+clean(v)+'"')).join(''))+
+      '<fieldset><legend>同行人数</legend><div class="tf-step"><label class="tf-quantity"><input name="people" type="text" inputmode="numeric" pattern="[0-9]{1,3}" maxlength="3" placeholder="不限" aria-label="同行人数，最多100人，留空不限" value="'+clean(peopleText)+'"><span>人</span></label><button type="button" data-step="-1" aria-label="减少人数" '+(!draft.people?'disabled':'')+'>−</button><button type="button" data-step="1" aria-label="增加人数" '+(draft.people===100?'disabled':'')+'>＋</button></div><small class="tf-match" role="status"></small></fieldset>';
     }else{
      fields.innerHTML=group('旅行天数',TD.periods.map(([v,l])=>chip('period',v,l,draft.period===v)).join(''))+group('排序',[['editorial','目录推荐'],['soon','最近出发'],['price','价格从低到高']].map(([v,l])=>chip('sort',v,l,draft.sort===v)).join(''))+
       '<label class="tf-price">每份报价上限（元）<input name="maxPrice" type="number" inputmode="decimal" min="0" max="10000000" step=".01" placeholder="不限金额" value="'+clean(draft.maxPrice)+'"></label>';
     }
-    count();
+    f.querySelector('[type=submit]').disabled=Boolean(peopleError);count();
+    if(peopleError){fields.querySelector('[name=people]').setCustomValidity(peopleError);fields.querySelector('.tf-match').textContent=peopleError;}
    }
-   f.oninput=e=>{if(e.target.name==='maxPrice'){draft.maxPrice=e.target.value;count()}};
+   f.oninput=e=>{
+    if(e.target.name==='maxPrice'){draft.maxPrice=e.target.value;count()}
+    if(e.target.name==='people'){
+     const input=e.target,value=input.value;peopleText=value;peopleError='';
+     if(!/^\d{0,3}$/.test(value)||Number(value)>100){
+      peopleError='请输入 0 到 100 之间的整数';input.setCustomValidity(peopleError);
+      f.querySelector('.tf-match').textContent=input.validationMessage;f.querySelector('[type=submit]').disabled=true;return;
+     }
+     input.setCustomValidity('');draft.people=Number(value);
+     f.querySelector('[data-step="-1"]').disabled=!draft.people;
+     f.querySelector('[data-step="1"]').disabled=draft.people===100;
+     f.querySelector('[type=submit]').disabled=false;count();
+    }
+   };
    f.onclick=e=>{
     const b=e.target.closest('button[type=button]');if(!b)return;
     const a=b.dataset;
-    if('trClear' in a){if(geo){draft.include=[];draft.exclude=[];draft.region=''}else if(party){draft.date='';draft.people=0}else Object.assign(draft,{period:'all',maxPrice:'',sort:'editorial'})}
+    if('trClear' in a){if(geo){draft.include=[];draft.exclude=[];draft.region=''}else if(party){draft.date='';draft.people=0;peopleText='';peopleError=''}else Object.assign(draft,{period:'all',maxPrice:'',sort:'editorial'})}
     else if('region' in a)area=a.region;
     else if('limit' in a)draft.region=draft.region?'':region.name;
     else if('rule' in a)rule=a.rule;
     else if('trPlace' in a)draft=TD.setPlace(draft,a.trPlace,draft[rule].includes(a.trPlace)?'':rule);
     else if('remove' in a)draft=TD.setPlace(draft,a.remove,'');
     else if('date' in a)draft.date=a.date;
-    else if('step' in a)draft.people=Math.max(0,Math.min(100,draft.people+Number(a.step)));
+    else if('step' in a){draft.people=Math.max(0,Math.min(100,draft.people+Number(a.step)));peopleText=String(draft.people||'');peopleError='';}
     else if('period' in a)draft.period=a.period;
     else if('sort' in a)draft.sort=a.sort;
     paint();

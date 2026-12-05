@@ -52,7 +52,7 @@ window.CommerceService=(()=>{
  const nav={group:'all',mode:'catalog',mineGroup:'all',filter:'all',nearCity:null,nearSource:''};
  let ctx=null;
  PlacePicker.subscribe(()=>{
-  nav.nearCity=null;nav.nearSource='';nav.catalogPlace=null;
+  nav.nearCity=null;nav.nearSource='';
   if(ctx?.tab==='browse'&&ctx.host.querySelector('.svc-near-actions,.svc-place-bar'))ctx.refresh();
  });
  function state(c){
@@ -150,11 +150,13 @@ window.CommerceService=(()=>{
   c.host.firstChild.onclick=e=>{
    const b=e.target.closest('button');if(!b)return;
    if(b.hasAttribute('data-svc-about'))benefits(c);
-   if(b.matches('[data-svc-place-search],[data-svc-place-gps]'))PlacePicker.open({mode:'catalog',available:offers.map(o=>o.city),autoLocate:b.hasAttribute('data-svc-place-gps'),onPick:place=>{nav.catalogPlace=place.id}});
+   if(b.matches('[data-svc-place-search],[data-svc-place-gps]'))PlacePicker.open({mode:'catalog',available:offers.map(o=>o.city),autoLocate:b.hasAttribute('data-svc-place-gps')});
    if(b.dataset.svcProject){
     const type=b.dataset.svcProject,pref=PlacePicker.current();if(type==='custom')return startMode(c,'full');
-    const matches=pref&&pref.id===nav.catalogPlace?PlacePicker.homeSites().filter(id=>matching(type,id).length):[];
-    if(matches.length===1)locationResults(c,type,matches[0],pref.source);else destination(c,type);
+    const entry=TravelDiscovery.projectEntry(matching(type),PlacePicker.homeSites(),Boolean(pref));
+    if(entry.offer)detail(c,entry.offer,c.closeSheet,false,0,true);
+    else if(entry.city)locationResults(c,type,entry.city,pref?.source);
+    else destination(c,type);
    }
    if(b.dataset.svcMode)startMode(c,b.dataset.svcMode);
   };
@@ -166,7 +168,11 @@ window.CommerceService=(()=>{
   PlacePicker.open({mode:'service',project:forNearby?'附近推荐':projectBy(type)[1],counts,value:selected,autoLocate,onPick:(place,source)=>{
    if(forNearby){
     nav.nearCity=place.id;nav.nearSource=source;c.refresh();
-   }else locationResults(c,type,place.id,source);
+   }else {
+    const offers=matching(type,place.id);
+    if(offers.length===1)detail(c,offers[0],c.closeSheet,false,0,true);
+    else locationResults(c,type,place.id,source);
+   }
   }});
  }
  function locationResults(c,type,city,source){
@@ -236,18 +242,20 @@ window.CommerceService=(()=>{
    panel(c,'S21','影像预览',o.title,o.city,gallery(c,o,true),p=>wireGallery(p,c,o,back,selected,true,i=>{selected=i}),()=>back(selected))};
   display();if(initial)requestAnimationFrame(()=>go(initial,false));
  }
- function detail(c,o,back,fromPlace=false,mediaIndex=0){
+ function detail(c,o,back,fromPlace=false,mediaIndex=0,fromProject=false){
   const s=state(c),fav=s.favorites.includes(o.id),plan=s.plans.some(x=>x.offerId===o.id&&(!window.planCatalogTarget||(x.bookId||x.trip)===window.planCatalogTarget));
   const price=inquiryOnly(o)?'按项目答复':o.type==='custom'?'按方案报价':'参考 '+refPrice(o);
-  const restore=(index=mediaIndex)=>detail(c,o,back,fromPlace,index);
+  const restore=(index=mediaIndex)=>detail(c,o,back,fromPlace,index,fromProject);
   const stay=o.type==='stay',transport=o.group==='transport';
   const booking=inquiryOnly(o)?'咨询项目':o.type==='custom'?'填写定制需求':stay?'询房态与报价':transport?'询用车与报价':'询档期与报价';
-  const html='<article class="svc-dossier" data-svc-detail="'+esc(o.type)+'"><div class="svc-pass">'+gallery(c,o)+'<div class="svc-provider"><span>示例服务方</span><strong>'+esc(o.provider)+'</strong></div></div>'+
+  const changePlace=fromProject&&new Set(matching(o.type).map(row=>row.city)).size>1?act('change-place','换地点'):'';
+  const html='<article class="svc-dossier" data-svc-detail="'+esc(o.type)+'"><div class="svc-pass">'+gallery(c,o)+'<div class="svc-provider"><span>'+(o.published?'服务方':'示例服务方')+'</span><strong>'+esc(o.provider)+'</strong>'+changePlace+'</div></div>'+
    '<div class="svc-price svc-offer-price"><span><strong>'+esc(price)+'</strong></span>'+act('inquire',booking,'solid')+'</div>'+
    '<div class="svc-detail-spec"><div><small>'+esc(stay?'房型':transport?'用车规格':'服务安排')+'</small><strong>'+esc(o.duration)+'</strong></div><div><small>'+esc(stay?'入住地点':transport?'接送范围':'服务地点')+'</small><strong>'+esc(o.place)+'</strong></div></div>'+
    '<p class="svc-summary">'+esc(o.summary)+'</p><section class="svc-detail-includes"><h3>费用说明</h3>'+facts([['包含',o.includes],['另计',o.excludes]])+'</section>'+
-   '<div class="svc-actions">'+act('fav',fav?'已收藏':'收藏')+act('plan',plan?'管理行程安排':'加入行程安排')+'</div><p class="svc-help">'+esc(supplyRole(o))+'。此处为本机示例供给，影像含 AI 场景与分镜示意。档期和最终费用由顾问核对后答复。</p></article>';
+   '<div class="svc-actions">'+act('fav',fav?'已收藏':'收藏')+act('plan',plan?'管理行程安排':'加入行程安排')+'</div><p class="svc-help">'+esc(supplyRole(o))+(o.published?'。':'。此处为本机示例供给，影像含 AI 场景与分镜示意。')+'档期和最终费用由顾问核对后答复。</p></article>';
   panel(c,'S02',o.title,o.title,o.city,html,h=>{wireGallery(h,c,o,restore,mediaIndex,false,i=>{mediaIndex=i});h.onclick=e=>{const key=e.target.closest('[data-svc-action]')?.dataset.svcAction;
+   if(key==='change-place')destination(c,o.type,false,false,o.city);
    if(key==='inquire')requestForm(c,o,o.id==='custom-day'?'day':o.id==='custom-trip'?'full':fromPlace?'place':'single',restore);
    if(key==='plan')planForm(c,o,restore);
    if(key==='fav'&&save(c,d=>{d.favorites=fav?d.favorites.filter(id=>id!==o.id):[o.id,...d.favorites]})){restore();if(c.tab==='mine')c.refresh()}

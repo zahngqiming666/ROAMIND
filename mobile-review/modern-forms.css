@@ -135,3 +135,14 @@
 .cs-clock-row label{display:flex;align-items:center;gap:4px;color:var(--rm-muted)}
 #ltDialog .cs-clock input{width:3em;min-height:44px;padding:3px;text-align:center;border:1px solid #64796c;background:var(--rm-field);color:var(--rm-ink);border-radius:7px;font:16px var(--sans)}
 .cs-clock [role=status]{font-size:13px;color:var(--rm-clay);margin:7px 0 0}.cs-clock [role=status]:empty{display:none}
+:root{--rm-action-fill:linear-gradient(160deg,#f1dcb9,#dfbe89);--rm-action-ink:#232e24;--rm-action-radius:12px}
+.tf-step .tf-quantity{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-right:auto;padding:0 12px;background:var(--rm-field);border:1px solid var(--rm-line);border-radius:var(--rm-action-radius);color:var(--rm-muted)}
+.tf-step .tf-quantity input{width:4ch;min-width:0;height:42px;box-sizing:content-box;padding:0;border:0;background:transparent;color:var(--rm-ink);font-family:inherit;font-size:17px;font-weight:600;line-height:1;text-align:center;font-variant-numeric:tabular-nums}
+.tf-step .tf-quantity:focus-within{outline:2px solid var(--rm-jade);outline-offset:2px}
+.tf-quantity input::placeholder{color:var(--rm-muted);opacity:1}
+.tf-match:empty{display:none}
+#ltDialog .tr-filter .tf-actions button[type=submit]{background:var(--rm-action-fill);color:var(--rm-action-ink);border-radius:var(--rm-action-radius)}
+#ltDialog .tr-filter .tf-actions button[type=submit]:disabled{background:var(--rm-raised);color:var(--rm-muted);opacity:.65}
+.svc-provider [data-svc-action="change-place"]{margin-left:auto;min-height:44px;color:var(--rm-jade);background:var(--rm-surface);border:1px solid var(--rm-line);border-radius:12px;padding:0 12px}
+#ltToast:has(button){z-index:20;display:flex;gap:15px;align-items:center;pointer-events:auto;padding:3px 6px 3px 14px;background:var(--rm-surface);color:var(--rm-ink);border:1px solid var(--rm-line);border-radius:14px;box-shadow:0 4px 20px #07151165;white-space:nowrap}
+#ltToast button{min-height:44px;min-width:48px;border:0;border-radius:9px;background:transparent;color:var(--rm-jade);font:inherit;font-weight:650}

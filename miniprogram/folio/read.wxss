@@ -7,3 +7,9 @@
 .field,.screen{padding-bottom:calc(70px + env(safe-area-inset-bottom))}.reader-label>text,.field>.top>text{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .reader-sheet{width:100%;box-sizing:border-box;max-height:76vh}.reader-sheet.route-sheet{height:56vh}@media(orientation:landscape) and (max-height:520px){.reader-sheet{height:73vh}}
+.screen .pager .folio-primary{display:flex;align-items:center;justify-content:center;flex:none;min-height:44px;padding:0 12px;margin:0;border:0;border-radius:12px;background:linear-gradient(160deg,#f1dcb9,#dfbe89);color:#232e24;font-size:14px;font-weight:600;line-height:1.3}
+.screen .pager .page-step{box-sizing:border-box;min-width:44px;min-height:44px;margin:0;padding:0 6px;color:#d7e4d9;background:transparent;border:0}
+.screen .pager button::after{border:0}.screen .pager .step-off{color:#8b9d91}.screen .pager .page-step:nth-child(2){margin-right:auto}
+.screen .pager{display:grid;grid-template-columns:max-content minmax(44px,1fr) 44px max-content 44px;align-items:center;gap:4px}
+.screen .pager button{width:auto;max-width:none;min-width:44px;box-sizing:border-box;justify-self:start}
+.screen .pager .page-step:nth-child(2){margin:0}
