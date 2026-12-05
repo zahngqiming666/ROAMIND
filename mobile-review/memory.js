@@ -215,10 +215,10 @@ window.RefMemory=(()=>{
    });
   }
   rail.querySelector('[data-rm-date-picker]').onclick=datePicker;
-  const trail=selectedBook?'翻开这本':'我的书架';
+  const contextBook=!!selectedBook,contextTrip=group==='trip'&&id!=='all';
   const lead=list.find(m=>(m.type==='video'||m.type==='live')&&(m.poster||o.art[m.cover]));
   const projection=lead?[lead,...list.filter(m=>m!==lead&&lead.trip&&lead.trip!=='all'&&m.trip===lead.trip&&['video','photo','live'].includes(m.type)&&(m.poster||o.art[m.cover])).slice(0,4)]:null;
-  host.innerHTML='<div class="rm-feed"><div class="rm-feed-tools"><h1>最近片刻</h1><div class="rm-book-actions"><button data-rm-plans>行程安排</button><button data-rm-library>'+trail+' ›</button><button class="rm-key" data-rm-create>新建手账</button></div></div>'+
+  host.innerHTML='<div class="rm-feed"><div class="rm-feed-tools"><h1>最近片刻</h1><div class="rm-book-actions">'+(contextTrip?'<button data-rm-plans>这趟行程 ›</button>':'')+(contextBook?'<button data-rm-library>翻开这本 ›</button>':'')+'<button class="rm-key" data-rm-create>新建手账</button></div></div>'+
    (place?'<div class="rm-place-summary"><span>片刻位置 · '+esc(place.name)+'<small>'+list.length+' 条片刻</small></span><button type="button" data-rm-clear-place>全部位置</button></div>':'')+
    (selection.range?'<button type="button" class="rm-range-summary" data-rm-range>'+esc(selection.range.from===selection.range.to?selection.range.from:selection.range.from+' — '+selection.range.to)+' · '+list.length+' 条片刻　编辑</button>':'')+
    (dayEntries.length?dayEntries.map(d=>'<section class="rm-day-group" data-rm-group="'+esc(d.key)+'" aria-label="'+esc(d.label)+'">'+timeline(d.items,o.art,false,projection)+'</section>').join(''):'<section class="rm-empty"><p>'+(place||selection.range||id!=='all'?'没有符合当前筛选的片刻。':'这里还没有片刻，把想记住的第一刻留下吧。')+'</p><div class="rm-empty-actions">'+(selection.range||id!=='all'?'<button type="button" data-rm-all-time>查看全部时间</button><button type="button" data-rm-adjust-time>调整时间</button>':'')+(!place&&!selection.range&&id==='all'&&o.record?'<button type="button" data-rm-record>记录片刻</button>':'')+'</div></section>')+'</div>';
@@ -229,8 +229,8 @@ window.RefMemory=(()=>{
   host.querySelector('[data-rm-record]')?.addEventListener('click',()=>o.record());
   host.querySelector('[data-rm-clear-place]')?.addEventListener('click',()=>{if(!PlacePicker.clear('memory'))toast('位置未能保存，请重试')});
   host.querySelector('[data-rm-create]').onclick=()=>o.createBook?.();
-  host.querySelector('[data-rm-plans]').onclick=()=>o.openPlans?.(group==='trip'&&id!=='all'?id:null);
-  host.querySelector('[data-rm-library]').onclick=()=>selectedBook?o.openBook?.(selectedBook.id):o.openLibrary?.();
+  host.querySelector('[data-rm-plans]')?.addEventListener('click',()=>o.openPlans?.(id));
+  host.querySelector('[data-rm-library]')?.addEventListener('click',()=>o.openBook?.(selectedBook.id));
   const groups=Array.from(host.querySelectorAll('[data-rm-group]'));
   const buttons=new Map(Array.from(rail.querySelectorAll('[data-rm-day]'),b=>[b.dataset.rmDay,b]));
   function highlight(key){

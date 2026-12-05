@@ -40,7 +40,7 @@
 .svc-summary{font-size:15px;line-height:1.55;margin:12px 0;color:#484732}
 .svc-price{border-block:1px solid var(--svc-rule);padding:8px 0}
 .svc-price strong{font:600 20px/1.4 Georgia,var(--serif);color:#705337}
-.svc-price span{font-size:13px;color:var(--svc-soft)}
+.svc-price>span{font-size:13px;color:var(--svc-soft)}
 .svc-facts{margin:8px 0}
 .svc-facts div{display:grid;grid-template-columns:70px minmax(0,1fr);gap:6px;align-items:baseline;padding:5px 0}
 .svc-facts dt,.svc-pricing small,.svc-help{color:#66614f;font:12px/1.5 var(--serif)}

@@ -600,24 +600,37 @@ window.XYBook = (() => {
     const h=s.holder,b=s.draft||(s.view==='create'?blankBook(s.id):existingCoverDraft(s.id));s.draft=b;
     b.destinations=[...(b.destinations||[])];
     const sourceAtOpen=get(s.id),sourceStamp=JSON.stringify(coverFields(sourceAtOpen||{})),initial=coverFields(s.view==='create'?{...b,title:'',destinations:[],pendingDestination:'',template:sourceAtOpen?.template||'lake'}:sourceAtOpen||b);
-    let baseline=JSON.stringify(initial),saving=false,exitGranted=false,pendingExit=null;
+    let baseline=JSON.stringify(initial),saving=false,exitGranted=false,pendingExit=null,focusFrame=0,disposed=false,detachObserver=null;
     const ui=name=>window.RoamindUI?.icon(name,18)||'';
-    h.innerHTML='<nav class="jr-toolbar">'+action('cancel',ui('arrow')+' 返回')+'</nav><button type="button" class="jr-cover-picker-open" data-cover-picker aria-haspopup="dialog"><span class="jr-coverproof">'+previewCanvas('自定义封面预览')+'</span><span class="jr-choose-cover"></span></button><form class="jr-coverform">'+
+    h.innerHTML='<nav class="jr-toolbar">'+action('cancel',ui('arrow')+' 返回')+'</nav><form class="jr-coverform">'+
       '<label>手账名称<input name="name" maxlength="60" required value="'+esc(b.title)+'" placeholder="为这次旅行起个名字"></label>'+
-      '<label>旅行开始日期 <small>选填</small><input name="startDate" type="date" value="'+esc(b.startDate||'')+'"></label>'+
+      '<button type="button" class="jr-cover-picker-open" data-cover-picker aria-haspopup="dialog"><span class="jr-coverproof">'+previewCanvas('自定义封面预览')+'</span><span class="jr-choose-cover"></span>'+ui('arrow')+'</button>'+
+      '<label><span>旅行开始日期 <small>选填</small></span><input name="startDate" type="date" value="'+esc(b.startDate||'')+'"></label>'+
       '<div class="jr-places"><label for="jr-destinations">旅途地点</label><div class="jr-place-chips" aria-live="polite"></div><div class="jr-place-add"><input id="jr-destinations" name="destinations" maxlength="180" placeholder="城市、村镇或沿途地点"><button type="button" data-jr-add-place>添加</button></div></div>'+
-      '<small class="ui-status" data-jr-save-status role="status" data-tone="neutral" aria-live="polite"></small><button class="jr-button jr-solid" type="submit">'+(s.view==='create'?'创建手账':'保存手账资料')+'</button><button type="button" class="jr-button" data-open-book'+(s.view==='create'?' disabled':'')+'>翻开手账</button></form>';
+      '<footer class="jr-cover-actions"><small class="ui-status" data-jr-save-status role="status" data-tone="neutral" aria-live="polite"></small><div><button class="jr-button jr-solid" type="submit">'+(s.view==='create'?'创建手账':'保存资料')+'</button><button type="button" class="jr-button" data-open-book'+(s.view==='create'?' disabled hidden':'')+'>翻开手账</button></div></footer></form>';
     const f=h.querySelector('form'),chosen=f.querySelector('.jr-place-chips'),submit=f.querySelector('[type=submit]'),feedback=f.querySelector('[role=status]'),view=f.querySelector('[data-open-book]');
     const draftKey=()=>s.view==='create'?coverDraftKey:coverEditDraftPrefix+s.id;
     const snapshot=()=>coverFields({...b,title:f.elements.name.value,startDate:f.elements.startDate.value,pendingDestination:f.elements.destinations.value});
     const hasChanges=()=>JSON.stringify(snapshot())!==baseline;
-    function sync(){const unchanged=!hasChanges();submit.disabled=saving||s.view!=='create'&&unchanged;submit.dataset.tone=s.view!=='create'&&unchanged?'success':'pending';submit.innerHTML=ui('check')+(s.view!=='create'&&unchanged?'已保存':s.view==='create'?'创建手账':'保存手账资料');view.innerHTML=ui('book')+' 翻开手账';f.setAttribute('aria-busy',String(saving));}
+    function sync(){const unchanged=!hasChanges();submit.disabled=saving||s.view!=='create'&&unchanged;submit.dataset.tone=s.view!=='create'&&unchanged?'success':'pending';submit.innerHTML=ui('check')+(s.view!=='create'&&unchanged?'已保存':s.view==='create'?'创建手账':'保存资料');view.innerHTML=ui('book')+' 翻开手账';view.hidden=s.view==='create';f.setAttribute('aria-busy',String(saving));}
     function changed(){exitGranted=false;s.draft=b;b.pendingDestination=f.elements.destinations.value;setFeedback(feedback,'','neutral');sync()}
     function writeDraft(){try{localStorage.setItem(draftKey(),JSON.stringify(snapshot()));return true}catch{return false}}
-    function onHide(){if(!exitGranted&&f.isConnected&&hasChanges())writeDraft()}
-    function cleanup(){window.removeEventListener('pagehide',onHide)}
+    function onHide(){if(!disposed&&!exitGranted&&f.isConnected&&hasChanges())writeDraft()}
+    function revealFocusedField(){
+      cancelAnimationFrame(focusFrame);focusFrame=requestAnimationFrame(()=>{
+        focusFrame=0;const field=document.activeElement,viewport=window.visualViewport;
+        if(disposed||!f.isConnected||active!==s||pendingExit||document.querySelector('#ltDialog')?.open||!f.contains(field)||!field.matches('input')||viewport&&Math.abs(viewport.scale-1)>.02)return;
+        const scroller=h.closest('#ltMain');if(!scroller)return;
+        const bounds=scroller.getBoundingClientRect(),footer=f.querySelector('.jr-cover-actions').getBoundingClientRect(),rect=field.getBoundingClientRect();
+        const top=Math.max(bounds.top+8,viewport?.offsetTop||0),bottom=Math.min(bounds.bottom-8,footer.top-8,(viewport?.offsetTop||0)+(viewport?.height||innerHeight));
+        if(bottom<=top)return;
+        if(rect.top<top)scroller.scrollTop+=rect.top-top;
+        else if(rect.bottom>bottom)scroller.scrollTop+=rect.bottom-bottom;
+      });
+    }
+    function cleanup(){if(disposed)return;disposed=true;detachObserver?.disconnect();cancelAnimationFrame(focusFrame);focusFrame=0;window.removeEventListener('pagehide',onHide);window.removeEventListener('resize',revealFocusedField);window.visualViewport?.removeEventListener('resize',revealFocusedField)}
     function leave(){
-      if(exitGranted||!f.isConnected||active!==s||!hasChanges())return Promise.resolve(true);
+      if(disposed||exitGranted||!f.isConnected||active!==s||!hasChanges())return Promise.resolve(true);
       if(pendingExit)return pendingExit;
       pendingExit=JournalEditor.confirmLeave({title:'手账资料还没保存',message:'名称、日期、地点和封面会一起保存。',isCurrent:()=>f.isConnected&&active===s,
         save:()=>saveCover()||feedback.textContent,
@@ -634,8 +647,11 @@ window.XYBook = (() => {
       }).finally(()=>{pendingExit=null});
       return pendingExit;
     }
-    s.coverSession={leave,cleanup,hasChanges,get active(){return !exitGranted&&active===s&&f.isConnected&&hasChanges()}};
+    s.coverSession={leave,cleanup,hasChanges,get active(){return !disposed&&!exitGranted&&active===s&&f.isConnected&&hasChanges()}};
+    detachObserver=new MutationObserver(()=>{if(!f.isConnected)cleanup()});detachObserver.observe(h.parentElement||document.body,{childList:true,subtree:true});
     window.addEventListener('pagehide',onHide);
+    window.addEventListener('resize',revealFocusedField,{passive:true});window.visualViewport?.addEventListener('resize',revealFocusedField,{passive:true});
+    f.addEventListener('focusin',revealFocusedField);
     f.oninput=changed;
     view.onclick=()=>s.goto('detail',s.id);
     f.elements.destinations.value=b.pendingDestination||'';
@@ -643,7 +659,7 @@ window.XYBook = (() => {
       const preview={...b,title:b.title||'我的旅行'};
       paint(h.querySelector('.jr-coverproof canvas'),preview,null,0,'cover');
       const trigger=h.querySelector('[data-cover-picker]');trigger.dataset.selectedTheme=b.template;
-      trigger.querySelector('.jr-choose-cover').innerHTML=ui('layers')+esc((s.view==='create'?'选封面':'换封面')+' · '+themeFor(b).name)+ui('arrow');
+      trigger.querySelector('.jr-choose-cover').innerHTML='<strong>'+esc(themeFor(b).name)+'</strong><small>'+ui('layers')+(s.view==='create'?'选择封面':'更换封面')+'</small>';
     }
     function showPlaces(){
       chosen.innerHTML=b.destinations.map((p,i)=>'<button type="button" data-jr-drop-place="'+i+'" aria-label="移除'+esc(p)+'">'+esc(p)+' <span aria-hidden="true">×</span></button>').join('');
@@ -698,12 +714,45 @@ window.XYBook = (() => {
     openSheet(title,'<div class="jr-panel">'+html+'</div>',host=>init(host.querySelector('.jr-panel')),{kind:'journal',back,...options});
     markScreen(id,title,'panel');
   }
-  function pickSource(b){
-    panelOf('添加书页',action('blank','＋ 写一张空白短笺','jr-paper-button')+'<p class="jr-label">从回忆中选择</p><div class="jr-sourcelist">'+store.moments.map(m=>'<button data-jr-src="'+esc(m.id)+'"><span>'+esc(m.title||'未命名')+'</span><small>'+esc([m.place,m.date].filter(Boolean).join(' · '))+'</small></button>').join('')+'</div>',h=>{
-      h.onclick=e=>{const btn=e.target.closest('button');if(!btn)return;const m=store.moments.find(x=>x.id===btn.dataset.jrSrc);
-        if(btn.dataset.jr==='blank')pageWorkshop(b,momentPage(null,'verse'),{back:()=>pickSource(b),isNew:true});
-        if(m)pageWorkshop(b,momentPage(m,m.type==='text'||m.type==='audio'?'verse':'post'),{back:()=>pickSource(b),isNew:true});};
-    },'J01');
+  function pickSource(b,state={type:'all',scroll:0}){
+    const kinds={photo:['照片','image'],video:['视频','video-camera'],audio:['录音','microphone'],text:['文字','book']};
+    const normalized=type=>type==='live'?'video':Object.hasOwn(kinds,type)?type:'text';
+    const entries=store.moments.map(m=>({moment:m,kinds:[...new Set([normalized(m.type),...(m.attachments||[]).filter(a=>a.file&&(Object.hasOwn(kinds,a.kind)||a.kind==='live')).map(a=>normalized(a.kind))])]}));
+    const used=new Set((get(b.id)||b).pages.map(p=>p.momentId));
+    const ui=(name,size=20)=>window.RoamindUI?.icon(name,size)||'';
+    let dispose=()=>{};
+    panelOf('添加书页','<p class="jr-source-intro">选一条片刻，先预览排版，再加入本册。</p>'+action('blank',ui('plus')+'写一张空白短笺'+ui('arrow',16),'jr-paper-button')+
+      '<div class="jr-source-filters" role="group" aria-label="按素材类型选择">'+[['all','全部'],...Object.entries(kinds).map(([key,[label]])=>[key,label])].map(([key,label])=>'<button type="button" data-jr-source-kind="'+key+'" aria-pressed="'+(state.type===key)+'">'+label+'</button>').join('')+'</div>'+
+      '<p class="jr-source-count" aria-live="polite"></p><div class="jr-sourcelist">'+entries.map(({moment:m,kinds:types})=>'<button type="button" data-jr-src="'+esc(m.id)+'" aria-label="预览书页：'+esc(m.title||'未命名片刻')+'"><span class="jr-source-thumb" aria-hidden="true">'+ui(kinds[normalized(m.type)][1],28)+'<img alt="" loading="lazy" decoding="async" hidden></span><span class="jr-source-copy"><strong>'+esc(m.title||'未命名片刻')+'</strong><small>'+esc(types.map(t=>kinds[t][0]).join(' · ')+(m.place?' · '+m.place:''))+'</small><small>'+esc(m.date||'')+(used.has(m.id)?'<em>已在本册</em>':'')+'</small></span><span class="jr-source-next" aria-hidden="true">'+ui('arrow',16)+'</span></button>').join('')+'</div><p class="jr-source-empty" hidden>还没有这类片刻。可以先写一张空白短笺。</p>',h=>{
+      h.classList.add('jr-source-picker');let choosing=false,stopped=false;
+      const scroller=h.closest('#ltSheetBody'),buttons=[...h.querySelectorAll('[data-jr-src]')];
+      const started=new WeakSet(),sources=new Map(buttons.map((button,i)=>[button,visuals(entries[i].moment)[0]]));
+      async function loadThumbnail(button){
+        if(stopped||button.hidden||!button.isConnected||started.has(button))return;
+        started.add(button);observer.unobserve(button);const visual=sources.get(button);if(!visual)return;
+        let source=visual.poster||mediaArt[visual.cover]||'';
+        if(!source&&visual.type==='photo'&&visual.file)try{source=await fileURL(visual.file)}catch{}
+        if(!source||stopped||!button.isConnected)return;
+        const img=button.querySelector('img');img.loading='eager';img.onload=()=>{if(!stopped&&img.isConnected){img.hidden=false;img.parentElement.dataset.loaded='true'}};img.onerror=()=>{img.hidden=true;delete img.parentElement.dataset.loaded};img.src=source;
+      }
+      const observer=new IntersectionObserver(changes=>{if(!h.isConnected){dispose();return}for(const change of changes)if(change.isIntersecting)loadThumbnail(change.target)},{root:scroller,rootMargin:'80px 0px'});
+      const detached=new MutationObserver(()=>{if(!h.isConnected)dispose()});detached.observe(scroller,{childList:true});
+      dispose=()=>{stopped=true;observer.disconnect();detached.disconnect()};
+      function filter(){
+        let count=0;buttons.forEach((button,i)=>{button.hidden=state.type!=='all'&&!entries[i].kinds.includes(state.type);if(button.hidden)observer.unobserve(button);else{count++;if(!started.has(button))observer.observe(button)}});
+        h.querySelectorAll('[data-jr-source-kind]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.jrSourceKind===state.type)));
+        h.querySelector('.jr-source-count').textContent=(state.type==='all'?'从回忆中选择':kinds[state.type][0])+' · '+count+' 条';
+        h.querySelector('.jr-source-empty').hidden=count>0;
+      }
+      filter();if(scroller)scroller.scrollTop=state.scroll;
+      h.onclick=e=>{
+        const btn=e.target.closest('button');if(!btn||choosing)return;
+        if(btn.dataset.jrSourceKind){state.type=btn.dataset.jrSourceKind;filter();return}
+        const m=store.moments.find(x=>x.id===btn.dataset.jrSrc);if(btn.dataset.jr!=='blank'&&!m)return;
+        choosing=true;state.scroll=scroller?.scrollTop||0;dispose();
+        pageWorkshop(b,momentPage(m||null,!m||m.type==='text'||m.type==='audio'?'verse':'post'),{back:()=>pickSource(b,state),isNew:true});
+      };
+    },'J01',undefined,{onClose:()=>dispose()});
   }
   function addMoment(momentOrId){
     const m=typeof momentOrId==='string'?store.moments.find(x=>x.id===momentOrId):momentOrId;

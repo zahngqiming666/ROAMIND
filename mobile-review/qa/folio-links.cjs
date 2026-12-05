@@ -34,7 +34,7 @@ async function sender(page){
   if(!schedule.entries.some(e=>e.id==='lake-sunset'))schedule.entries.push({id:'lake-sunset',dayId:'erhai',kind:'activity',refId:'',title:'码头看落日',time:'18:10',place:'洱海西岸',note:'沿岸步行到码头。'});
   if(!JourneyBooks.saveItinerary('dianxi',schedule))throw Error('作者行程安排未保存');
  });
- await tap('[data-area=memory]');await tap('[data-rm-library]');await tap('[data-jr-open-book=dianxi]');await tap('[data-jr=journey-plan]');
+ await tap('[data-area=memory]');await tap('#ltTabs :is([data-view=books],[data-rm-scope=book])');await tap('[data-jr-open-book=dianxi]');await tap('[data-jr=journey-plan]');
  if(!seed)await page.evaluate(()=>{
   const m=store.moments.find(v=>v.id==='lake-film');
   m.attachments=[...(m.attachments||[]),{kind:'audio',file:'private-take-unselected',name:'未收入书页的录音'},{kind:'image',file:'private-photo-unselected',name:'未收入书页的照片'}];

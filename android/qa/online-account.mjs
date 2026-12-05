@@ -7,5 +7,5 @@ try{await q.tap('[data-client-account]');await q.evaluate('(()=>{const f=documen
 const w=await connect();
 try{console.log('Profile:',await w.evaluate('({signed:JSON.parse(AndroidClient.profile()).signed,demo:Client.demo,moments:store.moments.length,books:JourneyBooks.list().length,active:document.body.dataset.screen})'));
  console.log('Home',await w.evaluate('main.innerText.slice(0,140)'));
- await w.tap('[data-rm-library]');console.log('Shelf',await w.evaluate('main.innerText.slice(0,120)'));console.log('Errors',w.errors);
+ await w.tap('#ltTabs :is([data-view=books],[data-rm-scope=book])');console.log('Shelf',await w.evaluate('main.innerText.slice(0,120)'));console.log('Errors',w.errors);
 }finally{w.close()}
