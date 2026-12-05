@@ -18,3 +18,7 @@
 .home .feedbar{min-height:41px}
 
 .memo-link{color:#becbb6;text-align:right;line-height:32px;font-size:11px;padding:0 5px;margin-top:-3px;}
+.mx-axis-row{display:flex;align-items:center;gap:6px}.mx-axis-row .mk-primary{width:0;min-width:0;flex:1}
+.home .chrome .rail-trigger,.mk-frame .mx-axis-row .rail-trigger{display:flex;gap:4px;width:auto;flex:none;height:44px;padding:0 7px;background:transparent;color:#d8e8db;font-size:11px;white-space:nowrap;line-height:1}
+.rail-trigger .rail-glyph{width:15px;height:13px}.home .chrome .rail-trigger{margin-left:auto}
+.home .chrome .city{max-width:5em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}

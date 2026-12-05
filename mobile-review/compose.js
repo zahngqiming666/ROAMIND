@@ -65,10 +65,11 @@ window.PhoneCapture = (() => {
     const d=new Date(stamp);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
   }
   function allowedTime(stamp,now=Date.now()){return Number.isFinite(stamp)&&stamp<=now&&stamp>=now-7*86400000;}
-  function datebar(stamp) {
+  function dateFace(stamp) {
     const dt=new Date(stamp);
-    return '<label class="cs-date cs-date-action"><input type="datetime-local" data-cs-time aria-label="修改片刻时间，最近七天" min="'+localMinute(Date.now()-7*86400000)+'" max="'+localMinute(Date.now())+'" value="'+localMinute(stamp)+'"><strong>'+String(dt.getDate()).padStart(2,'0')+'</strong><div><b>'+dt.getFullYear()+'.'+String(dt.getMonth()+1).padStart(2,'0')+'</b><span>'+new Intl.DateTimeFormat('zh-CN',{weekday:'short'}).format(dt)+' · '+time(dt)+'　⌄</span></div></label>';
+    return '<strong>'+String(dt.getDate()).padStart(2,'0')+'</strong><div><b>'+dt.getFullYear()+'.'+String(dt.getMonth()+1).padStart(2,'0')+'</b><span>'+time(dt)+' · 改时间</span></div>';
   }
+  function datebar(stamp){return '<button type="button" class="cs-date cs-date-action" data-cs-time aria-controls="csClock" aria-expanded="false">'+dateFace(stamp)+'</button>'}
   function open(c,id) {
     const lib=library(c);
     // A saved moment may survive the app closing between the moment and book writes.
@@ -119,7 +120,7 @@ window.PhoneCapture = (() => {
     }
     const beforeClose=()=>{if(allowClose)return true;leave(()=>{queueMicrotask(()=>c.closeSheet())});return false};
     function markup(){
-      return '<form class="cs-compose" autocomplete="off"><div class="cs-scroll"><div class="cs-top">'+datebar(d.eventAt||d.created)+'<button type="button" class="cs-draft-btn" data-cs-drafts>'+icon('draft')+'草稿箱<span data-cs-count></span></button></div>'+
+      return '<form class="cs-compose" autocomplete="off"><div class="cs-scroll"><div class="cs-top">'+datebar(d.eventAt||d.created)+'<button type="button" class="cs-draft-btn" data-cs-drafts>'+icon('draft')+'草稿箱<span data-cs-count></span></button></div><section id="csClock" class="cs-clock" aria-label="修改片刻时间" hidden></section>'+
         '<label class="cs-writing"><span class="cs-reader">这一刻的文字</span><textarea name="body" id="pcBody" placeholder="此刻，想记下什么？" aria-label="这一刻的文字" rows="4">'+esc(d.body)+'</textarea></label>'+
         '<div class="cs-proof"></div><div class="cs-media-tools" role="group" aria-label="添加素材">'+Object.entries(names).map(([k,n])=>instrument(k,n)).join('')+'</div>'+
         '<div class="cs-picker" id="csMediaPicker"></div><input hidden type="file" data-cs-file><div class="cs-journey"><div class="cs-journey-line"><label class="cs-trip">'+icon('pin')+'<select aria-label="片刻所属行程" name="trip"></select></label><button type="button" data-cs-new-book aria-controls="csBookFields">＋ 新建行程</button></div><div id="csBookFields" class="cs-journey-fields" hidden></div></div></div>'+
@@ -340,10 +341,32 @@ window.PhoneCapture = (() => {
     c.openSheet('记录片刻',markup(),h=>{
       host=h;form=host.querySelector('form');proof=form.querySelector('.cs-proof');notice=form.querySelector('.cs-notice');progress=form.querySelector('.cs-status');files=form.querySelector('[data-cs-file]');picker=form.querySelector('.cs-picker');tripSelect=form.elements.trip;
       const datetime=form.querySelector('[data-cs-time]');
-      datetime.onchange=()=>{const stamp=new Date(datetime.value).getTime();if(!allowedTime(stamp)){fail('请选择过去七天内的时间');datetime.value=localMinute(d.eventAt||d.created);return;}
-        d.eventAt=stamp;persist(true);const date=new Date(stamp),label=datetime.parentElement;
-        label.querySelector('strong').textContent=String(date.getDate()).padStart(2,'0');label.querySelector('b').textContent=date.getFullYear()+'.'+String(date.getMonth()+1).padStart(2,'0');
-        label.querySelector('span').textContent=new Intl.DateTimeFormat('zh-CN',{weekday:'short'}).format(date)+' · '+time(date)+'　⌄';fail('');};
+      const clock=form.querySelector('#csClock');
+      function closeClock(){clock.hidden=true;clock.replaceChildren();datetime.setAttribute('aria-expanded','false');datetime.focus({preventScroll:true})}
+      datetime.onclick=()=>{
+        if(!clock.hidden){closeClock();return}
+        const now=new Date(),saved=d.eventAt||d.created,initial=allowedTime(saved)?new Date(saved):now;
+        let chosen=localMinute(initial).slice(0,10);
+        const oldest=localMinute(now.getTime()-7*86400000).slice(0,10);
+        const days=[];
+        for(let i=0;i<=8;i++){
+          const date=new Date(now);date.setDate(now.getDate()-i);
+          const value=localMinute(date).slice(0,10);if(value<oldest)break;
+          days.push('<button type="button" data-cs-day="'+value+'" aria-pressed="'+(value===chosen)+'"><small>'+(i===0?'今天':i===1?'昨天':new Intl.DateTimeFormat('zh-CN',{weekday:'short'}).format(date))+'</small>'+Number(value.slice(5,7))+'/'+Number(value.slice(8))+'</button>');
+        }
+        clock.innerHTML='<div class="cs-clock-head"><b>片刻时间</b><small>最近七天</small></div><div class="cs-days">'+days.join('')+'</div><div class="cs-clock-row"><label>时<input inputmode="numeric" type="text" maxlength="2" value="'+localMinute(initial).slice(11,13)+'" data-hour></label><span>:</span><label>分<input inputmode="numeric" type="text" maxlength="2" value="'+localMinute(initial).slice(14,16)+'" data-minute></label><button type="button" data-clock-apply>确定</button></div><p role="status"></p>';
+        clock.hidden=false;datetime.setAttribute('aria-expanded','true');
+        clock.onclick=e=>{
+          const dayButton=e.target.closest('[data-cs-day]');
+          if(dayButton){chosen=dayButton.dataset.csDay;clock.querySelectorAll('[data-cs-day]').forEach(b=>b.setAttribute('aria-pressed',String(b===dayButton)));clock.querySelector('p').textContent='';return}
+          if(!e.target.closest('[data-clock-apply]'))return;
+          const hh=clock.querySelector('[data-hour]').value,mm=clock.querySelector('[data-minute]').value;
+          const stamp=new Date(chosen+'T'+hh.padStart(2,'0')+':'+mm.padStart(2,'0')).getTime();
+          if(!/^\d{1,2}$/.test(hh)||!/^\d{1,2}$/.test(mm)||+hh>23||+mm>59||!allowedTime(stamp)){clock.querySelector('p').textContent='请选择最近七天内、截至现在的有效时间。';return}
+          d.eventAt=stamp;persist(true);datetime.innerHTML=dateFace(stamp);fail('');closeClock();
+        };
+        clock.onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();clock.querySelector('[data-clock-apply]').click()}};
+      };
       const body=form.elements.body;body.setSelectionRange(Math.min(d.cursor||0,body.value.length),Math.min(d.cursor||0,body.value.length));
       body.oninput=()=>{d.body=body.value;d.cursor=body.selectionStart;fail('');persist(true);refreshActions()};
       body.onselect=()=>{if(d.cursor!==body.selectionStart){d.cursor=body.selectionStart;if(content(d))persist()}};

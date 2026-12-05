@@ -3,6 +3,7 @@
 :root{
  --rm-bg:#11231e;--rm-surface:#1b322b;--rm-raised:#263e35;
  --rm-ink:#f4eddf;--rm-muted:#bccac0;--rm-accent:#e4c797;--rm-line:#40574d;
+ --rm-jade:#b4d6bf;--rm-clay:#eab5a1;--rm-mist:#b9ced8;
  --rm-field:#142a23;--rm-error:#ffb6a0;--rm-shadow:0 18px 48px #020d0990;
 }
 #ltDialog[open],#placePicker[open],dialog.js-storage[open]{color-scheme:dark;scrollbar-color:#677b6d var(--rm-bg)}

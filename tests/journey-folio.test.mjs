@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SQLiteD1} from '../server/sqlite.js';
 import {handleApi} from '../server/api.js';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
 import {Context, uid} from '../server/core.js';
 
 test('confirmed signed moments form separate books, explicit editing rights expire, private edits keep authorship',async()=>{
@@ -35,5 +37,25 @@ test('confirmed signed moments form separate books, explicit editing rights expi
   await call(path+'/moments',{text:'上周的片刻',capture_time_adjusted:true,time_precision:'exact',occurred_at:new Date(Date.now()-6*86400000).toISOString()});
   const c=new Context(new Request('http://test.local'),env);c.user={id:friend};
   const row=await c.one('SELECT * FROM moments WHERE id=?',m.id);c.update('moments',row,{visibility:'private'});await c.commit();assert.equal((await call(folio)).leaves.length,0);
+ }finally{db.close()}
+});
+test('mobile invitation inbox and forwarded invitation refer to the same targeted membership',async()=>{
+ const code=readFileSync(new URL('../miniprogram/field/folio-session.js',import.meta.url),'utf8');
+ const scope={module:{exports:{}}};runInNewContext(code,scope);
+ const db=new SQLiteD1();db.migrate(new URL('../drizzle/',import.meta.url));
+ const env={DB:db,AUTH_MODE:'standalone',LOCAL_DEV:'true'};
+ const client=user=>scope.module.exports({request:async(path,method='GET',body)=>{
+  const response=await handleApi(new Request('http://test.local/api/v1'+path,{method,headers:{'Content-Type':'application/json','X-Local-Persona':user,'Idempotency-Key':uid()},body:body?JSON.stringify(body):undefined}),env);
+  const value=await response.json();assert.equal(response.status,200,JSON.stringify(value));return value;
+ }});
+ try{
+  const host=client('traveler'),guest=client('other'),guestId=(await guest.list()).me;
+  await host.list();const trip=await host.create('湖边的周末');await host.open(trip);
+  const invite=await host.invite(guestId);assert.equal(invite.invite_url,'/#journey-invite/'+invite.id);
+  assert.ok((await host.list()).sent.some(i=>i.id===invite.id&&i.status==='pending'));
+  const inbox=await guest.list();assert.ok(!inbox.journeys.some(j=>j.id===trip));
+  await guest.join(inbox.invitations.find(i=>i.id===invite.id));assert.ok((await guest.list()).journeys.some(j=>j.id===trip));
+  const joined=await guest.open(trip);assert.ok(joined.canWrite);assert.equal(joined.canInvite,false);
+  assert.ok((await host.open(trip)).members.some(m=>m.customer_id===guestId&&!m.granted));
  }finally{db.close()}
 });

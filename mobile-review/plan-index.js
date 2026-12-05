@@ -16,7 +16,7 @@ window.PlanIndex=(()=>{
    const plan=ItineraryModel.read(b),places=b.destinations.join(' → '),date=b.startDate?b.startDate.replaceAll('-','.'):'出发日待定';
    return '<button type="button" class="pi-card" data-pi-plan="'+clean(b.id)+'"><span class="pi-dateline">'+clean(date)+'</span><strong>'+clean(b.title)+'</strong><span>'+clean(places||'目的地待定')+'</span><small>'+plan.days.length+' 天 · '+plan.entries.length+' 项安排</small></button>';
   }).join('');
-  host.innerHTML='<section class="pi-index"><div class="pi-top"><button type="button" data-pi-back>‹ 回忆</button><button type="button" data-pi-create>＋ 新建行程</button></div><h1>我的行程安排</h1>'+(window.ClientFolio?'<button class="pi-card" data-cf-open><strong>共同行程</strong><small>同行署名 · 选入我的手账</small></button>':'')+
+  host.innerHTML='<section class="pi-index"><div class="pi-top"><button type="button" data-pi-back>‹ 回忆</button><button type="button" data-pi-create>＋ 新建行程</button></div><h1>我的行程安排</h1>'+(window.ClientFolio?'<button class="pi-card" data-cf-open><strong>邀请同行 <span aria-hidden="true">↗</span></strong><small>邀请旅伴共建行程，或查看收到的邀请</small></button>':'')+
    (missing?'<p role="status">当前设备没有这趟行程。可以从朋友发来的分享重新复制。</p>':'')+
    (cards||'<p>还没有行程。可以新建一趟，也可以从朋友的分享里复制路线。</p>')+'</section>';
   host.querySelector('[data-pi-back]').onclick=back;

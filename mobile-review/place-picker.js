@@ -44,9 +44,14 @@ window.PlacePicker=(()=>{
  function broadcast(){for(const fn of listeners)fn(current())}
  window.addEventListener('storage',e=>{if(e.key===storageKey||e.key===null){load(e.newValue);broadcast()}});
  function subscribe(fn){listeners.add(fn);return ()=>listeners.delete(fn)}
+ function servicePlaces(ids){
+  const available=[...new Set(ids)].filter(id=>typeof id==='string'&&id&&id!=='all');
+  for(const id of available)if(!places.has(id))places.set(id,{id,name:id,region:id,subtitle:'已收录服务地点'});
+  return available.map(id=>places.get(id));
+ }
  function homeSites(){
   const h=current();if(!h)return [];
-  if(sites.has(h.id))return [h.id];
+  if(sites.has(h.id)||!catalog.some(p=>p.id===h.id))return [h.id];
   return catalog.filter(p=>sites.has(p.id)&&p.region===h.region).map(p=>p.id);
  }
  function resolve(item){return places.get(item?.id)||item}
@@ -69,7 +74,7 @@ window.PlacePicker=(()=>{
   try{navigator.geolocation.getCurrentPosition(({coords})=>{
    const {latitude,longitude,accuracy}=coords;
    if(![latitude,longitude,accuracy].every(Number.isFinite)||accuracy>10000){fail('定位精度不足，可重新定位或手动选择。');return}
-   const ranked=ids.map(id=>places.get(id)).filter(Boolean).map(p=>({p,d:km(latitude,longitude,p)})).sort((a,b)=>a.d-b.d);
+   const ranked=ids.map(id=>places.get(id)).filter(p=>p&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)).map(p=>({p,d:km(latitude,longitude,p)})).sort((a,b)=>a.d-b.d);
    if(!ranked.length||ranked[0].d>25){fail('附近 25 公里暂无已收录地点，可手动搜索目的地。');return}
    ok(ranked[0].p);
   },e=>fail(e.code===1?'定位未获授权，可直接搜索或手动选择。':e.code===3?'定位超时，可重试或手动选择。':'暂时无法定位，可手动选择。'),{enableHighAccuracy:false,timeout:10000,maximumAge:300000})}
@@ -83,13 +88,13 @@ window.PlacePicker=(()=>{
   dialog.addEventListener('click',e=>{if(e.target===dialog){const rect=dialog.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)close()}});
  }
  function close(){if(!dialog?.open)return;session=null;dialog.close()}
- function open({mode='home',project='',counts={},value=null,onPick=null,autoLocate=false,focusSearch=false}={}){
+ function open({mode='home',project='',available=[],counts={},value=null,onPick=null,autoLocate=false,focusSearch=false}={}){
   mount();if(dialog.open)close();
-  const service=mode==='service',city=current(),scope=service?catalog.filter(p=>counts[p.id]>0):catalog.filter(p=>p.id!=='snow');
+  const service=mode==='service',catalogOnly=mode==='catalog'||service,city=current(),scope=service?servicePlaces(Object.keys(counts).filter(id=>counts[id]>0)):mode==='catalog'?servicePlaces(available):catalog.filter(p=>p.id!=='snow');
   const s={};session=s;dialog.dataset.placeMode=service?'service':'home';
   const title=service?'选择服务地点':'选择位置';
   dialog.innerHTML='<div class="pp-head"><div><p>'+esc(service?(project||'在地行家'):mode==='catalog'?'在地行家 · 选项目':'首页位置')+'</p><h2 id="placeTitle">'+title+'</h2></div><button type="button" data-place-close aria-label="关闭地点选择">'+icon('close')+'</button></div>'+
-   '<label class="pp-search">'+icon('search')+'<input type="search" id="placeQuery" aria-label="搜索地点" autocomplete="off" maxlength="40" placeholder="输入城市、古镇或拼音"></label>'+
+   (catalogOnly?'':'<label class="pp-search">'+icon('search')+'<input type="search" id="placeQuery" aria-label="搜索地点" autocomplete="off" maxlength="40" placeholder="输入城市、古镇或拼音"></label>')+
    '<div class="pp-scroll"><button type="button" class="pp-locate" data-place-locate data-svc-locate>'+icon('aim')+'<span><b>使用当前位置</b><small>查找附近已收录的地点</small></span>'+icon('next')+'</button><p class="pp-status" role="status" aria-live="polite"></p><div class="pp-content"></div></div>'+
    '<footer class="pp-footer"><span>'+esc(city?'首页位置 · '+city.name:'首页位置 · 未设置')+'</span>'+(!service&&city?'<button type="button" data-place-reset>取消位置选择</button>':'')+'</footer>';
   const input=dialog.querySelector('#placeQuery'),content=dialog.querySelector('.pp-content'),status=dialog.querySelector('.pp-status'),locate=dialog.querySelector('[data-place-locate]');
@@ -101,7 +106,7 @@ window.PlacePicker=(()=>{
   }
   const heading=(text,extra='')=>'<div class="pp-label"><h3>'+esc(text)+'</h3>'+extra+'</div>';
   function render(){
-   shown.clear();const q=fold(input.value),found=scope.filter(p=>matches(p,q));
+   shown.clear();const q=fold(input?.value||''),found=scope.filter(p=>matches(p,q));
    if(q){
     let list=found.slice();if(!service)for(const p of state.recent.map(resolve))if(!places.has(p.id)&&matches(p,q))list.push(p);
     let html=heading('搜索结果');
@@ -116,6 +121,8 @@ window.PlacePicker=(()=>{
     const other=scope.filter(p=>!preferred.includes(p));
     if(city){html+=heading('首页所选 · '+city.name);if(first.length)html+=first.map(row).join('');else html+='<p class="pp-empty">「'+esc(city.name)+'」当前没有这项示例服务。</p>'}
     if(other.length)html+=heading(city?'其他可约地点':'可约地点')+other.map(row).join('');
+   }else if(catalogOnly){
+    html+=heading('选择城市或古镇')+(scope.map(row).join('')||'<p class="pp-empty">暂无已发布的服务地点。</p>');
    }else{
     if(state.recent.length)html+=heading('最近选择','<button type="button" data-place-history-clear>清除</button>')+'<div class="pp-chips">'+state.recent.map(resolve).map(chip).join('')+'</div>';
     html+=heading('常用城市')+'<div class="pp-chips">'+scope.slice(0,8).map(chip).join('')+'</div>'+
@@ -128,7 +135,7 @@ window.PlacePicker=(()=>{
    close();if(!service)homeCommit(p,source);onPick?.(p,source);
   }
   content.onclick=e=>{if(e.target.closest('[data-place-history-clear]')){state.recent=[];save();render();input.focus();return}const b=e.target.closest('[data-place-id]');if(b)choose(shown.get(b.dataset.placeId))};
-  input.oninput=()=>{render();dialog.querySelector('.pp-scroll').scrollTop=0};
+  if(input)input.oninput=()=>{render();dialog.querySelector('.pp-scroll').scrollTop=0};
   dialog.querySelector('[data-place-close]').onclick=close;
   const reset=dialog.querySelector('[data-place-reset]');if(reset)reset.onclick=()=>{close();homeCommit(null)};
   locate.onclick=()=>{

@@ -74,3 +74,12 @@
  #liteApp #liteDock {min-height:45px;padding-block:0}
  #liteApp #liteDock .lt-tray {height:44px}
 }
+#liteApp .lt-head #railToggle{width:auto;min-height:44px;padding:0 3px;display:flex;gap:5px;position:relative;align-items:center;justify-content:center;isolation:isolate;color:#dce7dd;font:550 12px/1 var(--sans);white-space:nowrap;margin-inline:auto}
+#liteApp .lt-head #railToggle::before{content:"";position:absolute;inset:7px -4px;z-index:-1;border-radius:9px;background:#20392f;border:1px solid #5d7467}
+#liteApp .lt-head #railToggle i{width:14px;height:12px}
+#liteApp .lt-head{padding-inline:10px;gap:8px}
+#liteApp .hp-brand{flex:0 1 auto;min-width:0}
+#liteApp #homePlace{min-width:0}
+#liteApp #homePlace span{max-width:4.3em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#liteApp:has(.rr-room,.it-plan,.pi-index) .lt-head #railToggle{display:none}
+@media(max-width:370px){#liteApp .lt-head #ltBrand{width:58px}#liteApp .lt-head #homePlace span{max-width:3em}#liteApp .lt-head #railToggle{font-size:11px;gap:3px}#liteApp .lt-headtools{gap:0}}

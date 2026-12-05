@@ -11,22 +11,22 @@ function createFolioSession({request,readDemo,writeDemo,demo=false}){
  const ed=()=>path()+'/folios/'+key(owner);
  const all=async url=>{const rows=[];let cursor;do{const data=await request(url+(url.includes('?')?'&':'?')+'limit=100'+(cursor?'&cursor='+key(cursor):''));rows.push(...data.items);cursor=data.next_cursor;}while(cursor);return rows;};
  async function list(){
-  if(demo){local=readDemo()||initial();me=local.self;return {me,journeys:local.journeys,invitations:[],demo:true};}
-  const [user,journeys,invs]=await Promise.all([request('/me'),all('/journeys'),all('/journey-invitations?direction=received')]);
-  me=user.customer.id;return {me,journeys,invitations:invs.filter(i=>i.status==='pending'),demo:false};
+  if(demo){local=readDemo()||initial();me=local.self;return {me,journeys:local.journeys,invitations:[],sent:local.sent||[],demo:true};}
+  const [user,journeys,invs,sent]=await Promise.all([request('/me'),all('/journeys'),all('/journey-invitations?direction=received'),all('/journey-invitations?direction=sent')]);
+  me=user.customer.id;return {me,journeys,invitations:invs.filter(i=>i.status==='pending'),sent,demo:false};
  }
  async function open(id,bookOwner){
   journey=id;owner=bookOwner||me;
   let moments,leaves,members,grants,role;
   if(demo){
    const record=local.journeys.find(j=>j.id===id);if(!record||owner!==me)throw Error('找不到这趟示例行程');
-   moments=local.moments[id]||[];leaves=local.leaves[id]||[];members=[];grants=[];role='owner';
+   moments=local.moments[id]||[];leaves=local.leaves[id]||[];members=(local.sent||[]).filter(i=>i.journey_id===id&&i.status==='accepted').map(i=>({customer_id:i.target_customer_id,display_name:'小岚'}));grants=[];role='owner';
   }else{
    const [feed,folio,people,allowed]=await Promise.all([all(path()+'/moments'),request(ed()),request(path()+'/members?limit=100'),request(path()+'/folio-grants')]);
    moments=feed;leaves=folio.leaves;members=people.items;grants=allowed.items;role=people.self_role;
   }
   const included=new Set(leaves.map(l=>l.moment_id));
-  return {id,me,owner,role,demo,canInvite:!demo&&role==='owner',canWrite:role!=='viewer',mine:owner===me,
+  return {id,me,owner,role,demo,canInvite:role==='owner',canWrite:role!=='viewer',mine:owner===me,
    pending:owner===me?moments.filter(m=>!included.has(m.id)):[],leaves:leaves.map(l=>({...l,body:l.note??l.source_text,heading:l.title||l.local_date||'旅行片刻'})),
    members:members.filter(m=>m.customer_id!==me).map(m=>({...m,granted:grants.some(g=>g.editor_id===m.customer_id&&g.owner_id===me),mayOpen:grants.some(g=>g.owner_id===m.customer_id&&g.editor_id===me)}))};
  }
@@ -44,7 +44,20 @@ function createFolioSession({request,readDemo,writeDemo,demo=false}){
  },async edit(leaf,data){
   if(demo){const row=local.leaves[journey].find(l=>l.id===leaf.id);Object.assign(row,data,{show_media:data.show_media===false?0:1,version:row.version+1});writeDemo(local);}
   else await request(ed()+'/edit','POST',{leaf_id:leaf.id,version:leaf.version,...data});
- },async invite(target){await request(path()+'/invitations','POST',{target_customer_id:target.trim(),role:'editor'});},
+ },async invite(target){
+  target=String(target||'').trim();if(!target||target===me)throw Error('请填写旅伴的邀请编号');
+  if(!demo)return (await request(path()+'/invitations','POST',{target_customer_id:target,role:'editor'})).item;
+  if(target!=='demo-lan')throw Error('请选择示例旅伴小岚');
+  const sent=local.sent||=[];const previous=sent.find(i=>i.journey_id===journey&&i.target_customer_id===target);
+  if(previous)return previous;
+  const item={id:uid(),journey_id:journey,target_customer_id:target,status:'pending',version:1};
+  sent.push(item);writeDemo(local);return item;
+ },async acceptDemoPreview(inv){
+  if(!demo)throw Error('仅适用于本机邀请预览');
+  const row=local.sent?.find(i=>i.id===inv.id&&i.journey_id===journey&&i.target_customer_id==='demo-lan');
+  if(!row)throw Error('找不到这份示例邀请');
+  row.status='accepted';writeDemo(local);
+ },
  async join(inv){await request('/journey-invitations/'+key(inv.id)+'/accept','POST',{version:inv.version});},
  async grant(editor,active){await request(path()+'/folio-grants','POST',{editor_id:editor,active});}
  });return model;

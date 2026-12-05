@@ -177,7 +177,7 @@ public final class ClientActivity extends Activity {
                     boolean permit=data==null?path.matches("/(?:travel/featured-journal(?:\\?revision=[0-9]+)?|tours|catalog/search|journey-media/quota|me/(?:tour-bookings|tour-orders|service-demands|service-bookings)|journey-shares/[a-zA-Z0-9_-]+|published-journeys/[a-zA-Z0-9_-]+(?:/copy-template)?)"):
                         path.matches("/(?:service-demands|tour-bookings|ai/(?:conversations|dialogue)|journeys|journeys/[a-zA-Z0-9_-]+/(?:moments|plan|shares|plan/shares)|journey-shares/[a-zA-Z0-9_-]+/(?:preview|publish|revoke|copy-template/(?:preview|allow)))");
                     String idPattern="[a-zA-Z0-9_-]+";
-                    boolean folioRead=data==null && (path.equals("/me")||path.equals("/journeys")||path.matches("/journeys\\?limit=100(?:&cursor=[a-zA-Z0-9%._~-]+)?")||path.matches("/journey-invitations\\?direction=received&limit=100(?:&cursor=[a-zA-Z0-9%._~-]+)?")||path.matches("/journeys/"+idPattern+"/(?:folios/"+idPattern+"|folio-grants|members\\?limit=100|moments\\?limit=100(?:&cursor=[a-zA-Z0-9%._~-]+)?)"));
+                    boolean folioRead=data==null && (path.equals("/me")||path.equals("/journeys")||path.matches("/journeys\\?limit=100(?:&cursor=[a-zA-Z0-9%._~-]+)?")||path.matches("/journey-invitations\\?direction=(?:received|sent)&limit=100(?:&cursor=[a-zA-Z0-9%._~-]+)?")||path.matches("/journeys/"+idPattern+"/(?:folios/"+idPattern+"|folio-grants|members\\?limit=100|moments\\?limit=100(?:&cursor=[a-zA-Z0-9%._~-]+)?)"));
                     boolean folioWrite=data!=null && (path.matches("/journeys/"+idPattern+"/(?:invitations|folio-grants|folios/"+idPattern+"/(?:accept|edit))")||path.matches("/journey-invitations/"+idPattern+"/accept"));
                     if((!permit&&!folioRead&&!folioWrite)||base.isEmpty())throw new IOException("尚未连接这项服务");
                     String method=data==null?"GET":path.matches("/journeys/[a-zA-Z0-9_-]+/plan")?"PUT":"POST";
@@ -198,6 +198,11 @@ public final class ClientActivity extends Activity {
                         if(!found)throw new IOException("素材来源地址无效");
                     }
                     runOnUiThread(()->{try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url)));}catch(ActivityNotFoundException ignored){android.widget.Toast.makeText(ClientActivity.this,"当前设备未安装浏览器",android.widget.Toast.LENGTH_SHORT).show();}});result=true;
+                }else if(action.equals("share-invite")){
+                    String invitation=a.getString(0);
+                    if(base.isEmpty()||token.isEmpty()||!invitation.matches("[a-zA-Z0-9_-]{6,200}"))throw new IOException("邀请信息无效");
+                    Intent send=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,base+"/#journey-invite/"+invitation);
+                    runOnUiThread(()->startActivity(Intent.createChooser(send,"转发同行邀请")));result=true;
                 }else if(action.equals("share")){
                     String link=a.getString(0);if(base.isEmpty()||!link.startsWith(base+"/s/")||!link.substring((base+"/s/").length()).matches("[a-zA-Z0-9_-]{6,200}"))throw new IOException("分享地址无效");
                     Intent send=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,link);runOnUiThread(()->startActivity(Intent.createChooser(send,"分享旅行手账")));result=true;

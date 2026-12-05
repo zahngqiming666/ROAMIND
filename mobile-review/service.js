@@ -106,7 +106,7 @@ window.CommerceService=(()=>{
   c.store.serviceCommerce=JSON.parse(prior);c.toast('本机未能保存，请重试');return false;
  }
  function productRow(c,o){
-  return '<button data-svc-offer="'+o.id+'" type="button" class="svc-row"><img src="'+art(c,o.image)+'" alt=""><span><small>'+esc(cities[o.city]+' · '+typeNames[o.type])+'</small><b>'+esc(o.title)+'</b><em>'+esc(o.provider+' · '+o.duration)+'</em></span><strong>'+esc(refPrice(o))+'</strong></button>';
+  return '<button data-svc-offer="'+o.id+'" type="button" class="svc-row"><img src="'+art(c,o.image)+'" alt=""><span><small>'+esc((cities[o.city]||o.city)+' · '+typeNames[o.type])+'</small><b>'+esc(o.title)+'</b><em>'+esc(o.provider+' · '+o.duration)+'</em></span><strong>'+esc(refPrice(o))+'</strong></button>';
  }
  const matching=(type,city)=>offers.filter(o=>(!type||o.type===type)&&(!city||o.city===city));
  const projectBy=type=>projects.find(p=>p[0]===type);
@@ -142,7 +142,7 @@ window.CommerceService=(()=>{
   const intro='<header class="svc-sign"><h1>'+esc(title)+'</h1>'+
    (overview&&!planning?'<button type="button" data-svc-about>为什么选我们 <i aria-hidden="true">↗</i></button>':'')+'</header>';
   const here=PlacePicker.current();
-  const locationBar='<div class="svc-place-bar" role="group" aria-label="选项目的位置"><button type="button" data-svc-place-search aria-haspopup="dialog"><i aria-hidden="true"></i><span>'+esc(here?.name||'输入城市或目的地')+'</span></button><button type="button" data-svc-place-gps aria-haspopup="dialog"><i aria-hidden="true"></i>定位</button></div>';
+  const locationBar='<div class="svc-place-bar" role="group" aria-label="选项目的位置"><button type="button" data-svc-place-search aria-haspopup="dialog"><i aria-hidden="true"></i><span>'+esc(here?.name||'选择服务地点')+'</span></button><button type="button" data-svc-place-gps aria-haspopup="dialog"><i aria-hidden="true"></i>定位</button></div>';
   const catalog=locationBar+projectDirectory(c,list,overview);
   const plan='<p class="svc-introline">已有的车票和酒店都可以保留，只补上需要的安排。</p><div class="svc-plans">'+
    [['day','只安排一天','接送、向导和体验按一日衔接','svc-guide'],['full','设计整段旅行','按天看路线，按项看预算','svc-path']].map(([k,l,s,img])=>'<button type="button" data-svc-mode="'+k+'"><img src="'+art(c,img)+'" alt=""><span><b>'+l+'</b><small>'+s+'</small></span><i aria-hidden="true">›</i></button>').join('')+'</div>';
@@ -150,7 +150,7 @@ window.CommerceService=(()=>{
   c.host.firstChild.onclick=e=>{
    const b=e.target.closest('button');if(!b)return;
    if(b.hasAttribute('data-svc-about'))benefits(c);
-   if(b.matches('[data-svc-place-search],[data-svc-place-gps]'))PlacePicker.open({mode:'catalog',autoLocate:b.hasAttribute('data-svc-place-gps'),focusSearch:b.hasAttribute('data-svc-place-search'),onPick:place=>{nav.catalogPlace=place.id}});
+   if(b.matches('[data-svc-place-search],[data-svc-place-gps]'))PlacePicker.open({mode:'catalog',available:offers.map(o=>o.city),autoLocate:b.hasAttribute('data-svc-place-gps'),onPick:place=>{nav.catalogPlace=place.id}});
    if(b.dataset.svcProject){
     const type=b.dataset.svcProject,pref=PlacePicker.current();if(type==='custom')return startMode(c,'full');
     const matches=pref&&pref.id===nav.catalogPlace?PlacePicker.homeSites().filter(id=>matching(type,id).length):[];
@@ -170,8 +170,8 @@ window.CommerceService=(()=>{
   }});
  }
  function locationResults(c,type,city,source){
-  const list=matching(type,city),project=projectBy(type)[1],title=cities[city]+' · '+project;
-  panel(c,'S19',title,project,city,'<div class="svc-result"><div class="svc-local-head"><span>'+esc(places[city].address)+(source==='geo'?' · 附近匹配':'')+'</span>'+btn('data-svc-switch-place','换地点')+'</div>'+list.map(o=>localOffer(c,o)).join('')+'</div>',h=>h.onclick=e=>{
+  const list=matching(type,city),project=projectBy(type)[1],title=(cities[city]||city)+' · '+project;
+  panel(c,'S19',title,project,city,'<div class="svc-result"><div class="svc-local-head"><span>'+esc((places[city]?.address||'服务地点'))+(source==='geo'?' · 附近匹配':'')+'</span>'+btn('data-svc-switch-place','换地点')+'</div>'+list.map(o=>localOffer(c,o)).join('')+'</div>',h=>h.onclick=e=>{
    if(e.target.closest('[data-svc-switch-place]'))destination(c,type,false,false,city);
    const b=e.target.closest('[data-svc-offer]');if(b)detail(c,itemBy(b.dataset.svcOffer),()=>locationResults(c,type,city,source));
   },c.closeSheet);
@@ -179,9 +179,9 @@ window.CommerceService=(()=>{
  function nearbyHome(c){
   const city=nav.nearCity,pref=PlacePicker.current();
   const local=city?matching(null,city):pref?offers.filter(o=>PlacePicker.homeSites().includes(o.city)):[];
-  const chosen=city?cities[city]:pref?.name;
+  const chosen=city?(cities[city]||city):pref?.name;
   const welcome='<div class="svc-map-well"><img src="'+art(c,'terrain')+'" alt=""><span class="svc-compass" aria-hidden="true">✥</span></div>';
-  const caption=city?(nav.nearSource==='geo'?'定位匹配 · ':'手动选择 · ')+places[city].address+' '+cities[city]:pref?'首页位置 · '+pref.name:'';
+  const caption=city?(nav.nearSource==='geo'?'定位匹配 · ':'手动选择 · ')+(places[city]?.address||'服务地点')+' '+(cities[city]||city):pref?'首页位置 · '+pref.name:'';
   c.host.innerHTML='<section class="svc-index svc-studio"><header class="svc-sign"><h1>附近推荐</h1></header>'+
    (chosen?'<p class="svc-introline">'+esc(caption)+'</p>':welcome+'<p class="svc-introline">看看当前位置附近，有哪些行家可以预约。</p>')+
    '<div class="svc-near-actions">'+btn('data-svc-locate',city&&nav.nearSource==='geo'?'重新定位':'使用当前位置','solid')+btn('data-svc-manual',chosen?'换地点':'手动选地点')+'</div>'+
@@ -422,7 +422,7 @@ window.CommerceService=(()=>{
   const finish=r.extra?'衔接已订安排：'+r.extra:'留出返程交通时间（自理）';
   const outline=Array.from({length:total},(_,i)=>{
    if(total===1)return [r.specific||'当地游览',...p.map(x=>x.title),finish].join(' · ');
-   const day=[];if(i===0)day.push(list.some(x=>x.type==='transfer')?'大理站接站至喜洲':cities[r.city]+'集合');
+   const day=[];if(i===0)day.push(list.some(x=>x.type==='transfer')?'大理站接站至喜洲':(cities[r.city]||r.city)+'集合');
    if(i===0&&list.some(x=>x.type==='stay'))day.push('入住'+list.find(x=>x.type==='stay').title);
    if(i===excursion&&cross.length)day.push('喜洲乘车至沙溪',...cross.map(x=>x.title),'傍晚乘车返回喜洲');
    for(let j=0;j<local.length;j++)if(Math.min(total-1,Math.floor(j*total/local.length))===i)day.push(local[j].title);
@@ -463,7 +463,7 @@ window.CommerceService=(()=>{
   const nextLabel=inquiryOnly(o)?'项目答复':'核对日期、接待能力与费用后回传报价';
   const html='<div class="svc-ticket"><small>本机演示 · '+esc(statuses[r.stage])+'</small><h3>'+esc(r.title)+'</h3><p>'+esc(r.stage==='replied'?reply:notes[r.stage]||'')+'</p></div>'+
    (quotes?pricing(r.quote)+itinerary(r):'')+
-   facts([['承接方',o.provider],['出发地',cities[r.city]],['希望日期',[r.date,r.end].filter(Boolean).join(' — ')||'待补充'],['同行',r.people+' 人'],['后续办理',isNew?nextLabel:null]])+
+   facts([['承接方',o.provider],['出发地',(cities[r.city]||r.city)],['希望日期',[r.date,r.end].filter(Boolean).join(' — ')||'待补充'],['同行',r.people+' 人'],['后续办理',isNew?nextLabel:null]])+
    '<details class="mf-order-meta"><summary>需求明细与服务条款</summary>'+facts([['需求受理','游心服务台（示例）'],['供给关系',supplyRole(o)],['时刻',r.time],['所在地点',r.start],
     ...profiles[o.type].map(([k,name])=>[name,r[k]]),['预算上限',r.budget?money(r.budget):null],['一起安排',r.details?.map(id=>itemBy(id)?.title).filter(Boolean).join('、')],['备注',r.notes],
     ['报价有效期',quoted&&r.quote?new Date(r.quote.until).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):null],
@@ -514,8 +514,8 @@ window.CommerceService=(()=>{
  function search(q){
   if(!ctx)return [];const c=ctx,tokens=String(q).toLowerCase().trim().split(/\s+/).filter(Boolean),match=s=>tokens.every(t=>s.toLowerCase().includes(t));
   const keywords={photo:'摄影 写真 拍照 人像 旅拍与妆造',makeup:'妆造 化妆 发型 造型师 旅拍与妆造',film:'视频拍摄 视频跟拍 摄影摄像 录像 短视频 旅拍与妆造',stay:'住宿 房间 客栈',transfer:'机场 接机 送机 接送站',charter:'用车 司机',site:'景区 门票',custom:'DIY 定制'};
-  const results=offers.filter(o=>match([o.title,typeNames[o.type],groupBy(o.group)[1],projectBy(o.type)?.[1],keywords[o.type],o.summary,o.provider,cities[o.city],o.place].join(' ')))
-   .map(o=>({title:o.title,subtitle:cities[o.city]+' · '+typeNames[o.type]+' · '+refPrice(o),open:back=>detail(c,o,back)}));
+  const results=offers.filter(o=>match([o.title,typeNames[o.type],groupBy(o.group)[1],projectBy(o.type)?.[1],keywords[o.type],o.summary,o.provider,(cities[o.city]||o.city),o.place].join(' ')))
+   .map(o=>({title:o.title,subtitle:(cities[o.city]||o.city)+' · '+typeNames[o.type]+' · '+refPrice(o),open:back=>detail(c,o,back)}));
   for(const v of activeRecords(c))if(match([v.title,v.sub,v.record?.notes||'',v.record?.date||'',v.record?.specific||''].join(' ')))results.push({title:v.title,subtitle:'我的服务 · '+v.sub,open:back=>v.record?receipt(c,v.record,back):v.plan?planForm(c,itemBy(v.id),back):detail(c,itemBy(v.id),back)});
   return results;
  }

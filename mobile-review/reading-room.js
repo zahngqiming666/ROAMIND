@@ -129,7 +129,7 @@ window.ReadingRoom=(()=>{
   }
   function markup(i){
    return '<article class="rr-leaf" data-rr-leaf="'+i+'"><div class="rr-page" data-rr-page="'+i+'"><canvas class="jr-leaf" role="img" aria-label="'+clean(book.pages[i].title||'空白书页')+'"></canvas></div>'+
-    '<button type="button" class="rr-pencil" data-rr-edit="'+i+'" aria-label="编辑第 '+(i+1)+' 页"><span><i aria-hidden="true"></i>编辑</span></button></article>';
+    '<footer class="rr-leaf-foot"><small>'+label(i)+' / '+String(n).padStart(2,'0')+'</small><button type="button" class="rr-pencil" data-rr-edit="'+i+'" aria-label="编辑第 '+(i+1)+' 页"><span><i aria-hidden="true"></i>编辑此页</span></button></footer></article>';
   }
   function draw(el){
    if(renderJobs.has(el))return renderJobs.get(el);

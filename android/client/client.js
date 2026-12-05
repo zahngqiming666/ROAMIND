@@ -142,7 +142,7 @@ const Client=(()=>{
  function shareBook(book,button,status){if(!settings().signed){account();return}ClientPublication.prepare(book,button,status);}
  async function upload(blob){const key=await request('backup-start');try{const bytes=new Uint8Array(await blob.arrayBuffer());for(let pos=0;pos<bytes.length;pos+=32768)await request('backup-write',key,btoa(String.fromCharCode(...bytes.subarray(pos,pos+32768))));return await request('backup-upload',key,blob.type.split(';')[0])}catch(err){await request('backup-cancel',key);throw err}}
  function openLink(id){ClientPublication.receive(id);}
- return {get demo(){return settings().demo},get signed(){return settings().signed},deviceModel:(...args)=>request('device-model',...args),aiRequest:(...args)=>request('companion-api',...args),aiStream:(body,turn)=>request('companion-stream',body,turn),stopAI:()=>bridge.stopAdvice(),askTravel,get origin(){return settings().base},api,media,account,backup,storage,changed,ask,inquire,bookTour,readCopy,commercialList,ready,showEdition,shareBook,registerOffers,upload,openLink,share:link=>request('share',link)};
+ return {get demo(){return settings().demo},get signed(){return settings().signed},deviceModel:(...args)=>request('device-model',...args),aiRequest:(...args)=>request('companion-api',...args),aiStream:(body,turn)=>request('companion-stream',body,turn),stopAI:()=>bridge.stopAdvice(),askTravel,get origin(){return settings().base},api,media,account,backup,storage,changed,ask,inquire,bookTour,readCopy,commercialList,ready,showEdition,shareBook,registerOffers,upload,openLink,shareInvite:id=>request('share-invite',id),share:link=>request('share',link)};
 })();
 
 

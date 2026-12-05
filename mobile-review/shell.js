@@ -253,6 +253,7 @@ function showRail(visible,remember=true){
  railToggle.setAttribute('aria-expanded',String(visible));
  railToggle.title=visible?'收起侧栏':'展开侧栏';
  railToggle.setAttribute('aria-label',railToggle.title);
+ railToggle.querySelector('span').textContent=railToggle.title;
  if(remember)try{localStorage.setItem(railPreference,visible?'0':'1')}catch{}
 }
 let railVisible=true;

@@ -1,13 +1,19 @@
 <page-meta page-style="{{appearanceStyle}}"/>
 <view class="room">
+ <block wx:if="{{loginNeeded}}"><text class="title">你收到一份同行邀请</text><text>使用受邀账号登录，即可查看并选择是否加入。</text><button bindtap="connectAccount">登录查看邀请</button></block>
  <text wx:if="{{error}}" class="error">{{error}}</text>
- <block wx:if="{{dir&&!view}}"><text class="over">{{dir.demo?'本机演示':'同行工作室'}}</text><text class="title">共同行程</text>
- <view wx:if="{{!dir.demo}}" class="line" bindtap="copyId">我的邀请编号　{{dir.me}}　⎘</view>
- <view wx:for="{{dir.invitations}}" wx:key="id" class="line" data-id="{{item.id}}" bindtap="join">接受「{{item.journey_title||'旅行'}}」的邀请　›</view>
- <view wx:for="{{dir.journeys}}" wx:key="id" class="card" data-id="{{item.id}}" bindtap="select">{{item.title}}　›</view>
- <input placeholder="新的行程名称" value="{{title}}" bindinput="text" data-field="title"/><button bindtap="create" disabled="{{busy||!title}}">创建共同行程</button></block>
- <block wx:if="{{view&&!editing}}"><view class="tools"><view bindtap="directory">‹ 所有行程</view><view bindtap="refresh">刷新</view></view>
- <text class="over">{{view.demo?'同行示例 · 本机保存':'共同创建'}}　／　{{view.mine?'我的手账':'获授权的手账'}}</text><text class="title">{{journeyTitle}}</text>
+ <block wx:if="{{dir&&!view}}"><text class="over">{{dir.demo?'本机演示':'同行工作室'}}</text><text class="title">邀请与同行</text>
+ <text class="muted">选一趟行程，邀请旅伴一起记录。</text>
+ <button wx:if="{{incoming}}" data-id="{{incoming.id}}" bindtap="join">接受「{{incoming.journey_title}}」的邀请</button>
+ <block wx:for="{{dir.invitations}}" wx:key="id"><button wx:if="{{!incoming||item.id!==incoming.id}}" data-id="{{item.id}}" bindtap="join">加入「{{item.journey_title}}」</button></block>
+ <view class="collab-row" wx:for="{{dir.journeys}}" wx:key="id"><button class="room-name" data-id="{{item.id}}" bindtap="select">{{item.title}}</button><button wx:if="{{item.role==='owner'}}" data-id="{{item.id}}" bindtap="forTrip">邀请同行</button></view>
+ <button bindtap="showCreate">{{creating?'收起':'＋ 新建共同行程'}}</button><block wx:if="{{creating}}"><input placeholder="例如：大理的周末" value="{{title}}" bindinput="text" data-field="title"/><button bindtap="create" disabled="{{busy||!title}}">创建并邀请同行</button></block>
+ <button wx:if="{{!dir.demo}}" class="room-name" bindtap="copyId">复制我的邀请编号</button></block>
+ <block wx:if="{{view&&inviteMode}}"><button class="room-name" bindtap="closeInvite">‹ 返回行程</button><text class="over">{{view.demo?'本机邀请演示':'邀请同行'}}</text><text class="title">{{journeyTitle}}</text>
+ <block wx:if="{{view.demo}}"><text wx:if="{{joinedDemo}}">✓ 小岚已加入这趟行程</text><block wx:elif="{{preview}}"><text>小岚收到一份同行邀请。加入后可以一起记录，手账编辑需另行授权。</text><button bindtap="demoJoin" disabled="{{busy}}">以小岚身份接受邀请</button></block><button wx:elif="{{sentInvite}}" bindtap="previewInvite">查看小岚收到的邀请</button><button wx:else bindtap="invite" disabled="{{busy}}">邀请示例旅伴 · 小岚</button></block>
+ <block wx:else><text>旅伴接受后，双方都能在行程里发布署名片刻。</text><input value="{{target}}" data-field="target" bindinput="text" placeholder="粘贴旅伴的邀请编号"/><button bindtap="invite" disabled="{{busy||!target}}">发送邀请</button><button wx:if="{{sentInvite}}" open-type="share">转发给已邀请的旅伴</button></block></block>
+ <block wx:if="{{view&&!editing&&!inviteMode}}"><view class="tools"><view bindtap="directory">‹ 所有行程</view><view bindtap="refresh">刷新</view></view>
+ <text class="over">{{view.demo?'同行示例 · 本机保存':'共同创建'}}</text><text class="title">{{journeyTitle}}</text><button wx:if="{{view.canInvite}}" bindtap="showInvite">＋ 邀请同行</button>
  <block wx:if="{{view.mine}}"><text class="section">行程里的片刻</text>
  <checkbox-group bindchange="choose"><label class="card" wx:for="{{view.pending}}" wx:key="id"><text class="by">{{item.author_name}}　{{item.local_date}}</text><text>{{item.text||'同行影像'}}</text><checkbox value="{{item.id}}" color="#365c4b"/></label></checkbox-group>
  <text wx:if="{{!view.pending.length}}" class="muted">当前可见片刻已整理</text><button wx:if="{{view.pending.length}}" bindtap="confirm" disabled="{{!ids.length||busy}}">将所选 {{ids.length}} 条收入手账</button></block>
@@ -15,7 +21,6 @@
  <view class="leaf {{item.layout}}" wx:for="{{view.leaves}}" wx:key="id" data-id="{{item.id}}" bindtap="selectLeaf"><text class="by">{{item.author_name}}　{{item.local_date}}</text><text class="heading">{{item.heading}}</text><text>{{item.body}}</text><text class="stamp">{{item.sticker}}</text><view wx:if="{{item.show_media!==0}}" wx:for="{{item.media}}" wx:key="id" wx:for-item="asset" data-id="{{asset.id}}" data-kind="{{asset.kind}}" catchtap="showMedia">{{asset.kind==='image'?'查看照片':asset.kind==='audio'?'▶ 播放原声':'▶ 播放视频'}}</view><text class="edit">编辑此页　✎</text></view>
  <text wx:if="{{!view.leaves.length}}" class="muted">勾选上方片刻，排成第一页。</text>
  <block wx:if="{{view.canWrite&&view.mine}}"><text class="section">写给同行</text><textarea auto-height maxlength="20000" value="{{compose}}" bindinput="text" data-field="compose" placeholder="记录这趟旅行里的一个细节…"/><button bindtap="post" disabled="{{busy||!compose}}">发布到共同行程</button></block>
- <block wx:if="{{view.canInvite}}"><text class="section">邀请同行</text><input data-field="target" placeholder="旅伴的邀请编号" value="{{target}}" bindinput="text"/><button bindtap="invite" disabled="{{busy||!target}}">发送邀请</button></block>
- <block wx:if="{{view.members.length}}"><text class="section">手账编辑权限</text><view wx:for="{{view.members}}" wx:key="customer_id" class="card"><text>{{item.display_name}}</text><button wx:if="{{view.mine}}" bindtap="grant" data-id="{{item.customer_id}}">{{item.granted?'撤回编辑权':'授权编辑我的手账'}}</button><button wx:if="{{item.mayOpen}}" bindtap="visit" data-owner="{{item.customer_id}}">编辑对方的手账</button></view></block>
+ <block wx:if="{{view.members.length}}"><text class="section">手账编辑权限</text><view wx:for="{{view.members}}" wx:key="customer_id" class="card"><text>{{item.display_name}}</text><button wx:if="{{view.mine&&!view.demo}}" bindtap="grant" data-id="{{item.customer_id}}">{{item.granted?'撤回编辑权':'授权编辑我的手账'}}</button><button wx:if="{{item.mayOpen}}" bindtap="visit" data-owner="{{item.customer_id}}">编辑对方的手账</button></view></block>
  </block><block wx:if="{{editing}}"><text class="title">编辑书页</text><text class="by">片刻作者　{{editing.author_name}}</text><input data-field="heading" value="{{heading}}" bindinput="text" placeholder="页标题"/><textarea auto-height data-field="note" value="{{note}}" bindinput="text" maxlength="6000"/><input data-field="sticker" value="{{sticker}}" bindinput="text" maxlength="40" placeholder="一句贴纸"/><picker range="{{labels}}" value="{{layoutIndex}}" bindchange="layout"><view class="line">纸张　{{labels[layoutIndex]}}　⌄</view></picker><label>显示原片附件 <switch checked="{{includeMedia}}" bindchange="mediaToggle"/></label><button bindtap="save" disabled="{{busy}}">保存此页</button><view class="line" bindtap="cancel">取消</view></block>
  <view wx:if="{{videoSrc}}"><video controls autoplay src="{{videoSrc}}"/><button bindtap="closeVideo">收起视频</button></view><button wx:if="{{error&&!dir}}" bindtap="directory">重新连接</button></view>

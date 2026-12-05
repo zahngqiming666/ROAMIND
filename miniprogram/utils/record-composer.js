@@ -3,7 +3,14 @@ const pad=n=>String(n).padStart(2,'0');
 function localStamp(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
 function clockData(value){const d=new Date(value||Date.now()),now=new Date();return {recordDay:pad(d.getDate()),recordMonth:d.getFullYear()+'.'+pad(d.getMonth()+1),recordWeek:'周'+'日一二三四五六'[d.getDay()],recordClock:pad(d.getHours())+':'+pad(d.getMinutes()),clockDate:localStamp(d),clockMax:localStamp(now),clockMin:localStamp(new Date(now.getTime()-7*86400000))};}
 function withRecordComposer(base){return {...base,data:{...base.data,composerFocus:false,keyboardHeight:0,composerViewport:760,composerDetails:false},
- toggleClock(){if(!this.draft)return;this.setData({...clockData(this.data.form.occurred_at),clockOpen:!this.data.clockOpen});},
+ toggleClock(){if(!this.draft)return;const now=new Date(),saved=new Date(this.data.form.occurred_at||now),v=clockData(+saved>=+now-7*86400000&&+saved<=+now?saved:now);
+  const days=[];for(let i=0;i<8;i++){const d=new Date(now);d.setDate(now.getDate()-i);days.push({id:localStamp(d),label:(i===0?'今天':i===1?'昨天':'周'+'日一二三四五六'[d.getDay()])+' '+(d.getMonth()+1)+'/'+d.getDate()});}
+  this.setData({clockOpen:!this.data.clockOpen,clockDays:days,draftDay:v.clockDate,draftHour:v.recordClock.slice(0,2),draftMinute:v.recordClock.slice(3),clockError:''});},
+ selectClockDay(e){this.setData({draftDay:e.currentTarget.dataset.day,clockError:''})},
+ clockField(e){this.setData({[e.currentTarget.dataset.field]:e.detail.value,clockError:''})},
+ applyClock(){const {draftDay,draftHour,draftMinute}=this.data,clock=pad(draftHour)+':'+pad(draftMinute),stamp=+new Date(draftDay+'T'+clock+':00'),now=Date.now();
+  if(!/^\d{1,2}$/.test(draftHour)||!/^\d{1,2}$/.test(draftMinute)||+draftHour>23||+draftMinute>59||!Number.isFinite(stamp)||stamp>now||stamp<now-7*86400000)return this.setData({clockError:'请选择最近七天内、截至现在的有效时间。'});
+  this.setData({clockDate:draftDay});this.pickClock({currentTarget:{dataset:{part:'time'}},detail:{value:clock}});this.setData({clockOpen:false});},
  pickClock(e){if(!this.draft)return;const day=e.currentTarget.dataset.part==='date'?e.detail.value:this.data.clockDate,clock=e.currentTarget.dataset.part==='time'?e.detail.value:this.data.recordClock;
   const stamp=new Date(day+'T'+clock+':00'),now=Date.now();if(!Number.isFinite(+stamp)||+stamp>now||+stamp<now-7*86400000){this.setData({error:'请选择过去七天内的时间'});return;}
   this.draft.manualClock=true;this.setData({...clockData(stamp),'form.time_precision':'exact','form.occurred_at':stamp.toISOString(),'form.local_date':day,error:''});this.input({currentTarget:{dataset:{field:'occurred_at'}},detail:{value:stamp.toISOString()}});},

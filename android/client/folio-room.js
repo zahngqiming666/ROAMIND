@@ -10,12 +10,36 @@ window.ClientFolio=(()=>{
  }
  function click(root,selector,work){for(const el of root.querySelectorAll(selector))el.onclick=async()=>{if(el.disabled)return;el.disabled=true;try{await work(el)}catch(e){message(e)}finally{el.disabled=false}};}
  async function directory(){const mark=++ticket;const result=await session.list();if(mark!==ticket)return;dir=result;
-  panel('共同行程','<p>'+ (dir.demo?'同行示例 · 本机保存':'我的邀请编号　'+esc(dir.me))+'</p>'+
-   dir.invitations.map((i,k)=>'<button data-inv="'+k+'">接受「'+esc(i.journey_title||'旅行')+'」邀请</button>').join('')+
-   dir.journeys.map(j=>'<button data-id="'+esc(j.id)+'">'+esc(j.title)+'　›</button>').join('')+
-   '<form><label>新行程名称<input maxlength="60" required></label><button>创建共同行程</button></form>',h=>{
-   click(h,'[data-id]',b=>room(b.dataset.id));click(h,'[data-inv]',async b=>{await session.join(dir.invitations[+b.dataset.inv]);await directory()});
-   h.querySelector('form').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');if(b.disabled)return;b.disabled=true;try{const id=await session.create(e.target.querySelector('input').value);dir=await session.list();await room(id)}catch(err){message(err)}finally{b.disabled=false}};
+  panel('邀请与同行','<p class="cf-hint">选一趟行程，邀请旅伴一起记录。</p>'+
+   dir.invitations.map((i,k)=>'<button class="cf-primary" data-inv="'+k+'">加入「'+esc(i.journey_title||'旅行')+'」</button>').join('')+
+   '<div class="cf-list">'+dir.journeys.map(j=>'<div class="cf-trip"><button data-id="'+esc(j.id)+'">'+esc(j.title)+'</button>'+(j.role==='owner'||j.self_role==='owner'||(!j.role&&!j.self_role)?'<button class="cf-invite" data-for="'+esc(j.id)+'">邀请同行</button>':'')+'</div>').join('')+'</div>'+
+   '<button data-new>＋ 新建共同行程</button>'+
+   (dir.demo?'<small>本机演示 · 可预览旅伴如何加入</small>':'<button data-copy>复制我的邀请编号</button>'),h=>{
+   click(h,'[data-id]',b=>room(b.dataset.id));click(h,'[data-for]',async b=>{const v=await session.open(b.dataset.for);if(!v.canInvite){await room(v.id);return}await invitation(v.id)});
+   click(h,'[data-new]',createRoom);click(h,'[data-copy]',async()=>{try{await navigator.clipboard.writeText(dir.me);message('邀请编号已复制')}catch{message('我的邀请编号：'+dir.me)}});
+   click(h,'[data-inv]',async b=>{const inv=dir.invitations[+b.dataset.inv];await session.join(inv);dir=await session.list();await room(inv.journey_id)});
+  });
+ }
+ function createRoom(){panel('新建共同行程','<form class="cf-create"><label>行程名称<input name="title" maxlength="60" placeholder="例如：大理的周末" required></label><button class="cf-primary">创建并邀请同行</button></form><button data-back>返回行程列表</button>',h=>{
+  click(h,'[data-back]',directory);
+  h.querySelector('form').onsubmit=async e=>{e.preventDefault();const form=e.target,b=form.querySelector('button');if(b.disabled)return;b.disabled=true;try{const id=await session.create(form.elements.title.value);dir=await session.list();await session.open(id);await invitation(id)}catch(err){message(err)}finally{b.disabled=false}};
+ });}
+ async function invitation(id){
+  const trip=dir.journeys.find(j=>j.id===id),pending=dir.sent.filter(i=>i.journey_id===id&&i.status==='pending'),joined=dir.demo&&dir.sent.some(i=>i.journey_id===id&&i.status==='accepted');
+  panel('邀请同行','<b>'+esc(trip?.title)+'</b><p class="cf-hint">'+(dir.demo?'在这台手机上体验小岚收到邀请后的画面。':'旅伴接受后，双方都能在这趟行程里发布署名片刻。')+'</p>'+
+   (dir.demo?(joined?'<p>✓ 小岚已加入这趟行程</p>':pending.length?'':'<button class="cf-primary" data-demo>邀请示例旅伴 · 小岚</button>'):'<form class="cf-create"><label>旅伴的邀请编号<input name="target" placeholder="粘贴旅伴的编号" required></label><button class="cf-primary">发送邀请</button></form>')+
+   pending.map((i,k)=>'<button data-next="'+k+'">'+(dir.demo?'查看小岚收到的邀请':'转发待接受的邀请 · '+esc(i.target_customer_id))+'</button>').join('')+
+   '<button data-back>返回这趟行程</button>',h=>{
+    click(h,'[data-back]',()=>room(id));
+    async function send(target){const inv=await session.invite(target);dir=await session.list();receipt(id,inv);}
+    click(h,'[data-demo]',()=>send('demo-lan'));click(h,'[data-next]',b=>receipt(id,pending[+b.dataset.next]));
+    const form=h.querySelector('form');if(form)form.onsubmit=async e=>{e.preventDefault();const b=form.querySelector('button');if(b.disabled)return;b.disabled=true;try{await send(form.elements.target.value)}catch(err){message(err)}finally{b.disabled=false}};
+   });
+ }
+ function receipt(id,inv){
+  const title=dir.journeys.find(j=>j.id===id)?.title;
+  panel(dir.demo?'旅伴视角 · 本机预览':'邀请已发送','<small>'+ (dir.demo?'小岚收到一份同行邀请':'对方可在「行程 → 邀请同行」里接受')+'</small><h3>'+esc(title)+'</h3><p class="cf-hint">加入后可以一起记录。手账的编辑权限由每个人单独授权。</p><button class="cf-primary" data-next>'+(dir.demo?'以小岚身份接受邀请':'转发邀请给旅伴')+'</button><button data-back>返回行程</button>',h=>{
+   click(h,'[data-back]',()=>room(id));click(h,'[data-next]',async()=>{if(!dir.demo){await Client.shareInvite(inv.id);return}await session.acceptDemoPreview(inv);dir=await session.list();await room(id);message('小岚已加入本机示例行程')});
   });
  }
  async function room(id,owner,updated){const mark=++ticket,state=updated||await session.open(id,owner);if(mark!==ticket)return;view=state;
@@ -24,16 +48,16 @@ window.ClientFolio=(()=>{
   const media=l=>l.show_media===0?'':(l.media||[]).map(m=>{const src='/remote-media/'+encodeURIComponent('/api/v1/journey-media/'+m.id+'/content');return m.kind==='image'?'<img src="'+src+'" alt="同行照片" style="max-width:100%">':m.kind==='video'?'<video controls playsinline preload="none" style="width:100%" src="'+src+'"></video>':'<audio controls preload="none" src="'+src+'"></audio>';}).join('');
   const cards=leaves.map((l,i)=>'<div><button class="cf-leaf cf-'+esc(l.layout)+'" data-leaf="'+i+'"><small>'+esc(l.author_name)+'　'+esc(l.local_date)+'</small><strong>'+esc(l.heading)+'</strong><span>'+esc(l.body)+'</span><i>'+esc(l.sticker)+'</i><small>编辑此页　✎</small></button>'+media(l)+'</div>').join('');
   panel(dir.journeys.find(j=>j.id===id)?.title||'共同行程','<div class="cf-tools"><button data-back>‹ 所有行程</button><button data-refresh>刷新</button></div>'+
+   (view.canInvite?'<button class="cf-primary" data-invite>＋ 邀请同行</button>':'')+
    (view.mine?'<h3>行程里的片刻</h3>'+ (pendingRows?pendingRows+'<button data-accept>将所选片刻收入手账</button>':'<p>当前可见片刻已整理</p>'):'')+
    '<h3>'+ (view.mine?'我的手账':'获授权的手账')+'</h3>'+ (cards||'<p>勾选上方片刻，排成第一页。</p>')+
    (view.mine&&view.canWrite?'<label>写给同行<textarea name="momentBody" maxlength="20000" placeholder="记录这趟旅行里的一个细节…"></textarea></label><button data-post>发布到共同行程</button>':'')+
-   (view.canInvite?'<label>邀请同行<input name="invite" placeholder="旅伴的邀请编号"></label><button data-invite>发送邀请</button>':'')+
-   members.map((m,i)=>'<div>'+esc(m.display_name)+(view.mine?'<button data-grant="'+i+'">'+(m.granted?'撤回编辑权':'授权编辑我的手账')+'</button>':'')+(m.mayOpen?'<button data-other="'+i+'">编辑对方的手账</button>':'')+'</div>').join(''),h=>{
+   members.map((m,i)=>'<div>'+esc(m.display_name)+(view.mine&&!view.demo?'<button data-grant="'+i+'">'+(m.granted?'撤回编辑权':'授权编辑我的手账')+'</button>':'')+(m.mayOpen?'<button data-other="'+i+'">编辑对方的手账</button>':'')+'</div>').join(''),h=>{
     click(h,'[data-back]',directory);const reload=()=>room(id,view.owner);
     click(h,'[data-refresh]',reload);click(h,'[data-leaf]',b=>edit(leaves[+b.dataset.leaf]));
     click(h,'[data-accept]',async()=>{const ids=Array.from(h.querySelectorAll('[name=moment]:checked'),box=>pending[+box.value].id);await session.accept(ids);await reload()});
     click(h,'[data-post]',async()=>{await session.post(h.querySelector('[name=momentBody]').value);await reload()});
-    click(h,'[data-invite]',async()=>{await session.invite(h.querySelector('[name=invite]').value);message('邀请已发送')});
+    click(h,'[data-invite]',()=>invitation(id));
     click(h,'[data-grant]',async b=>{const m=members[+b.dataset.grant];await session.grant(m.customer_id,!m.granted);await reload()});
     click(h,'[data-other]',b=>room(id,members[+b.dataset.other].customer_id));
     if(!view.demo){let polling=false;watch=setInterval(async()=>{

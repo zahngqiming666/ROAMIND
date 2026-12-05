@@ -108,3 +108,10 @@ page{background:#101e17;color:#f3e9d1;font-family:"Source Han Sans SC","Noto San
 .mk-frame .mk-tool{min-width:26px}
 
 .mk-sheet-long .mk-sheet-scroll{height:72vh;max-height:72vh}.mk-sheet-head,.mk-handle{flex-shrink:0}
+.mx-axis-row{display:flex;align-items:center;gap:6px}.mx-axis-row .mk-primary{width:0;min-width:0;flex:1}
+.home .chrome .rail-trigger,.mk-frame .mx-axis-row .rail-trigger{display:flex;gap:4px;width:auto;flex:none;height:44px;padding:0 7px;background:transparent;color:#d8e8db;font-size:11px;white-space:nowrap;line-height:1}
+.rail-trigger .rail-glyph{width:15px;height:13px}.home .chrome .rail-trigger{margin-left:auto}
+.home .chrome .city{max-width:5em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.mk-filter-sheet .mk-sheet-scroll{height:auto;max-height:52vh}.mk-filter-sheet .mk-paper{padding:8px 16px 15px}.mk-filter-sheet .mk-label{display:block;margin:12px 0 7px;color:#bacabf}.mx-chips,.mx-rule,.mx-step,.mx-actions{display:flex;align-items:center;gap:7px}.mx-chips{flex-wrap:wrap}.mx-rule{margin-top:14px}.mx-step text{flex:1}
+.mk-overlay .mx-chips button,.mk-overlay .mx-step button,.mk-overlay .mx-rule button,.mk-overlay .mx-actions button{width:auto;min-width:44px;min-height:44px;padding:9px 13px;margin:0;border-radius:10px;border:1px solid #526c60;background:#263e35;color:#f4eddf;line-height:24px;font-size:14px}.mx-rule button{flex:1}
+.mk-overlay .mx-chips .chosen,.mk-overlay .mx-rule .chosen{color:#173226;background:#b4d6bf}.mk-overlay .mx-chips .avoid,.mk-overlay .mx-rule .avoid{color:#422820;background:#eab5a1}.mx-actions{padding:9px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #40574d}.mk-overlay .mx-actions .mk-gold{background:#e4c797;color:#262c24;flex:1}
