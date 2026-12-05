@@ -27,7 +27,13 @@ try{
  console.log('Reader video:',media);await q.tap('[data-rr-menu]');await q.tap('[data-client-edition]');await screen('11-接收方封面');
  await q.tap('[data-wxf-open]');await screen('12-接收方书页');await q.tap('[data-wxf-play="video"]');await sleep(850);
  console.log('Recipient video:',await q.evaluate('document.querySelector("#wxfReader video").currentTime'));
- await q.tap('[data-wxf-copy]');await screen('13-复制行程回执');await q.tap('[data-wxf-open-own]');await screen('14-我复制的行程');
+ await q.tap('[data-wxf-copy]');
+ if(await q.evaluate('!!document.querySelector("[data-wxf-open-own]")')){
+   await screen('13-复制行程回执');
+   await q.tap('[data-wxf-open-own]');
+ }
+ if(!await q.evaluate('!!main.querySelector(".it-pane")'))throw Error('Copy or reopen did not reach the saved itinerary');
+ await screen('14-我复制的行程');
  const scroll=await q.evaluate(`(()=>{const pane=main.querySelector('.it-pane'),dock=document.querySelector('#liteDock');
    const box=pane.getBoundingClientRect(),bar=dock.getBoundingClientRect();
    return {height:pane.clientHeight,total:pane.scrollHeight,bottom:box.bottom,bar:bar.top,x:(box.left+box.width*.55)*devicePixelRatio,y1:(box.bottom-22)*devicePixelRatio,y2:(box.top+24)*devicePixelRatio};})()`);
