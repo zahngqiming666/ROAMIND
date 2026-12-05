@@ -120,7 +120,7 @@ window.CommerceTours=(()=>{
    s.mineGroup=valid(s.mineGroup,rail);
    return {primary,primaryId:'mine',secondary,secondaryId:s.minePlace,secondaryLabel:'目的地',rail,railId:s.mineGroup,railLabel:'状态'};
   }
-  return {primary,primaryId:'browse',secondary:[{id:'period',label:(TD.periods.find(p=>p[0]===choice.period)?.[1]||'时长')+' ⌄'},{id:'party',label:(choice.date?shortDate(choice.date):'出发日期')+' · '+(choice.people?choice.people+'人':'人数')+' ⌄'}],
+  return {primary,primaryId:'browse',secondary:[{id:'period',label:TD.periods.find(p=>p[0]===choice.period)?.[1]||'时长',dropdown:true},{id:'party',label:(choice.date?shortDate(choice.date):'出发日期')+' · '+(choice.people?choice.people+'人':'人数'),dropdown:true}],
     secondaryId:'',secondaryLabel:'筛选线路',rail:[{id:'all',label:'全部'},...themes(products()).map(id=>({id,label:id}))],railId:choice.theme||'all',railLabel:'主题'};
  }
  function openFilters(mode){
@@ -135,7 +135,7 @@ window.CommerceTours=(()=>{
   const chip=(key,value,label,active,extra='')=>'<button type="button" data-'+key+'="'+clean(String(value))+'" aria-pressed="'+active+'" '+extra+'>'+clean(label)+'</button>';
   const group=(title,buttons)=>'<fieldset><legend>'+title+'</legend><div class="tf-chips">'+buttons+'</div></fieldset>';
   const title=geo?'筛选路线位置':party?'出发日期与人数':'线路时长';
-  c.openSheet(title,'<form class="tr-filter">'+(geo?'<p class="tf-scope-note">只筛选精选路线。选择想经过或避开的地点，不改变片刻与在地行家。</p>':'')+'<div class="tf-fields"></div><footer class="tf-actions"><button type="button" data-tr-clear>重置本项</button><button type="submit"></button></footer></form>',h=>{
+  c.openSheet(title,'<form class="tr-filter">'+(geo?'<p class="tf-scope-note">只筛选精选路线。选择想经过或避开的地点，不改变片刻与在地行家。</p>':'')+'<div class="tf-fields"></div><footer class="tf-actions"><button type="button" data-tr-clear>'+(geo?'清除位置':'重置本项')+'</button><button type="submit"></button></footer></form>',h=>{
    const f=h.querySelector('form'),fields=f.querySelector('.tf-fields');
    function count(){
     const total=rows.filter(row=>TD.matches(row,draft,calendar.get(row.id))).length;
@@ -179,7 +179,7 @@ window.CommerceTours=(()=>{
    f.onclick=e=>{
     const b=e.target.closest('button[type=button]');if(!b)return;
     const a=b.dataset;
-    if('trClear' in a){if(geo){draft.include=[];draft.exclude=[];draft.region=''}else if(party){draft.date='';draft.people=0;peopleText='';peopleError=''}else Object.assign(draft,{period:'all',maxPrice:'',sort:'editorial'})}
+    if('trClear' in a){if(geo){if(rememberChoice({...choice,include:[],exclude:[],region:''})){c.closeSheet();c.refresh()}return}else if(party){draft.date='';draft.people=0;peopleText='';peopleError=''}else Object.assign(draft,{period:'all',maxPrice:'',sort:'editorial'})}
     else if('region' in a)area=a.region;
     else if('limit' in a)draft.region=draft.region===area?'':area;
     else if('rule' in a)rule=a.rule;

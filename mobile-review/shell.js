@@ -72,7 +72,7 @@ function bars(){
  }
  const axes=XYMarket.axes(area,tab),scope=lt('ltTabs');
  const oldX=Object.fromEntries(Array.from(scope.querySelectorAll('[data-band]'),b=>[b.dataset.band,b.scrollLeft]));
- const axisButton=(level,item,selected)=>'<button type="button" data-axis="'+level+'" data-key="'+clean(item.id)+'" aria-current="'+(item.id===selected)+'">'+clean(item.label)+'</button>';
+ const axisButton=(level,item,selected)=>'<button type="button" data-axis="'+level+'" data-key="'+clean(item.id)+'" aria-current="'+(item.id===selected)+'"'+(item.dropdown?' data-dropdown="true" aria-haspopup="dialog"':'')+'><span>'+clean(item.label)+'</span>'+(item.dropdown?'<svg class="xy-chevron" aria-hidden="true" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg>':'')+'</button>';
  const band=(level,items,selected,label)=>'<div data-band="'+level+'" class="'+(level==='primary'?'xy-band':'xy-subband')+'" role="group" aria-label="'+clean(label)+'">'+items.map(item=>axisButton(level,item,selected)).join('')+'</div>';
  scope.setAttribute('aria-label',routes[area][0]+'的范围与筛选');
  const orders=area==='tour'&&axes.primary.find(item=>item.id==='mine');
@@ -381,6 +381,7 @@ function guardEditor(action,reason){
  }).catch(e=>toast(e.message)).finally(()=>{leavingEditor=false});return true;
 }
 function stepBack(){
+ if(window.RoamindDateTimePicker?.back())return true;
  if(window.RoamindAccount?.back())return true;
  if(window.JournalEditor?.handleLeaveBack())return true;
  if(lt('sourceDialog').open){lt('sourceDialog').close();return true}
@@ -494,6 +495,7 @@ function paintHomePlace(){
  const scope=area==='service'?'service':'memory',label=area==='tour'?'路线位置':area==='service'?'服务位置':'片刻位置';
  const chosen=area==='tour'?window.CommerceTours?.placeLabel():window.PlacePicker?.current(scope)?.name;
  const btn=lt('homePlace');btn.querySelector('span').textContent=chosen||label;btn.dataset.placeScope=area;
+ btn.setAttribute('aria-controls',area==='tour'?'ltDialog':'placePicker');
  btn.setAttribute('aria-label','筛选'+label+(chosen?'，当前'+chosen:'，当前全部'));btn.title='筛选'+label+(chosen?' · '+chosen:'');
 }
 lt('homePlace').onclick=()=>{

@@ -1,3 +1,4 @@
+import {miniReplyRequire} from './miniprogram-reply-fixture.mjs';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import test from 'node:test';
@@ -11,7 +12,7 @@ function direct(){
  const settings=()=>({provider:'deepseek',model:'deepseek-flash',hasKey:true,consent:false});
  const gateway={settings,config:{deepseek:{model:'deepseek-flash'},qwen:{model:'qwen'}},forget(){},save(){return settings();},call(options){if(throwNext){throwNext=false;throw Error('供应商暂时不可达');}const d=deferred();const job={...d,options,result:d.promise,stopped:false,stop(){this.stopped=true;}};jobs.push(job);return job;}};
  const wx={getWindowInfo:()=>({windowHeight:700}),nextTick:fn=>fn(),createSelectorQuery:()=>({in(){return this;},select(){return this;},boundingClientRect(fn){fn({height:400});return this;},exec(){}}),hideKeyboard(){},navigateBack(){},setClipboardData(){}};
- const modules={'./personal-model':gateway,'../../utils/edition-preview':true,'../../utils/appearance':{registerPage:p=>{definition=p;}},'../../utils/youxin-start':{welcome:()=> '欢迎',adoptTravel(){}},'../../utils/journal-design':{prompt:()=> 'design',parse:x=>x},'../../utils/field-books':{list:()=>[]},'../../utils/edition-library':{list:()=>[]}};
+ const modules={'../../utils/assistant-display':miniReplyRequire('./assistant-display'),'./personal-model':gateway,'../../utils/edition-preview':true,'../../utils/appearance':{registerPage:p=>{definition=p;}},'../../utils/youxin-start':{welcome:()=> '欢迎',adoptTravel(){}},'../../utils/journal-design':{prompt:()=> 'design',parse:x=>x},'../../utils/field-books':{list:()=>[]},'../../utils/edition-library':{list:()=>[]}};
  vm.runInNewContext(readSource('pages/companion/direct.js'),{require:path=>{assert.ok(path in modules,path);return modules[path];},wx,getApp:()=>app});
  const p={...definition,data:structuredClone(definition.data),setData(patch){Object.assign(this.data,patch);}};p.onLoad();p.onShow();
  return{p,jobs,throwNext(){throwNext=true;}};
@@ -41,6 +42,11 @@ test('direct: returning to the page cannot revive a hidden-page request',async()
 });
 test('direct: connection test leaves the chat draft and history intact',async()=>{
  const {p,jobs}=direct();p.input({detail:{value:'还没发送的想法'}});const task=p.test();jobs[0].options.append('测试数据');assert.equal(p.data.stream,'');jobs[0].resolve({text:'连接正常',provider:'test'});await task;assert.equal(p.data.message,'还没发送的想法');assert.equal(p.data.turns.length,0);assert.equal(p.data.status,'连接正常');
+});
+test('direct: journal generation never displays raw layout JSON and passes the complete layout to its parser',async()=>{
+ const {p,jobs}=direct(),events=[];p.data.journal=true;p.layoutBrief={destination:'大理'};p.channel={emit:(name,value)=>events.push({name,value})};
+ const raw='```json\n{"version":1,"pages":[{"title":"洱海"}]}\n```',task=p.send();jobs[0].options.append(raw);assert.equal(p.data.stream,'');
+ jobs[0].resolve({text:'<think>不应显示</think>'+raw,provider:'DeepSeek'});await task;assert.equal(events[0].name,'layoutResult');assert.equal(events[0].value.design,raw);assert.equal(p.data.turns.length,0);
 });
 function home({featured}={}){
  let definition,audioCount=0;const events=[],navigation=[],scrolls=[];const source=deferred();const host={data:{accountId:'owner'},media:()=>({download:()=>source.promise})};const side={toggleRail(){this.data.railHidden=!this.data.railHidden;},railStart(){},railFinish(){}};

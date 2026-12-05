@@ -1,4 +1,5 @@
 const gateway=require('./personal-model');
+const display=require('../../utils/assistant-display');
 const preview=require('../../utils/edition-preview');
 const {registerPage}=require('../../utils/appearance');
 const seeds=require('../../utils/youxin-start');
@@ -48,12 +49,12 @@ registerPage({
   this.chatUpdate({composerFloor:test?this.data.composerFloor:(this.inputRowHeight||56),busy:true,pending:!test,pendingMessage:test?'':message,stream:'',error:false,status:test?'正在直接测试所选供应商…':''});
   let job;
   try{
-   job=gateway.call({test,message,history:this.data.journal?[]:this.data.turns,destinations,append:stream=>{if(!test&&this.visible&&ticket===this.requestEpoch)this.chatUpdate({stream});}});
+   job=gateway.call({test,message,history:this.data.journal?[]:this.data.turns,destinations,append:stream=>{if(!test&&this.visible&&ticket===this.requestEpoch)this.chatUpdate({stream:this.data.journal?'':display.visible(stream,true)});}});
    this.job=job;const r=await job.result;
    if(this.job!==job||!this.visible||ticket!==this.requestEpoch)return;
    if(test)this.setData({status:r.text});
-   else if(this.data.journal){this.channel.emit('layoutResult',{design:design.parse(r.text)});wx.navigateBack();}
-   else this.chatUpdate({turns:[...this.data.turns,{role:'user',text:message},{role:'assistant',text:r.text,contextual:r.used}].slice(-40),message:this.data.message.trim()===message?'':this.data.message,status:'在线 · '+r.provider+(r.used?' · 已参考授权目的地':'')});
+   else if(this.data.journal){this.channel.emit('layoutResult',{design:design.parse(display.raw(r.text,false))});wx.navigateBack();}
+   else this.chatUpdate({turns:[...this.data.turns,{role:'user',text:message},display.message({role:'assistant',text:r.text,contextual:r.used})].slice(-40),message:this.data.message.trim()===message?'':this.data.message,status:'游心AI 已回复'+(r.used?' · 已参考授权目的地':'')});
   }catch(e){if(this.visible&&ticket===this.requestEpoch)this.setData({status:e.message||'暂时没连上，刚才的话还在。',error:true});}
   finally{if(ticket===this.requestEpoch){this.job=null;this.setData({busy:false,pending:false,pendingMessage:'',stream:''});}}
  },

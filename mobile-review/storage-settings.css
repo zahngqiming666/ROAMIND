@@ -14,7 +14,7 @@ dialog.js-storage{
 .js-storage h3{font-size:16px;line-height:1.4;font-weight:650}
 .js-storage button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .js-storage button:focus-visible{outline:2px solid #426d61;outline-offset:2px}
-.js-storage [data-js-close]{width:43px;height:43px;border:0;background:none;display:grid;place-items:center}
+.js-storage [data-js-close]{width:44px;height:44px;border:0;background:none;display:grid;place-items:center}
 .js-body{padding:19px 20px 12px;overflow:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin}
 .js-device{display:flex;align-items:center;gap:13px}
 .js-plate{width:45px;height:48px;display:grid;place-items:center;color:#e5d8b5;border:1px solid #334c41;border-radius:4px 7px 7px 4px;background:repeating-linear-gradient(94deg,#466056a3 0 1px,transparent 1px 3px),linear-gradient(100deg,#2d463d 9%,#658170 12%,#425f52 18%);box-shadow:1px 2px 2px #514d372d,inset 1px 1px #91aa8f}
@@ -24,7 +24,7 @@ dialog.js-storage{
 .js-storage .js-caption{margin:9px 0 17px}
 .js-backing,.js-cloud{border-top:1px solid var(--js-rule);padding:14px 0 0}
 .js-backing>p{margin:4px 0 10px}
-.js-backing>button{display:flex;align-items:center;justify-content:space-between;width:100%;padding:9px 12px;min-height:43px;margin:7px 0;text-align:left;border:1px solid #bfb59f;border-radius:7px;background:linear-gradient(#fffaf0,#e9e1cf);box-shadow:inset 0 1px #fffaf4,0 1px 2px #50462720}
+.js-backing>button{display:flex;align-items:center;justify-content:space-between;width:100%;padding:9px 12px;min-height:44px;margin:7px 0;text-align:left;border:1px solid #bfb59f;border-radius:7px;background:linear-gradient(#fffaf0,#e9e1cf);box-shadow:inset 0 1px #fffaf4,0 1px 2px #50462720}
 .js-backing>button span,.js-cloud-title{display:flex;gap:9px;align-items:center}
 .js-backing>button b{font:24px/1 Georgia;color:#716951}
 .js-backing [data-js-status]:empty{display:none}
@@ -35,7 +35,7 @@ dialog.js-storage{
 .js-restore p,.js-restore ul{font-size:12px;line-height:1.6}
 .js-restore ul{padding-left:17px;margin:5px 0 8px;max-height:78px;overflow:auto}
 .js-restore>div{display:flex;gap:7px}
-.js-restore button{min-height:40px;padding:4px 12px;border:1px solid #b0aa94;border-radius:5px;background:#f7f2e5}
+.js-restore button{min-height:44px;padding:4px 12px;border:1px solid #b0aa94;border-radius:5px;background:#f7f2e5}
 .js-restore [data-js-confirm]{color:white;background:#3b584a;border-color:#3b584a}
 .js-cloud{margin:15px 0 0}
 .js-cloud-title>svg{color:#6f7365}
@@ -48,7 +48,7 @@ dialog.js-storage{
 .js-storage [role=switch][aria-checked=true]::before{background:#446053;border-color:#3b5046}
 .js-storage [role=switch][aria-checked=true] i{transform:translateX(21px);border-color:#cdd2b9}
 .js-storage footer{position:static;display:flex;justify-content:space-between;gap:12px;margin-top:13px;padding-top:3px;border-top:1px solid var(--js-rule)}
-.js-storage footer button{min-height:42px;border:0;background:transparent;color:#4f6354;font-size:12px;text-decoration:underline;text-underline-offset:3px}
+.js-storage footer button{min-height:44px;border:0;background:transparent;color:#4f6354;font-size:12px;text-decoration:underline;text-underline-offset:3px}
 .js-storage button:disabled{opacity:.53;cursor:progress}
 @media(prefers-reduced-motion:reduce){.js-storage [role=switch] i{transition:none}}
 @media(max-height:580px){.js-storage header{padding-top:9px;padding-bottom:8px}.js-body{padding-top:12px}}

@@ -1,4 +1,5 @@
 module.exports = (injected) => {
+    const display = require('./assistant-display');
     const api = injected || require('./api');
     function sources(list) {
         const ids = Array.isArray(list) ? list.filter(x=>x?.type==='moment' && typeof x.id==='string' && x.id.length>0 && x.id.length<=160).map(x=>x.id) : [];
@@ -22,7 +23,7 @@ module.exports = (injected) => {
             if (saved?.expires > Date.now()) {
                 const { pending, expires, ...data } = saved;
                 p.pendingTurn = pending;
-                p.setData(data);
+                p.setData({...data,messages:(data.messages||[]).map(display.message)});
             }
         }
         catch { }
@@ -56,7 +57,7 @@ module.exports = (injected) => {
              const answer=await stream.result;this.skipNextModelReload=true;
              if(!validTurn())return;
              this.pendingTurn=null;
-             this.setData({messages:this.data.messages.map(x=>({...x,pending:false})).concat({role:'assistant',text:answer,transientModel:true,travelTurn:!!this.data.fromTrip}),chatInput:'',dialogueNotice:'本轮使用了已授权的模型。'});
+             this.setData({messages:this.data.messages.map(x=>({...x,pending:false})).concat(display.message({role:'assistant',text:answer,transientModel:true,travelTurn:!!this.data.fromTrip})),chatInput:'',dialogueNotice:'本轮使用了已授权的模型。'});
             }finally{
              if(this.activeStream===stream){this.activeStream=null;if(validTurn())this.setData({streaming:false,streamText:''});}
             }
@@ -78,7 +79,7 @@ module.exports = (injected) => {
                 if (saved?.expires > Date.now()) {
                     const { pending, expires, ...data } = saved;
                     this.pendingTurn = pending;
-                    this.setData(data);
+                    this.setData({...data,messages:(data.messages||[]).map(display.message)});
                 }
             }
             catch { }
@@ -108,7 +109,7 @@ module.exports = (injected) => {
                 this.setData({ error: '历史对话暂未加载：' + e.message });
         } },
         async loadConversation(id) { check(this); const who = identity(), epoch = this.dialogueEpoch || 0, revision = this.dialogueRevision || 0; const r = await api.request('/ai/conversations/' + encodeURIComponent(id), 'GET', null, true, false); if (!valid(this, who, epoch) || (this.dialogueRevision || 0) !== revision)
-            return; this.setData({ conversationId: r.item.id, dialogueJourneyId:r.item.journey_id||'', dialogueJourneyTitle:this.data.conversations.find(x=>x.id===r.item.id)?.journey_title||'', dialogueConsent: !!r.item.model_consent, dialogueSlots: r.item.slots || {}, dialogueContext: { line: r.item.business_context?.line || 'diy', order_id: r.item.business_context?.id || '' }, messages: r.messages.map(x => ({ id: x.id, role: x.role, text: x.content, sources:sources(x.sources) })), dialogueNotice: r.item.model_consent ? '本会话允许已配置的国内模型处理最少必要字段。' : '本会话未授权外部模型，使用本地规则与已核验知识。' }); save(this); },
+            return; this.setData({ conversationId: r.item.id, dialogueJourneyId:r.item.journey_id||'', dialogueJourneyTitle:this.data.conversations.find(x=>x.id===r.item.id)?.journey_title||'', dialogueConsent: !!r.item.model_consent, dialogueSlots: r.item.slots || {}, dialogueContext: { line: r.item.business_context?.line || 'diy', order_id: r.item.business_context?.id || '' }, messages: r.messages.map(x => display.message({ id: x.id, role: x.role, text: x.content, sources:sources(x.sources) })), dialogueNotice: r.item.model_consent ? '本会话允许已配置的国内模型处理最少必要字段。' : '本会话未授权外部模型，使用本地规则与已核验知识。' }); save(this); },
         async chooseConversation(e) { if (this.data.busy)
             return; const selected=e.currentTarget?.dataset?.id?this.data.conversations.find(x=>x.id===e.currentTarget.dataset.id):this.data.conversations[Number(e.detail.value)]; if (!selected)
             return; this.dialogueEpoch = (this.dialogueEpoch || 0) + 1; this.pendingTurn = null; this.setData({ chatInput: '', messages: [], error: '', dialogueScroll: 0, dialogueRecommendations: [],dialogueHistoryOpen:false }); try {
@@ -157,7 +158,7 @@ module.exports = (injected) => {
             this.pendingTurn = null;
             this.dialogueLoaded = true;
             if(this.data.fromTrip)this.skipNextModelReload=true;
-            this.setData({ messages: this.data.messages.map(x => ({ ...x, pending: false })).concat({ role: 'assistant', text: r.answer,travelTurn:!!this.data.fromTrip, sources:sources(r.sources) }), chatInput: this.data.chatInput === message ? '' : this.data.chatInput, dialogueSlots: r.slots || {}, dialogueRecommendations: [], dialogueRecommendationNotice: '', scrollTarget: 'dialogue-bottom', dialogueNotice: r.model_used ? '本轮使用了已授权的国内模型辅助整理。' : '本轮未调用外部模型，使用本地规则与已核验知识。' });
+            this.setData({ messages: this.data.messages.map(x => ({ ...x, pending: false })).concat(display.message({ role: 'assistant', text: r.answer,travelTurn:!!this.data.fromTrip, sources:sources(r.sources) })), chatInput: this.data.chatInput === message ? '' : this.data.chatInput, dialogueSlots: r.slots || {}, dialogueRecommendations: [], dialogueRecommendationNotice: '', scrollTarget: 'dialogue-bottom', dialogueNotice: r.model_used ? '本轮使用了已授权的国内模型辅助整理。' : '本轮未调用外部模型，使用本地规则与已核验知识。' });
         }
         catch (e) {
             if (valid(this, who, epoch))

@@ -1,3 +1,4 @@
+import {miniReplyRequire} from './miniprogram-reply-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
@@ -20,7 +21,7 @@ test('personal demo direct streams use official URLs, separate chunks, and keep 
    });
    return task;
   }};
- const module={exports:{}};runInNewContext(source,{module,wx,getApp:()=>({globalData:{customer}}),Uint8Array});
+ const module={exports:{}};runInNewContext(source,{module,wx,getApp:()=>({globalData:{customer}}),Uint8Array,require:miniReplyRequire});
  const m=module.exports;
  for(const name of ['deepseek','qwen']){
   const result=m.save(name,'test-key-private-123','',true);

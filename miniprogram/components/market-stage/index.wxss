@@ -9,7 +9,7 @@ page{background:#101e17;color:#f3e9d1;font-family:"Source Han Sans SC","Noto San
 .mk-head-tools,.mk-actions,.mk-series{display:flex;align-items:center;gap:7px}
 .mk-frame .mk-tool{min-width:29px;height:36px;display:flex;align-items:center;justify-content:center}
 .mk-tool image{width:29px;height:29px}
-.mk-frame .mk-ai{position:relative}.mk-ai-label{position:absolute;right:0;bottom:0;z-index:1;display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:22px;height:16px;padding:0 3px;border:1px solid #be9f68;border-radius:5px;background:#f4eddf;color:#20382e;font:700 11px/1 sans-serif;letter-spacing:.02em;pointer-events:none}
+.mk-ai-mark{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:29px;height:29px;border:1px solid #be9f68;border-radius:50%;background:#20382e;color:#f4eddf;font:700 11px/1 sans-serif;letter-spacing:.02em;pointer-events:none}
 .mk-lens,.mk-small-lens{width:14px;height:14px;border:1.6px solid #e5d2ae;border-radius:50%;position:relative;box-sizing:border-box;display:inline-block}
 .mk-lens:after,.mk-small-lens:after{content:"";position:absolute;width:6px;height:2px;right:-4px;bottom:-2px;background:#e5d2ae;transform:rotate(42deg)}
 .mk-x{position:relative;white-space:nowrap;width:100%;box-sizing:border-box}
@@ -119,3 +119,15 @@ page{background:#101e17;color:#f3e9d1;font-family:"Source Han Sans SC","Noto San
 .mx-step .mx-quantity{display:flex;align-items:center;gap:8px;min-height:44px;margin-right:auto;padding:0 12px;background:#172e26;border:1px solid #597064;border-radius:12px;color:#c3d0c6}
 .mx-step .mx-quantity input{width:49px;min-width:0;height:42px;min-height:0;border:0;margin:0;padding:0;background:transparent;color:#f4eddf;text-align:center;font-size:17px;font-weight:600}
 .mk-overlay .mx-actions .mk-gold{background:linear-gradient(160deg,#f1dcb9,#dfbe89);color:#232e24;border-radius:12px}
+
+/* Center only the location caption; keep tools in the existing navigation row. */
+.mk-frame .mk-header{min-height:46px}.mk-frame .mk-top-place{position:absolute;left:50%;top:1px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;padding:0 4px;color:#e1d6b6;font-size:13px;line-height:20px}.mk-top-place>text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mk-place-chevron{flex:none;box-sizing:border-box;width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+.mx-axis-row{padding-right:8px}.mx-axis-row .mk-head-tools{gap:2px;margin-left:0}
+.mk-active-place{position:relative;display:flex;align-items:center;gap:10px;min-height:44px;padding:2px 12px;color:#e1d6b6;font-size:12px}.mk-active-place>text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mk-frame .mk-clear-location,.mk-overlay .mk-clear-location{display:flex;align-items:center;justify-content:center;flex:none;width:auto;min-height:44px;padding:0 12px;border:1px solid #be9f68;border-radius:8px;background:#f4eddf;color:#20382e;font:600 13px/1.4 sans-serif}.mk-overlay .mk-clear-location-wide{width:100%;margin:4px 0 12px}.mk-location .mk-gps{min-height:44px;padding:0 12px}
+
+/* Keep the compact marks inside full, separated touch targets. */
+.mk-frame button.mk-tool{width:44px;min-width:44px;height:44px;min-height:44px;flex:none}
+.mk-frame .mx-axis-row .mk-head-tools{gap:8px;margin-left:0}
+.mk-frame .mk-primary .mk-tab,.mk-frame .mk-secondary .mk-tab{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+@media(max-width:360px){.mx-axis-row{flex-wrap:wrap;gap:4px 8px}.mx-axis-row .mk-primary{order:1;flex:1 1 100%;width:100%}.mk-frame .mx-axis-row .mk-head-tools{margin-left:auto}}

@@ -36,6 +36,7 @@ html[data-wx-folio=open] #liteApp,html[data-wx-folio=open] .rv-launch,html[data-
 .wxf-overlay{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none;z-index:1}
 #wxfReader .wxf-play{z-index:2;position:absolute;display:flex;align-items:flex-end;justify-content:flex-end;padding:6px;border:0;background:transparent}
 #wxfReader .wxf-play[data-wxf-play=live]{align-items:flex-start}
+#wxfReader .wxf-play[data-wxf-play=video]:not(.is-playing){align-items:center;justify-content:center}
 .wxf-play span{display:block;padding:4px 10px;background:#1a332bdf;color:#fff1d1;border-radius:22px;border:1px solid #ecce9699;font:600 12px/1.3 Arial,sans-serif}
 .wxf-play.is-playing span{opacity:.72}
 .wxf-sound{width:min(82%,335px);display:grid;grid-template-columns:44px minmax(32px,1fr) auto;gap:10px;align-items:center;min-height:46px;margin-top:12px;padding-right:12px;background:linear-gradient(150deg,#3b4c36,#23392e);border:1px solid #b29d695e;border-radius:6px 12px 12px 6px;color:#f5ead1;box-shadow:inset 0 1px #fff0c51f,0 3px 7px #07170d47}

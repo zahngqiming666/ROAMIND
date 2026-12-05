@@ -207,9 +207,9 @@
 .cs-compose [data-cs-location]{display:flex;align-items:center;gap:8px;min-width:0;flex:1;text-align:left}
 .cs-compose [data-cs-location]>.cs-icon{flex:none}
 .cs-compose [data-cs-location]>span:not(.cs-icon){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cs-compose [data-cs-location]>i{font:18px/1 sans-serif;color:var(--cs-sub);margin-left:auto;flex:none}
+.cs-compose [data-cs-location]>.cs-chevron{display:block;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;color:var(--cs-sub);margin-left:auto;flex:none}
 .cs-compose [data-cs-locate]{flex:none;color:#e2c799!important;white-space:nowrap}
-.cs-compose [data-cs-clear-location]{flex:none;min-width:44px;color:var(--cs-sub)!important;font-size:12px!important}
+.cs-compose [data-cs-clear-location]{flex:none;min-width:72px;color:var(--cs-ink)!important;font-size:12px!important;border:1px solid #71826b70!important}
 .cs-compose [data-cs-clear-location][hidden]{display:none}
 .cs-compose .cs-location-detail{display:block;margin:3px 0 0}
 #ltDialog .cs-location-detail input{box-sizing:border-box;display:block;width:100%;min-width:0;min-height:44px;border:1px solid #687b655e;border-radius:7px;padding:8px 10px;background:#172c2380;color:var(--cs-ink);font:14px/1.5 var(--serif);color-scheme:dark;caret-color:var(--cs-focus)}

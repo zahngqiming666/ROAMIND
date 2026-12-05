@@ -1,3 +1,4 @@
+import {miniReplyRequire} from './miniprogram-reply-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -51,7 +52,7 @@ test('assistant transcript restores moment links, opens only current-account sou
  const storage=new Map(),routes=[];
  const wx={getStorageSync:k=>storage.get(k),setStorageSync:(k,v)=>storage.set(k,structuredClone(v)),navigateTo:o=>routes.push(o.url)};
  const module={exports:{}};
- runInNewContext(code,{module,wx,getApp:()=>app});
+ runInNewContext(code,{module,wx,getApp:()=>app,require:miniReplyRequire});
  const conversation={item:{id:'c',slots:{}},messages:[{id:'reply',content:'独立原话',role:'assistant',sources:[{type:'moment',id:'m-one'},{type:'moment',id:'m-one'},{type:'order',id:'excluded'}]}]};
  const api={request:async()=>conversation,key:()=>crypto.randomUUID()};
  const page=module.exports(api);page.setData=patch=>Object.assign(page.data,patch);page.dialogueIdentity={owner:'owner-a',token:'token-a'};

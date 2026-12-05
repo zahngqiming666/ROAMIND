@@ -9,6 +9,29 @@ import {uid} from '../server/core.js';
 function fixture(){const calls=[],store=new Map(),navigation=[];let serial=0;const wx={__app:{globalData:{token:'session-a',customer:{id:'a'},apiBase:'https://native.invalid'}},getStorageSync:key=>store.get(key),setStorageSync:(key,value)=>store.set(key,structuredClone(value)),removeStorageSync:key=>store.delete(key),navigateTo:({url})=>navigation.push(url),showModal:o=>o.success({confirm:true})},api={key:()=>`native-plan-${++serial}`,request:async(...args)=>{calls.push(args);throw Error('Network unavailable '+args[0])}};function load(name){if(name==='api')return api;const nativeModule={exports:{}};vm.runInNewContext(fs.readFileSync(new URL('../miniprogram/utils/'+name+'.js',import.meta.url),'utf8'),{module:nativeModule,require:path=>load(path.replace('./','')),wx,Date,Intl,URL,console,getApp:()=>wx.__app});return nativeModule.exports}function mount(factory=load('journey-plan'),...args){const p=args.length?factory(...args):factory(api);p.data=JSON.parse(JSON.stringify(p.data));p.setData=function(patch){for(const [key,value]of Object.entries(patch)){const keys=key.split('.');let target=this.data;for(const part of keys.slice(0,-1))target=target[part];target[keys.at(-1)]=value}};p.options={journey_id:'journey-a'};p.owner='a';p.session='session-a';p.generation=1;return p}return {calls,store,navigation,wx,api,load,mount}}
 const full={title:'下一程',destination:'云南',start_date:'2026-12-01',end_date:'2026-12-03',timezone:'Asia/Shanghai',duration_days:3,budget_cents:500000,party:{adults:2,children:1,seniors:0},interests:['自然'],pace:'slow',stops:[{key:'stop-1',day:1,title:'山间停留',note:'慢慢走',place:{name:'玉龙',region:'云南'},service_refs:[{kind:'sku',id:'sku1'}]}]};
 
+test('date-picker changes keep leap-day spans, invalidate previews and clear only the optional dates',()=>{
+ const f=fixture(),p=f.mount(),helper=f.load('journey-plan');p.data.form=helper.formFromPlan({...full,start_date:null,end_date:null});p.data.copyPreview={preview_id:'old'};
+ const change=(field,value)=>p.planInput({currentTarget:{dataset:{field}},detail:{value}});
+ change('start_date','2028-02-28');change('end_date','2028-03-01');
+ assert.equal(p.data.form.duration_days,3);assert.equal(p.data.copyPreview,null);assert.equal(p.data.dirty,true);
+ assert.equal(helper.planFromForm(p.data.form).start_date,'2028-02-28');
+ change('end_date','2028-02-27');assert.throws(()=>helper.planFromForm(p.data.form),/日期|顺序|有效/);
+ p.clearDates();const saved=helper.planFromForm(p.data.form);assert.equal(saved.start_date,null);assert.equal(saved.end_date,null);assert.equal(saved.duration_days,3);assert.equal(saved.destination,'云南');
+ p.data.busy=true;change('start_date','2029-01-01');assert.equal(p.data.form.start_date,'');assert.equal(f.calls.length,0);
+});
+
+test('localized timezone choices keep exact stored values and retain custom zones through editing',()=>{
+ const f=fixture(),p=f.mount(),helper=f.load('journey-plan');
+ assert.equal(p.data.form.timezoneLabel,'北京时间');assert.equal(helper.planFromForm(p.data.form).timezone,'Asia/Shanghai');
+ const tokyo=p.data.timezoneOptions.findIndex(x=>x.value==='Asia/Tokyo');p.planTimezone({detail:{value:String(tokyo)}});
+ assert.equal(p.data.form.timezoneLabel,'东京时间');assert.equal(helper.planFromForm(p.data.form).timezone,'Asia/Tokyo');
+ p.data.form=helper.formFromPlan({...full,timezone:'America/Anchorage'});assert.equal(p.data.form.timezoneCustom,true);
+ p.planTimezone({detail:{value:String(p.data.timezoneOptions.length-1)}});assert.equal(p.data.form.timezone,'America/Anchorage');
+ assert.equal(helper.planFromForm(p.data.form).timezone,'America/Anchorage');
+ p.planInput({currentTarget:{dataset:{field:'timezone'}},detail:{value:'invalid/timezone'}});assert.throws(()=>helper.planFromForm(p.data.form),/时区/);
+ const before=JSON.stringify(p.data.form);p.planTimezone({detail:{value:'999'}});assert.equal(JSON.stringify(p.data.form),before);
+});
+
 test('native copy form clears source dates and only emits independent plan fields, never experience or order data',()=>{
  const f=fixture(),helper=f.load('journey-plan'),form=helper.formFromPlan({...full,text:'PRIVATE_ORIGINAL',media_ids:['private-media'],author_id:'author',order_id:'private-order'},{copy:true});assert.equal(form.start_date,'');assert.equal(form.end_date,'');form.title='我的下一程';const body=helper.planFromForm(form);assert.equal(body.start_date,null);assert.equal(body.end_date,null);assert.equal(body.title,'我的下一程');assert.equal(body.budget_cents,500000);assert.equal(body.stops[0].title,'山间停留');assert.equal(JSON.stringify(body).includes('PRIVATE_'),false);assert.equal(JSON.stringify(body).includes('author'),false);assert.equal(JSON.stringify(body).includes('private-order'),false);assert.equal(full.title,'下一程');
 });

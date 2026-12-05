@@ -1,6 +1,6 @@
 window.AIJourney=(()=>{
  'use strict';
- const M=AIJourneyModel,saving=new Map(),proposalState=new WeakMap(),savedProposals=new Map();let memoryConsent=null,explicitPreferences=[],catalogueCache=null;
+ const M=AIJourneyModel,saving=new Map(),proposalState=new WeakMap(),savedProposals=new Map(),diyDrafts=new Map();let memoryConsent=null,explicitPreferences=[],catalogueCache=null;
  const node=(tag,cls,value,tone)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(value!=null)el.textContent=value;if(tone)el.dataset.tone=tone;return el;};
  const feedback=(el,text,tone='info')=>{el.textContent=text;el.dataset.tone=tone;el.dataset.error=String(tone==='error');};
  const button=(label,action,cls='')=>{const el=node('button',cls,label);el.type='button';el.onclick=action;return el;};
@@ -74,7 +74,7 @@ window.AIJourney=(()=>{
   if(memoryConsent&&c.signed&&c.origin)try{const me=await c.api('/me');const prefs=me.customer?.preferences;explicitPreferences=(typeof prefs==='string'?JSON.parse(prefs):prefs)?.interests||[];}catch{explicitPreferences=[];}
   const context=getRecommendationContext();
   const loaded=catalogue.status==='fulfilled'?catalogue.value:{items:[],notice:'目录暂未连接，这次只能先整理自助安排。'};
-  const historyMessages=messages.map(m=>!m.proposal&&m.raw?.includes(M.MARKER)?{...m,proposal:{...M.parse(m.raw,loaded.items),catalogue:loaded.items,mode:'model'}}:m);
+  const historyMessages=messages.map(m=>m.role==='assistant'&&!m.proposal&&M.hasProtocol(m.raw||m.text)?{...m,proposal:{...M.parse(m.raw||m.text,loaded.items),catalogue:loaded.items,mode:'model'}}:m);
   const current=await currentPlan(historyMessages),dialogue=M.dialogue(historyMessages,{allowContextual:memoryConsent===true,activePlan:current.plan});
   if(current.incomplete){delete dialogue.context.active_plan;dialogue.context.active_plan_incomplete=true;}
   const items=M.shortlist(loaded.items,message,context,dialogue.context),projected=M.prompt(items,context),incomplete=dialogue.context.active_plan_incomplete;
@@ -83,7 +83,7 @@ window.AIJourney=(()=>{
   return {catalogue:items,context,history:dialogue.history,dialogue:dialogue.context,revisionTarget:incomplete?null:current.target,activeBookId:current.target?.id||'',mode:'model',notice,request:{journey_mode:true,journey_catalog:projected.catalogue,conversation_context:dialogue.context,client_time_zone:timeZone,...(context?{authorized_preferences:projected.authorized_preferences}:{})}};
  }
  function complete(raw,prepared,result={}){
-  if(!prepared&&!String(raw).includes(M.MARKER))return null;
+  if(!prepared&&!M.hasProtocol(raw))return null;
   const catalogue=M.catalogue(result.journey?.catalogue||prepared?.catalogue||[]).map(item=>({...item,image:safeImage(item.image)||client()?.media(item.image)||''}));
   const parsed=M.parse(raw,catalogue);
   if(!parsed.hasProtocol)return null;
@@ -93,7 +93,7 @@ window.AIJourney=(()=>{
   return proposal;
  }
  function copyText(message){
-  const p=message.proposal,parts=[message.text||M.visible(message.raw||'')];if(!p)return parts[0];
+  const p=message.proposal,parts=[M.visible(message.raw||message.text||'',message.partial===true)];if(!p)return parts[0];
   if(p.journey){parts.push(p.journey.title,(p.journey.destinations||[]).join(' → '),p.journey.startDate?'出发日：'+p.journey.startDate:'出发日待定',...(p.journey.brief||[]).map(x=>'已确认条件：'+x),...(p.journey.assumptions||[]).map(x=>'规划前提：'+x));p.journey.days.forEach((d,i)=>parts.push('第 '+(i+1)+' 天 · '+d.title,...d.items.map(x=>[x.time,x.title,x.place,x.note].filter(Boolean).join(' · '))));}
   const known=new Map((p.catalogue||[]).map(item=>[M.key(item),item]));for(const ref of p.cards||[]){const item=known.get(M.key(ref));if(item)parts.push([item.sample?'预置示例':'目录项目',item.title,item.destination,money(item),ref.reason].filter(Boolean).join(' · '));}
   if(p.question?.text)parts.push(p.question.text);return parts.filter(Boolean).join('\n\n');
@@ -118,7 +118,7 @@ window.AIJourney=(()=>{
   el.append(figure,copy);return el;
  }
  function appendPlan(host,proposal,options){
-  const plan=proposal.journey,state=proposalState.get(proposal)||{},box=node('section','aj-plan');box.append(node('small','aj-origin',state.revisionTarget?'这趟行程的新调整':proposal.mode==='preset'?'预置演示 · 行程草稿':'行程 DIY · 免费规划'),node('h3','',plan.title),node('p','aj-place',plan.destinations.join(' → ')),node('p','aj-plan-meta',plan.days.length+' 天 · '+plan.days.reduce((n,d)=>n+d.items.length,0)+' 项安排'+(plan.startDate?' · '+plan.startDate+' 出发':' · 日期待定')));
+  const plan=proposal.journey,state=proposalState.get(proposal)||{},box=node('section','aj-plan');box.append(node('small','aj-origin',state.revisionTarget?'这趟行程的新调整':proposal.mode==='preset'?'预置演示 · 行程草稿':'行程 DIY 功能免费'),node('h3','',plan.title),node('p','aj-place',plan.destinations.join(' → ')),node('p','aj-plan-meta',plan.days.length+' 天 · '+plan.days.reduce((n,d)=>n+d.items.length,0)+' 项安排'+(plan.startDate?' · '+plan.startDate+' 出发':' · 日期待定')));
   const details=node('details','aj-plan-outline'),summary=node('summary','', '展开每日安排');details.append(summary);
   const days=node('ol','aj-days');for(const [i,day]of plan.days.entries()){const row=node('li');row.append(node('span','aj-day-number',String(i+1)),node('div',''));row.lastChild.append(node('strong','',day.title),node('small','',day.items.map(x=>x.title).join(' · ')));days.append(row);}details.append(days);box.append(details);
   const facts=[...(plan.brief||[]),...(plan.assumptions||[]).map(x=>'规划前提：'+x)];if(facts.length){const about=node('details','aj-plan-facts');about.append(node('summary','','条件与规划前提'));const list=node('ul');facts.forEach(x=>list.append(node('li','',x)));about.append(list);box.append(about);}
@@ -140,14 +140,14 @@ window.AIJourney=(()=>{
    const rest=items.slice(proposal.journey?1:2);if(rest.length){const more=node('details','aj-more-cards');more.append(node('summary','','再看 '+rest.length+' 个项目'));const list=node('div','aj-cards');rest.forEach(x=>list.append(card(x.item,x.reason,options)));more.append(list);group.append(more);}host.append(group);
   }
   if(proposal.omitted)host.append(node('p','aj-note','有项目未在当前目录找到，已从推荐中移除。保存前还会核对一次。','warning'));
-  if(proposal.invalid&&!proposal.warnings?.length)host.append(node('p','aj-note','这次回复没有形成完整的可保存草稿，可以请游心继续补全。','warning'));
+  if(proposal.invalid&&!proposal.warnings?.length)host.append(node('p','aj-note','这次卡片没整理完整，可以请游心重新整理。','warning'));
   if((proposal.invalid||proposal.omitted)&&options.reply)host.append(button('请游心重新整理',()=>options.reply('请重新整理刚才的完整安排；保留已确认的条件，未核实的商品不要加入行程。'),'aj-primary'));
   for(const warning of proposal.warnings||[])host.append(node('p','aj-note',warning,'warning'));
   if(proposal.notice&&(proposal.journey||proposal.cards.length))host.append(node('p','aj-note',proposal.notice,'warning'));
   if(proposal.followups?.length){const choices=node('div','aj-options aj-followups');for(const item of proposal.followups)choices.append(button(item.label,()=>options.reply?.(item.message)));host.append(choices);}host.hidden=!host.childElementCount;options.changed?.();
  }
  async function decorate(host,message,options={}){
-  const raw=message.raw||message.text||'';if(!message.proposal&&!raw.includes(M.MARKER))return;
+  const raw=message.raw||message.text||'';if(message.role==='user'||!message.proposal&&!M.hasProtocol(raw))return;
   const region=node('div','aj-proposal');host.append(region);
   try{
    if(!message.proposal){region.append(node('p','aj-note ui-busy','正在核对记录里的项目…','progress'));const loaded=await loadCatalogue();if(options.alive&&!options.alive()||!region.isConnected)return;message.proposal={...M.parse(raw,loaded.items),catalogue:loaded.items,mode:'model',notice:loaded.notice};}
@@ -220,7 +220,7 @@ window.AIJourney=(()=>{
  function preview(proposal,{back=()=>YouXin.open(),values={}}={}){
   if(window.RoamindAccount&&!RoamindAccount.authenticated)return window.requireSignedIn(null,{v:1,action:proposal.mode==='preset'?'ai-example':'ai-chat'});
   let live=true,guard;const state=proposalState.get(proposal)||{},target=state.revisionTarget;
-  openSheet(target?'确认这次行程调整':'确认待出发行程','<section class="aj-preview"><p class="aj-origin"></p><div class="aj-saved-summary" hidden></div><form class="aj-save-form"><div class="aj-draft-fields"><label>行程名称<input name="title" maxlength="60" required></label><label>出发日 <small>可先留空</small><input name="start" type="date"></label></div><aside class="aj-revision-summary" hidden></aside><p class="ui-status" role="status" data-tone="progress" aria-live="polite"></p><div class="aj-saved-actions" hidden></div><details class="aj-preview-itinerary"><summary>查看每日安排</summary><div class="aj-preview-days"></div></details><div class="aj-preview-footer"><p class="aj-fee">规划免费 · 保存计划不会下单或占用名额</p><button type="submit" class="aj-primary" disabled>保存为待出发行程</button></div></form></section>',h=>{
+  openSheet(target?'确认这次行程调整':'确认待出发行程','<section class="aj-preview"><p class="aj-origin"></p><div class="aj-saved-summary" hidden></div><form class="aj-save-form"><div class="aj-draft-fields"><label>行程名称<input name="title" maxlength="60" required></label><label>出发日 <small>可先留空</small><input name="start" type="date"></label></div><aside class="aj-revision-summary" hidden></aside><p class="ui-status" role="status" data-tone="progress" aria-live="polite"></p><div class="aj-saved-actions" hidden></div><details class="aj-preview-itinerary"><summary>查看每日安排</summary><div class="aj-preview-days"></div></details><div class="aj-preview-footer"><p class="aj-fee">行程 DIY 功能免费。实际服务费用另行核实，保存计划不会下单或占用名额。</p><button type="submit" class="aj-primary" disabled>保存为待出发行程</button></div></form></section>',h=>{
    const section=h.querySelector('.aj-preview'),form=h.querySelector('form'),status=h.querySelector('[role=status]'),submit=form.querySelector('[type=submit]'),actions=h.querySelector('.aj-saved-actions'),alive=()=>live&&section.isConnected;
    feedback(section.querySelector('.aj-origin'),target?'将更新已保存的《'+target.title+'》，请核对变化。':proposal.mode==='preset'?'预置演示 · 可编辑，未调用模型':'游心建议 · 按自己的出行意愿确认',proposal.mode==='preset'?'warning':'pending');
    form.elements.title.value=values.title??proposal.journey.title;form.elements.start.value=values.startDate??proposal.journey.startDate??'';
@@ -269,10 +269,16 @@ window.AIJourney=(()=>{
   return {...M.validate(data,catalogue),catalogue,mode:'preset',text:'这是一份预置的两日行程示例，没有调用模型。你可以看看服务卡片和按天安排，再决定是否保存为自己的待出发草稿。'};
  }
  function openDIY(options={}){return typeof window.requireSignedIn==='function'?window.requireSignedIn(()=>showDIY(options),{v:1,action:'ai-diy'}):gate(()=>showDIY(options));}
- function showDIY({prefill='',back}={}){
-  openSheet('行程 DIY','<form class="aj-diy-form"><small class="aj-origin">和游心一起，把下一程慢慢排好</small><h3>你的下一程，想怎么走？</h3><p>规划与定制文案免费。可以只找一项服务，也可以安排整段旅行；实际服务费用按产品计算。</p><label>想去哪里，或需要什么<textarea name="brief" rows="4" maxlength="1500" placeholder="例如：从昆明出发去大理三天，想试一次手作，晚上留些空闲。" required></textarea></label><p class="aj-note">在线建议须由你授权模型处理。本机模型调用费用由你的供应商账户决定。</p><button type="submit" class="aj-primary">和游心一起安排</button><button type="button" data-example>先看预置演示</button></form>',h=>{
-   const form=h.querySelector('form');form.elements.brief.value=prefill;form.onsubmit=e=>{e.preventDefault();const brief=form.elements.brief.value.trim();if(!brief)return;YouXin.open({prefill:'请帮我做免费的行程 DIY：'+brief,diy:true,back:()=>openDIY({prefill:brief,back})});};
-   const demo=form.querySelector('[data-example]');demo.hidden=!client()?.demo;demo.onclick=()=>YouXin.open({example:true,diy:true,back:()=>openDIY({prefill:form.elements.brief.value,back})});
+ function showDIY(options={}){
+  const {back}=options;let mode=options.mode||'';
+  mode=['day','full'].includes(mode)?mode:'';
+  const c=client(),profile=c?.profile?.()||{},owner=JSON.stringify([c?.origin||'',!!c?.signed,profile.id||profile.accountId||profile.name||'']);
+  const prefill=Object.hasOwn(options,'prefill')?String(options.prefill||''):diyDrafts.get(owner)||'';
+  const placeholder=mode==='day'?'想去哪儿，怎么安排这一天？':'目的地、天数和想做的事…';
+  openSheet('行程 DIY','<form class="aj-diy-form"><small class="aj-origin">'+(mode==='day'?'安排一天':mode==='full'?'安排整段旅行':'和游心一起，把下一程慢慢排好')+'</small><h3>你的下一程，想怎么走？</h3><p>行程 DIY 功能免费。可以只安排一项服务，也可以规划整段旅行；住宿、用车等实际服务按所选项目另行付费。</p><label>想去哪里，或需要什么<textarea name="brief" rows="4" maxlength="1500" placeholder="'+placeholder+'" required></textarea></label><p class="aj-note">在线建议须由你授权模型处理。你连接的模型如有调用费用，按供应商账户规则计算。</p><button type="submit" class="aj-primary">和游心一起安排</button><button type="button" data-example>先看预置演示</button></form>',h=>{
+   const form=h.querySelector('form'),input=form.elements.brief;input.value=prefill;const remember=()=>diyDrafts.set(owner,input.value);input.oninput=remember;remember();
+   form.onsubmit=e=>{e.preventDefault();remember();const brief=input.value.trim();if(!brief)return;YouXin.open({prefill:brief,diy:true,diyScope:mode,back:()=>openDIY({prefill:input.value,mode,back})});};
+   const demo=form.querySelector('[data-example]');demo.hidden=!client()?.demo;demo.onclick=()=>YouXin.open({example:true,diy:true,diyScope:mode,back:()=>openDIY({prefill:form.elements.brief.value,mode,back})});
   },{kind:'ai-journey',...(back?{back}:{})});
  }
  return {prepare,complete,decorate,render,preview,openDIY,example,save,toBook,copyText,loadCatalogue,sampleCatalogue,setMemoryConsent,getRecommendationContext,filterRecommendedTours,visible:M.visible};

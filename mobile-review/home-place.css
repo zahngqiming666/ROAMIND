@@ -5,9 +5,8 @@
 #homePlace span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:6em}
 #homePlace i{position:relative;width:12px;height:12px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:1.5px solid #d2af77;flex:none}
 #homePlace i:after{content:'';border:1px solid #d2af77;width:3px;height:3px;border-radius:50%;position:absolute;inset:3px}
-#homePlace b{width:6px;height:6px;transform:rotate(45deg) translateY(-2px);border-right:1.5px solid #dac69c;border-bottom:1.5px solid #dac69c;flex:none}
+#homePlace .hp-chevron{display:block;flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #homePlace:active{opacity:.76}
-@media(max-width:365px){#liteApp[data-view=memory-latest] .lt-head{padding-left:11px;padding-right:6px;gap:3px}#liteApp[data-view=memory-latest] #ltBrand{width:68px}#liteApp[data-view=memory-latest] .lt-headtools{gap:1px}#homePlace{font-size:13px;gap:4px}}
 /* Image and its colophon form one print. Narrow sources keep their native silhouette. */
 .rm-mounted[data-rm-shape=portrait],.cine-card[data-cine-format=portrait]{
  --portrait-height:min(55dvh,520px);
@@ -59,4 +58,3 @@
 .svc-filter-summary button,.rm-place-summary button{flex:none;min-height:44px;padding:4px 8px;background:none;border:0;color:#ead1a0;text-decoration:underline;text-underline-offset:3px;font:inherit}
 .rm-place-summary small{display:block;font-size:12px;color:#b9c2af}
 .tr-filter .tf-scope-note{margin:0 0 16px;font-size:13px;line-height:1.6;color:inherit;opacity:.85;overflow-wrap:anywhere}
-@media(max-width:365px){#liteApp:is([data-view=service-browse],[data-view=tour-browse]) .lt-head{padding-left:11px;padding-right:6px;gap:3px}#liteApp:is([data-view=service-browse],[data-view=tour-browse]) #ltBrand{width:68px}#liteApp:is([data-view=service-browse],[data-view=tour-browse]) .lt-headtools{gap:1px}}
