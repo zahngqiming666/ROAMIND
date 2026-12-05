@@ -239,7 +239,7 @@ final class NativeTravel {
                 for(NativeTravelPhoto place:matches)story(place,strip,compactWidth);
             }else if(items.length()==0)sections.addView(a.text("没有找到相符的目的地或线路",15,a.muted));
             JournalOffers.show(this,sections);
-            sectionTitle(sections,"旅行社线路");
+            sectionTitle(sections,"精选路线");
         }
         if(tours || !state.isEmpty()){
             a.space(results,9);

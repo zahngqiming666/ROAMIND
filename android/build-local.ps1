@@ -1,7 +1,7 @@
 param(
  [string]$Sdk = $env:ANDROID_HOME, [string]$Jdk = $env:JAVA_HOME,
  [string]$BuildRoot = $env:ROAMIND_ANDROID_BUILD, [ValidateSet('true','false')][string]$ShowDemoContent = $(if ($env:SHOW_DEMO_CONTENT) { $env:SHOW_DEMO_CONTENT } else { 'true' }),
- [string]$Output = (Join-Path $PSScriptRoot '..\deliverables\ROAMIND-2.0.10-demo.apk')
+ [string]$Output = (Join-Path $PSScriptRoot '..\deliverables\ROAMIND-2.0.11-demo.apk')
 )
 $ErrorActionPreference='Stop'
 if (!$Sdk -and (Test-Path 'C:\devtools\android-sdk')) { $Sdk='C:\devtools\android-sdk' }
@@ -32,7 +32,7 @@ $assetDir=Join-Path $build 'visual-assets'
 $node=(Get-Command node -ErrorAction Stop).Source
 run $node @((Join-Path $PSScriptRoot 'sync-visual-assets.mjs'),'--output',$assetDir,'--include-example',$ShowDemoContent.ToLowerInvariant())
 run "$tool\aapt2.exe" @('compile','--dir',"$src\res",'-o',$resources)
-run "$tool\aapt2.exe" @('link','-o',$apk,'--manifest',$manifest,'-I',$platform,'--java',$gen,'--min-sdk-version','26','--target-sdk-version','36','--version-code','20010','--version-name',$(if($ShowDemoContent -eq 'true'){'2.0.10-demo'}else{'2.0.10'}),$resources)
+run "$tool\aapt2.exe" @('link','-o',$apk,'--manifest',$manifest,'-I',$platform,'--java',$gen,'--min-sdk-version','26','--target-sdk-version','36','--version-code','20011','--version-name',$(if($ShowDemoContent -eq 'true'){'2.0.11-demo'}else{'2.0.11'}),$resources)
 [string[]]$sources=Get-ChildItem "$src\java",$gen -Recurse -Filter '*.java' | ForEach-Object FullName
 run "$Jdk\bin\javac.exe" (@('-encoding','UTF-8','-source','8','-target','8','-bootclasspath',($platform+[IO.Path]::PathSeparator+"$tool\core-lambda-stubs.jar"),'-d',$classes)+$sources)
 $jar=Join-Path $build 'classes.jar'

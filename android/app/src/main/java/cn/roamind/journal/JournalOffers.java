@@ -30,7 +30,7 @@ final class JournalOffers {
             card.addView(copy,new FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM));
             a.visual.clickable(card,"查看"+name,()->detail(a,offer,poster,tours));list.addView(card,-1,a.dp(tours?245:167));a.space(list,10);any=true;
         }
-        if(any){travel.sectionTitle(parent,tours?"手账里的旅行社线路":"手账里的在地服务");parent.addView(list);}
+        if(any){travel.sectionTitle(parent,tours?"手账里的精选路线":"手账里的在地服务");parent.addView(list);}
     }
     static ImageView art(MainActivity a,String bundled){
         if(a.featured.origin.isEmpty())return a.visual.photo("brand/"+bundled+".webp");

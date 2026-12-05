@@ -225,7 +225,7 @@ window.CommerceTours=(()=>{
    compare:()=>compare(c,items)
   });
   if(selectedId)markSelection(c,selectedId);
-  c.markScreen('T01','旅行社线路');
+  c.markScreen('T01','精选路线');
  }
  function markSelection(c,id){
   selectedId=id;
@@ -420,7 +420,7 @@ window.CommerceTours=(()=>{
   if(o.aftercare?.status==='open')controls+=testEvent('售后答复',action('reply','查看模拟处理回执',true));
   const cancel=['submitted','awaiting_contract','awaiting_payment','confirmed'].includes(state);
   const rule='本单由'+o.supplier+'提供的示例合同条款：'+refundTerms(o);
-  const body='<div class="ct-status"><small>旅行社线路 · 本机演示单</small><h3>'+stages[state]+'</h3><p>'+clean(statusCopy(o))+'</p></div><p class="ct-productname">'+clean(o.title)+'</p>'+
+  const body='<div class="ct-status"><small>精选路线 · 本机演示单</small><h3>'+stages[state]+'</h3><p>'+clean(statusCopy(o))+'</p></div><p class="ct-productname">'+clean(o.title)+'</p>'+
    facts(fact('日期 / 数量',dateRange(o.date,o.days)+' · '+o.count+' '+countUnit(o))+fact('单价 / 总额','¥'+amount(o.unit)+' / '+unit(o)+'　合计 ¥'+amount(o.total))+fact('履约旅行社',o.supplier)+
     (o.formedCount?fact('成团回执','演示班期已报 '+o.formedCount+' 人，达到 '+o.minimum+' 人成团条件。'):'')+
     (o.expiresAt&&['awaiting_contract','awaiting_payment'].includes(state)?fact('报价保留至',new Date(o.expiresAt).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})): '')+

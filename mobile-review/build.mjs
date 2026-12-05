@@ -56,14 +56,14 @@ if (!deck.length || new Set(deck.map(slide=>slide.id)).size !== deck.length) thr
 const document = read('index.html').replace('__STYLE__',()=>css).replace('__ART__',()=>scriptJSON(art)).replace('__SCRIPT__',()=>scripts);
 writeHTML('游心手机审稿.html',document.replace('__DECK__',()=>scriptJSON(deck)));
 const market = document.replace('<html lang="zh-CN">','<html lang="zh-CN" data-market-review>')
-  .replace('<title>游心 · 旅行手账与在地旅行</title>', '<title>游心 · 在地行家与旅行社线路手机稿</title>');
+  .replace('<title>游心 · 旅行手账与在地旅行</title>', '<title>游心 · 在地行家与精选路线手机稿</title>');
 writeHTML('在地行家与旅行社线路手机稿.html',market.replace('__DECK__',()=>scriptJSON(deck.filter(slide=>slide.marketReview))));
 
 const readerCSS = bundle(['journey-share.css','folio-receiver.css'])+'body{background:#15261e;margin:0}'+read('fonts/typography.css');
 const readerJS = read('reader-boot.js')+bundle(['../miniprogram/utils/journal-design.js','itinerary-model.js','book.js','wechat-share.js','journey-share.js','folio-receiver.js']);
 writeHTML('分享阅读器.html',read('reader.html').replace('__STYLE__',()=>readerCSS)
   .replace('__BRAND__',()=>scriptJSON({brand:art.brand})).replace('__SCRIPT__',()=>readerJS));
-writeHTML('旅行社竖版海报三案.html','<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=游心手机审稿.html#tour"><title>游心 · 旅行社线路</title><a href="游心手机审稿.html#tour">打开新版线路</a></html>');
+writeHTML('旅行社竖版海报三案.html','<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=游心手机审稿.html#tour"><title>游心 · 精选路线</title><a href="游心手机审稿.html#tour">打开新版线路</a></html>');
 write('旅行影像来源.html',readFileSync(join(source,'art','旅行影像来源.html')));
 for (const name of ['package.json','review-server.mjs','review-data.mjs','itinerary-model.js','theme.css','demo-share.json','启动游心审稿.cmd','手机审稿台.html']) {
   write(name,readFileSync(join(source,name)));

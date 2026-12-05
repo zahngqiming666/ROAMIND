@@ -2,7 +2,7 @@ window.XYSearch=(()=>{
  const sections={
   memory:{screen:'Q01',title:'回忆',hint:'片刻、手账、地点或日期',suggestions:['洱海','录音','沙溪']},
   service:{screen:'Q02',title:'在地行家',hint:'服务、地点或我的预约',suggestions:['住宿','妆造','接送']},
-  tour:{screen:'Q03',title:'旅行社线路',hint:'线路、供应商或我的团单',suggestions:['沙溪','雪山','摄影']}
+  tour:{screen:'Q03',title:'精选路线',hint:'线路、供应商或我的团单',suggestions:['沙溪','雪山','摄影']}
  };
  const sessions=new Map();
  let bookReturn=null;

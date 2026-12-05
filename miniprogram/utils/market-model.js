@@ -43,7 +43,7 @@ const demo=area=>(area==='tour'?[...catalogue.tours,require('./travel-discovery'
 function remoteImage(value,fallback){if(!value)return fallback;if(/^https?:\/\//.test(value))return value;return value.startsWith('/')?(getApp().globalData.apiBase+value):fallback}
 function liveTour(p){
  const itinerary=p.itinerary||[],days=itinerary.map((d,i)=>({index:i+1,title:d.title||d.name||'当天安排',place:d.destination||'',note:[d.description||d.summary,d.transport,d.meals,d.accommodation].filter(Boolean).join(' · '),stops:(d.stops||[]).map(s=>({time:s.time||s.start||'',title:s.name||s.title||s.place||'',description:s.description||'',photo:s.image_url?remoteImage(s.image_url,''):'',credit:s.image_credit||''}))}));
- return decorate({id:p.id,title:p.title,area:p.destination||'',trip:p.destination||'',provider:p.agency_name||p.agency?.name||'承办旅行社',summary:p.description||'',kind:p.theme||'旅行社线路',image:remoteImage(p.cover_url,'tour-poster-lake'),posterName:p.destination||p.title,
+ return decorate({id:p.id,title:p.title,area:p.destination||'',trip:p.destination||'',provider:p.agency_name||p.agency?.name||'承办旅行社',summary:p.description||'',kind:p.theme||'精选路线',image:remoteImage(p.cover_url,'tour-poster-lake'),posterName:p.destination||p.title,
  supplier:{includes:p.includes||'',extra:p.excludes||'',prep:p.notes||''},place:p.meeting_point||p.destination,days,itinerary,departures:p.departures||[],length:days.length>1?days.length+'日':'一日',unit:'人',times:[],blocks:[]},true);
 }
 async function live(area){

@@ -1,10 +1,10 @@
 # 游心 Android
 
-## 2.0.10-demo 当前入口与构建
+## 2.0.11-demo 当前入口与构建
 
-当前演示版为 `2.0.10-demo`，`versionCode 20010`，包名 `cn.roamind.journal`，最低 Android 8（API 26），目标 API 36。安装后桌面入口为 `ClientActivity`，展示 `android/stage-client.mjs` 生成的共享手机界面；系统文件、媒体保存和分享由 Android 桥接处理。源码中的旧 `MainActivity` 保留兼容逻辑。
+当前演示版为 `2.0.11-demo`，`versionCode 20011`，包名 `cn.roamind.journal`，最低 Android 8（API 26），目标 API 36。安装后桌面入口为 `ClientActivity`，展示 `android/stage-client.mjs` 生成的共享手机界面；系统文件、媒体保存和分享由 Android 桥接处理。源码中的旧 `MainActivity` 保留兼容逻辑。
 
-回忆顶部依次为「行程 / 手账 / 片刻」。游心 Logo 是侧栏开关。长按片刻可编辑标题与附文、查看批注和备注、移动所属行程、删除、保存原始素材和单独分享。删除需再次确认。录音仅由卡片左侧播放按钮启动。照片和视频在 Android 10 及以后保存到系统媒体库的「游心」目录；录音通过系统文件选择器保存。Android 8 / 9 的媒体保存也使用系统文件选择器。
+底部导航为「回忆 / 在地行家 / 精选路线」。回忆顶部依次为「行程 / 手账 / 片刻」。游心 Logo 是侧栏开关。长按片刻可编辑标题与附文、查看批注和备注、移动所属行程、删除、保存原始素材和单独分享。删除需再次确认。录音仅由卡片左侧播放按钮启动。照片和视频在 Android 10 及以后保存到系统媒体库的「游心」目录；录音通过系统文件选择器保存。Android 8 / 9 的媒体保存也使用系统文件选择器。
 
 文字分享会生成品牌卡，长文分为多张卡保留全文；随附媒体按当前片刻一起准备。分享不附带其他片刻、批注和私人备注。单个导出原文件的上限为 256 MB；系统分享的最终接收能力由接收应用决定。
 
@@ -22,7 +22,7 @@
 gradle -p android :app:assembleDebug
 ```
 
-产物为 `android/app/build/outputs/apk/debug/app-debug.apk`。debug 默认包含演示内容，版本显示 `2.0.10-demo`；设置 `-ProamindShowDemoContent=false` 会关闭演示内容并使用 `-dev` 后缀。本次交付使用标准 Gradle debug 包，当前微调见 [2.0.10 验收记录](../docs/DEMO-2.0.10.md)，基础版验收范围见 [2.0.8 演示版验收记录](../docs/DEMO-2.0.8.md)。
+产物为 `android/app/build/outputs/apk/debug/app-debug.apk`。debug 默认包含演示内容，版本显示 `2.0.11-demo`；设置 `-ProamindShowDemoContent=false` 会关闭演示内容并使用 `-dev` 后缀。本次交付使用标准 Gradle debug 包，当前微调见 [2.0.11 验收记录](../docs/DEMO-2.0.11.md)，基础版验收范围见 [2.0.8 演示版验收记录](../docs/DEMO-2.0.8.md)。
 
 ### 独立 SDK 构建
 
@@ -35,13 +35,13 @@ bash android/build-local.sh \
   --build-root /path/to/roamind-build
 ```
 
-默认输出 `deliverables/ROAMIND-2.0.10-demo.apk`。该脚本执行资源编译、Java 编译、D8、zipalign、签名和验签；独立 SDK 流程已在 2.0.8 完整执行成功，本次交付使用上方的 Gradle 流程。Windows 继续使用下方的 `build-local.ps1`，版本号已同步到 2.0.10。
+默认输出 `deliverables/ROAMIND-2.0.11-demo.apk`。该脚本执行资源编译、Java 编译、D8、zipalign、签名和验签；独立 SDK 流程已在 2.0.8 完整执行成功，本次交付使用上方的 Gradle 流程。Windows 继续使用下方的 `build-local.ps1`，版本号已同步到 2.0.11。
 
 ---
 
 ## 2.0.4 历史入口与验收资料
 
-以下保留原生旧入口的历史说明和当时的验收链接。当前 2.0.10 APK 的入口与构建方式以上文为准。
+以下保留原生旧入口的历史说明和当时的验收链接。当前 2.0.11 APK 的入口与构建方式以上文为准。
 
 2.0.4 的演示安装包为 `deliverables/ROAMIND-2.0.4-rc1.apk`，版本号 20004。已装同包名、同测试签名旧版的设备可覆盖升级。市场 APK 和 AAB 使用 API 36 release 构建。服务源站与正式签名见 [Android 分发说明](../docs/ANDROID-DISTRIBUTION.md)。
 

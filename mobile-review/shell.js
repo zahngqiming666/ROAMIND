@@ -1,5 +1,5 @@
 const main=lt('ltMain'),panel=lt('ltDialog'),paper=lt('ltSheetBody'),review=lt('rvDialog');
-const routes={memory:['回忆'],service:['在地行家'],tour:['旅行社线路']};
+const routes={memory:['回忆'],service:['在地行家'],tour:['精选路线']};
 const dockShapes={
  memory:'<i class="dk-pages"></i><i class="dk-cover"></i><i class="dk-ribbon"></i>',
  service:'<i class="dk-ground"></i><i class="dk-pin"></i><i class="dk-inset"></i>',
