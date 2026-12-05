@@ -221,9 +221,12 @@ window.RefMemory=(()=>{
   host.innerHTML='<div class="rm-feed"><div class="rm-feed-tools"><h1>最近片刻</h1><div class="rm-book-actions"><button data-rm-plans>行程安排</button><button data-rm-library>'+trail+' ›</button><button class="rm-key" data-rm-create>新建手账</button></div></div>'+
    (place?'<div class="rm-place-summary"><span>片刻位置 · '+esc(place.name)+'<small>'+list.length+' 条片刻</small></span><button type="button" data-rm-clear-place>全部位置</button></div>':'')+
    (selection.range?'<button type="button" class="rm-range-summary" data-rm-range>'+esc(selection.range.from===selection.range.to?selection.range.from:selection.range.from+' — '+selection.range.to)+' · '+list.length+' 条片刻　编辑</button>':'')+
-   (dayEntries.length?dayEntries.map(d=>'<section class="rm-day-group" data-rm-group="'+esc(d.key)+'" aria-label="'+esc(d.label)+'">'+timeline(d.items,o.art,false,projection)+'</section>').join(''):'<p class="rm-empty">'+(place||selection.range||id!=='all'?'没有符合当前位置与时间筛选的片刻，可以切换位置或日期。':'这里还没有片刻，点下方加号记录。')+'</p>')+'</div>';
+   (dayEntries.length?dayEntries.map(d=>'<section class="rm-day-group" data-rm-group="'+esc(d.key)+'" aria-label="'+esc(d.label)+'">'+timeline(d.items,o.art,false,projection)+'</section>').join(''):'<section class="rm-empty"><p>'+(place||selection.range||id!=='all'?'没有符合当前筛选的片刻。':'这里还没有片刻，把想记住的第一刻留下吧。')+'</p><div class="rm-empty-actions">'+(selection.range||id!=='all'?'<button type="button" data-rm-all-time>查看全部时间</button><button type="button" data-rm-adjust-time>调整时间</button>':'')+(!place&&!selection.range&&id==='all'&&o.record?'<button type="button" data-rm-record>记录片刻</button>':'')+'</div></section>')+'</div>';
   MemoryCinema.bind(host,events.signal);
   host.querySelector('[data-rm-range]')?.addEventListener('click',datePicker);
+  host.querySelector('[data-rm-adjust-time]')?.addEventListener('click',datePicker);
+  host.querySelector('[data-rm-all-time]')?.addEventListener('click',()=>{selection.range=null;selection.sub[group]='all';selection.day='';host.scrollTop=0;feed(host,o)});
+  host.querySelector('[data-rm-record]')?.addEventListener('click',()=>o.record());
   host.querySelector('[data-rm-clear-place]')?.addEventListener('click',()=>{if(!PlacePicker.clear('memory'))toast('位置未能保存，请重试')});
   host.querySelector('[data-rm-create]').onclick=()=>o.createBook?.();
   host.querySelector('[data-rm-plans]').onclick=()=>o.openPlans?.(group==='trip'&&id!=='all'?id:null);

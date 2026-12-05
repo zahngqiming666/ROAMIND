@@ -1,7 +1,7 @@
 param(
  [string]$Sdk = $env:ANDROID_HOME, [string]$Jdk = $env:JAVA_HOME,
  [string]$BuildRoot = $env:ROAMIND_ANDROID_BUILD, [ValidateSet('true','false')][string]$ShowDemoContent = $(if ($env:SHOW_DEMO_CONTENT) { $env:SHOW_DEMO_CONTENT } else { 'true' }),
- [string]$Output = (Join-Path $PSScriptRoot '..\deliverables\ROAMIND-2.1.2-demo.apk')
+ [string]$Output = (Join-Path $PSScriptRoot '..\deliverables\ROAMIND-2.1.3-demo.apk')
 )
 $ErrorActionPreference='Stop'
 if (!$Sdk -and (Test-Path 'C:\devtools\android-sdk')) { $Sdk='C:\devtools\android-sdk' }
@@ -32,12 +32,12 @@ $assetDir=Join-Path $build 'visual-assets'
 $node=(Get-Command node -ErrorAction Stop).Source
 run $node @((Join-Path $PSScriptRoot 'sync-visual-assets.mjs'),'--output',$assetDir,'--include-example',$ShowDemoContent.ToLowerInvariant())
 run "$tool\aapt2.exe" @('compile','--dir',"$src\res",'-o',$resources)
-run "$tool\aapt2.exe" @('link','-o',$apk,'--manifest',$manifest,'-I',$platform,'--java',$gen,'--min-sdk-version','26','--target-sdk-version','36','--version-code','20102','--version-name',$(if($ShowDemoContent -eq 'true'){'2.1.2-demo'}else{'2.1.2'}),$resources)
+run "$tool\aapt2.exe" @('link','-o',$apk,'--manifest',$manifest,'-I',$platform,'--java',$gen,'--min-sdk-version','29','--target-sdk-version','36','--version-code','20103','--version-name',$(if($ShowDemoContent -eq 'true'){'2.1.3-demo'}else{'2.1.3'}),$resources)
 [string[]]$sources=Get-ChildItem "$src\java",$gen -Recurse -Filter '*.java' | ForEach-Object FullName
 run "$Jdk\bin\javac.exe" (@('-encoding','UTF-8','-source','8','-target','8','-bootclasspath',($platform+[IO.Path]::PathSeparator+"$tool\core-lambda-stubs.jar"),'-d',$classes)+$sources)
 $jar=Join-Path $build 'classes.jar'
 run "$Jdk\bin\jar.exe" @('cf',$jar,'-C',$classes,'.')
-run "$Jdk\bin\java.exe" @('-cp',"$tool\lib\d8.jar",'com.android.tools.r8.D8','--min-api','26','--lib',$platform,'--output',$dex,$jar)
+run "$Jdk\bin\java.exe" @('-cp',"$tool\lib\d8.jar",'com.android.tools.r8.D8','--min-api','29','--lib',$platform,'--output',$dex,$jar)
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $archive=[IO.Compression.ZipFile]::Open($apk,[IO.Compression.ZipArchiveMode]::Update)
 try {

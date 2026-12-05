@@ -38,11 +38,11 @@ test('structured stream returns only verified card facts and remains read-only u
   const reply='可以先留一段空闲。\n```roamind-journey\n'+JSON.stringify(model)+'\n```';
   let sent;const before=f.db.raw.prepare('SELECT count(*) n FROM journeys').get().n;
   const result=await reflectionStream(await context(f),{conversation_id:chat.id,message:'帮我做两天大理行程 DIY',journey_mode:true,journey_catalog:[{kind:'service',id,title:'INJECTED'}],authorized_preferences:{visited_places:['NO_CONSENT']}},async(url,request)=>{
-   sent=JSON.parse(request.body);return new Response('data: '+JSON.stringify({choices:[{delta:{content:reply}}]})+'\n\ndata: [DONE]\n\n');
+   sent=JSON.parse(request.body);return new Response('data: '+JSON.stringify({choices:[{delta:{content:reply},finish_reason:'stop'}]})+'\n\ndata: [DONE]\n\n');
   });
   const events=(await result.text()).trim().split('\n').map(JSON.parse),done=events.at(-1);
   assert.equal(done.done,true);assert.equal(done.journey.omitted,1);assert.equal(done.journey.cards.length,1);assert.equal(done.journey.catalogue[0].priceCents,50000);assert.equal(done.journey.journey.days[0].items[1].title,'TEST妆造旅拍包车体验');assert.equal(done.used_journey_context,false);
-  assert.equal(sent.max_tokens,2400);assert.ok(JSON.stringify(sent.messages).includes(id));assert.ok(!JSON.stringify(sent.messages).includes('INJECTED'));assert.ok(!JSON.stringify(sent.messages).includes('NO_CONSENT'));
+  assert.equal(sent.max_tokens,6000);assert.ok(JSON.stringify(sent.messages).includes(id));assert.ok(!JSON.stringify(sent.messages).includes('INJECTED'));assert.ok(!JSON.stringify(sent.messages).includes('NO_CONSENT'));
   assert.equal(f.db.raw.prepare('SELECT count(*) n FROM journeys').get().n,before);assert.equal(f.db.raw.prepare('SELECT count(*) n FROM service_demands').get().n,0);
  }finally{f.close();}
 });

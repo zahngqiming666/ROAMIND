@@ -57,6 +57,7 @@
 .rm-book-tabs [aria-current]{color:#f9efda;text-decoration:underline;text-decoration-color:#c25e51;text-decoration-thickness:2px;text-underline-offset:5px}
 .rm-book-hero{padding:0 0 8px}.rm-book-hero .rm-filmface{aspect-ratio:2.12}
 .rm-empty{color:var(--rm-quiet);font-size:14px;line-height:1.65}
+.rm-empty>p{margin:0 0 14px}.rm-empty-actions{display:flex;flex-wrap:wrap;gap:10px}.rm-empty-actions button{min-height:44px;padding:9px 14px;border:1px solid var(--rm-line);border-radius:10px;background:var(--rm-surface);color:var(--rm-ink);font:inherit}.rm-empty-actions:empty{display:none}
 .rm-mounted{min-width:0;position:relative}
 .rm-margin-caption{display:none}
 .rm-mounted[data-rm-shape] .rm-filmface{aspect-ratio:var(--rm-image-ratio)}

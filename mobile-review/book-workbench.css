@@ -60,7 +60,7 @@
 #ltDialog .jr-worksettings .jr-layout-choices{margin:1px 0 6px}
 #ltDialog .jr-worksettings .jr-layout-choices button{gap:3px;padding-block:5px}
 #ltDialog .jr-worksettings .jr-layout-choices canvas{width:30px}
-#ltDialog .jr-panel:has(.jr-workproof) .jr-workfoot{position:relative;bottom:auto;z-index:2;min-width:0;padding:8px 0 1px;margin-top:8px;background:#1b2d24;border-color:#526452}
+#ltDialog .jr-panel:has(.jr-workproof) .jr-workfoot{min-width:0;padding:8px 0 1px;margin-top:8px;background:#1b2d24;border-color:#526452}
 #ltDialog .jr-panel:has(.jr-workproof) .jr-workfoot button{color:#d8e1cb;background:transparent;border:0;min-height:44px}
 #ltDialog .jr-panel:has(.jr-workproof) .jr-workfoot [data-jr=savepage]{border:1px solid var(--rc-action,#b5c598);border-radius:7px;padding:0 15px;color:var(--rc-action-ink,#1d3225);background:var(--rc-action,linear-gradient(135deg,#c8d8b7,#aabf9e));font-weight:700}
 .jr-workfoot [data-jr-draft]{flex:1;text-align:right;color:var(--feedback-fg,var(--bench-sub));font:11px/1.4 var(--serif)}
@@ -105,7 +105,8 @@
 .jr-transform input{width:100%;min-width:0;accent-color:#c7d6b0;min-height:44px;touch-action:pan-y}
 .jr-transform output{text-align:right;font-size:11px}
 #ltDialog .jr-transform button{grid-column:1/-1;min-height:44px;border:0;border-top:1px solid #4c634b;color:#ebc4b6;background:transparent;font-size:12px}
-/* One scrolling sheet keeps the inspector and save row from covering each other. */
+/* The save row keeps its flow space while staying reachable above the keyboard. */
+#ltDialog:has(.jr-studio-editor) #ltSheetBody{scroll-padding-block:8px 90px}
 .jr-studio-editor .jr-worksettings{min-width:0;max-height:none;overflow:visible}
 #ltDialog .jr-studio-editor .jr-worksettings textarea{min-height:88px;resize:vertical}
 #ltDialog .jr-studio-editor .jr-worksettings .jr-layout-choices{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:3px 0}
@@ -123,7 +124,7 @@
 .jr-studio-editor .jr-palette span{font-size:11px}
 .jr-studio-editor .jr-material-list{display:flex;flex-wrap:wrap;gap:6px}
 #ltDialog .jr-studio-editor .jr-material-list button{max-width:100%;min-height:44px;padding:5px 10px;border:1px solid #60745d;border-radius:7px;color:#e6e2ca;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#ltDialog .jr-studio-editor .jr-workfoot{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:12px;position:relative;bottom:auto;min-height:57px;flex:none}
+#ltDialog .jr-studio-editor .jr-workfoot{display:flex;align-items:center;gap:8px;margin-top:auto;padding:8px 0;position:sticky;bottom:0;z-index:4;min-height:57px;flex:none;background:#1b2d24;border-top:1px solid var(--bench-rule)}
 .jr-studio-editor [data-jr-draft][data-error=true]{color:var(--feedback-fg,var(--rc-error-fg,#f2bdac))}
 .jr-studio-editor .jr-workfoot [data-jr-draft]{min-width:0;font-size:12px;line-height:1.5;text-align:left;min-height:28px;overflow-wrap:anywhere}
 #ltDialog .jr-studio-editor .jr-workfoot button{min-height:44px;flex:none;white-space:nowrap;font-size:13px;padding-inline:6px}

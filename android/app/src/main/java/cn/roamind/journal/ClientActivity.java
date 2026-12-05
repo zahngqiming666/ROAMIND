@@ -23,6 +23,8 @@ import static cn.roamind.journal.Json.*;
 public final class ClientActivity extends Activity {
     private final ExecutorService io=Executors.newSingleThreadExecutor();
     private final ExecutorService mediaIo=Executors.newSingleThreadExecutor();
+    private final ModelJobs modelJobs=new ModelJobs();
+    private volatile String profileChangeRequest;
     private WebView web;
     private FrameLayout frame;
     private String host,base="",name="",owner="guest",token="";
@@ -66,7 +68,7 @@ public final class ClientActivity extends Activity {
     }
     private String provisioned(){int id=getResources().getIdentifier("market_service_origin","string",getPackageName());return id==0?"":getString(id);}
     private void mount(){
-        ready=false;epoch++; String target=provisioned();fixed=!target.isEmpty();
+        ready=false;epoch++;modelJobs.cancelAll("账号界面已更新，本次请求已停止");profileChangeRequest=null;String target=provisioned();fixed=!target.isEmpty();
         mediaIo.execute(()->{for(String key:new ArrayList<>(momentExports.keySet()))if(!key.equals(pendingMomentKey))discardMomentExport(key);});
         base=target.isEmpty()?prefs.getString("base",""):target;
         name="";owner="guest";token="";
@@ -153,15 +155,63 @@ public final class ClientActivity extends Activity {
     private final CompanionTransport companion=new CompanionTransport();
     private DeviceCompanion deviceCompanion;
     private final class Bridge {
-        @JavascriptInterface public void stopAdvice(){if(generation==epoch){companion.stop();deviceCompanion.stop();}}
-        final int generation;Bridge(int n){generation=n;}
+        @JavascriptInterface public void stopAdvice(){if(generation==epoch)modelJobs.cancelAll("已停止本次请求");}
+        final int generation;final String profileHost,profileBase,profileToken;final boolean profileDemo;
+        Bridge(int n){generation=n;profileHost=host;profileBase=base;profileToken=token;profileDemo=demo;}
         @JavascriptInterface public String profile(){return obj("base",base,"name",name,"signed",!token.isEmpty(),"demo",demo,"demoSigned",demo&&prefs.getBoolean("demo_signed",false),"fixed",fixed).toString();}
         @JavascriptInterface public void ready(){runOnUiThread(()->{if(generation==epoch){ready=true;dispatchIncoming();}});}
         @JavascriptInterface public void reloadProfile(){runOnUiThread(()->{if(generation==epoch)mount();});}
+        private ModelJobs.Lane modelLane(String action,JSONArray a)throws Exception{
+            if(action.equals("companion-stream"))return ModelJobs.Lane.GENERATION;
+            if(action.equals("device-model")){
+                String kind=a.optString(0);if(kind.equals("test"))return ModelJobs.Lane.CONNECTION_TEST;
+                if(kind.equals("generate")||kind.equals("journal-layout"))return ModelJobs.Lane.GENERATION;
+            }
+            if(action.equals("companion-api")&&a.optString(0).equals("POST")){
+                String path=new URI(a.getString(1)).getPath();
+                if("/companion/connection".equals(path))return ModelJobs.Lane.CONNECTION_TEST;
+                if("/companion/journal-layout".equals(path)||"/ai/dialogue".equals(path))return ModelJobs.Lane.GENERATION;
+            }
+            if(action.equals("api")&&a.optString(0).equals("/ai/dialogue")&&a.optJSONObject(1)!=null)return ModelJobs.Lane.GENERATION;
+            return null;
+        }
+        private void emitModelDelta(ModelJobs.Job job,String turn,String chunk){runOnUiThread(()->{
+            if(generation==epoch&&!isDestroyed()&&job.canDeliver())web.evaluateJavascript("window.youXinDelta("+JSONObject.quote(turn)+","+JSONObject.quote(chunk)+")",null);
+        });}
+        private Object runModel(String action,JSONArray a,ModelJobs.Job job)throws Exception{
+            job.check();if(generation!=epoch||profileChangeRequest!=null)throw new IOException("账号界面已更新，请重新打开游心");
+            if(profileToken.isEmpty()&&!(profileDemo&&prefs.getBoolean("demo_signed",false)))throw new IOException("请先登录游心，已有资料仍保存在本机");
+            if(action.equals("device-model")){
+                if(!profileDemo)throw new IOException("本机直连只在个人演示版提供");
+                String kind=a.getString(0);JSONObject data=a.optJSONObject(1);if(data==null)data=new JSONObject();
+                if(kind.equals("test"))return deviceCompanion.generate(profileHost,data,true,false,job,chunk->{});
+                if(kind.equals("journal-layout")){StringBuilder reply=new StringBuilder();deviceCompanion.generate(profileHost,data,false,true,job,reply::append);return obj("text",reply.toString());}
+                String turn=a.getString(2);if(!turn.matches("[a-zA-Z0-9_-]{8,128}"))throw new IOException("发言标识无效");
+                return deviceCompanion.generate(profileHost,data,false,false,job,chunk->emitModelDelta(job,turn,chunk));
+            }
+            Gateway gateway=new Gateway(profileBase,profileToken);
+            if(action.equals("companion-stream")){String turn=a.getString(1);return companion.stream(gateway,a.getJSONObject(0),turn,job,chunk->emitModelDelta(job,turn,chunk));}
+            if(action.equals("api"))return companion.request(gateway,"POST",a.getString(0),a.optJSONObject(1),job,a.optString(2));
+            return companion.request(gateway,a.getString(0),a.getString(1),a.optJSONObject(2),job,null);
+        }
         @JavascriptInterface public void request(String id,String action,String args){
             if(!id.matches("[0-9]{1,12}")||generation!=epoch)return;
+            final JSONArray a;final boolean changing=action.equals("login")||action.equals("register")||action.equals("demo-login")||action.equals("logout");
+            try{
+                a=new JSONArray(args);ModelJobs.Lane lane=modelLane(action,a);
+                if(lane!=null){
+                    if(args.length()>131072)throw new IOException("这轮对话内容过多，请分段提问");
+                    if(profileChangeRequest!=null)throw new IOException("账号正在切换，请稍后重新打开游心");
+                    modelJobs.submit(lane,profileHost,lane==ModelJobs.Lane.CONNECTION_TEST?20000:180000,job->runModel(action,a,job),new ModelJobs.Result(){
+                        public void success(ModelJobs.Job job,Object value){runOnUiThread(()->{boolean deliver=job.canDeliver();respond(generation,id,deliver,deliver?value:"本次请求已停止");});}
+                        public void failure(ModelJobs.Job job,Exception error){respond(generation,id,false,error.getMessage());}
+                    });return;
+                }
+                if(changing){profileChangeRequest=id;modelJobs.cancelAll("账号正在切换，本次请求已停止");}
+                if(action.equals("device-model")&&a.optString(0).equals("save")||action.equals("companion-api")&&a.optString(0).equals("PUT")&&a.optString(1).equals("/companion/settings"))modelJobs.cancelAll("模型设置正在更新，本次请求已停止");
+            }catch(Exception error){respond(generation,id,false,error.getMessage());return;}
             (action.startsWith("moment-")?mediaIo:io).execute(()->{try{
-                if(generation!=epoch)return;JSONArray a=new JSONArray(args);Object result;
+                if(generation!=epoch)return;Object result;
                 boolean signedIn=!token.isEmpty()||(demo&&prefs.getBoolean("demo_signed",false));
                 boolean bootstrap=action.equals("login")||action.equals("register")||action.equals("demo-login")||action.equals("logout")||action.equals("credit-link")||action.equals("api")&&a.optJSONObject(1)==null;
                 if(!signedIn&&!bootstrap)throw new IOException("请先登录游心，已有资料仍保存在本机");
@@ -170,24 +220,9 @@ public final class ClientActivity extends Activity {
                     String kind=a.getString(0);JSONObject data=a.optJSONObject(1);if(data==null)data=new JSONObject();
                     if(kind.equals("settings"))result=deviceCompanion.status(host);
                     else if(kind.equals("save"))result=deviceCompanion.save(host,data);
-                    else if(kind.equals("test"))result=deviceCompanion.generate(host,data,true,chunk->{});
-                    else if(kind.equals("journal-layout")){
-                        StringBuilder reply=new StringBuilder();
-                        deviceCompanion.generate(host,data,false,reply::append);
-                        result=obj("text",reply.toString());
-                    }else if(kind.equals("generate")){
-                        String turn=a.getString(2);if(!turn.matches("[a-zA-Z0-9_-]{8,128}"))throw new IOException("发言标识无效");
-                        result=deviceCompanion.generate(host,data,false,chunk->runOnUiThread(()->{
-                            if(generation==epoch&&!isDestroyed())web.evaluateJavascript("window.youXinDelta("+JSONObject.quote(turn)+","+JSONObject.quote(chunk)+")",null);
-                        }));
-                    }else throw new IOException("未知的模型操作");
+                    else throw new IOException("未知的模型操作");
                 }else if(action.equals("companion-api")){
                     result=companion.request(new Gateway(base,token),a.getString(0),a.getString(1),a.optJSONObject(2));
-                }else if(action.equals("companion-stream")){
-                    String turn=a.getString(1);
-                    result=companion.stream(new Gateway(base,token),a.getJSONObject(0),turn,chunk->runOnUiThread(()->{
-                        if(generation==epoch&&!isDestroyed())web.evaluateJavascript("window.youXinDelta("+JSONObject.quote(turn)+","+JSONObject.quote(chunk)+")",null);
-                    }));
                 }else if(action.equals("api")){
                     String path=a.getString(0);JSONObject data=a.optJSONObject(1);
                     boolean permit=data==null?path.matches("/(?:travel/featured-journal(?:\\?revision=[0-9]+)?|tours|catalog/search|journey-media/quota|me/(?:tour-bookings|tour-orders|service-demands|service-bookings|trip-requests)|journey-shares/[a-zA-Z0-9_-]+|published-journeys/[a-zA-Z0-9_-]+(?:/copy-template)?)"):
@@ -224,7 +259,7 @@ public final class ClientActivity extends Activity {
                     Intent send=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,link);runOnUiThread(()->startActivity(Intent.createChooser(send,"分享旅行手账")));result=true;
                 }else if(action.equals("demo-login")){
                     if(!demo)throw new IOException("当前不是演示模式");
-                    if(!prefs.edit().putBoolean("demo_signed",true).commit())throw new IOException("登录状态未能保存");result=true;
+                    if(!prefs.edit().putBoolean("demo_signed",true).commit())throw new IOException("登录状态未能保存");if(id.equals(profileChangeRequest))profileChangeRequest=null;result=true;
                 }else if(action.equals("copy-text")){
                     String text=a.getString(0);if(text.isEmpty()||text.length()>64000)throw new IOException("复制内容过长");
                     runOnUiThread(()->{try{((ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("游心分享",text));respond(generation,id,true,true);}catch(Exception e){respond(generation,id,false,"当前无法复制，请使用分享文件");}});return;
@@ -249,7 +284,7 @@ public final class ClientActivity extends Activity {
                     prefs.edit().putString("base",endpoint).putString("session",Session.seal(login.getString("token"))).putString("owner",user.getString("id")).putString("name",a.getString(1)).commit();result=true;
                 }else if(action.equals("logout")){
                     if(!token.isEmpty())new Gateway(base,token).call("/auth/logout","POST",obj(),null);
-                    prefs.edit().remove("session").remove("owner").remove("name").remove("demo_signed").commit();result=true;
+                    prefs.edit().remove("session").remove("owner").remove("name").remove("demo_signed").commit();if(profileDemo&&id.equals(profileChangeRequest))profileChangeRequest=null;result=true;
                 }else if(action.equals("moment-start")){
                     String filename=a.getString(0),mime=a.getString(1);
                     if(momentExports.size()>=32||filename.isEmpty()||filename.length()>120||filename.contains("/")||filename.contains("\\")||java.util.regex.Pattern.compile("[\\p{Cntrl}]").matcher(filename).find()||!filename.matches(".+\\.[a-zA-Z0-9]{1,12}"))throw new IOException("导出文件名无效");
@@ -295,7 +330,7 @@ public final class ClientActivity extends Activity {
                     else if(action.equals("backup-cancel")){backups.remove(a.getString(0));f.delete();}else throw new IOException("未知操作");result=true;
                 }else throw new IOException("未知操作");
                 respond(generation,id,true,result);
-            }catch(Exception e){respond(generation,id,false,e.getMessage());}});
+            }catch(Exception e){if(changing&&generation==epoch&&id.equals(profileChangeRequest))profileChangeRequest=null;respond(generation,id,false,e.getMessage());}});
         }
     }
     private void respond(int gen,String id,boolean ok,Object v){runOnUiThread(()->{if(gen==epoch&&!isDestroyed())web.evaluateJavascript("window.roamindResult("+JSONObject.quote(id)+","+ok+","+(v instanceof JSONObject||v instanceof JSONArray?v.toString():v instanceof Boolean?v.toString():JSONObject.quote(String.valueOf(v)))+")",null);});}
@@ -352,5 +387,5 @@ public final class ClientActivity extends Activity {
     @Override public void onBackPressed(){back();}
     @Override protected void onPause(){if(web!=null){web.evaluateJavascript("document.querySelectorAll('video,audio').forEach(m=>m.pause())",null);web.onPause();}super.onPause();}
     @Override protected void onResume(){super.onResume();if(web!=null)web.onResume();}
-    @Override protected void onDestroy(){epoch++;companion.stop();deviceCompanion.stop();io.shutdownNow();final String keep=isChangingConfigurations()&&pendingMomentExport!=null?pendingMomentKey:null;mediaIo.execute(()->{for(String key:new ArrayList<>(momentExports.keySet()))if(!key.equals(keep))discardMomentExport(key);});mediaIo.shutdown();if(web!=null){frame.removeView(web);web.removeJavascriptInterface("AndroidClient");web.destroy();}super.onDestroy();}
+    @Override protected void onDestroy(){epoch++;modelJobs.close();io.shutdownNow();final String keep=isChangingConfigurations()&&pendingMomentExport!=null?pendingMomentKey:null;mediaIo.execute(()->{for(String key:new ArrayList<>(momentExports.keySet()))if(!key.equals(keep))discardMomentExport(key);});mediaIo.shutdown();if(web!=null){frame.removeView(web);web.removeJavascriptInterface("AndroidClient");web.destroy();}super.onDestroy();}
 }

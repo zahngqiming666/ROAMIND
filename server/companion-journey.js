@@ -7,7 +7,7 @@ import {readVerifiedTour} from './tours.js';
 // Only the catalogue's public projections leave this module. A model or caller
 // can propose identifiers, never prices, verification flags or supplier facts.
 export async function journeyCatalogue(c,references){
- let refs=Array.isArray(references)?references.filter(x=>x&&['service','tour'].includes(x.kind)&&Journey.validId(x.id)).slice(0,16):[];
+ let refs=Array.isArray(references)?references.filter(x=>x&&['service','tour'].includes(x.kind)&&Journey.validId(x.id)).slice(0,32):[];
  if(!refs.length){
   const services=await c.all("SELECT id FROM service_skus WHERE status IN ('bookable','consultation') ORDER BY updated_at DESC LIMIT 16");
   const tours=await c.all("SELECT id FROM tour_products WHERE status='published' ORDER BY published_at DESC LIMIT 12");
@@ -41,20 +41,28 @@ export async function journeyPreferences(c,client={}){
   saved_places:[...rows.map(x=>x.destination),...(local.saved_places||[])],
   visited_refs:local.visited_refs||[],
   interests:[...(preferences.interests||[]),...clues.interests,...(local.interests||[])],
+  recorded_topics:[...clues.recorded_topics,...(local.recorded_topics||[])],
+  avoidances:[...clues.avoidances,...(local.avoidances||[])],
   location_hint:c.user.location_consent?local.location_hint:''
  });
 }
 
-export async function prepareJourneyAdvice(c,body,message){
- if(!Journey.wantsJourney(message)&&body.journey_mode!==true)return null;
+export async function prepareJourneyAdvice(c,body,message,{history=[]}={}){
+ const allowContextual=await memoryAllowed(c);
+ const previous=Journey.dialogue(history.map(m=>({role:m.role,text:Journey.visible(m.content||m.text||''),proposal:Journey.read(m.content||m.text||'')})),{allowContextual}).context;
+ const dialogue=Journey.sanitizeDialogue(body.conversation_context||previous,{allowContextual});
+ if(!Journey.wantsJourney(message)&&body.journey_mode!==true&&!dialogue.active_plan&&!dialogue.active_cards?.length&&!dialogue.previous_question)return null;
  const context=await journeyPreferences(c,body.authorized_preferences);
- const catalogue=Journey.shortlist(await journeyCatalogue(c,body.journey_catalog),message,context);
- return {catalogue,context,input:Journey.prompt(catalogue,context)};
+ const active=[...(dialogue.active_plan?.days||[]).flatMap(d=>d.items||[]),...(dialogue.active_cards||[])].filter(x=>['service','tour'].includes(x.kind));
+ const requested=Array.isArray(body.journey_catalog)?body.journey_catalog:[];
+ const references=[...new Map([...active,...requested].map(x=>[Journey.key(x||{}),x])).values()].slice(0,32);
+ const catalogue=Journey.shortlist(await journeyCatalogue(c,references),message,context,dialogue);
+ return {catalogue,context,dialogue,input:Journey.prompt(catalogue,context,dialogue)};
 }
 
 export function finishJourneyAdvice(raw,prepared){
  if(!prepared)return null;
  const result=Journey.parse(raw,prepared.catalogue);
  if(!result.hasProtocol)return null;
- return {...result,catalogue:prepared.catalogue};
+ return {...result,catalogue:prepared.catalogue,active_plan_incomplete:prepared.dialogue?.active_plan_incomplete===true};
 }
