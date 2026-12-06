@@ -36,7 +36,10 @@
       if(kind==='activity'?refId!=='':!sources[kind].has(refId))fail('关联的路线或服务不存在');
       const title=text(e.title,1000,'项目名称'),time=text(e.time??'',5,'时间');
       if(!title||time&&!timePattern.test(time))fail('请填写项目名称和有效时间');
-      return {id:key,dayId,kind,refId,title,time,place:text(e.place??'',1000,'地点'),note:text(e.note??'',2000,'安排说明')};
+      const leg=e.leg==null||e.leg===''?'':e.leg;
+      if(!['','plan','departure','return'].includes(leg))fail('行程安排的出发或返程标记无效');
+      if(kind==='service'&&(leg==='departure'||leg==='return'))fail('付费服务不能当作免费行程的出发或返程');
+      return {id:key,dayId,kind,refId,title,time,place:text(e.place??'',1000,'地点'),note:text(e.note??'',2000,'安排说明'),leg:kind==='service'?'':leg};
     });
     return {days,entries};
   }

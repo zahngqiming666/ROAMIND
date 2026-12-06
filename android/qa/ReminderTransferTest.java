@@ -29,6 +29,17 @@ public final class ReminderTransferTest {
         invalid(fixture.getString("single")+"\n"+fixture.getString("single"));
         invalid(token(3,batch));invalid(token(2,new JSONObject(batch.toString()).put("v",1)));
         invalid("bangtask:v2:"+"A".repeat(48001));
+        JSONObject free=new JSONObject(task.toString()).put("charge","FREE");
+        JSONObject departure=new JSONObject(free.toString()).put("leg","DEPARTURE").put("due",free.getLong("due")-3600000);
+        JSONObject planItem=new JSONObject(free.toString()).put("leg","PLAN");
+        JSONObject back=new JSONObject(free.toString()).put("leg","RETURN").put("due",free.getLong("due")+3600000).put("title","返程");
+        JSONObject handshake=new JSONObject().put("v",3).put("protocol","roamind.itinerary-reminders").put("kind","ITINERARY").put("charge","FREE").put("tripKind","OUT_OF_TOWN").put("title","大理到沙溪").put("items",new JSONArray().put(departure).put(planItem).put(back));
+        valid(token(3,handshake),3);
+        invalid(token(3,new JSONObject(handshake.toString()).put("charge","PAID")));
+        invalid(token(3,new JSONObject(handshake.toString()).put("items",new JSONArray().put(planItem).put(new JSONObject(free.toString()).put("leg","PLAN").put("title","沙溪旅拍").put("priceCents",68000)))));
+        invalid(token(3,new JSONObject(handshake.toString()).put("tripKind","LOCAL")));
+        JSONObject local=new JSONObject(handshake.toString()).put("tripKind","LOCAL").put("items",new JSONArray().put(planItem).put(new JSONObject(planItem.toString()).put("title","街边喝茶")));
+        valid(token(3,local),3);
         JSONArray longNotes=new JSONArray();for(int i=0;i<5;i++)longNotes.put(new JSONObject(task.toString()).put("notes","风".repeat(3000)));
         invalid(token(2,new JSONObject().put("v",2).put("items",longNotes)));
         JSONObject report=new JSONObject().put("passed",passed).put("failed",0).put("actualSenderTasks",fixture.getJSONArray("tasks").length()).put("scope","Real Java bridge validator and actual JavaScript sender payloads; no Android runtime or receiving app execution.");

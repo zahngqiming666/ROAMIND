@@ -16,6 +16,7 @@ window.RoamindVisitor=(()=>{
   if(value.draft!==undefined){if(value.action!=='ai-chat'||typeof value.draft!=='string'||value.draft.length>1800)return null;result.draft=value.draft;}
   if(value.control!==undefined){if(value.action!=='edit-journey'||!['meta','add-day','edit-day','add-entry','edit-entry','cover'].includes(value.control))return null;result.control=value.control;}
   if(value.itemId!==undefined){if(value.action!=='edit-journey'||typeof value.itemId!=='string'||!/^[a-zA-Z0-9._:-]{1,120}$/.test(value.itemId))return null;result.itemId=value.itemId;}
+  if(value.leg!==undefined){if(value.action!=='edit-journey'||(result.control!=='add-entry'&&result.control!=='edit-entry')||(value.leg!=='departure'&&value.leg!=='return'))return null;result.leg=value.leg;}
   return result;
  }
  function scopedStorage(raw){

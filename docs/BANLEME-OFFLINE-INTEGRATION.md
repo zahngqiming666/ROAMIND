@@ -1,5 +1,9 @@
 # 游心到办了么：单项与批量行程通信
 
+## 发送端当前合约
+
+单项 `bangtask:v1:` 继续可用。`bangtask:v2:` 仍由发送函数保留，供已经声明版本 2 的接收端。游心的行程提醒页现在发送免费行程握手 `bangtask:v3:`，规则见文末「免费行程握手（v3）」。付费服务不进入这份握手。
+
 ## 本轮修复的缺口
 
 核对基线为办了么 main `8ab3754278e2fd980af1fa3190ff62221ccfd6f6`（3.8 / 380）。办了么已经有多事项核对、选择和确认保存的界面，但其 `TaskShareCodec.decode` 原先只取第一个 `bangtask:v1:` token，`OfficeViewModel.receiveText` 也只把一个草稿交给核对页。把多条单项码拼接或改成 `ACTION_SEND_MULTIPLE` 都不能保证完整接收。
@@ -81,6 +85,78 @@
 - 当前环境无 adb 设备，模拟器加速检查报告缺少 VMX/SVM。没有把 JVM 或模拟桥结果写成真机通信成功。
 
 最终计数、源码哈希、安装包版本与签名见 `docs/validation/DEMO-2.1.8.json` 及配套接收版本的验证记录。
+
+## 免费行程握手（v3）
+
+办了么 main 仍只稳定接收单项 `bangtask:v1:`。未合并的批量接收补丁只覆盖 `bangtask:v2:`，没有出发/返程，也不会把免费行程安排和付费服务分开。接收端若尚未落地新协议，游心按下面的合约发送，供从办了么 PR #26 分支继续对接。
+
+游心提供的服务和行程安排是分开的。行程安排免费。发到办了么的是免费行程安排，不含包车、旅拍等付费服务，也不对行程安排收费。
+
+### 跳转
+
+用户选定已安装的办了么包后，游心仍用一次 `Intent.ACTION_SEND` 打开它：
+
+| 项 | 值 |
+|---|---|
+| action | `android.intent.action.SEND` |
+| type | `text/plain` |
+| package | 用户选中的 `com.banleme.app`、`com.banleme.personal.circles` 或 `com.banleme.app.preview` |
+| `Intent.EXTRA_TEXT` | 完整 `bangtask:v3:` token，粘贴同一段文本也应能进入核对 |
+| `Intent.EXTRA_SUBJECT` | 行程标题，最多 60 字 |
+| `com.banleme.TASK_SHARE_PROTOCOL` | `roamind.itinerary-reminders` |
+| `com.banleme.TASK_SHARE_KIND` | `ITINERARY` |
+| `com.banleme.TASK_SHARE_CHARGE` | `FREE` |
+| `com.banleme.TASK_SHARE_VERSION` | `3` |
+
+打开办了么只表示核对页已经打开，不是保存成功。游心不自动重发，也不声称提醒已经创建。
+
+接收端在 `application` 元数据声明 `com.banleme.TASK_SHARE_VERSION=3` 后，游心才发送 v3。版本低于 3 时不发送这份握手，避免旧版只收下一部分；单项免费行程仍走 `bangtask:v1:`。同城且只选一项行程时，批量按钮也继续发送 v1，不制造出发或返程。
+
+### 包体
+
+`bangtask:v3:` 后面是不带填充的 Base64URL。UTF-8 JSON 最多 36,000 字节，编码最多 48,000 字符。一次 1 至 50 项，整包非法则整批拒绝。
+
+```json
+{
+  "v": 3,
+  "protocol": "roamind.itinerary-reminders",
+  "kind": "ITINERARY",
+  "charge": "FREE",
+  "tripKind": "OUT_OF_TOWN",
+  "title": "大理到沙溪",
+  "items": [
+    {
+      "v": 1,
+      "leg": "DEPARTURE",
+      "charge": "FREE",
+      "title": "出发去沙溪",
+      "due": 1904603400000,
+      "durationMinutes": 60,
+      "notes": "大理到沙溪",
+      "location": "大理站",
+      "lead": 30,
+      "priority": 1,
+      "tripKind": "OUT_OF_TOWN",
+      "tripDay": "2030-05-10"
+    }
+  ]
+}
+```
+
+| 字段 | 约定 |
+|---|---|
+| `kind` / `charge` | 只允许 `ITINERARY` / `FREE`。没有 `services`、价格、服务编号或供应商字段 |
+| `tripKind` | `OUT_OF_TOWN` 或 `LOCAL`。这是整趟行程的范围，不是收费类型 |
+| 子项 `leg` | `DEPARTURE`、`PLAN`、`RETURN`。子项 `charge` 只能是 `FREE` |
+| 子项 `tripKind` | 沿用单项协议的 `OUT_OF_TOWN`，表示这是一条行程提醒 |
+| 异地 | 至少一项 `PLAN`。每一项 `DEPARTURE` 的 `due` 早于全部 `PLAN`，每一项 `RETURN` 的 `due` 晚于全部 `PLAN` |
+| 同城 | 只有 `PLAN`，不补造出发或返程 |
+| 顺序 | 出发、行程、返程；同组按 `due`。同名不同时间保留 |
+| 付费服务 | `kind=service` 的包车、旅拍等不进入 `items`。游心在提醒页单独标出，并说明它们不随行程发送、不在这里计费 |
+
+异地的判断：目的地不少于两个，或免费安排里已经有出发/返程，或标题与安排写明高铁、动车、火车、航班、飞机、机票、跨城。付费服务的名称不参与判断。
+
+时间仍是 `YYYY-MM-DDTHH:mm:00+08:00` 的绝对毫秒。缺出发或返程时游心不发送残缺的 v3。提醒页直接询问，并进入行程安排页：没有对应安排时打开「添加安排」且位置为出发或返程；已有但时间不对时打开那一项。该页只编辑免费行程，不把用户带去服务目录。
 
 ## 来源
 
