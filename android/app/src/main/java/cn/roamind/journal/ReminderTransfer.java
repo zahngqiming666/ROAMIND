@@ -67,7 +67,9 @@ final class ReminderTransfer {
             start=Math.min(start,due);
             end=Math.max(end,due+integer(task,"durationMinutes")*60000L);
         }
-        if(!remote){if(payload.has("departure")||payload.has("return"))throw new IllegalArgumentException();return;}
+        boolean legs=payload.has("departure")||payload.has("return");
+        if(!remote&&!legs)return;
+        if(!payload.has("departure")||!payload.has("return"))throw new IllegalArgumentException();
         JSONObject departure=payload.getJSONObject("departure"),returning=payload.getJSONObject("return");
         rejectPaid(departure);rejectPaid(returning);checkTask(departure);checkTask(returning);
         if(string(departure,"location",200).trim().isEmpty()||string(returning,"location",200).trim().isEmpty())throw new IllegalArgumentException();

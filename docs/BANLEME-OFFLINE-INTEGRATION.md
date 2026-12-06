@@ -92,6 +92,10 @@
 
 游心提供的服务和行程安排是分开的。行程安排免费。发到办了么的是免费行程安排，不含包车、旅拍等付费服务，也不对行程安排收费。
 
+订票提醒不是事项到点提醒。张董 2026-12-06 的原话是「订票提醒备注清楚」。订票提醒的文案在办了么里改。游心这里只记下这个区别：订票提醒用来把订票这件事写清楚，不是某条事项到了钟点之后的那一次提醒。
+
+行程只在地点变更时成立。张董的原话是：「现在异地事项全部自动做成了行程，其实行程只有地点变更的时候需要，在地点变更期间（例如去了成都，在成都期间的就不能算行程）」。因此出发、换城、返程才是行程；到了当地之后、还停在同一地点的事项按当地事项发送，`tripKind` 为 `LOCAL`。不因为整趟去了外地，就把停留期间的活动都标成 `OUT_OF_TOWN`。
+
 ### 跳转
 
 用户选定已安装的办了么包，并且 `com.banleme.TASK_SHARE_VERSION` 至少为 2 时，游心用一次分享打开导入页：
@@ -121,7 +125,7 @@ Intent(ACTION_SEND).setType("text/plain").putExtra(EXTRA_TEXT, token).setPackage
       "location": "玉津桥",
       "lead": 30,
       "priority": 1,
-      "tripKind": "OUT_OF_TOWN",
+      "tripKind": "LOCAL",
       "tripDay": "2030-05-10"
     }
   ],
@@ -138,7 +142,8 @@ Intent(ACTION_SEND).setType("text/plain").putExtra(EXTRA_TEXT, token).setPackage
 | 本体 | `items` 里不出现 `leg`，尤其不能是 `PLAN`。标题以「出发」开头的活动仍是本体 |
 | 出发 | `departure.due` 早于最早一条本体，地点非空 |
 | 返程 | `return.due` 晚于最晚一条本体的结束，也就是 `due + durationMinutes`，地点非空 |
-| 异地 | 本体 `tripKind` 为 `OUT_OF_TOWN`。缺出发或返程时不发送 |
+| 异地 | 出发、返程在信封上，`tripKind` 为 `OUT_OF_TOWN`。换城的本体也是 `OUT_OF_TOWN`。缺出发或返程时不发送 |
+| 停留 | 到了当地、地点没有再变的事项是 `LOCAL`。例如去了成都，在成都期间的活动不是行程 |
 | 同城 | 本体 `tripKind` 为 `LOCAL`，不写 `departure` 或 `return`。只选一项或点每项旁的按钮，同样是这一条 v2，不发 `bangtask:v1:` |
 | 异地单项 | 只含被点中的本体，并带上出发和返程。缺了不发送，询问后进入行程页 |
 | 付费服务 | 不放入 `items`、`departure`、`return` 或 `services` |

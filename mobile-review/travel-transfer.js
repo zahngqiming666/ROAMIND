@@ -63,6 +63,14 @@
   if(tripKind==='LOCAL')task.tripKind='LOCAL';
   return task;
  }
+ function destinationNames(spec){return (Array.isArray(spec?.destinations)?spec.destinations:[]).map(value=>typeof value==='string'?value.trim():'').filter(name=>name.length>=2);}
+ function namedCity(text,names){const hits=names.filter(name=>typeof text==='string'&&text.includes(name));return hits.sort((a,b)=>b.length-a.length)[0]||'';}
+ function placeChange(entry,names,current){
+  const city=namedCity(entry?.place,names)||namedCity(entry?.title,names);
+  const words=[entry?.title,entry?.note,entry?.place].filter(value=>typeof value==='string').join('\n');
+  const moved=(!!city&&!!current&&city!==current)||(/换城|转赴|改去|高铁|动车|火车|航班|飞机|机票|跨城|从.{1,12}到/.test(words)&&(!city||!current||city!==current));
+  return {tripKind:moved?'OUT_OF_TOWN':'LOCAL',city:city||current};
+ }
  function wireTask(task,tripKind){
   const body=portableTask({...task,tripKind:'OUT_OF_TOWN'});
   if(tripKind==='LOCAL')body.tripKind='LOCAL';
@@ -85,12 +93,14 @@
   const plans=free.filter(entry=>legRole(entry)==='plan'&&(selected?chosen(entry):scheduleOf(spec,entry)));
   const departures=free.filter(entry=>legRole(entry)==='departure');
   const returns=free.filter(entry=>legRole(entry)==='return');
-  const tripKind=remote?'OUT_OF_TOWN':'LOCAL';
-  const build=entry=>{const slot=scheduleOf(spec,entry);if(!slot)return null;const task=itineraryTask({entry,date:slot.date,time:slot.time,journeyTitle:spec.title,lead:spec.lead??30,duration:spec.duration??60,tripKind});task.uid=(spec.id||'trip')+'-'+entry.id;return {id:entry.id,task};};
-  const planTasks=plans.map(build).filter(Boolean);
+  const names=destinationNames(spec);
+  const taskFor=(entry,tripKind)=>{const slot=scheduleOf(spec,entry);if(!slot)return null;const task=itineraryTask({entry,date:slot.date,time:slot.time,journeyTitle:spec.title,lead:spec.lead??30,duration:spec.duration??60,tripKind});task.uid=(spec.id||'trip')+'-'+entry.id;return {id:entry.id,task};};
+  const ordered=plans.map(entry=>{const slot=scheduleOf(spec,entry);return slot?{entry,due:dueAt(slot.date,slot.time)}:null;}).filter(Boolean).sort((a,b)=>a.due-b.due);
+  let stay='';
+  const planTasks=ordered.map(row=>{const change=placeChange(row.entry,names,stay);stay=change.city;return taskFor(row.entry,remote?change.tripKind:'LOCAL');}).filter(Boolean);
   const start=planTasks.length?Math.min(...planTasks.map(row=>row.task.due)):null,end=planTasks.length?Math.max(...planTasks.map(row=>tripEnd(row.task))):null;
-  const departureTasks=departures.map(build).filter(row=>row&&row.task.location.trim()&&(start==null||row.task.due<start)).sort((a,b)=>b.task.due-a.task.due);
-  const returnTasks=returns.map(build).filter(row=>row&&row.task.location.trim()&&(end==null||row.task.due>end)).sort((a,b)=>a.task.due-b.task.due);
+  const departureTasks=departures.map(entry=>taskFor(entry,'OUT_OF_TOWN')).filter(row=>row&&row.task.location.trim()&&(start==null||row.task.due<start)).sort((a,b)=>b.task.due-a.task.due);
+  const returnTasks=returns.map(entry=>taskFor(entry,'OUT_OF_TOWN')).filter(row=>row&&row.task.location.trim()&&(end==null||row.task.due>end)).sort((a,b)=>a.task.due-b.task.due);
   const missing=remote?legGaps(planTasks.map(row=>row.task),departureTasks[0]?.task,returnTasks[0]?.task):[];
   const anchor=role=>{const matches=free.filter(entry=>legRole(entry)===role),valid=new Set((role==='departure'?departureTasks:returnTasks).map(row=>row.id)),invalid=matches.filter(entry=>!valid.has(entry.id));return (invalid.find(entry=>!scheduleOf(spec,entry))||invalid[0])?.id||null;};
   const pages={};if(remote&&spec?.id)for(const leg of missing)pages[leg]=legPageIntent(spec.id,leg,anchor(leg));
@@ -101,8 +111,7 @@
   const guide=itineraryGuidance(spec,selectedIds??null);
   if(!guide.planTasks.length){const selected=new Set(selectedIds||[]);if((spec.entries||[]).some(entry=>entry?.kind==='service'&&selected.has(entry.id)))fail('包车、旅拍等付费服务与免费行程安排分开，不会写入办了么行程提醒。');fail('请先选择要发送的免费行程安排。');}
   if(guide.remote&&guide.missing.length)throw new ItineraryGap(guide.missing,guide.pages);
-  const tripKind=guide.remote?'OUT_OF_TOWN':'LOCAL';
-  const items=guide.planTasks.map(task=>wireTask(task,tripKind)).sort((a,b)=>a.due-b.due);
+  const items=guide.planTasks.map(task=>wireTask(task,task.tripKind==='OUT_OF_TOWN'?'OUT_OF_TOWN':'LOCAL')).sort((a,b)=>a.due-b.due);
   const title=typeof spec?.title==='string'?spec.title.trim():'';
   if(!title||title.length>60)fail('行程缺少标题。');
   const payload={v:2,kind:'ITINERARY',charge:'FREE',items};

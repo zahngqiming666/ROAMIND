@@ -42,7 +42,9 @@ test('remote handshake uses the v2 envelope and leaves paid services out',()=>{
   assert.equal(payload.kind,'ITINERARY');
   assert.equal(payload.charge,'FREE');
   assert.deepEqual(Array.from(payload.items,item=>item.title),['古桥散步','古桥散步']);
-  assert.ok(payload.items.every(item=>item.leg==null&&item.charge==null&&item.tripKind==='OUT_OF_TOWN'));
+  assert.ok(payload.items.every(item=>item.leg==null&&item.charge==null&&item.tripKind==='LOCAL'));
+  assert.equal(payload.departure.tripKind,'OUT_OF_TOWN');
+  assert.equal(payload.return.tripKind,'OUT_OF_TOWN');
   assert.equal(payload.departure.title,'出发去沙溪');
   assert.equal(payload.return.title,'返程回大理');
   assert.ok(payload.departure.due<payload.items[0].due);
@@ -140,6 +142,24 @@ test('several local plans use a free v2 handshake without fabricating departure 
   assert.equal(payload.departure,undefined);
   assert.equal(payload.return,undefined);
   assert.ok(payload.items.every(item=>item.tripKind==='LOCAL'&&item.leg==null));
+});
+
+test('staying at the destination is local; only a place change is a trip',()=>{
+  const spec=trip([
+    entry({id:'go',title:'出发去成都',time:'08:00',place:'上海虹桥',leg:'departure'}),
+    entry({id:'lane',title:'逛宽窄巷子',time:'15:00',place:'成都'}),
+    entry({id:'panda',dayId:'d2',title:'看大熊猫',time:'10:00',place:'成都'}),
+    entry({id:'move',dayId:'d2',title:'换城去都江堰',time:'16:00',place:'都江堰'}),
+    entry({id:'back',dayId:'d2',title:'返程',time:'20:00',place:'成都东',leg:'return'})
+  ],{title:'去成都',destinations:['上海','成都','都江堰']});
+  const payload=T.decode(T.prepareItineraryHandoff(spec,['lane','panda','move']).text.slice(12));
+  const kind=Object.fromEntries(Array.from(payload.items,item=>[item.title,item.tripKind]));
+  assert.equal(kind['逛宽窄巷子'],'LOCAL');
+  assert.equal(kind['看大熊猫'],'LOCAL');
+  assert.equal(kind['换城去都江堰'],'OUT_OF_TOWN');
+  assert.equal(payload.departure.title,'出发去成都');
+  assert.equal(payload.return.title,'返程');
+  assert.doesNotMatch(JSON.stringify(payload),/price|旅拍|PLAN/);
 });
 
 test('itinerary storage keeps departure and return marks and refuses them on a paid service',()=>{

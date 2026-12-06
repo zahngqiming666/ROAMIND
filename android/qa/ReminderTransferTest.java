@@ -33,6 +33,8 @@ public final class ReminderTransferTest {
         JSONObject returning=new JSONObject(task.toString()).put("due",task.getLong("due")+task.getLong("durationMinutes")*60000L+60000L).put("title","返程").put("location","沙溪");
         JSONObject handshake=new JSONObject().put("v",2).put("kind","ITINERARY").put("charge","FREE").put("items",new JSONArray().put(body)).put("departure",departure).put("return",returning);
         valid(token(2,handshake),2);
+        JSONObject stay=new JSONObject(body.toString()).put("tripKind","LOCAL").put("title","逛宽窄巷子").put("location","成都");
+        valid(token(2,new JSONObject(handshake.toString()).put("items",new JSONArray().put(stay))),2);
         invalid(token(2,new JSONObject(handshake.toString()).put("charge","PAID")));
         invalid(token(2,new JSONObject(handshake.toString()).put("items",new JSONArray().put(new JSONObject(body.toString()).put("leg","PLAN")))));
         invalid(token(2,new JSONObject(handshake.toString()).put("items",new JSONArray().put(new JSONObject(body.toString()).put("priceCents",68000)))));

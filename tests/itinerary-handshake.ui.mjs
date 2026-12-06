@@ -67,7 +67,7 @@ const enabled=()=>new Promise((resolve,reject)=>{let tries=0;const tick=()=>{con
   document.querySelector('[data-reminder-entry] [data-send]').click();
   await new Promise(resolve=>setTimeout(resolve,40));
   const one=sent[1]?TravelTransfer.decode(sent[1].text.slice(12)):null;
-  checks.push(['one remote row still uses v2 and does not drop the legs',sent[1]?.text.startsWith('bangtask:v2:')&&one?.items.length===1&&one.items[0].tripKind==='OUT_OF_TOWN'&&one.items[0].leg==null&&one.departure?.title==='出发去沙溪'&&one.return?.title==='返程回大理'&&!sent[1].text.includes('旅拍')]);
+  checks.push(['one stay row uses v2 LOCAL and keeps the place-change legs',sent[1]?.text.startsWith('bangtask:v2:')&&one?.items.length===1&&one.items[0].tripKind==='LOCAL'&&one.items[0].leg==null&&one.departure?.title==='出发去沙溪'&&one.return?.title==='返程回大理'&&!sent[1].text.includes('旅拍')]);
   const failed=checks.filter(([,ok])=>!ok).map(([name])=>name);
   document.getElementById('report').textContent=JSON.stringify({failed,passed:checks.length-failed.length,total:checks.length});
 })().catch(error=>{document.getElementById('report').textContent=JSON.stringify({failed:[String(error&&error.stack||error)],passed:0,total:1});});
