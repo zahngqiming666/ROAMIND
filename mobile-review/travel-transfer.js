@@ -23,6 +23,108 @@
   return {v:1,title:task.title.trim(),due:task.due,durationMinutes:task.durationMinutes,notes:task.notes,location:task.location,lead:task.lead,priority:1,tripKind:'OUT_OF_TOWN',tripDay:task.tripDay};
  }
  const taskText=task=>'bangtask:v1:'+encode(portableTask(task));
+ function legRole(entry){
+  if(!entry||entry.kind==='service')return 'service';
+  if(entry.leg==='departure'||entry.leg==='return')return entry.leg;
+  return 'plan';
+ }
+ function gapMessage(missing){
+  const departure=missing.includes('departure'),back=missing.includes('return');
+  const what=departure&&back?'出发和返程':departure?'出发':'返程';
+  const when=departure&&back?'出发要早于行程开始，返程要晚于行程结束。':departure?'出发要早于行程开始。':'返程要晚于行程结束。';
+  return '这趟异地行程还没有'+what+'。'+when+'行程安排免费，不会和包车、旅拍等服务记在一起。';
+ }
+ class ItineraryGap extends Error{
+  constructor(missing,pages,message){super(message||gapMessage(missing));this.name='ItineraryGap';this.missing=missing.slice();this.pages=pages||{};}
+ }
+ function isRemoteTrip(spec){
+  const destinations=(Array.isArray(spec?.destinations)?spec.destinations:[]).map(value=>typeof value==='string'?value.trim():'').filter(Boolean);
+  if(destinations.length>=2)return true;
+  const free=(Array.isArray(spec?.entries)?spec.entries:[]).filter(entry=>entry?.kind!=='service');
+  if(free.some(entry=>legRole(entry)==='departure'||legRole(entry)==='return'))return true;
+  return /高铁|动车|火车|航班|飞机|机票|跨城/.test([spec?.title,...destinations,...free.flatMap(entry=>[entry?.title,entry?.note])].filter(value=>typeof value==='string').join('\n'));
+ }
+ function legPageIntent(journeyId,leg,entryId){
+  if(leg!=='departure'&&leg!=='return')fail('请选择出发或返程。');
+  if(typeof journeyId!=='string'||!/^[a-zA-Z0-9._:-]{1,120}$/.test(journeyId))fail('行程编号无效。');
+  const intent={v:1,action:'edit-journey',id:journeyId,control:entryId?'edit-entry':'add-entry',leg};
+  if(entryId){if(typeof entryId!=='string'||!/^[a-zA-Z0-9._:-]{1,120}$/.test(entryId))fail('安排编号无效。');intent.itemId=entryId;}
+  return intent;
+ }
+ function scheduleOf(spec,entry){
+  const index=(Array.isArray(spec?.days)?spec.days:[]).findIndex(day=>day?.id===entry?.dayId);
+  if(index<0)return null;
+  const date=root.ItineraryModel.dateFor(spec.startDate,index),time=typeof entry.time==='string'?entry.time:'';
+  return date&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)?{date,time}:null;
+ }
+ function itineraryTask({entry,date,time,journeyTitle,lead=30,duration=60,tripKind='OUT_OF_TOWN'}){
+  if(entry?.kind==='service'||entry?.charge==='PAID')fail('包车、旅拍等付费服务与免费行程安排分开，不会写入办了么行程提醒。');
+  const task=reminder({entry,date,time,journeyTitle,lead,duration});
+  if(tripKind==='LOCAL')task.tripKind='LOCAL';
+  return task;
+ }
+ function destinationNames(spec){return (Array.isArray(spec?.destinations)?spec.destinations:[]).map(value=>typeof value==='string'?value.trim():'').filter(name=>name.length>=2);}
+ function namedCity(text,names){const hits=names.filter(name=>typeof text==='string'&&text.includes(name));return hits.sort((a,b)=>b.length-a.length)[0]||'';}
+ function placeChange(entry,names,current){
+  const city=namedCity(entry?.place,names)||namedCity(entry?.title,names);
+  const words=[entry?.title,entry?.note,entry?.place].filter(value=>typeof value==='string').join('\n');
+  const moved=(!!city&&!!current&&city!==current)||(/换城|转赴|改去|高铁|动车|火车|航班|飞机|机票|跨城|从.{1,12}到/.test(words)&&(!city||!current||city!==current));
+  return {tripKind:moved?'OUT_OF_TOWN':'LOCAL',city:city||current};
+ }
+ function wireTask(task,tripKind){
+  const body=portableTask({...task,tripKind:'OUT_OF_TOWN'});
+  if(tripKind==='LOCAL')body.tripKind='LOCAL';
+  return body;
+ }
+ function tripEnd(task){return task.due+task.durationMinutes*60000;}
+ function legGaps(plans,departure,returning){
+  if(!plans.length)return ['departure','return'];
+  const start=Math.min(...plans.map(task=>task.due)),end=Math.max(...plans.map(tripEnd)),missing=[];
+  if(!departure||!departure.location.trim()||!(departure.due<start))missing.push('departure');
+  if(!returning||!returning.location.trim()||!(returning.due>end))missing.push('return');
+  return missing;
+ }
+ function itineraryGuidance(spec,selectedIds){
+  const entries=Array.isArray(spec?.entries)?spec.entries:[],remote=isRemoteTrip(spec),selected=Array.isArray(selectedIds)?new Set(selectedIds):null;
+  const services=entries.filter(entry=>entry?.kind==='service').map(entry=>({id:entry.id,title:typeof entry.title==='string'?entry.title.trim():''}));
+  const free=entries.filter(entry=>entry?.kind!=='service');
+  if(selected)for(const id of selected){const entry=free.find(item=>item.id===id);if(!entry||legRole(entry)!=='plan')continue;const index=(Array.isArray(spec.days)?spec.days:[]).findIndex(day=>day?.id===entry.dayId);if(index<0)fail('请先给这项安排选择行程日。');if(!scheduleOf(spec,entry))fail('请先填写有效日期和时间。');}
+  const chosen=entry=>!selected||selected.has(entry.id);
+  const plans=free.filter(entry=>legRole(entry)==='plan'&&(selected?chosen(entry):scheduleOf(spec,entry)));
+  const departures=free.filter(entry=>legRole(entry)==='departure');
+  const returns=free.filter(entry=>legRole(entry)==='return');
+  const names=destinationNames(spec);
+  const taskFor=(entry,tripKind)=>{const slot=scheduleOf(spec,entry);if(!slot)return null;const task=itineraryTask({entry,date:slot.date,time:slot.time,journeyTitle:spec.title,lead:spec.lead??30,duration:spec.duration??60,tripKind});task.uid=(spec.id||'trip')+'-'+entry.id;return {id:entry.id,task};};
+  const ordered=plans.map(entry=>{const slot=scheduleOf(spec,entry);return slot?{entry,due:dueAt(slot.date,slot.time)}:null;}).filter(Boolean).sort((a,b)=>a.due-b.due);
+  let stay='';
+  const planTasks=ordered.map(row=>{const change=placeChange(row.entry,names,stay);stay=change.city;return taskFor(row.entry,remote?change.tripKind:'LOCAL');}).filter(Boolean);
+  const start=planTasks.length?Math.min(...planTasks.map(row=>row.task.due)):null,end=planTasks.length?Math.max(...planTasks.map(row=>tripEnd(row.task))):null;
+  const departureTasks=departures.map(entry=>taskFor(entry,'OUT_OF_TOWN')).filter(row=>row&&row.task.location.trim()&&(start==null||row.task.due<start)).sort((a,b)=>b.task.due-a.task.due);
+  const returnTasks=returns.map(entry=>taskFor(entry,'OUT_OF_TOWN')).filter(row=>row&&row.task.location.trim()&&(end==null||row.task.due>end)).sort((a,b)=>a.task.due-b.task.due);
+  const missing=remote?legGaps(planTasks.map(row=>row.task),departureTasks[0]?.task,returnTasks[0]?.task):[];
+  const anchor=role=>{const matches=free.filter(entry=>legRole(entry)===role),valid=new Set((role==='departure'?departureTasks:returnTasks).map(row=>row.id)),invalid=matches.filter(entry=>!valid.has(entry.id));return (invalid.find(entry=>!scheduleOf(spec,entry))||invalid[0])?.id||null;};
+  const pages={};if(remote&&spec?.id)for(const leg of missing)pages[leg]=legPageIntent(spec.id,leg,anchor(leg));
+  return {remote,services,missing,message:missing.length?gapMessage(missing):'',pages,planTasks:planTasks.map(row=>row.task),departureTasks:departureTasks.map(row=>row.task),returnTasks:returnTasks.map(row=>row.task)};
+ }
+ function handshakeJump(text){return {action:'android.intent.action.SEND',type:'text/plain',extras:{'android.intent.extra.TEXT':text}};}
+ function prepareItineraryHandoff(spec,selectedIds){
+  const guide=itineraryGuidance(spec,selectedIds??null);
+  if(!guide.planTasks.length){const selected=new Set(selectedIds||[]);if((spec.entries||[]).some(entry=>entry?.kind==='service'&&selected.has(entry.id)))fail('包车、旅拍等付费服务与免费行程安排分开，不会写入办了么行程提醒。');fail('请先选择要发送的免费行程安排。');}
+  if(guide.remote&&guide.missing.length)throw new ItineraryGap(guide.missing,guide.pages);
+  const items=guide.planTasks.map(task=>wireTask(task,task.tripKind==='OUT_OF_TOWN'?'OUT_OF_TOWN':'LOCAL')).sort((a,b)=>a.due-b.due);
+  const title=typeof spec?.title==='string'?spec.title.trim():'';
+  if(!title||title.length>60)fail('行程缺少标题。');
+  const payload={v:2,kind:'ITINERARY',charge:'FREE',items};
+  if(guide.remote){
+   const missing=legGaps(items,guide.departureTasks[0],guide.returnTasks[0]);
+   if(missing.length)throw new ItineraryGap(missing,guide.pages);
+   payload.departure=wireTask(guide.departureTasks[0],'OUT_OF_TOWN');
+   payload.return=wireTask(guide.returnTasks[0],'OUT_OF_TOWN');
+  }
+  if(new TextEncoder().encode(JSON.stringify(payload)).length>36000)fail('这些安排的说明较长，请减少本次选择，或导出日历保留全部内容。');
+  const text='bangtask:v2:'+encode(payload);
+  return {version:2,text,payload,jump:handshakeJump(text),services:guide.services};
+ }
  function taskBatchText(tasks){
   if(!Array.isArray(tasks)||!tasks.length||tasks.length>50)fail('每次可发送 1 至 50 项，请按天选择后发送。');
   const payload={v:2,items:tasks.map(portableTask)};
@@ -37,5 +139,5 @@
   const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ROAMIND//Travel DIY//ZH-CN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:'+icsEscape(txt(title,120))];
   tasks.forEach((t,i)=>{if(!t.title||!Number.isFinite(t.due))fail('日历项目需要标题与时间。');lines.push('BEGIN:VEVENT','UID:'+String(t.uid||('roamind-'+stamp+'-'+i)).replace(/[^\w@.-]/g,'')+'@roamind.local','DTSTAMP:'+utc(stamp),'DTSTART:'+utc(t.due),'DTEND:'+utc(t.due+t.durationMinutes*60000),'SUMMARY:'+icsEscape(t.title),'DESCRIPTION:'+icsEscape(t.notes),'LOCATION:'+icsEscape(t.location),'BEGIN:VALARM','TRIGGER:-PT'+t.lead+'M','ACTION:DISPLAY','DESCRIPTION:'+icsEscape(t.title),'END:VALARM','END:VEVENT')});lines.push('END:VCALENDAR');return lines.map(fold).join('\r\n')+'\r\n';
  }
- const api={encode,decode,plan,snapshot,readSnapshot,dueAt,reminder,taskText,taskBatchText,calendar};root.TravelTransfer=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+ const api={encode,decode,plan,snapshot,readSnapshot,dueAt,reminder,taskText,taskBatchText,calendar,legRole,itineraryGuidance,prepareItineraryHandoff,legPageIntent,ItineraryGap};root.TravelTransfer=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);

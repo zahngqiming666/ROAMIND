@@ -29,6 +29,18 @@ public final class ReminderTransferTest {
         invalid(fixture.getString("single")+"\n"+fixture.getString("single"));
         invalid(token(3,batch));invalid(token(2,new JSONObject(batch.toString()).put("v",1)));
         invalid("bangtask:v2:"+"A".repeat(48001));
+        JSONObject body=new JSONObject(task.toString()),departure=new JSONObject(task.toString()).put("due",task.getLong("due")-3600000).put("title","出发").put("location","大理站");
+        JSONObject returning=new JSONObject(task.toString()).put("due",task.getLong("due")+task.getLong("durationMinutes")*60000L+60000L).put("title","返程").put("location","沙溪");
+        JSONObject handshake=new JSONObject().put("v",2).put("kind","ITINERARY").put("charge","FREE").put("items",new JSONArray().put(body)).put("departure",departure).put("return",returning);
+        valid(token(2,handshake),2);
+        JSONObject stay=new JSONObject(body.toString()).put("tripKind","LOCAL").put("title","逛宽窄巷子").put("location","成都");
+        valid(token(2,new JSONObject(handshake.toString()).put("items",new JSONArray().put(stay))),2);
+        invalid(token(2,new JSONObject(handshake.toString()).put("charge","PAID")));
+        invalid(token(2,new JSONObject(handshake.toString()).put("items",new JSONArray().put(new JSONObject(body.toString()).put("leg","PLAN")))));
+        invalid(token(2,new JSONObject(handshake.toString()).put("items",new JSONArray().put(new JSONObject(body.toString()).put("priceCents",68000)))));
+        invalid(token(2,new JSONObject().put("v",2).put("kind","ITINERARY").put("charge","FREE").put("items",new JSONArray().put(body))));
+        JSONObject localBody=new JSONObject(body.toString()).put("tripKind","LOCAL");
+        valid(token(2,new JSONObject().put("v",2).put("kind","ITINERARY").put("charge","FREE").put("items",new JSONArray().put(localBody).put(new JSONObject(localBody.toString()).put("title","街边喝茶")))),2);
         JSONArray longNotes=new JSONArray();for(int i=0;i<5;i++)longNotes.put(new JSONObject(task.toString()).put("notes","风".repeat(3000)));
         invalid(token(2,new JSONObject().put("v",2).put("items",longNotes)));
         JSONObject report=new JSONObject().put("passed",passed).put("failed",0).put("actualSenderTasks",fixture.getJSONArray("tasks").length()).put("scope","Real Java bridge validator and actual JavaScript sender payloads; no Android runtime or receiving app execution.");
