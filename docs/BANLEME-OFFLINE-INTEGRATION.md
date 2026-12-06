@@ -2,7 +2,7 @@
 
 ## 发送端当前合约
 
-单项 `bangtask:v1:` 继续可用。`bangtask:v2:` 仍由发送函数保留，供已经声明版本 2 的接收端。游心的行程提醒页现在发送免费行程握手 `bangtask:v3:`，规则见文末「免费行程握手（v3）」。付费服务不进入这份握手。
+单项 `bangtask:v1:` 继续可用。多条免费行程使用办了么 PR #27 的 `bangtask:v2:` 握手，见文末「免费行程握手（v2）」。付费服务不进入这份握手。游心不发送 `bangtask:v3:`，也不要求接收端声明版本 3。
 
 ## 本轮修复的缺口
 
@@ -86,77 +86,65 @@
 
 最终计数、源码哈希、安装包版本与签名见 `docs/validation/DEMO-2.1.8.json` 及配套接收版本的验证记录。
 
-## 免费行程握手（v3）
+## 免费行程握手（v2）
 
-办了么 main 仍只稳定接收单项 `bangtask:v1:`。未合并的批量接收补丁只覆盖 `bangtask:v2:`，没有出发/返程，也不会把免费行程安排和付费服务分开。接收端若尚未落地新协议，游心按下面的合约发送，供从办了么 PR #26 分支继续对接。
+对齐办了么 PR #27，HEAD `44ef1d5f0925dae73c95f6e27cbad785d10c4780`，字段以该仓 `docs/roamind-trip-handshake.md` 为准。游心不发送 `bangtask:v3:`，也不读取或要求 `TASK_SHARE_VERSION` 大于 2。
 
 游心提供的服务和行程安排是分开的。行程安排免费。发到办了么的是免费行程安排，不含包车、旅拍等付费服务，也不对行程安排收费。
 
 ### 跳转
 
-用户选定已安装的办了么包后，游心仍用一次 `Intent.ACTION_SEND` 打开它：
+用户选定已安装的办了么包，并且 `com.banleme.TASK_SHARE_VERSION` 至少为 2 时，游心用一次分享打开导入页：
 
-| 项 | 值 |
-|---|---|
-| action | `android.intent.action.SEND` |
-| type | `text/plain` |
-| package | 用户选中的 `com.banleme.app`、`com.banleme.personal.circles` 或 `com.banleme.app.preview` |
-| `Intent.EXTRA_TEXT` | 完整 `bangtask:v3:` token，粘贴同一段文本也应能进入核对 |
-| `Intent.EXTRA_SUBJECT` | 行程标题，最多 60 字 |
-| `com.banleme.TASK_SHARE_PROTOCOL` | `roamind.itinerary-reminders` |
-| `com.banleme.TASK_SHARE_KIND` | `ITINERARY` |
-| `com.banleme.TASK_SHARE_CHARGE` | `FREE` |
-| `com.banleme.TASK_SHARE_VERSION` | `3` |
+```text
+Intent(ACTION_SEND).setType("text/plain").putExtra(EXTRA_TEXT, token).setPackage(包名)
+```
 
-打开办了么只表示核对页已经打开，不是保存成功。游心不自动重发，也不声称提醒已经创建。
-
-接收端在 `application` 元数据声明 `com.banleme.TASK_SHARE_VERSION=3` 后，游心才发送 v3。版本低于 3 时不发送这份握手，避免旧版只收下一部分；单项免费行程仍走 `bangtask:v1:`。同城且只选一项行程时，批量按钮也继续发送 v1，不制造出发或返程。
+`EXTRA_TEXT` 是完整的 `bangtask:v2:` token。打开办了么只表示导入页已经打开，不是保存成功。单项免费行程，以及同城且只选一项时，仍走 `bangtask:v1:`。版本低于 2 时不发送批量包。
 
 ### 包体
 
-`bangtask:v3:` 后面是不带填充的 Base64URL。UTF-8 JSON 最多 36,000 字节，编码最多 48,000 字符。一次 1 至 50 项，整包非法则整批拒绝。
+信封是 `v: 2`、`kind: "ITINERARY"`、`charge: "FREE"`。`items` 只放行程本体，不写 `leg`。出发和返程放在信封的 `departure`、`return`，形状与本体相同，并且带地点。
 
 ```json
 {
-  "v": 3,
-  "protocol": "roamind.itinerary-reminders",
+  "v": 2,
   "kind": "ITINERARY",
   "charge": "FREE",
-  "tripKind": "OUT_OF_TOWN",
-  "title": "大理到沙溪",
   "items": [
     {
       "v": 1,
-      "leg": "DEPARTURE",
-      "charge": "FREE",
-      "title": "出发去沙溪",
+      "title": "古桥散步",
       "due": 1904603400000,
       "durationMinutes": 60,
       "notes": "大理到沙溪",
-      "location": "大理站",
+      "location": "玉津桥",
       "lead": 30,
       "priority": 1,
       "tripKind": "OUT_OF_TOWN",
       "tripDay": "2030-05-10"
     }
-  ]
+  ],
+  "departure": { "v": 1, "title": "出发", "location": "大理站", "tripKind": "OUT_OF_TOWN" },
+  "return": { "v": 1, "title": "返程", "location": "沙溪", "tripKind": "OUT_OF_TOWN" }
 }
 ```
 
+示例里的时间戳必须按 `YYYY-MM-DDTHH:mm:00+08:00` 计算。上面的数字只说明字段位置。
+
 | 字段 | 约定 |
 |---|---|
-| `kind` / `charge` | 只允许 `ITINERARY` / `FREE`。没有 `services`、价格、服务编号或供应商字段 |
-| `tripKind` | `OUT_OF_TOWN` 或 `LOCAL`。这是整趟行程的范围，不是收费类型 |
-| 子项 `leg` | `DEPARTURE`、`PLAN`、`RETURN`。子项 `charge` 只能是 `FREE` |
-| 子项 `tripKind` | 沿用单项协议的 `OUT_OF_TOWN`，表示这是一条行程提醒 |
-| 异地 | 至少一项 `PLAN`。每一项 `DEPARTURE` 的 `due` 早于全部 `PLAN`，每一项 `RETURN` 的 `due` 晚于全部 `PLAN` |
-| 同城 | 只有 `PLAN`，不补造出发或返程 |
-| 顺序 | 出发、行程、返程；同组按 `due`。同名不同时间保留 |
-| 付费服务 | `kind=service` 的包车、旅拍等不进入 `items`。游心在提醒页单独标出，并说明它们不随行程发送、不在这里计费 |
+| 口令 | `bangtask:v2:`，Base64URL，无填充。JSON 最多 36,000 字节 |
+| 本体 | `items` 里不出现 `leg`，尤其不能是 `PLAN`。标题以「出发」开头的活动仍是本体 |
+| 出发 | `departure.due` 早于最早一条本体，地点非空 |
+| 返程 | `return.due` 晚于最晚一条本体的结束，也就是 `due + durationMinutes`，地点非空 |
+| 异地 | 本体 `tripKind` 为 `OUT_OF_TOWN`。缺出发或返程时不发送 |
+| 同城 | 本体 `tripKind` 为 `LOCAL`，不写 `departure` 或 `return` |
+| 付费服务 | 不放入 `items`、`departure`、`return` 或 `services` |
 
-异地的判断：目的地不少于两个，或免费安排里已经有出发/返程，或标题与安排写明高铁、动车、火车、航班、飞机、机票、跨城。付费服务的名称不参与判断。
+异地的判断：目的地不少于两个，或安排上明确标了出发/返程，或标题与安排写明高铁、动车、火车、航班、飞机、机票、跨城。单凭标题「出发去沙溪」不算出发。付费服务的名称不参与判断。
 
-时间仍是 `YYYY-MM-DDTHH:mm:00+08:00` 的绝对毫秒。缺出发或返程时游心不发送残缺的 v3。提醒页直接询问，并进入行程安排页：没有对应安排时打开「添加安排」且位置为出发或返程；已有但时间不对时打开那一项。该页只编辑免费行程，不把用户带去服务目录。
+缺出发或返程时，提醒页询问并进入行程安排页：没有这项时打开「添加安排」，已有但时间或地点不对时打开那一项。该页只编辑免费行程，不把用户带去服务目录。
 
 ## 来源
 

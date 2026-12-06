@@ -387,9 +387,8 @@ public final class ClientActivity extends Activity {
                 }else if(action.equals("reminder-send")){
                     String text=a.getString(0),pkg=a.optString(1);if(!Arrays.asList(reminderPackages()).contains(pkg))throw new IOException("提醒应用无效");
                     int transferVersion=ReminderTransfer.version(text);
-                    if(transferVersion>=2){android.content.pm.ApplicationInfo target=getPackageManager().getApplicationInfo(pkg,PackageManager.GET_META_DATA);int capability=target.metaData==null?1:target.metaData.getInt("com.banleme.TASK_SHARE_VERSION",1);if(capability<transferVersion)throw new IOException(transferVersion==3?"这个办了么版本尚未接入免费行程的批量握手，请更新后再发送，或逐项添加行程安排。":"这个办了么版本尚未接入批量行程，请更新后再发送，或逐项添加。");}
+                    if(transferVersion>=2){android.content.pm.ApplicationInfo target=getPackageManager().getApplicationInfo(pkg,PackageManager.GET_META_DATA);int capability=target.metaData==null?1:target.metaData.getInt("com.banleme.TASK_SHARE_VERSION",1);if(capability<2)throw new IOException("这个办了么版本尚未接入批量行程，请更新后再发送，或逐项添加。");}
                     Intent send=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,text).setPackage(pkg);
-                    if(transferVersion==3){send.putExtra(Intent.EXTRA_SUBJECT,ReminderTransfer.subject(text));send.putExtra("com.banleme.TASK_SHARE_PROTOCOL","roamind.itinerary-reminders");send.putExtra("com.banleme.TASK_SHARE_KIND","ITINERARY");send.putExtra("com.banleme.TASK_SHARE_CHARGE","FREE");send.putExtra("com.banleme.TASK_SHARE_VERSION",3);}
                     runOnUiThread(()->{try{startActivity(send);respond(generation,id,true,obj("opened",true));}catch(Exception e){respond(generation,id,false,"未能打开办了么，请检查是否安装或导出日历文件");}});return;
                 }else if(action.equals("login")||action.equals("register")){
                     String endpoint=Gateway.normalize(a.getString(0));if(profileFixed&&!endpoint.equals(provisioned()))throw new IOException("请选择配置的服务地址");

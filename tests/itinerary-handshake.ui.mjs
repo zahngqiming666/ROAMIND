@@ -22,7 +22,7 @@ const sent=[],resumed=[];
 window.__sent=sent;window.__resumed=resumed;
 window.RoamindAccount={authenticated:true,async resume(value){resumed.push(value);return true;}};
 window.AndroidClient={};
-window.Client={async reminderApps(){return [{package:'com.banleme.app',name:'办了么',batchVersion:3}];},async sendReminder(text,pkg){sent.push({text,pkg});return {opened:true};},async copyText(text){sent.push({text,copied:true});return true;}};
+window.Client={async reminderApps(){return [{package:'com.banleme.app',name:'办了么',batchVersion:2}];},async sendReminder(text,pkg){sent.push({text,pkg});return {opened:true};},async copyText(text){sent.push({text,copied:true});return true;}};
 const days=[{id:'d1',title:'抵达'},{id:'d2',title:'离开'}];
 const entry=patch=>({id:'walk',kind:'activity',refId:'',dayId:'d1',title:'古桥散步',time:'16:10',place:'玉津桥',note:'',leg:'plan',...patch});
 function book(entries){return {id:'trip-1',title:'大理到沙溪',startDate:'2030-05-10',destinations:['大理','沙溪'],routes:[],services:[{id:'photo'}],itinerary:{days,entries}};}
@@ -62,7 +62,8 @@ const enabled=()=>new Promise((resolve,reject)=>{let tries=0;const tick=()=>{con
   document.querySelector('[data-send-batch]').click();
   await new Promise(resolve=>setTimeout(resolve,40));
   const payload=sent[0]?TravelTransfer.decode(sent[0].text.slice(12)):null;
-  checks.push(['one handshake jumps with the free batch',sent.length===1&&sent[0].text.startsWith('bangtask:v3:')&&sent[0].pkg==='com.banleme.app'&&payload?.charge==='FREE'&&payload.items.map(item=>item.leg).join(',')==='DEPARTURE,PLAN,PLAN,RETURN'&&!JSON.stringify(payload).includes('沙溪旅拍')&&!JSON.stringify(payload).includes('680')]);
+  const end=payload?Math.max(...payload.items.map(item=>item.due+item.durationMinutes*60000)):0;
+  checks.push(['one v2 handshake jumps with body items and envelope legs',sent.length===1&&sent[0].text.startsWith('bangtask:v2:')&&sent[0].pkg==='com.banleme.app'&&payload?.v===2&&payload.kind==='ITINERARY'&&payload.charge==='FREE'&&payload.items.map(item=>item.title).join(',')==='古桥散步,古桥散步'&&payload.items.every(item=>item.leg==null)&&payload.departure?.title==='出发去沙溪'&&payload.departure.due<payload.items[0].due&&payload.return?.due>end&&!JSON.stringify(payload).includes('沙溪旅拍')&&!JSON.stringify(payload).includes('680')&&!JSON.stringify(payload).includes('PLAN')]);
   document.querySelector('[data-reminder-entry] [data-send]').click();
   await new Promise(resolve=>setTimeout(resolve,40));
   checks.push(['single itinerary item still uses v1',sent[1]?.text.startsWith('bangtask:v1:')&&!sent[1].text.includes('旅拍')]);
