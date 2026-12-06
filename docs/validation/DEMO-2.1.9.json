@@ -1,0 +1,1154 @@
+{
+  "release": "2.1.9-demo",
+  "version_code": 20109,
+  "date": "2026-12-06",
+  "timezone": "Asia/Shanghai",
+  "base_commit": "d1514c0f1d0c57dfd9b3f102417daab14f517ed2",
+  "base_tree": "f62bb92d9b7c9b47a1bb2a0a977babd4e5377e5b",
+  "binary": {
+    "apk": "/workspace/scratch/871e603974b2/deliverables/ROAMIND-2.1.9-demo.apk",
+    "sha256": "8b987c062f8d8bc8fdc21e1bc4d6e6edb64f702695cd48e836d44154aed40983",
+    "size_bytes": 51405460,
+    "package": "cn.roamind.journal",
+    "version_name": "2.1.9-demo",
+    "version_code": 20109,
+    "minimum_sdk": 29,
+    "target_sdk": 36,
+    "launch_activity": "cn.roamind.journal.ClientActivity",
+    "signature_verified": true,
+    "signature_certificate_sha256": "15922ed2f52c82d880ca18cf33a8b1e8c2665c2b99af58ef47fcb2995cb0d91a",
+    "same_signer_as_2_1_8": true,
+    "same_native_dex_as_2_1_8": true,
+    "previous_apk_preserved": {
+      "path": "/workspace/scratch/871e603974b2/deliverables/ROAMIND-2.1.8-demo.apk",
+      "sha256": "e65e0fbb1c05bf64ae68f69c4c7591c7e53efea98e8160f5959092bcd972f3d1",
+      "bytes": 51397285
+    },
+    "zipalign_verified": true,
+    "zip_crc_verified": true,
+    "zip_entry_names_unique": true,
+    "payload": {
+      "index.html": {
+        "bytes": 10440,
+        "sha256": "f7ccb3bec37931c48e51de6e77daf220ad36c016b89f00594119804ac486afcd",
+        "matches_final_source": true
+      },
+      "client.js": {
+        "bytes": 1148333,
+        "sha256": "e7076fba7757f3208c001fd3f18351c370fbe1bddd4f84801333c8248b7d5290",
+        "matches_final_source": true
+      },
+      "client.css": {
+        "bytes": 451765,
+        "sha256": "67711432694e9e0f0759c1a46b7731fd5249024b9471fb64bc7dbf25dd9559b8",
+        "matches_final_source": true
+      },
+      "ai-persona.txt": {
+        "bytes": 8581,
+        "sha256": "676e034f12b2f16931ef9c04ed10ed17570939e811501129115bb62d14f9fd27",
+        "matches_final_source": true
+      }
+    },
+    "all_assets_match_independent_source": true,
+    "asset_count": 173,
+    "independent_source_assembly": "/workspace/scratch/871e603974b2/android-toolchain/fresh-assets-2.1.9",
+    "extraction": "/workspace/scratch/871e603974b2/android-toolchain/apk-assets-extraction-2.1.9.json",
+    "assets": "/workspace/scratch/871e603974b2/android-toolchain/apk-assets-2.1.9-final",
+    "dex": {
+      "classes.dex": {
+        "bytes": 3176,
+        "sha256": "766a5d08f9523b4cd4123d96d15b0f6f35afb52f7d2c53844957794df139f0d1",
+        "header_and_checksums_verified": true
+      },
+      "classes2.dex": {
+        "bytes": 612860,
+        "sha256": "14e4d81ca4e2908845ed882835d15f718254026576552d1bbe83269514ae9259",
+        "header_and_checksums_verified": true
+      }
+    },
+    "apk_entry_comparison": {
+      "previous_apk_sha256": "e65e0fbb1c05bf64ae68f69c4c7591c7e53efea98e8160f5959092bcd972f3d1",
+      "final_apk_sha256": "8b987c062f8d8bc8fdc21e1bc4d6e6edb64f702695cd48e836d44154aed40983",
+      "added_entries": [],
+      "removed_entries": [],
+      "changed_entries": [
+        "AndroidManifest.xml",
+        "assets/client/client.css",
+        "assets/client/client.js"
+      ],
+      "native_dex_identical": true,
+      "all_other_entries_identical": true
+    },
+    "native": {
+      "production_sources_and_resources_identical": true,
+      "native_source_and_resource_count": 82,
+      "reference_verification": "/workspace/scratch/871e603974b2/final-apk-2.1.8/native/native-results.json",
+      "reference_report_sha256": "7504767f84cd99620c9f62cbafa7ab976998cc0fa8f1410f9ede1d355a43f08d",
+      "prior_jvm_passed": 59,
+      "prior_reminder_bridge_passed": 17,
+      "rerun_in_this_release": false,
+      "actual_method_reference_count": 3810
+    },
+    "delivery_status": "verified_against_frozen_source_and_targeted_final_apk_browser_tests",
+    "native_runtime_tested": false,
+    "two_app_runtime_tested": false,
+    "live_model_tested": false,
+    "current_release_validation": {
+      "node_passed": 50,
+      "browser_passed": 55,
+      "apk_web_or_its_offline_export_passed": 52,
+      "frozen_server_public_passed": 3,
+      "browser_page_errors": 0,
+      "independent_visual_review": {
+        "path": "/workspace/scratch/4209262bf2f9/book-materials-final-visual-review.json",
+        "sha256": "bd07cd1c315455b0c736977fbc909059ff1148bdfcf6e219583bf3706ddc5449",
+        "bytes": 18385
+      },
+      "native_tests_rerun": false,
+      "android_device_runtime_tested": false
+    }
+  },
+  "build_report": {
+    "path": "/workspace/scratch/871e603974b2/android-toolchain/gradle-build-2.1.9-final.json",
+    "sha256": "fe3112f0377a6a63a4d4592d6679f230b82071923d2e9e0fe79c775bdb1d785e",
+    "bytes": 3520
+  },
+  "frozen_production_sources": {
+    "mobile-review/page-turn.js": "569927f58b4ca1e2d7567aee7225761588d5acbdfdc7ef99350dc23f8b8019ab",
+    "mobile-review/page-turn.css": "6aef18d6ccd086e6f00748d0f7aa09f59550ca73adb26038ad942525c7f63315",
+    "mobile-review/reading-room.js": "0892f1406d7e4c7a8b3b9da1bab94d552d9d7c147c7caf063b3b6811630b7c35",
+    "mobile-review/reading-room.css": "307ec3123e2ccff356d24c0fa0f290237db41b7e35491ffa3d296375af44ddc7",
+    "mobile-review/folio-receiver.js": "af518b96eb3fcc1cd9377503345d76d4ab4008d266c8bf5aaf0a65fc0162aaf4",
+    "mobile-review/folio-receiver.css": "f489345c5a66df17ea6d602f4995e18e0491bbff71f6ca8864a8e9309a33cde1",
+    "public/journey-share.js": "b53aa69cec54eee019060632c655e75a67de365f206ab8022248bdecd0902311",
+    "public/journey-share.css": "3b2b0f0445f53440b39fcaed672201a0c1038783e0388ec3529ddeb08fbc690a",
+    "public/folio-page-turn.js": "d49f9c186e5029b93c68bc470622658a29d4723d3d360daaf581b7c38917d942",
+    "public/folio-page-turn.css": "6aef18d6ccd086e6f00748d0f7aa09f59550ca73adb26038ad942525c7f63315",
+    "server/journey-share-reader-assets.js": "348f242dc40ed0e44bb57da92e926329e1320eacf80241b81e10c489b302c14c",
+    "server/journey-share-theme.js": "8437eee5e776d033fd9e6263dbe986dd2ab0c24e4c64088874e17d4becc8b8fd",
+    "android/app/build.gradle": "62278af7a2f5e2bf3f9d33c9e5472bcf5426ae7520f6509ad19f485728a5940c",
+    "android/build-local.ps1": "fd4fe5c77d387eacfde699555c7167b663363d6a8306cd3fd31fa8db69efcc1c"
+  },
+  "node": {
+    "passed": 50,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "rerun_for_final_source": true,
+    "report": {
+      "path": "/workspace/scratch/4209262bf2f9/roamind-219-reading-node-final.tap",
+      "sha256": "c7a9182533d36add9dad104f92ed65da21b82f0c7e2d892e3ea40d701c75de64",
+      "bytes": 12524
+    },
+    "test_scripts": {
+      "journey-share-html.test.mjs": "fe24b40385cb60e5a775bb236b5fa95454f30eead1eb8efa94ebc6d7a96c9906",
+      "journey-sharing-ui.test.mjs": "89a3d1865fa31f3d0dfa24db6929e80abea9e298b04c63db617cc891d9abf186",
+      "client-publication-folio.test.mjs": "dbd0f0e634033385383971cdd5283c21ece2f050d6ec359a07ef1a853ef84187",
+      "journey-folio.test.mjs": "e5a74d33a1a0c5f5f3aeb878739748f49e3a7d8627cddc26d89d3fa903393aa1",
+      "journal-studio.test.mjs": "3c5eb13a0827d44fe7e4e6ed72be56e972770e2f42f9bd12db2de9a194702da6",
+      "journal-design.test.mjs": "8240c89a62b927472be731d25341b8995e5b0f87e72b5eaee2fb5c2d5d11e94a",
+      "wechat-journal-edition.test.mjs": "c676fdf7374ed619af3fa54cce88d713af8462987df958a1a5837917c187b571",
+      "journey-share-http.test.mjs": "a67af417798d93227bd1347708556fac4dd90c805da4aecf24692c0558da4d9b"
+    }
+  },
+  "browser": {
+    "passed": 55,
+    "failed": 0,
+    "page_errors": 0,
+    "actual_extracted_apk_web_or_export_passed": 52,
+    "frozen_server_public_passed": 3,
+    "scope": "Actual extracted final APK Web code or its export in Chromium. The last 3 shared-folio cases use frozen server/public handlers. Native transports are explicit fixtures; no Android or two-app device runtime claim.",
+    "suites": [
+      {
+        "name": "materials",
+        "script": "tests/book-materials.browser.cjs",
+        "script_sha256": "9cfd22a8c2c5967de261f28cfaeddd7e8d376d26c78ebaf93f2e063b340d1767",
+        "exit_code": 0,
+        "seconds": 28.11,
+        "log": "/workspace/scratch/871e603974b2/final-apk-2.1.9/materials.log",
+        "reports": [
+          "/workspace/scratch/871e603974b2/final-apk-2.1.9/materials/results.json"
+        ],
+        "passed": 11,
+        "failed": 0,
+        "report": {
+          "path": "/workspace/scratch/871e603974b2/final-apk-2.1.9/materials/results.json",
+          "sha256": "c28aca1a0a7eb2350c50b0dac5e71bd66377b83066fc5658ed26ce20a457d2a5",
+          "bytes": 10369
+        },
+        "log_file": {
+          "path": "/workspace/scratch/871e603974b2/final-apk-2.1.9/materials.log",
+          "sha256": "bf9c476ba5723b64eaef6d387ec7de04855b0b3afbafa1db29f28192a23010cd",
+          "bytes": 822
+        }
+      },
+      {
+        "name": "page-turn",
+        "script": "tests/journal-page-turn.browser.cjs",
+        "script_sha256": "ba4c062cf28068d195605201580dc82e204314f48b08bc8c22166933106e4e9f",
+        "exit_code": 0,
+        "seconds": 35.71,
+        "log": "/workspace/scratch/871e603974b2/final-apk-2.1.9/page-turn.log",
+        "reports": [
+          "/workspace/scratch/871e603974b2/final-apk-2.1.9/page-turn/results.json"
+        ],
+        "passed": 11,
+        "failed": 0,
+        "report": {
+          "path": "/workspace/scratch/871e603974b2/final-apk-2.1.9/page-turn/results.json",
+          "sha256": "cc35c7693dc8d91be086dce529a102729a850bb0572cba45ea8d4fee54ca352c",
+          "bytes": 7884
+        },
+        "log_file": {
+          "path": "/workspace/scratch/871e603974b2/final-apk-2.1.9/page-turn.log",
+          "sha256": "12eb267f43bc9d10246fb710b0548e50cee7a908401bfa637eb2797321eba32b",
+          "bytes": 673
+        }
+      },
+      {
+        "name": "reading",
+        "script": "tests/journal-reading.browser.cjs",
+        "script_sha256": "01f15e2809497f896fbeb8b2f08d04887645f499140721f8d09206e777f333f3",
+        "exit_code": 0,
+        "seconds": 47.65,
+        "log": "/workspace/scratch/871e603974b2/final-apk-2.1.9/reading.log",
+        "reports": [
+          "/workspace/scratch/871e603974b2/final-apk-2.1.9/reading/results.json"
+        ],
+        "passed": 10,
+        "failed": 0,
+        "report": {
+          "path": "/workspace/scratch/871e603974b2/final-apk-2.1.9/reading/results.json",
+          "sha256": "e79608566f9ed8b854cc4818ddb6c02d1834a00b870178f2b36dc9528fecbb2d",
+          "bytes": 12862
+        },
+        "log_file": {
+          "path": "/workspace/scratch/871e603974b2/final-apk-2.1.9/reading.log",
+          "sha256": "3f979c1e47c8eff1ac3b147e0a1a379fe04dcb23da9c243f1cbe0d17591f5cdd",
+          "bytes": 426
+        }
+      },
+      {
+        "name": "shared-folio",
+        "script": "tests/shared-folio.browser.cjs",
+        "script_sha256": "7dee225cb9441e55ec4caa4c86caf6ac328b55289efbe7fd8f861c40637aa58b",
+        "exit_code": 0,
+        "seconds": 29.47,
+        "log": "/workspace/scratch/871e603974b2/final-apk-2.1.9/shared-folio.log",
+        "reports": [
+          "/workspace/scratch/871e603974b2/final-apk-2.1.9/shared-folio/results.json"
+        ],
+        "passed": 14,
+        "failed": 0,
+        "report": {
+          "path": "/workspace/scratch/871e603974b2/final-apk-2.1.9/shared-folio/results.json",
+          "sha256": "107c5af112a5c0924f14ffe7a23aae314f0475d516aae9ec261e45c8d176c9c8",
+          "bytes": 4170
+        },
+        "log_file": {
+          "path": "/workspace/scratch/871e603974b2/final-apk-2.1.9/shared-folio.log",
+          "sha256": "d8a9a03b0eabdfd617c486e901780da9688d6c48a7065485ccd4d140d8897e49",
+          "bytes": 922
+        }
+      },
+      {
+        "name": "share-entry",
+        "script": "tests/share-entry.browser.cjs",
+        "script_sha256": "9d8bd00140b99ad81cd1c7c148f76e4631e1a854c8cf208384cc48b9883f0d74",
+        "exit_code": 0,
+        "seconds": 20.21,
+        "log": "/workspace/scratch/871e603974b2/final-apk-2.1.9/share-entry.log",
+        "reports": [
+          "/workspace/scratch/871e603974b2/final-apk-2.1.9/share-entry/results.json"
+        ],
+        "passed": 9,
+        "failed": 0,
+        "report": {
+          "path": "/workspace/scratch/871e603974b2/final-apk-2.1.9/share-entry/results.json",
+          "sha256": "2a022272b56bf228808b3bf0a43af40f0c2ee040a9a84422802c154a981a5e56",
+          "bytes": 7031
+        },
+        "log_file": {
+          "path": "/workspace/scratch/871e603974b2/final-apk-2.1.9/share-entry.log",
+          "sha256": "0fe22f58ccdcb408e38be973f0409b0cbb9dfcb3aac3c4113cc0ebab8d87a19e",
+          "bytes": 370
+        }
+      }
+    ]
+  },
+  "independent_visual_review": {
+    "status": "passed",
+    "source_apk_sha256": "8b987c062f8d8bc8fdc21e1bc4d6e6edb64f702695cd48e836d44154aed40983",
+    "bundle_sha256": {
+      "client.js": "e7076fba7757f3208c001fd3f18351c370fbe1bddd4f84801333c8248b7d5290",
+      "client.css": "67711432694e9e0f0759c1a46b7731fd5249024b9471fb64bc7dbf25dd9559b8"
+    },
+    "source_apk": {
+      "path": "/workspace/scratch/871e603974b2/deliverables/ROAMIND-2.1.9-demo.apk",
+      "bytes": 51405460,
+      "sha256": "8b987c062f8d8bc8fdc21e1bc4d6e6edb64f702695cd48e836d44154aed40983"
+    },
+    "assets": "/workspace/scratch/871e603974b2/android-toolchain/apk-assets-2.1.9-final",
+    "review_date": "2026-12-06",
+    "time_zone": "Asia/Shanghai",
+    "reviewer": "continuation_audit",
+    "method": "Independent review of the final candidate 3 screenshots, actual artifact hashes, relevant implementation, and final browser measurements. No second browser instance or extra test run was started by this reviewer.",
+    "acceptance_scope": {
+      "rigid_cover": "passed: a planar board rotates at a fixed spine, with straight edges and coherent thickness; it does not curl as a paper sheet.",
+      "inside_lining": "passed: the cover back is an unprinted lining, separate from the current printed page; no duplicated page art or mirrored cover text.",
+      "matte_paper": "passed: inner leaves remain flexible and use diffuse monotonic shading; photos and ink are not globally dimmed.",
+      "audio_transition": "passed: all six final print-frame comparisons have exactly zero x, y, width, and height difference.",
+      "source_cover_suppression": "passed: the original static cover is hidden during the rigid turn; screenshot review found no second cover or large blank backing rectangle exposed behind the target page.",
+      "cancellation_recovery": "passed: Escape restores page 0, the original cover visibility, and the continue-reading action; no remaining turn overlay. Screenshots independently confirm restoration at 360x780 and 320x450.",
+      "short_screen_controls": "passed within retained layout: relevant controls are at least 44x44 CSS px; the 320x450 offline scene has no horizontal overflow."
+    },
+    "audio_and_closing_geometry": [
+      {
+        "label": "audio-bookmark-360",
+        "width": 360,
+        "height": 780,
+        "before": {
+          "x": 39.53125,
+          "y": 251.9375,
+          "width": 280.9375,
+          "height": 351.171875
+        },
+        "after": {
+          "x": 39.53125,
+          "y": 251.9375,
+          "width": 280.9375,
+          "height": 351.171875
+        },
+        "widthDelta": 0,
+        "heightDelta": 0,
+        "xDelta": 0,
+        "yDelta": 0
+      },
+      {
+        "label": "closing-under-360",
+        "width": 360,
+        "height": 780,
+        "before": {
+          "x": 39,
+          "y": 280.265625,
+          "width": 282,
+          "height": 352.5
+        },
+        "after": {
+          "x": 39,
+          "y": 280.265625,
+          "width": 282,
+          "height": 352.5
+        },
+        "widthDelta": 0,
+        "heightDelta": 0,
+        "xDelta": 0,
+        "yDelta": 0
+      },
+      {
+        "label": "closing-cover-360",
+        "width": 360,
+        "height": 780,
+        "before": {
+          "x": 39,
+          "y": 280.265625,
+          "width": 282,
+          "height": 352.5
+        },
+        "after": {
+          "x": 39,
+          "y": 280.265625,
+          "width": 282,
+          "height": 352.5
+        },
+        "widthDelta": 0,
+        "heightDelta": 0,
+        "xDelta": 0,
+        "yDelta": 0
+      },
+      {
+        "label": "audio-bookmark-320",
+        "width": 320,
+        "height": 450,
+        "before": {
+          "x": 130.1875,
+          "y": 220.078125,
+          "width": 59.625,
+          "height": 74.53125
+        },
+        "after": {
+          "x": 130.1875,
+          "y": 220.078125,
+          "width": 59.625,
+          "height": 74.53125
+        },
+        "widthDelta": 0,
+        "heightDelta": 0,
+        "xDelta": 0,
+        "yDelta": 0
+      },
+      {
+        "label": "closing-under-320",
+        "width": 320,
+        "height": 450,
+        "before": {
+          "x": 101.390625,
+          "y": 213.078125,
+          "width": 117.21875,
+          "height": 146.515625
+        },
+        "after": {
+          "x": 101.390625,
+          "y": 213.078125,
+          "width": 117.21875,
+          "height": 146.515625
+        },
+        "widthDelta": 0,
+        "heightDelta": 0,
+        "xDelta": 0,
+        "yDelta": 0
+      },
+      {
+        "label": "closing-cover-320",
+        "width": 320,
+        "height": 450,
+        "before": {
+          "x": 101.390625,
+          "y": 213.078125,
+          "width": 117.21875,
+          "height": 146.515625
+        },
+        "after": {
+          "x": 101.390625,
+          "y": 213.078125,
+          "width": 117.21875,
+          "height": 146.515625
+        },
+        "widthDelta": 0,
+        "heightDelta": 0,
+        "xDelta": 0,
+        "yDelta": 0
+      }
+    ],
+    "geometry_units": "CSS pixels; values copied from the final materials report without rounding or relaxed tolerances.",
+    "closing_navigation_note": "The actual reader returns from audio page 2 through page 1, then closes to the cover. Closing-under and closing-cover measurements follow that real navigation sequence; they do not claim an unsupported direct page-2-to-cover control.",
+    "cancellation_evidence": {
+      "case": "offline-audio-bookmark-keeps-the-print-frame-through-cover-commit",
+      "observed_test_checks": [
+        "original cover visibility is hidden while the cover overlay is active",
+        "Escape leaves current page at 0",
+        "original cover visibility becomes visible again",
+        "reopen action is visible",
+        "turn overlay count returns to 0"
+      ],
+      "screenshots": [
+        "materials/audio-cover-cancel-restored-360.png",
+        "materials/audio-cover-cancel-restored-320.png"
+      ]
+    },
+    "retained_layout_limits": [
+      {
+        "name": "small_screen_book_size",
+        "description": "At 320x450, the existing reader layout preserves the navigation and media controls by displaying a small book. In the final audio case the paper is 59.625 by 74.53125 CSS px, while the cover print frame is 117.21875 by 146.515625 CSS px. Reopen text can wrap inside the narrow cover. This is not presented as full-size readable book content."
+      },
+      {
+        "name": "audio_target_top_edge",
+        "description": "The existing audio group keeps its own final reading position. During a 360x780 cover opening, its target paper can already be visible above the cover hinge by about 28 to 29 CSS px. This is the intended target paper, not leaked original cover artwork. The task owner explicitly retained this layout compatibility tradeoff; no new clipping mask or layout rearrangement was added."
+      },
+      {
+        "name": "not_complete_physical_simulation",
+        "description": "Acceptance covers rigid cover motion, plain lining, matte flexible pages, stable print-frame handoff, and cancellation. It does not claim a complete physical simulation of book construction or identical paper and cover dimensions across every existing media layout."
+      }
+    ],
+    "validation_scope": {
+      "runtime": "Headless Chromium using actual assets extracted from the final APK and the offline HTML generated by those assets.",
+      "materials_cases_passed": 11,
+      "materials_cases_total": 11,
+      "materials_page_errors": 0,
+      "materials_offline_network_requests": 0,
+      "local_page_turn_cases_passed": 11,
+      "local_page_turn_cases_total": 11,
+      "local_page_turn_page_errors": 0,
+      "new_browser_instances_started_by_reviewer": 0,
+      "native_profile_is_fixture": true,
+      "android_device_runtime_tested": false,
+      "live_publication_service_tested": false,
+      "real_model_or_two_app_device_communication_tested": false,
+      "production_files_modified_by_reviewer": false
+    },
+    "known_navigation_scope": "Local first opening uses the rigid cover. Receiver/offline and explicit-cover public readers use cover opening and closing. Local return to bookshelf intentionally remains immediate navigation; this review does not call it an animated closing.",
+    "reviewed_images": [
+      {
+        "path": "/workspace/scratch/871e603974b2/final-apk-2.1.9/materials/audio-under-before-commit-360.png",
+        "bytes": 238572,
+        "sha256": "9a74994ad058146e75fb708bdda573338e819b9a07e1036d4276e6f02e5b97e8",
+        "name": "materials/audio-under-before-commit-360.png",
+        "width": 360,
+        "height": 780,
+        "review": "passed",
+        "observation": "Opening to saved audio page: target paper is already at its eventual print frame; no original static cover shows through. The known audio top-edge exposure is visible."
+      },
+      {
+        "path": "/workspace/scratch/871e603974b2/final-apk-2.1.9/materials/audio-page-after-commit-360.png",
+        "bytes": 219204,
+        "sha256": "aeea3749c70b2067f93d255c70bd8b2e9f101356ee8c711c6afba2d38f30b636",
+        "name": "materials/audio-page-after-commit-360.png",
+        "width": 360,
+        "height": 780,
+        "review": "passed",
+        "observation": "Audio page after opening: printed image stays in the same frame; audio controls appear below it."
+      },
+      {
+        "path": "/workspace/scratch/871e603974b2/final-apk-2.1.9/materials/audio-under-before-commit-320.png",
+        "bytes": 99530,
+        "sha256": "5e8eae690ebb95601b21366ae8712b8dc68950b79ff7a5a7466cdfb464500092",
+        "name": "materials/audio-under-before-commit-320.png",
+        "width": 320,
+        "height": 450,
+        "review": "passed",
+        "observation": "Short-screen opening: the small target paper is visible behind the moving rigid cover without a second static cover or large blank backing rectangle."
+      },
+      {
+        "path": "/workspace/scratch/871e603974b2/final-apk-2.1.9/materials/audio-page-after-commit-320.png",
+        "bytes": 94613,
+        "sha256": "ecc6cba3d0e3288272c57bcffa8e4190b31da7dbfc69785978e58810ea975d32",
+        "name": "materials/audio-page-after-commit-320.png",
+        "width": 320,
+        "height": 450,
+        "review": "passed",
+        "observation": "Short-screen audio page after opening: no sudden shrink or movement at commit; the pre-existing small paper presentation remains."
+      },
+      {
+        "path": "/workspace/scratch/871e603974b2/final-apk-2.1.9/materials/audio-return-cover-before-commit-360.png",
+        "bytes": 225941,
+        "sha256": "38d26d4fcbf56d46020f10c0357e0d7479d99c0605d27b4958ae67cb88811c14",
+        "name": "materials/audio-return-cover-before-commit-360.png",
+        "width": 360,
+        "height": 780,
+        "review": "passed",
+        "observation": "Actual navigation back from audio page 2 via page 1: rigid closing shows a plain lining and stationary page 1."
+      },
+      {
+        "path": "/workspace/scratch/871e603974b2/final-apk-2.1.9/materials/audio-return-cover-after-commit-360.png",
+        "bytes": 258117,
+        "sha256": "772dd872c574fa927d01c34d92e7d6a43d3ebf955438bd429711ba109534ef68",
+        "name": "materials/audio-return-cover-after-commit-360.png",
+        "width": 360,
+        "height": 780,
+        "review": "passed",
+        "observation": "Closed cover is readable, unmirrored, and restores the visible reopen action."
+      },
+      {
+        "path": "/workspace/scratch/871e603974b2/final-apk-2.1.9/materials/audio-return-cover-before-commit-320.png",
+        "bytes": 106178,
+        "sha256": "58340ef3862e48c6af90a5f2235f0ce402614479b6c26face99983295471648d",
+        "name": "materials/audio-return-cover-before-commit-320.png",
+        "width": 320,
+        "height": 450,
+        "review": "passed",
+        "observation": "Short-screen reverse closing keeps straight board edges, a plain lining, and a complete current page."
+      },
+      {
+        "path": "/workspace/scratch/871e603974b2/final-apk-2.1.9/materials/audio-return-cover-after-commit-320.png",
+        "bytes": 103650,
+        "sha256": "926edb513a83a6a8ed8ede02f439fa7f0e70c4b28ecfee39f7848ab424bd7376",
+        "name": "materials/audio-return-cover-after-commit-320.png",
+        "width": 320,
+        "height": 450,
+        "review": "passed",
+        "observation": "Short-screen closed cover is complete; the reopen label wraps in the retained narrow layout."
+      },
+      {
+        "path": "/workspace/scratch/871e603974b2/final-apk-2.1.9/materials/audio-cover-cancel-restored-360.png",
+        "bytes": 258224,
+        "sha256": "bbef5423a5fc3328e1dffa5fe3e1ec7d535f901497a3da045d067729aae09ff9",
+        "name": "materials/audio-cover-cancel-restored-360.png",
+        "width": 360,
+        "height": 780,
+        "review": "passed",
+        "observation": "Escape cancellation restores the original complete cover and continue-to-page-2 action without a residual overlay."
+      },
+      {
+        "path": "/workspace/scratch/871e603974b2/final-apk-2.1.9/materials/audio-cover-cancel-restored-320.png",
+        "bytes": 103678,
+        "sha256": "d47dd68a992ae6ba4bc54e993017761ce396c4b4e0d55e0550fcb98f1a3a479f",
+        "name": "materials/audio-cover-cancel-restored-320.png",
+        "width": 320,
+        "height": 450,
+        "review": "passed",
+        "observation": "Short-screen Escape cancellation restores the complete cover and preserved page-2 bookmark action."
+      },
+      {
+        "path": "/workspace/scratch/871e603974b2/final-apk-2.1.9/materials/offline-cover-closing.png",
+        "bytes": 248009,
+        "sha256": "96662ab29d9b8a26d5d7eb0349f0b0424fdff29fd3eb8d37fc5db7749f12830a",
+        "name": "materials/offline-cover-closing.png",
+        "width": 390,
+        "height": 780,
+        "review": "passed",
+        "observation": "Real offline reader closing: plain lining is distinct from the stationary printed page; no mirrored artwork or glossy bright stripe."
+      },
+      {
+        "path": "/workspace/scratch/871e603974b2/final-apk-2.1.9/materials/offline-continue-page-three.png",
+        "bytes": 278532,
+        "sha256": "26583d8b70ecc31d43d032c1e430fa096ac053b087db43f89fec4845b2937ede",
+        "name": "materials/offline-continue-page-three.png",
+        "width": 390,
+        "height": 780,
+        "review": "passed",
+        "observation": "Saved page 3 is directly beneath the rigid opening cover; the cover text is not mirrored and the board stays planar."
+      },
+      {
+        "path": "/workspace/scratch/871e603974b2/final-apk-2.1.9/materials/cover-opening-lining.png",
+        "bytes": 41962,
+        "sha256": "e82f0cfb7a1a1b27801cd703b23061d177d1b17702020eb0ec8060af9d34b49e",
+        "name": "materials/cover-opening-lining.png",
+        "width": 900,
+        "height": 620,
+        "review": "passed",
+        "observation": "Wide fixture exposes the full blank lining, fixed hinge, straight edges, and separate stationary printed page."
+      },
+      {
+        "path": "/workspace/scratch/871e603974b2/final-apk-2.1.9/materials/paper-matte-curl.png",
+        "bytes": 35504,
+        "sha256": "7219028dfee309dda9c4a382129f07dde972a22ab47a6d2f8052b62ef0a426da",
+        "name": "materials/paper-matte-curl.png",
+        "width": 900,
+        "height": 620,
+        "review": "passed",
+        "observation": "Soft paper keeps a curved fold with broad monotonic darkening, without a specular bright ridge."
+      },
+      {
+        "path": "/workspace/scratch/871e603974b2/final-apk-2.1.9/page-turn/local-curl-60-percent.png",
+        "bytes": 212023,
+        "sha256": "7269e8a3bde37cb37a797a9aac45f40bee220d1961240a9b52bf1b2200df94fc",
+        "name": "page-turn/local-curl-60-percent.png",
+        "width": 360,
+        "height": 780,
+        "review": "passed",
+        "observation": "Actual local illustrated page: matte curl retains photo and ink detail without globally dimming the page."
+      },
+      {
+        "path": "/workspace/scratch/871e603974b2/final-apk-2.1.9/page-turn/local-spread-curl.png",
+        "bytes": 242183,
+        "sha256": "6d18dc12db6996d29df8bd77649d2aa4d42322910bb10e3f5266a5149ea8ce6c",
+        "name": "page-turn/local-spread-curl.png",
+        "width": 780,
+        "height": 360,
+        "review": "passed",
+        "observation": "Actual local landscape spread: paper bend remains soft, page frames and controls are intact, and shading stays diffuse."
+      },
+      {
+        "path": "/workspace/scratch/871e603974b2/final-apk-2.1.9/materials/offline-cover-320x450.png",
+        "bytes": 107857,
+        "sha256": "cc08e771d08adfc09a6e2f64de031c66de527791b8b065d2eff5925530cfe272",
+        "name": "materials/offline-cover-320x450.png",
+        "width": 320,
+        "height": 450,
+        "review": "passed",
+        "observation": "Actual offline short-screen cover drag: rigid cover and page retain their proportions; controls remain reachable."
+      },
+      {
+        "path": "/workspace/scratch/871e603974b2/final-apk-2.1.9/page-turn/local-controls-320x450.png",
+        "bytes": 122493,
+        "sha256": "586cdf3e448e13c358bfff9ecb49dcc3147d3b77de830e71a3071e2068270f02",
+        "name": "page-turn/local-controls-320x450.png",
+        "width": 320,
+        "height": 450,
+        "review": "passed",
+        "observation": "Actual local short-screen reader: header, mode controls, and navigation remain visible with the page vertically scrollable."
+      }
+    ],
+    "supporting_reports": [
+      {
+        "path": "/workspace/scratch/871e603974b2/final-apk-2.1.9/materials/results.json",
+        "bytes": 10369,
+        "sha256": "c28aca1a0a7eb2350c50b0dac5e71bd66377b83066fc5658ed26ce20a457d2a5"
+      },
+      {
+        "path": "/workspace/scratch/871e603974b2/final-apk-2.1.9/page-turn/results.json",
+        "bytes": 7884,
+        "sha256": "cc35c7693dc8d91be086dce529a102729a850bb0572cba45ea8d4fee54ca352c"
+      }
+    ],
+    "supporting_test_script": {
+      "path": "/workspace/scratch/871e603974b2/ROAMIND/tests/book-materials.browser.cjs",
+      "bytes": 23967,
+      "sha256": "9cfd22a8c2c5967de261f28cfaeddd7e8d376d26c78ebaf93f2e063b340d1767"
+    },
+    "previous_candidates": [
+      {
+        "source_apk_sha256": "2ce8291c65c73d17aa9a5546d6d5f1b1e0e54bde7ff56c0b557e166c6792a286",
+        "accepted": false,
+        "finding": "Audio bookmark opening had a roughly 29 px vertical jump at 360x780 and roughly half-size shrink at 320x450."
+      },
+      {
+        "source_apk_sha256": "47f97268d6283b440465f30c1b86926eae314ef865d52c2842a139d60e423563",
+        "accepted": false,
+        "finding": "Large audio-frame jump was fixed, but the variable-height credit metadata row still changed the available frame by about 2.58 px. The row was fixed before candidate 3; the original 2 px regression threshold was not relaxed."
+      }
+    ],
+    "environment_retry_note": "An earlier candidate 2 run was interrupted during system-wide execution slowdown before the affected reading interaction. The task owner retained that interrupted run separately. It is neither counted as a passing functional run nor conflated with the two verified geometry defects."
+  },
+  "final_material_measurements": [
+    {
+      "label": "opening-front",
+      "action": "open",
+      "angle": -60,
+      "overlayTransform": "none",
+      "overlayClip": "none",
+      "boardClip": "none",
+      "boardTransform": "matrix3d(0.5, 0, 0.866025, 0, 0, 1, 0, 0, -0.866025, 0, 0.5, 0, 0, 0, 0, 1)",
+      "transformStyle": "preserve-3d",
+      "spineX": 446.99961853027344,
+      "edges": 4,
+      "softLeaves": 0,
+      "backText": "",
+      "backImages": 0,
+      "underImages": 1,
+      "thickness": 2.73
+    },
+    {
+      "label": "opening-lining",
+      "action": "open",
+      "angle": -150.07,
+      "overlayTransform": "none",
+      "overlayClip": "none",
+      "boardClip": "none",
+      "boardTransform": "matrix3d(-0.866667, 0, 0.498888, 0, 0, 1, 0, 0, -0.498888, 0, -0.866667, 0, 0, 0, 0, 1)",
+      "transformStyle": "preserve-3d",
+      "spineX": 447.00038146972656,
+      "edges": 4,
+      "softLeaves": 0,
+      "backText": "",
+      "backImages": 0,
+      "underImages": 1,
+      "thickness": 2.73
+    },
+    {
+      "label": "closing-lining",
+      "action": "close",
+      "angle": -109.47,
+      "overlayTransform": "none",
+      "overlayClip": "none",
+      "boardClip": "none",
+      "boardTransform": "matrix3d(-0.333333, 0, 0.942809, 0, 0, 1, 0, 0, -0.942809, 0, -0.333333, 0, 0, 0, 0, 1)",
+      "transformStyle": "preserve-3d",
+      "spineX": 447.0002899169922,
+      "edges": 4,
+      "softLeaves": 0,
+      "backText": "",
+      "backImages": 0,
+      "underImages": 1,
+      "thickness": 2.73
+    },
+    {
+      "label": "closing-front",
+      "action": "close",
+      "angle": -60,
+      "overlayTransform": "none",
+      "overlayClip": "none",
+      "boardClip": "none",
+      "boardTransform": "matrix3d(0.5, 0, 0.866025, 0, 0, 1, 0, 0, -0.866025, 0, 0.5, 0, 0, 0, 0, 1)",
+      "transformStyle": "preserve-3d",
+      "spineX": 446.99961853027344,
+      "edges": 4,
+      "softLeaves": 0,
+      "backText": "",
+      "backImages": 0,
+      "underImages": 1,
+      "thickness": 2.73
+    },
+    {
+      "label": "soft-paper",
+      "clips": [
+        "",
+        "",
+        "polygon(0px 0px, 92.125px -7.10543e-15px, 2.84217e-14px 329.018px)",
+        "polygon(208.875px 0px, 300px 0px, 300px 329.296px, 208.875px 0px)"
+      ],
+      "shadows": [
+        {
+          "background": "linear-gradient(to right, rgba(38, 33, 22, 0.14), rgba(38, 33, 22, 0))",
+          "blend": "multiply"
+        },
+        {
+          "background": "linear-gradient(to left, rgba(38, 33, 22, 0.14), rgba(38, 33, 22, 0))",
+          "blend": "multiply"
+        }
+      ],
+      "filters": [
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none",
+        "none"
+      ]
+    },
+    {
+      "label": "offline-opening",
+      "action": "open",
+      "angle": -66.42,
+      "overlayTransform": "none",
+      "overlayClip": "none",
+      "boardClip": "none",
+      "boardTransform": "matrix3d(0.4, 0, 0.916515, 0, 0, 1, 0, 0, -0.916515, 0, 0.4, 0, 0, 0, 0, 1)",
+      "transformStyle": "preserve-3d",
+      "spineX": 36.00278854370117,
+      "edges": 4,
+      "softLeaves": 0,
+      "backText": "",
+      "backImages": 0,
+      "underImages": 1,
+      "thickness": 2.84
+    },
+    {
+      "label": "offline-closing",
+      "action": "close",
+      "angle": -137.9,
+      "overlayTransform": "none",
+      "overlayClip": "none",
+      "boardClip": "none",
+      "boardTransform": "matrix3d(-0.741968, 0, 0.670436, 0, 0, 1, 0, 0, -0.670436, 0, -0.741968, 0, 0, 0, 0, 1)",
+      "transformStyle": "preserve-3d",
+      "spineX": 35.994659423828125,
+      "edges": 4,
+      "softLeaves": 0,
+      "backText": "",
+      "backImages": 0,
+      "underImages": 1,
+      "thickness": 2.84
+    },
+    {
+      "label": "offline-320-cover",
+      "action": "open",
+      "angle": -63.26,
+      "overlayTransform": "none",
+      "overlayClip": "none",
+      "boardClip": "none",
+      "boardTransform": "matrix3d(0.45, 0, 0.893029, 0, 0, 1, 0, 0, -0.893029, 0, 0.45, 0, 0, 0, 0, 1)",
+      "transformStyle": "preserve-3d",
+      "spineX": 98.39385223388672,
+      "edges": 4,
+      "softLeaves": 0,
+      "backText": "",
+      "backImages": 0,
+      "underImages": 1,
+      "thickness": 2.4
+    },
+    {
+      "label": "offline-320-controls",
+      "width": 320,
+      "height": 450,
+      "scrollWidth": 320,
+      "buttons": [
+        {
+          "x": 22,
+          "y": 150.078125,
+          "width": 136,
+          "height": 44,
+          "bottom": 194.078125,
+          "right": 158
+        },
+        {
+          "x": 162,
+          "y": 150.078125,
+          "width": 136,
+          "height": 44,
+          "bottom": 194.078125,
+          "right": 298
+        },
+        {
+          "x": 101.390625,
+          "y": 315.59375,
+          "width": 117.21875,
+          "height": 44,
+          "bottom": 359.59375,
+          "right": 218.609375
+        },
+        {
+          "x": 12,
+          "y": 374.609375,
+          "width": 44,
+          "height": 44,
+          "bottom": 418.609375,
+          "right": 56
+        },
+        {
+          "x": 264,
+          "y": 374.609375,
+          "width": 44,
+          "height": 44,
+          "bottom": 418.609375,
+          "right": 308
+        }
+      ]
+    },
+    {
+      "label": "offline-bookmark-cover",
+      "action": "open",
+      "angle": -41.17,
+      "overlayTransform": "none",
+      "overlayClip": "none",
+      "boardClip": "none",
+      "boardTransform": "matrix3d(0.752739, 0, 0.658319, 0, 0, 1, 0, 0, -0.658319, 0, 0.752739, 0, 0, 0, 0, 1)",
+      "transformStyle": "preserve-3d",
+      "spineX": 36.005428314208984,
+      "edges": 4,
+      "softLeaves": 0,
+      "backText": "",
+      "backImages": 0,
+      "underImages": 1,
+      "thickness": 2.84
+    },
+    {
+      "label": "audio-bookmark-360",
+      "width": 360,
+      "height": 780,
+      "before": {
+        "x": 39.53125,
+        "y": 251.9375,
+        "width": 280.9375,
+        "height": 351.171875
+      },
+      "after": {
+        "x": 39.53125,
+        "y": 251.9375,
+        "width": 280.9375,
+        "height": 351.171875
+      },
+      "widthDelta": 0,
+      "heightDelta": 0,
+      "xDelta": 0,
+      "yDelta": 0
+    },
+    {
+      "label": "closing-under-360",
+      "width": 360,
+      "height": 780,
+      "before": {
+        "x": 39,
+        "y": 280.265625,
+        "width": 282,
+        "height": 352.5
+      },
+      "after": {
+        "x": 39,
+        "y": 280.265625,
+        "width": 282,
+        "height": 352.5
+      },
+      "widthDelta": 0,
+      "heightDelta": 0,
+      "xDelta": 0,
+      "yDelta": 0
+    },
+    {
+      "label": "closing-cover-360",
+      "width": 360,
+      "height": 780,
+      "before": {
+        "x": 39,
+        "y": 280.265625,
+        "width": 282,
+        "height": 352.5
+      },
+      "after": {
+        "x": 39,
+        "y": 280.265625,
+        "width": 282,
+        "height": 352.5
+      },
+      "widthDelta": 0,
+      "heightDelta": 0,
+      "xDelta": 0,
+      "yDelta": 0
+    },
+    {
+      "label": "audio-bookmark-320",
+      "width": 320,
+      "height": 450,
+      "before": {
+        "x": 130.1875,
+        "y": 220.078125,
+        "width": 59.625,
+        "height": 74.53125
+      },
+      "after": {
+        "x": 130.1875,
+        "y": 220.078125,
+        "width": 59.625,
+        "height": 74.53125
+      },
+      "widthDelta": 0,
+      "heightDelta": 0,
+      "xDelta": 0,
+      "yDelta": 0
+    },
+    {
+      "label": "closing-under-320",
+      "width": 320,
+      "height": 450,
+      "before": {
+        "x": 101.390625,
+        "y": 213.078125,
+        "width": 117.21875,
+        "height": 146.515625
+      },
+      "after": {
+        "x": 101.390625,
+        "y": 213.078125,
+        "width": 117.21875,
+        "height": 146.515625
+      },
+      "widthDelta": 0,
+      "heightDelta": 0,
+      "xDelta": 0,
+      "yDelta": 0
+    },
+    {
+      "label": "closing-cover-320",
+      "width": 320,
+      "height": 450,
+      "before": {
+        "x": 101.390625,
+        "y": 213.078125,
+        "width": 117.21875,
+        "height": 146.515625
+      },
+      "after": {
+        "x": 101.390625,
+        "y": 213.078125,
+        "width": 117.21875,
+        "height": 146.515625
+      },
+      "widthDelta": 0,
+      "heightDelta": 0,
+      "xDelta": 0,
+      "yDelta": 0
+    }
+  ],
+  "example": {
+    "path": "/workspace/scratch/871e603974b2/deliverables/ROAMIND-2.1.9-handbook-sample.html",
+    "sha256": "7c6f49bef08f1dabe6f7e71bb6fe2e19373fd121c76bbe0a21da5333909efa82",
+    "bytes": 4882286,
+    "source": {
+      "path": "/workspace/scratch/871e603974b2/final-apk-2.1.9/shared-folio/complete-folio.html",
+      "sha256": "7c6f49bef08f1dabe6f7e71bb6fe2e19373fd121c76bbe0a21da5333909efa82",
+      "bytes": 4882286
+    },
+    "kind": "Complete interactive HTML actually exported by the final APK Web bundle; offline media and both reader styles tested"
+  },
+  "initial_findings_and_corrections": [
+    {
+      "finding": "The old reading suite asserted retired rr-travel-actor / wxf-unfold animations.",
+      "initial_result": {
+        "passed": 8,
+        "failed": 2
+      },
+      "correction": "Observe real material layers, rigid board, lining and four edges; wait for current page-turn lifecycle. All ten reading cases rerun.",
+      "report": {
+        "path": "/workspace/scratch/871e603974b2/final-apk-2.1.9-candidate1/initial-reading-old-animation-assertions/results.json",
+        "sha256": "d6520a5fb5aa94d98aa1e0b82a16a876ca4c46b895ca87bd8a6725c339c3d9e7",
+        "bytes": 11201
+      }
+    },
+    {
+      "finding": "Audio-bookmark opening used the cover frame for a smaller, differently positioned paper page.",
+      "initial_result": {
+        "passed": 0,
+        "failed": 1
+      },
+      "initial_measurements": [
+        {
+          "label": "audio-bookmark-360",
+          "width": 360,
+          "height": 780,
+          "before": {
+            "x": 39,
+            "y": 281.015625,
+            "width": 282,
+            "height": 352.5
+          },
+          "after": {
+            "x": 40.03125,
+            "y": 251.9375,
+            "width": 279.9375,
+            "height": 349.921875
+          },
+          "widthDelta": 2.0625,
+          "heightDelta": 2.578125,
+          "xDelta": 1.03125,
+          "yDelta": 29.078125
+        },
+        {
+          "label": "audio-bookmark-320",
+          "width": 320,
+          "height": 450,
+          "before": {
+            "x": 101.390625,
+            "y": 213.078125,
+            "width": 117.21875,
+            "height": 146.515625
+          },
+          "after": {
+            "x": 130.1875,
+            "y": 220.078125,
+            "width": 59.625,
+            "height": 74.53125
+          },
+          "widthDelta": 57.59375,
+          "heightDelta": 71.984375,
+          "xDelta": 28.796875,
+          "yDelta": 7
+        }
+      ],
+      "candidate_apk_sha256": "2ce8291c65c73d17aa9a5546d6d5f1b1e0e54bde7ff56c0b557e166c6792a286",
+      "correction": "Measure indexed image frames in the final reading slot; rigid cover and under-paper use independent true dimensions. Original cover hides only while the hard layer is present. Rebuild and retest final APK.",
+      "report": {
+        "path": "/workspace/scratch/871e603974b2/final-apk-2.1.9-candidate1/materials-audio-check/results.json",
+        "sha256": "288aa1b9c9b0158edcda0289ffcde7dc702164d10c11a7d8e3ee5a30ed62d431",
+        "bytes": 2833
+      }
+    },
+    {
+      "finding": "A residual 2.578125px print-height change remained at 360px because the credit button changed the pager line height at commit.",
+      "candidate_apk_sha256": "47f97268d6283b440465f30c1b86926eae314ef865d52c2842a139d60e423563",
+      "correction": "Give the page-number/credit row a stable 24px flex line. Keep the 2px geometric assertion unchanged; rebuild and rerun.",
+      "report": {
+        "path": "/workspace/scratch/871e603974b2/final-apk-2.1.9-candidate2/materials/results.json",
+        "sha256": "e62b883f0222ee3039e3e8d6bc540ea4edc35674902244d5bafb9b24468a16c9",
+        "bytes": 12436
+      }
+    }
+  ],
+  "native_regression": {
+    "production_files_and_dex_identical_to_2_1_8": true,
+    "historical_jvm_passed": 59,
+    "historical_reminder_bridge_passed": 17,
+    "rerun_in_this_release": false,
+    "counted_in_current_totals": false
+  },
+  "interrupted_environment_run": {
+    "report": {
+      "path": "/workspace/scratch/871e603974b2/final-apk-2.1.9-candidate2/interrupted-environment-run/status.json",
+      "sha256": "0e75654c117528faa6696e3b49a623cefa38d11d06fd42c8f22faf103410665f",
+      "bytes": 706
+    },
+    "log": {
+      "path": "/workspace/scratch/871e603974b2/final-apk-2.1.9-candidate2/interrupted-environment-run/page-turn.log",
+      "sha256": "c4f262d3ef267d5e65f48b087df20bc64f46c891ad7e29805780839e962d2b5a",
+      "bytes": 1532
+    },
+    "counted_in_current_totals": false,
+    "recovery": "Stop affected browser group and release owned reproducible staging; rerun the same APK, source, assertions and timeouts."
+  },
+  "limitations": [
+    "Chromium interactions use explicit synthetic Android/account transports, not a physical device or emulator.",
+    "No live public backend deployment, live model, two-app system sharing, notification scheduling, booking or payment was executed.",
+    "The existing very short viewport still scales the book down to keep navigation and media controls reachable; this release does not redesign that layout.",
+    "Local return to shelf remains direct navigation; opening/closing cover behavior is available in received/offline and public readers."
+  ]
+}

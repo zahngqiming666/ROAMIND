@@ -1,4 +1,4 @@
-/* Shared soft-paper adapter. StPageFlip 2.0.7 is bundled locally under MIT.
+/* Shared book-material adapter. StPageFlip 2.0.7 is bundled locally under MIT.
    The host owns content, navigation, accessibility and media. This transient,
    inert visual layer never moves or replaces the host's readable DOM. */
 window.RoamindPageTurn=(()=>{
@@ -30,7 +30,7 @@ window.RoamindPageTurn=(()=>{
   clone.querySelectorAll?.('input,textarea,select,button,a').forEach(el=>{el.tabIndex=-1;el.removeAttribute('autofocus');});
   return clone;
  }
- function attach({surface,getIndex,getCount,getBounds,getSource,enabled=()=>true,beforeTurn=()=>{},onCommit=()=>{},onState=()=>{},getTurn}){
+ function attach({surface,getIndex,getCount,getBounds,getSource,getMaterial=()=> 'paper',enabled=()=>true,beforeTurn=()=>{},onCommit=()=>{},onState=()=>{},getTurn}){
   if(!surface)throw Error('A page-turn surface is required');
   const events=new AbortController(),motion=matchMedia('(prefers-reduced-motion:reduce)');
   let active=null,gesture=null,disposed=false,suppressUntil=0;
@@ -47,33 +47,86 @@ window.RoamindPageTurn=(()=>{
   function settings(direction){
    const from=getIndex(),custom=getTurn?.(from,direction),to=custom?.to??from+direction;
    if(to<0||to>=getCount()||to===from)return null;
-   return {from,to,direction,front:custom?.front??from,back:custom?.back??to,under:custom?.under??to,still:custom?.still??null,spread:!!custom?.spread};
+   const opening=getMaterial(from)==='cover',closing=getMaterial(to)==='cover';
+   return {from,to,direction,front:custom?.front??from,back:custom?.back??to,under:custom?.under??to,still:custom?.still??null,spread:!!custom?.spread,material:opening||closing?'cover':'paper',opening};
   }
   function face(source,reverse){const leaf=document.createElement('div');leaf.className='rpt-leaf';leaf.dataset.density='soft';const content=document.createElement('div');content.className='rpt-face';if(reverse)content.classList.add('rpt-countermirror');content.append(visual(source));leaf.append(content);return leaf;}
   function point(s,distance=s.distance,dy=s.dy){
    const lift=Math.min(s.height*.23,Math.max(0,distance)*.28),base=s.corner==='bottom'?s.height-lift:lift;
    return {x:2*s.width-distance,y:limit(base+dy*.55,2,s.height-2)};
   }
-  function fold(s){if(!valid(s)||!s.book)return;s.book.getFlipController().fold(point(s));s.overlay.dataset.progress=(limit(s.distance/(2*s.width),0,1)).toFixed(3);}
+  function fold(s){
+   if(!valid(s)||!s.overlay)return;const progress=limit(s.distance/s.span,0,1);s.overlay.dataset.progress=progress.toFixed(3);
+   if(s.material==='cover'){
+    if(!s.board)return;
+    // The free edge follows the drag across the spine. A half-page pull is
+    // about 60 degrees, not an already edge-on 90-degree board.
+    const angle=-Math.acos(limit(s.opening?1-2*progress:2*progress-1,-1,1))*180/Math.PI,lift=Math.sin(-angle*Math.PI/180);
+    s.board.style.transform='rotateY('+angle+'deg)';s.overlay.dataset.angle=angle.toFixed(2);
+    s.overlay.style.setProperty('--rpt-contact-width',(8+s.width*.28*lift).toFixed(2)+'px');
+    s.overlay.style.setProperty('--rpt-contact-opacity',(.08+.42*lift).toFixed(3));
+   }else if(s.book){
+    s.book.getFlipController().fold(point(s));
+    // A single diffuse darkening follows the bend. No bright ridge or white
+    // reflection is painted over the author's paper, photos or lettering.
+    s.overlay.style.setProperty('--rpt-shadow-strength',(.18*Math.sin(Math.PI*progress)).toFixed(4));
+   }
+  }
+  async function rigid(s,bounds){
+   const coverIndex=s.opening?s.from:s.to,paperIndex=s.opening?s.to:s.from;
+   const [cover,paper]=await Promise.all([coverIndex,paperIndex].map(index=>getSource(index,{signal:s.abort.signal})));
+   if(!valid(s))return false;
+   const usable=value=>value&&Number.isFinite(value.left)&&Number.isFinite(value.top)&&Number.isFinite(value.width)&&Number.isFinite(value.height)&&value.width>0&&value.height>0;
+   // Hosts may project an offscreen page into its eventual reading position.
+   // Media controls can leave that page a different amount of space. Keep its
+   // exact print frame beneath the board so commit never resizes the content.
+   const measuredCover=getBounds(coverIndex),measuredPaper=getBounds(paperIndex);
+   const coverBounds=usable(measuredCover)?measuredCover:bounds,paperBounds=usable(measuredPaper)?measuredPaper:bounds;
+   s.width=coverBounds.width;s.height=coverBounds.height;s.span=2*s.width;
+   const base=surface.getBoundingClientRect(),overlay=document.createElement('div'),under=document.createElement('div'),board=document.createElement('div');
+   overlay.className='rpt-overlay';overlay.ariaHidden='true';overlay.inert=true;overlay.dataset.material='cover';overlay.dataset.spread=String(s.spread);overlay.dataset.direction=String(s.direction);overlay.dataset.coverAction=s.opening?'open':'close';
+   Object.assign(overlay.style,{left:(coverBounds.left-base.left+surface.scrollLeft)+'px',top:(coverBounds.top-base.top+surface.scrollTop)+'px',width:s.width+'px',height:s.height+'px',perspective:Math.max(2000,s.width*7)+'px'});
+   overlay.style.setProperty('--rpt-board-thickness',limit(s.width/110,2.4,4).toFixed(2)+'px');
+   under.className='rpt-rigid-under';const paperFace=document.createElement('div');paperFace.className='rpt-face';paperFace.append(visual(paper));under.append(paperFace);
+   const printFrame={left:(paperBounds.left-coverBounds.left)+'px',top:(paperBounds.top-coverBounds.top)+'px',width:paperBounds.width+'px',height:paperBounds.height+'px'};
+   Object.assign(under.style,printFrame);
+   const contact=document.createElement('div');contact.className='rpt-rigid-contact';
+   Object.assign(contact.style,{left:printFrame.left,top:printFrame.top,height:printFrame.height,maxWidth:printFrame.width});
+   board.className='rpt-rigid-board';
+   const front=document.createElement('div');front.className='rpt-rigid-face rpt-rigid-front';const coverFace=document.createElement('div');coverFace.className='rpt-face';coverFace.append(visual(cover));front.append(coverFace);
+   // The inside of a board is an endpaper lining, never a duplicate of the
+   // next printed page. The printed page remains one stationary layer below.
+   const back=document.createElement('div');back.className='rpt-rigid-face rpt-rigid-back';
+   const lining=document.createElement('div');lining.className='rpt-rigid-lining';back.append(lining);board.append(front,back);
+   for(const side of ['spine','fore','top','bottom']){const edge=document.createElement('span');edge.className='rpt-rigid-edge rpt-rigid-edge-'+side;board.append(edge);}
+   overlay.append(under,contact,board);s.overlay=overlay;s.board=board;surface.append(overlay);fold(s);
+   await Promise.all([...overlay.querySelectorAll('img')].map(img=>img.decode?.().catch(()=>{})));
+   return valid(s);
+  }
   async function begin(direction,origin=null,automatic=false){
    if(disposed||active||!enabled())return null;const plan=settings(direction);if(!plan)return null;
    const s=active={...plan,abort:new AbortController(),frame:0,overlay:null,book:null,distance:1,dy:0,state:'preparing',automatic,origin};
    state(s,'preparing');beforeTurn({from:s.from,to:s.to,direction});
-   if(motion.matches||typeof St==='undefined'||!St.PageFlip){s.reduced=true;s.ready=true;if(automatic)commit(s);return s;}
+   if(motion.matches||s.material==='paper'&&(typeof St==='undefined'||!St.PageFlip)){s.reduced=true;s.ready=true;if(automatic)commit(s);return s;}
    try{
     const bounds=getBounds(s.front),width=bounds?.width,height=bounds?.height;if(!width||!height){clear(s);return null;}
-    s.width=width;s.height=height;s.corner=origin&&origin.y-bounds.top<height/2?'top':'bottom';
+    s.width=width;s.height=height;s.span=2*width;s.corner=origin&&origin.y-bounds.top<height/2?'top':'bottom';
+    if(s.material==='cover'){
+     if(!await rigid(s,bounds)){clear(s);return null;}surface.classList.add('rpt-turning');s.ready=true;
+     if(automatic){s.distance=0;fold(s);settle(s,true);}else if(s.released!==undefined)settle(s,s.released);else{state(s,'dragging');fold(s);}
+     return s;
+    }
     const indices=[s.still,s.front,s.back,s.under];
     const sources=await Promise.all(indices.map(index=>index===null?null:getSource(index,{signal:s.abort.signal})));
     if(!valid(s))return null;
     const base=surface.getBoundingClientRect(),overlay=document.createElement('div'),bookHost=document.createElement('div');
-    overlay.className='rpt-overlay';overlay.ariaHidden='true';overlay.inert=true;overlay.dataset.spread=String(s.spread);overlay.dataset.direction=String(direction);
+    overlay.className='rpt-overlay';overlay.ariaHidden='true';overlay.inert=true;overlay.dataset.material='paper';overlay.dataset.spread=String(s.spread);overlay.dataset.direction=String(direction);overlay.style.setProperty('--rpt-shadow-strength','0');
     Object.assign(overlay.style,{left:(bounds.left-base.left+surface.scrollLeft-(direction>0?width:0))+'px',top:(bounds.top-base.top+surface.scrollTop)+'px',width:width*2+'px',height:height+'px'});
     bookHost.className='rpt-book';overlay.append(bookHost);surface.append(overlay);s.overlay=overlay;
     const pages=sources.map(source=>face(source,direction<0));
     await Promise.all(pages.flatMap(page=>[...page.querySelectorAll('img')].map(img=>img.decode?.().catch(()=>{}))));
     if(!valid(s)){overlay.remove();return null;}
-    const book=s.book=new St.PageFlip(bookHost,{width,height,size:'fixed',usePortrait:false,autoSize:false,startPage:0,drawShadow:true,maxShadowOpacity:.34,flippingTime:650,showCover:false,useMouseEvents:false,showPageCorners:false,mobileScrollSupport:true,clickEventForward:false});
+    const book=s.book=new St.PageFlip(bookHost,{width,height,size:'fixed',usePortrait:false,autoSize:false,startPage:0,drawShadow:true,maxShadowOpacity:.18,flippingTime:650,showCover:false,useMouseEvents:false,showPageCorners:false,mobileScrollSupport:true,clickEventForward:false});
     book.loadFromHTML(pages);surface.classList.add('rpt-turning');s.ready=true;
     // Always use the soft forward geometry. Mirroring the whole book and each
     // face makes a genuine reverse curl, including on a single-page phone.
@@ -91,7 +144,7 @@ window.RoamindPageTurn=(()=>{
   function settle(s,complete){
    if(!valid(s))return;releaseCapture();s.released=complete;if(!s.ready)return;
    if(s.reduced){if(complete)commit(s);else clear(s);return;}
-   state(s,complete?'settling':'returning');const distance=s.distance,dy=s.dy,end=complete?2*s.width-1:1,start=performance.now(),duration=complete?Math.max(280,560*(1-distance/(2*s.width))):240;
+   state(s,complete?'settling':'returning');const distance=s.distance,dy=s.dy,end=complete?s.span-(s.material==='cover'?0:1):s.material==='cover'?0:1,start=performance.now(),duration=complete?Math.max(280,560*(1-distance/s.span)):240;
    function tick(now){
     if(!valid(s)){clear(s);return;}const t=limit((now-start)/duration,0,1),ease=1-Math.pow(1-t,3);s.distance=distance+(end-distance)*ease;s.dy=dy*(1-ease);fold(s);
     if(t<1)s.frame=requestAnimationFrame(tick);else if(complete)commit(s);else clear(s);

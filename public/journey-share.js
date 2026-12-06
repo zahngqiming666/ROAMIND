@@ -14,6 +14,8 @@
  function enhance(publication){
   const story=publication.querySelector('.jsv-story'),pages=Array.from(story?.children||[]).filter(node=>node.classList.contains('jsv-entry'));
   if(!pages.length)return;
+  const material=index=>pages[index]?.dataset.folioRole==='cover'?'cover':'paper';
+  pages.forEach((page,index)=>{page.dataset.material=material(index)});
   const key='roamind.published-reading.'+location.pathname;
   let current=0,mode='book',turner=null,scheduled=0,scrollSuppressed=false;
   try{const old=JSON.parse(localStorage.getItem(key)||'null');if(old?.mode==='pages')mode='pages';if(Number.isInteger(old?.page)&&old.page>=0&&old.page<pages.length)current=old.page}catch{}
@@ -28,7 +30,7 @@
   function save(){try{localStorage.setItem(key,JSON.stringify({mode,page:current}))}catch{}}
   function quiet(except){publication.querySelectorAll('audio,video').forEach(media=>{if(media!==except)media.pause()})}
   function reflect(){
-   publication.dataset.readingMode=mode;publication.dataset.currentPage=String(current);
+   publication.dataset.readingMode=mode;publication.dataset.currentPage=String(current);story.dataset.material=material(current);
    pages.forEach((page,index)=>{page.hidden=mode==='book'&&index!==current;page.inert=mode==='book'&&index!==current;page.setAttribute('aria-hidden',String(mode==='book'&&index!==current));page.dataset.readingCurrent=String(index===current)});
    const cover=pages[current].dataset.folioRole==='cover';
    counter.textContent=(cover?'封面 · ':'')+String(current+1).padStart(2,'0')+' / '+String(pages.length).padStart(2,'0');
@@ -62,7 +64,7 @@
    turner?.cancel();go(current+direction,{scroll:true});
   }
   if(window.RoamindPageTurn)turner=RoamindPageTurn.attach({
-   surface:stage,getIndex:()=>current,getCount:()=>pages.length,getBounds:()=>story.getBoundingClientRect(),
+   surface:stage,getIndex:()=>current,getCount:()=>pages.length,getMaterial:material,getBounds:index=>pages[index]?.getBoundingClientRect(),
    getSource:index=>{
     const wrapper=document.createElement('div');wrapper.className='jsv-publication jsv-turn-source';wrapper.dataset.readingMode='book';
     const leaf=pages[index].cloneNode(true);leaf.hidden=false;leaf.inert=true;leaf.removeAttribute('aria-hidden');leaf.dataset.readingCurrent='true';

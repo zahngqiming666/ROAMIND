@@ -59,7 +59,7 @@ window.FolioReceiver=(()=>{
      '<button class="wxf-play" style="'+rect+'" data-wxf-play="'+kind+'" aria-label="播放本页'+(kind==='live'?'动态照片':'视频')+'"><span>▶ '+(kind==='live'?'LIVE':'播放')+'</span></button>';
    }
   }
-  return '<figure class="wxf-leaf"><img class="wxf-paper" alt="'+clean(page.title||'旅行手账书页')+'" loading="lazy" src="'+clean(source(page.image,'image'))+'">'+motion+'</figure>';
+  return '<figure class="wxf-leaf" data-material="paper"><img class="wxf-paper" alt="'+clean(page.title||'旅行手账书页')+'" loading="lazy" src="'+clean(source(page.image,'image'))+'">'+motion+'</figure>';
  }
  function reader(id,edition,initial=0,tab='book',options={}){
   const host=surface(),{plan,pages}=edition,total=pages.length;
@@ -69,7 +69,7 @@ window.FolioReceiver=(()=>{
   try{const page=Number(localStorage.getItem(bookmark));if(Number.isInteger(page)&&page>0&&page<=total)lastRead=page}catch{}
   const openLabel=()=>lastRead?'继续读第 '+lastRead+' 页':'翻开手账';
   const cover=planOnly?'':'<img class="wxf-paper" alt="'+clean(plan.title)+'的封面" src="'+clean(source(edition.cover,'image'))+'">';
-  const slides=['<article class="wxf-slide" data-wxf-index="0"><figure class="wxf-leaf is-cover">'+cover+(total?'<button class="wxf-unseal" data-wxf-open><span>'+openLabel()+'</span><i aria-hidden="true">›</i></button>':'')+'</figure></article>'];
+  const slides=['<article class="wxf-slide" data-wxf-index="0"><figure class="wxf-leaf is-cover" data-material="cover">'+cover+(total?'<button class="wxf-unseal" data-wxf-open><span>'+openLabel()+'</span><i aria-hidden="true">›</i></button>':'')+'</figure></article>'];
   for(const [i,p] of pages.entries()){
    const audio=p.audio?'<div class="wxf-sound"><audio aria-label="本页录音" preload="none" src="'+clean(source(p.audio,'audio'))+'"></audio><button type="button" data-wxf-sound aria-label="播放本页录音" aria-pressed="false"><i aria-hidden="true"></i></button><div><b>'+(Object.hasOwn(audioCredits,p.credit)?audioCredits[p.credit]:'本页录音')+'</b><input type="range" min="0" max="1" step="0.01" value="0" aria-label="录音播放进度" disabled></div><time>0:00</time></div>':'';
    slides.push('<article class="wxf-slide" data-wxf-index="'+(i+1)+'">'+mediaMarkup(p)+audio+'</article>');
@@ -81,7 +81,7 @@ window.FolioReceiver=(()=>{
    '<section class="wxf-plan jsv" aria-label="行程安排" hidden>'+JourneyShare.listMarkup(plan)+(available?'':'<p>朋友还没有添加可复制的行程项目。</p>')+'</section>'+
    (options.readOnly?'<footer class="wxf-foot wxf-offline-foot"><small class="wxf-feedback" role="status">这份手账可离线阅读 · 影音由你点击播放</small></footer></div>':'<footer class="wxf-foot"><button class="wxf-primary" data-wxf-copy '+(!prev&&!available?'disabled':'')+'>'+ (prev?'打开我的行程安排':available?'复制这份行程安排':'暂无可复制的安排')+(prev||available?'<span aria-hidden="true">↗</span>':'')+'</button><small class="wxf-feedback" role="status">'+(prev?'行程安排已保存在本机。':available?'复制后，可调整日期、路线和服务。':'这份分享目前只提供手账阅读。')+'</small></footer></div>');
   const $=s=>host.querySelector(s),track=$('.wxf-track'),reading=$('.wxf-reading'),itinerary=$('.wxf-plan'),cap=$('[data-wxf-caption]'),counter=$('output');
-  let current=-1,scheduled=0,turner=null,disposed=false,mediaEpoch=0,activeMedia=null;
+  let current=-1,scheduled=0,turner=null,disposed=false,mediaEpoch=0,activeMedia=null,coverTarget=null;
   let readingMode=options.mode==='pages'?'pages':'book';
   try{if(!options.mode&&localStorage.getItem('roamind.folio-mode.'+id)==='pages')readingMode='pages'}catch{}
   const pageScroll=new Map();
@@ -126,10 +126,10 @@ window.FolioReceiver=(()=>{
    const next=Math.max(0,Math.min(total,at)),slide=track.children[next];if(!slide)return;
    track.scrollTo({left:slide.offsetLeft-track.children[0].offsetLeft,behavior:instant||matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});if(instant)markPage(next);
   }
-  function cancelOpening(){turner?.cancel()}
+  function cancelOpening(){coverTarget=null;turner?.cancel()}
   function turnPage(at){
    const next=Math.max(0,Math.min(total,at));if(next===current||!total)return;
-   if(readingMode==='book'&&turner&&Math.abs(next-current)===1)return turner.turn(Math.sign(next-current));
+   if(readingMode==='book'&&turner&&(Math.abs(next-current)===1||current===0&&next>0)){coverTarget=current===0?next:null;return turner.turn(Math.sign(next-current));}
    cancelOpening();quiet();go(next,readingMode==='book');
   }
   function setMode(mode){
@@ -143,11 +143,18 @@ window.FolioReceiver=(()=>{
    if(selected)selected.scrollTop=pageScroll.get(mode+':'+current)||0;
   }
   if(window.RoamindPageTurn)turner=RoamindPageTurn.attach({
-   surface:track,getIndex:()=>Math.max(0,current),getCount:()=>total+1,
-   getBounds:()=>track.children[Math.max(0,current)]?.querySelector('.wxf-leaf')?.getBoundingClientRect(),
+   surface:track,getIndex:()=>Math.max(0,current),getCount:()=>total+1,getMaterial:index=>index===0?'cover':'paper',
+   getBounds:(index=Math.max(0,current))=>{
+    const slide=track.children[index],leaf=slide?.querySelector('.wxf-paper');if(!leaf)return null;
+    const rect=leaf.getBoundingClientRect(),shift=slide.offsetLeft-track.children[0].offsetLeft-track.scrollLeft;
+    // Measure this leaf at its real layout size, projected into the reading
+    // slot after go(index). Audio controls may make it smaller than the cover.
+    return {left:rect.left-shift,top:rect.top,width:rect.width,height:rect.height};
+   },
    getSource:async(index,{signal}={})=>{const img=track.children[index]?.querySelector('.wxf-paper');if(!img)throw Error('这页暂时无法读取');await img.decode();if(signal?.aborted)throw new DOMException('已取消翻页','AbortError');return img},
+   getTurn:(from,direction)=>from===0&&direction>0&&coverTarget!==null?{to:coverTarget,front:0,back:coverTarget,under:coverTarget}:null,
    enabled:()=>readingMode==='book'&&!reading.hidden&&!disposed,
-   beforeTurn:()=>quiet(),onCommit:index=>go(index,true)
+   beforeTurn:()=>quiet(),onCommit:index=>go(index,true),onState:({state})=>{if(state==='idle'||state==='error')coverTarget=null;}
   });
   host.querySelectorAll('[data-wxf-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.wxfMode));
   function sync(){
@@ -201,7 +208,7 @@ window.FolioReceiver=(()=>{
   }
   const vis=()=>{if(document.hidden){cancelOpening();quiet()}};document.addEventListener('visibilitychange',vis);
   const resize=()=>{cancelOpening();if(!reading.hidden)go(Math.max(current,0),true)};window.addEventListener('resize',resize);
-  cleanup=()=>{disposed=true;turner?.destroy();quiet();if(scheduled)cancelAnimationFrame(scheduled);document.removeEventListener('visibilitychange',vis);window.removeEventListener('resize',resize)};
+  cleanup=()=>{disposed=true;coverTarget=null;turner?.destroy();quiet();if(scheduled)cancelAnimationFrame(scheduled);document.removeEventListener('visibilitychange',vis);window.removeEventListener('resize',resize)};
   const copy=$('[data-wxf-copy]');
   async function copyPlan(){
    if(copy.disabled||!copy.isConnected)return;copy.disabled=true;
