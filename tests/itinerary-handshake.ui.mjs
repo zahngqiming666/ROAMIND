@@ -66,7 +66,8 @@ const enabled=()=>new Promise((resolve,reject)=>{let tries=0;const tick=()=>{con
   checks.push(['one v2 handshake jumps with body items and envelope legs',sent.length===1&&sent[0].text.startsWith('bangtask:v2:')&&sent[0].pkg==='com.banleme.app'&&payload?.v===2&&payload.kind==='ITINERARY'&&payload.charge==='FREE'&&payload.items.map(item=>item.title).join(',')==='古桥散步,古桥散步'&&payload.items.every(item=>item.leg==null)&&payload.departure?.title==='出发去沙溪'&&payload.departure.due<payload.items[0].due&&payload.return?.due>end&&!JSON.stringify(payload).includes('沙溪旅拍')&&!JSON.stringify(payload).includes('680')&&!JSON.stringify(payload).includes('PLAN')]);
   document.querySelector('[data-reminder-entry] [data-send]').click();
   await new Promise(resolve=>setTimeout(resolve,40));
-  checks.push(['single itinerary item still uses v1',sent[1]?.text.startsWith('bangtask:v1:')&&!sent[1].text.includes('旅拍')]);
+  const one=sent[1]?TravelTransfer.decode(sent[1].text.slice(12)):null;
+  checks.push(['one remote row still uses v2 and does not drop the legs',sent[1]?.text.startsWith('bangtask:v2:')&&one?.items.length===1&&one.items[0].tripKind==='OUT_OF_TOWN'&&one.items[0].leg==null&&one.departure?.title==='出发去沙溪'&&one.return?.title==='返程回大理'&&!sent[1].text.includes('旅拍')]);
   const failed=checks.filter(([,ok])=>!ok).map(([name])=>name);
   document.getElementById('report').textContent=JSON.stringify({failed,passed:checks.length-failed.length,total:checks.length});
 })().catch(error=>{document.getElementById('report').textContent=JSON.stringify({failed:[String(error&&error.stack||error)],passed:0,total:1});});

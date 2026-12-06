@@ -42,8 +42,15 @@ window.RoamindReminders=(()=>{
     for(const row of section.querySelectorAll('[data-reminder-entry]')){const assigned=!row.querySelector('[type=checkbox]').disabled,button=row.querySelector('[data-send]');button.disabled=working||detecting||!assigned;button.querySelector('span').textContent=assigned?(detecting?'正在检查…':packages.length?'添加到办了么':'复制行程'):'先安排日期';}
     try{const current=guide();paintAsk(current.missing,current.message);}catch(error){paintAsk([],'');if(alive())feedback(status,error.message,'error');}
    }
-   function planTask(row){const entry=plan.entries[Number(row.dataset.reminderEntry)],day=plan.days.findIndex(item=>item.id===entry.dayId);if(day<0)throw Error('请先给这项安排选择行程日。');return {...TravelTransfer.reminder({entry:{...entry,time:row.querySelector('[type=time]').value},date:ItineraryModel.dateFor(start.value,day),time:row.querySelector('[type=time]').value,journeyTitle:book.title,lead:Number(section.querySelector('[data-lead]').value),duration:Number(section.querySelector('[data-duration]').value)}),uid:journeyId+'-'+entry.id};}
    function select(group,checked){for(const input of group.querySelectorAll('[data-reminder-entry] [type=checkbox]:not(:disabled)'))input.checked=checked;sync();}
+   async function deliver(prepared,statusEl){
+    const times=[...prepared.payload.items.map(item=>item.due),prepared.payload.departure?.due,prepared.payload.return?.due].filter(Number.isFinite);
+    if(Math.min(...times)<Date.now())throw Error('有已过去的提醒时间，请修改出发日或取消选择这些安排。');
+    const target=packages.find(item=>item.package===section.querySelector('[data-package]').value);
+    const count=prepared.payload.items.length+(prepared.payload.departure?1:0)+(prepared.payload.return?1:0);
+    if(target){if(!(Number(target.batchVersion)>=2))throw Error('这个办了么版本尚未接入批量行程，请更新后再发送，或导出日历。');await Client.sendReminder(prepared.text,target.package);if(alive())feedback(statusEl,'已打开办了么，请核对 '+count+' 项免费行程后再保存。服务没有包含在内。','pending');}
+    else{if(window.AndroidClient)await Client.copyText(prepared.text);else await navigator.clipboard.writeText(prepared.text);if(alive())feedback(statusEl,'已复制 '+count+' 项免费行程。在支持批量行程的办了么中粘贴后核对。包车、旅拍等服务不在其中。','success');}
+   }
    async function openLeg(leg){
     const intent=guide().pages[leg];if(!intent||working)return;working=true;
     try{live=false;if(typeof closeSheet==='function')await closeSheet('navigate');if(window.RoamindAccount?.resume)await RoamindAccount.resume(intent);}
@@ -55,15 +62,12 @@ window.RoamindReminders=(()=>{
    section.addEventListener('change',sync);
    for(const row of section.querySelectorAll('[data-reminder-entry]'))row.querySelector('[data-send]').onclick=async event=>{
     const button=event.currentTarget,out=row.querySelector('[role=status]');if(button.disabled||working||!alive())return;working=true;button.classList.add('ui-busy');feedback(out,'正在准备行程提醒…','progress');sync();
-    try{const payload=planTask(row);if(payload.due<Date.now())throw Error('这个提醒时间已经过去，请修改出发日或时间。');const text=TravelTransfer.taskText(payload);if(packages.length){await Client.sendReminder(text,section.querySelector('[data-package]').value);if(alive())feedback(out,'已打开办了么，请在那里核对并确认。','pending');}else{if(window.AndroidClient)await Client.copyText(text);else await navigator.clipboard.writeText(text);if(alive())feedback(out,'已复制这项免费行程，在办了么中粘贴并确认。','success');}}
-    catch(err){if(alive())feedback(out,err.message,err.name==='AbortError'?'neutral':'error');}finally{working=false;button.classList.remove('ui-busy');if(alive())sync();}
+    try{const prepared=TravelTransfer.prepareItineraryHandoff(spec(),[plan.entries[Number(row.dataset.reminderEntry)].id]);await deliver(prepared,out);}
+    catch(err){if(err.name==='ItineraryGap'&&alive())paintAsk(err.missing,err.message);if(alive())feedback(out,err.message,err.name==='AbortError'?'neutral':'error');}finally{working=false;button.classList.remove('ui-busy');if(alive())sync();}
    };
    batch.onclick=async()=>{if(working||batch.disabled||!alive())return;working=true;batch.classList.add('ui-busy');feedback(status,'正在整理免费行程安排…','progress');sync();
-    try{const prepared=TravelTransfer.prepareItineraryHandoff(spec(),selectedIds());const times=prepared.version===1?[prepared.payload.due]:[...prepared.payload.items.map(item=>item.due),prepared.payload.departure?.due,prepared.payload.return?.due].filter(Number.isFinite);if(Math.min(...times)<Date.now())throw Error('有已过去的提醒时间，请修改出发日或取消选择这些安排。');
-     const target=packages.find(item=>item.package===section.querySelector('[data-package]').value);
-     if(target){if(prepared.version>=2&&!(Number(target.batchVersion)>=2))throw Error('这个办了么版本尚未接入批量行程，请更新后再发送。现在仍可用每项旁的按钮逐项添加行程，或导出日历。');const count=prepared.version===1?1:prepared.payload.items.length+(prepared.payload.departure?1:0)+(prepared.payload.return?1:0);await Client.sendReminder(prepared.text,target.package);if(alive())feedback(status,prepared.version===1?'已打开办了么，请在那里核对并确认。':'已一次发送 '+count+' 项免费行程，请在办了么核对后统一保存。服务没有包含在内。','pending');}
-     else{if(window.AndroidClient)await Client.copyText(prepared.text);else await navigator.clipboard.writeText(prepared.text);if(alive())feedback(status,'已复制免费行程安排。在支持行程握手的办了么中粘贴后核对。包车、旅拍等服务不在其中。','success');}
-    }catch(err){if(err.name==='ItineraryGap'&&alive())paintAsk(err.missing,err.message);if(alive())feedback(status,err.message,err.name==='AbortError'?'neutral':'error');}finally{working=false;batch.classList.remove('ui-busy');if(alive())sync();}
+    try{await deliver(TravelTransfer.prepareItineraryHandoff(spec(),selectedIds()),status);}
+    catch(err){if(err.name==='ItineraryGap'&&alive())paintAsk(err.missing,err.message);if(alive())feedback(status,err.message,err.name==='AbortError'?'neutral':'error');}finally{working=false;batch.classList.remove('ui-busy');if(alive())sync();}
    };
    exporter.onclick=async()=>{if(working||exporter.disabled||!alive())return;working=true;exporter.classList.add('ui-busy');feedback(status,'正在整理日历…','progress');sync();
     try{const current=guide(),tasks=[...current.departureTasks,...current.planTasks,...current.returnTasks];if(!tasks.length)throw Error('请先选择要导出的免费行程安排。');const blob=new Blob([TravelTransfer.calendar(tasks,book.title)],{type:'text/calendar'});await RoamindShare.exportFiles([{blob,filename:RoamindShare.filename(book.title)+'.ics'}],{mode:'save',title:book.title});if(alive())feedback(status,'已交给系统保存免费行程。付费服务没有写入这份日历。','pending');}
@@ -71,7 +75,7 @@ window.RoamindReminders=(()=>{
    };
    sync();
    (async()=>{let failed=false;try{packages=window.AndroidClient?await Client.reminderApps():[];}catch{failed=true;packages=[];}if(!alive())return;packages=Array.isArray(packages)?packages:[];detecting=false;section.querySelector('.rt-target').setAttribute('aria-busy','false');targetStatus.classList.remove('ui-busy');
-    feedback(targetStatus,packages.length?(packages.some(item=>Number(item.batchVersion)>=2)?'办了么可以接收免费行程安排。包车、旅拍等服务不会一起发送。':'已找到办了么。批量行程需要新版接口；当前可逐项添加免费行程，或导出日历。'):failed?'暂时无法检查应用。仍可复制行程安排或导出日历。':'未检测到办了么，可复制行程安排或导出日历。',packages.length?'info':failed?'error':'warning');
+    feedback(targetStatus,packages.length?(packages.some(item=>Number(item.batchVersion)>=2)?'办了么可以接收免费行程安排。包车、旅拍等服务不会一起发送。':'已找到办了么。接收免费行程需要新版接口；当前可导出日历。'):failed?'暂时无法检查应用。仍可复制行程安排或导出日历。':'未检测到办了么，可复制行程安排或导出日历。',packages.length?'info':failed?'error':'warning');
     const field=section.querySelector('[data-package-field]'),picker=field.querySelector('select');picker.innerHTML=packages.map(item=>'<option value="'+clean(item.package)+'">'+clean(item.name)+'</option>').join('');field.hidden=packages.length<2;sync();
    })();
   },{kind:'reminders',beforeClose:()=>{live=false;},onClose:()=>{live=false;},...(back?{back:()=>{live=false;back();}}:{})});

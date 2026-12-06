@@ -2,7 +2,7 @@
 
 ## 发送端当前合约
 
-单项 `bangtask:v1:` 继续可用。多条免费行程使用办了么 PR #27 的 `bangtask:v2:` 握手，见文末「免费行程握手（v2）」。付费服务不进入这份握手。游心不发送 `bangtask:v3:`，也不要求接收端声明版本 3。
+行程提醒，包括只选一项和每项旁的「添加到办了么」，都使用办了么 PR #27 的 `bangtask:v2:` 握手，见文末「免费行程握手（v2）」。同城本体的 `tripKind` 是 `LOCAL`，不会发成会被办了么 `readSingle` 当成异地的 `bangtask:v1:` + `OUT_OF_TOWN`。付费服务不进入这份握手。游心不发送 `bangtask:v3:`，也不要求接收端声明版本 3。
 
 ## 本轮修复的缺口
 
@@ -100,7 +100,7 @@
 Intent(ACTION_SEND).setType("text/plain").putExtra(EXTRA_TEXT, token).setPackage(包名)
 ```
 
-`EXTRA_TEXT` 是完整的 `bangtask:v2:` token。打开办了么只表示导入页已经打开，不是保存成功。单项免费行程，以及同城且只选一项时，仍走 `bangtask:v1:`。版本低于 2 时不发送批量包。
+`EXTRA_TEXT` 是完整的 `bangtask:v2:` token。打开办了么只表示导入页已经打开，不是保存成功。同城即使只有一项，也是 `bangtask:v2:`，`items` 里 `tripKind` 为 `LOCAL`，不写 `departure` / `return`。异地即使只添加一项，也要带上出发和返程；缺了就不发送，并进入行程页补录。版本低于 2 时不发送。旧的 `bangtask:v1:` 编码函数仍留在代码里，行程提醒页不再用它把同城标成 `OUT_OF_TOWN`。
 
 ### 包体
 
@@ -139,7 +139,8 @@ Intent(ACTION_SEND).setType("text/plain").putExtra(EXTRA_TEXT, token).setPackage
 | 出发 | `departure.due` 早于最早一条本体，地点非空 |
 | 返程 | `return.due` 晚于最晚一条本体的结束，也就是 `due + durationMinutes`，地点非空 |
 | 异地 | 本体 `tripKind` 为 `OUT_OF_TOWN`。缺出发或返程时不发送 |
-| 同城 | 本体 `tripKind` 为 `LOCAL`，不写 `departure` 或 `return` |
+| 同城 | 本体 `tripKind` 为 `LOCAL`，不写 `departure` 或 `return`。只选一项或点每项旁的按钮，同样是这一条 v2，不发 `bangtask:v1:` |
+| 异地单项 | 只含被点中的本体，并带上出发和返程。缺了不发送，询问后进入行程页 |
 | 付费服务 | 不放入 `items`、`departure`、`return` 或 `services` |
 
 异地的判断：目的地不少于两个，或安排上明确标了出发/返程，或标题与安排写明高铁、动车、火车、航班、飞机、机票、跨城。单凭标题「出发去沙溪」不算出发。付费服务的名称不参与判断。

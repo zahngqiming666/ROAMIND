@@ -103,15 +103,27 @@ test('missing departure is asked separately and a service titled like a departur
   assert.throws(()=>T.prepareItineraryHandoff(trip(entries),['pickup']),error=>error.message.includes('付费服务')&&error.name==='Error');
 });
 
-test('one local plan still uses the v1 token and does not demand departure or return',()=>{
+test('one local plan uses a v2 LOCAL item and is not marked out of town',()=>{
   const local=trip([entry({id:'walk',title:'田野散步',place:'喜洲'})],{title:'喜洲半日',destinations:['喜洲']});
   const guide=T.itineraryGuidance(local);
   assert.equal(guide.remote,false);
   assert.deepEqual(Array.from(guide.missing),[]);
   const prepared=T.prepareItineraryHandoff(local,['walk']);
-  assert.equal(prepared.version,1);
-  assert.match(prepared.text,/^bangtask:v1:/);
-  assert.equal(prepared.jump.extras['com.banleme.TASK_SHARE_CHARGE'],undefined);
+  assert.equal(prepared.version,2);
+  assert.match(prepared.text,/^bangtask:v2:/);
+  const payload=T.decode(prepared.text.slice(12));
+  assert.equal(payload.kind,'ITINERARY');
+  assert.equal(payload.charge,'FREE');
+  assert.equal(payload.items.length,1);
+  assert.equal(payload.items[0].tripKind,'LOCAL');
+  assert.equal(payload.items[0].leg,undefined);
+  assert.equal(payload.departure,undefined);
+  assert.equal(payload.return,undefined);
+  assert.doesNotMatch(JSON.stringify(payload),/OUT_OF_TOWN/);
+});
+
+test('one remote plan without departure or return is not sent',()=>{
+  assert.throws(()=>T.prepareItineraryHandoff(trip([entry({id:'walk',title:'古桥散步'})]),['walk']),error=>error.name==='ItineraryGap'&&Array.from(error.missing).includes('departure')&&error.pages.departure.control==='add-entry');
 });
 
 test('several local plans use a free v2 handshake without fabricating departure or return',()=>{

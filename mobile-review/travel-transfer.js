@@ -103,7 +103,6 @@
   if(guide.remote&&guide.missing.length)throw new ItineraryGap(guide.missing,guide.pages);
   const tripKind=guide.remote?'OUT_OF_TOWN':'LOCAL';
   const items=guide.planTasks.map(task=>wireTask(task,tripKind)).sort((a,b)=>a.due-b.due);
-  if(!guide.remote&&items.length===1){const text=taskText({...items[0],tripKind:'OUT_OF_TOWN'});return {version:1,text,payload:decode(text.slice(12)),jump:handshakeJump(text),services:guide.services};}
   const title=typeof spec?.title==='string'?spec.title.trim():'';
   if(!title||title.length>60)fail('行程缺少标题。');
   const payload={v:2,kind:'ITINERARY',charge:'FREE',items};
