@@ -10,3 +10,36 @@
 /* Sharing surfaces remain readable even when opened from a legacy screen. */
 dialog.jx-dialog.jx-share-dialog{background:#101110;color:#f2f2ee;--jx-muted:#a6aca6;--jx-ocean:#ce8b79;--jx-ink:#f2f2ee;color-scheme:dark}.jx-share-dialog .dialog-head,.jx-share-dialog .dialog-body,.jx-share-dialog .jx-share-preview-actions{background:#101110;color:#f2f2ee;border-color:#333833}.jx-share-dialog .dialog-head h2,.jx-share-dialog .dialog-close{color:#f2f2ee}.jx-share-dialog .jx-share-privacy,.jx-share-dialog .jx-share-select-row,.jx-share-dialog .jx-share-select-row:has(input[name=selected]:checked),.jx-share-dialog .jx-share-preview-note{background:#1a1c1a;border-color:#3b423b;color:#f2f2ee}.jx-share-dialog .jx-share-select-row:has(input[name=selected]:checked){border-color:#ce8b79}.jx-share-dialog .jx-share-preview-note p,.jx-share-dialog .jx-share-intro,.jx-share-dialog .jx-share-select-label>span>span{color:#a6aca6}.jx-share-dialog input:not([type=checkbox]),.jx-share-dialog select,.jx-share-dialog textarea{background:#101110!important;color:#f2f2ee!important;border-color:#3b423b!important}.jx-share-dialog input[type=checkbox]{accent-color:#ce8b79;width:18px;height:18px}.jx-share-dialog .jx-check{min-height:44px;align-items:center}.jx-share-dialog .jx-button{background:#202520;color:#f2f2ee;border:1px solid #414841;min-height:44px}.jx-share-dialog .jx-primary{background:#ce8b79;color:#151715;border-color:#ce8b79}.jx-share-dialog details>summary{min-height:44px;display:flex;align-items:center;cursor:pointer}.jx-share-select-row .jx-media-choice{display:flex;flex-wrap:wrap}.jx-media-choice [data-share-asset]{width:100%;min-width:0}.jx-share-dialog .jx-form-error{color:#efaa98}.jx-share-dialog .jx-html-frame{height:100%;min-height:0}.jx-share-dialog .jx-html-limits{margin:0 0 14px}.jx-share-dialog .jx-share-preview-actions{flex-wrap:wrap}
 dialog.jx-dialog.jx-share-dialog:not([open]){display:none!important}
+
+/* One authorized edition, two recipient-controlled presentations. */
+.jsv-brand img{display:block;width:116px;height:40px;object-fit:contain;object-position:left center}
+.jsv-reading-modes{position:sticky;top:10px;z-index:5;display:flex;justify-content:center;gap:4px;max-width:360px;margin:0 auto 20px;padding:4px;border:1px solid #59634f;border-radius:16px;background:#182b22}
+.jsv-reading-modes button,.jsv-reading-pager button{appearance:none;font:inherit;cursor:pointer;min-height:44px;color:#eadfc8;background:transparent;border:0}
+.jsv-reading-modes button{flex:1;padding:10px 14px;border-radius:11px;font-size:14px}
+.jsv-reading-modes button[aria-pressed=true]{background:#ead6b4;color:#233b2b;font-weight:600}
+.jsv-book-stage{min-width:0;outline:0}
+.jsv-publication [hidden]{display:none!important}
+.jsv-reading-pager{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:16px;align-items:center;width:min(100%,360px);margin:20px auto 30px}
+.jsv-reading-pager button{width:44px;border:1px solid #65715b;border-radius:50%;font-size:28px;line-height:1}
+.jsv-reading-pager button:disabled{opacity:.35;cursor:default}
+.jsv-reading-pager output{text-align:center;font-size:13px;font-variant-numeric:tabular-nums;letter-spacing:.04em;color:var(--jsv-muted)}
+.jsv-publication[data-reading-mode=book] .jsv-book-stage{width:min(100%,calc((100dvh - 260px)*.8),590px);min-width:min(100%,190px);margin:auto;touch-action:pan-y}
+.jsv-publication[data-reading-mode=book] .jsv-story{display:block;position:relative;aspect-ratio:4/5;background:#ebe2cd;border-radius:3px 9px 8px 3px;box-shadow:1px 1px #c6ba9c,3px 3px #8f8568,5px 5px #c6ba9c,0 16px 35px #0007;overflow:hidden}
+.jsv-publication[data-reading-mode=book] .jsv-entry{display:block;position:relative;width:100%;height:100%;padding:20px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;color:#26392e;background:#eee6d5;--jsv-muted:#52624f;--jsv-ink:#26392e;--jsv-ocean:#735326;--jsv-line:#c4c4b0;scroll-margin-top:20px}
+.jsv-publication[data-reading-mode=book] .jsv-entry-number{margin:0 0 10px;padding:0;color:#735326;font-size:11px}
+.jsv-publication[data-reading-mode=book] .jsv-entry-body,.jsv-publication[data-reading-mode=book] .jsv-entry:not(.jsv-entry-media) .jsv-entry-body{min-height:0;background:transparent;padding:0;border-radius:0}
+.jsv-publication[data-reading-mode=book] .jsv-media{border-radius:2px;margin:0 0 14px}
+.jsv-publication[data-reading-mode=book] .jsv-media img{max-height:none}
+.jsv-publication[data-reading-mode=book] .jsv-media video{max-height:320px}
+.jsv-publication[data-reading-mode=book] .jsv-audio{background:#dfe4d3;padding:12px}
+.jsv-publication[data-reading-mode=book] .jsv-caption,.jsv-publication[data-reading-mode=book] .jsv-original{font-size:16px;line-height:1.85}
+.jsv-publication[data-reading-mode=book] .jsv-entry[data-folio-role=cover],.jsv-publication[data-reading-mode=book] .jsv-entry[data-folio-role=page]{padding:0}
+.jsv-publication[data-reading-mode=book] .jsv-entry:is([data-folio-role=cover],[data-folio-role=page])>.jsv-entry-number{position:absolute;z-index:1;right:10px;top:10px;padding:3px 7px;border-radius:12px;background:#173326dd;color:#fff0d3}
+.jsv-publication[data-reading-mode=book] .jsv-entry:is([data-folio-role=cover],[data-folio-role=page]) .jsv-entry-prose{padding:0 16px 12px}
+.jsv-publication[data-reading-mode=book] .jsv-entry:is([data-folio-role=cover],[data-folio-role=page]) .jsv-media:not(.jsv-image){margin-inline:14px}
+.jsv-turn-source{width:100%;height:100%;overflow:hidden}
+.jsv-publication.jsv-turn-source[data-reading-mode=book]>.jsv-entry{height:100%;overflow:hidden}
+.jsv-publication[data-reading-mode=pages] .jsv-entry{scroll-margin-top:18px}
+.jsv-page[data-folio-offline=true] .jsv-publication-meta{font-size:12px}
+@media(max-width:540px){.jsv-reading-modes{margin-bottom:16px}.jsv-publication[data-reading-mode=book] .jsv-entry{padding:16px}.jsv-reading-pager{margin-block:16px 24px}.jsv-publication[data-reading-mode=book] .jsv-caption,.jsv-publication[data-reading-mode=book] .jsv-original{font-size:15px}}
+@media(max-height:580px){.jsv-publication[data-reading-mode=book] .jsv-book-stage{width:min(100%,260px)}.jsv-publication[data-reading-mode=book] .jsv-publication-head{padding-block:12px;margin-bottom:16px}.jsv-publication[data-reading-mode=book] h1{font-size:24px;margin-bottom:12px}}

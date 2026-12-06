@@ -383,11 +383,11 @@ public final class ClientActivity extends Activity {
                     Uri u=Uri.parse(a.getString(0));if(!"https".equals(u.getScheme())||u.getHost()==null||u.getUserInfo()!=null)throw new IOException("链接格式无效");
                     runOnUiThread(()->{try{startActivity(new Intent(Intent.ACTION_VIEW,u));respond(generation,id,true,true);}catch(Exception e){respond(generation,id,false,"当前设备无法打开链接");}});return;
                 }else if(action.equals("reminder-apps")){
-                    JSONArray apps=new JSONArray();for(String pkg:reminderPackages()){try{getPackageManager().getPackageInfo(pkg,0);apps.put(obj("package",pkg,"name",pkg.equals("com.banleme.app")?"办了么":pkg.endsWith("preview")?"办了么预览版":"办了么个人版"));}catch(PackageManager.NameNotFoundException ignored){}}result=apps;
+                    JSONArray apps=new JSONArray();for(String pkg:reminderPackages()){try{android.content.pm.ApplicationInfo info=getPackageManager().getApplicationInfo(pkg,PackageManager.GET_META_DATA);int batch=info.metaData==null?1:info.metaData.getInt("com.banleme.TASK_SHARE_VERSION",1);apps.put(obj("package",pkg,"name",pkg.equals("com.banleme.app")?"办了么":pkg.endsWith("preview")?"办了么预览版":"办了么个人版","batchVersion",batch));}catch(PackageManager.NameNotFoundException ignored){}}result=apps;
                 }else if(action.equals("reminder-send")){
-                    String text=a.getString(0),pkg=a.optString(1);if(!Arrays.asList(reminderPackages()).contains(pkg)||text.length()>24000||!text.matches("bangtask:v1:[A-Za-z0-9_-]+"))throw new IOException("提醒导入内容无效");
-                    JSONObject task=new JSONObject(new String(android.util.Base64.decode(text.substring(12),android.util.Base64.URL_SAFE|android.util.Base64.NO_WRAP|android.util.Base64.NO_PADDING),StandardCharsets.UTF_8));
-                    if(task.optInt("v")!=1||task.optString("title").isEmpty()||task.optString("title").length()>120||task.optLong("due")<=0)throw new IOException("提醒需要有效的标题与时间");
+                    String text=a.getString(0),pkg=a.optString(1);if(!Arrays.asList(reminderPackages()).contains(pkg))throw new IOException("提醒应用无效");
+                    int transferVersion=ReminderTransfer.version(text);
+                    if(transferVersion==2){android.content.pm.ApplicationInfo target=getPackageManager().getApplicationInfo(pkg,PackageManager.GET_META_DATA);if(target.metaData==null||target.metaData.getInt("com.banleme.TASK_SHARE_VERSION",1)<2)throw new IOException("这个办了么版本尚未接入批量行程，请更新后再发送，或逐项添加。");}
                     Intent send=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,text).setPackage(pkg);
                     runOnUiThread(()->{try{startActivity(send);respond(generation,id,true,obj("opened",true));}catch(Exception e){respond(generation,id,false,"未能打开办了么，请检查是否安装或导出日历文件");}});return;
                 }else if(action.equals("login")||action.equals("register")){

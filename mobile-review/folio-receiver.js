@@ -63,7 +63,7 @@ window.FolioReceiver=(()=>{
  }
  function reader(id,edition,initial=0,tab='book',options={}){
   const host=surface(),{plan,pages}=edition,total=pages.length;
-  const prev=copied(id),schedule=ItineraryModel.read(plan),available=hasArrangement(schedule),planOnly=!total&&available;
+  const prev=options.readOnly?null:copied(id),schedule=ItineraryModel.read(plan),available=hasArrangement(schedule),planOnly=!total&&available;
   const bookmark='roamind.folio-position.'+id;
   let lastRead=0;
   try{const page=Number(localStorage.getItem(bookmark));if(Number.isInteger(page)&&page>0&&page<=total)lastRead=page}catch{}
@@ -77,32 +77,46 @@ window.FolioReceiver=(()=>{
   host.innerHTML='<div class="wxf-shell"><header class="wxf-head">'+readerBack(options)+mark()+'<span class="wxf-context">'+(planOnly?'朋友分享的行程安排':'朋友分享的手账')+'</span></header>'+
    '<section class="wxf-title"><p>'+clean([plan.startDate&&plan.startDate.replaceAll('-','.')+' 出发',planOnly?schedule.entries.length+' 项安排':total+' 页'].filter(Boolean).join(' · '))+'</p><h1>'+clean(plan.title)+'</h1></section>'+
    '<div class="wxf-switch" role="group" aria-label="分享内容"><button type="button" data-wxf-tab="book" '+(planOnly?'hidden':'')+'>阅读手账</button><button type="button" data-wxf-tab="plan">行程安排</button></div>'+
-   '<section class="wxf-reading"><div class="wxf-track" role="group" aria-label="横向翻阅旅行手账" tabindex="0">'+slides.join('')+'</div><nav class="wxf-pager" aria-label="翻阅手账"><button data-wxf-prev aria-label="上一页">'+arrow()+'</button><p><b data-wxf-caption></b><span><output aria-live="polite"></output><a class="wxf-credit" href="/旅行影像来源.html" hidden>素材署名</a></span></p><button data-wxf-next aria-label="下一页">'+arrow(true)+'</button></nav></section>'+
+   '<section class="wxf-reading"><div class="wxf-reading-modes" role="group" aria-label="阅读方式"><button type="button" data-wxf-mode="book">翻页手账</button><button type="button" data-wxf-mode="pages">页面浏览</button></div><div class="wxf-track" role="group" aria-label="旅行手账书页" tabindex="0">'+slides.join('')+'</div><nav class="wxf-pager" aria-label="翻阅手账"><button data-wxf-prev aria-label="上一页">'+arrow()+'</button><p><b data-wxf-caption></b><span><output aria-live="polite"></output><a class="wxf-credit" href="/旅行影像来源.html" hidden>素材署名</a></span></p><button data-wxf-next aria-label="下一页">'+arrow(true)+'</button></nav></section>'+
    '<section class="wxf-plan jsv" aria-label="行程安排" hidden>'+JourneyShare.listMarkup(plan)+(available?'':'<p>朋友还没有添加可复制的行程项目。</p>')+'</section>'+
-   '<footer class="wxf-foot"><button class="wxf-primary" data-wxf-copy '+(!prev&&!available?'disabled':'')+'>'+ (prev?'打开我的行程安排':available?'复制这份行程安排':'暂无可复制的安排')+(prev||available?'<span aria-hidden="true">↗</span>':'')+'</button><small class="wxf-feedback" role="status">'+(prev?'行程安排已保存在本机。':available?'复制后，可调整日期、路线和服务。':'这份分享目前只提供手账阅读。')+'</small></footer></div>';
+   (options.readOnly?'<footer class="wxf-foot wxf-offline-foot"><small class="wxf-feedback" role="status">这份手账可离线阅读 · 影音由你点击播放</small></footer></div>':'<footer class="wxf-foot"><button class="wxf-primary" data-wxf-copy '+(!prev&&!available?'disabled':'')+'>'+ (prev?'打开我的行程安排':available?'复制这份行程安排':'暂无可复制的安排')+(prev||available?'<span aria-hidden="true">↗</span>':'')+'</button><small class="wxf-feedback" role="status">'+(prev?'行程安排已保存在本机。':available?'复制后，可调整日期、路线和服务。':'这份分享目前只提供手账阅读。')+'</small></footer></div>');
   const $=s=>host.querySelector(s),track=$('.wxf-track'),reading=$('.wxf-reading'),itinerary=$('.wxf-plan'),cap=$('[data-wxf-caption]'),counter=$('output');
-  let current=-1,scheduled=0,opening=null;
+  let current=-1,scheduled=0,turner=null,disposed=false,mediaEpoch=0,activeMedia=null;
+  let readingMode=options.mode==='pages'?'pages':'book';
+  try{if(!options.mode&&localStorage.getItem('roamind.folio-mode.'+id)==='pages')readingMode='pages'}catch{}
+  const pageScroll=new Map();
+  const isCurrent=el=>!disposed&&host.isConnected&&!reading.hidden&&Number(el.closest('[data-wxf-index]')?.dataset.wxfIndex)===current;
   const closeButton=$('[data-wxf-close]');if(closeButton)closeButton.onclick=()=>{cleanup();options.onClose()};
   const coverButton=$('[data-wxf-open]');
+  if(options.readOnly){
+   const credit=$('.wxf-credit');credit.removeAttribute('href');credit.setAttribute('role','button');credit.tabIndex=0;
+   const showCredits=()=>{
+    if(disposed)return;const dialog=document.createElement('dialog');dialog.className='wxf-offline-credits';
+    dialog.innerHTML='<form method="dialog"><button aria-label="关闭素材署名">×</button></form><h2>影像与声音</h2><p>'+clean(options.creditsText||'素材署名：'+(pages[current-1]?.credit||'由分享者提供'))+'</p>';
+    host.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();
+   };
+   credit.onclick=showCredits;credit.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();showCredits()}};
+  }
   function stop(figure){
    const v=figure?.querySelector('video');if(!v)return;
    v.pause();v.hidden=true;delete v.dataset.frame;v.removeAttribute('src');v.load();figure.querySelector('.wxf-overlay').hidden=true;
    const button=figure.querySelector('[data-wxf-play]');button.classList.remove('is-playing');button.removeAttribute('aria-busy');button.setAttribute('aria-pressed','false');button.setAttribute('aria-label',v.dataset.wxfMotion==='live'?'播放本页动态照片':'播放本页视频');button.querySelector('span').textContent='▶ '+(v.dataset.wxfMotion==='live'?'LIVE':'播放');
   }
   function quiet(except){
+   mediaEpoch++;activeMedia=except||null;
    host.querySelectorAll('.wxf-leaf:has(video:not([hidden]))').forEach(f=>{if(f!==except)stop(f)});
    host.querySelectorAll('audio').forEach(a=>{if(a!==except&&!a.paused)a.pause()});
   }
   function markPage(at){
    at=Math.max(0,Math.min(total,at));if(current!==at){
-    if(opening&&at!==Number(opening.dataset.page))cancelOpening();
     quiet();current=at;
     if(at&&at!==lastRead){lastRead=at;try{localStorage.setItem(bookmark,String(at))}catch{}}
    }
+   host.dataset.currentPage=String(at);
    if(coverButton)coverButton.querySelector('span').textContent=openLabel();
    const credit=$('.wxf-credit'),creditId=pages[at-1]?.credit;
    credit.hidden=!sampleCredits.has(creditId);
-   if(!credit.hidden)credit.href='/旅行影像来源.html#'+creditId;
+   if(!credit.hidden&&!options.readOnly)credit.href='/旅行影像来源.html#'+creditId;
    cap.textContent=at?(pages[at-1].title||'手账书页'):'封面';
    counter.textContent=at?String(at).padStart(2,'0')+' / '+String(total).padStart(2,'0'):'共 '+total+' 页';
    $('[data-wxf-prev]').disabled=at===0;$('[data-wxf-next]').disabled=at===total;
@@ -112,40 +126,40 @@ window.FolioReceiver=(()=>{
    const next=Math.max(0,Math.min(total,at)),slide=track.children[next];if(!slide)return;
    track.scrollTo({left:slide.offsetLeft-track.children[0].offsetLeft,behavior:instant||matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});if(instant)markPage(next);
   }
-  function cancelOpening(){if(opening){for(const animation of opening.getAnimations({subtree:true}))animation.cancel();opening.remove();opening=null}}
-  async function turnPage(at){
-   at=Math.max(0,Math.min(total,at));if(at===current||!total||opening?.dataset.page===String(at))return;
-   cancelOpening();quiet();
-   if(matchMedia('(prefers-reduced-motion:reduce)').matches||!Element.prototype.animate){go(at,true);return}
-   const before=current,leaf=track.children[before]?.querySelector('.wxf-leaf'),target=track.children[at]?.querySelector('.wxf-paper');
-   const old=leaf?.querySelector('.wxf-paper');if(!old||!target){go(at,true);return}
-   const from=leaf.getBoundingClientRect(),scene=document.createElement('div');
-   scene.className='wxf-unfold';scene.dataset.page=String(at);opening=scene;scene.setAttribute('aria-hidden','true');
-   target.loading='eager';
-   try{await target.decode()}catch{}
-   if(opening!==scene||!track.isConnected||reading.hidden||current!==before){if(opening===scene)cancelOpening();return}
-   const next=target.cloneNode(),lid=old.cloneNode(),edge=document.createElement('i');
-   next.removeAttribute('loading');scene.append(next,lid,edge);go(at,true);
-   const to=target.getBoundingClientRect(),bounds=track.getBoundingClientRect();
-   Object.assign(scene.style,{left:to.left+'px',top:to.top+'px',width:to.width+'px',height:to.height+'px',clipPath:'inset('+Math.max(0,bounds.top-to.top)+'px 0 '+Math.max(0,to.bottom-bounds.bottom)+'px 0)'});
-   host.append(scene);
-   const direction=at>before?1:-1,duration=before===0?510:350,timing={duration,easing:'cubic-bezier(.23,.73,.29,1)',fill:'both'};
-   const motion=scene.animate([{transform:'translate('+(from.left-to.left)+'px,'+(from.top-to.top)+'px) scale('+from.width/to.width+','+from.height/to.height+')'},{transform:'none'}],timing);
-   lid.style.transformOrigin=direction>0?'left center':'right center';
-   lid.animate([{transform:'perspective(1000px) rotateY(0deg)',opacity:1},{offset:.24,opacity:1},{transform:'perspective(1000px) rotateY('+(-direction*104)+'deg)',opacity:0}],timing);
-   edge.animate(direction>0?[{left:'100%',opacity:0},{offset:.18,opacity:.55},{left:'-10%',opacity:0}]:[{left:'-10%',opacity:0},{offset:.18,opacity:.55},{left:'100%',opacity:0}],timing);
-   try{await motion.finished}catch{}finally{if(opening===scene)cancelOpening()}
+  function cancelOpening(){turner?.cancel()}
+  function turnPage(at){
+   const next=Math.max(0,Math.min(total,at));if(next===current||!total)return;
+   if(readingMode==='book'&&turner&&Math.abs(next-current)===1)return turner.turn(Math.sign(next-current));
+   cancelOpening();quiet();go(next,readingMode==='book');
   }
+  function setMode(mode){
+   if(!['book','pages'].includes(mode))return;
+   cancelOpening();quiet();
+   const selected=track.children[Math.max(0,current)];if(selected)pageScroll.set(readingMode+':'+current,selected.scrollTop);
+   readingMode=mode;reading.dataset.mode=mode;
+   host.querySelectorAll('[data-wxf-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.wxfMode===mode)));
+   try{localStorage.setItem('roamind.folio-mode.'+id,mode)}catch{}
+   go(Math.max(0,current),true);
+   if(selected)selected.scrollTop=pageScroll.get(mode+':'+current)||0;
+  }
+  if(window.RoamindPageTurn)turner=RoamindPageTurn.attach({
+   surface:track,getIndex:()=>Math.max(0,current),getCount:()=>total+1,
+   getBounds:()=>track.children[Math.max(0,current)]?.querySelector('.wxf-leaf')?.getBoundingClientRect(),
+   getSource:async(index,{signal}={})=>{const img=track.children[index]?.querySelector('.wxf-paper');if(!img)throw Error('这页暂时无法读取');await img.decode();if(signal?.aborted)throw new DOMException('已取消翻页','AbortError');return img},
+   enabled:()=>readingMode==='book'&&!reading.hidden&&!disposed,
+   beforeTurn:()=>quiet(),onCommit:index=>go(index,true)
+  });
+  host.querySelectorAll('[data-wxf-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.wxfMode));
   function sync(){
    if(!track.clientWidth)return;
    markPage(Math.round(track.scrollLeft/track.clientWidth));
   }
-  track.onscroll=()=>{if(!scheduled)scheduled=requestAnimationFrame(()=>{scheduled=0;sync()})};
+  track.onscroll=()=>{if(readingMode==='pages'&&!scheduled)scheduled=requestAnimationFrame(()=>{scheduled=0;sync()})};
   track.onkeydown=e=>{if(e.target!==track)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();turnPage(current+(e.key==='ArrowRight'?1:-1))}};
   $('[data-wxf-prev]').onclick=()=>turnPage(current-1);$('[data-wxf-next]').onclick=()=>turnPage(current+1);
   if(coverButton)coverButton.onclick=()=>turnPage(lastRead||1);
   function switchTab(mode){
-   if(mode==='plan'){cancelOpening();quiet()}reading.hidden=mode!=='book';itinerary.hidden=mode==='book';
+   cancelOpening();quiet();reading.hidden=mode!=='book';itinerary.hidden=mode==='book';
    host.querySelectorAll('[data-wxf-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.wxfTab===mode)));
    if(mode==='book')go(Math.max(0,current),true);
   }
@@ -154,19 +168,21 @@ window.FolioReceiver=(()=>{
    const v=figure.querySelector('video'),button=figure.querySelector('[data-wxf-play]'),overlay=figure.querySelector('.wxf-overlay');
    const live=v.dataset.wxfMotion==='live';
    function playing(){
+    if(!isCurrent(figure)||activeMedia!==figure){stop(figure);return}
     if(v.hidden||v.readyState<2)return;
     v.dataset.frame='ready';overlay.hidden=false;button.removeAttribute('aria-busy');
     button.classList.add('is-playing');button.setAttribute('aria-pressed','true');button.setAttribute('aria-label',live?'停止动态照片':'暂停本页视频');
     const t=Math.floor(v.currentTime||0);button.querySelector('span').textContent=live?'Ⅱ LIVE':'Ⅱ '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
    }
    v.onplaying=playing;v.ontimeupdate=()=>{if(!v.hidden&&!v.paused)playing()};
-   v.onended=()=>stop(figure);v.onerror=()=>{stop(figure);$('.wxf-feedback').textContent='这段影音暂时无法播放，请重试。'};
+   v.onended=()=>stop(figure);v.onerror=()=>{const relevant=isCurrent(figure)&&activeMedia===figure;stop(figure);if(relevant)$('.wxf-feedback').textContent='这段影音暂时无法播放，请重试。'};
    button.onclick=async()=>{
+    if(!isCurrent(figure))return;
     if(!v.hidden&&live){stop(figure);return}
     if(!v.hidden&&!v.paused){v.pause();button.classList.remove('is-playing');button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','继续播放本页视频');button.querySelector('span').textContent='▶ 继续';return}
-    quiet(figure);
+    quiet(figure);const request=mediaEpoch;
     if(v.hidden){v.hidden=false;v.muted=live;button.setAttribute('aria-busy','true');button.querySelector('span').textContent='加载中…';v.src=v.dataset.src}
-    try{await v.play()}catch(e){if(e.name!=='AbortError'){stop(figure);$('.wxf-feedback').textContent='这段影音暂时无法播放，请重试。'}}
+    try{await v.play();if(request!==mediaEpoch||!isCurrent(figure)||activeMedia!==figure)stop(figure)}catch(e){if(request===mediaEpoch&&isCurrent(figure)&&e.name!=='AbortError'){stop(figure);$('.wxf-feedback').textContent='这段影音暂时无法播放，请重试。'}}
    };
   }
   for(const bar of host.querySelectorAll('.wxf-sound')){
@@ -179,13 +195,13 @@ window.FolioReceiver=(()=>{
     clock.textContent=asTime(audio.currentTime)+(hasDuration?' / '+asTime(audio.duration):'');
     seek.setAttribute('aria-valuetext',clock.textContent);
    }
-   button.onclick=async()=>{if(!audio.paused){audio.pause();return}try{await audio.play()}catch(e){if(e.name!=='AbortError')$('.wxf-feedback').textContent='这段录音暂时无法播放，请重试。'}};
+   button.onclick=async()=>{if(!isCurrent(bar))return;if(!audio.paused){audio.pause();return}quiet(audio);const request=mediaEpoch;try{await audio.play();if(request!==mediaEpoch||!isCurrent(bar)||activeMedia!==audio)audio.pause()}catch(e){if(request===mediaEpoch&&isCurrent(bar)&&e.name!=='AbortError')$('.wxf-feedback').textContent='这段录音暂时无法播放，请重试。'}};
    seek.oninput=()=>{if(Number.isFinite(audio.duration))audio.currentTime=Number(seek.value)*audio.duration};
-   audio.onplay=()=>{quiet(audio);reflect()};audio.onpause=audio.ontimeupdate=audio.onloadedmetadata=audio.onended=reflect;
+   audio.onplay=()=>{if(!isCurrent(bar)||activeMedia!==audio)audio.pause();reflect()};audio.onpause=audio.ontimeupdate=audio.onloadedmetadata=audio.onended=reflect;
   }
   const vis=()=>{if(document.hidden){cancelOpening();quiet()}};document.addEventListener('visibilitychange',vis);
   const resize=()=>{cancelOpening();if(!reading.hidden)go(Math.max(current,0),true)};window.addEventListener('resize',resize);
-  cleanup=()=>{cancelOpening();quiet();if(scheduled)cancelAnimationFrame(scheduled);document.removeEventListener('visibilitychange',vis);window.removeEventListener('resize',resize)};
+  cleanup=()=>{disposed=true;turner?.destroy();quiet();if(scheduled)cancelAnimationFrame(scheduled);document.removeEventListener('visibilitychange',vis);window.removeEventListener('resize',resize)};
   const copy=$('[data-wxf-copy]');
   async function copyPlan(){
    if(copy.disabled||!copy.isConnected)return;copy.disabled=true;
@@ -193,12 +209,12 @@ window.FolioReceiver=(()=>{
    try{const saved=copied(id);if(saved){openItinerary(saved);return}const planId=await storeCopy(id,plan);if(copy.isConnected)success(id,edition,planId,Math.max(0,current),options)}
    catch(e){if(copy.isConnected){feedback.dataset.tone='error';feedback.textContent=e.message;copy.disabled=false}}
   }
-  copy.onclick=()=>{
+  if(copy)copy.onclick=()=>{
    if(copy.disabled)return;
    if(window.RoamindAccount&&!RoamindAccount.authenticated&&window.requireSignedIn)return window.requireSignedIn(copyPlan,{v:1,action:'copy-shared-plan',id});
    return copyPlan();
   };
-  markPage(initial);switchTab(planOnly?'plan':tab);
+  markPage(initial);setMode(readingMode);switchTab(planOnly?'plan':tab);
   requestAnimationFrame(()=>{if(track.isConnected&&!reading.hidden)go(initial,true)});
  }
  function success(id,edition,planId,at,options={}){
@@ -221,16 +237,16 @@ window.FolioReceiver=(()=>{
  }
  async function openURL(id){
   if(!idPattern.test(id))return;
-  const host=surface();host.innerHTML='<div class="wxf-state">'+mark()+'<p role="status">正在翻开手账…</p></div>';
+  const host=surface(),controller=new AbortController();cleanup=()=>controller.abort();host.innerHTML='<div class="wxf-state">'+mark()+'<p role="status">正在翻开手账…</p></div>';
   try{
-   const res=await fetch('/api/shares/'+encodeURIComponent(id),{headers:{Accept:'application/json'}});
+   const res=await fetch('/api/shares/'+encodeURIComponent(id),{headers:{Accept:'application/json'},signal:controller.signal});
    if(!res.ok)throw Error(res.status===404||res.status===410?'这份分享已失效':'暂时无法打开手账');
-   const edition=await res.json();
+   const edition=await res.json();if(controller.signal.aborted||!host.isConnected)return;
    if(edition.version!==1||!Array.isArray(edition.pages)||!edition.plan?.title)throw Error('这份手账暂时无法读取');
    edition.plan=JourneyShare.planOf(edition.plan);document.title=edition.plan.title+(edition.pages.length?' · 游心旅行手账':' · 游心');
    const url=new URL(location.href);window.RoamindWeChat?.prepare({title:edition.plan.title,desc:edition.plan.destinations.join(' → '),link:url.origin+'/s/'+id,imgUrl:url.origin+'/api/shares/'+id+'/cover'});
    if(url.searchParams.get('scene')==='chat')chat(id,edition);else reader(id,edition);
-  }catch(e){host.innerHTML='<section class="wxf-state">'+mark()+'<h1>'+clean(e.message)+'</h1><p>可以重新打开，或向朋友索取新的链接。</p><button type="button" class="wxf-primary">重新打开</button></section>';host.querySelector('button').onclick=()=>openURL(id)}
+  }catch(e){if(controller.signal.aborted||!host.isConnected)return;host.innerHTML='<section class="wxf-state">'+mark()+'<h1>'+clean(e.message)+'</h1><p>可以重新打开，或向朋友索取新的链接。</p><button type="button" class="wxf-primary">重新打开</button></section>';host.querySelector('button').onclick=()=>openURL(id)}
  }
  function boot(){
   const share=location.pathname.match(/^\/s\/([\w-]+)\/?$/);

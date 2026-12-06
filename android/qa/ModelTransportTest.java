@@ -130,6 +130,20 @@ public final class ModelTransportTest {
             JSONObject safe=context(raw).getJSONObject("active_plan");require(safe.getJSONArray("days").length()==2&&!safe.has("system")&&!safe.toString().contains("price_cents"),"Projection kept foreign fields");
             require(safe.getJSONArray("days").getJSONObject(0).getJSONArray("items").getJSONObject(0).getString("note").length()==500&&raw.toString().equals(before),"Existing plan was shortened or mutated");
         });
+        run("saved empty itinerary remains complete read only request context",()->{
+            JSONObject raw=plan(2,0,false);String before=raw.toString();JSONObject projected=context(raw),safe=projected.getJSONObject("active_plan");
+            require(!projected.optBoolean("active_plan_incomplete")&&safe.getBoolean("saved"),"Saved empty itinerary was marked incomplete");
+            require(safe.getString("title").equals(raw.getString("title"))&&safe.getString("startDate").equals("2026-12-06")&&safe.getJSONArray("destinations").getString(0).equals("测试城"),"Saved itinerary details lost");
+            require(safe.getJSONArray("days").length()==2&&safe.getJSONArray("days").getJSONObject(0).getJSONArray("items").length()==0&&safe.getJSONArray("days").getJSONObject(1).getJSONArray("items").length()==0,"Saved empty days were filled or shortened");
+            require(raw.toString().equals(before),"Request context mutated the saved itinerary");
+        });
+        run("empty model context and malformed saved empty itineraries stay incomplete",()->{
+            incomplete(plan(1,0,false).put("saved",false));incomplete(plan(1,0,false).put("saved","true"));
+            JSONObject missing=plan(1,0,false);missing.remove("saved");incomplete(missing);
+            incomplete(plan(0,0,false));incomplete(plan(15,0,false));incomplete(plan(1,0,false).put("startDate","2026-02-30"));
+            incomplete(plan(1,0,false).put("title","x".repeat(61)));
+            JSONObject malformed=plan(1,0,false);malformed.getJSONArray("days").getJSONObject(0).remove("items");incomplete(malformed);
+        });
         run("oversized fields days items and context omit the entire original plan",()->{
             JSONObject longNote=plan(1,1,false);longNote.getJSONArray("days").getJSONObject(0).getJSONArray("items").getJSONObject(0).put("note","x".repeat(501));incomplete(longNote);
             JSONObject title=plan(1,1,false).put("title","x".repeat(61));incomplete(title);incomplete(plan(15,1,false));incomplete(plan(1,11,false));

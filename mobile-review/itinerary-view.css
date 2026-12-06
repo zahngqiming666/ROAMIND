@@ -93,3 +93,6 @@
 @media(max-width:350px){.it-layout{grid-template-columns:56px minmax(0,1fr)}.it-tabs{gap:11px;padding-inline:11px}.it-hero-type{padding:10px 15px 5px}.it-pane{padding:14px 10px}#liteApp .it-hero h1{font-size:26px}.it-item strong{font-size:15px}}
 @media(orientation:portrait) and (max-height:600px){.it-hero-type{padding:6px 15px 4px}#liteApp .it-hero h1{margin-block:2px}.it-pane{padding-top:10px}.it-section-head{margin-bottom:10px}}
 @media(orientation:landscape) and (max-height:550px){.it-plan{grid-template-columns:minmax(135px,28%) minmax(0,1fr);grid-template-rows:44px minmax(0,1fr)}.it-nav{grid-column:1;grid-row:1;padding-inline:5px}.it-nav strong{font-size:13px}.it-nav button span{display:none}.it-hero{grid-column:1;grid-row:2}.it-hero-type{padding:12px}.it-hero:after{background:linear-gradient(0deg,#1b3026c9,#243a2ee8)}.it-landscape{width:100%}.it-tabs{grid-column:2;grid-row:1}.it-layout{grid-column:2;grid-row:2}.it-pane{padding-top:9px}.it-section-head{margin-bottom:7px}}
+/* Keep sharing visible beside the return action, with the itinerary left intact. */
+#liteApp .it-nav [data-it-share]{padding:0 10px;border:1px solid #829073;border-radius:9px;background:#344b3c;color:#f4e7c9;font-weight:600;white-space:nowrap}
+@media(orientation:landscape) and (max-height:550px){.it-nav{grid-template-columns:auto 1fr}.it-nav>strong{display:none}}

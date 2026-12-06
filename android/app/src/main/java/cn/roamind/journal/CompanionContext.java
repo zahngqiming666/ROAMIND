@@ -85,7 +85,8 @@ final class CompanionContext {
         if(raw.optBoolean("contextual")&&!memoryAllowed)return null;
         JSONArray days=raw.optJSONArray("days");if(days==null||days.length()==0||days.length()>14)return null;
         String title=planText(raw,"title",60);if(title.isEmpty())return null;
-        JSONObject out=obj("title",title,"destinations",planTexts(raw,"destinations",8,64),"brief",planTexts(raw,"brief",4,80),"assumptions",planTexts(raw,"assumptions",3,120),"contextual",raw.optBoolean("contextual"),"saved",raw.optBoolean("saved"));
+        boolean saved=Boolean.TRUE.equals(raw.opt("saved"));
+        JSONObject out=obj("title",title,"destinations",planTexts(raw,"destinations",8,64),"brief",planTexts(raw,"brief",4,80),"assumptions",planTexts(raw,"assumptions",3,120),"contextual",raw.optBoolean("contextual"),"saved",saved);
         String start=planText(raw,"startDate",10);
         if(!start.isEmpty()){try{if(!LocalDate.parse(start).toString().equals(start))return null;out.put("startDate",start);}catch(Exception invalid){return null;}}
         JSONArray safeDays=new JSONArray();Set<String> refs=new HashSet<>();int itemCount=0;
@@ -101,6 +102,8 @@ final class CompanionContext {
             }
             String dayTitle=planText(day,"title",80);safeDays.put(obj("title",dayTitle.isEmpty()?"第"+(i+1)+"天":dayTitle,"items",safeItems));itemCount+=safeItems.length();
         }
-        if(itemCount==0)return null;out.put("days",safeDays);return out;
+        // A saved, manually created itinerary may still have no activities.
+        // It is request context only; an empty model proposal stays incomplete.
+        if(itemCount==0&&!saved)return null;out.put("days",safeDays);return out;
     }
 }

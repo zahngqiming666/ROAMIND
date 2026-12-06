@@ -16,7 +16,19 @@
  function readSnapshot(token){const v=decode(token);if(v?.v!==1)fail('请更新游心后打开这份分享。');const result=snapshot(v.kind,v.kind==='journey'?v.plan:v.item);if(result.item)result.item.demo=v.item.demo===true;return result;}
  function dueAt(date,time){if(!root.ItineraryModel.dateFor(date,0)||!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time))fail('请先填写有效日期和时间。');const due=Date.parse(date+'T'+time+':00+08:00');if(due<1||due>4102444800000)fail('办了么支持的提醒日期范围为 1970 至 2099 年。');return due;}
  function reminder({entry,date,time,journeyTitle,lead=30,duration=60}){const title=typeof entry?.title==='string'?entry.title.trim():'';if(!title)fail('提醒缺少标题。');if(title.length>120)fail('办了么的提醒标题最多 120 字，请先缩短安排名称。');if(!Number.isInteger(lead)||lead<0||lead>43200||!Number.isInteger(duration)||duration<1||duration>10080)fail('提醒时间设置无效。');return {v:1,title,due:dueAt(date,time),durationMinutes:duration,notes:txt([journeyTitle,entry?.note].filter(Boolean).join('\n'),3000),location:txt(entry?.place,200),lead,priority:1,tripKind:'OUT_OF_TOWN',tripDay:date};}
- const taskText=task=>'bangtask:v1:'+encode(task);
+ function portableTask(task){
+  if(!task||task.v!==1||typeof task.title!=='string'||!task.title.trim()||task.title.length>120||!Number.isSafeInteger(task.due)||task.due<1||task.due>4102444800000)fail('提醒需要有效的标题和时间。');
+  if(!Number.isInteger(task.durationMinutes)||task.durationMinutes<1||task.durationMinutes>10080||!Number.isInteger(task.lead)||task.lead<0||task.lead>43200)fail('提醒时间设置无效。');
+  if(typeof task.notes!=='string'||task.notes.length>3000||typeof task.location!=='string'||task.location.length>200||task.tripKind!=='OUT_OF_TOWN'||!root.ItineraryModel.dateFor(task.tripDay,0))fail('提醒内容或行程日期无效。');
+  return {v:1,title:task.title.trim(),due:task.due,durationMinutes:task.durationMinutes,notes:task.notes,location:task.location,lead:task.lead,priority:1,tripKind:'OUT_OF_TOWN',tripDay:task.tripDay};
+ }
+ const taskText=task=>'bangtask:v1:'+encode(portableTask(task));
+ function taskBatchText(tasks){
+  if(!Array.isArray(tasks)||!tasks.length||tasks.length>50)fail('每次可发送 1 至 50 项，请按天选择后发送。');
+  const payload={v:2,items:tasks.map(portableTask)};
+  if(new TextEncoder().encode(JSON.stringify(payload)).length>36000)fail('这些安排的说明较长，请减少本次选择，或导出日历保留全部内容。');
+  return 'bangtask:v2:'+encode(payload);
+ }
  const icsEscape=s=>String(s??'').replaceAll('\\','\\\\').replaceAll('\r','').replaceAll('\n','\\n').replaceAll(';','\\;').replaceAll(',','\\,');
  const utc=stamp=>new Date(stamp).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z');
  function fold(line){const out=[];let part='',len=0;for(const c of line){const n=new TextEncoder().encode(c).length;if(len+n>73){out.push(part);part=' ';len=1}part+=c;len+=n}out.push(part);return out.join('\r\n');}
@@ -25,5 +37,5 @@
   const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ROAMIND//Travel DIY//ZH-CN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:'+icsEscape(txt(title,120))];
   tasks.forEach((t,i)=>{if(!t.title||!Number.isFinite(t.due))fail('日历项目需要标题与时间。');lines.push('BEGIN:VEVENT','UID:'+String(t.uid||('roamind-'+stamp+'-'+i)).replace(/[^\w@.-]/g,'')+'@roamind.local','DTSTAMP:'+utc(stamp),'DTSTART:'+utc(t.due),'DTEND:'+utc(t.due+t.durationMinutes*60000),'SUMMARY:'+icsEscape(t.title),'DESCRIPTION:'+icsEscape(t.notes),'LOCATION:'+icsEscape(t.location),'BEGIN:VALARM','TRIGGER:-PT'+t.lead+'M','ACTION:DISPLAY','DESCRIPTION:'+icsEscape(t.title),'END:VALARM','END:VEVENT')});lines.push('END:VCALENDAR');return lines.map(fold).join('\r\n')+'\r\n';
  }
- const api={encode,decode,plan,snapshot,readSnapshot,dueAt,reminder,taskText,calendar};root.TravelTransfer=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+ const api={encode,decode,plan,snapshot,readSnapshot,dueAt,reminder,taskText,taskBatchText,calendar};root.TravelTransfer=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);

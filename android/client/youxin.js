@@ -2,14 +2,14 @@ const YouXin = (() => {
   const modelNames = {qwen:'qwen-plus',deepseek:'deepseek-flash'};
   const api = (method,path,data) => Client.aiRequest(method,path,data??null);
   let conversation='',consent=false,messages=[],draft='',turn='',retry=null,localSearch=null;
-  let applyTravel=null,travelRevision=0,diyMode=false,diyScope='';
+  let applyTravel=null,travelRevision=0,diyMode=false,diyScope='',selectedBookId='';
   let greeting=YouXinData.welcome(),active=null,localMode=null,returnTo=null;
   let roomEpoch=0,disposeRoom=null,consentTask=Promise.resolve();
   const deviceChats=new Map(),roomStates=new Map(),consentStates=new Map();let refreshConsent=null;
   const direct=()=>Client.demo&&(localMode??!Client.signed);
   const visitor=()=>!!window.RoamindAccount&&!RoamindAccount.authenticated;
   const stateKey=()=>String(direct())+':'+(conversation||'new');
-  function resetChat(){conversation='';consent=false;messages=[];draft='';retry=null;greeting=YouXinData.welcome();for(const key of ['true:new','false:new']){roomStates.delete(key);consentStates.delete(key);}}
+  function resetChat(){conversation='';consent=false;messages=[];draft='';retry=null;selectedBookId='';greeting=YouXinData.welcome();for(const key of ['true:new','false:new']){roomStates.delete(key);consentStates.delete(key);}}
   function persistDevice(){
     if(!direct()||!conversation)return;
     deviceChats.set(conversation,messages.map(m=>({...m})));
@@ -53,9 +53,10 @@ const YouXin = (() => {
     leaveRoom();
     if(Object.hasOwn(options,'apply')){applyTravel=options.apply;travelRevision++;}
     if(Object.hasOwn(options,'diy')){diyMode=options.diy===true;diyScope=diyMode&&['day','full'].includes(options.diyScope)?options.diyScope:'';}
-    if(options.localSearch){applyTravel=null;localSearch=options.localSearch;returnTo=null;diyMode=false;diyScope='';}
+    if(options.localSearch){applyTravel=null;localSearch=options.localSearch;returnTo=null;diyMode=false;diyScope='';selectedBookId='';}
+    if(Object.hasOwn(options,'bookId'))selectedBookId=String(options.bookId||'');
     if('back' in options){returnTo=options.back;messages=messages.map(m=>({...m,forTravel:false}));}
-    if(options.prefill)draft=options.prefill;
+    if(options.prefill&&options.submit!==true)draft=options.prefill;
     if(options.example&&window.AIJourney){const proposal=AIJourney.example();messages.push({role:'assistant',text:proposal.text,proposal,demo:true,status:'complete'});}
     const epoch=roomEpoch,remembered=roomStates.get(stateKey());
     openSheet(diyMode?'行程 DIY':'和游心聊聊','<section class="client-form yx-room yx-chat">'+
@@ -106,6 +107,7 @@ const YouXin = (() => {
         f.elements.consent.closest('label').hidden=visitor();
         thread.setAttribute('aria-busy',String(busy));room.dataset.busy=String(busy);status.classList.toggle('ui-busy',busy||consentBusy);
         thread.querySelectorAll('[data-retry-turn]').forEach(b=>{b.disabled=busy||consentBusy;b.textContent=b.dataset.retryTurn===messages.at(-1)?.turnId?'重新回答':'再聊这句';});
+        thread.querySelectorAll('[data-service-accept],[data-service-decline]').forEach(b=>{b.disabled=busy||consentBusy;});
       }
       function applyConsentState(show=false){
         const state=consentStates.get(stateKey());if(!state)return;
@@ -142,7 +144,7 @@ const YouXin = (() => {
         const visible=window.AIJourney?AIJourney.visible(m.raw||m.text,m.partial===true):m.text;
         paintAnswer(view.node,visible);view.node.hidden=!visible;
         if(!m.partial&&!visible&&!m.proposal&&!window.AIJourneyModel?.hasProtocol(m.raw||m.text))line(view.body,'这次没有收到可读的答复，可以重新问我。','yx-message-note','warning');
-        if(!m.partial&&window.AIJourney)AIJourney.decorate(view.body,m,{alive,exit:leaveRoom,back:()=>open(),reply:suggest,changed:()=>{if(following)follow();}});
+        if(!m.partial&&window.AIJourney)AIJourney.decorate(view.body,m,{alive,exit:leaveRoom,back:()=>open(),reply:suggest,request:requestService,changed:()=>{if(following)follow();}});
         if(m.partial)line(view.body,m.status==='stopped'?(visible?'已停止，已生成的内容保留在这里。':'已停止，可以修改问题后再试。'):visible?'连接中断，以上是已收到的部分。':'还没有收到回答，可以重试。','yx-message-note',m.status==='stopped'?'neutral':'error');
         const actions=document.createElement('div');actions.className='yx-links';
         if(applyTravel&&m.forTravel===travelRevision&&!m.partial&&visible)actions.append(button('采用到 DIY 草稿',()=>{const apply=applyTravel;applyTravel=null;returnTo=null;leaveRoom();apply(visible);}));
@@ -188,7 +190,7 @@ const YouXin = (() => {
         }
       };
       h.querySelector('[data-settings]').onclick=()=>{if(direct()||Client.signed)settings();else{leaveRoom();Client.account();}};
-      h.querySelector('[data-history]').onclick=()=>{if(direct())localHistory();else if(Client.signed)history();else{leaveRoom();Client.account();}};
+      h.querySelector('[data-history]').onclick=()=>{selectedBookId='';if(direct())localHistory();else if(Client.signed)history();else{leaveRoom();Client.account();}};
       notice(!visitor()&&!direct()&&!Client.signed?'连接个人账号后，就能接着聊。':'',!Client.signed?'warning':'info');
       applyConsentState();
       if(direct()&&!visitor()){
@@ -242,14 +244,14 @@ const YouXin = (() => {
           if(permission&&!consentStates.has(stateKey())){consentStates.set(stateKey(),{...permission});if(oldKey.endsWith(':new'))consentStates.delete(oldKey);}if(refreshConsent)refreshConsent.key=stateKey();
           const lookup=/帮我找|找回|我以前录|找上次|退款|订单状态/.test(message),stream=consent&&(!lookup||device);let resultMessage;
           if(stream){
-            const prepared=window.AIJourney?await AIJourney.prepare(message,{device,force:diyMode,messages:before}):null;if(!current())return;
+            const prepared=window.AIJourney?await AIJourney.prepare(message,{device,force:diyMode,messages:before,session:stateKey(),turnId,bookId:selectedBookId}):null;if(!current())return;
             if(prepared)notice(prepared.dialogue?.active_plan_incomplete?prepared.notice:'正在思考…',prepared.dialogue?.active_plan_incomplete?'warning':'progress');
             const history=prepared?.history||before.filter(m=>!m.partial&&!m.contextual&&!m.demo).slice(-12).map(m=>({role:m.role,text:m.text}));
             const result=device?await Client.deviceModel('generate',{message:requestMessage,consent,history,...(prepared?.request||{})},requestId):await Client.aiStream({conversation_id:conversation,message:requestMessage,...(prepared?.request||{})},requestId);
             if(!current())return;
             if(result.finish_reason&&result.finish_reason!=='stop')throw Error('这次答复没有完整生成，可以缩小范围再试');
             resultMessage={raw:received,text:window.AIJourney?AIJourney.visible(received):received,contextual:result.used_journey_context,proposal:window.AIJourney?AIJourney.complete(received,prepared,result):null};
-            const proposal=resultMessage.proposal,hasCard=proposal&&(proposal.journey||proposal.cards?.length||proposal.question||proposal.followups?.length||proposal.invalid||proposal.omitted);
+            const proposal=resultMessage.proposal,hasCard=proposal&&(proposal.journey||proposal.cards?.length||proposal.serviceSuggestion||proposal.question||proposal.followups?.length||proposal.invalid||proposal.omitted);
             if(!resultMessage.text.trim()&&!hasCard)throw Error('这次没有收到可读的答复');
             notice(proposal?.invalid?'这次卡片没整理完整，可以重新整理。':'游心AI 已回复'+(result.used_journey_context?' · 已参考授权行程':''),proposal?.invalid?'warning':'success');
           }else{notice('正在查找你授权的资料…','progress');const r=await api('POST','/ai/dialogue',{conversation_id:conversation,message});if(!current())return;resultMessage={text:r.answer,sources:r.sources};notice(r.model_used?'已结合在线模型整理。':'已根据资料与本地规则整理。','success');}
@@ -258,7 +260,15 @@ const YouXin = (() => {
         }catch(e){if(current())interrupted('failed',e.message);}
         finally{if(current()){active=null;busy=false;heldInputHeight=0;fitInput();syncInput();remember();}}
       }
+      async function requestService(message){
+        if(!alive()||busy||consentBusy||voice?.busy)return;
+        // Only the explicit “请游心安排 / 参考示例安排” action calls this path.
+        // It authorizes this request through the same consent update as the checkbox.
+        if(!consent){f.elements.consent.checked=true;await f.elements.consent.onchange();}
+        if(alive()&&consent)requestTurn(message,{keepDraft:true});
+      }
       f.onsubmit=event=>{event.preventDefault();requestTurn(input.value);};halt.onclick=()=>stop();
+      if(options.submit===true&&options.prefill)queueMicrotask(()=>requestService(options.prefill));
     },{kind:'companion',onClose:leaveRoom,...(returnTo?{back:()=>{leaveRoom();const back=returnTo;returnTo=null;back();}}:{})});
   }
   function chooseJournal(){

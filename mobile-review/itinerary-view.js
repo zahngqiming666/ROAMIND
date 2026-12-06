@@ -22,7 +22,7 @@ window.ItineraryView=(()=>{
   const root=document.createElement('section');root.className='it-plan';root.dataset.itineraryView=id;root.setAttribute('aria-label','我的行程安排');holder.replaceChildren(root);
   const original=ItineraryModel.read(getBook());
   let selected=original.days[0]?.id||'',pending=original.entries.length>0&&original.entries.every(e=>!e.dayId);
-  let railPos=0,panePos=0,activeForm=null;
+  let railPos=0,panePos=0,activeForm=null,renderedIndex=0;
   const getPlan=()=>ItineraryModel.read(getBook());
   const productImage=()=>{
    const refs=new Set((getBook().routes||[]).map(r=>r.id));
@@ -46,12 +46,13 @@ window.ItineraryView=(()=>{
    const book=getBook(),plan=getPlan();
    if(!plan.days.some(d=>d.id===selected))selected=plan.days[0]?.id||'';
    const index=plan.days.findIndex(d=>d.id===selected),day=plan.days[index],list=byDay(plan,pending?'':selected);
+   renderedIndex=index;
    const date=ItineraryModel.dateFor(book.startDate,index),unscheduled=byDay(plan,'').length;
    const rail=plan.days.map((d,i)=>{const exact=ItineraryModel.dateFor(book.startDate,i);
     return '<button type="button" data-it-day="'+escape(d.id)+'" aria-current="'+(selected===d.id)+'" aria-label="'+escape(dayNumber(i)+(d.title?' '+d.title:'')+(exact?' '+exact:''))+'"><b>'+dayNumber(i)+'</b>'+(exact?'<small>'+escape(exact.slice(5).replace('-','.'))+'</small>':'')+'</button>';
    }).join('');
    const label=pending?'待安排行程':day?.title||dayNumber(Math.max(0,index));
-   root.innerHTML='<header class="it-nav"><button type="button" data-it-back aria-label="返回">'+icon('back')+'<span>返回</span></button><strong>行程安排</strong><span class="it-nav-end">'+(actions.share?'<button type="button" data-it-share>'+icon('share')+'分享</button>':'')+'</span></header>'+
+   root.innerHTML='<header class="it-nav"><button type="button" data-it-back aria-label="返回">'+icon('back')+'<span>返回</span></button><strong>行程安排</strong><span class="it-nav-end">'+(actions.share?'<button type="button" data-it-share>'+icon('share')+'分享行程</button>':'')+'</span></header>'+
     '<section class="it-hero">'+(heroImage?'<img class="it-landscape" alt="">':'')+'<div class="it-hero-type">'+(book.destinations?.length?'<p class="it-destinations">'+icon('pin')+'<span>'+escape(book.destinations.join(' → '))+'</span></p>':'')+'<h1><button type="button" class="it-title-open" data-it-title aria-label="查看和编辑行程：'+escape(book.title)+'"><span>'+escape(book.title)+'</span>'+icon('pen')+'</button></h1>'+
     '<button type="button" data-it-meta aria-label="编辑行程名称和出发日期">'+icon('calendar')+'<span>'+escape(book.startDate?book.startDate.replaceAll('-','.')+' 出发':'设置出发日')+'</span>'+icon('pen')+'</button></div></section>'+
     '<nav class="it-tabs" aria-label="安排行程"><button type="button" data-it-tab="days" aria-pressed="'+(!pending)+'">每日安排</button><button type="button" data-it-tab="pending" aria-pressed="'+pending+'">待安排'+(unscheduled?'<span>'+unscheduled+'</span>':'')+'</button>'+
@@ -60,12 +61,16 @@ window.ItineraryView=(()=>{
     '<section class="it-pane" tabindex="-1"><header class="it-section-head"><div><p>'+escape(pending?'待分配日期':(day?.title?dayNumber(index)+' · ':'')+(date?date.replaceAll('-','.'):'日期待定'))+'</p><h2>'+escape(label)+'</h2></div>'+
     ((!pending&&day)?'<button type="button" class="it-day-edit" data-it-edit-day aria-label="编辑当天">'+icon('pen')+'</button>':'')+'</header>'+
     (list.length?'<ol class="it-timeline">'+list.map(e=>card(book,e)).join('')+'</ol>':'<div class="it-empty"><b>'+escape(pending?'没有待安排的项目':'这一天还没有安排')+'</b><button type="button" data-it-empty-action>'+escape(!pending&&unscheduled?'从待安排中选择':'添加安排')+icon('next')+'</button></div>')+
+    '<div class="it-inline-services" data-it-suggestions hidden></div>'+
     (actions.journal?'<button type="button" class="it-journal" data-it-design>游心排版手账</button><button class="it-journal" type="button" data-it-journal>'+ (actions.makeJournal?'将行程整理成手账':'查看旅行手账') +icon('next')+'</button>':'')+'</section></div>';
    if(heroImage)root.querySelector('.it-landscape').src=heroImage;
    const pane=root.querySelector('.it-pane'),strip=root.querySelector('.it-days');
    if(restore)pane.scrollTop=panePos;else panePos=0;
    if(strip){strip.scrollTop=railPos;strip.onscroll=()=>{railPos=strip.scrollTop}}
    pane.onscroll=()=>{panePos=pane.scrollTop};
+   const suggestions=root.querySelector('[data-it-suggestions]');
+   const beforeSuggestion=JourneyBooks.planVersion?.(id)||JSON.stringify(book);
+   window.AIJourney?.suggestForItinerary(suggestions,book,{dayIndex:pending?null:index,alive:()=>holder.contains(root)&&root.contains(suggestions),back:async()=>{await closeSheet();if(!holder.contains(root))return;const current=JourneyBooks.planVersion?.(id)||JSON.stringify(getBook());if(current!==beforeSuggestion){const latest=getPlan();if(!latest.days.some(d=>d.id===selected))selected=latest.days[index]?.id||latest.days[0]?.id||'';render(true);}}});
    // A horizontal swipe changes day. Vertical scrolling stays native, including
    // when the gesture starts on the card that opens the entry editor.
    if(!pending && plan.days.length>1){
@@ -202,12 +207,12 @@ window.ItineraryView=(()=>{
    else if(control==='add-entry')editEntry(null,plan.days.some(day=>day.id===itemId)?itemId:'');
    return true;
   }
-  active={id,root,beginEdit};
+  active={id,root,beginEdit,refresh:()=>{const latest=getPlan();if(!latest.days.some(d=>d.id===selected))selected=latest.days[renderedIndex]?.id||latest.days[0]?.id||'';render(true);}};
   root.onclick=ev=>{
    const b=ev.target.closest('button');if(!b||!root.contains(b))return;
    if(b.hasAttribute('data-it-back')){actions.back?.();return}
    if(b.hasAttribute('data-it-reminders')){requireSignedIn(()=>RoamindReminders.open({journeyId:id}),{v:1,action:'reminders',id});return}
-   if(b.hasAttribute('data-it-share')){actions.share?.(id);return}
+   if(b.hasAttribute('data-it-share')){if(window.RoamindShare)RoamindShare.open({kind:'journey',id,back:()=>closeSheet()});else actions.share?.(id);return}
    if(b.hasAttribute('data-it-design')){JourneyBooks.designJournal(id,()=>actions.journal(id));return}
    if(b.hasAttribute('data-it-journal')){if(window.RoamindAccount&&!RoamindAccount.authenticated&&actions.makeJournal)requireSignedIn(()=>actions.journal?.(id),{v:1,action:'design-book',id});else actions.journal?.(id);return}
    if(b.hasAttribute('data-it-meta')||b.hasAttribute('data-it-title')){beginEdit('meta');return}
@@ -221,5 +226,5 @@ window.ItineraryView=(()=>{
   };
   render();
  }
- return {mount,resumeIntent:value=>active?.root.isConnected&&active.id===value.id?active.beginEdit(value.control||'meta',value.itemId):false};
+ return {mount,refresh:id=>{if(!active?.root.isConnected||active.id!==id)return false;active.refresh();return true;},resumeIntent:value=>active?.root.isConnected&&active.id===value.id?active.beginEdit(value.control||'meta',value.itemId):false};
 })();

@@ -2,12 +2,13 @@ import {mkdir, copyFile, readFile, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {generateUIColors} from '../scripts/generate-ui-colors.mjs';
+import {folioAssetsScript} from '../mobile-review/folio-assets.mjs';
 
 const source = fileURLToPath(new URL('../mobile-review/', import.meta.url));
 const adapters = fileURLToPath(new URL('client/', import.meta.url));
 const read = async name => (await readFile(path.join(source,name),'utf8')).replace(/\r\n/g,'\n');
-const css = 'foundation/lite ui-affordances foundation/book-art foundation/shell foundation/tasks foundation/compose frame flows xy memory market book service tour navigation cinema capture spread home-place memory-stock reading-room book-workbench place-picker storage-settings journey-share tour-options safe-frame service-entry folio-receiver cover-picker ui-colors theme itinerary-view plan-index modern-forms moment-actions account travel-cart share-center recorder ai-journey date-time-picker fonts/typography'.split(' ');
-const components = 'ui-affordances foundation/book-art tasks compose trip-demo app memory-stock portrait-note cinema recorder memory field-paint journal-player itinerary-model travel-transfer journal-studio journal-editor book ../miniprogram/utils/assistant-reply ai-journey-model ai-journey moment-actions spread place-picker service tour-catalog tour-options tour market search storage-settings cover-picker reading-room journey-share folio-receiver itinerary-view plan-index account travel-cart-model travel-cart share-center reminders shell date-time-picker'.split(' ');
+const css = 'foundation/lite ui-affordances foundation/book-art foundation/shell foundation/tasks foundation/compose frame flows xy memory market book service tour navigation cinema capture spread home-place memory-stock page-turn reading-room book-workbench place-picker storage-settings journey-share tour-options safe-frame service-entry folio-receiver cover-picker ui-colors theme itinerary-view plan-index modern-forms moment-actions account travel-cart share-center recorder ai-journey date-time-picker fonts/typography'.split(' ');
+const components = 'ui-affordances foundation/book-art tasks compose trip-demo app memory-stock portrait-note cinema recorder memory field-paint journal-player itinerary-model travel-transfer journal-studio journal-editor book ../miniprogram/utils/assistant-reply ai-journey-model ai-service-suggestions ai-journey moment-actions spread place-picker service tour-catalog tour-options tour market search storage-settings cover-picker vendor/page-flip-2.0.7 page-turn reading-room journey-share folio-receiver folio-standalone itinerary-view plan-index account travel-cart-model travel-cart share-cards share-center reminders shell date-time-picker'.split(' ');
 
 function replace(text,start,end,value){
   const a=text.indexOf(start),b=text.indexOf(end,a+start.length);
@@ -90,7 +91,7 @@ export async function stageClient(dir){
   await writeFile(path.join(dest,'ai-persona.txt'),persona,'utf8');
   const prompts=await read('../miniprogram/utils/youxin-start.js');
   const js=[await read('../miniprogram/utils/journal-design.js'),await read('../miniprogram/utils/travel-discovery.js'),'const YouXinData=(()=>{const module={exports:{}};'+prompts+';return module.exports})();',await readFile(path.join(adapters,'youxin-voice.js'),'utf8'),await readFile(path.join(adapters,'youxin.js'),'utf8'),await readFile(path.join(adapters,'client.js'),'utf8')];
-  for(const name of components)js.push(await appComponent(name,await read(name+'.js')));
+  for(const name of components){if(name==='folio-standalone')js.push(folioAssetsScript());js.push(await appComponent(name,await read(name+'.js')));}
   js.push(await read('../miniprogram/field/folio-session.js'),await readFile(path.join(adapters,'folio-room.js'),'utf8'),await readFile(path.join(adapters,'publication.js'),'utf8'),'Client.ready();');
   const code=js.join('\n');
   new Function(code);

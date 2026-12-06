@@ -107,3 +107,25 @@ html[data-wx-folio=open] #liteApp,html[data-wx-folio=open] .rv-launch,html[data-
 .wxf-head .wxf-context{min-width:0;text-align:right;overflow-wrap:anywhere}
 #wxfReader .wxf-return{display:grid;place-items:center;width:44px;height:44px;border:1px solid #9fa88966;border-radius:50%;background:#e2d5ad09}
 .wxf-return .wxf-arrow{width:9px;height:9px;margin-left:4px}
+
+/* The recipient can switch presentation without changing the selected folio. */
+.wxf-reading{grid-template-rows:auto minmax(0,1fr) auto}
+.wxf-reading-modes{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:8px 18px 3px;padding:3px;border:1px solid #c5ad7a40;border-radius:14px;background:#12261c99}
+#wxfReader .wxf-reading-modes button{min-height:44px;border:0;border-radius:10px;padding:8px 10px;background:transparent;color:#c4cbb9;font-size:13px;line-height:1.4}
+#wxfReader .wxf-reading-modes button[aria-pressed=true]{background:#ead6b4;color:#233b2b;font-weight:600;box-shadow:0 2px 5px #07150e33}
+.wxf-reading[data-mode=book] .wxf-track{overflow-x:hidden;scroll-snap-type:none;touch-action:pan-y}
+.wxf-reading[data-mode=book] .wxf-slide{container-type:size;overflow:hidden;justify-content:center;padding:12px 18px 16px}
+.wxf-reading[data-mode=book] .wxf-leaf,.wxf-reading[data-mode=book] .wxf-slide .is-cover{width:min(calc(100cqw - 38px),calc((100cqh - 30px)*.8),465px);max-width:100%}
+.wxf-reading[data-mode=book] .wxf-slide:has(audio) .wxf-leaf{width:min(calc(100cqw - 38px),calc((100cqh - 88px)*.8),465px)}
+.wxf-reading[data-mode=book] .wxf-slide .wxf-sound{width:min(calc(100cqw - 38px),335px);max-width:100%;min-height:46px}
+#wxfReader .wxf-reading[data-mode=book] .wxf-unseal{inset:auto 0 0;min-height:50px;padding-top:12px}
+.wxf-offline-foot{padding-block:8px calc(8px + env(safe-area-inset-bottom,0px))}
+.wxf-offline-foot .wxf-feedback{margin:0}
+.wxf-credit[role=button]{cursor:pointer;display:inline-flex;align-items:center;min-height:24px}
+#wxfReader .wxf-offline-credits{width:min(calc(100% - 28px),600px);max-height:80dvh;overflow:auto;margin:auto;padding:22px;color:#efe7d4;border:1px solid #9fa88966;border-radius:18px;background:#1b3328;font:14px/1.8 var(--serif)}
+.wxf-offline-credits::backdrop{background:#06120bd9}
+.wxf-offline-credits form{position:sticky;top:0;float:right;margin:0}
+#wxfReader .wxf-offline-credits button{width:44px;height:44px;border:1px solid #9fa88966;border-radius:50%;background:#203d30;color:#efe7d4;font-size:24px}
+.wxf-offline-credits h2{font-size:20px;margin:0 50px 20px 0}.wxf-offline-credits p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+@media(max-height:560px){.wxf-reading-modes{margin-block:4px 1px}.wxf-title p{font-size:10px}.wxf-title h1{-webkit-line-clamp:1}.wxf-head .wxf-context{font-size:10px}.wxf-pager b{font-size:12px}.wxf-foot{padding-block:6px}.wxf-reading[data-mode=book] .wxf-slide{padding-block:6px}.wxf-reading[data-mode=book] .wxf-leaf{width:min(calc(100cqw - 38px),calc((100cqh - 14px)*.8),465px)}}
+@media(prefers-reduced-motion:reduce){#wxfReader *{scroll-behavior:auto!important}}

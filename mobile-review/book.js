@@ -586,10 +586,10 @@ window.XYBook = (() => {
       swipe(h.querySelector('.jr-cover-tile'),delta=>{const books=journals(),i=books.findIndex(x=>x.id===b.id),to=books[i+delta];if(to){s.goto('shelf',to.id,true);}});
     }else{
       const n=b.pages.length;const i=Math.min(Math.max(0,pagePositions.get(b.id)||0),Math.max(0,n-1));const pg=b.pages[i];
-      h.innerHTML='<nav class="jr-toolbar rm-bookbar">'+action('shelf','‹ 书架')+action('cover','编辑封面')+(s.route?'<button data-jr="route" data-ref-route>路线手记</button>':'')+'</nav>'+
+      h.innerHTML='<nav class="jr-toolbar rm-bookbar">'+action('shelf','‹ 书架')+action('cover','编辑封面')+(s.route?'<button data-jr="route" data-ref-route>路线手记</button>':'')+action('share-book','分享手账','jr-sharebook')+'</nav>'+
         (pg?'<div class="jr-page-wrap" tabindex="0" aria-label="手账内页，可左右翻页">'+previewCanvas([pg.title,pg.text,pg.place].filter(Boolean).join('。'))+'</div><div class="jr-pager"><button data-jr="prev" aria-label="上一页" '+(!i?'disabled':'')+'>‹</button><span><b>'+String(i+1).padStart(2,'0')+'</b> / '+String(n).padStart(2,'0')+'</span><button data-jr="next" aria-label="下一页" '+(i>=n-1?'disabled':'')+'>›</button>'+action('spread','摊开两页')+'</div>':'<div class="jr-empty"><h2>第一张书页</h2><p>选一个回忆片刻，或写一页新的旅行短笺。</p></div>')+
         '<div class="jr-actions">'+(pg?action('editpage',icon('edit')+' 编辑本页','jr-solid'):'')+action('add',icon('plus')+' 添加书页',pg?'':'jr-solid')+'</div>'+
-        '<div class="jr-tail">'+action('journey-plan','行程与分享')+action('summary','纪念卡与成书 '+icon('eye'))+action('recorder','录音机外观')+(pg?.momentId?action('source','查看原片刻'):'')+'</div>'+
+        '<div class="jr-tail">'+action('journey-plan','行程安排')+action('summary','纪念卡与成书 '+icon('eye'))+action('recorder','录音机外观')+(pg?.momentId?action('source','查看原片刻'):'')+'</div>'+
         (undoAppend?.bookId===b.id?'<div class="jr-toastrow">已将片刻另起一页。'+action('undo','撤销入册')+'</div>':'');
       if(pg&&!window.ReadingRoom){
         const host=h.querySelector('.jr-page-wrap'),canvas=host.querySelector('canvas');
@@ -607,7 +607,8 @@ window.XYBook = (() => {
       if(a==='editpage')editPage(b,pagePositions.get(b.id)||0);
       if(a==='add')pickSource(b);
       if(a==='summary')showSummary(b);
-      if(a==='journey-plan')userAction({action:'share-book',id:b.id},()=>JourneyShare.show(b.id));
+      if(a==='share-book')RoamindShare.open({kind:'book',id:b.id,back:()=>closeSheet()});
+      if(a==='journey-plan')enterPlan(b.id);
       if(a==='recorder')recorderSettings(b.id);
       if(a==='undo')undo(b);
     };
@@ -862,13 +863,15 @@ window.XYBook = (() => {
   async function drawSummary(canvas,b,resolution=960){
     const token={};paints.set(canvas,token);
     const t=themeFor(b),page=selectedLeaf(b),sheet=document.createElement('canvas');
-    const [stock]=await Promise.all([imageOf(mediaArt['field-plain']),document.fonts.load('22px '+handFamily,b.title+(b.summary||'')+(b.place||'')).catch(()=>{})]);
+    const [stock,brand]=await Promise.all([imageOf(mediaArt['field-plain']),imageOf(mediaArt['brand-mark']||mediaArt.brandMark||mediaArt.brand),document.fonts.load('22px '+handFamily,b.title+(b.summary||'')+(b.place||'')).catch(()=>{})]);
     await paint(sheet,b,page,Math.max(0,b.pages.findIndex(p=>p.id===page?.id)),page?'page':'cover',resolution);
     if(paints.get(canvas)!==token)return;
     canvas.width=resolution;canvas.height=Math.round(resolution*1.5);
     const c=canvas.getContext('2d');c.scale(resolution/384,resolution/384);c.fillStyle='#f4efdf';c.fillRect(0,0,384,576);
     if(stock){c.globalAlpha=.84;c.drawImage(stock,0,0,384,576);c.globalAlpha=1;}
-    c.fillStyle='#4d574b';c.font='12px '+handFamily;c.fillText(b.title,17,20);font(c,8,{latin:true});c.textAlign='right';c.fillText('R O A M I N D',366,18);c.textAlign='start';
+    c.fillStyle='#4d574b';c.font='12px '+handFamily;c.fillText(b.title,17,20,brand?244:270);
+    if(brand){const scale=Math.min(22/brand.naturalWidth,22/brand.naturalHeight),w=brand.naturalWidth*scale,h=brand.naturalHeight*scale;c.drawImage(brand,273+(22-w)/2,3+(22-h)/2,w,h);}
+    font(c,8,{latin:true});c.textAlign='right';c.fillText('R O A M I N D',366,18);c.textAlign='start';
     c.save();c.translate(192,238);c.rotate(-.012);c.shadowColor='#46331e48';c.shadowBlur=6;c.shadowOffsetX=2;c.shadowOffsetY=4;c.drawImage(sheet,-167,-209,334,418);c.restore();
     const note=b.summary?.trim();c.fillStyle=t.ink;c.font='23px '+handFamily;
     if(note)rows(c,wrapped(c,note,337,3),20,484,25);

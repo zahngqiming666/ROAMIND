@@ -32,3 +32,11 @@ test('calendar export folds UTF-8 safely, escapes event injection and preserves 
  assert.ok(ics.split('\r\n').every(line=>new TextEncoder().encode(line).length<=75));assert.ok(ics.replace(/\r\n /g,'').includes('\\nEND:VEVENT\\nBEGIN:VEVENT'));
  assert.throws(()=>T.calendar([],'空'));assert.throws(()=>T.calendar([{title:'无时间'}],'空'));
 });
+
+test('batch handoff keeps all selected tasks in one bounded envelope and excludes unrelated fields',()=>{
+ const tasks=[['乘车到沙溪','08:30','2030-05-10'],['古桥散步','16:10','2030-05-10'],['乘车到沙溪','09:00','2030-05-11']].map(([title,time,date])=>({...T.reminder({entry:{title,place:'沙溪',note:'按自己的节奏走；带水\n到后联系。'},date,time,journeyTitle:'大理到沙溪',lead:30,duration:60}),uid:'private-id',privateNotes:'PRIVATE_CANARY'}));
+ const text=T.taskBatchText(tasks);assert.match(text,/^bangtask:v2:[A-Za-z0-9_-]+$/);
+ const payload=T.decode(text.slice(12));assert.equal(payload.v,2);assert.equal(payload.items.length,3);assert.deepEqual(Array.from(payload.items,t=>t.title),tasks.map(t=>t.title));assert.deepEqual(Array.from(payload.items,t=>t.due),tasks.map(t=>t.due));assert.equal(payload.items[1].notes,tasks[1].notes);assert.equal(payload.items[2].tripDay,'2030-05-11');assert.doesNotMatch(JSON.stringify(payload),/PRIVATE_CANARY|privateNotes|private-id/);
+ assert.throws(()=>T.taskBatchText([]));assert.throws(()=>T.taskBatchText(Array.from({length:51},()=>tasks[0])));assert.throws(()=>T.taskBatchText([tasks[0],{...tasks[1],due:NaN}]));assert.throws(()=>T.taskBatchText(Array.from({length:20},()=>({...tasks[0],notes:'风'.repeat(3000)}))));
+ assert.equal(T.decode(T.taskText(tasks[0]).slice(12)).uid,undefined);
+});
