@@ -506,6 +506,7 @@ lt('homePlace').onclick=()=>{
 window.PlacePicker?.subscribe('memory',()=>{paintHomePlace();if(area==='memory'&&tab==='latest')content()});
 window.PlacePicker?.subscribe('service',paintHomePlace);paintHomePlace();
 lt('ltBrand').src=mediaArt.brand;
+lt('ltAIIcon').src=mediaArt.ai;
 for(const [v,key] of Object.entries({ltgrain:'grain',ltforest:'bg','xy-book-stock':'book-stock','ref-bg':'bg','ref-grain':'grain','ref-paper':'paper','ref-key':'brass-key','ref-rim':'film-edge','ref-tray':'dock-body','ref-ai':'ai'}))
  document.documentElement.style.setProperty('--'+v,'url("'+mediaArt[key]+'")');
 const firstSection=sectionAtLocation();

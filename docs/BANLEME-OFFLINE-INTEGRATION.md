@@ -1,88 +1,89 @@
-# 游心到办了么：现有离线分享协议核对
+# 游心到办了么：单项与批量行程通信
 
-核对基线：`zahngqiming666/BAN-Leme` 的 `main` 提交 `e364b7308b99955f53d6c7d7c04e404bee3bcbf9`（3.7 / 371）。本记录来自源码只读检查；没有修改 BAN-Leme，也没有声称完成跨应用真机验收。
+## 本轮修复的缺口
 
-## 已有入口与确认边界
+核对基线为办了么 main `8ab3754278e2fd980af1fa3190ff62221ccfd6f6`（3.8 / 380）。办了么已经有多事项核对、选择和确认保存的界面，但其 `TaskShareCodec.decode` 原先只取第一个 `bangtask:v1:` token，`OfficeViewModel.receiveText` 也只把一个草稿交给核对页。把多条单项码拼接或改成 `ACTION_SEND_MULTIPLE` 都不能保证完整接收。
 
-公开入口是 `com.banleme.app.MainActivity`，Manifest 声明了 `ACTION_SEND`、`ACTION_SEND_MULTIPLE`、`ACTION_PROCESS_TEXT`，支持 `text/plain`。没有声明用于此功能的 `ACTION_VIEW` / URI scheme，不能发明 deeplink。
+游心 2.1.8 增加一次发送所选安排的入口，并使用明确的 v2 批量包。办了么配套 3.8.1 / 381 接收补丁将整批已校验的候选交给原有核对页，保留原来的用户选择、取消和确认保存事务。没有改变提醒权限、通知调度或数据库。
 
-游心应发送 `Intent.ACTION_SEND`，MIME 为 `text/plain`，把说明文字和一个克隆码放入 `Intent.EXTRA_TEXT`，可用 `EXTRA_SUBJECT` 提供说明标题。只有用户主动选定的单项日程被发送。接收链为：`IncomingShareDecoder.decode` → `OfficeViewModel.receiveExternal` → `receiveText` → `TaskShareCodec.decode` → 核对确认页。
+接收补丁在独立源码中构建和验证，不混入另一工作树的改动，也不自动合入 main。实际发布状态与验证结果见本次交付记录。
 
-这条路径在解析克隆码后直接返回，不调用模型。办了么要求用户核对时间、提醒方式、目标空间并确认后才写入日程。发送端启动目标 Activity 只表示打开了接收入口，没有成功回执可证明用户已保存或提醒已调度；按钮反馈应为“已打开办了么，请核对后保存”。通知、精确闹钟等系统授权仍由办了么按其原流程处理。
+## 一次发送，集中确认
 
-## 编码
+用户在游心的“行程提醒”中按天或逐项选择安排，可以修改出发日、每项时间、提前量和默认时长，然后点击“发送到办了么”。未安排到具体日期的项目不能被选中；任一所选时间无效或已经过去时，整次发送停止，用户可以修改或取消选中。
 
-格式为 `bangtask:v1:` 加 UTF-8 JSON 的 **Base64URL，无填充**。字符集为 `A–Z a–z 0–9 _ -`，不能使用普通 Base64 的 `+`、`/` 或 `=`。
+游心用 `Intent.ACTION_SEND`、`text/plain` 和 `Intent.EXTRA_TEXT` 向用户选择的已安装包发送一个完整 token。公开接收链为：
 
-```js
-// Android 可使用 java.util.Base64.getUrlEncoder().withoutPadding()。
-const payload = {
-  v: 1,
-  title: '洱海东岸散步',
-  due: epochMilliseconds, // 从已明确的日期、时间和时区计算
-  durationMinutes: 90,
-  notes: '来自游心 · 用户已选择的这项日程',
-  location: '用户确认的集合地点',
-  city: '大理',
-  priority: 0,
-  tone: 'DEFAULT',
-  lead: 15,
-  repeatMode: 'NONE',
-  repeatUnit: 'WEEK',
-  repeatEvery: 1,
-  repeatZone: 'Asia/Shanghai'
-};
+`IncomingShareDecoder.decode → OfficeViewModel.receiveExternal → receiveText → TaskShareCodec.decodeMany → showReview → 用户集中核对与确认`
+
+这条结构化分享链路不调用模型。打开办了么仅表示接收入口已打开；它不是保存成功回执。游心的反馈始终提示用户在办了么核对后确认，不自动重发，不声称事项已保存或提醒已调度。
+
+## 格式和边界
+
+单项继续使用 `bangtask:v1:`，批量使用 `bangtask:v2:`。后面均为 UTF-8 JSON 的 Base64URL，发送端不使用填充字符。
+
+```json
+{
+  "v": 2,
+  "items": [
+    {
+      "v": 1,
+      "title": "出发去沙溪",
+      "due": 1904603400000,
+      "durationMinutes": 60,
+      "notes": "大理到沙溪\n带水，到后联系",
+      "location": "大理站",
+      "lead": 30,
+      "priority": 1,
+      "tripKind": "OUT_OF_TOWN",
+      "tripDay": "2030-05-10"
+    }
+  ]
+}
 ```
 
-`TaskShareCodec.decode` 仅取输入中**第一个**匹配的 token，当前协议没有批量导入。多个 token 拼进一次分享仍只处理第一项，因此本轮使用“选择一项 → 打开办了么 → 用户确认”的现有能力。`ACTION_SEND_MULTIPLE` 也不能把这个单项 codec 变成批量协议。
+示例中的时间戳必须由对应日期、时刻和时区计算；业务代码使用 `YYYY-MM-DDTHH:mm:00+08:00`，不依赖宿主隐式时区。接收端按自己的时区展示同一个绝对时间点。
 
-## 已核实约束
-
-| 字段 | 接收端规则 |
+| 项目 | 约束 |
 |---|---|
-| 完整输入 | 不超过 50,000 个 UTF-16 code unit |
-| 编码部分 | 8–24,000 个 Base64URL 字符；解码后不超过 18,000 bytes |
-| `v` | 必须为 `1` |
-| `title` | trim 后非空，最多 120 个 UTF-16 code unit；发送端也应先校验，不能悄悄截断用户标题 |
-| `due` | 毫秒时间戳，范围 `1..4102444800000`；或显式 `null` |
-| `durationMinutes` | 正整数，只能与非空 `due` 一起使用 |
-| `notes` | 最多 3,000 个 UTF-16 code unit |
-| `location` / `city` | 最多 200 / 100 个 UTF-16 code unit |
-| `contact` / `next` | 各最多 200 个 UTF-16 code unit；本轮无需发送联系人 |
-| `priority` | `0..2` |
-| `lead` | `null` 或 `0..43200` 分钟；只发送用户选择的提前量 |
-| `tripKind` | 可省略，或 `LOCAL` / `OUT_OF_TOWN` |
-| `tripDay` | ISO 日期；仅允许在 `tripKind` 非空且 `due` 非空时提供 |
-| `deadlineDate` | ISO 日期；有 `due` 时必须为空或省略 |
-| `calendarDay` | ISO 日期；只能在 `due` 为空时提供 |
-| `repeatMode` | `NONE` / `FIXED` / `AFTER_COMPLETION`；后两者要求有 `due` |
-| `repeatUnit` / `repeatEvery` | `DAY` / `WEEK` / `MONTH` / `YEAR`；间隔 `1..365` |
-| `repeatZone` / `advanceZone` | 空或合法 `ZoneId`，最多 80 字符 |
-| `advanceDays` | `null` 或严格整数 `1..365`，并且需要日期锚点 |
-| `advanceHour` / `advanceMinute` | 严格整数 `0..23` / `0..59`，缺省为 `9` / `0` |
+| 批量数量 | 1 至 50 项，保留顺序；同名不同日期或时间不能被去重丢弃 |
+| v2 解码字节 | 最多 36,000 bytes |
+| v2 编码长度 | 最多 48,000 Base64URL 字符 |
+| 接收输入 | 最多 50,000 个 UTF-16 code unit；只允许一个版本化 token |
+| v1 | 原有 24,000 编码字符 / 18,000 解码字节上限 |
+| 子项 | 复用 v1 字段校验；任意子项不合法时整批拒绝，不返回部分成功 |
+| 标题 | trim 后非空，最多 120 个 UTF-16 code unit；不截断标题 |
+| 时间 | 毫秒时间戳 `1..4102444800000`；游心只发送已明确的日期和时间 |
+| 时长 / 提前量 | 游心支持 1 至 10,080 分钟 / 0 至 43,200 分钟 |
+| 说明 / 地点 | 最多 3,000 / 200 个 UTF-16 code unit |
+| 字段范围 | 只发送提醒所需字段；不带私人对话、片刻、账号资料或本机记录 ID |
 
-### 时间与日期
+新接收器拒绝多个 v1/v2 token 混在同一次输入、损坏的 UTF-8、过大包、未知版本和非法子项。`decode` 这个旧单项 API 也不会默默取批量包的第一项。
 
-`due` 是绝对时间点，不是“本地时间字符串”或秒数。发送端用日程明确的时区（云南行程通常为 `Asia/Shanghai`）解析日历日期和 `HH:mm`，再转为 epoch milliseconds；不要依赖运行宿主或手机的隐式时区。接收端 `toDraft` 会把这个时间点按办了么当前 clock zone 展示，但不改变时间点。
+## 旧版兼容和包发现
 
-只有日期、没有确认时间的条目不能猜一个闹钟时间。可传 `due:null` 和 `calendarDay` 进入日期事项核对，或先让用户补齐时间再发送。`tripDay` 允许保留旅行日期与提醒锚点的区别，但不能同时错误填写非空 `deadlineDate` 与 `due`。
+接收端在 `application` 中声明整数元数据：
 
-相同标题、时间和日期的已有事项会显示重复提示，用户再次保存仍可能创建新事项；现有协议没有外部记录 ID 的幂等回执，发送端不要自动重发或声称自动去重。
+```xml
+<meta-data android:name="com.banleme.TASK_SHARE_VERSION" android:value="2" />
+```
 
-## 包查询
+游心通过 PackageManager 读取这个能力值。发送多项前，界面和原生桥都会再次检查它；没有 v2 能力的旧版不会收到一个可能漏项的批量包。选择一项时仍走 v1，可继续使用每项旁的“添加到办了么”。没有安装办了么时可复制提醒码，或保存包含全部所选安排的日历文件。
 
-`app/build.gradle.kts` 明确声明以下安装身份：
+支持的已知包名保持不变：`com.banleme.app`、`com.banleme.personal.circles`、`com.banleme.app.preview`。只向用户选定的已安装包发送，不发明没有声明的 deeplink。
 
-- 标准版：`com.banleme.app`
-- 圈子并装版：`com.banleme.personal.circles`
-- 预览版：`com.banleme.app.preview`
+## 验证范围
 
-游心可为这三个已知包增加 Android `<queries><package .../></queries>`，或声明 `SEND` + `text/plain` 查询。找到用户选择的已安装包后用 `setPackage` 限定发送；若均未安装，应说明并提供保留日程文件或系统分享入口。预览版是否可继续使用由目标应用自身决定，不能把“已安装”当成“接收成功”。
+- Node 测试覆盖批量封装、顺序、多日同名事项、字段白名单和大小限制。
+- 浏览器测试从可见行程入口选择多项，确认只调用一次发送、未定日期不发送、无效项目整批阻止、旧版单项兼容和未安装时复制。
+- `android/qa/reminder-transfer.mjs` 用真实 JS 发送器产生中英文、换行、标点和 emoji 数据，交给真实 Java 原生桥校验器编译运行；它不是 Android 运行时测试。
+- 配套办了么以这份真实发送数据运行原始 Kotlin 接收器及既有确认/取消流程测试，逐项核对标题、时间、说明、地点、时长、提前量和旅行日期。
+- 当前环境无 adb 设备，模拟器加速检查报告缺少 VMX/SVM。没有把 JVM 或模拟桥结果写成真机通信成功。
 
-## 核对来源
+最终计数、源码哈希、安装包版本与签名见 `docs/validation/DEMO-2.1.8.json` 及配套接收版本的验证记录。
 
-- [AndroidManifest.xml](https://github.com/zahngqiming666/BAN-Leme/blob/e364b7308b99955f53d6c7d7c04e404bee3bcbf9/app/src/main/AndroidManifest.xml)：MainActivity 的分享入口；提醒 receiver 为私有。
-- [TaskShareCodec.kt](https://github.com/zahngqiming666/BAN-Leme/blob/e364b7308b99955f53d6c7d7c04e404bee3bcbf9/app/src/main/java/com/banleme/app/domain/TaskShareCodec.kt)：v1 编解码、长度与时间约束、重复提示、单 token 限制。
-- [IncomingShareDecoder.kt](https://github.com/zahngqiming666/BAN-Leme/blob/e364b7308b99955f53d6c7d7c04e404bee3bcbf9/app/src/main/java/com/banleme/app/platform/IncomingShareDecoder.kt)：仅读取 Intent 中携带的内容。
-- [OfficeViewModel.kt](https://github.com/zahngqiming666/BAN-Leme/blob/e364b7308b99955f53d6c7d7c04e404bee3bcbf9/app/src/main/java/com/banleme/app/ui/OfficeViewModel.kt)：`receiveExternal`、`receiveText` 与 `confirmDrafts` 的离线核对和确认保存流程。
-- [app/build.gradle.kts](https://github.com/zahngqiming666/BAN-Leme/blob/e364b7308b99955f53d6c7d7c04e404bee3bcbf9/app/build.gradle.kts)：三种包名和当前版本。
+## 来源
+
+- [办了么基线 TaskShareCodec.kt](https://github.com/zahngqiming666/BAN-Leme/blob/8ab3754278e2fd980af1fa3190ff62221ccfd6f6/app/src/main/java/com/banleme/app/domain/TaskShareCodec.kt)
+- [办了么基线 OfficeViewModel.kt](https://github.com/zahngqiming666/BAN-Leme/blob/8ab3754278e2fd980af1fa3190ff62221ccfd6f6/app/src/main/java/com/banleme/app/ui/OfficeViewModel.kt)
+- [办了么基线 IncomingShareDecoder.kt](https://github.com/zahngqiming666/BAN-Leme/blob/8ab3754278e2fd980af1fa3190ff62221ccfd6f6/app/src/main/java/com/banleme/app/platform/IncomingShareDecoder.kt)

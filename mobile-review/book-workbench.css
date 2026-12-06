@@ -166,3 +166,6 @@
 .jr-full-scroll canvas{display:block;height:auto;max-width:none!important;box-shadow:2px 4px 0 #c0ad87,3px 9px 18px #0c1e125c;flex:none}
 @media(max-width:345px){.jr-transform{grid-template-columns:1fr}.jr-page-zoom{gap:3px}.jr-page-zoom [data-jr=fit]{min-width:52px}.jr-theme-choices{gap:5px}.jr-theme-choices i{width:25px}}
 @media(orientation:landscape) and (max-height:570px) and (min-width:640px){#ltDialog .jr-studio-editor{display:block!important}.jr-editor-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px 16px}.jr-workmeta,.jr-page-zoom{grid-column:1}.jr-studio-editor .jr-studio-stage{grid-column:1;grid-row:3/7;height:calc(var(--usable-height,100dvh) - 165px)!important}.jr-studio-editor .jr-transform,.jr-studio-editor .jr-tooltabs,.jr-studio-editor .jr-worksettings{grid-column:2}.jr-studio-editor .jr-worksettings{max-height:40dvh;overflow:auto}.jr-studio-editor .jr-workfoot{grid-column:1/-1}}
+/* Empty books and the fallback reader keep the same explicit sharing action. */
+#liteApp .jr-host .rm-bookbar{flex-wrap:wrap;justify-content:flex-start;gap:6px}
+#liteApp .jr-host .rm-bookbar [data-jr=share-book]{min-height:44px;margin-left:auto;padding:8px 12px;border:1px solid #829073;border-radius:9px;background:#344b3c;color:#f4e7c9;font-weight:600;white-space:nowrap}

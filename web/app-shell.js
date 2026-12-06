@@ -43,14 +43,14 @@ export function appHeader(page,state){
  }[page];
  if(contextual){
   const [href,parent,label]=contextual;
-  return '<header class="rm-interior-bar"><a class="rm-return" href="#'+href+'" aria-label="返回'+parent+'"><span aria-hidden="true">‹</span>'+parent+'</a><span>'+label+'</span><a class="yx-assistant-entry" href="#assistant" aria-label="问问游心'+(unread?'，有 '+unread+' 条未读消息':'')+'">'+shellIcon('message',21)+(unread?'<span class="sx-assistant-unread" aria-hidden="true"></span>':'')+'</a></header>';
+  return '<header class="rm-interior-bar"><a class="rm-return" href="#'+href+'" aria-label="返回'+parent+'"><span aria-hidden="true">‹</span>'+parent+'</a><span>'+label+'</span><a class="yx-assistant-entry" href="#assistant" aria-label="问问游心'+(unread?'，有 '+unread+' 条未读消息':'')+'"><img class="yx-assistant-symbol" src="/brand/youxin-ai.svg" width="36" height="36" alt="" aria-hidden="true">'+(unread?'<span class="sx-assistant-unread" aria-hidden="true"></span>':'')+'</a></header>';
  }
  const memory=page==='journeys'||page==='journey'||page.startsWith('memory')||page==='memories';
  const tabs='<a href="#moments" class="rm-journal-signature" aria-label="游心，回到记录">游心 <small>ROAMIND</small></a>';
  const title=page==='profile'?'我的':page==='my-orders'?'我的订单':page==='profile-settings'?'设置':shellArea(page)==='tours'?'跟团旅行':'游心服务';
  const center=['home','moments','journeys','journey','record-history'].includes(page)||memory?tabs:'<span class="sx-header-title">'+title+'</span>';
  const menu='<a class="yx-brand" href="#memory-search" aria-label="游心 · 搜索记录"><img src="/brand/roamind-mark.svg" alt=""></a>';
- return '<header class="yx-topbar">'+menu+center+'<div class="roamind-header-tools"><a class="roamind-profile" href="#profile" aria-label="我的">'+avatarMarkup(state?.me?.customer,'yx-dock-avatar')+'</a><a class="yx-assistant-entry" href="#assistant" aria-label="问问游心'+(unread?'，有 '+unread+' 条未读消息':'')+'"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.4-4A8.5 8.5 0 1 1 20 11.5Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg>'+(unread?'<span class="sx-assistant-unread" aria-hidden="true"></span>':'')+'<span class="sr-only">问问游心</span></a></div></header>';
+ return '<header class="yx-topbar">'+menu+center+'<div class="roamind-header-tools"><a class="roamind-profile" href="#profile" aria-label="我的">'+avatarMarkup(state?.me?.customer,'yx-dock-avatar')+'</a><a class="yx-assistant-entry" href="#assistant" aria-label="问问游心'+(unread?'，有 '+unread+' 条未读消息':'')+'"><img class="yx-assistant-symbol" src="/brand/youxin-ai.svg" width="36" height="36" alt="" aria-hidden="true">'+(unread?'<span class="sx-assistant-unread" aria-hidden="true"></span>':'')+'<span class="sr-only">问问游心</span></a></div></header>';
 }
 export function appMobileNav(page,state){
  const active=shellArea(page);if(['moment','assistant'].includes(page)||active==='work')return '';

@@ -10,13 +10,15 @@ export function checkHtmlMedia(media,total=0){
 }
 function base64(bytes){let binary='';for(let offset=0;offset<bytes.length;offset+=8192)binary+=String.fromCharCode(...bytes.subarray(offset,offset+8192));return btoa(binary);}
 // Only already authorized projected assets enter this builder. It never fetches a URL.
-export async function buildJourneyShareHtml(view,assets,readMedia){
+export async function buildJourneyShareHtml(view,assets,readMedia,{signal}={}){
+ const check=()=>{if(signal?.aborted)throw new DOMException('已取消导出','AbortError')};check();
  let total=0;const sources=new Map();if(assets.length>HTML_LIMITS.media_count)fail(422,'SHARE_HTML_LIMIT','单文件 HTML 最多包含 100 个媒体，请减少选择。');
  const projected=(view.items||[]).flatMap(item=>item.media||[]),keys=new Set(assets.map(asset=>asset.key));
  if(projected.length!==assets.length||keys.size!==assets.length||projected.some(asset=>!keys.has(asset.key)||!['image','audio','video'].includes(asset.kind)))fail(422,'SHARE_HTML_MEDIA_MISMATCH','所选媒体与预览不一致，请重新选择并预览，没有省略内容。');
  for(const asset of assets)total=checkHtmlMedia(asset,total);
- for(const asset of assets){const bytes=await readMedia(asset);if(bytes.length!==asset.size)fail(503,'MEDIA_CORRUPT','媒体完整性校验未通过，请重新预览。');sources.set(asset.key,'data:'+asset.mime+';base64,'+base64(bytes));}
+ for(const asset of assets){check();const bytes=await readMedia(asset);check();if(bytes.length!==asset.size)fail(503,'MEDIA_CORRUPT','媒体完整性校验未通过，请重新预览。');sources.set(asset.key,'data:'+asset.mime+';base64,'+base64(bytes));}
  const html=renderJourneyShareHtml(view,{mediaSources:sources}),bytes=new TextEncoder().encode(html).length;
  if(bytes>HTML_LIMITS.html_bytes)fail(422,'SHARE_HTML_LIMIT','生成的 HTML 超过 34 MiB，请减少所选内容后重试。');
- return {html,bytes,sha256:await sha(html),filename:(view.title||'一段回忆').replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').slice(0,70)+'.html',limits:HTML_LIMITS};
+ const sha256=await sha(html);check();
+ return {html,bytes,sha256,filename:(view.title||'一段回忆').replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').slice(0,70)+'.html',limits:HTML_LIMITS};
 }

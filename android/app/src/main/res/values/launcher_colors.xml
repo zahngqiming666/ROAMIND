@@ -1,4 +1,1 @@
-<resources>
-    <color name="launcher_green">#32584B</color>
-    <color name="launcher_ivory">#F6EDD9</color>
-</resources>
+<resources><color name="launcher_green">#19372B</color><color name="launcher_ivory">#F6EDD9</color><color name="launcher_copper">#CC8067</color></resources>

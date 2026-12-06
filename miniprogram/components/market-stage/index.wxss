@@ -9,7 +9,7 @@ page{background:#101e17;color:#f3e9d1;font-family:"Source Han Sans SC","Noto San
 .mk-head-tools,.mk-actions,.mk-series{display:flex;align-items:center;gap:7px}
 .mk-frame .mk-tool{min-width:29px;height:36px;display:flex;align-items:center;justify-content:center}
 .mk-tool image{width:29px;height:29px}
-.mk-ai-mark{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:29px;height:29px;border:1px solid #be9f68;border-radius:50%;background:#20382e;color:#f4eddf;font:700 11px/1 sans-serif;letter-spacing:.02em;pointer-events:none}
+.mk-tool .mk-ai-mark{display:block;width:34px;height:34px;flex:none;pointer-events:none}
 .mk-lens,.mk-small-lens{width:14px;height:14px;border:1.6px solid #e5d2ae;border-radius:50%;position:relative;box-sizing:border-box;display:inline-block}
 .mk-lens:after,.mk-small-lens:after{content:"";position:absolute;width:6px;height:2px;right:-4px;bottom:-2px;background:#e5d2ae;transform:rotate(42deg)}
 .mk-x{position:relative;white-space:nowrap;width:100%;box-sizing:border-box}
