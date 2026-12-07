@@ -62,8 +62,7 @@ window.RefMemory=(()=>{
    (src?'<img src="'+esc(src)+'" alt="">':'<span class="rm-imageless">'+(isFilm?'视频':'照片')+'</span>')+
    (m.place?'<span class="cine-place rm-picture-place">'+esc(m.place)+'</span>':'')+
    (caption&&m.type!=='live'?'<span class="rm-filmtitle">'+esc(m.title)+'</span>':'')+
-   (m.type==='live'?'<span class="rm-livebadge">◉ LIVE</span>':'')+
-   (isFilm?'<span class="rm-play" aria-hidden="true"></span><span class="rm-progress" aria-hidden="true"><i></i></span><span class="rm-duration">'+esc(clock)+'</span><span class="cine-run rm-picture-run"><i aria-hidden="true"></i>'+esc(m.type==='live'?'LIVE':clock||'播放')+'</span>':'')+
+   (isFilm?'<span class="cine-run rm-picture-run" data-kind="'+(m.type==='live'?'live':'video')+'"><i aria-hidden="true"></i>'+esc(m.type==='live'?'LIVE':clock||'播放')+'</span>':'')+
    '</button></div></div><aside class="rm-margin-caption" aria-label="片刻手记">'+window.PortraitNote.markup(m,tripTitle(m.trip))+'</aside>'+
    '<div class="rm-print-label cine-caption"><span>'+esc(m.date||'')+(m.date&&tripTitle(m.trip)?'<i></i>':'')+esc(tripTitle(m.trip)||'')+'</span><button type="button" data-detail="'+esc(m.id)+'">'+esc(m.title)+'</button>'+(m.body&&m.body!==m.title?'<p>'+esc(m.body)+'</p>':'')+'</div></div>';
  }
@@ -226,7 +225,7 @@ window.RefMemory=(()=>{
   const contextBook=!!selectedBook,contextTrip=group==='trip'&&id!=='all';
   const lead=list.find(m=>(m.type==='video'||m.type==='live')&&(m.poster||o.art[m.cover]));
   const projection=lead?[lead,...list.filter(m=>m!==lead&&lead.trip&&lead.trip!=='all'&&m.trip===lead.trip&&['video','photo','live'].includes(m.type)&&(m.poster||o.art[m.cover])).slice(0,4)]:null;
-  host.innerHTML='<div class="rm-feed"><div class="rm-feed-tools"><h1>最近片刻</h1><div class="rm-book-actions">'+(contextTrip?'<button data-rm-plans>这趟行程 ›</button>':'')+(contextBook?'<button data-rm-library>翻开这本 ›</button>':'')+'<button class="rm-key" data-rm-create>新建手账</button></div></div>'+
+  host.innerHTML='<div class="rm-feed"><div class="rm-feed-tools"><h1 class="rm-feed-count">共 '+list.length+' 条旅途片刻</h1><div class="rm-book-actions">'+(contextTrip?'<button data-rm-plans>这趟行程 ›</button>':'')+(contextBook?'<button data-rm-library>翻开这本 ›</button>':'')+'<button class="rm-key" data-rm-create>＋ 整理手账</button></div></div>'+
    (hiddenRecent?'<section class="rm-saved-notice" aria-label="刚保存的片刻"><div><span aria-hidden="true">✓</span><strong>刚记录的片刻已保存</strong></div><p>'+esc(hiddenReason)+'</p><div class="rm-saved-actions"><button type="button" data-detail="'+esc(recent.id)+'">查看这条片刻 <span aria-hidden="true">↗</span></button><button type="button" data-rm-show-all>显示全部片刻</button></div></section>':'')+
    (place?'<div class="rm-place-summary"><span>片刻位置 · '+esc(place.name)+'<small>'+list.length+' 条片刻</small></span><button type="button" data-rm-clear-place>清除位置</button></div>':'')+
    (selection.range?'<button type="button" class="rm-range-summary" data-rm-range>'+esc(selection.range.from===selection.range.to?selection.range.from:selection.range.from+' — '+selection.range.to)+' · '+list.length+' 条片刻　编辑</button>':'')+

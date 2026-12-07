@@ -19,37 +19,52 @@ var RoamindRecorder=(()=>{
   const token='rec-'+(++serial),title=moment?.title||'沿途的一段声音',art=options.art||((typeof mediaArt!=='undefined')?mediaArt:{}),duration=moment?.duration||'';
   records.set(token,{moment:{...moment},bookId,options});
   const waves=[25,51,35,72,47,90,62,100,58,78,44,68,36,57,24];
-  return '<div class="rec-wrap"><div class="rec-device rm-recorder" data-recorder-key="'+token+'" data-recorder-style="'+setting.style+'" data-recorder-width="'+setting.width+'" data-recorder-moment="'+esc(id)+'" data-recorder-book="'+esc(bookId)+'" aria-label="录音：'+esc(title)+'">'+
-   '<img class="rec-classic-face" src="'+esc(art.recorder||'')+'" alt="">'+
+  return '<div class="rec-wrap"><div class="rec-device rm-recorder" data-no-page-turn="true" data-recorder-key="'+token+'" data-recorder-style="'+setting.style+'" data-recorder-width="'+setting.width+'" data-recorder-moment="'+esc(id)+'" data-recorder-book="'+esc(bookId)+'"'+(options.preview?' data-preview="true"':'')+' aria-label="录音：'+esc(title)+'">'+
+   '<img class="rec-classic-face" src="'+esc(art.recorder||'')+'" alt="" draggable="false">'+
    '<div class="rec-body" aria-hidden="true"><i class="rec-screw rec-screw-a"></i><i class="rec-screw rec-screw-b"></i><i class="rec-screw rec-screw-c"></i><i class="rec-screw rec-screw-d"></i><span class="rec-brand">ROAMIND · SOUND</span><div class="rec-reels"><i></i><i></i></div><div class="rec-meter"><span>−20　−10　0　+3</span><i></i></div><div class="rec-grille"></div><div class="rec-keys"><i></i><i></i><i></i></div></div>'+
-   '<div class="rec-display rm-lcd"><b>'+esc(title)+'</b><span class="rec-display-foot"><i class="rec-wave" aria-hidden="true">'+waves.map(h=>'<i style="height:'+h+'%"></i>').join('')+'</i><em>'+esc(duration||'00:00')+'</em></span></div>'+
+   '<div class="rec-display rm-lcd"><span class="rec-led" aria-hidden="true"></span><b>'+esc(title)+'</b><span class="rec-display-foot"><i class="rec-wave" aria-hidden="true">'+waves.map(h=>'<i style="height:'+h+'%"></i>').join('')+'</i><em>'+esc(duration||'00:00')+'</em></span><span class="rec-progress" aria-hidden="true"><i></i></span></div>'+
    '<'+(options.preview?'span aria-hidden="true"':'button type="button" data-recorder-play aria-pressed="false" aria-label="播放录音：'+esc(title)+'"')+' class="rec-play"><i aria-hidden="true"></i><span class="rec-sr">播放录音</span></'+(options.preview?'span':'button')+'><span class="rec-status" role="status" aria-live="polite"></span></div>'+
    (options.showMemo!==false&&moment?.body?'<p class="rec-memo">'+esc(moment.body)+'</p>':'')+'</div>';
  }
  function mount(host,moment,options={}){if(!host)return;destroy(host);host.innerHTML=markup(moment,options);return host.querySelector('.rec-device')}
  const clock=value=>Number.isFinite(value)?String(Math.floor(value/60)).padStart(2,'0')+':'+String(Math.floor(value)%60).padStart(2,'0'):'00:00';
- function sync(device,audio){
-  if(!device.isConnected){audio.pause();players.delete(audio);return}const active=!audio.paused&&!audio.ended;device.dataset.playing=String(active);device.setAttribute('aria-pressed',String(active));const b=device.querySelector('[data-recorder-play]'),title=device.querySelector('.rec-display b').textContent;
-  b.setAttribute('aria-pressed',String(active));b.setAttribute('aria-label',(active?'暂停录音：':'播放录音：')+title);b.querySelector('.rec-sr').textContent=active?'暂停录音':'播放录音';
-  const value=audio.currentTime||audio.duration;if(Number.isFinite(value))device.querySelector('.rec-display em').textContent=clock(value);
+ function sync(device,audio,eventName=''){
+  if(!device.isConnected){audio.pause();players.delete(audio);return}
+  const prevPlaying=device.dataset.playing==='true';
+  const active=!audio.paused&&!audio.ended;
+  device.dataset.playing=String(active);device.setAttribute('aria-pressed',String(active));
+  if(prevPlaying&&!active&&(eventName==='pause'||eventName==='ended')){
+   window.RoamindTactile?.tapeRelease?.();
+  }
+  const b=device.querySelector('[data-recorder-play]'),title=device.querySelector('.rec-display b').textContent;
+  if(b){b.setAttribute('aria-pressed',String(active));b.setAttribute('aria-label',(active?'暂停录音：':'播放录音：')+title);const sr=b.querySelector('.rec-sr');if(sr)sr.textContent=active?'暂停录音':'播放录音';}
+  const dur=Number.isFinite(audio.duration)&&audio.duration>0?audio.duration:0;
+  const pct=dur?(audio.ended?0:Math.min(100,Math.max(0,(audio.currentTime/dur)*100))):0;
+  device.style.setProperty('--rec-progress',pct.toFixed(1)+'%');
+  const value=active||audio.currentTime>0?audio.currentTime:audio.duration;
+  if(Number.isFinite(value))device.querySelector('.rec-display em').textContent=clock(value);
  }
  async function toggle(device){
-  const record=records.get(device.dataset.recorderKey),button=device.querySelector('[data-recorder-play]'),status=device.querySelector('.rec-status');if(!record||button.disabled)return;
+  if(!device||device.dataset.preview==='true')return;
+  const record=records.get(device.dataset.recorderKey),button=device.querySelector('[data-recorder-play]'),status=device.querySelector('.rec-status');
+  if(!record||!button||button.disabled)return;
   let audio=device.querySelector('audio');const pending=operations.get(device);
-  if(pending){pending.cancelled=true;operations.delete(device);audio?.pause();delete device.dataset.busy;button.removeAttribute('aria-busy');status.textContent='';if(audio)sync(device,audio);return}
+  if(pending){clearTimeout(pending.hintTimer);pending.cancelled=true;operations.delete(device);audio?.pause();delete device.dataset.busy;button.removeAttribute('aria-busy');status.textContent='';window.RoamindTactile?.tapeRelease?.();if(audio)sync(device,audio);return}
   if(audio&&!audio.paused){audio.pause();return}
-  const operation={cancelled:false};operations.set(device,operation);
-  device.dataset.busy='true';button.setAttribute('aria-busy','true');status.textContent='正在准备声音…';
+  window.RoamindTactile?.tapePress?.();
+  const operation={cancelled:false,hintTimer:0};operations.set(device,operation);
+  device.dataset.busy='true';button.setAttribute('aria-busy','true');status.textContent='';
+  operation.hintTimer=setTimeout(()=>{if(operations.get(device)===operation&&device.isConnected)status.textContent='正在读取声音…';},380);
   try{
    if(!audio){
     const m=record.moment;const file=m.file||m.attachments?.find(a=>a.kind==='audio'&&a.file)?.file;const src=file?await fileURL(file):((typeof mediaArt!=='undefined')?mediaArt[m.clip||m.soundClip]:'');
     if(!device.isConnected||operations.get(device)!==operation)return;if(!src)throw Error('本机没有找到这段录音');audio=document.createElement('audio');audio.preload='metadata';audio.src=src;audio.setAttribute('aria-label',m.title||'录音');device.append(audio);players.add(audio);
-    for(const name of ['play','pause','ended','timeupdate','loadedmetadata'])audio.addEventListener(name,()=>sync(device,audio));
-    audio.addEventListener('error',()=>{status.textContent='录音暂时无法读取，请重试。';device.dataset.playing='false';audio.remove();players.delete(audio)});
+    for(const name of ['play','pause','ended','timeupdate','loadedmetadata'])audio.addEventListener(name,()=>sync(device,audio,name));
+    audio.addEventListener('error',()=>{status.textContent='录音暂时无法读取，轻点播放键重试。';device.dataset.playing='false';device.style.setProperty('--rec-progress','0%');window.RoamindTactile?.tapeRelease?.();audio.remove();players.delete(audio)});
    }
    document.querySelectorAll('audio,video').forEach(other=>{if(other!==audio&&!other.paused)other.pause()});
-   if(audio.ended)audio.currentTime=0;await audio.play();if(!device.isConnected){audio.pause();return}if(operations.get(device)!==operation)return;status.textContent='';sync(device,audio);
-  }catch(e){if(operations.get(device)===operation)status.textContent=e.message==='本机没有找到这段录音'?e.message:'未能播放，轻点播放键重试。';if(audio&&!audio.isConnected)players.delete(audio)}finally{if(operations.get(device)===operation){operations.delete(device);delete device.dataset.busy;button.removeAttribute('aria-busy')}}
+   if(audio.ended)audio.currentTime=0;await audio.play();if(!device.isConnected){audio.pause();return}if(operations.get(device)!==operation)return;clearTimeout(operation.hintTimer);status.textContent='';sync(device,audio,'play');
+  }catch(e){clearTimeout(operation.hintTimer);if(operations.get(device)===operation){status.textContent=e.message==='本机没有找到这段录音'?e.message:'未能播放，轻点播放键重试。';window.RoamindTactile?.tapeRelease?.();}if(audio&&!audio.isConnected)players.delete(audio)}finally{clearTimeout(operation.hintTimer);if(operations.get(device)===operation){operations.delete(device);delete device.dataset.busy;button.removeAttribute('aria-busy')}}
  }
  function destroy(host){for(const a of host.querySelectorAll('.rec-device audio')){a.pause();a.removeAttribute('src');a.load();players.delete(a)}for(const d of host.querySelectorAll('[data-recorder-key]'))records.delete(d.dataset.recorderKey)}
  function refresh(){if(typeof document==='undefined')return;document.querySelectorAll('[data-recorder-key]').forEach(d=>{const r=records.get(d.dataset.recorderKey);if(!r||r.options.preview)return;const p=resolve({bookId:r.bookId,momentId:r.moment.id});d.dataset.recorderStyle=p.style;d.dataset.recorderWidth=p.width})}
@@ -70,8 +85,18 @@ var RoamindRecorder=(()=>{
   },{kind:'recorder-settings',back:options.back});
  }
  if(typeof document!=='undefined'){
-  const sized=new Set(),sizes=new ResizeObserver(entries=>{for(const {target:d,contentRect:r} of entries)d.dataset.recorderDensity=r.width<=255?'narrow':'wide'});
-  document.addEventListener('click',e=>{const b=e.target.closest?.('[data-recorder-play]');if(!b)return;e.preventDefault();e.stopPropagation();toggle(b.closest('.rec-device'))});
+  const sized=new Set(),sizes=new ResizeObserver(entries=>{for(const {target:d,contentRect:r} of entries)d.dataset.recorderDensity=r.width<=245?'narrow':'wide'});
+  document.addEventListener('pointerdown',e=>{
+   const button=e.target.closest?.('.rec-device:not([data-preview=true]) [data-recorder-play]');
+   if(!button||!e.isPrimary)return;
+   window.RoamindTactile?.haptic?.(7);
+  },{passive:true});
+  document.addEventListener('click',e=>{
+   const button=e.target.closest?.('.rec-device:not([data-preview=true]) [data-recorder-play]');
+   if(!button)return;
+   e.preventDefault();e.stopPropagation();
+   toggle(button.closest('.rec-device'));
+  });
   document.addEventListener('visibilitychange',()=>{if(document.hidden)players.forEach(a=>a.pause())});window.addEventListener('pagehide',()=>players.forEach(a=>a.pause()));window.addEventListener('storage',e=>{if(e.key===key)refresh()});
   new MutationObserver(()=>{if(scheduled)return;scheduled=true;queueMicrotask(()=>{scheduled=false;for(const a of players)if(!a.isConnected){a.pause();players.delete(a)}for(const d of sized)if(!d.isConnected){sizes.unobserve(d);sized.delete(d);records.delete(d.dataset.recorderKey)}document.querySelectorAll('.rec-device').forEach(d=>{if(!sized.has(d)){sized.add(d);sizes.observe(d)}})})}).observe(document.documentElement,{childList:true,subtree:true});
  }

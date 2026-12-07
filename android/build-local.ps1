@@ -8,8 +8,10 @@ if (!$Sdk -and (Test-Path 'C:\devtools\android-sdk')) { $Sdk='C:\devtools\androi
 if (!$Jdk -and (Test-Path 'C:\devtools\jdk-17')) { $Jdk='C:\devtools\jdk-17' }
 if (!$BuildRoot) { $BuildRoot=Join-Path ([System.IO.Path]::GetTempPath()) 'roamind-android' }
 $env:JAVA_HOME=$Jdk
-$tool=Join-Path $Sdk 'build-tools\34.0.0'
-$platform=Join-Path $Sdk 'platforms\android-34\android.jar'
+$tool=@('36.0.0','35.0.0','34.0.0') | ForEach-Object { Join-Path $Sdk "build-tools\$_" } | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (!$tool) { $tool = (Get-ChildItem (Join-Path $Sdk 'build-tools') -Directory | Sort-Object Name -Descending | Select-Object -First 1).FullName }
+$platform=@('android-36','android-35','android-34') | ForEach-Object { Join-Path $Sdk "platforms\$_\android.jar" } | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (!$platform) { $platform = (Get-ChildItem (Join-Path $Sdk 'platforms') -Directory | Sort-Object Name -Descending | ForEach-Object { Join-Path $_.FullName 'android.jar' } | Where-Object { Test-Path $_ } | Select-Object -First 1) }
 $build=Join-Path $BuildRoot ('build-'+[Guid]::NewGuid().ToString('N'))
 $src=Join-Path $PSScriptRoot 'app\src\main'
 $gen=Join-Path $build 'gen'
@@ -38,6 +40,7 @@ run "$Jdk\bin\javac.exe" (@('-encoding','UTF-8','-source','8','-target','8','-bo
 $jar=Join-Path $build 'classes.jar'
 run "$Jdk\bin\jar.exe" @('cf',$jar,'-C',$classes,'.')
 run "$Jdk\bin\java.exe" @('-cp',"$tool\lib\d8.jar",'com.android.tools.r8.D8','--min-api','29','--lib',$platform,'--output',$dex,$jar)
+Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $archive=[IO.Compression.ZipFile]::Open($apk,[IO.Compression.ZipArchiveMode]::Update)
 try {

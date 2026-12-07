@@ -4,7 +4,8 @@
 window.RoamindPageTurn=(()=>{
  'use strict';
  const limit=(v,min,max)=>Math.max(min,Math.min(max,v));
- const interactive='button,a,input,select,textarea,audio,video,summary,details,[contenteditable=true],[data-no-page-turn]';
+ const interactive='button:not([data-jr-play]),a,input,select,textarea,audio,video,summary,details,[contenteditable=true],[data-no-page-turn]';
+ const canvasSnapshots=new WeakMap();
  let ghostGuard=null;
  function suppressReleasedPointer(id){
   ghostGuard?.();const ac=new AbortController();let timer;
@@ -17,9 +18,18 @@ window.RoamindPageTurn=(()=>{
   // next release must not activate a newly exposed book tile beneath it.
   timer=setTimeout(finish,15000);
  }
+ function snapshotCanvas(source){
+  const key=source.width+'x'+source.height+':'+(source.dataset.ready||'');
+  const cached=canvasSnapshots.get(source);
+  if(cached&&cached.key===key)return cached.url;
+  let url='';
+  try{url=source.toDataURL('image/jpeg',.91)}catch{url=source.toDataURL('image/png')}
+  canvasSnapshots.set(source,{key,url});
+  return url;
+ }
  function visual(source){
   if(!source)return document.createElement('div');
-  if(source instanceof HTMLCanvasElement){const img=document.createElement('img');img.src=source.toDataURL('image/png');img.className=source.className;img.style.cssText=source.style.cssText;img.style.width=source.style.width||'100%';img.style.height=source.style.height||'100%';img.style.display='block';img.alt='';img.draggable=false;return img;}
+  if(source instanceof HTMLCanvasElement){const img=document.createElement('img');img.src=snapshotCanvas(source);img.className=source.className;img.style.cssText=source.style.cssText;img.style.width=source.style.width||'100%';img.style.height=source.style.height||'100%';img.style.display='block';img.alt='';img.draggable=false;return img;}
   if(source instanceof HTMLImageElement){const img=source.cloneNode(false);for(const name of ['id','hidden','inert','aria-hidden'])img.removeAttribute(name);img.loading='eager';img.alt='';img.draggable=false;return img;}
   const clone=source.cloneNode(true);for(const name of ['id','hidden','inert','aria-hidden'])clone.removeAttribute?.(name);
   clone.querySelectorAll?.('[id]').forEach(el=>el.removeAttribute('id'));
@@ -30,7 +40,7 @@ window.RoamindPageTurn=(()=>{
   clone.querySelectorAll?.('input,textarea,select,button,a').forEach(el=>{el.tabIndex=-1;el.removeAttribute('autofocus');});
   return clone;
  }
- function attach({surface,getIndex,getCount,getBounds,getSource,getMaterial=()=> 'paper',enabled=()=>true,beforeTurn=()=>{},onCommit=()=>{},onState=()=>{},getTurn}){
+ function attach({surface,getIndex,getCount,getBounds,getSource,getMaterial=()=> 'paper',enabled=()=>true,beforeTurn=()=>{},onCommit=()=>{},onState=()=>{},onBoundary=()=>{},getTurn}){
   if(!surface)throw Error('A page-turn surface is required');
   const events=new AbortController(),motion=matchMedia('(prefers-reduced-motion:reduce)');
   let active=null,gesture=null,disposed=false,suppressUntil=0;
@@ -131,7 +141,7 @@ window.RoamindPageTurn=(()=>{
     // Always use the soft forward geometry. Mirroring the whole book and each
     // face makes a genuine reverse curl, including on a single-page phone.
     book.getFlipController().fold({x:width*2-1,y:s.corner==='bottom'?height-2:2});
-    if(automatic){s.distance=Math.min(width*.09,24);settle(s,true);}else if(s.released!==undefined)settle(s,s.released);else{state(s,'dragging');fold(s);}
+    if(automatic){s.distance=2;settle(s,true);}else if(s.released!==undefined)settle(s,s.released);else{state(s,'dragging');fold(s);}
     return s;
    }catch(error){if(valid(s)){clear(s);onState({state:'error',error,from:s.from,to:s.to,direction});}return null;}
   }
@@ -139,39 +149,63 @@ window.RoamindPageTurn=(()=>{
    if(!valid(s))return;state(s,'committing');
    // A cancelled/aborted turn never reaches this callback. The host commits its
    // own page index exactly once, after the paper has crossed the spine.
-   try{const done=onCommit(s.to,{direction:s.direction,from:s.from});Promise.resolve(done).catch(()=>{}).finally(()=>clear(s));}catch(error){clear(s);onState({state:'error',error});}
+   // Keep the transient overlay for one paint frame after commit settles so
+   // the newly rendered target leaf appears seamlessly with zero blink.
+   const finish=()=>{if(!s.cleared)requestAnimationFrame(()=>clear(s));};
+   try{const done=onCommit(s.to,{direction:s.direction,from:s.from});Promise.resolve(done).catch(()=>{}).finally(finish);}catch(error){clear(s);onState({state:'error',error});}
   }
-  function settle(s,complete){
+  function bounceEdge(direction){
+   if(!motion.matches&&surface.animate){
+    const shift=direction>0?-13:13;
+    surface.animate([{transform:'translateX(0)'},{transform:'translateX('+shift+'px)',offset:.35},{transform:'translateX(0)'}],{duration:260,easing:'cubic-bezier(.22,.85,.32,1)'});
+   }
+   window.RoamindTactile?.edgeBump?.();
+   onBoundary({direction,index:getIndex(),count:getCount()});
+  }
+  function settle(s,complete,velocity=0){
    if(!valid(s))return;releaseCapture();s.released=complete;if(!s.ready)return;
    if(s.reduced){if(complete)commit(s);else clear(s);return;}
-   state(s,complete?'settling':'returning');const distance=s.distance,dy=s.dy,end=complete?s.span-(s.material==='cover'?0:1):s.material==='cover'?0:1,start=performance.now(),duration=complete?Math.max(280,560*(1-distance/s.span)):240;
+   state(s,complete?'settling':'returning');
+   if(complete)window.RoamindTactile?.paperTurn?.(s.direction);
+   const distance=s.distance,dy=s.dy,end=complete?s.span-(s.material==='cover'?0:1):s.material==='cover'?0:1,start=performance.now();
+   const remain=limit(Math.abs(end-distance)/Math.max(1,s.span),0,1);
+   const speedBoost=s.automatic?1:limit(1+Math.max(0,velocity)*.35,1,1.65);
+   const baseMs=s.automatic?(s.material==='cover'?480:520):complete?Math.max(220,460*remain/speedBoost):Math.max(180,260*(1-remain*.3));
+   const duration=Math.round(baseMs);
    function tick(now){
-    if(!valid(s)){clear(s);return;}const t=limit((now-start)/duration,0,1),ease=1-Math.pow(1-t,3);s.distance=distance+(end-distance)*ease;s.dy=dy*(1-ease);fold(s);
+    if(!valid(s)){clear(s);return;}
+    const t=limit((now-start)/duration,0,1);
+    const ease=s.automatic?(t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2):(1-Math.pow(1-t,3.2));
+    s.distance=distance+(end-distance)*ease;s.dy=dy*(1-ease);fold(s);
     if(t<1)s.frame=requestAnimationFrame(tick);else if(complete)commit(s);else clear(s);
    }
    s.frame=requestAnimationFrame(tick);
   }
   function down(event){
    if(!enabled()||disposed||event.button!==0||!event.isPrimary||event.target.closest(interactive))return;
-   if(active)cancel();gesture={id:event.pointerId,x:event.clientX,y:event.clientY,lastX:event.clientX,lastTime:performance.now(),dragging:false,captured:false};
+   if(active)cancel();gesture={id:event.pointerId,x:event.clientX,y:event.clientY,lastX:event.clientX,lastTime:performance.now(),velocity:0,dragging:false,captured:false};
   }
   function move(event){
    const g=gesture;if(!g||event.pointerId!==g.id)return;const dx=event.clientX-g.x,dy=event.clientY-g.y;
    if(!g.dragging){
     if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){releaseCapture();return;}
-    if(Math.abs(dx)<9||Math.abs(dx)<Math.abs(dy)*1.2)return;
-    const direction=dx<0?1:-1;if(!settings(direction)){releaseCapture();return;}g.dragging=true;g.direction=direction;
+    if(Math.abs(dx)<7||Math.abs(dx)<Math.abs(dy)*1.15)return;
+    const direction=dx<0?1:-1;if(!settings(direction)){releaseCapture();bounceEdge(direction);return;}g.dragging=true;g.direction=direction;
     try{surface.setPointerCapture(g.id);g.captured=true;}catch{}
     begin(direction,{x:g.x,y:g.y});
    }
    event.preventDefault();const s=active;if(!s)return;
-   s.distance=Math.max(1,-g.direction*dx);s.dy=dy;g.velocity=(g.lastX-event.clientX)*g.direction/Math.max(1,performance.now()-g.lastTime);g.lastX=event.clientX;g.lastTime=performance.now();fold(s);
+   const now=performance.now(),dt=Math.max(1,now-g.lastTime);
+   const instant=(g.lastX-event.clientX)*g.direction/dt;
+   g.velocity=g.velocity*.45+instant*.55;
+   s.distance=Math.max(1,-g.direction*dx);s.dy=dy;g.lastX=event.clientX;g.lastTime=now;fold(s);
   }
   function up(event){
    const g=gesture;if(!g||event.pointerId!==g.id)return;if(!g.dragging){releaseCapture();return;}
    event.preventDefault();const s=active;if(!s){releaseCapture();return;}const width=s.width||getBounds(s.front)?.width||320;
-   const complete=s.distance>=width*.30||s.distance>=45&&g.velocity>.45;
-   settle(s,complete);
+   const velocity=g.velocity||0;
+   const complete=s.distance>=width*.26||s.distance>=36&&velocity>.36;
+   settle(s,complete,velocity);
   }
   function lost(event){if(event.type==='lostpointercapture'&&event.target!==surface)return;if(gesture?.id===event.pointerId)cancel();}
   on(surface,'pointerdown',down,{passive:true});on(surface,'pointermove',move,{passive:false});on(surface,'pointerup',up);on(surface,'pointercancel',lost);on(surface,'lostpointercapture',lost);

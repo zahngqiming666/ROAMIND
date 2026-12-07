@@ -112,15 +112,15 @@
 .ct-fareline{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:0 12px;padding:9px 0 11px;border-top:1px solid #c4b79742}
 .ct-fareline>span{min-width:0}.ct-fareline b,.ct-fareline small{display:block;font:11px/1.55 var(--serif);color:#e5dcc5}
 .ct-fareline small{color:#b9b6a0}
-.ct-fareline strong,.ct-dayfare b{white-space:nowrap;color:#f3d29d;font:600 22px/1.3 Georgia,var(--serif)}
+.ct-fareline strong,.ct-dayfare b{white-space:nowrap;color:var(--rc-action,#f2c59f);font:600 22px/1.3 Georgia,var(--serif)}
 .ct-fareline em,.ct-dayfare em{font:normal 10px/1.2 var(--serif)}
-.ct-dailies{margin-top:12px}.ct-dailies .ct-subhead{border-bottom:1px solid var(--ct-stroke)}
-.ct-index .ct-daytrip{width:100%;display:grid;grid-template-columns:minmax(68px,30%) minmax(0,1fr);gap:6px 11px;align-items:center;text-align:left;padding:13px 0 10px;border:0;border-bottom:1px solid var(--ct-stroke);color:#efe5cf;background:transparent}
-.ct-daythumb{display:block;overflow:hidden;aspect-ratio:1/1;border-radius:5px;background:#334036}
-.ct-dayinfo{display:grid;gap:3px;min-width:0}
-.ct-dayinfo small,.ct-dayinfo>span,.ct-dayfare>span{color:#c4bca7;font:11px/1.55 var(--serif)}
-.ct-dayinfo small{color:#dcbf92}.ct-dayinfo strong{font:600 clamp(16px,4.5vw,21px)/1.35 var(--serif)}
-.ct-dayfare{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.ct-dailies{margin-top:16px}.ct-dailies .ct-subhead{border-bottom:1px solid var(--ct-stroke)}
+.ct-index .ct-daytrip{width:100%;display:grid;grid-template-columns:minmax(72px,30%) minmax(0,1fr);gap:8px 13px;align-items:center;text-align:left;padding:15px 0 14px;border:0;border-bottom:1px solid var(--ct-stroke);color:var(--rc-ink,#f6efe2);background:transparent}
+.ct-daythumb{display:block;overflow:hidden;aspect-ratio:1/1;border-radius:8px;background:var(--rc-surface,#182e26);box-shadow:0 4px 12px rgba(4,12,8,.34)}
+.ct-dayinfo{display:grid;gap:4px;min-width:0}
+.ct-dayinfo small,.ct-dayinfo>span,.ct-dayfare>span{color:var(--rc-muted,#c3cfc4);font:11.5px/1.5 var(--serif)}
+.ct-dayinfo small{color:var(--rc-action,#f2c59f)}.ct-dayinfo strong{font:600 clamp(16px,4.5vw,20px)/1.35 var(--serif)}
+.ct-dayfare{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding-top:2px}
 .ct-dayfare b{font-size:17px}
 #ltDialog[open]:has(.ct-journey),#ltDialog:has(.ct-journey)>header{background:#192c24;color:#efe5ce}
 #ltDialog:has(.ct-journey)>header{border-color:#85907848}

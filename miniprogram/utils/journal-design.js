@@ -12,15 +12,15 @@ var JournalDesign=(()=>{
   ribbon:{name:'布质书签',line:'沿途记忆',color:'#46647d',fields:[['label','书签文字',12]]}
  };
  const pageThemes={
-  ivory:{name:'暖纸',paper:'#f7efdb',ink:'#2c3830',muted:'#62644e',accent:'#a34732',soft:'#e8d7b4'},
-  forest:{name:'苔绿',paper:'#e6eddf',ink:'#203d31',muted:'#52634c',accent:'#32694d',soft:'#cbd9bd'},
-  sea:{name:'海盐蓝',paper:'#e8f0f4',ink:'#243e52',muted:'#4e6672',accent:'#315f88',soft:'#c8dce6'},
-  rose:{name:'莓果粉',paper:'#f7e7e9',ink:'#52303c',muted:'#755363',accent:'#a44865',soft:'#edc7d1'},
-  lavender:{name:'暮紫',paper:'#eee8f5',ink:'#443756',muted:'#695b78',accent:'#73588e',soft:'#d7cae4'},
-  ochre:{name:'麦芽黄',paper:'#fff0ce',ink:'#4d3c20',muted:'#77623c',accent:'#945e1b',soft:'#edd59d'},
-  clay:{name:'陶土',paper:'#f3e4d9',ink:'#513b2f',muted:'#725744',accent:'#985034',soft:'#e3c2ad'},
-  night:{name:'夜行',paper:'#22342f',ink:'#f8eed8',muted:'#c5d3bf',accent:'#e8bd82',soft:'#364e40'},
-  mono:{name:'墨白',paper:'#f0f0eb',ink:'#292d2c',muted:'#5b625d',accent:'#565d57',soft:'#d7dbd3'}
+  ivory:{name:'棉白暖纸',paper:'#F8F1E1',ink:'#26362D',muted:'#5C604C',accent:'#9E4430',soft:'#EADAC0'},
+  forest:{name:'山林苔纸',paper:'#E7EFE1',ink:'#1E3B2F',muted:'#4E6049',accent:'#2F664A',soft:'#CCE0C2'},
+  sea:{name:'海盐雾蓝',paper:'#E9F1F6',ink:'#213C50',muted:'#4B6370',accent:'#2E5D85',soft:'#CAE0EC'},
+  rose:{name:'柔桃雾粉',paper:'#F8EAE9',ink:'#4F2E39',muted:'#72505D',accent:'#9F455E',soft:'#EFCAD0'},
+  lavender:{name:'长春暮紫',paper:'#EFEAF7',ink:'#413456',muted:'#655778',accent:'#6E538D',soft:'#D8CCE8'},
+  ochre:{name:'琥珀麦芽',paper:'#FDF0D2',ink:'#4A391E',muted:'#735E38',accent:'#8F5A18',soft:'#EDD6A1'},
+  clay:{name:'赤陶暖砂',paper:'#F5E6DA',ink:'#4E382C',muted:'#6F5442',accent:'#954D32',soft:'#E5C4AE'},
+  night:{name:'夜林松墨',paper:'#1D302A',ink:'#F7EEDB',muted:'#C4D2C0',accent:'#F0C49B',soft:'#30493F'},
+  mono:{name:'宣白素笺',paper:'#F2F1EC',ink:'#262B29',muted:'#58605B',accent:'#525A54',soft:'#D9DDD5'}
  };
  const layouts={
   scene:{name:'沿途影像',note:'整幅影像与短笺',decoration:'mark',theme:'ivory'},

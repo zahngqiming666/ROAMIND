@@ -38,7 +38,7 @@ window.ItineraryView=(()=>{
    const role=e.kind==='service'?'service':window.TravelTransfer?.legRole(e)||(e.leg==='departure'||e.leg==='return'?e.leg:'plan');
    const roleLabel=role==='service'?'在地服务':role==='departure'?'出发':role==='return'?'返程':e.kind==='route'?'线路':'行程安排';
    return '<li class="it-stop" data-it-kind="'+escape(e.kind)+'" data-it-leg="'+escape(role)+'"><button type="button" class="it-item" data-it-entry="'+escape(e.id)+'" aria-label="编辑安排：'+escape(e.title)+'">'+
-    '<span class="it-item-head">'+(e.time?'<time>'+escape(e.time)+'</time>':'')+'<span>'+escape(roleLabel)+'</span>'+icon('pen')+'</span>'+
+    '<span class="it-item-head">'+(e.time?'<time>'+escape(e.time)+'</time>':'')+'<span>'+escape(roleLabel)+'</span>'+icon('next')+'</span>'+
     '<strong>'+escape(e.title)+'</strong>'+(detail?'<span class="it-item-place">'+icon('pin')+escape(detail)+'</span>':'')+
     (line?'<span class="it-source-name">'+escape(line)+'</span>':'')+
     (e.note?'<span class="it-excerpt">'+escape(e.note)+'</span>':'')+'</button></li>';
@@ -64,7 +64,7 @@ window.ItineraryView=(()=>{
     ((!pending&&day)?'<button type="button" class="it-day-edit" data-it-edit-day aria-label="编辑当天">'+icon('pen')+'</button>':'')+'</header>'+
     (list.length?'<ol class="it-timeline">'+list.map(e=>card(book,e)).join('')+'</ol>':'<div class="it-empty"><b>'+escape(pending?'没有待安排的项目':'这一天还没有安排')+'</b><button type="button" data-it-empty-action>'+escape(!pending&&unscheduled?'从待安排中选择':'添加安排')+icon('next')+'</button></div>')+
     '<div class="it-inline-services" data-it-suggestions hidden></div>'+
-    (actions.journal?'<button type="button" class="it-journal" data-it-design>游心排版手账</button><button class="it-journal" type="button" data-it-journal>'+ (actions.makeJournal?'将行程整理成手账':'查看旅行手账') +icon('next')+'</button>':'')+'</section></div>';
+    (actions.journal?'<div class="it-footer-actions"><button type="button" class="it-journal it-journal--secondary" data-it-design>游心排版手账</button><button class="it-journal it-journal--primary" type="button" data-it-journal>'+ (actions.makeJournal?'整理成手账':'查看旅行手账') +icon('next')+'</button></div>':'')+'</section></div>';
    if(heroImage)root.querySelector('.it-landscape').src=heroImage;
    const pane=root.querySelector('.it-pane'),strip=root.querySelector('.it-days');
    if(restore)pane.scrollTop=panePos;else panePos=0;
@@ -125,8 +125,13 @@ window.ItineraryView=(()=>{
   function meta(){
    const book=getBook();
    modal('编辑行程','<form class="it-form" data-it-meta-form><label>行程名称<textarea name="title" required maxlength="60" rows="'+Math.max(1,Math.ceil(book.title.length/16))+'">'+escape(book.title)+'</textarea></label>'+
-    '<label>出发日期<input type="date" name="startDate" value="'+escape(book.startDate||'')+'"></label><p class="it-hint">修改出发日后，每一天的日期会一起顺延或提前。</p>'+feedback+'<button class="it-submit" type="submit">保存行程</button></form>',host=>{
-    const f=host.querySelector('form');return {message:'行程已更新',save:()=>{const title=f.elements.title.value.trim();if(!title){tell(f.querySelector('[role=status]'),'请填写行程名称。','warning');return false}
+    '<label>出发日期<input type="date" name="startDate" value="'+escape(book.startDate||'')+'"></label><p class="it-hint">修改出发日后，每一天的日期会一起顺延或提前。</p>'+feedback+'<button class="it-submit" type="submit">保存行程</button><button class="it-remove" type="button" data-it-delete-trip>删除这趟行程</button>'+removeBox+'</form>',host=>{
+    const f=host.querySelector('form');
+    const del=f.querySelector('[data-it-delete-trip]');
+    if(del)del.onclick=()=>confirmRemoval(f,'删除行程「'+book.title+'」？行程安排及关联手账本将被移除，原始片刻仍保留在「片刻」中。',()=>{
+     if(JourneyBooks.remove(id)){activeForm?.guard.saved();closeSheet('saved');toast('已删除行程「'+book.title+'」',undefined,'neutral');actions.back?.();}
+    });
+    return {message:'行程已更新',save:()=>{const title=f.elements.title.value.trim();if(!title){tell(f.querySelector('[role=status]'),'请填写行程名称。','warning');return false}
      return save(f,getPlan(),f.elements.startDate.value,title);
     }};
    },'meta');

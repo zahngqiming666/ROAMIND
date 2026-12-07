@@ -32,6 +32,7 @@ window.RoamindAccount=(()=>{
  function back(){if(loginDialog?.open){cancelLogin();return true}if(intro?.open){dismissIntro();return true}return false;}
  function login(value){
   if(authenticated())return value?resume(value):open();
+  if(typeof closeSheet==='function'&&document.getElementById('ltDialog')?.open)closeSheet('login');
   if(value)pending=normalize(value)||{v:1,action:'account'};
   pending||={v:1,action:'account'};
   if(!loginDialog){loginDialog=document.createElement('dialog');loginDialog.id='roamindLogin';loginDialog.className='ra-login';loginDialog.setAttribute('aria-labelledby','raLoginTitle');document.body.append(loginDialog);loginDialog.addEventListener('cancel',e=>{e.preventDefault();cancelLogin()});}
@@ -53,7 +54,7 @@ window.RoamindAccount=(()=>{
   if(intro?.open)return;
   if(!intro){intro=document.createElement('dialog');intro.id='roamindIntro';intro.className='ra-intro';intro.setAttribute('aria-labelledby','raIntroTitle');document.body.append(intro);intro.addEventListener('cancel',e=>{e.preventDefault();dismissIntro()});}
   const cover=typeof mediaArt!=='undefined'?(mediaArt.sunset||mediaArt.shaxi):'';
-  intro.innerHTML='<section class="ra-intro-page"><div class="ra-landscape" aria-hidden="true">'+(cover?'<img data-launch-image src="'+clean(cover)+'" alt="">':'')+'</div><header><span class="ra-brand">游心 <small>ROAMIND</small></span><button type="button" data-intro-browse>先逛逛 '+icon('arrow')+'</button></header><div class="ra-intro-copy"><p class="ra-eyebrow">旅行，也可以慢慢收藏。</p><h1 id="raIntroTitle">留住路上的片刻，<br>也期待下一程。</h1><p class="ra-lead">照片、声音和心事，翻成一本手账。<br>想出发时，再和游心聊聊。</p></div><div class="ra-intro-actions"><div class="ra-intro-features"><span>'+icon('image')+'记录片刻</span><span>'+icon('book')+'翻成手账</span><span>'+icon('spark')+'规划下一程</span></div><button type="button" class="ra-primary" data-intro-browse>先看看示例 '+icon('arrow')+'</button><button type="button" class="ra-intro-record" data-intro-record>开始记录自己的旅程</button><p>现在展示公开示例。登录后再保存自己的内容。</p><button type="button" class="ra-intro-account" data-intro-login>已有账号，登录</button></div></section>';
+  intro.innerHTML='<section class="ra-intro-page"><div class="ra-landscape" aria-hidden="true">'+(cover?'<img data-launch-image src="'+clean(cover)+'" alt="">':'')+'</div><header><span class="ra-brand">游心 <small>ROAMIND</small></span><button type="button" data-intro-login>已有账号 · 登录</button></header><div class="ra-intro-copy"><p class="ra-eyebrow">旅行，也可以慢慢收藏。</p><h1 id="raIntroTitle">留住路上的片刻，<br>也期待下一程。</h1><p class="ra-lead">照片、声音和心事，翻成一本手账。<br>想出发时，再和游心聊聊。</p></div><div class="ra-intro-actions"><div class="ra-intro-features"><span>'+icon('image')+'记录片刻</span><span>'+icon('book')+'翻成手账</span><span>'+icon('spark')+'规划下一程</span></div><button type="button" class="ra-primary" data-intro-browse>先看看示例 '+icon('arrow')+'</button><button type="button" class="ra-intro-record" data-intro-record>开始记录自己的旅程</button><p>公开示例可离线浏览 · 登录后自动保留你的私密记录</p></div></section>';
   intro.querySelectorAll('[data-intro-browse]').forEach(b=>b.onclick=dismissIntro);
   intro.querySelector('[data-intro-record]').onclick=()=>{dismissIntro();login({v:1,action:'record'})};
   intro.querySelector('[data-intro-login]').onclick=()=>login({v:1,action:'account'});intro.showModal();

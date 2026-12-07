@@ -1,5 +1,5 @@
 html[data-wx-folio=open] #liteApp,html[data-wx-folio=open] .rv-launch,html[data-wx-folio=open] dialog:not([open]){display:none!important}
-#wxfReader{--wxf-ink:#efe7d4;--wxf-dim:#bfbea8;--wxf-brass:#d4b27a;position:fixed;z-index:95;inset:0;overflow:hidden;color-scheme:dark;background:#15261e;color:var(--wxf-ink);font:15px/1.5 var(--serif,Georgia,serif);isolation:isolate}
+#wxfReader{--wxf-ink:#f6efe2;--wxf-dim:#c3cfc4;--wxf-brass:#f2c59f;position:fixed;z-index:95;inset:0;overflow:hidden;color-scheme:dark;background:#10211b;color:var(--wxf-ink);font:15px/1.5 var(--serif,Georgia,serif);isolation:isolate}
 #wxfReader *,#wxfReader *:before,#wxfReader *:after{box-sizing:border-box}
 #wxfReader [hidden]{display:none!important}
 #wxfReader :is(button,a){-webkit-tap-highlight-color:transparent}
@@ -7,7 +7,7 @@ html[data-wx-folio=open] #liteApp,html[data-wx-folio=open] .rv-launch,html[data-
 #wxfReader :is(button,a):focus-visible{outline:2px solid #dfbd84;outline-offset:2px}
 #wxfReader button:disabled{opacity:.36;cursor:default}
 .wxf-shell,.wxf-success,.wxf-state,.wxc-shell{width:100%;max-width:640px;height:100%;margin:0 auto}
-.wxf-shell{--rpt-paper:#e9e1cc;--rpt-lining:#ded6bf;--rpt-board:#344936;--rpt-board-edge:#59624a;display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;background:radial-gradient(ellipse at 38% 38%,#3e4b37 0%,#253b2e 44%,#14291f 86%);overflow:hidden}
+.wxf-shell{--rpt-paper:#f4ecdb;--rpt-lining:#e5dcc8;--rpt-board:#263e33;--rpt-board-edge:#4e6759;display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;background:radial-gradient(ellipse at 45% 38%,#274337 0%,#172d25 48%,#10211b 88%);overflow:hidden}
 .wxf-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 5px) max(19px,env(safe-area-inset-right)) 9px max(19px,env(safe-area-inset-left));border-bottom:1px solid #bda77730}
 .wxf-head>.wxf-context,.wxf-head>span:last-child{font:12px/1.4 var(--serif);letter-spacing:.07em;color:#c5c4a9}
 .wxf-mark{flex:none;display:inline-flex;align-items:center;mix-blend-mode:lighten}.wxf-mark img{display:block;width:72px;height:30px;object-fit:contain;object-position:left center}
@@ -113,9 +113,9 @@ html[data-wx-folio=open] #liteApp,html[data-wx-folio=open] .rv-launch,html[data-
 
 /* The recipient can switch presentation without changing the selected folio. */
 .wxf-reading{grid-template-rows:auto minmax(0,1fr) auto}
-.wxf-reading-modes{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:8px 18px 3px;padding:3px;border:1px solid #c5ad7a40;border-radius:14px;background:#12261c99}
-#wxfReader .wxf-reading-modes button{min-height:44px;border:0;border-radius:10px;padding:8px 10px;background:transparent;color:#c4cbb9;font-size:13px;line-height:1.4}
-#wxfReader .wxf-reading-modes button[aria-pressed=true]{background:#ead6b4;color:#233b2b;font-weight:600;box-shadow:0 2px 5px #07150e33}
+.wxf-reading-modes{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:8px 18px 3px;padding:3px;border:1px solid #3a5549;border-radius:12px;background:#182e26}
+#wxfReader .wxf-reading-modes button{min-height:44px;border:0;border-radius:9px;padding:6px 10px;background:transparent;color:#c3cfc4;font-size:13px;line-height:1.4}
+#wxfReader .wxf-reading-modes button[aria-pressed=true]{background:#f2c59f;color:#1a3126;font-weight:700;box-shadow:0 2px 6px #07150e40}
 .wxf-reading[data-mode=book] .wxf-track{overflow-x:hidden;scroll-snap-type:none;touch-action:pan-y}
 /* The rigid overlay owns the cover only while it exists; cancel restores this original automatically. */
 .wxf-track.rpt-turning:has(>.rpt-overlay[data-material=cover])>.wxf-slide>.wxf-leaf.is-cover{visibility:hidden}

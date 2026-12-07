@@ -125,10 +125,11 @@ window.PlacePicker=(()=>{
   const label=recording?'记录地点':scope==='memory'?'片刻位置':scope==='service'?'服务位置':'游心参考城市';
   const title=recording?'这一刻在哪里':scope==='memory'?'筛选片刻位置':scope==='service'?'筛选服务位置':'游心参考城市';
   const hint=recording?'只用于这条片刻，不改变回忆的地点筛选。选择后还可以补充街道、店名或具体位置。':scope==='memory'?'只筛选回忆中的片刻，不改变其他页面。':scope==='service'?'只筛选在地行家，不改变回忆和精选路线。':'只为游心提供本次打开期间的参考城市，不改变三个栏目的筛选。';
+  const placeholder=recording?'输入城市、古镇或街道名称':scope==='service'?'输入服务城市或古镇':scope==='companion'?'输入想规划的参考城市':'输入城市、古镇或片刻地点';
   dialog.innerHTML='<div class="pp-head"><div><p>'+esc(project||label)+'</p><h2 id="placeTitle">'+title+'</h2></div><button type="button" data-place-close aria-label="关闭地点选择">'+icon('close')+'</button></div>'+
-   '<p class="pp-scope-note">'+esc(hint)+'</p><label class="pp-search">'+icon('search')+'<input type="search" id="placeQuery" aria-label="搜索地点" autocomplete="off" maxlength="40" placeholder="输入城市、古镇或片刻地点"></label>'+
+   '<p class="pp-scope-note">'+esc(hint)+'</p><label class="pp-search">'+icon('search')+'<input type="search" id="placeQuery" aria-label="搜索地点" autocomplete="off" maxlength="40" placeholder="'+placeholder+'"></label>'+
    '<div class="pp-scroll"><button type="button" class="pp-locate" data-place-locate data-svc-locate>'+icon('aim')+'<span><b>使用当前位置</b><small>'+(recording?'记录本机定位，可补充具体位置':scope==='companion'?'只提供匹配的城市名，不发送坐标':'按附近已收录地点筛选本栏')+'</small></span>'+icon('next')+'</button><p class="pp-status" role="status" aria-live="polite"></p><div class="pp-content"></div></div>'+
-   '<footer class="pp-footer"><div class="pp-current"><span>'+esc(label)+'</span><strong>'+esc(city?.name||'未选择位置')+'</strong></div><button type="button" class="pp-clear-position" data-place-reset>'+icon('close')+'<span>清除位置</span></button><small>'+(recording?'清除这条片刻的地点和具体位置。':scope==='companion'?'移除本次对话的参考城市。':'移除本栏位置筛选，其他筛选保持不变。')+'</small></footer>';
+   '<footer class="pp-footer"><div class="pp-current"><span>'+esc(label)+'</span><strong>'+esc(city?.name||'未选择位置')+'</strong></div><button type="button" class="pp-clear-position" data-place-reset'+(city?'':' disabled')+'>'+icon('close')+'<span>清除位置</span></button><small>'+(recording?'清除这条片刻的地点和具体位置。':scope==='companion'?'移除本次对话的参考城市。':'移除本栏位置筛选，其他筛选保持不变。')+'</small></footer>';
   const input=dialog.querySelector('#placeQuery'),content=dialog.querySelector('.pp-content'),status=dialog.querySelector('.pp-status'),locate=dialog.querySelector('[data-place-locate]');
   const active=recording?city?.id:value||city?.id,shown=new Map();
   function chip(p){shown.set(p.id,p);return '<button type="button" class="pp-chip" data-place-id="'+esc(p.id)+'" aria-pressed="'+(p.id===active)+'">'+esc(p.name)+'</button>'}

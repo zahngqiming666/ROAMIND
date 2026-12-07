@@ -111,16 +111,32 @@ window.CommerceService=(()=>{
  const scopedOffers=()=>offers.filter(o=>o.type==='custom'||PlacePicker.matchesService(o));
  const projectBy=type=>projects.find(p=>p[0]===type);
  const featuredProjects=['stay','charter','photo','experience'];
+ const catalogShelves=[
+  ['旅拍与影像',['makeup','film']],
+  ['出行与向导',['transfer','guide']],
+  ['游览与定制',['site','project','custom']]
+ ];
  function projectTile(c,[type,title,sub,image]){
   return '<button type="button" class="svc-project-entry" data-svc-project="'+type+'"><span class="svc-project-photo"><img src="'+art(c,image)+'" alt=""></span>'+
    '<span class="svc-project-caption"><b>'+esc(title)+icon('arrow',16)+'</b><small>'+esc(sub)+'</small></span></button>';
  }
  function projectDirectory(c,list,overview){
-  const featured=overview?featuredProjects.map(projectBy).filter(p=>list.some(item=>item[0]===p[0])):list;
-  const remaining=overview?list.filter(([type])=>!featuredProjects.includes(type)):[];
-  const tiles=items=>items.map(p=>projectTile(c,p)).join('')+(items.length%2?'<article class="catalog-coming svc-project-entry"><span aria-hidden="true">＋</span><b>更多服务正在开发中</b><small>把更多美好带到旅途中<br>敬请期待</small></article>':'');
-  return '<section class="svc-project-shelf" aria-label="'+(overview?'在地项目':esc(groupBy(nav.group)?.[2]))+'"><div class="svc-project-wall svc-curated" data-svc-featured>'+tiles(featured)+'</div></section>'+
-   (remaining.length?'<section class="svc-project-shelf svc-other-projects"><h2>更多在地项目</h2><div class="svc-project-wall">'+tiles(remaining)+'</div></section>':'');
+  const tiles=items=>items.map(p=>projectTile(c,p)).join('');
+  if(!overview){
+   return '<section class="svc-project-shelf" aria-label="'+esc(groupBy(nav.group)?.[2]||'在地项目')+'"><div class="svc-project-wall svc-curated" data-svc-featured>'+tiles(list)+'</div></section>';
+  }
+  const byType=new Map(list.map(p=>[p[0],p]));
+  const featured=featuredProjects.map(t=>byType.get(t)).filter(Boolean);
+  const used=new Set(featured.map(p=>p[0]));
+  const sections=[];
+  for(const [heading,types] of catalogShelves){
+   const items=types.map(t=>byType.get(t)).filter(p=>p&&!used.has(p[0]));
+   if(items.length){items.forEach(p=>used.add(p[0]));sections.push([heading,items])}
+  }
+  const rest=list.filter(p=>!used.has(p[0]));
+  if(rest.length)sections.push(['更多在地项目',rest]);
+  return (featured.length?'<section class="svc-project-shelf" aria-label="当季精选"><div class="svc-project-wall svc-curated" data-svc-featured>'+tiles(featured)+'</div></section>':'')+
+   sections.map(([heading,items])=>'<section class="svc-project-shelf svc-other-projects"><h2><span>'+esc(heading)+'</span><em>'+items.length+' 项</em></h2><div class="svc-project-wall">'+tiles(items)+'</div></section>').join('');
  }
  function localOffer(c,o){
   const picture=o.image;
@@ -154,9 +170,11 @@ window.CommerceService=(()=>{
    if(b.hasAttribute('data-svc-clear-place')&&!PlacePicker.clear('service'))c.toast('位置未能保存，请重试');
    if(b.dataset.svcProject){
     const type=b.dataset.svcProject,pref=PlacePicker.current('service');if(type==='custom')return startMode(c,'full');
-    const entry=TravelDiscovery.projectEntry(matching(type).filter(o=>PlacePicker.matchesService(o)),PlacePicker.sites('service'),Boolean(pref));
+    const matched=matching(type).filter(o=>PlacePicker.matchesService(o));
+    const entry=TravelDiscovery.projectEntry(matched,PlacePicker.sites('service'),Boolean(pref));
     if(entry.offer)detail(c,entry.offer,c.closeSheet,false,0,true);
     else if(entry.city)locationResults(c,type,entry.city,pref?.source);
+    else if(matched.length)locationResults(c,type,null,null);
     else destination(c,type);
    }
    if(b.dataset.svcMode)startMode(c,b.dataset.svcMode);
@@ -176,8 +194,9 @@ window.CommerceService=(()=>{
   }});
  }
  function locationResults(c,type,city,source){
-  const list=matching(type,city),project=projectBy(type)[1],title=(cities[city]||city)+' · '+project;
-  panel(c,'S19',title,project,city,'<div class="svc-result"><div class="svc-local-head"><span>'+esc((places[city]?.address||'服务地点'))+(source==='geo'?' · 附近匹配':'')+'</span>'+btn('data-svc-switch-place','换地点')+'</div>'+list.map(o=>localOffer(c,o)).join('')+'</div>',h=>h.onclick=e=>{
+  const list=matching(type,city),project=projectBy(type)[1],title=(city?(cities[city]||city):'全部地点')+' · '+project;
+  const locationMeta=city?(places[city]?.address||'服务地点')+(source==='geo'?' · 附近匹配':''):'共 '+list.length+' 项 · 可按地点筛选';
+  panel(c,'S19',title,project,city||'all','<div class="svc-result"><div class="svc-local-head"><span>'+esc(locationMeta)+'</span>'+btn('data-svc-switch-place',city?'换地点':'按地点筛选')+'</div>'+list.map(o=>localOffer(c,o)).join('')+'</div>',h=>h.onclick=e=>{
    if(e.target.closest('[data-svc-switch-place]'))destination(c,type,false,false,city);
    const b=e.target.closest('[data-svc-offer]');if(b)detail(c,itemBy(b.dataset.svcOffer),()=>locationResults(c,type,city,source));
   },c.closeSheet);

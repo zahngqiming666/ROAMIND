@@ -10,7 +10,7 @@ window.MemoryCinema=(()=>{
    return '<div class="cine-card" data-cine-id="'+esc(m.id)+'" data-cine-format="'+(portrait?'portrait':'wide')+'" '+(measured?'style="--rm-image-ratio:'+ratio+'"':'data-auto-aspect')+' role="group" aria-label="'+(i+1)+' / '+items.length+'">'+
     '<div class="cine-projection"><button type="button" class="cine-still" '+(video?'data-media':'data-detail')+'="'+esc(m.id)+'" aria-label="'+(video?'播放':'打开')+esc(m.title)+'">'+
     '<img src="'+esc(src)+'" alt="" draggable="false"><span class="cine-scrim"></span><span class="cine-place">'+esc(m.place||tripName)+'</span>'+
-    (video?'<span class="cine-run"><i aria-hidden="true"></i>'+esc(m.type==='live'?'LIVE':m.duration||'播放')+'</span>':'')+
+    (video?'<span class="cine-run" data-kind="'+(m.type==='live'?'live':'video')+'"><i aria-hidden="true"></i>'+esc(m.type==='live'?'LIVE':m.duration||'播放')+'</span>':'')+
     '</button></div><div class="cine-caption cine-wide-caption"><span>'+esc(time)+'<i></i>'+esc(tripName)+'</span><button type="button" data-detail="'+esc(m.id)+'">'+esc(m.title)+'</button>'+
     (m.body?'<p>'+esc(m.body)+'</p>':'')+'</div><div class="cine-caption rm-film-note">'+PortraitNote.markup(m,tripName)+'</div></div>';
   });

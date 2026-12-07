@@ -46,7 +46,7 @@ const css = bundle([
   'folio-receiver.css','cover-picker.css','ui-colors.css','theme.css','itinerary-view.css','plan-index.css','modern-forms.css','moment-actions.css','account.css','travel-cart.css','share-center.css','recorder.css','ai-journey.css','date-time-picker.css','ui-feedback.css','fonts/typography.css'
 ]);
 const scripts = bundle([
-  'visitor-context.js','ui-affordances.js','foundation/book-art.js','tasks.js','compose.js','trip-demo.js','app.js','memory-stock.js','portrait-note.js',
+  'visitor-context.js','ui-affordances.js','tactile-fx.js','foundation/book-art.js','tasks.js','compose.js','trip-demo.js','app.js','memory-stock.js','portrait-note.js',
   '../miniprogram/utils/journal-design.js','cinema.js','recorder.js','memory.js','field-paint.js','journal-player.js','itinerary-model.js','travel-transfer.js','journal-studio.js','journal-editor.js','book.js','../miniprogram/utils/assistant-reply.js','ai-journey-model.js','ai-service-suggestions.js','ai-journey.js','moment-actions.js','spread.js',
   '../miniprogram/utils/travel-discovery.js','place-picker.js','service.js','tour-catalog.js','tour-options.js','tour.js','market.js','search.js',
   'storage-settings.js','cover-picker.js','vendor/page-flip-2.0.7.js','page-turn.js','reading-room.js','wechat-share.js','journey-share.js','folio-receiver.js','folio-standalone.js',

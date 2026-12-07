@@ -57,12 +57,13 @@ function db(){if(!dbPromise)dbPromise=new Promise((res,rej)=>{const r=indexedDB.
 async function writeFile(key,file){const d=await db();await new Promise((res,rej)=>{const tx=d.transaction('clips','readwrite');tx.objectStore('clips').put(file,key);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)})}
 async function fileURL(key){if(mediaCache.has(key))return mediaCache.get(key);const d=await db();const blob=await new Promise((res,rej)=>{const r=d.transaction('clips').objectStore('clips').get(key);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});if(!blob)throw Error('missing');const src=URL.createObjectURL(blob);mediaCache.set(key,src);return src}
 function toast(msg,action,tone='info'){
- const bar=lt('ltToast');clearTimeout(toastTimer);bar.dataset.tone=['success','progress','pending','warning','error','info','neutral'].includes(tone)?tone:'info';bar.setAttribute('role','status');bar.textContent=msg;
+ const bar=lt('ltToast');clearTimeout(toastTimer);bar.dataset.tone=['success','progress','pending','warning','error','info','neutral'].includes(tone)?tone:'info';bar.setAttribute('role','status');
+ const span=document.createElement('span');span.className='lt-toast-msg';span.textContent=msg;bar.replaceChildren(span);
  if(action){
   const button=document.createElement('button');button.type='button';button.textContent=action.label;
   button.onclick=()=>{clearTimeout(toastTimer);bar.replaceChildren();action.run()};bar.append(button);
  }
- toastTimer=setTimeout(()=>bar.replaceChildren(),action?8000:2800);
+ toastTimer=setTimeout(()=>bar.replaceChildren(),action?8000:3200);
 }
 function titleBlock(title,detail=''){return '<div class="lt-title"><h1>'+clean(title)+'</h1><span>'+clean(detail)+'</span></div>'}
 function card(m){
@@ -79,16 +80,48 @@ async function playMedia(btn){
   const host=m.type==='audio'?(btn.closest('.rm-recorder')||btn.parentElement):btn.parentElement;
   if(m.type==='audio'&&host.querySelector('audio')){const a=host.querySelector('audio');if(a.paused)await a.play();else a.pause();return}
   const src=m.file?await fileURL(m.file):mediaArt[m.clip];
-  document.querySelectorAll('#ltMain video,#ltMain audio').forEach(v=>v.pause());
-  const el=document.createElement(m.type==='audio'?'audio':'video');el.src=src;el.playsInline=true;
+  document.querySelectorAll('#ltMain video,#ltMain audio').forEach(v=>{if(!v.paused)v.pause()});
+  const el=document.createElement(m.type==='audio'?'audio':'video');el.src=src;el.playsInline=true;el.setAttribute('webkit-playsinline','');
   if(m.type==='audio'){
    const label=btn.querySelector('small');host.appendChild(el);el.onpause=()=>{if(label)label.textContent='继续播放录音'};el.onplay=()=>{if(label)label.textContent='暂停录音'};
    el.onended=()=>{if(label)label.textContent='播放录音';el.remove()};
   }else{
-   el.controls=true;el.poster=m.poster||mediaArt[m.cover]||'';el.muted=m.type==='live';host.appendChild(el);btn.hidden=true;
-   const restore=()=>{el.remove();btn.hidden=false};el.onended=restore;el.onerror=()=>{restore();toast('这段影像暂时无法播放',undefined,'error')};
+   const live=m.type==='live';
+   window.RoamindTactile?.haptic?.(8);
+   el.controls=false;el.disablePictureInPicture=true;el.poster=m.poster||mediaArt[m.cover]||'';el.muted=live;el.defaultMuted=live;
+   el.dataset.ready='false';el.dataset.kind=live?'live':'video';
+   const hud=document.createElement('div');hud.className='rm-video-hud';hud.dataset.kind=live?'live':'video';hud.dataset.state='playing';
+   let fill=null,muteBtn=null;
+   if(live){
+    hud.innerHTML='<span class="rm-live-playing" aria-hidden="true"><i></i>LIVE · 轻触停止</span>';
+   }else{
+    hud.innerHTML='<span class="rm-video-pause" aria-hidden="true">▶</span><button type="button" class="rm-video-mute" aria-label="静音视频">有声</button><span class="rm-video-rail" aria-hidden="true"><i></i></span>';
+    fill=hud.querySelector('.rm-video-rail>i');
+    muteBtn=hud.querySelector('.rm-video-mute');
+    muteBtn.onclick=e=>{e.stopPropagation();window.RoamindTactile?.haptic?.(7);el.muted=!el.muted;muteBtn.textContent=el.muted?'静音':'有声';muteBtn.setAttribute('aria-label',el.muted?'打开视频声音':'静音视频');};
+   }
+   let done=false;
+   const restore=()=>{if(done)return;done=true;el.onloadeddata=el.onplaying=el.ontimeupdate=el.onpause=el.onended=el.onerror=el.onclick=null;el.pause();el.remove();hud.remove();btn.hidden=false;btn.removeAttribute('data-loading')};
+   const reveal=()=>{if(done)return;el.dataset.ready='true';btn.hidden=true;btn.removeAttribute('data-loading')};
+   btn.dataset.loading='true';
+   host.appendChild(el);host.appendChild(hud);
+   el.onloadeddata=reveal;
+   el.onplaying=()=>{reveal();hud.dataset.state='playing'};
+   el.ontimeupdate=()=>{if(fill&&Number.isFinite(el.duration)&&el.duration>0)fill.style.width=Math.min(100,(el.currentTime/el.duration)*100).toFixed(1)+'%'};
+   el.onpause=()=>{if(!done&&!el.ended)hud.dataset.state='paused'};
+   const toggleSurface=e=>{
+    e.stopPropagation();
+    window.RoamindTactile?.haptic?.(8);
+    if(live){restore();return}
+    if(el.paused)el.play().catch(()=>restore());else el.pause();
+   };
+   el.onclick=toggleSurface;hud.onclick=toggleSurface;
+   el.onended=restore;el.onerror=()=>{restore();toast('这段影像暂时无法播放',undefined,'error')};
   }
-  try{await el.play()}catch{el.remove();btn.hidden=false;toast('媒体暂时无法播放',undefined,'error')}
+  try{
+   await el.play();
+   if(m.type!=='audio'&&el.readyState>=2){el.dataset.ready='true';btn.hidden=true;btn.removeAttribute('data-loading')}
+  }catch{el.remove();host.querySelector('.rm-video-hud')?.remove();btn.hidden=false;btn.removeAttribute('data-loading');toast('媒体暂时无法播放',undefined,'error')}
  }catch{toast('这份媒体在当前浏览器中不可用',undefined,'warning')}finally{delete btn.dataset.busy}
 }
 lt('ltMain').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.media)playMedia(b);else if(b.dataset.detail)openMoment(b.dataset.detail)};

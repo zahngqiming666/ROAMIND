@@ -3,8 +3,9 @@
  --rm-bg:var(--rc-bg);--rm-surface:var(--rc-surface);--rm-raised:var(--rc-raised);
  --rm-ink:var(--rc-ink);--rm-muted:var(--rc-muted);--rm-accent:var(--rc-action);--rm-line:var(--rc-line);
  --rm-jade:var(--rc-success-fg);--rm-clay:var(--rc-warning-fg);--rm-mist:var(--rc-info-fg);
- --rm-field:#142a23;--rm-error:var(--rc-error-fg);--rm-shadow:0 18px 48px #020d0990;
+ --rm-field:#132720;--rm-error:var(--rc-error-fg);--rm-shadow:0 20px 52px #030e0a9e;
  --rm-action-fill:var(--rc-action);--rm-action-ink:var(--rc-action-ink);
+ --rm-paper:#f6efe2;--rm-paper-warm:#efe5d2;--rm-cinnabar:#c8644e;--rm-brass:#c9a673;
 }
 #ltDialog[open],#placePicker[open],dialog.js-storage[open]{color-scheme:dark;scrollbar-color:#677b6d var(--rm-bg)}
 #ltDialog[open]{border:1px solid var(--rm-line);background:var(--rm-surface);color:var(--rm-ink);box-shadow:var(--rm-shadow)}
@@ -37,8 +38,8 @@ dialog.js-storage[open]{--js-ink:var(--rm-ink);--js-mute:var(--rm-muted);--js-pa
 .js-storage[open] :is(header small,.js-cloud-title small,.js-cloud-title>svg){color:var(--rm-muted)}
 .js-storage[open] :is(.js-backing>button,.js-restore,.js-restore button){color:var(--rm-ink);background:var(--rm-raised);border-color:var(--rm-line);border-radius:12px;box-shadow:none}
 .js-storage[open] :is(.js-backing button b,footer button,[data-js-status]){color:var(--rm-accent)}
-.rr-room{--rr-ink:var(--rm-ink);background:radial-gradient(ellipse at 50% 38%,#304238,var(--rm-bg) 85%)}
-.rr-head,.rr-room .rr-foot{background:var(--rm-bg);border-color:var(--rm-line)}
+.rr-room{--rr-ink:var(--rm-ink);background:radial-gradient(ellipse at 50% 42%,#243f34 0%,#152922 52%,var(--rm-bg) 92%)}
+.rr-head,.rr-room .rr-foot{background:rgba(16,33,27,.92);border-color:var(--rm-line)}
 #liteApp .rr-room .rr-foot :is(button,output,.rr-pagekeys button){color:var(--rm-ink)}
 #liteApp .rr-room .rr-foot .rr-share-trip{color:var(--rm-accent)}
 #liteApp .rr-room .rr-foot button:disabled{color:var(--rm-muted);opacity:.57}
@@ -50,3 +51,17 @@ dialog.js-storage[open]{--js-ink:var(--rm-ink);--js-mute:var(--rm-muted);--js-pa
  #liteApp .rr-room[data-mode=spread] :is(.rr-head,.rr-foot,.rr-title strong,.rr-back,.rr-more,.rr-modes button){color:var(--rm-ink)}
  #liteApp .rr-room[data-mode=spread] :is(.rr-title small,.rr-modes button[aria-pressed=true]){color:var(--rm-accent)}
 }
+/* Ensure floating toasts never clip long tips and keep inline action buttons tappable above bottom nav. */
+#ltToast{
+ position:fixed;z-index:90;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translateX(-50%);
+ width:max-content;max-width:min(92vw,420px);padding:10px 14px;border-radius:14px;
+ box-shadow:0 12px 32px rgba(2,10,7,.62);pointer-events:auto;white-space:normal;word-break:break-word;line-height:1.55;
+}
+#ltToast:not(:empty){display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#ltToast>.lt-toast-msg{flex:1 1 160px;min-width:0}
+#ltToast>button{
+ flex:none;min-height:32px;padding:4px 12px;border-radius:999px;border:0;margin-left:auto;
+ background:var(--rc-action,#f2c59f);color:var(--rc-action-ink,#1a3126);font:700 12px/1.2 var(--sans,system-ui,sans-serif);
+ cursor:pointer;pointer-events:auto;
+}
+body:has(.rr-room) #ltToast{bottom:calc(62px + env(safe-area-inset-bottom))}

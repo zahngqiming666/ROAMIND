@@ -16,10 +16,21 @@
 #liteApp .rr-head{padding-top:0;padding-inline:8px 7px}
 #liteApp .rr-foot{padding-inline:13px 10px}
 #ltDialog[open],#rvDialog[open]{
- left:var(--device-left);right:var(--device-right);
- bottom:max(var(--visible-bottom),calc((100dvh - 900px)/2));
- max-width:var(--usable-width);max-height:min(var(--usable-height),88dvh,795px);
+ inset:auto var(--device-right) var(--visible-bottom) var(--device-left);
+ margin:0 auto;
+ width:min(var(--usable-width),430px);
+ max-width:var(--usable-width);
+ max-height:min(var(--usable-height),88dvh,820px);
+ border-bottom:0;
+ border-radius:22px 22px 0 0;
 }
+#ltDialog::backdrop,#rvDialog::backdrop{background:rgba(7,19,14,.74);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#ltDialog[open] #ltSheetBody,#rvDialog[open] #rvForm{scrollbar-width:none}
+#ltDialog[open] #ltSheetBody::-webkit-scrollbar,#rvDialog[open] #rvForm::-webkit-scrollbar{display:none}
+#liteApp:has(.rr-room,.it-plan) #liteDock{display:none!important}
+#liteApp>.lt-head,#liteApp>#ltTabs{background:linear-gradient(180deg,rgba(16,33,27,.95),rgba(16,33,27,.84))}
+#liteApp>#ltTabs{border-bottom:1px solid rgba(242,197,159,.15)}
+#liteApp[data-material=map]>.lt-head,#liteApp[data-material=map]>#ltTabs{background:transparent;border-bottom:0}
 #ltDialog[data-kind=journal][open]{max-height:min(var(--usable-height),96dvh,920px)}
 #ltDialog[data-kind^=capture][open]{max-width:var(--usable-width);max-height:var(--usable-height)}
 #ltDialog[data-kind^=capture]>header{padding-inline:8px 15px}
@@ -88,8 +99,8 @@
 /* Keep sidebar headings readable without taking more width from the content. */
 #liteApp[data-view] #ltRail .lt-rail-caption{font:600 14px/1.45 var(--serif);margin-bottom:9px;letter-spacing:0;color:#ded5ba}
 #liteApp[data-material=map] #ltRail .lt-rail-caption{color:#5b614f}
-#liteApp[data-view] #ltRail.xy-rail [data-axis]{font-size:13px;line-height:1.4}
-#liteApp[data-view] #ltRail.xy-rail [data-axis]>span{max-width:100%;text-wrap:balance}
+#liteApp[data-view] #ltRail.xy-rail [data-axis]{font-size:11px;line-height:1.28;padding-inline:2px}
+#liteApp[data-view] #ltRail.xy-rail [data-axis]>span{max-width:100%;white-space:normal;text-wrap:balance;word-break:break-word}
 #liteApp[data-view=memory-books] #ltRail .jr-overview-key{font-size:14px;font-weight:600;min-height:44px}
 #liteApp[data-view=memory-books] #ltRail .jr-spine b{font-size:13px;line-height:1.4}
 @media(max-width:720px){

@@ -152,12 +152,12 @@ function switchTo(a,t,g=a===area?trip:'all'){
  if(guardEditor(()=>switchTo(a,t,g),'navigate'))return;
  const old=keyFor();if(old===[a,t,g].join('/'))return;
  window.PlacePicker?.close();
- if(!readingLocation&&(tab==='itinerary'||t==='itinerary')){
+ if(!readingLocation){
   const url=new URL(location.href);
   for(const key of ['plan','openBook','item','chooseCover'])url.searchParams.delete(key);
-  url.hash=t==='itinerary'?'itinerary':a==='memory'&&t==='books'?'shelf':a;
+  url.hash=t==='itinerary'?'itinerary':a==='memory'&&t==='books'?'shelf':a==='memory'?'memory':a;
   if(t==='itinerary'&&g!=='all')url.searchParams.set('plan',g);
-  setPageAddress(url);
+  setPageAddress(url,!(tab==='itinerary'||t==='itinerary'));
  }
  if(a!==area)window.planCatalogTarget=null;
  XYSearch.forgetBook();

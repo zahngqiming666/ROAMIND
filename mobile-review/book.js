@@ -83,19 +83,56 @@ window.XYBook = (() => {
     const samplePlan=base.id==='dianxi'&&window.TripDemo?TripDemo.plan():{};
     return journeyFields({...base,...samplePlan,startDate:sampleDates[base.id]||'',fieldSample:!!sampleMoments[base.id],summary:farewells[base.id]||'',pages});
   }
-  for(const b of earlyBooks) bookStore.set(b.id,initial(b));
+  const deletedKey = 'roamind.journal-studio.v1.deleted';
+  const deletedIds = new Set((() => { try { const v = JSON.parse(localStorage.getItem(deletedKey) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } })());
+  function saveDeleted() { try { localStorage.setItem(deletedKey, JSON.stringify([...deletedIds])); } catch {} }
+  for(const b of earlyBooks) if(!deletedIds.has(b.id)) bookStore.set(b.id,initial(b));
   function loadItem(key,raw){
     try{
       const value=JSON.parse(raw);
-      if(value && typeof value.title==='string' && Object.hasOwn(themes,value.template) && Array.isArray(value.pages) && key===prefix+value.id)bookStore.set(value.id,journeyFields(value));
+      if(value && typeof value.title==='string' && Object.hasOwn(themes,value.template) && Array.isArray(value.pages) && key===prefix+value.id && !deletedIds.has(value.id))bookStore.set(value.id,journeyFields(value));
     }catch{}
   }
-  try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key?.startsWith(prefix))loadItem(key,localStorage.getItem(key));}}catch{}
-  window.addEventListener('storage',e=>{if(e.key?.startsWith(prefix)&&e.newValue)loadItem(e.key,e.newValue)});
+  try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key?.startsWith(prefix)&&key!==deletedKey)loadItem(key,localStorage.getItem(key));}}catch{}
+  window.addEventListener('storage',e=>{if(e.key?.startsWith(prefix)&&e.key!==deletedKey&&e.newValue)loadItem(e.key,e.newValue)});
   function persist(book){
     if(momentRecoveryBlocked){toast('有一项记录正在恢复，请重新打开应用后再保存。',undefined,'warning');return false}
-    try{book=journeyFields(book);localStorage.setItem(prefix+book.id,JSON.stringify(book));bookStore.set(book.id,book);return true;}
+    try{book=journeyFields(book);deletedIds.delete(book.id);saveDeleted();localStorage.setItem(prefix+book.id,JSON.stringify(book));bookStore.set(book.id,book);return true;}
     catch{toast('本机空间不足，暂时无法保存。可先导出纪念卡。',undefined,'error');return false;}
+  }
+  function removeJourney(id){
+    const target=bookStore.get(id);if(!target)return false;
+    try{
+      localStorage.removeItem(prefix+id);
+      localStorage.removeItem('roamind.book-cover-draft.v1.'+id);
+      localStorage.removeItem('roamind.reading.bookmark.'+id);
+    }catch{}
+    bookStore.delete(id);
+    deletedIds.add(id);saveDeleted();
+    pagePositions.delete(id);
+    if(undoAppend?.bookId===id)undoAppend=null;
+    if(selected===id)selected=journals()[0]?.id||list()[0]?.id||'';
+    if(typeof Client!=='undefined')try{Client.changed()}catch{}
+    return true;
+  }
+  function confirmRemove(id,{kind='book',onRemoved}={}){
+    const target=get(id);if(!target)return;
+    const isTrip=kind==='trip';
+    const title=isTrip?'删除行程':'删除手账';
+    const body=isTrip
+      ?'确定删除行程「<strong>'+esc(target.title)+'</strong>」吗？该行程安排及关联手账本将被移除，你拍摄和写下的原始片刻仍会安全保留在「片刻」中。'
+      :'确定删除手账「<strong>'+esc(target.title)+'</strong>」吗？本册封面与手账排版页将被移除，原始照片、视频和录音仍安全保留在「片刻」中。';
+    openSheet(title,'<div class="jr-confirm-delete"><p>'+body+'</p><div class="jr-confirm-delete-actions"><button type="button" data-confirm-no>先留着</button><button type="button" data-confirm-yes>确认删除</button></div></div>',host=>{
+      host.querySelector('[data-confirm-no]').onclick=()=>closeSheet();
+      host.querySelector('[data-confirm-yes]').onclick=async()=>{
+        if(removeJourney(id)){
+          await closeSheet();
+          window.RoamindTactile?.stamp?.();
+          toast((isTrip?'已删除行程「':'已删除手账「')+target.title+'」',undefined,'neutral');
+          onRemoved?.(target);
+        }
+      };
+    },{kind:'journal'});
   }
   const get = id => bookStore.get(id)||null;
   const list = () => [...bookStore.values()];
@@ -263,7 +300,7 @@ window.XYBook = (() => {
     CoverPicker.open({themes,selected:book.template||'lake',book:{...book,title:book.title||'我的旅行'},
       draw:(canvas,preview,size)=>paint(canvas,preview,null,0,'cover',size),commit,...options});
   }
-  window.JourneyBooks={list,get,places,journals,isPlanOnly,create:createJourney,makeJournal,designJournal,addMoment:addJourneyMoment,changeMoment,savePlanItem,saveItinerary,planVersion,revisePlan,hasTemplate:key=>Object.hasOwn(themes,key),
+  window.JourneyBooks={list,get,places,journals,isPlanOnly,create:createJourney,remove:removeJourney,confirmRemove,makeJournal,designJournal,addMoment:addJourneyMoment,changeMoment,savePlanItem,saveItinerary,planVersion,revisePlan,hasTemplate:key=>Object.hasOwn(themes,key),
     chooseCover,coverName:key=>(themes[key]||themes.lake).name};
   const themeFor = b => themes[b.template]||themes.lake;
   const asset = (theme) => mediaArt[theme.art]||mediaArt[theme.fallback];
@@ -561,22 +598,33 @@ window.XYBook = (() => {
     render(s);
   }
   function shelfHead(s,b){
-    const heading=s.focused?'<button type="button" class="jr-return-library" data-jr="shelf">‹ 全部手账</button><h2>'+esc(b.title)+'</h2>':'<h2>旅行书架</h2><small>'+journals().length+' 册手账</small>';
-    return '<header class="jr-shelf-head"><div>'+heading+'</div>'+(window.ClientFolio?action('collab','同行手账'):'')+action('new',icon('plus')+' 新建')+'</header>';
+    const count=journals().length;
+    const heading=s.focused?'<button type="button" class="jr-return-library" data-jr="shelf">‹ 全部手账</button><h2>'+esc(b.title)+'</h2>':'<h2>旅行手账架</h2><small>'+count+' 册线装手账 · '+(s.managing?'点击下方按钮可编辑或删除':'纸页与影音珍藏')+'</small>';
+    const manageBtn=!s.focused&&count?action('manage',s.managing?'完成':'管理',s.managing?'jr-solid':'jr-ghost'):'';
+    return '<header class="jr-shelf-head"><div class="jr-shelf-title">'+heading+'</div><div class="jr-shelf-actions">'+(window.ClientFolio&&!s.managing?action('collab','同行','jr-ghost'):'')+manageBtn+(!s.managing?action('new',icon('plus')+' 新建','jr-solid'):'')+'</div></header>';
   }
-  function overviewTile(book){
+  function overviewTile(book,managing=false){
     const places=(book.destinations||[]).join(' · ')||book.place||'';
-    const route=places;
-    return '<button class="jr-cover-tile jr-volume" type="button" data-jr="open" data-jr-open-book="'+esc(book.id)+'" aria-label="翻开'+esc(book.title)+'"><span class="jr-volume-image">'+previewCanvas(book.title+'的封面')+'</span><span class="jr-volume-caption"><strong>'+esc(book.title)+'</strong><small>'+esc(route||printedDate(book))+'</small></span></button>';
+    const count=(book.pages||[]).length;
+    const meta=[places,printedDate(book)].filter(Boolean).join(' · ');
+    const card='<button class="jr-cover-tile jr-volume" type="button" data-jr="'+(managing?'cover-item':'open')+'" data-jr-open-book="'+esc(book.id)+'" aria-label="'+(managing?'编辑':'翻开')+esc(book.title)+'"><span class="jr-volume-image">'+previewCanvas(book.title+'的封面')+'<i class="jr-volume-ribbon" aria-hidden="true"></i></span><span class="jr-volume-caption"><span class="jr-volume-head"><strong>'+esc(book.title)+'</strong><em class="jr-volume-pages">'+count+' 页</em></span><small>'+esc(meta||'待落笔手记')+'</small></span></button>';
+    if(!managing)return card;
+    return '<div class="jr-volume-card">'+card+'<div class="jr-volume-manage"><button type="button" data-jr-edit-book="'+esc(book.id)+'">编辑资料</button><button type="button" data-jr-delete-book="'+esc(book.id)+'">删除</button></div></div>';
   }
   function render(s=active){
     if(!s?.holder.isConnected)return;
     const {holder:h,view}=s;const b=get(s.id)||get(selected)||list()[0];if(!b)return;
-    shelfRail();h.classList.add('jr-host');h.dataset.view=view;
-    if(view==='create'||view==='edit'){renderCover(s);return;}
+    shelfRail();h.classList.add('jr-host');h.dataset.view=view;h.dataset.focused=String(!!s.focused);h.dataset.managing=String(!!s.managing);
+    if(view==='create'||view==='edit'){s.managing=false;renderCover(s);return;}
     if(view==='shelf'&&!s.focused){
-      h.innerHTML=shelfHead(s,b)+'<div class="jr-library-grid">'+journals().map(overviewTile).join('')+'</div>';
-      h.querySelectorAll('[data-jr-open-book]').forEach(tile=>paint(tile.querySelector('canvas'),get(tile.dataset.jrOpenBook),null,0,'cover',440));
+      const shelfBooks=journals();
+      if(!shelfBooks.length){
+        s.managing=false;
+        h.innerHTML=shelfHead(s,b)+'<section class="jr-shelf-empty"><strong>手账架还是空的</strong><p>把旅途中的照片、录音和只言片语装订成一本专属手账吧。</p>'+action('new',icon('plus')+' 新建第一本手账','jr-solid')+'</section>';
+      }else{
+        h.innerHTML=shelfHead(s,b)+'<div class="jr-library-grid">'+shelfBooks.map(item=>overviewTile(item,!!s.managing)).join('')+'</div>';
+        h.querySelectorAll('[data-jr-open-book]').forEach(tile=>paint(tile.querySelector('canvas'),get(tile.dataset.jrOpenBook),null,0,'cover',440));
+      }
     }else if(view==='shelf'){
       h.innerHTML=shelfHead(s,b)+
         '<button class="jr-cover-tile" type="button" data-jr="open" aria-label="翻开'+esc(b.title)+'">'+previewCanvas(b.title+'的手作封面')+'</button>'+
@@ -598,9 +646,14 @@ window.XYBook = (() => {
     }
     h.onclick=e=>{
       const btn=e.target.closest('button');if(!btn)return;const a=btn.dataset.jr;
+      if(btn.dataset.jrEditBook){s.managing=false;s.goto('edit',btn.dataset.jrEditBook);return;}
+      if(btn.dataset.jrDeleteBook){confirmRemove(btn.dataset.jrDeleteBook,{kind:'book',onRemoved:()=>{if(!journals().length)s.managing=false;render(s)}});return;}
       if(btn.dataset.jrPage!==undefined){pagePositions.set(b.id,+btn.dataset.jrPage);s.goto('detail',b.id);return;}
+      if(a==='manage'){s.managing=!s.managing;render(s);return;}
+      if(a==='cover-item'){s.managing=false;s.goto('edit',btn.dataset.jrOpenBook||b.id);return;}
       if(a==='open'){const old=btn.querySelector('canvas')||h.querySelector('.jr-cover-tile canvas');s.goto('detail',btn.dataset.jrOpenBook||b.id);flip(h.querySelector('.jr-page-wrap canvas'),1,old);}
-      if(a==='collab')window.ClientFolio?.open();if(a==='shelf')s.goto('shelf',b.id);if(a==='new')s.goto('create',b.id);if(a==='cover')s.goto('edit',b.id);
+      if(a==='collab')window.ClientFolio?.open();if(a==='shelf'){s.managing=false;s.goto('shelf',b.id);}if(a==='new'){s.managing=false;s.goto('create',b.id);}if(a==='cover')s.goto('edit',b.id);
+      if(a==='delete-book'){confirmRemove(b.id,{kind:'book',onRemoved:()=>{s.managing=false;s.goto('shelf',journals()[0]?.id||'')}});return;}
       if(a==='prev'||a==='next')turn(s,a==='prev'?-1:1);
       if(a==='route')s.route?.();if(a==='source'){const p=b.pages[pagePositions.get(b.id)||0];if(getMoment(p))openMoment(p.momentId);else toast('原片刻已移除，手账文字仍在本页',undefined,'warning');}
       if(a==='spread')window.FieldSpread?.open(b,pagePositions.get(b.id)||0,to=>{pagePositions.set(b.id,to);render(s)});
@@ -633,7 +686,7 @@ window.XYBook = (() => {
       '<button type="button" class="jr-cover-picker-open" data-cover-picker aria-haspopup="dialog"><span class="jr-coverproof">'+previewCanvas('自定义封面预览')+'</span><span class="jr-choose-cover"></span>'+ui('arrow')+'</button>'+
       '<label><span>旅行开始日期 <small>选填</small></span><input name="startDate" type="date" value="'+esc(b.startDate||'')+'"></label>'+
       '<div class="jr-places"><label for="jr-destinations">旅途地点</label><div class="jr-place-chips" aria-live="polite"></div><div class="jr-place-add"><input id="jr-destinations" name="destinations" maxlength="180" placeholder="城市、村镇或沿途地点"><button type="button" data-jr-add-place>添加</button></div></div>'+
-      '<footer class="jr-cover-actions"><small class="ui-status" data-jr-save-status role="status" data-tone="neutral" aria-live="polite"></small><div><button class="jr-button jr-solid" type="submit">'+(s.view==='create'?'创建手账':'保存资料')+'</button><button type="button" class="jr-button" data-open-book'+(s.view==='create'?' disabled hidden':'')+'>翻开手账</button></div></footer></form>';
+      '<footer class="jr-cover-actions"><small class="ui-status" data-jr-save-status role="status" data-tone="neutral" aria-live="polite"></small><div><button class="jr-button jr-solid" type="submit">'+(s.view==='create'?'创建手账':'保存资料')+'</button><button type="button" class="jr-button" data-open-book'+(s.view==='create'?' disabled hidden':'')+'>翻开手账</button></div>'+(s.view==='edit'?'<button type="button" class="jr-cover-danger" data-jr-delete-current>删除这本手账</button>':'')+'</footer></form>';
     const f=h.querySelector('form'),chosen=f.querySelector('.jr-place-chips'),submit=f.querySelector('[type=submit]'),feedback=f.querySelector('[role=status]'),view=f.querySelector('[data-open-book]');
     const draftKey=()=>s.view==='create'?coverDraftKey:coverEditDraftPrefix+s.id;
     const snapshot=()=>coverFields({...b,title:f.elements.name.value,startDate:f.elements.startDate.value,pendingDestination:f.elements.destinations.value});
@@ -703,6 +756,7 @@ window.XYBook = (() => {
     h.onclick=e=>{
       const el=e.target.closest('button');if(!el)return;
       if(el.dataset.jr==='cancel'){s.goto(s.view==='create'?'shelf':'detail',s.id);return}
+      if(el.hasAttribute('data-jr-delete-current')){confirmRemove(s.id,{kind:'book',onRemoved:()=>{exitGranted=true;s.goto('shelf',journals()[0]?.id||'')}});return}
       if(el.hasAttribute('data-jr-add-place')){addPlaces();return}
       if(el.hasAttribute('data-jr-drop-place')){b.destinations.splice(Number(el.dataset.jrDropPlace),1);b.place=b.destinations.join(' · ');showPlaces();proof();changed();return}
       if(el.hasAttribute('data-cover-picker')){
@@ -867,16 +921,28 @@ window.XYBook = (() => {
     await paint(sheet,b,page,Math.max(0,b.pages.findIndex(p=>p.id===page?.id)),page?'page':'cover',resolution);
     if(paints.get(canvas)!==token)return;
     canvas.width=resolution;canvas.height=Math.round(resolution*1.5);
-    const c=canvas.getContext('2d');c.scale(resolution/384,resolution/384);c.fillStyle='#f4efdf';c.fillRect(0,0,384,576);
-    if(stock){c.globalAlpha=.84;c.drawImage(stock,0,0,384,576);c.globalAlpha=1;}
-    c.fillStyle='#4d574b';c.font='12px '+handFamily;c.fillText(b.title,17,20,brand?244:270);
-    if(brand){const scale=Math.min(22/brand.naturalWidth,22/brand.naturalHeight),w=brand.naturalWidth*scale,h=brand.naturalHeight*scale;c.drawImage(brand,273+(22-w)/2,3+(22-h)/2,w,h);}
-    font(c,8,{latin:true});c.textAlign='right';c.fillText('R O A M I N D',366,18);c.textAlign='start';
-    c.save();c.translate(192,238);c.rotate(-.012);c.shadowColor='#46331e48';c.shadowBlur=6;c.shadowOffsetX=2;c.shadowOffsetY=4;c.drawImage(sheet,-167,-209,334,418);c.restore();
-    const note=b.summary?.trim();c.fillStyle=t.ink;c.font='23px '+handFamily;
-    if(note)rows(c,wrapped(c,note,337,3),20,484,25);
-    c.fillStyle='#586553';font(c,10);c.fillText([b.place,b.pages.length+' 页手记'].filter(Boolean).join('  ·  '),21,557);
-    c.textAlign='right';c.fillStyle=t.accent;c.font='14px '+handFamily;c.fillText('游心旅行手账',365,557);c.textAlign='start';
+    const c=canvas.getContext('2d');c.scale(resolution/384,resolution/384);c.fillStyle='#f6efe2';c.fillRect(0,0,384,576);
+    if(stock){c.globalAlpha=.72;c.drawImage(stock,0,0,384,576);c.globalAlpha=1;}
+    c.strokeStyle='#1c352b36';c.lineWidth=1;c.strokeRect(10,10,364,556);
+    c.strokeStyle='#c9a6736e';c.lineWidth=.75;c.strokeRect(13.5,13.5,357,549);
+    c.fillStyle='#243b30';c.font='600 12.5px '+handFamily;c.fillText(b.title,22,29,brand?230:262);
+    if(brand){const scale=Math.min(20/brand.naturalWidth,20/brand.naturalHeight),w=brand.naturalWidth*scale,h=brand.naturalHeight*scale;c.drawImage(brand,270+(20-w)/2,13+(20-h)/2,w,h);}
+    font(c,8,{latin:true});c.fillStyle='#5c6858';c.textAlign='right';c.fillText('R O A M I N D  ·  FOLIO',361,28);c.textAlign='start';
+    rule(c,22,38,362,38,'#c9a67358',.8);
+    c.save();c.translate(192,248);c.rotate(-.011);
+    c.shadowColor='#221a103b';c.shadowBlur=9;c.shadowOffsetX=2;c.shadowOffsetY=5;
+    c.fillStyle='#fffdf8';c.fillRect(-169,-211,338,422);
+    c.shadowColor='transparent';c.drawImage(sheet,-163,-205,326,408);
+    c.fillStyle='#dfd0a5c8';
+    c.save();c.translate(-156,-206);c.rotate(-.56);c.fillRect(-20,-5.5,40,11);c.restore();
+    c.save();c.translate(156,204);c.rotate(-.56);c.fillRect(-20,-5.5,40,11);c.restore();
+    c.restore();
+    const note=b.summary?.trim();c.fillStyle=t.ink;c.font='21px '+handFamily;
+    if(note)rows(c,wrapped(c,note,332,2),24,492,26);
+    rule(c,22,535,362,535,'#c9a67355',.75);
+    c.fillStyle='#526356';font(c,10);c.fillText([b.place,b.pages.length+' 页手记'].filter(Boolean).join('  ·  '),23,553);
+    c.save();c.strokeStyle='#b8533f';c.lineWidth=1;c.strokeRect(298,541,63,16);
+    c.textAlign='center';c.fillStyle='#b8533f';c.font='600 10px '+handFamily;c.fillText('游心手账印',329.5,552.5);c.restore();
     return canvas;
   }
   function filename(title){return (title||'旅行手账').replace(/[\\/:*?"<>|]/g,'_').slice(0,40);}
@@ -940,9 +1006,48 @@ window.XYBook = (() => {
       };
     },'J07',()=>showSummary(get(b.id)));
   }
+  async function palette(book){
+    const t=themeFor(book||{});
+    const fallback=[t.ground||'#182E26',t.ink||'#28493B',t.accent||'#C8644E','#C9A673',t.paper||'#F6EFE2'];
+    if(!book)return fallback;
+    const urls=[];
+    const coverUrl=asset(t);if(coverUrl)urls.push(coverUrl);
+    for(const m of shareSources(book).slice(0,4)){const u=await shareImage(m);if(u)urls.push(u);}
+    const buckets=new Map();
+    const cv=document.createElement('canvas');cv.width=24;cv.height=24;
+    const ctx=cv.getContext('2d',{willReadFrequently:true});
+    for(const u of urls){
+      const img=await imageOf(u);if(!img)continue;
+      try{
+        ctx.clearRect(0,0,24,24);ctx.drawImage(img,0,0,24,24);
+        const data=ctx.getImageData(0,0,24,24).data;
+        for(let i=0;i<data.length;i+=4){
+          const r=data[i],g=data[i+1],b=data[i+2],a=data[i+3];
+          if(a<200)continue;
+          const lum=0.299*r+0.587*g+0.114*b;
+          if(lum<22||lum>244)continue;
+          const qr=Math.round(r/24)*24,qg=Math.round(g/24)*24,qb=Math.round(b/24)*24;
+          const key=(qr<<16)|(qg<<8)|qb;
+          const entry=buckets.get(key)||{r:0,g:0,b:0,n:0};
+          entry.r+=r;entry.g+=g;entry.b+=b;entry.n++;
+          buckets.set(key,entry);
+        }
+      }catch{}
+    }
+    const ranked=[...buckets.values()].sort((a,b)=>b.n-a.n).map(e=>[Math.round(e.r/e.n),Math.round(e.g/e.n),Math.round(e.b/e.n)]);
+    const picked=[];
+    const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+    for(const rgb of ranked){
+      if(picked.every(p=>dist(p,rgb)>44)){picked.push(rgb);if(picked.length>=5)break;}
+    }
+    const hex=([r,g,b])=>'#'+[r,g,b].map(v=>Math.max(0,Math.min(255,v)).toString(16).padStart(2,'0')).join('').toUpperCase();
+    const result=picked.map(hex);
+    for(const f of fallback)if(result.length<5&&!result.includes(f.toUpperCase()))result.push(f.toUpperCase());
+    return result.slice(0,5);
+  }
   Object.assign(RoamindBooks,{mount,get,list:journals});
   const coverGuard={get active(){return !!active?.coverSession?.active},requestLeave:reason=>active?.coverSession?.leave(reason)||Promise.resolve(true)};
-  return {decorate,addMoment,resumeIntent,coverGuard,coverDraft:()=>active?.coverSession?.active&&active.draft?clone(active.draft):null,restoreCoverDraft:draft=>{if(active&&draft){active.draft=clone(draft);render(active)}},drawCover:(canvas,book,resolution)=>paint(canvas,book,null,0,'cover',resolution),drawLeaf:(canvas,book,page,index,resolution)=>paint(canvas,book,page,index,'page',resolution),mountPlayer,leafAudio,leafCredit,
+  return {decorate,addMoment,resumeIntent,coverGuard,coverDraft:()=>active?.coverSession?.active&&active.draft?clone(active.draft):null,restoreCoverDraft:draft=>{if(active&&draft){active.draft=clone(draft);render(active)}},drawCover:(canvas,book,resolution)=>paint(canvas,book,null,0,'cover',resolution),drawLeaf:(canvas,book,page,index,resolution)=>paint(canvas,book,page,index,'page',resolution),mountPlayer,leafAudio,leafCredit,palette,
     editAt:(bookId,index,onSaved,tool)=>editPage(get(bookId),index,onSaved,tool),back:()=>false,hasMoment:(bookId,momentId)=>get(bookId)?.pages.some(p=>p.momentId===momentId)||false};
 })();
 

@@ -1,8 +1,8 @@
-#ltDialog[data-kind=journal]:has(.jr-workproof){--bench-ink:#f2ebd9;--bench-sub:#bfcbb7;--bench-rule:#516252;--bench-key:#293d31;color-scheme:dark;background:#1b2d24;border-color:#526650;color:var(--bench-ink);border-radius:15px 15px 6px 6px}
+#ltDialog[data-kind=journal]:has(.jr-workproof){--bench-ink:var(--rc-ink,#f6efe2);--bench-sub:var(--rc-muted,#c3cfc4);--bench-rule:var(--rc-line,#3a5549);--bench-key:var(--rc-raised,#223c32);color-scheme:dark;background:var(--rc-surface,#182e26);border-color:var(--rc-line,#3a5549);color:var(--bench-ink);border-radius:20px 20px 0 0}
 #ltDialog:has(.jr-workproof)::before{display:none}
-#ltDialog:has(.jr-workproof)>header{background:#21372b;color:var(--bench-ink);border-bottom:1px solid #506452}
+#ltDialog:has(.jr-workproof)>header{background:var(--rc-surface,#182e26);color:var(--bench-ink);border-bottom:1px solid var(--rc-line,#3a5549)}
 #ltDialog:has(.jr-workproof)>header :is(button,h2){color:var(--bench-ink)}
-#ltDialog[data-kind=journal]:has(.jr-workproof) #ltSheetBody{flex:1 1 auto;color:var(--bench-ink);background:radial-gradient(ellipse at 35% 8%,#31493b,#1b2d24 62%);padding:10px 16px 12px}
+#ltDialog[data-kind=journal]:has(.jr-workproof) #ltSheetBody{flex:1 1 auto;color:var(--bench-ink);background:radial-gradient(ellipse at 40% 10%,#264338,#182e26 68%);padding:10px 16px 14px}
 .jr-pickbooks [data-jr-to] canvas{display:block;width:35px;height:44px;flex:none;border-radius:1px 3px 3px 1px;box-shadow:1px 1px 2px #37352142}
 .jr-panel .jr-shareimages canvas{display:block;width:auto;height:32px;max-width:100%;justify-self:center;border-radius:1px 2px 2px 1px}
 .jr-coverform .jr-themes{gap:9px}
@@ -56,9 +56,9 @@
 #ltDialog .jr-workmeta{color:#ede0c6;padding:2px 0 12px;font:500 14px/1.45 var(--serif)}
 #ltDialog .jr-workmeta span{color:var(--bench-sub);font:12px/1.4 var(--serif)}
 .jr-panel .jr-workproof{width:min(83%,36dvh,300px);margin-bottom:16px;box-shadow:1px 1px #b0a88c,2px 3px #c5b897,0 7px 18px #101b14aa}
-#ltDialog .jr-tooltabs{align-items:stretch;gap:3px;border:1px solid #566855;background:#213528;border-radius:9px;padding:3px;margin-bottom:0}
-#ltDialog .jr-tooltabs button{flex:1;align-self:stretch;border:0;border-radius:6px;min-height:41px;color:#e6e7d3;background:transparent;font:500 14px/1.3 var(--serif)}
-#ltDialog .jr-tooltabs button:is([aria-pressed=true],[aria-expanded=true]){color:#152b20;background:#bdcfb4;font-weight:700;box-shadow:inset 0 1px #f1eedb9c}
+#ltDialog .jr-tooltabs{align-items:stretch;gap:4px;border:1px solid var(--rc-line,#3a5549);background:#12251e;border-radius:11px;padding:4px;margin-bottom:0}
+#ltDialog .jr-tooltabs button{flex:1;align-self:stretch;border:0;border-radius:8px;min-height:42px;color:var(--rc-muted,#c3cfc4);background:transparent;font:500 13.5px/1.3 var(--serif)}
+#ltDialog .jr-tooltabs button:is([aria-pressed=true],[aria-expanded=true]){color:var(--rc-action-ink,#1a3126);background:var(--rc-action,#f2c59f);font-weight:700;box-shadow:inset 0 1px #fff6ea88,0 2px 5px #07140f40}
 #ltDialog .jr-tooltabs button[aria-pressed=true]:after{display:none}
 .jr-extratools:not([hidden]){display:flex;gap:5px;padding:7px 0 0}.jr-extratools[hidden]{display:none}
 .jr-extratools button{flex:1;border:1px solid var(--bench-rule);border-radius:6px;color:#d8e0cc;background:#263b30;font:13px var(--serif);min-height:40px}
@@ -104,9 +104,9 @@
 #ltDialog .jr-page-zoom button{min-width:44px;min-height:44px;border:0;background:transparent;color:#eee3c7;padding:4px;font:13px var(--serif)}
 .jr-page-zoom input{flex:1;width:40px;min-width:32px;accent-color:#bcccaa;touch-action:pan-y}
 .jr-page-zoom output{min-width:34px;font:11px var(--serif);text-align:center}
-#ltDialog .jr-studio-editor .jr-workproof.jr-studio-stage{display:block;float:none;width:100%;height:clamp(170px,34dvh,310px);min-height:170px;margin:0 0 9px;overflow:auto;border-radius:8px;border:1px solid #5d6d57;box-shadow:inset 0 2px 10px #0b1a125c;background:radial-gradient(ellipse at 45% 20%,#47513c,#26382c 80%);touch-action:none;overscroll-behavior:contain;scrollbar-width:thin;contain:layout paint}
-.jr-canvas-space{display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;min-width:100%;min-height:100%}
-.jr-canvas-space canvas{flex:none;display:block;max-width:none!important;box-shadow:1px 2px #c6baa0,3px 5px 12px #0c180b80;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#ltDialog .jr-studio-editor .jr-workproof.jr-studio-stage{display:block;float:none;width:100%;height:clamp(186px,36dvh,326px);min-height:186px;margin:0 0 10px;overflow:auto;border-radius:14px;border:1px solid rgba(201,166,115,.34);box-shadow:inset 0 2px 14px #06120d82,0 0 0 1px rgba(16,33,27,.6);background-color:#13261f;background-image:linear-gradient(rgba(201,166,115,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(201,166,115,.06) 1px,transparent 1px),radial-gradient(rgba(242,197,159,.18) 1px,transparent 1px),radial-gradient(ellipse at 48% 24%,#264438,#12241d 84%);background-size:32px 32px,32px 32px,16px 16px,100% 100%;touch-action:none;overscroll-behavior:contain;scrollbar-width:thin;contain:layout paint}
+.jr-canvas-space{display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;min-width:100%;min-height:100%}
+.jr-canvas-space canvas{flex:none;display:block;max-width:none!important;border-radius:2px 6px 6px 2px;box-shadow:2px 1px 0 #f2ead8,4px 3px 0 #bfb398,5px 5px 0 #8d826b,0 12px 24px #04100bc2;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .jr-canvas-space canvas:active{cursor:grabbing}
 .jr-studio-stage[data-drop=true]{outline:2px dashed #e5cf9d;outline-offset:-8px}
 #ltDialog .jr-studio-editor .jr-tooltabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;gap:5px;flex:none;margin:2px 0 10px;padding:5px}
@@ -127,12 +127,13 @@
 #ltDialog .jr-studio-editor .jr-layout-choices canvas{width:37px;height:auto;transform:none}
 .jr-studio-editor .jr-layout-choices span{font-size:13px}
 .jr-studio-editor .jr-layout-choices small{font-size:11px;line-height:1.5;color:#c4ccba;max-width:9em}
-.jr-theme-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-#ltDialog .jr-theme-choices button{display:flex;align-items:center;gap:7px;min-height:50px;min-width:0;border:1px solid #536b54;border-radius:7px;background:#263b30;color:#e7e2cf;padding:6px;font:13px var(--serif)}
-#ltDialog .jr-theme-choices button[aria-pressed=true]{border:2px solid #d8c498;padding:5px;background:#43553f}
-.jr-theme-choices i{display:grid;place-items:center;font:700 17px var(--serif);width:28px;height:33px;flex:none;border:1px solid;box-shadow:1px 2px #111b1566;border-radius:2px}
-.jr-studio-editor .jr-palette{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-#ltDialog .jr-studio-editor .jr-palette button{display:flex;align-items:center;flex-direction:column;padding:3px;min-height:80px;min-width:0;gap:0;border:1px solid #526654;color:#e3dfcb;background:#2d4232}
+.jr-theme-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#ltDialog .jr-theme-choices button{display:flex;align-items:center;gap:8px;min-height:52px;min-width:0;border:1px solid var(--rc-line,#3a5549);border-radius:10px;background:var(--rc-surface,#182e26);color:var(--rc-ink,#f6efe2);padding:7px 8px;font:500 12.5px/1.3 var(--serif);transition:border-color 140ms ease,background-color 140ms ease}
+#ltDialog .jr-theme-choices button[aria-pressed=true]{border:1.5px solid var(--rc-action,#f2c59f);background:var(--rc-raised,#223c32);box-shadow:0 4px 12px rgba(5,14,10,.36)}
+.jr-theme-choices i{display:grid;place-items:center;font:700 15px var(--serif);width:28px;height:34px;flex:none;border:1px solid;box-shadow:1px 1px 0 #d4cab2,2px 3px 4px #09150f66;border-radius:2px 4px 4px 2px}
+.jr-studio-editor .jr-palette{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#ltDialog .jr-studio-editor .jr-palette button{display:flex;align-items:center;flex-direction:column;justify-content:center;padding:6px 4px;min-height:84px;min-width:0;gap:2px;border:1px solid var(--rc-line,#3a5549);border-radius:10px;color:var(--rc-ink,#f6efe2);background:var(--rc-surface,#182e26)}
+#ltDialog .jr-studio-editor .jr-palette button[aria-pressed=true]{border-color:var(--rc-action,#f2c59f);background:var(--rc-raised,#223c32)}
 .jr-studio-editor .jr-palette canvas{width:55px;height:55px}
 .jr-studio-editor .jr-palette span{font-size:11px}
 .jr-studio-editor .jr-material-list{display:flex;flex-wrap:wrap;gap:6px}
