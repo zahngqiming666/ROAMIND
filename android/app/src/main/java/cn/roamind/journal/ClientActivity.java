@@ -87,7 +87,7 @@ public final class ClientActivity extends Activity {
     private void mount(){
         speechEpoch++;if(speechInput!=null)speechInput.reset();
         ready=false;incomingListening=false;epoch++;authState.mount();modelJobs.cancelAll("账号界面已更新，本次请求已停止");profileChangeRequest=null;String target=provisioned();fixed=!target.isEmpty();
-        startupHandler.removeCallbacksAndMessages(null);boolean intro=firstIntro&&StartupCover.animationsEnabled();firstIntro=false;
+        startupHandler.removeCallbacksAndMessages(null);boolean intro=false;firstIntro=false;
         startup.begin(epoch,SystemClock.elapsedRealtime(),intro);showStartupCover(intro);
         android.view.inputmethod.InputMethodManager keyboard=(android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE);if(keyboard!=null)keyboard.hideSoftInputFromWindow(frame.getWindowToken(),0);
         mediaIo.execute(()->{for(String key:new ArrayList<>(momentExports.keySet()))if(!key.equals(pendingMomentKey))discardMomentExport(key);});

@@ -179,7 +179,7 @@ window.RefMemory=(()=>{
    return '<div class="'+classes+'" role="group" aria-label="'+label+'">'+items.map(([value,name])=>'<button type="button" data-rm-'+field+'="'+esc(value)+'" aria-pressed="'+(value===active)+'">'+esc(name)+'</button>').join('')+'</div>';
   }
   tabs.setAttribute('aria-label','最近片刻的范围与筛选');
-  tabs.innerHTML=band([['trip','行程'],['book','手账'],['all','片刻']],'scope',group,'按何种范围浏览回忆','xy-band rm-band')+
+  tabs.innerHTML=band([['trip','行程'],['book','手账'],['vault','珍藏'],['all','片刻']],'scope',group,'按何种范围浏览回忆','xy-band rm-band')+
    band(subs,'sub',id,'当前范围的筛选项','xy-subband rm-subband');
   function revealTab(row){
    const b=row?.querySelector('[aria-pressed=true]');if(!b)return;
@@ -205,6 +205,7 @@ window.RefMemory=(()=>{
   listen(tabs,'click',e=>{
    const b=e.target.closest('[data-rm-scope],[data-rm-sub]');if(!b||b.getAttribute('aria-pressed')==='true')return;
    if(b.dataset.rmScope==='book'){o.openLibrary();return;}
+   if(b.dataset.rmScope==='vault'){o.openVault?.();return;}
    if(b.dataset.rmScope==='trip'){o.openPlans();return;}
    if(b.dataset.rmScope)selection.scope=b.dataset.rmScope;else selection.sub[group]=b.dataset.rmSub;
    selection.range=null;
@@ -280,9 +281,9 @@ window.RefMemory=(()=>{
   };
   listen(rail,'pointerdown',e=>{
    const b=e.target.closest('[data-rm-day]');if(!b||e.button!==0)return;
-   e.preventDefault();pointer=e.pointerId;rail.setPointerCapture(pointer);jump(b.dataset.rmDay);b.focus({preventScroll:true});
+   e.preventDefault();pointer=e.pointerId;rail.setPointerCapture(pointer);window.RoamindTactile?.dialTick?.();jump(b.dataset.rmDay);b.focus({preventScroll:true});
   });
-  listen(rail,'pointermove',e=>{if(e.pointerId===pointer){const key=pointKey(e);if(key&&key!==selection.day)jump(key)}});
+  listen(rail,'pointermove',e=>{if(e.pointerId===pointer){const key=pointKey(e);if(key&&key!==selection.day){window.RoamindTactile?.dialTick?.();jump(key)}}});
   listen(rail,'pointerup',e=>{if(pointer===e.pointerId)pointer=null});
   listen(rail,'lostpointercapture',()=>pointer=null);
   events.signal.addEventListener('abort',()=>{delete rail.dataset.rmRail},{once:true});

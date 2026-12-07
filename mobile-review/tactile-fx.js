@@ -1,4 +1,4 @@
-/* Subtle Web Audio mechanical micro-sounds and light haptic feedback. */
+/* Authentic Web Audio mechanical micro-acoustics and tactile haptic feedback. */
 window.RoamindTactile=(()=>{
  'use strict';
  const KEY='roamind.tactile-sound.v1';
@@ -26,93 +26,126 @@ window.RoamindTactile=(()=>{
  }
  function noise(ac){
   if(noiseBuffer&&noiseBuffer.sampleRate===ac.sampleRate)return noiseBuffer;
-  const len=Math.floor(ac.sampleRate*0.18),buf=ac.createBuffer(1,len,ac.sampleRate),data=buf.getChannelData(0);
+  const len=Math.floor(ac.sampleRate*0.32),buf=ac.createBuffer(1,len,ac.sampleRate),data=buf.getChannelData(0);
   let last=0;
   for(let i=0;i<len;i++){
    const white=Math.random()*2-1;
-   last=(last+0.08*white)/1.08;
-   data[i]=white*0.55+last*1.4;
+   last=(last+0.07*white)/1.07;
+   data[i]=white*0.58+last*1.45;
   }
   noiseBuffer=buf;
   return buf;
  }
- /* Crisp two-stage mechanical cassette PLAY button latch-down sound. */
+ /* Clear, punchy two-stage mechanical cassette PLAY press + brief reel motor engage. */
  function tapePress(){
-  haptic(12);
+  haptic([18,18,12]);
   const ac=audioCtx();if(!ac)return;
   const now=ac.currentTime;
   try{
-   const click=ac.createBufferSource();click.buffer=noise(ac);
-   const hp=ac.createBiquadFilter();hp.type='bandpass';hp.frequency.setValueAtTime(1950,now);hp.Q.value=2.4;
-   const cg=ac.createGain();cg.gain.setValueAtTime(0.0001,now);cg.gain.linearRampToValueAtTime(0.11,now+0.003);cg.gain.exponentialRampToValueAtTime(0.0001,now+0.022);
-   click.connect(hp).connect(cg).connect(ac.destination);click.start(now);click.stop(now+0.028);
+   /* Stage 1: Crisp metallic keycap initial click ("KA") */
+   const snap=ac.createBufferSource();snap.buffer=noise(ac);
+   const f1=ac.createBiquadFilter();f1.type='bandpass';f1.frequency.setValueAtTime(2450,now);f1.Q.value=2.1;
+   const g1=ac.createGain();g1.gain.setValueAtTime(0.0001,now);g1.gain.linearRampToValueAtTime(0.42,now+0.003);g1.gain.exponentialRampToValueAtTime(0.0001,now+0.026);
+   snap.connect(f1).connect(g1).connect(ac.destination);snap.start(now);snap.stop(now+0.032);
 
-   const osc=ac.createOscillator(),og=ac.createGain();
-   osc.type='triangle';osc.frequency.setValueAtTime(240,now+0.012);osc.frequency.exponentialRampToValueAtTime(88,now+0.056);
-   og.gain.setValueAtTime(0.0001,now+0.01);og.gain.linearRampToValueAtTime(0.12,now+0.016);og.gain.exponentialRampToValueAtTime(0.0001,now+0.062);
-   osc.connect(og).connect(ac.destination);osc.start(now+0.01);osc.stop(now+0.068);
+   const ping=ac.createOscillator(),gp=ac.createGain();
+   ping.type='square';ping.frequency.setValueAtTime(1620,now);ping.frequency.exponentialRampToValueAtTime(410,now+0.018);
+   gp.gain.setValueAtTime(0.0001,now);gp.gain.linearRampToValueAtTime(0.16,now+0.002);gp.gain.exponentialRampToValueAtTime(0.0001,now+0.022);
+   ping.connect(gp).connect(ac.destination);ping.start(now);ping.stop(now+0.026);
+
+   /* Stage 2: Solid latch-lock mechanical bottom-out ("DA") */
+   const thud=ac.createOscillator(),gt=ac.createGain();
+   thud.type='triangle';thud.frequency.setValueAtTime(295,now+0.02);thud.frequency.exponentialRampToValueAtTime(74,now+0.088);
+   gt.gain.setValueAtTime(0.0001,now+0.018);gt.gain.linearRampToValueAtTime(0.38,now+0.025);gt.gain.exponentialRampToValueAtTime(0.0001,now+0.098);
+   thud.connect(gt).connect(ac.destination);thud.start(now+0.018);thud.stop(now+0.105);
+
+   const body=ac.createBufferSource();body.buffer=noise(ac);
+   const f2=ac.createBiquadFilter();f2.type='bandpass';f2.frequency.setValueAtTime(680,now+0.022);f2.Q.value=1.5;
+   const g2=ac.createGain();g2.gain.setValueAtTime(0.0001,now+0.02);g2.gain.linearRampToValueAtTime(0.28,now+0.026);g2.gain.exponentialRampToValueAtTime(0.0001,now+0.075);
+   body.connect(f2).connect(g2).connect(ac.destination);body.start(now+0.02);body.stop(now+0.082);
+
+   /* Stage 3: Subtle reel motor spin-up during the pre-roll beat */
+   const motor=ac.createOscillator(),gm=ac.createGain();
+   motor.type='sawtooth';motor.frequency.setValueAtTime(96,now+0.065);motor.frequency.exponentialRampToValueAtTime(168,now+0.25);
+   const mf=ac.createBiquadFilter();mf.type='lowpass';mf.frequency.setValueAtTime(340,now+0.065);
+   gm.gain.setValueAtTime(0.0001,now+0.065);gm.gain.linearRampToValueAtTime(0.036,now+0.12);gm.gain.exponentialRampToValueAtTime(0.0001,now+0.26);
+   motor.connect(mf).connect(gm).connect(ac.destination);motor.start(now+0.065);motor.stop(now+0.27);
   }catch{}
  }
- /* Authentic cassette mechanical STOP/EJECT latch spring-back sound. */
+ /* Unmistakable spring-loaded cassette STOP/END button pop-up sound. */
  function tapeRelease(){
-  haptic([8,22,6]);
+  haptic([12,30,14]);
   const ac=audioCtx();if(!ac)return;
   const now=ac.currentTime;
   try{
-   const spring=ac.createOscillator(),sg=ac.createGain();
-   spring.type='sine';spring.frequency.setValueAtTime(1280,now);spring.frequency.exponentialRampToValueAtTime(540,now+0.024);
-   sg.gain.setValueAtTime(0.0001,now);sg.gain.linearRampToValueAtTime(0.065,now+0.003);sg.gain.exponentialRampToValueAtTime(0.0001,now+0.028);
-   spring.connect(sg).connect(ac.destination);spring.start(now);spring.stop(now+0.032);
+   /* Stage 1: Crisp spring release snap ("PA") */
+   const spring=ac.createOscillator(),gs=ac.createGain();
+   spring.type='triangle';spring.frequency.setValueAtTime(1480,now);spring.frequency.exponentialRampToValueAtTime(560,now+0.028);
+   gs.gain.setValueAtTime(0.0001,now);gs.gain.linearRampToValueAtTime(0.24,now+0.003);gs.gain.exponentialRampToValueAtTime(0.0001,now+0.034);
+   spring.connect(gs).connect(ac.destination);spring.start(now);spring.stop(now+0.038);
 
-   const snap=ac.createBufferSource();snap.buffer=noise(ac);
-   const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.setValueAtTime(1350,now+0.014);bp.Q.value=1.8;
-   const ng=ac.createGain();ng.gain.setValueAtTime(0.0001,now+0.014);ng.gain.linearRampToValueAtTime(0.095,now+0.018);ng.gain.exponentialRampToValueAtTime(0.0001,now+0.052);
-   snap.connect(bp).connect(ng).connect(ac.destination);snap.start(now+0.014);snap.stop(now+0.058);
+   const crisp=ac.createBufferSource();crisp.buffer=noise(ac);
+   const f1=ac.createBiquadFilter();f1.type='bandpass';f1.frequency.setValueAtTime(1920,now+0.008);f1.Q.value=1.9;
+   const g1=ac.createGain();g1.gain.setValueAtTime(0.0001,now+0.006);g1.gain.linearRampToValueAtTime(0.36,now+0.011);g1.gain.exponentialRampToValueAtTime(0.0001,now+0.056);
+   crisp.connect(f1).connect(g1).connect(ac.destination);crisp.start(now+0.006);crisp.stop(now+0.062);
 
-   const body=ac.createOscillator(),bg=ac.createGain();
-   body.type='triangle';body.frequency.setValueAtTime(310,now+0.016);body.frequency.exponentialRampToValueAtTime(115,now+0.058);
-   bg.gain.setValueAtTime(0.0001,now+0.015);bg.gain.linearRampToValueAtTime(0.09,now+0.02);bg.gain.exponentialRampToValueAtTime(0.0001,now+0.064);
-   body.connect(bg).connect(ac.destination);body.start(now+0.015);body.stop(now+0.07);
+   /* Stage 2: Keycap top-out hollow recoil ("KA") */
+   const recoil=ac.createOscillator(),gr=ac.createGain();
+   recoil.type='triangle';recoil.frequency.setValueAtTime(360,now+0.024);recoil.frequency.exponentialRampToValueAtTime(118,now+0.095);
+   gr.gain.setValueAtTime(0.0001,now+0.022);gr.gain.linearRampToValueAtTime(0.32,now+0.029);gr.gain.exponentialRampToValueAtTime(0.0001,now+0.102);
+   recoil.connect(gr).connect(ac.destination);recoil.start(now+0.022);recoil.stop(now+0.11);
   }catch{}
  }
  /* Soft cotton-paper rustle on page turn. */
  function paperTurn(direction=1){
-  haptic(6);
+  haptic(7);
   const ac=audioCtx();if(!ac)return;
   const now=ac.currentTime;
   try{
    const src=ac.createBufferSource();src.buffer=noise(ac);
    const bp=ac.createBiquadFilter();bp.type='bandpass';
-   const startF=direction>0?920:1350,midF=direction>0?2150:1850,endF=760;
-   bp.frequency.setValueAtTime(startF,now);bp.frequency.exponentialRampToValueAtTime(midF,now+0.045);bp.frequency.exponentialRampToValueAtTime(endF,now+0.12);
-   bp.Q.value=1.1;
-   const g=ac.createGain();g.gain.setValueAtTime(0.0001,now);g.gain.linearRampToValueAtTime(0.048,now+0.026);g.gain.exponentialRampToValueAtTime(0.0001,now+0.13);
-   src.connect(bp).connect(g).connect(ac.destination);src.start(now);src.stop(now+0.14);
+   const startF=direction>0?960:1420,midF=direction>0?2250:1920,endF=780;
+   bp.frequency.setValueAtTime(startF,now);bp.frequency.exponentialRampToValueAtTime(midF,now+0.05);bp.frequency.exponentialRampToValueAtTime(endF,now+0.135);
+   bp.Q.value=1.05;
+   const g=ac.createGain();g.gain.setValueAtTime(0.0001,now);g.gain.linearRampToValueAtTime(0.082,now+0.028);g.gain.exponentialRampToValueAtTime(0.0001,now+0.145);
+   src.connect(bp).connect(g).connect(ac.destination);src.start(now);src.stop(now+0.155);
   }catch{}
  }
  /* Soft woody hardcover bump when reaching first/last page boundary. */
  function edgeBump(){
-  haptic(14);
+  haptic(16);
   const ac=audioCtx();if(!ac)return;
   const now=ac.currentTime;
   try{
    const osc=ac.createOscillator(),g=ac.createGain();
-   osc.type='sine';osc.frequency.setValueAtTime(175,now);osc.frequency.exponentialRampToValueAtTime(84,now+0.05);
-   g.gain.setValueAtTime(0.0001,now);g.gain.linearRampToValueAtTime(0.075,now+0.005);g.gain.exponentialRampToValueAtTime(0.0001,now+0.058);
-   osc.connect(g).connect(ac.destination);osc.start(now);osc.stop(now+0.064);
+   osc.type='sine';osc.frequency.setValueAtTime(185,now);osc.frequency.exponentialRampToValueAtTime(80,now+0.055);
+   g.gain.setValueAtTime(0.0001,now);g.gain.linearRampToValueAtTime(0.14,now+0.005);g.gain.exponentialRampToValueAtTime(0.0001,now+0.064);
+   osc.connect(g).connect(ac.destination);osc.start(now);osc.stop(now+0.07);
+  }catch{}
+ }
+ /* Crisp Leica-style mechanical dial tick for date/book rail scrubbing. */
+ function dialTick(){
+  haptic(5);
+  const ac=audioCtx();if(!ac)return;
+  const now=ac.currentTime;
+  try{
+   const osc=ac.createOscillator(),g=ac.createGain();
+   osc.type='triangle';osc.frequency.setValueAtTime(2400,now);osc.frequency.exponentialRampToValueAtTime(980,now+0.01);
+   g.gain.setValueAtTime(0.0001,now);g.gain.linearRampToValueAtTime(0.08,now+0.002);g.gain.exponentialRampToValueAtTime(0.0001,now+0.013);
+   osc.connect(g).connect(ac.destination);osc.start(now);osc.stop(now+0.016);
   }catch{}
  }
  /* Crisp rubber-stamp / card flip tap. */
  function stamp(){
-  haptic(9);
+  haptic(10);
   const ac=audioCtx();if(!ac)return;
   const now=ac.currentTime;
   try{
    const osc=ac.createOscillator(),g=ac.createGain();
-   osc.type='triangle';osc.frequency.setValueAtTime(280,now);osc.frequency.exponentialRampToValueAtTime(118,now+0.038);
-   g.gain.setValueAtTime(0.0001,now);g.gain.linearRampToValueAtTime(0.07,now+0.004);g.gain.exponentialRampToValueAtTime(0.0001,now+0.044);
-   osc.connect(g).connect(ac.destination);osc.start(now);osc.stop(now+0.048);
+   osc.type='triangle';osc.frequency.setValueAtTime(290,now);osc.frequency.exponentialRampToValueAtTime(115,now+0.042);
+   g.gain.setValueAtTime(0.0001,now);g.gain.linearRampToValueAtTime(0.12,now+0.004);g.gain.exponentialRampToValueAtTime(0.0001,now+0.05);
+   osc.connect(g).connect(ac.destination);osc.start(now);osc.stop(now+0.054);
   }catch{}
  }
- return {isEnabled,setEnabled,toggle,haptic,tapePress,tapeRelease,paperTurn,edgeBump,stamp};
+ return {isEnabled,setEnabled,toggle,haptic,tapePress,tapeRelease,paperTurn,edgeBump,dialTick,stamp};
 })();

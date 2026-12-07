@@ -1,9 +1,21 @@
 /* Runs before the app, its data stores and its external stylesheet. */
 window.RoamindStartup=(()=>{
+ const THEME_KEY='roamind.theme.v1';
  const root=document.documentElement,started=performance.now();
- let task=null,finished=false,failed=false,disposed=false,alarm=0,exitTimer=0,remaining=12000,armedAt=0,errorDialogs=null;
+ let task=null,finished=false,failed=false,disposed=false,alarm=0,exitTimer=0,remaining=12000,armedAt=0,errorDialogs=null,skipResolve=null,savedHTML='';
  const reduced=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true;
  const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+
+ function applyTheme(){
+  root.dataset.roamindTheme='dark';
+  root.dataset.uiTheme='dark';
+  try{localStorage.removeItem(THEME_KEY)}catch{}
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta)meta.setAttribute('content','#10211b');
+  return 'dark';
+ }
+ applyTheme();
+
  function message(){
   unblockRetry();
   const screen=document.getElementById('roamindLaunch');if(!screen)return;
@@ -13,7 +25,6 @@ window.RoamindStartup=(()=>{
  }
  function unblockRetry(){
   if(!failed||disposed)return;
-  // A hidden modal in the top layer would otherwise make the retry cover inert.
   for(const dialog of document.querySelectorAll('dialog[open]'))try{dialog.close()}catch{}
  }
  function fail(){
@@ -33,32 +44,69 @@ window.RoamindStartup=(()=>{
  window.addEventListener('error',onError,true);
  document.addEventListener('visibilitychange',visibility);visibility();
  window.addEventListener('pagehide',event=>{if(event.persisted)return;disposed=true;cleanup();clearTimeout(exitTimer);},{once:true});
+
+ function bindSkip(screen){
+  if(!screen)return;
+  if(!savedHTML)savedHTML=screen.outerHTML;
+  screen.addEventListener('click',()=>{if(skipResolve&&performance.now()-started>380){const fn=skipResolve;skipResolve=null;fn()}},{once:true});
+ }
+ document.addEventListener('DOMContentLoaded',()=>bindSkip(document.getElementById('roamindLaunch')),{once:true});
+
  function ready(notify){
   if(task)return task;
   task=(async()=>{
-   // Hidden content participates in layout, so fonts and the first photograph can settle.
+   const screen=document.getElementById('roamindLaunch');
+   bindSkip(screen);
    if(document.fonts?.ready)await document.fonts.ready;
    const images=[...document.querySelectorAll('[data-launch-image],#ltBrand')].slice(0,3);
    await Promise.all(images.map(img=>typeof img.decode==='function'?img.decode().catch(()=>{}):Promise.resolve()));
    await frame();await frame();
    if(failed||disposed)return false;
-   const native=typeof window.AndroidClient?.ready==='function';
-   if(!native&&!reduced())await new Promise(resolve=>setTimeout(resolve,Math.max(0,640-(performance.now()-started))));
+   if(typeof notify==='function')notify();
+   const minShow=reduced()?0:1950;
+   const wait=Math.max(0,minShow-(performance.now()-started));
+   if(wait>0){
+    await new Promise(resolve=>{
+     skipResolve=resolve;
+     setTimeout(()=>{skipResolve=null;resolve()},wait);
+    });
+   }
    if(failed||disposed)return false;
    cleanup();root.dataset.roamindBoot='revealing';
-   const screen=document.getElementById('roamindLaunch');
-   if(native||reduced())screen?.remove();else if(screen)screen.dataset.leaving='true';
-   // The native host additionally waits for WebView.postVisualStateCallback.
+   if(reduced())screen?.remove();else if(screen)screen.dataset.leaving='true';
    await frame();await frame();
    if(disposed)return false;
    finished=true;
-   if(native||reduced())root.removeAttribute('data-roamind-boot');
-   else exitTimer=setTimeout(()=>{screen?.remove();root.removeAttribute('data-roamind-boot')},220);
-   if(typeof notify==='function')notify();
+   if(reduced())root.removeAttribute('data-roamind-boot');
+   else exitTimer=setTimeout(()=>{screen?.remove();root.removeAttribute('data-roamind-boot')},500);
    dispatchEvent(new CustomEvent('roamind:ready'));
    return true;
   })().catch(()=>{fail();return false});
   return task;
  }
- return {ready,fail,get state(){return finished?'ready':failed?'error':'loading'}};
+
+ function replay(mode){
+  if(mode==='light'||mode==='dark')applyTheme(mode,{persist:true});
+  if(!savedHTML||document.getElementById('roamindLaunch'))return;
+  const holder=document.createElement('div');holder.innerHTML=savedHTML;
+  const el=holder.firstElementChild;if(!el)return;
+  el.removeAttribute('data-leaving');el.setAttribute('aria-busy','false');
+  document.body.append(el);
+  let closed=false;
+  const close=()=>{
+   if(closed)return;closed=true;
+   el.dataset.leaving='true';
+   setTimeout(()=>el.remove(),500);
+  };
+  el.addEventListener('click',close,{once:true});
+  setTimeout(close,2100);
+ }
+
+ return {
+  ready,fail,replay,
+  getTheme:()=>'dark',
+  setTheme:()=>'dark',
+  toggleTheme:()=>'dark',
+  get state(){return finished?'ready':failed?'error':'loading'}
+ };
 })();

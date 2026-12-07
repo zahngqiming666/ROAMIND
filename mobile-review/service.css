@@ -1,4 +1,4 @@
-.svc-index{--svc-ink:#f4e8cf;--svc-soft:#cdc3aa;--svc-rule:#c7af7947;min-width:0;color:var(--svc-ink);font-family:var(--serif)}
+.svc-index{--svc-ink:#f4e8cf;--svc-soft:#cdc3aa;--svc-rule:#c7af7947;min-width:0;color:var(--svc-ink);font-family:var(--serif);touch-action:pan-y}
 .svc-intro,.svc-section-head,.svc-price{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
 .svc-intro{padding:4px 0 7px}
 .svc-intro h1{margin:0;color:#f8e9c7;font:600 clamp(21px,5.7vw,27px)/1.2 var(--serif);letter-spacing:.05em}
@@ -110,8 +110,9 @@
 .svc-map-well{position:relative;height:108px;overflow:hidden;border-radius:4px;border:1px solid #9d9269}
 .svc-map-well img{width:100%;height:100%;object-fit:cover;filter:saturate(.72);object-position:50% 50%}
 .svc-compass{position:absolute;left:calc(50% - 18px);top:calc(50% - 18px);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#294738ed;color:#f2d69d;border:1px solid #b5a27a;box-shadow:0 1px 6px #21301dac;font:25px Georgia}
-.svc-plans{display:grid;gap:10px}.svc-plans button{position:relative;display:grid;grid-template-columns:40% minmax(0,1fr) 12px;align-items:center;padding:0 6px 0 0;gap:10px;color:#eddec0;text-align:left;border:1px solid #97876377;background:#304236;border-radius:4px;overflow:hidden}
-.svc-plans img{width:100%;height:83px;object-fit:cover}.svc-plans b{font:600 17px/1.35 var(--serif)}
+.svc-plans{display:grid;gap:12px}.svc-plans button{position:relative;display:grid;grid-template-columns:38% minmax(0,1fr);align-items:center;padding:0 14px 0 0;gap:12px;color:#f5ebd6;text-align:left;border:1px solid rgba(201,166,115,.26);background:linear-gradient(155deg,rgba(31,54,45,.9),rgba(20,38,31,.94));border-radius:14px;overflow:hidden;box-shadow:0 8px 20px -10px rgba(3,10,7,.58);transition:transform 150ms ease}
+.svc-plans button:active{transform:scale(.982)}
+.svc-plans img{width:100%;height:88px;object-fit:cover}.svc-plans b{font:600 17px/1.35 var(--serif)}
 .svc-gallery{position:relative;min-width:0;isolation:isolate;overflow:hidden;background:#263b30;border-radius:9px}
 .svc-gallery-strip{display:flex;align-items:stretch;gap:0;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
 .svc-gallery-strip::-webkit-scrollbar{display:none}
@@ -205,3 +206,26 @@
 .svc-detail-includes .svc-facts dt,.svc-help{font-size:12px}
 .svc-dossier .svc-actions{margin:14px 0 6px}.svc-dossier .svc-actions button{border-radius:7px}
 @media(max-width:349px){.svc-curated{gap:7px}.svc-curated .svc-project-caption{padding:6px 8px}.svc-project-shelf+.svc-project-shelf{margin-top:17px}.svc-provider{padding:8px}.svc-detail-spec strong{font-size:14px}}
+
+
+/* Craft 3.3 — Editorial Magazine Elevation for 在地行家 */
+.svc-studio .svc-sign h1{letter-spacing:.045em}
+.svc-project-shelf h2{font:600 17.5px/1.3 var(--serif);letter-spacing:.04em}
+.svc-project-shelf h2:before{content:"✦";font-size:11px;color:var(--rc-action,#f2c59f);opacity:.9}
+.svc-curated{gap:11px}
+.svc-curated .svc-project-entry{border-radius:15px;border:1px solid rgba(201,166,115,.28);background:#1b3128;box-shadow:0 10px 24px -12px rgba(3,10,7,.72);transition:transform 160ms cubic-bezier(.22,1,.36,1),border-color 160ms ease}
+.svc-curated .svc-project-entry:active,.svc-other-projects .svc-project-entry:active,.svc-local-offer:active{transform:scale(.982)}
+.svc-curated .svc-project-photo:after{background:linear-gradient(to top,rgba(9,20,16,.94) 0,rgba(12,26,21,.72) 34%,rgba(14,30,24,.18) 64%,transparent 100%);border:0}
+.svc-curated .svc-project-caption{padding:11px 12px 12px;gap:3px}
+.svc-curated .svc-project-caption b{font-size:clamp(16px,4.4vw,20px);line-height:1.25}
+.svc-other-projects .svc-project-wall{gap:12px 10px}
+.svc-other-projects .svc-project-entry{padding:7px;border-radius:14px;border:1px solid rgba(201,166,115,.22);background:linear-gradient(155deg,rgba(31,54,45,.88),rgba(20,38,31,.92));box-shadow:0 6px 18px -10px rgba(3,10,7,.6);transition:transform 160ms cubic-bezier(.22,1,.36,1)}
+.svc-other-projects .svc-project-photo{border-radius:10px;box-shadow:none}
+.svc-other-projects .svc-project-caption{padding:8px 3px 2px}
+.svc-local-offer{border-radius:16px;border:1px solid rgba(186,162,116,.55);background:linear-gradient(180deg,#fcf7ea,#f3ead6);box-shadow:0 10px 24px -12px rgba(8,18,14,.55);transition:transform 160ms cubic-bezier(.22,1,.36,1)}
+.svc-local-copy{padding:15px 16px 14px;gap:6px}
+.svc-local-spec{padding-top:10px;border-top-style:dashed}
+.svc-local-spec strong{padding:3px 10px;border-radius:999px;background:rgba(168,74,52,.1);color:#8f3c29}
+.svc-pass{border-radius:16px;border:1px solid rgba(201,166,115,.34);box-shadow:0 10px 24px -12px rgba(4,12,8,.55)}
+.svc-dossier .svc-actions button{border-radius:12px;min-height:46px}
+.svc-btn.solid{border-radius:12px;background:linear-gradient(145deg,#2b4e3e,#1b352a);border-color:rgba(201,166,115,.45)}

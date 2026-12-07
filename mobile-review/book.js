@@ -448,10 +448,13 @@ window.XYBook = (() => {
     JournalPlayer.mount(host,canvas);
     const leaf=book?.pages[index];if(!leaf||!host.matches('.rr-page,.fs-leaf,.jr-page-wrap'))return;
     const audio=leafAudio(leaf),credit=leafCredit(leaf);
-    const parent=host.matches('.rr-page')?host.parentElement:host;
+    const inRoom=host.matches('.rr-page');
+    const parent=inRoom?host:host;
+    if(inRoom)host.parentElement?.querySelector(':scope > .jr-folio-media')?.remove();
     parent.querySelector(':scope > .jr-folio-media')?.remove();
     if(!audio&&!credit)return;
-    const bar=document.createElement('div');bar.className='jr-folio-media';
+    const bar=document.createElement('div');bar.className='jr-folio-media'+(inRoom?' jr-folio-media--inpage':'');
+    bar.dataset.noPageTurn='true';
     if(audio){
       if(window.RoamindRecorder){
         RoamindRecorder.mount(bar,{...audio,id:audio.id||leaf.momentId||leaf.id,title:audio.title||leaf.title||'本页录音'},{bookId:book.id,showMemo:false});
@@ -535,7 +538,7 @@ window.XYBook = (() => {
     rail.querySelectorAll('[data-jr-book]').forEach(b=>{b.onclick=()=>pick(b);const cv=b.querySelector('canvas');if(cv)paint(cv,get(b.dataset.jrBook),null,0,'cover',96)});
     if(rail.dataset.jrScrub)return;rail.dataset.jrScrub='1';let drag=null;
     rail.onpointerdown=e=>{if(!e.target.closest('[data-jr-book]'))return;drag={y:e.clientY,id:e.pointerId,changed:false};};
-    rail.onpointermove=e=>{if(!drag||drag.id!==e.pointerId||Math.abs(e.clientY-drag.y)<12)return;const b=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-jr-book]');if(b&&b.dataset.jrBook!==selected){drag.changed=true;pick(b);}};
+    rail.onpointermove=e=>{if(!drag||drag.id!==e.pointerId||Math.abs(e.clientY-drag.y)<12)return;const b=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-jr-book]');if(b&&b.dataset.jrBook!==selected){drag.changed=true;window.RoamindTactile?.dialTick?.();pick(b);}};
     rail.onpointerup=rail.onpointercancel=()=>{drag=null;};
   }
   function flip(el,dir,oldLeaf){

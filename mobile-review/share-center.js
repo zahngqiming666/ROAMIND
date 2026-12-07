@@ -38,9 +38,8 @@ window.RoamindShare=(()=>{
    (isBook&&typeof Client!=='undefined'&&Client.signed?action('data-share-publish','up','分享在线阅读链接','支持翻页与长卷阅读 · 分享后可随时撤回'):'')+
    action('data-share-poster','image',isBook?'导出全套手账珍藏卡（共 '+(pageCount+1)+' 张）':isJourney?'分享整套行程珍藏卡':'分享珍藏卡图片',isBook?'含封面与全部书页 · 双细线装裱与朱砂印记':isJourney?'按天自动编排多张笺卡':'包含项目详情与游心印记',!isBook&&!isJourney)+
    (!isBook?action('data-share-link','message',url?'分享链接':'发送到游心',url?'朋友可在网页查看':'接收方需安装游心 App'):'');
-  const postcardSection=isBook?'<div class="rs-preview-modes" role="tablist" aria-label="预览卡片样式"><button type="button" role="tab" data-preview-mode="poster" aria-selected="true">珍藏竖卡</button><button type="button" role="tab" data-preview-mode="postcard" aria-selected="false">3D 明信片</button></div>':'';
-  const postcardStage=isBook?'<div class="rs-postcard-wrap" data-postcard-wrap hidden><div class="rs-postcard-stage"><button type="button" class="rs-postcard-card" data-postcard-flip aria-pressed="false" aria-label="轻触翻转明信片正反面"><span class="rs-postcard-face rs-postcard-front"><img data-postcard-front alt="明信片正面"></span><span class="rs-postcard-face rs-postcard-back"><img data-postcard-back alt="明信片背面"></span></button></div><div class="rs-postcard-tools"><button type="button" class="rs-flip-btn" data-postcard-flip-btn>翻转看背面 ↻</button><label class="rs-postcard-note"><span>背面寄语</span><input type="text" maxlength="48" data-postcard-msg placeholder="写一句给远方的寄语…" value="'+clean(value.summary||'')+'"></label></div><button type="button" class="rs-single-save" data-share-postcard>'+icon('image')+'<span>导出正反双联明信片图片</span></button></div>':'';
-  openSheet(label,'<section class="rs-share"><article class="rs-summary">'+thumb+'<div class="rs-summary-body"><span class="rs-summary-kicker">'+clean(kicker)+'</span><h2>'+clean(value.title)+'</h2>'+(subject?'<p>'+clean(subject)+'</p>':'')+'</div></article>'+(isBook?'<div class="rs-palette" data-rs-palette hidden></div>':'')+'<div class="rs-actions">'+actions+'</div><p class="rs-status" role="status" data-tone="info" aria-live="polite"></p><details class="rs-preview-details" open><summary><span>珍藏卡逐张预览</span><small data-preview-badge>'+(isBook?(pageCount?'共 '+(pageCount+1)+' 张':'封面'):'正在排版')+'</small></summary>'+postcardSection+'<div class="rs-preview-nav" data-preview-nav hidden><button type="button" data-preview-step="-1" aria-label="上一张珍藏卡">‹</button><div class="rs-preview-tabs" data-preview-tabs role="tablist" aria-label="选择预览页"></div><button type="button" data-preview-step="1" aria-label="下一张珍藏卡">›</button></div><div data-poster-wrap><figure class="rs-image-preview"><p data-preview-status>正在绘制珍藏卡预览…</p><img data-card-preview hidden alt="即将分享的珍藏卡图片"></figure><button type="button" class="rs-single-save" data-share-single hidden>'+icon('image')+'<span data-single-label>仅保存当前预览的这一张图片</span></button></div>'+postcardStage+'</details><details class="rs-help"><summary>'+icon('shield')+'分享内容与打开方式</summary><p class="rs-note">'+(isBook?'手账文件包含本册封面、已编排书页和页内影音。朋友保存后用任意浏览器打开，即可体验逼真的翻页手账或连续浏览。':isJourney?'包含这趟行程的名称、日期、每日安排和说明，私人片刻和对话不会加入。行程文件保存后可直接用浏览器阅读。':'包含所选项目的信息；档期和费用需向服务方确认。')+'</p><p class="rs-note">文件和图片是分享时的副本，发出后无法远程撤回。</p></details></section>',h=>{
+  const holoBtn=isBook&&pageCount>0?'<button type="button" class="rs-single-save rs-holo-launch" data-open-book-holo>将当前书页制成 3D 珍藏纸卡（横/竖版 · 三种纸材）</button>':'';
+  openSheet(label,'<section class="rs-share"><article class="rs-summary">'+thumb+'<div class="rs-summary-body"><span class="rs-summary-kicker">'+clean(kicker)+'</span><h2>'+clean(value.title)+'</h2>'+(subject?'<p>'+clean(subject)+'</p>':'')+'</div></article>'+(isBook?'<div class="rs-palette" data-rs-palette hidden></div>':'')+'<div class="rs-actions">'+actions+'</div><p class="rs-status" role="status" data-tone="info" aria-live="polite"></p><details class="rs-preview-details" open><summary><span>珍藏卡逐张预览</span><small data-preview-badge>'+(isBook?(pageCount?'共 '+(pageCount+1)+' 张':'封面'):'正在排版')+'</small></summary><div class="rs-preview-nav" data-preview-nav hidden><button type="button" data-preview-step="-1" aria-label="上一张珍藏卡">‹</button><div class="rs-preview-tabs" data-preview-tabs role="tablist" aria-label="选择预览页"></div><button type="button" data-preview-step="1" aria-label="下一张珍藏卡">›</button></div><div data-poster-wrap><figure class="rs-image-preview"><p data-preview-status>正在绘制珍藏卡预览…</p><img data-card-preview hidden alt="即将分享的珍藏卡图片"></figure>'+holoBtn+'<button type="button" class="rs-single-save" data-share-single hidden>'+icon('image')+'<span data-single-label>仅保存当前预览的这一张图片</span></button></div></details><details class="rs-help"><summary>'+icon('shield')+'分享内容与打开方式</summary><p class="rs-note">'+(isBook?'手账文件包含本册封面、已编排书页和页内影音。朋友保存后用任意浏览器打开，即可体验逼真的翻页手账或连续浏览。':isJourney?'包含这趟行程的名称、日期、每日安排和说明，私人片刻和对话不会加入。行程文件保存后可直接用浏览器阅读。':'包含所选项目的信息；档期和费用需向服务方确认。')+'</p><p class="rs-note">文件和图片是分享时的副本，发出后无法远程撤回。</p></details></section>',h=>{
    const section=h.querySelector('.rs-share'),status=section.querySelector('.rs-status'),controller=new AbortController(),urls=[];
    const alive=()=>!controller.signal.aborted&&section.isConnected&&section.closest('dialog')?.open&&!section.closest('dialog').dataset.closing;let busy=false;
    const observer=new MutationObserver(()=>{if(!section.isConnected)dispose()});observer.observe(document.body,{childList:true,subtree:true});
@@ -63,9 +62,8 @@ window.RoamindShare=(()=>{
    section.querySelector('[data-share-publish]')?.addEventListener('click',()=>{if(!busy&&alive())ClientPublication.prepare(value)});
 
    const hint=section.querySelector('[data-preview-status]'),image=section.querySelector('[data-card-preview]'),nav=section.querySelector('[data-preview-nav]'),tabs=section.querySelector('[data-preview-tabs]'),badge=section.querySelector('[data-preview-badge]'),singleBtn=section.querySelector('[data-share-single]'),singleLabel=section.querySelector('[data-single-label]');
-   const posterWrap=section.querySelector('[data-poster-wrap]'),postcardWrap=section.querySelector('[data-postcard-wrap]'),postcardCard=section.querySelector('[data-postcard-flip]'),postcardFront=section.querySelector('[data-postcard-front]'),postcardBack=section.querySelector('[data-postcard-back]'),postcardFlipBtn=section.querySelector('[data-postcard-flip-btn]'),postcardMsg=section.querySelector('[data-postcard-msg]');
    const cache=new Map(),blobCache=new Map();
-   let cardItems=[],activeCard=isBook&&pageCount>0?1:0,renderEpoch=0,previewMode='poster',flipped=false,postcardEpoch=0,msgTimer=0;
+   let cardItems=[],activeCard=isBook&&pageCount>0?1:0,renderEpoch=0;
    function syncNav(){
     if(!cardItems.length)return;
     const item=cardItems[activeCard]||cardItems[0];
@@ -82,27 +80,10 @@ window.RoamindShare=(()=>{
      if(current)btn.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});
     });
    }
-   async function renderPostcardPreview(){
-    if(!isBook||!postcardWrap||!alive())return;
-    const epoch=++postcardEpoch;
-    const pageIdx=cardItems[activeCard]?.pageIndex??(activeCard-1);
-    const msg=postcardMsg?.value||'';
-    try{
-     const [fBlob,bBlob]=await Promise.all([
-      RoamindShareCards.postcardFace(value,pageIdx,'front',{message:msg,signal:controller.signal}),
-      RoamindShareCards.postcardFace(value,pageIdx,'back',{message:msg,signal:controller.signal})
-     ]);
-     if(!alive()||epoch!==postcardEpoch)return;
-     const fu=URL.createObjectURL(fBlob),bu=URL.createObjectURL(bBlob);urls.push(fu,bu);
-     if(postcardFront)postcardFront.src=fu;
-     if(postcardBack)postcardBack.src=bu;
-    }catch{}
-   }
    async function showCard(idx){
     if(!alive())return;
     activeCard=Math.max(0,Math.min(Math.max(0,cardItems.length-1),idx));
     syncNav();
-    if(previewMode==='postcard'){renderPostcardPreview();return}
     const epoch=++renderEpoch;
     if(cache.has(activeCard)){
      image.src=cache.get(activeCard);image.hidden=false;if(hint)hint.hidden=true;return;
@@ -118,30 +99,10 @@ window.RoamindShare=(()=>{
      if(alive()&&epoch===renderEpoch&&hint){hint.hidden=false;hint.textContent='预览暂未生成，可重试分享：'+error.message;}
     }
    }
-   if(isBook){
-    section.querySelectorAll('[data-preview-mode]').forEach(btn=>btn.onclick=()=>{
-     previewMode=btn.dataset.previewMode;
-     section.querySelectorAll('[data-preview-mode]').forEach(x=>x.setAttribute('aria-selected',String(x===btn)));
-     if(posterWrap)posterWrap.hidden=previewMode!=='poster';
-     if(postcardWrap)postcardWrap.hidden=previewMode!=='postcard';
-     if(previewMode==='postcard')renderPostcardPreview();else showCard(activeCard);
-    });
-    const doFlip=()=>{
-     flipped=!flipped;
-     window.RoamindTactile?.stamp?.();
-     postcardCard?.classList.toggle('is-flipped',flipped);
-     postcardCard?.setAttribute('aria-pressed',String(flipped));
-     if(postcardFlipBtn)postcardFlipBtn.textContent=flipped?'翻回看正面 ↺':'翻转看背面 ↻';
-    };
-    if(postcardCard)postcardCard.onclick=doFlip;
-    if(postcardFlipBtn)postcardFlipBtn.onclick=doFlip;
-    if(postcardMsg)postcardMsg.oninput=()=>{clearTimeout(msgTimer);msgTimer=setTimeout(()=>renderPostcardPreview(),280);};
-    act('[data-share-postcard]',async()=>{
-     const pageIdx=cardItems[activeCard]?.pageIndex??(activeCard-1);
-     const pairBlob=await RoamindShareCards.postcardPair(value,pageIdx,{message:postcardMsg?.value||'',signal:controller.signal});
-     if(alive())await exportFiles([{blob:pairBlob,filename:filename(value.title+'-双面明信片')+'.png'}],{title:value.title+' · 明信片',text:value.title});
-    });
-   }
+   section.querySelector('[data-open-book-holo]')?.addEventListener('click',()=>{
+    const pageIdx=Math.max(0,cardItems[activeCard]?.pageIndex??(activeCard-1));
+    window.RoamindVault?.openForBookPage(value,pageIdx,{back:()=>open({kind,id,back})});
+   });
    nav.addEventListener('click',e=>{
     const stepBtn=e.target.closest('[data-preview-step]');
     if(stepBtn){showCard(activeCard+Number(stepBtn.dataset.previewStep));return;}

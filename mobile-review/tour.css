@@ -159,3 +159,19 @@
 .ct-compare-open{margin:13px 0}
 @media(max-width:355px){.ct-fareline{flex-wrap:wrap}.ct-jacket-stops{gap:5px}.ct-compare-row,.ct-compare-open,.ct-compare-picks,.ct-compare-photos{column-gap:8px}.ct-manual{padding-inline:15px}}
 @media(orientation:landscape) and (max-height:550px){.ct-index .ct-jacket{max-height:62dvh}.ct-pass-photo{max-height:48dvh}.ct-daythumb{max-height:90px}}
+
+/* Craft 3.3 — Flagship Editorial Elevation for 精选路线 */
+.ct-fleet{border-radius:18px;border:1px solid rgba(201,166,115,.34);background:linear-gradient(155deg,#243d33,#152821);box-shadow:0 14px 32px -14px rgba(2,10,7,.78),inset 0 1px 0 rgba(255,244,218,.12)}
+.ct-index .ct-compare-pill{top:11px;right:11px;padding:0 12px;border:1px solid rgba(255,240,208,.45);background:rgba(16,33,27,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 4px 12px rgba(3,10,7,.42)}
+.ct-jacket:after,.ct-pass-photo:after{background:linear-gradient(180deg,rgba(8,20,16,.48),transparent 24%,transparent 42%,rgba(11,24,19,.52) 64%,rgba(10,22,18,.94) 100%)}
+.ct-jacket-stops{padding:12px 14px 9px;font-size:12.5px}
+.ct-fareline{margin:0 14px;padding:10px 0 13px}
+.ct-dailies{margin-top:20px;display:grid;gap:10px}
+.ct-dailies .ct-subhead{border-bottom:0;padding-bottom:2px}
+.ct-dailies .ct-subhead h2:before{content:"✦ ";font-size:12px;color:var(--rc-action,#f2c59f)}
+.ct-index .ct-daytrip{padding:11px;border-radius:15px;border:1px solid rgba(201,166,115,.24);background:linear-gradient(155deg,rgba(31,54,45,.86),rgba(20,38,31,.92));box-shadow:0 8px 20px -12px rgba(3,10,7,.65);transition:transform 160ms cubic-bezier(.22,1,.36,1),border-color 160ms ease}
+.ct-index .ct-daytrip:active{transform:scale(.982);border-color:rgba(242,197,159,.5)}
+.ct-daythumb{border-radius:11px;box-shadow:0 4px 10px rgba(3,10,7,.42)}
+.ct-dayfare{padding-top:6px;margin-top:2px;border-top:1px dashed rgba(201,166,115,.24)}
+.ct-journey .ct-buyline .ct-primary{border-radius:999px;padding:8px 18px;font-weight:700}
+.ct-thread li:after{background:#c8644e;box-shadow:0 0 0 3px #f4ecda}

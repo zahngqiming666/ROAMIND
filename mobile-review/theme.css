@@ -51,17 +51,37 @@ dialog.js-storage[open]{--js-ink:var(--rm-ink);--js-mute:var(--rm-muted);--js-pa
  #liteApp .rr-room[data-mode=spread] :is(.rr-head,.rr-foot,.rr-title strong,.rr-back,.rr-more,.rr-modes button){color:var(--rm-ink)}
  #liteApp .rr-room[data-mode=spread] :is(.rr-title small,.rr-modes button[aria-pressed=true]){color:var(--rm-accent)}
 }
-/* Ensure floating toasts never clip long tips and keep inline action buttons tappable above bottom nav. */
-#ltToast{
+/* Unified, restrained, fast-dismiss floating Toast across the entire app. */
+#ltToast,#ltToast:has(button){
  position:fixed;z-index:90;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translateX(-50%);
- width:max-content;max-width:min(92vw,420px);padding:10px 14px;border-radius:14px;
- box-shadow:0 12px 32px rgba(2,10,7,.62);pointer-events:auto;white-space:normal;word-break:break-word;line-height:1.55;
+ width:max-content;max-width:min(88vw,380px);padding:9px 15px;border-radius:999px;
+ background:rgba(15,31,25,.94)!important;color:#f6efe2!important;
+ border:1px solid rgba(201,166,115,.38)!important;
+ -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+ box-shadow:0 10px 28px rgba(2,10,7,.58),inset 0 1px 0 rgba(255,246,225,.08)!important;
+ font:500 13px/1.45 var(--sans,system-ui,sans-serif);letter-spacing:.01em;
+ pointer-events:auto;white-space:normal;word-break:break-word;
+ animation:ltToastIn 180ms cubic-bezier(.22,1,.36,1);
 }
-#ltToast:not(:empty){display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-#ltToast>.lt-toast-msg{flex:1 1 160px;min-width:0}
+#ltToast:empty{display:none!important}
+#ltToast:not(:empty){display:flex;align-items:center;gap:9px;flex-wrap:nowrap}
+#ltToast::before{content:"";width:7px;height:7px;border-radius:50%;flex:none;background:#f2c59f}
+#ltToast[data-tone="success"]::before{background:#82c99b}
+#ltToast[data-tone="warning"]::before{background:#e7b76e}
+#ltToast[data-tone="error"]::before{background:#e67d6a}
+#ltToast[data-tone="neutral"]::before{background:#9eb0a3}
+#ltToast>.lt-toast-msg{flex:1 1 auto;min-width:0}
 #ltToast>button{
- flex:none;min-height:32px;padding:4px 12px;border-radius:999px;border:0;margin-left:auto;
- background:var(--rc-action,#f2c59f);color:var(--rc-action-ink,#1a3126);font:700 12px/1.2 var(--sans,system-ui,sans-serif);
- cursor:pointer;pointer-events:auto;
+ flex:none;min-height:30px;min-width:0;padding:4px 11px;border-radius:999px;border:0;margin-left:2px;
+ background:var(--rc-action,#f2c59f)!important;color:var(--rc-action-ink,#1a3126)!important;
+ font:700 11.5px/1.2 var(--sans,system-ui,sans-serif);cursor:pointer;pointer-events:auto;
 }
 body:has(.rr-room) #ltToast{bottom:calc(62px + env(safe-area-inset-bottom))}
+@keyframes ltToastIn{from{opacity:0;transform:translate(-50%,8px) scale(.97)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+
+/* Subtle tactile paper/film grain patina across the entire app surface. */
+#liteApp::after{
+ content:"";position:fixed;inset:0;z-index:4;pointer-events:none;opacity:.026;
+ background-image:radial-gradient(rgba(190,170,136,.75) .55px,transparent .55px);
+ background-size:3px 3px;
+}

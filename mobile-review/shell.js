@@ -60,12 +60,15 @@ function bars(){
  lt('scopeSearch').setAttribute('aria-label',searchTitle);lt('scopeSearch').title=searchTitle;
  if(area==='memory'&&tab==='latest')return;
  if(area==='memory'&&tab==='itinerary'){
-  lt('ltTabs').className='xy-tabs';lt('ltTabs').innerHTML='<div class="xy-band rm-band"><button type="button" aria-current="true" data-view="itinerary">行程</button><button type="button" data-view="books">手账</button><button type="button" data-view="latest">片刻</button></div>';lt('ltRail').replaceChildren();return;
+  lt('ltTabs').className='xy-tabs';lt('ltTabs').innerHTML='<div class="xy-band rm-band"><button type="button" aria-current="true" data-view="itinerary">行程</button><button type="button" data-view="books">手账</button><button type="button" data-view="vault">珍藏</button><button type="button" data-view="latest">片刻</button></div>';lt('ltRail').replaceChildren();return;
+ }
+ if(area==='memory'&&tab==='vault'){
+  lt('ltTabs').className='xy-tabs';lt('ltTabs').innerHTML='<div class="xy-band rm-band"><button type="button" data-view="itinerary">行程</button><button type="button" data-view="books">手账</button><button type="button" aria-current="true" data-view="vault">珍藏</button><button type="button" data-view="latest">片刻</button></div>';lt('ltRail').replaceChildren();return;
  }
  lt('ltTabs').className='xy-tabs';lt('ltRail').className='xy-rail';
  if(area==='memory'){
   const samples={dianxi:'sunset',snow:'snowpeak',shaxi:'shaxi'};
-  lt('ltTabs').innerHTML='<div class="xy-band rm-band"><button type="button" data-view="itinerary">行程</button><button type="button" aria-current="true" data-view="books">手账</button><button type="button" data-view="latest">片刻</button></div>';
+  lt('ltTabs').innerHTML='<div class="xy-band rm-band"><button type="button" data-view="itinerary">行程</button><button type="button" aria-current="true" data-view="books">手账</button><button type="button" data-view="vault">珍藏</button><button type="button" data-view="latest">片刻</button></div>';
   lt('ltRail').setAttribute('aria-label','按行程选择手账');
   lt('ltRail').innerHTML='<small class="lt-rail-caption">行程</small>'+Object.entries(tripNames).map(([id,name])=>'<button data-trip-key="'+id+'" aria-current="'+(trip===id)+'" aria-label="'+name+'行程">'+(id==='all'?'<i class="xy-rail-line"></i>':pic(samples[id],'','lt-stamp'))+'<span>'+name+'</span></button>').join('');
   return;
@@ -103,8 +106,11 @@ function content(){
  RefMemory.leave?.();
  lt('liteApp').dataset.view=area+'-'+tab;lt('liteApp').dataset.material='forest';lt('ltBrand').src=mediaArt.brand;bars();main.classList.remove('rm-paper-atlas');main.replaceChildren();bookControl=null;
  if(area==='memory'&&tab==='latest'){
-  RefMemory.feed(main,{moments:store.moments,trip:'all',art:mediaArt,record,openPlans:enterPlan,openLibrary:()=>switchTo('memory','books','all'),openBook:id=>enterBook(id),createBook:()=>{const dest=RefMemory.scopeTrip();switchTo('memory','books',dest||'all');bookControl?.show('create',dest==='all'?'dianxi':dest)}});
+  RefMemory.feed(main,{moments:store.moments,trip:'all',art:mediaArt,record,openPlans:enterPlan,openLibrary:()=>switchTo('memory','books','all'),openVault:()=>switchTo('memory','vault','all'),openBook:id=>enterBook(id),createBook:()=>{const dest=RefMemory.scopeTrip();switchTo('memory','books',dest||'all');bookControl?.show('create',dest==='all'?'dianxi':dest)}});
   markScreen('M01','最近片刻','base');
+ }else if(area==='memory'&&tab==='vault'){
+  window.RoamindVault?.mount(main,{openMoment,openBook:enterBook,openFeed:()=>switchTo('memory','latest','all')});
+  markScreen('V01','旅途珍藏馆','base');
  }else if(area==='memory'&&tab==='itinerary'){
   const selected=trip==='all'?null:JourneyBooks.get(trip);
   if(selected){
@@ -262,10 +268,10 @@ function syncRailControl(){
  const visible=lt('liteApp').dataset.railHidden!=='true';
  const label=visible?'收起侧栏':'展开侧栏';
  railToggle.disabled=false;
- railToggle.title='游心 · 账号、设置与侧栏';
+ railToggle.title='游心 · 登录与设置';
  railToggle.setAttribute('aria-label',railToggle.title);
  if(available)railToggle.setAttribute('aria-expanded',String(visible));else railToggle.removeAttribute('aria-expanded');
- railToggle.querySelector('[data-rail-label]').textContent=window.RoamindAccount&&!RoamindAccount.authenticated?'示例浏览':'我的游心';
+ railToggle.querySelector('[data-rail-label]').textContent=window.RoamindAccount&&!RoamindAccount.authenticated?'登录 / 设置':'账号 / 设置';
 }
 function showRail(visible,remember=true){
  const app=lt('liteApp');

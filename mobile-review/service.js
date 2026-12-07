@@ -85,8 +85,8 @@ window.CommerceService=(()=>{
  }
  function art(c,key){return esc(c.art[key]||c.art.street)}
  const icon=(name,size=18)=>window.RoamindUI?.icon(name,size)||'';
- const btn=(attr,text,style='',symbol='arrow')=>'<button type="button" '+attr+' class="svc-btn '+style+'">'+icon(symbol)+'<span>'+esc(text)+'</span></button>';
- const act=(key,text,style)=>btn('data-svc-action="'+key+'"',text,style,({inquire:'message',plan:'calendar',fav:'book',share:'up',remove:'close',mine:'tasks',browse:'compass'})[key]||'arrow');
+ const btn=(attr,text,style='',symbol='')=>'<button type="button" '+attr+' class="svc-btn '+style+'">'+(symbol?icon(symbol):'')+'<span>'+esc(text)+'</span></button>';
+ const act=(key,text,style)=>btn('data-svc-action="'+key+'"',text,style,({inquire:'message',plan:'calendar',fav:'book',share:'up',remove:'close',mine:'tasks',browse:'compass'})[key]||'');
  const facts=rows=>'<dl class="svc-facts">'+rows.filter(r=>r[1]!==null&&r[1]!==undefined&&r[1]!=='').map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>';
  function panel(c,id,title,subject,trip,html,onClick,back){
   c.openSheet(title,'<section class="svc-paper" data-svc-screen="'+id+'" data-review-subject="'+esc(subject)+'" data-review-trip="'+esc(trip||'all')+'">'+html+'</section>',host=>onClick?.(host.querySelector('.svc-paper')),back?{back}:undefined);
@@ -116,9 +116,47 @@ window.CommerceService=(()=>{
   ['出行与向导',['transfer','guide']],
   ['游览与定制',['site','project','custom']]
  ];
+ let swipeDir=0;
+ function bindServiceSwipe(root){
+  if(!root)return;
+  if(swipeDir&&root.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+   const d=swipeDir;swipeDir=0;
+   root.animate([{opacity:.76,transform:'translateX('+(d*22)+'px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.22,.82,.28,1)'});
+  }else swipeDir=0;
+  let start=null,swallowUntil=0;
+  root.addEventListener('pointerdown',e=>{
+   if(!e.isPrimary||(e.button&&e.button!==0))return;
+   if(e.target.closest('input,textarea,select,video,audio,.svc-gallery-strip,[data-no-swipe]'))return;
+   start={id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now()};
+  },{passive:true});
+  root.addEventListener('pointercancel',()=>{start=null},{passive:true});
+  root.addEventListener('pointerup',e=>{
+   const s=start;start=null;
+   if(!s||s.id!==e.pointerId)return;
+   const dx=e.clientX-s.x,dy=e.clientY-s.y;
+   if(Math.abs(dx)<46||Math.abs(dx)<Math.abs(dy)*1.35)return;
+   const dir=dx<0?1:-1;
+   const tabs=document.getElementById('ltTabs');if(!tabs)return;
+   const stepIn=sel=>{
+    const btns=Array.from(tabs.querySelectorAll(sel));
+    if(btns.length<2)return null;
+    const cur=btns.findIndex(b=>b.getAttribute('aria-current')==='true');
+    return cur>=0?btns[cur+dir]||null:null;
+   };
+   const target=stepIn('[data-band="secondary"] button')||stepIn('[data-band="primary"] button');
+   if(!target)return;
+   swallowUntil=performance.now()+260;
+   swipeDir=dir;
+   window.RoamindTactile?.dialTick?.();
+   target.click();
+  },{passive:true});
+  root.addEventListener('click',e=>{
+   if(performance.now()<swallowUntil){e.preventDefault();e.stopImmediatePropagation()}
+  },true);
+ }
  function projectTile(c,[type,title,sub,image]){
   return '<button type="button" class="svc-project-entry" data-svc-project="'+type+'"><span class="svc-project-photo"><img src="'+art(c,image)+'" alt=""></span>'+
-   '<span class="svc-project-caption"><b>'+esc(title)+icon('arrow',16)+'</b><small>'+esc(sub)+'</small></span></button>';
+   '<span class="svc-project-caption"><b>'+esc(title)+'</b><small>'+esc(sub)+'</small></span></button>';
  }
  function projectDirectory(c,list,overview){
   const tiles=items=>items.map(p=>projectTile(c,p)).join('');
@@ -156,14 +194,15 @@ window.CommerceService=(()=>{
   const planning=nav.mode==='plan',overview=nav.group==='all',title=planning?'行程 DIY':overview?'在地行家':groupBy(nav.group)?.[2]||'在地行家';
   const list=projects.filter(([type])=>(overview||offers.some(o=>o.group===nav.group&&o.type===type))&&(type==='custom'||scopedOffers().some(o=>o.type===type)));
   const intro='<header class="svc-sign"><h1>'+esc(title)+'</h1>'+
-   (overview&&!planning?'<button type="button" data-svc-about>为什么选我们 <i aria-hidden="true">↗</i></button>':'')+'</header>';
+   (overview&&!planning?'<button type="button" data-svc-about>为什么选我们</button>':'')+'</header>';
   const here=PlacePicker.current('service');
   const locationBar=here?'<div class="svc-filter-summary"><span>服务位置 · '+esc(here.name)+'</span><button type="button" data-svc-clear-place>显示全部</button></div>':'';
   const noServices=here&&!offers.some(o=>o.type!=='custom'&&PlacePicker.matchesService(o));
   const catalog=locationBar+(noServices?'<p class="svc-introline">这个位置暂未收录在地服务，可切换顶部位置，或先免费安排一段行程。</p>':'')+projectDirectory(c,list,overview);
   const plan='<p class="svc-introline">行程 DIY 功能免费。已有车票和酒店可以保留；住宿、用车等服务按所选项目另行付费。</p><div class="svc-plans">'+
-   [['day','只安排一天','接送、向导和体验按一日衔接','svc-guide'],['full','设计整段旅行','按天看路线，按项看预算','svc-path']].map(([k,l,s,img])=>'<button type="button" data-svc-mode="'+k+'"><img src="'+art(c,img)+'" alt=""><span><b>'+l+'</b><small>'+s+'</small></span><i aria-hidden="true">›</i></button>').join('')+'</div>';
+   [['day','只安排一天','接送、向导和体验按一日衔接','svc-guide'],['full','设计整段旅行','按天看路线，按项看预算','svc-path']].map(([k,l,s,img])=>'<button type="button" data-svc-mode="'+k+'"><img src="'+art(c,img)+'" alt=""><span><b>'+l+'</b><small>'+s+'</small></span></button>').join('')+'</div>';
   c.host.innerHTML='<section class="svc-index svc-studio">'+intro+(planning?plan:catalog)+'</section>';
+  bindServiceSwipe(c.host.firstChild);
   c.host.firstChild.onclick=e=>{
    const b=e.target.closest('button');if(!b)return;
    if(b.hasAttribute('data-svc-about'))benefits(c);
@@ -213,6 +252,7 @@ window.CommerceService=(()=>{
    (chosen&&!local.length?'<p class="svc-introline">「'+esc(chosen)+'」暂未收录在地项目。可换到其他已开放地点。</p>':'')+
    local.map(o=>productRow(c,o)).join('')+'</section>';
   const root=c.host.firstChild;
+  bindServiceSwipe(root);
   root.querySelector('[data-svc-locate]').onclick=()=>destination(c,null,true,true,city);
   root.querySelector('[data-svc-manual]').onclick=()=>destination(c,null,true,false,city);
   root.onclick=e=>{const b=e.target.closest('[data-svc-offer]');if(b)detail(c,itemBy(b.dataset.svcOffer),undefined,true)};
@@ -255,21 +295,21 @@ window.CommerceService=(()=>{
    const label=button.getAttribute('aria-label');let revision=0,loading=false;
    const active=()=>h.isConnected&&!document.hidden&&pages[at]===page;
    function paint(){
-    button.hidden=!video.paused&&!video.ended&&!loading;button.disabled=loading;
+    button.hidden=video.controls||(!video.paused&&!video.ended&&!loading);button.disabled=loading;
     if(loading)button.setAttribute('aria-busy','true');else button.removeAttribute('aria-busy');
     button.setAttribute('aria-label',loading?'正在载入影像':label);
    }
    function stop(){revision++;loading=false;video.pause();video.controls=false;paint()}
    players.set(page,stop);
    video.addEventListener('play',()=>{if(!active()){stop();return}document.querySelectorAll('video,audio').forEach(other=>{if(other!==video&&!other.paused)other.pause()})},{signal});
-   video.addEventListener('playing',()=>{if(!active()){stop();return}loading=false;paint()},{signal});
+   video.addEventListener('playing',()=>{if(!active()){stop();return}loading=false;video.controls=true;paint()},{signal});
    video.addEventListener('pause',()=>{loading=false;paint()},{signal});
    video.addEventListener('ended',stop,{signal});
    video.addEventListener('error',()=>{const requested=loading||video.controls;stop();if(requested&&active())c.toast('这段影像暂时无法播放，点按可重试')},{signal});
    button.onclick=async()=>{
     if(loading||!active())return;
-    const request=++revision;loading=true;video.controls=true;paint();
-    try{await video.play();if(request!==revision||!active()){video.pause();return}loading=false;paint()}
+    const request=++revision;loading=true;paint();
+    try{await video.play();if(request!==revision||!active()){video.pause();return}loading=false;video.controls=true;paint()}
     catch(error){if(request!==revision)return;stop();if(error.name!=='AbortError'&&active())c.toast('这段影像暂时无法播放，点按可重试')}
    };
    paint();
@@ -544,7 +584,8 @@ window.CommerceService=(()=>{
  function mine(c){
   const a=axes('mine'),all=activeRecords(c),items=all.filter(i=>(nav.filter==='all'||i.key===nav.filter)&&(a.railId==='all'||i.group===a.railId));
   c.host.innerHTML='<section class="svc-index"><header class="svc-intro"><h1>我的服务</h1><small>'+items.length+' 项</small></header>'+
-   (items.length?items.map((v,i)=>'<button type="button" data-svc-record="'+i+'" class="svc-line"><span><small>'+esc(groupBy(v.group)?.[2]||'在地服务')+'</small><b>'+esc(v.title)+'</b></span><em>'+esc(v.sub)+' ›</em></button>').join(''):'<div class="svc-empty"><h3>这里会收好你的服务</h3><p>收藏、旅行计划，以及提交后的询价和预约都可以在这里查看。</p>'+act('browse','查看在地服务','solid')+'</div>')+'</section>';
+   (items.length?items.map((v,i)=>'<button type="button" data-svc-record="'+i+'" class="svc-line"><span><small>'+esc(groupBy(v.group)?.[2]||'在地服务')+'</small><b>'+esc(v.title)+'</b></span><em>'+esc(v.sub)+'</em></button>').join(''):'<div class="svc-empty"><h3>这里会收好你的服务</h3><p>收藏、旅行计划，以及提交后的询价和预约都可以在这里查看。</p>'+act('browse','查看在地服务','solid')+'</div>')+'</section>';
+  bindServiceSwipe(c.host.firstChild);
   c.host.firstChild.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.svcAction==='browse'){c.setTab('browse');return}const v=items[Number(b.dataset.svcRecord)];if(!v)return;
    if(v.record)receipt(c,v.record);else if(v.plan)planForm(c,itemBy(v.id),()=>{c.closeSheet();c.refresh()});else detail(c,itemBy(v.id));
   };c.markScreen('S05','我的服务');

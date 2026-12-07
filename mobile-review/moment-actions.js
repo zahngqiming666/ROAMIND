@@ -24,14 +24,16 @@ window.MomentActions=(()=>{
   document.querySelectorAll('#ltMain audio,#ltMain video,#ltSheetBody audio,#ltSheetBody video').forEach(v=>v.pause());
   const media=mediaItems(m),kind=media[0]?.kind||m.type,download=media.length>1?'保存原始附件':kind==='audio'?'保存录音文件':['video','live'].includes(kind)?'保存原视频':'保存原照片';
   sheet('管理片刻','<header class="ma-subject"><small>'+clean(types[m.type]||'片刻')+'</small><h2>'+clean(title(m))+'</h2><p>'+clean([m.date,m.place].filter(Boolean).join(' · '))+'</p></header><div class="ma-actions">'+
+   '<button type="button" class="ma-primary" data-ma="holo">制成 3D 珍藏纸卡<span>棉卡·铜版纸·浅牛皮纸 · 存入「珍藏」或离线 HTML</span></button>'+
    '<button type="button" data-ma="edit">编辑标题与文字<span>修改这张卡片的标题、附文</span></button>'+
    '<button type="button" data-ma="notes">批注与备注<span>查看或补充自己的备注</span></button>'+
    (window.RoamindRecorder&&(m.type==='audio'||m.soundClip||(m.attachments||[]).some(a=>a.kind==='audio'))?'<button type="button" data-ma="recorder">录音机外观<span>为这个片刻单独选择，或跟随手账与全局</span></button>':'')+
-   '<button type="button" data-ma="share">分享这一条<span>只分享当前片刻的文字与素材</span></button>'+
+   '<button type="button" data-ma="share">分享原素材 / 文字卡<span>仅导出当前片刻的原文件或图文卡</span></button>'+
    (media.length?'<button type="button" data-ma="download">'+download+'<span>保存可播放、可查看的原文件</span></button>':'')+
    '<button type="button" data-ma="move">移动到其他行程<span>调整片刻的所属行程</span></button>'+
    '<button type="button" class="ma-danger" data-tone="error" data-ma="delete">删除片刻</button></div><small role="status" data-tone="neutral" aria-live="polite"></small>',h=>{
    h.onclick=e=>{const action=e.target.closest('[data-ma]')?.dataset.ma;if(!action)return;
+    if(action==='holo'){window.RoamindVault?.openForMoment(m,{back:()=>open(id,options)});return}
     if(action==='edit')edit(id);
     if(action==='recorder')RoamindRecorder.openSettings({scope:'moment',momentId:id,bookId:m.bookId||m.trip||'',back:()=>open(id,options)});
     if(action==='move')move(id);

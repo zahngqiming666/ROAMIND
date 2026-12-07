@@ -59,11 +59,12 @@ async function fileURL(key){if(mediaCache.has(key))return mediaCache.get(key);co
 function toast(msg,action,tone='info'){
  const bar=lt('ltToast');clearTimeout(toastTimer);bar.dataset.tone=['success','progress','pending','warning','error','info','neutral'].includes(tone)?tone:'info';bar.setAttribute('role','status');
  const span=document.createElement('span');span.className='lt-toast-msg';span.textContent=msg;bar.replaceChildren(span);
+ bar.onclick=e=>{if(!e.target.closest('button')){clearTimeout(toastTimer);bar.replaceChildren()}};
  if(action){
   const button=document.createElement('button');button.type='button';button.textContent=action.label;
-  button.onclick=()=>{clearTimeout(toastTimer);bar.replaceChildren();action.run()};bar.append(button);
+  button.onclick=e=>{e.stopPropagation();clearTimeout(toastTimer);bar.replaceChildren();action.run()};bar.append(button);
  }
- toastTimer=setTimeout(()=>bar.replaceChildren(),action?8000:3200);
+ toastTimer=setTimeout(()=>bar.replaceChildren(),action?3000:1550);
 }
 function titleBlock(title,detail=''){return '<div class="lt-title"><h1>'+clean(title)+'</h1><span>'+clean(detail)+'</span></div>'}
 function card(m){

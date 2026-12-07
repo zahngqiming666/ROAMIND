@@ -118,6 +118,13 @@
 .jr-transform input{width:100%;min-width:0;accent-color:#c7d6b0;min-height:44px;touch-action:pan-y}
 .jr-transform output{text-align:right;font-size:11px}
 #ltDialog .jr-transform button{grid-column:1/-1;min-height:44px;border:0;border-top:1px solid #4c634b;color:#ebc4b6;background:transparent;font-size:12px}
+.jr-layer-bar{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:4px 0 6px}
+.jr-layer-bar[hidden]{display:none!important}
+#ltDialog .jr-transform .jr-layer-bar button{grid-column:auto;min-height:36px;padding:4px 4px;border:1px solid #596f59;border-radius:8px;background:rgba(20,38,31,.6);color:#e8dfc8;font:600 11.5px/1.2 var(--sans)}
+.jr-wax-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#ltDialog .jr-wax-presets button{display:flex;align-items:center;gap:6px;min-height:40px;padding:5px 7px;border-radius:9px;border:1px solid var(--rc-line,#3a5549);background:var(--rc-surface,#182e26);color:var(--rc-ink,#f6efe2);font:600 11.5px/1.2 var(--sans)}
+#ltDialog .jr-wax-presets button[aria-pressed=true]{border-color:var(--rc-action,#f2c59f);background:var(--rc-raised,#223c32);color:var(--rc-action,#f2c59f)}
+.jr-wax-presets i{display:block;width:16px;height:16px;border-radius:50%;flex:none;border:1px solid rgba(255,244,218,.4)}
 /* The save row keeps its flow space while staying reachable above the keyboard. */
 #ltDialog:has(.jr-studio-editor) #ltSheetBody{scroll-padding-block:8px 90px}
 .jr-studio-editor .jr-worksettings{min-width:0;max-height:none;overflow:visible}
@@ -170,3 +177,33 @@
 /* Empty books and the fallback reader keep the same explicit sharing action. */
 #liteApp .jr-host .rm-bookbar{flex-wrap:wrap;justify-content:flex-start;gap:6px}
 #liteApp .jr-host .rm-bookbar [data-jr=share-book]{min-height:44px;margin-left:auto;padding:8px 12px;border:1px solid #829073;border-radius:9px;background:#344b3c;color:#f4e7c9;font-weight:600;white-space:nowrap}
+
+/* Craft 3.2 — Dual-aesthetic workshop, tape chips, interactive generators & Light theme */
+.jr-group-label{margin:10px 2px 6px;font:600 12px/1.35 var(--sans);color:var(--rc-action,#f2c59f);letter-spacing:.04em}
+.jr-group-label:first-child{margin-top:2px}
+.jr-tape-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 10px}
+#ltDialog .jr-tape-row button{display:flex;flex-direction:column;align-items:center;gap:5px;min-height:58px;padding:7px 4px;border:1px solid var(--rc-line,#3a5549);border-radius:10px;background:var(--rc-surface,#182e26);color:var(--rc-ink,#f6efe2);font:500 11.5px/1.25 var(--sans)}
+#ltDialog .jr-tape-row button[aria-pressed=true]{border:1.5px solid var(--rc-action,#f2c59f);background:var(--rc-raised,#223c32);font-weight:700}
+.jr-tape-row i{display:block;width:38px;height:14px;border-radius:3px;border:1px dashed;transform:rotate(-4deg);box-shadow:0 2px 4px rgba(0,0,0,.22)}
+.jr-brush-modes{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+#ltDialog .jr-brush-modes button{flex:1 1 auto;min-height:40px;padding:6px 10px;border:1px solid var(--rc-line,#3a5549);border-radius:9px;background:var(--rc-surface,#182e26);color:var(--rc-ink,#f6efe2);font:500 12.5px/1.3 var(--sans)}
+#ltDialog .jr-brush-modes button[aria-pressed=true]{border-color:var(--rc-action,#f2c59f);background:var(--rc-raised,#223c32);color:var(--rc-action,#f2c59f);font-weight:700}
+#ltDialog .jr-studio-editor .jr-inks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0}
+#ltDialog .jr-studio-editor .jr-inks button{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:42px;padding:5px 6px;font:500 12px/1.2 var(--sans)}
+#ltDialog .jr-studio-editor .jr-inks button i{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid rgba(255,255,255,.45);flex:none}
+.jr-marginal-block{margin-top:8px;padding-top:8px;border-top:1px dashed var(--rc-line,#3a5549)}
+.jr-gen-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 8px;padding:3px;border-radius:10px;background:#12251e;border:1px solid var(--rc-line,#3a5549)}
+#ltDialog .jr-gen-tabs button{min-height:38px;border:0;border-radius:7px;background:transparent;color:var(--rc-muted,#c3cfc4);font:600 12.5px/1.2 var(--sans)}
+#ltDialog .jr-gen-tabs button[aria-selected=true]{background:var(--rc-action,#f2c59f);color:var(--rc-action-ink,#1a3126)}
+.jr-gen-card{display:grid;gap:9px;padding:10px;border-radius:12px;border:1px solid var(--rc-line,#3a5549);background:rgba(16,32,26,.55)}
+.jr-gen-preview-box{display:grid;place-items:center;padding:8px;border-radius:10px;background:radial-gradient(ellipse at 50% 45%,#fdf6e8,#eee3cc 86%);border:1px solid rgba(201,166,115,.45);box-shadow:inset 0 1px 6px rgba(40,32,18,.12)}
+.jr-gen-preview-box canvas{display:block;width:210px;height:116px;max-width:100%}
+.jr-gen-variants{display:flex;gap:6px}
+#ltDialog .jr-gen-variants button{flex:1;min-height:36px;padding:5px 8px;border-radius:8px;border:1px solid var(--rc-line,#3a5549);background:var(--rc-surface,#182e26);color:var(--rc-muted,#c3cfc4);font:600 12px/1.2 var(--sans)}
+#ltDialog .jr-gen-variants button[aria-pressed=true]{border-color:var(--rc-action,#f2c59f);background:var(--rc-raised,#223c32);color:var(--rc-action,#f2c59f)}
+.jr-gen-presets{display:flex;flex-wrap:wrap;gap:5px}
+#ltDialog .jr-gen-presets button{min-height:34px;padding:4px 9px;border-radius:999px;border:1px solid var(--rc-line,#3a5549);background:var(--rc-raised,#223c32);color:var(--rc-ink,#f6efe2);font:500 11.5px/1.2 var(--sans)}
+.jr-gen-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.jr-gen-fields .jr-span-2{grid-column:1/-1}
+.jr-gen-fields label{display:grid;gap:4px;font-size:11.5px}
+#ltDialog .jr-gen-place{min-height:44px;border:0;border-radius:10px;background:var(--rc-action,linear-gradient(135deg,#f4cfa9,#dfae7c));color:var(--rc-action-ink,#1a3126);font:700 13.5px/1.3 var(--sans);box-shadow:0 4px 12px rgba(4,12,8,.3)}

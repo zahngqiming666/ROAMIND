@@ -23,21 +23,49 @@ var RoamindRecorder=(()=>{
    '<img class="rec-classic-face" src="'+esc(art.recorder||'')+'" alt="" draggable="false">'+
    '<div class="rec-body" aria-hidden="true"><i class="rec-screw rec-screw-a"></i><i class="rec-screw rec-screw-b"></i><i class="rec-screw rec-screw-c"></i><i class="rec-screw rec-screw-d"></i><span class="rec-brand">ROAMIND · SOUND</span><div class="rec-reels"><i></i><i></i></div><div class="rec-meter"><span>−20　−10　0　+3</span><i></i></div><div class="rec-grille"></div><div class="rec-keys"><i></i><i></i><i></i></div></div>'+
    '<div class="rec-display rm-lcd"><span class="rec-led" aria-hidden="true"></span><b>'+esc(title)+'</b><span class="rec-display-foot"><i class="rec-wave" aria-hidden="true">'+waves.map(h=>'<i style="height:'+h+'%"></i>').join('')+'</i><em>'+esc(duration||'00:00')+'</em></span><span class="rec-progress" aria-hidden="true"><i></i></span></div>'+
-   '<'+(options.preview?'span aria-hidden="true"':'button type="button" data-recorder-play aria-pressed="false" aria-label="播放录音：'+esc(title)+'"')+' class="rec-play"><i aria-hidden="true"></i><span class="rec-sr">播放录音</span></'+(options.preview?'span':'button')+'><span class="rec-status" role="status" aria-live="polite"></span></div>'+
+   '<'+(options.preview?'span aria-hidden="true"':'button type="button" data-recorder-play aria-pressed="false" aria-label="播放录音：'+esc(title)+'"')+' class="rec-play"><span class="rec-well" aria-hidden="true"></span><span class="rec-disk" aria-hidden="true"><img class="rec-disk-img" src="'+esc(art.recorder||'')+'" alt="" draggable="false"></span><i aria-hidden="true"></i><span class="rec-sr">播放录音</span></'+(options.preview?'span':'button')+'><span class="rec-status" role="status" aria-live="polite"></span></div>'+
    (options.showMemo!==false&&moment?.body?'<p class="rec-memo">'+esc(moment.body)+'</p>':'')+'</div>';
  }
  function mount(host,moment,options={}){if(!host)return;destroy(host);host.innerHTML=markup(moment,options);return host.querySelector('.rec-device')}
  const clock=value=>Number.isFinite(value)?String(Math.floor(value/60)).padStart(2,'0')+':'+String(Math.floor(value)%60).padStart(2,'0'):'00:00';
+ const releaseTimers=new WeakMap();
+ function clearReleaseTimer(device){const t=releaseTimers.get(device);if(t){clearTimeout(t);releaseTimers.delete(device)}}
+ function releaseLatch(device,playSound=true){
+  clearReleaseTimer(device);
+  const wasLatched=device.dataset.latched==='true';
+  device.dataset.latched='false';
+  device.dataset.playing='false';
+  device.setAttribute('aria-pressed','false');
+  const b=device.querySelector('[data-recorder-play]'),title=device.querySelector('.rec-display b')?.textContent||'';
+  if(b){b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','播放录音：'+title);const sr=b.querySelector('.rec-sr');if(sr)sr.textContent='播放录音';}
+  if(wasLatched&&playSound)window.RoamindTactile?.tapeRelease?.();
+ }
  function sync(device,audio,eventName=''){
   if(!device.isConnected){audio.pause();players.delete(audio);return}
-  const prevPlaying=device.dataset.playing==='true';
   const active=!audio.paused&&!audio.ended;
-  device.dataset.playing=String(active);device.setAttribute('aria-pressed',String(active));
-  if(prevPlaying&&!active&&(eventName==='pause'||eventName==='ended')){
-   window.RoamindTactile?.tapeRelease?.();
+  if(eventName==='ended'){
+   /* Keep button latched for a brief 140ms mechanical beat after audio ends, then pop up with spring snap. */
+   device.style.setProperty('--rec-progress','100%');
+   clearReleaseTimer(device);
+   releaseTimers.set(device,setTimeout(()=>{
+    releaseTimers.delete(device);
+    if(!device.isConnected)return;
+    device.style.setProperty('--rec-progress','0%');
+    releaseLatch(device,true);
+    if(Number.isFinite(audio.duration))device.querySelector('.rec-display em').textContent=clock(audio.duration);
+   },140));
+   return;
   }
-  const b=device.querySelector('[data-recorder-play]'),title=device.querySelector('.rec-display b').textContent;
-  if(b){b.setAttribute('aria-pressed',String(active));b.setAttribute('aria-label',(active?'暂停录音：':'播放录音：')+title);const sr=b.querySelector('.rec-sr');if(sr)sr.textContent=active?'暂停录音':'播放录音';}
+  if(eventName==='pause'&&!audio.ended&&device.dataset.priming!=='true'){
+   releaseLatch(device,true);
+  }else if(active){
+   clearReleaseTimer(device);
+   device.dataset.latched='true';
+   device.dataset.playing='true';
+   device.setAttribute('aria-pressed','true');
+   const b=device.querySelector('[data-recorder-play]'),title=device.querySelector('.rec-display b').textContent;
+   if(b){b.setAttribute('aria-pressed','true');b.setAttribute('aria-label','暂停录音：'+title);const sr=b.querySelector('.rec-sr');if(sr)sr.textContent='暂停录音';}
+  }
   const dur=Number.isFinite(audio.duration)&&audio.duration>0?audio.duration:0;
   const pct=dur?(audio.ended?0:Math.min(100,Math.max(0,(audio.currentTime/dur)*100))):0;
   device.style.setProperty('--rec-progress',pct.toFixed(1)+'%');
@@ -49,22 +77,59 @@ var RoamindRecorder=(()=>{
   const record=records.get(device.dataset.recorderKey),button=device.querySelector('[data-recorder-play]'),status=device.querySelector('.rec-status');
   if(!record||!button||button.disabled)return;
   let audio=device.querySelector('audio');const pending=operations.get(device);
-  if(pending){clearTimeout(pending.hintTimer);pending.cancelled=true;operations.delete(device);audio?.pause();delete device.dataset.busy;button.removeAttribute('aria-busy');status.textContent='';window.RoamindTactile?.tapeRelease?.();if(audio)sync(device,audio);return}
-  if(audio&&!audio.paused){audio.pause();return}
+  if(pending){
+   clearTimeout(pending.hintTimer);clearTimeout(pending.delayTimer);pending.cancelled=true;operations.delete(device);
+   delete device.dataset.priming;audio?.pause();delete device.dataset.busy;button.removeAttribute('aria-busy');status.textContent='';
+   releaseLatch(device,true);return;
+  }
+  if(device.dataset.latched==='true'||(audio&&!audio.paused)){
+   clearReleaseTimer(device);
+   if(audio&&!audio.paused)audio.pause();
+   else releaseLatch(device,true);
+   return;
+  }
+  /* Stage 1: Immediately latch button ALL the way down + play punchy mechanical press sound & haptic. */
+  clearReleaseTimer(device);
+  const pressedAt=performance.now();
+  device.dataset.latched='true';
   window.RoamindTactile?.tapePress?.();
-  const operation={cancelled:false,hintTimer:0};operations.set(device,operation);
+  const operation={cancelled:false,hintTimer:0,delayTimer:0};operations.set(device,operation);
   device.dataset.busy='true';button.setAttribute('aria-busy','true');status.textContent='';
-  operation.hintTimer=setTimeout(()=>{if(operations.get(device)===operation&&device.isConnected)status.textContent='正在读取声音…';},380);
+  operation.hintTimer=setTimeout(()=>{if(operations.get(device)===operation&&device.isConnected)status.textContent='正在读取声音…';},520);
   try{
    if(!audio){
     const m=record.moment;const file=m.file||m.attachments?.find(a=>a.kind==='audio'&&a.file)?.file;const src=file?await fileURL(file):((typeof mediaArt!=='undefined')?mediaArt[m.clip||m.soundClip]:'');
-    if(!device.isConnected||operations.get(device)!==operation)return;if(!src)throw Error('本机没有找到这段录音');audio=document.createElement('audio');audio.preload='metadata';audio.src=src;audio.setAttribute('aria-label',m.title||'录音');device.append(audio);players.add(audio);
+    if(!device.isConnected||operations.get(device)!==operation)return;if(!src)throw Error('本机没有找到这段录音');audio=document.createElement('audio');audio.preload='auto';audio.src=src;audio.setAttribute('aria-label',m.title||'录音');device.append(audio);players.add(audio);
     for(const name of ['play','pause','ended','timeupdate','loadedmetadata'])audio.addEventListener(name,()=>sync(device,audio,name));
-    audio.addEventListener('error',()=>{status.textContent='录音暂时无法读取，轻点播放键重试。';device.dataset.playing='false';device.style.setProperty('--rec-progress','0%');window.RoamindTactile?.tapeRelease?.();audio.remove();players.delete(audio)});
+    audio.addEventListener('error',()=>{status.textContent='录音暂时无法读取，轻点播放键重试。';device.style.setProperty('--rec-progress','0%');releaseLatch(device,true);audio.remove();players.delete(audio)});
    }
    document.querySelectorAll('audio,video').forEach(other=>{if(other!==audio&&!other.paused)other.pause()});
-   if(audio.ended)audio.currentTime=0;await audio.play();if(!device.isConnected){audio.pause();return}if(operations.get(device)!==operation)return;clearTimeout(operation.hintTimer);status.textContent='';sync(device,audio,'play');
-  }catch(e){clearTimeout(operation.hintTimer);if(operations.get(device)===operation){status.textContent=e.message==='本机没有找到这段录音'?e.message:'未能播放，轻点播放键重试。';window.RoamindTactile?.tapeRelease?.();}if(audio&&!audio.isConnected)players.delete(audio)}finally{clearTimeout(operation.hintTimer);if(operations.get(device)===operation){operations.delete(device);delete device.dataset.busy;button.removeAttribute('aria-busy')}}
+   if(audio.ended)audio.currentTime=0;
+   /* Unlock audio playback cleanly inside the user gesture, then wait the 260ms mechanical beat before sound begins. */
+   device.dataset.priming='true';
+   try{audio.volume=0;await audio.play();audio.pause();audio.currentTime=0;audio.volume=1;}catch{audio.volume=1;}
+   delete device.dataset.priming;
+   if(!device.isConnected||operations.get(device)!==operation)return;
+   const remain=Math.max(0,260-(performance.now()-pressedAt));
+   if(remain>0){
+    await new Promise(resolve=>{operation.delayTimer=setTimeout(resolve,remain)});
+   }
+   if(!device.isConnected||operations.get(device)!==operation)return;
+   await audio.play();
+   if(!device.isConnected){audio.pause();return}
+   if(operations.get(device)!==operation)return;
+   clearTimeout(operation.hintTimer);status.textContent='';sync(device,audio,'play');
+  }catch(e){
+   clearTimeout(operation.hintTimer);delete device.dataset.priming;
+   if(operations.get(device)===operation){
+    status.textContent=e.message==='本机没有找到这段录音'?e.message:'未能播放，轻点播放键重试。';
+    releaseLatch(device,true);
+   }
+   if(audio&&!audio.isConnected)players.delete(audio);
+  }finally{
+   clearTimeout(operation.hintTimer);clearTimeout(operation.delayTimer);
+   if(operations.get(device)===operation){operations.delete(device);delete device.dataset.busy;button.removeAttribute('aria-busy')}
+  }
  }
  function destroy(host){for(const a of host.querySelectorAll('.rec-device audio')){a.pause();a.removeAttribute('src');a.load();players.delete(a)}for(const d of host.querySelectorAll('[data-recorder-key]'))records.delete(d.dataset.recorderKey)}
  function refresh(){if(typeof document==='undefined')return;document.querySelectorAll('[data-recorder-key]').forEach(d=>{const r=records.get(d.dataset.recorderKey);if(!r||r.options.preview)return;const p=resolve({bookId:r.bookId,momentId:r.moment.id});d.dataset.recorderStyle=p.style;d.dataset.recorderWidth=p.width})}

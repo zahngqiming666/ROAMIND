@@ -306,7 +306,7 @@ window.RoamindShareCards=(()=>{
     x.fillStyle=hex;x.fillRect(bx,PH-98,swW,32);
     x.strokeStyle='rgba(28,53,43,0.18)';x.lineWidth=1;x.strokeRect(bx,PH-98,swW,32);
    });
-   x.fillStyle=MUTED;x.font='500 12px '+SANS;x.fillText('游心 ROAMIND · 手作旅途珍藏',rx,PH-44);
+   x.fillStyle=BRASS;x.font='700 12px '+SANS;x.fillText('✦ COLLECTOR FOIL · NO.'+String(Math.max(1,(pageIndex||0)+1)).padStart(2,'0'),rx,PH-44);
   }else{
    /* Back of postcard */
    const mid=Math.round(PW*0.54);

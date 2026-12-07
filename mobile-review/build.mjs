@@ -43,14 +43,14 @@ const css = bundle([
   'frame.css','flows.css','xy.css','memory.css','market.css','book.css','service.css','tour.css','navigation.css',
   'cinema.css','capture.css','spread.css','home-place.css','memory-stock.css','page-turn.css','reading-room.css','book-workbench.css',
   'place-picker.css','storage-settings.css','journey-share.css','tour-options.css','safe-frame.css','service-entry.css',
-  'folio-receiver.css','cover-picker.css','ui-colors.css','theme.css','itinerary-view.css','plan-index.css','modern-forms.css','moment-actions.css','account.css','travel-cart.css','share-center.css','recorder.css','ai-journey.css','date-time-picker.css','ui-feedback.css','fonts/typography.css'
+  'folio-receiver.css','cover-picker.css','ui-colors.css','theme.css','itinerary-view.css','plan-index.css','modern-forms.css','moment-actions.css','account.css','travel-cart.css','share-center.css','holo-vault.css','recorder.css','ai-journey.css','date-time-picker.css','ui-feedback.css','fonts/typography.css'
 ]);
 const scripts = bundle([
   'visitor-context.js','ui-affordances.js','tactile-fx.js','foundation/book-art.js','tasks.js','compose.js','trip-demo.js','app.js','memory-stock.js','portrait-note.js',
   '../miniprogram/utils/journal-design.js','cinema.js','recorder.js','memory.js','field-paint.js','journal-player.js','itinerary-model.js','travel-transfer.js','journal-studio.js','journal-editor.js','book.js','../miniprogram/utils/assistant-reply.js','ai-journey-model.js','ai-service-suggestions.js','ai-journey.js','moment-actions.js','spread.js',
   '../miniprogram/utils/travel-discovery.js','place-picker.js','service.js','tour-catalog.js','tour-options.js','tour.js','market.js','search.js',
   'storage-settings.js','cover-picker.js','vendor/page-flip-2.0.7.js','page-turn.js','reading-room.js','wechat-share.js','journey-share.js','folio-receiver.js','folio-standalone.js',
-  'itinerary-view.js','plan-index.js','account.js','travel-cart-model.js','travel-cart.js','share-cards.js','share-center.js','reminders.js','shell.js','date-time-picker.js','deck.js'
+  'itinerary-view.js','plan-index.js','account.js','travel-cart-model.js','travel-cart.js','share-cards.js','share-center.js','holo-vault.js','reminders.js','shell.js','date-time-picker.js','deck.js'
 ]);
 const art = Object.fromEntries(Object.entries(json('art/manifest.json')).map(([key,file])=>[key,media('art',file)]));
 const deck = json('deck/manifest.json').map(({filename,...slide})=>({...slide,image:media('deck',filename)}));

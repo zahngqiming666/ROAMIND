@@ -90,7 +90,7 @@ window.ReadingRoom=(()=>{
  window.addEventListener('resize',()=>{if(travel)endTravel()});
  function mount({holder,book,index,setIndex}){
   dispose?.();
-  const n=book.pages.length,events=new AbortController(),renderJobs=new WeakMap(),pageImages=new Map();
+  const n=book.pages.length,events=new AbortController(),renderJobs=new WeakMap(),pageImages=new Map(),readyCanvases=new Map();
   if(!holder.closest('#ltMain')||!n)return;
   const on=(t,name,f,opts={})=>t.addEventListener(name,f,{...opts,signal:events.signal});
   const rotation=matchMedia('(orientation:landscape) and (max-height:680px), (orientation:landscape) and (pointer:coarse)');
@@ -147,11 +147,11 @@ window.ReadingRoom=(()=>{
   room.innerHTML='<header class="rr-head"><button type="button" data-jr="shelf" class="rr-back" aria-label="返回手账书架"><i aria-hidden="true"></i><span>书架</span></button><div class="rr-title"><strong title="'+clean(book.title)+'">'+clean(book.title)+'</strong>'+(book.place?'<small>'+clean(book.place)+'</small>':'')+'</div>'+
    '<button class="rr-share-book" type="button" data-jr="share-book">分享</button><button class="rr-more" type="button" data-rr-menu aria-label="手账选项" aria-expanded="false"><i aria-hidden="true"></i></button>'+
    '<div class="rr-menu" hidden><div class="rr-modes" role="group" aria-label="阅读方式"><button data-rr-mode="page">逐页</button><button data-rr-mode="flat">连续</button><button data-rr-mode="spread">双页</button></div><button data-rr-zen>静心翻阅</button>'+(ambientTrack?'<button data-rr-ambient>随翻伴音：关闭</button>':'')+'<button data-rr-sound>翻页与按键拟音：'+(soundOn?'开':'关')+'</button><button data-rr-directory>书页目录</button><button data-rr-design>游心排版手账</button><button data-rr-itinerary>行程安排</button><button data-jr="cover">编辑封面</button>'+(selectable?'<button data-jr="route">路线手记</button>':'')+'<button data-jr="summary">纪念卡与成书</button><button data-rr-storage>本机资料与备份</button><button data-rr-review>给这屏意见</button><button class="rr-menu-danger" data-jr="delete-book">删除这本手账</button></div></header>'+
-   '<nav class="rr-reading-modes" aria-label="阅读方式"><button type="button" data-rr-mode="page">翻页手账</button><button type="button" data-rr-mode="flat">长卷浏览</button><button type="button" data-rr-directory>全册总览</button></nav><div class="rr-viewport" tabindex="0" aria-label="当前书页，可上下滚动阅读，左右翻页"><button type="button" class="rr-zen-exit" data-rr-zen-exit hidden>退出静心</button><div class="rr-ambient-bar" data-rr-ambient-bar hidden><span>♪ 伴音中 · '+clean(ambientTrack?.title||'旅途原声')+'</span><button type="button" data-rr-ambient>暂停</button></div><div class="rr-pages"></div><nav class="rr-index" aria-label="本册书页" hidden><h3><span>全册书页总览 · 共 '+n+' 页</span><button type="button" data-rr-directory-close>返回阅读</button></h3><div class="rr-palette-strip" data-rr-palette hidden aria-label="本趟旅程色彩标本"></div><div class="rr-index-grid">'+book.pages.map((p,i)=>'<button type="button" data-rr-jump="'+i+'"><span class="rr-index-thumb"><canvas aria-hidden="true"></canvas><em>'+label(i)+'</em></span><span class="rr-index-meta"><b>'+clean(p.title||'空白书页')+'</b>'+(p.place||p.date?'<small>'+clean([p.place,p.date].filter(Boolean).join(' · '))+'</small>':'<small>手账内页</small>')+'</span></button>').join('')+'</div></nav>'+
+   '<nav class="rr-reading-modes" aria-label="阅读方式"><button type="button" data-rr-mode="page">翻页手账</button><button type="button" data-rr-mode="flat">长卷浏览</button><button type="button" data-rr-directory>全册总览</button></nav><div class="rr-viewport" tabindex="0" aria-label="当前书页，可上下滚动阅读，左右翻页"><button type="button" class="rr-zen-exit" data-rr-zen-exit hidden>退出静心</button><div class="rr-ambient-bar" data-rr-ambient-bar hidden><span>♪ 伴音中 · '+clean(ambientTrack?.title||'旅途原声')+'</span><button type="button" data-rr-ambient>暂停</button></div><div class="rr-pages"><div class="rr-leaf-host"></div></div><nav class="rr-index" aria-label="本册书页" hidden><h3><span>全册书页总览 · 共 '+n+' 页</span><button type="button" data-rr-directory-close>返回阅读</button></h3><div class="rr-palette-strip" data-rr-palette hidden aria-label="本趟旅程色彩标本"></div><div class="rr-index-grid">'+book.pages.map((p,i)=>'<button type="button" data-rr-jump="'+i+'"><span class="rr-index-thumb"><canvas aria-hidden="true"></canvas><em>'+label(i)+'</em></span><span class="rr-index-meta"><b>'+clean(p.title||'空白书页')+'</b>'+(p.place||p.date?'<small>'+clean([p.place,p.date].filter(Boolean).join(' · '))+'</small>':'<small>手账内页</small>')+'</span></button>').join('')+'</div></nav>'+
    (hasUndo?'<button class="rr-undo" data-jr="undo">撤销刚加入的书页</button>':'')+'</div>'+
    '<footer class="rr-foot"><button class="rr-add" type="button" data-jr="add"><i aria-hidden="true">＋</i>添一页</button><button class="rr-share-trip" type="button" data-rr-itinerary>行程</button><div class="rr-pagekeys"><button aria-label="上一页" data-rr-step="-1">‹</button><output aria-label="页码" aria-live="polite"></output><button aria-label="下一页" data-rr-step="1">›</button></div></footer>';
   holder.replaceChildren(room);
-  const head=room.querySelector('.rr-head'),scroller=room.querySelector('.rr-viewport'),stage=room.querySelector('.rr-pages'),menu=room.querySelector('.rr-menu'),menuButton=room.querySelector('[data-rr-menu]');
+  const head=room.querySelector('.rr-head'),scroller=room.querySelector('.rr-viewport'),stage=room.querySelector('.rr-pages'),leafHost=room.querySelector('.rr-leaf-host'),menu=room.querySelector('.rr-menu'),menuButton=room.querySelector('[data-rr-menu]');
   if(window.XYBook?.palette){
    XYBook.palette(book).then(colors=>{
     const strip=room.querySelector('[data-rr-palette]');
@@ -182,8 +182,8 @@ window.ReadingRoom=(()=>{
   function pageImage(i){
    if(i<0||i>=n)return Promise.resolve(null);
    if(pageImages.has(i))return pageImages.get(i);
-   const canvas=document.createElement('canvas'),job=XYBook.drawLeaf(canvas,book,book.pages[i],i,1000).then(()=>canvas);
-   pageImages.set(i,job);while(pageImages.size>8){const oldest=pageImages.keys().next().value;if(oldest===current||oldest===current+1||oldest===current-1){const held=pageImages.get(oldest);pageImages.delete(oldest);pageImages.set(oldest,held);}else pageImages.delete(oldest);}
+   const canvas=document.createElement('canvas'),job=XYBook.drawLeaf(canvas,book,book.pages[i],i,1000).then(()=>{readyCanvases.set(i,canvas);return canvas});
+   pageImages.set(i,job);while(pageImages.size>8){const oldest=pageImages.keys().next().value;if(oldest===current||oldest===current+1||oldest===current-1){const held=pageImages.get(oldest);pageImages.delete(oldest);pageImages.set(oldest,held);}else{pageImages.delete(oldest);readyCanvases.delete(oldest);}}
    return job;
   }
   function warmNeighbors(version){
@@ -197,29 +197,69 @@ window.ReadingRoom=(()=>{
   function draw(el){
    if(renderJobs.has(el))return renderJobs.get(el);
    const i=Number(el.dataset.rrPage),canvas=el.querySelector('canvas');
+   const cached=readyCanvases.get(i);
+   if(cached&&cached.width){
+    if(canvas.width!==cached.width||canvas.height!==cached.height){canvas.width=cached.width;canvas.height=cached.height;}
+    const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(cached,0,0);canvas.dataset.ready='true';
+    if(window.JournalPlayer?.sourceFor)JournalPlayer.remember(canvas,JournalPlayer.sourceFor(cached));
+    if(el.isConnected&&!events.signal.aborted)XYBook.mountPlayer(el,canvas,book,i);
+    const done=Promise.resolve(canvas);renderJobs.set(el,done);return done;
+   }
    const job=pageImage(i).then(source=>{
-    canvas.width=source.width;canvas.height=source.height;canvas.getContext('2d').drawImage(source,0,0);canvas.dataset.ready='true';
+    if(canvas.width!==source.width||canvas.height!==source.height){canvas.width=source.width;canvas.height=source.height;}
+    const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(source,0,0);canvas.dataset.ready='true';
+    if(window.JournalPlayer?.sourceFor)JournalPlayer.remember(canvas,JournalPlayer.sourceFor(source));
     if(el.isConnected&&!events.signal.aborted)XYBook.mountPlayer(el,canvas,book,i);
     return canvas;
    });renderJobs.set(el,job);return job;
   }
   function focusLeaf(i,behavior='instant'){
-   const leaf=stage.querySelector('[data-rr-leaf="'+i+'"]');if(!leaf)return;
+   const leaf=leafHost.querySelector('[data-rr-leaf="'+i+'"]');if(!leaf)return;
    scroller.scrollTo({top:i===0?0:Math.max(0,scroller.scrollTop+leaf.getBoundingClientRect().top-scroller.getBoundingClientRect().top-4),behavior});
   }
   function cancelCover(){coverEpoch++;coverTurn?.cancel()}
-  function paintPages(scrollToCurrent=true){
-   stop();turner?.cancel();cancelCover();io?.disconnect();monitoring=false;cancelAnimationFrame(marker);const version=++paintVersion;
+  function paintPages(scrollToCurrent=true,{committing=false}={}){
+   stop();if(!committing)turner?.cancel();cancelCover();io?.disconnect();monitoring=false;cancelAnimationFrame(marker);const version=++paintVersion;
    room.dataset.mode=mode;room.dataset.directory=String(directory);stage.hidden=directory;
    room.querySelectorAll('[data-rr-mode]').forEach(b=>b.setAttribute('aria-pressed',String(!directory&&(b.dataset.rrMode===mode||b.closest('.rr-reading-modes')&&b.dataset.rrMode==='page'&&mode==='spread'))));
    room.querySelectorAll('.rr-reading-modes [data-rr-directory]').forEach(b=>b.setAttribute('aria-pressed',String(directory)));
    const pair=Math.floor(current/2)*2;
    const indices=mode==='flat'?Array.from({length:n},(_,i)=>i):mode==='page'?[current]:[pair,pair+1].filter(i=>i<n);
-   stage.innerHTML=indices.map(markup).join('')+(mode==='spread'&&indices.length===1?'<div class="rr-endleaf" aria-label="封底内侧"></div>':'');
-   io=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){draw(e.target);io.unobserve(e.target)}},{root:scroller,rootMargin:'130% 0px'});
-   stage.querySelectorAll('.rr-page').forEach(p=>{io.observe(p);if(mode==='spread'||Number(p.dataset.rrPage)===current)draw(p)});
+   // Reuse the existing single-page DOM node & canvas on page-turn commit so the GPU layer NEVER tears down or blinks.
+   const existingLeaf=committing&&mode==='page'?leafHost.querySelector(':scope > .rr-leaf'):null;
+   const existingPage=existingLeaf?.querySelector('.rr-page');
+   const existingCanvas=existingPage?.querySelector('canvas.jr-leaf');
+   if(existingLeaf&&existingPage&&existingCanvas&&indices.length===1){
+    const idx=indices[0],p=book.pages[idx],notes=(p.notes||[]).filter(note=>note.text);
+    const words=[p.text,...notes.map(note=>note.text)].filter(Boolean);
+    const meta=[p.place,p.date].filter(Boolean).join(' · ')||(p.title?p.title:'第 '+label(idx)+' 页手记');
+    const hasTranscript=Boolean(p.title||words.length);
+    existingLeaf.dataset.rrLeaf=String(idx);
+    existingPage.dataset.rrPage=String(idx);
+    existingCanvas.setAttribute('aria-label',p.title||'空白书页');
+    renderJobs.delete(existingPage);
+    existingPage.querySelector(':scope > .jr-folio-media')?.remove();
+    existingPage.querySelector(':scope > .jr-motion')?.remove();
+    const foot=existingLeaf.querySelector('.rr-leaf-foot');
+    if(foot){
+     const sm=foot.querySelector('small');if(sm)sm.textContent=meta;
+     const acts=foot.querySelector('.rr-leaf-actions');
+     if(acts)acts.innerHTML=(hasTranscript?'<button type="button" class="rr-transcript-toggle" data-rr-transcript aria-expanded="false" aria-label="展开第 '+(idx+1)+' 页全文与旁注"><span>全文</span></button>':'')+'<button type="button" class="rr-pencil" data-rr-edit="'+idx+'" aria-label="编辑第 '+(idx+1)+' 页"><span><i aria-hidden="true"></i>编辑</span></button>';
+    }
+    existingLeaf.querySelector('.rr-transcript-body')?.remove();
+    if(hasTranscript){
+     const div=document.createElement('div');div.className='rr-transcript-body';div.dataset.rrTranscriptBody='';div.hidden=true;
+     div.innerHTML=(p.title?'<h2>'+clean(p.title)+'</h2>':'')+words.map(text=>'<p>'+clean(text)+'</p>').join('');
+     existingLeaf.append(div);
+    }
+    draw(existingPage);
+   }else{
+    leafHost.innerHTML=indices.map(markup).join('')+(mode==='spread'&&indices.length===1?'<div class="rr-endleaf" aria-label="封底内侧"></div>':'');
+    io=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){draw(e.target);io.unobserve(e.target)}},{root:scroller,rootMargin:'130% 0px'});
+    leafHost.querySelectorAll('.rr-page').forEach(p=>{io.observe(p);if(mode==='spread'||Number(p.dataset.rrPage)===current)draw(p)});
+   }
    mark(current);room.querySelector('.rr-index').hidden=!directory&&mode!=='spread';
-   stage.setAttribute('aria-busy','true');Promise.all([...stage.querySelectorAll('.rr-page')].filter(el=>mode!=='flat'||+el.dataset.rrPage===current).map(draw)).finally(()=>{if(version===paintVersion&&!events.signal.aborted){stage.removeAttribute('aria-busy');warmNeighbors(version)}});
+   stage.setAttribute('aria-busy','true');Promise.all([...leafHost.querySelectorAll('.rr-page')].filter(el=>mode!=='flat'||+el.dataset.rrPage===current).map(draw)).finally(()=>{if(version===paintVersion&&!events.signal.aborted){stage.removeAttribute('aria-busy');warmNeighbors(version)}});
    if(mode!=='flat')scroller.scrollTop=0;else if(scrollToCurrent)focusLeaf(current);
    marker=requestAnimationFrame(()=>{if(mode==='flat'&&scrollToCurrent)focusLeaf(current);monitoring=true});
   }
@@ -242,11 +282,19 @@ window.ReadingRoom=(()=>{
   if(window.RoamindPageTurn)turner=RoamindPageTurn.attach({
    surface:stage,getIndex:()=>current,getCount:()=>n,getMaterial:()=> 'paper',enabled:()=>mode!=='flat'&&!directory&&!coverTurn&&!travel,
    getBounds:i=>stage.querySelector('[data-rr-page="'+i+'"]')?.getBoundingClientRect(),
-   getSource:async(i,{signal})=>{if(i<0||i>=n)return null;const live=stage.querySelector('[data-rr-page="'+i+'"]');if(live){await draw(live);return signal.aborted?null:live;}return pageImage(i);},
+   getSource:async(i,{signal})=>{
+    if(i<0||i>=n)return null;
+    const cached=readyCanvases.get(i);
+    if(cached&&cached.width)return cached;
+    const live=stage.querySelector('[data-rr-page="'+i+'"] > canvas.jr-leaf');
+    if(live&&live.width&&live.dataset.ready==='true')return live;
+    const img=await pageImage(i);
+    return signal.aborted?null:img;
+   },
    getTurn:(from,direction)=>{if(mode!=='spread')return null;const pair=Math.floor(from/2)*2;return direction>0?{to:pair+2,front:pair+1,back:pair+2,under:pair+3,still:pair,spread:true}:{to:pair-2,front:pair,back:pair-1,under:pair-2,still:pair+1,spread:true};},
    beforeTurn:()=>{stop();closeMenu();},
    onBoundary:({direction})=>notifyBoundary(direction),
-   onCommit:to=>{mark(to);directory=false;paintPages(false);return Promise.all([...stage.querySelectorAll('.rr-page')].map(draw));}
+   onCommit:to=>{mark(to);directory=false;paintPages(false,{committing:true});return Promise.all([...leafHost.querySelectorAll('.rr-page')].map(draw));}
   });
   cancelTurn=()=>{turner?.cancel();cancelCover()};
   function orient(){if(!room.isConnected)return;mode=currentMode();directory=false;paintPages()}
@@ -264,7 +312,7 @@ window.ReadingRoom=(()=>{
   function closeMenu(){menu.hidden=true;menuButton.setAttribute('aria-expanded','false')}
   on(document,'click',e=>{if(!head.contains(e.target))closeMenu()});
   on(room,'click',e=>{
-   cancelCover();if(e.target.closest('.jr-motion'))return;
+   cancelCover();if(e.target.closest('.jr-motion,.jr-folio-media,.rec-wrap,audio,video'))return;
    const b=e.target.closest('button');
    if(b===menuButton){menu.hidden=!menu.hidden;menuButton.setAttribute('aria-expanded',String(!menu.hidden));return}
    if(!b&&!menu.hidden){closeMenu();return}if(b)closeMenu();
@@ -287,7 +335,7 @@ window.ReadingRoom=(()=>{
   });
   on(scroller,'keydown',e=>{if(e.target!==scroller||!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();flip(e.key==='ArrowRight'?1:-1)});
   const watch=new MutationObserver(()=>{if(!room.isConnected)cleanup()});watch.observe(main,{childList:true,subtree:true});
-  function cleanup(){stop();stopAmbient();clearTimeout(warmTimer);events.abort();io?.disconnect();indexObserver?.disconnect();watch.disconnect();turner?.destroy();pageImages.clear();cancelCover();cancelAnimationFrame(frame);cancelAnimationFrame(marker);if(dispose===cleanup){dispose=null;cancelTurn=null}}
+  function cleanup(){stop();stopAmbient();clearTimeout(warmTimer);events.abort();io?.disconnect();indexObserver?.disconnect();watch.disconnect();turner?.destroy();pageImages.clear();readyCanvases.clear();cancelCover();cancelAnimationFrame(frame);cancelAnimationFrame(marker);if(dispose===cleanup){dispose=null;cancelTurn=null}}
   dispose=cleanup;paintPages();
   if(firstVisit&&!travel&&!reduced()){
    const leaf=stage.querySelector('[data-rr-page="'+current+'"]'),lid=document.createElement('canvas');

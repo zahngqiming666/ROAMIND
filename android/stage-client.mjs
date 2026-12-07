@@ -7,8 +7,8 @@ import {folioAssetsScript} from '../mobile-review/folio-assets.mjs';
 const source = fileURLToPath(new URL('../mobile-review/', import.meta.url));
 const adapters = fileURLToPath(new URL('client/', import.meta.url));
 const read = async name => (await readFile(path.join(source,name),'utf8')).replace(/\r\n/g,'\n');
-const css = 'foundation/lite ui-affordances foundation/book-art foundation/shell foundation/tasks foundation/compose frame flows xy memory market book service tour navigation cinema capture spread home-place memory-stock page-turn reading-room book-workbench place-picker storage-settings journey-share tour-options safe-frame service-entry folio-receiver cover-picker ui-colors theme itinerary-view plan-index modern-forms moment-actions account travel-cart share-center recorder ai-journey date-time-picker fonts/typography'.split(' ');
-const components = 'ui-affordances tactile-fx foundation/book-art tasks compose trip-demo app memory-stock portrait-note cinema recorder memory field-paint journal-player itinerary-model travel-transfer journal-studio journal-editor book ../miniprogram/utils/assistant-reply ai-journey-model ai-service-suggestions ai-journey moment-actions spread place-picker service tour-catalog tour-options tour market search storage-settings cover-picker vendor/page-flip-2.0.7 page-turn reading-room journey-share folio-receiver folio-standalone itinerary-view plan-index account travel-cart-model travel-cart share-cards share-center reminders shell date-time-picker'.split(' ');
+const css = 'foundation/lite ui-affordances foundation/book-art foundation/shell foundation/tasks foundation/compose frame flows xy memory market book service tour navigation cinema capture spread home-place memory-stock page-turn reading-room book-workbench place-picker storage-settings journey-share tour-options safe-frame service-entry folio-receiver cover-picker ui-colors theme itinerary-view plan-index modern-forms moment-actions account travel-cart share-center holo-vault recorder ai-journey date-time-picker fonts/typography'.split(' ');
+const components = 'ui-affordances tactile-fx foundation/book-art tasks compose trip-demo app memory-stock portrait-note cinema recorder memory field-paint journal-player itinerary-model travel-transfer journal-studio journal-editor book ../miniprogram/utils/assistant-reply ai-journey-model ai-service-suggestions ai-journey moment-actions spread place-picker service tour-catalog tour-options tour market search storage-settings cover-picker vendor/page-flip-2.0.7 page-turn reading-room journey-share folio-receiver folio-standalone itinerary-view plan-index account travel-cart-model travel-cart share-cards share-center holo-vault reminders shell date-time-picker'.split(' ');
 
 function replace(text,start,end,value){
   const a=text.indexOf(start),b=text.indexOf(end,a+start.length);
@@ -81,6 +81,7 @@ export async function stageClient(dir){
     if(path.basename(filename)!==filename)throw Error('Invalid artwork filename');
     await copyFile(path.join(source,'art',filename),path.join(dest,'art',filename));
   }
+  await copyFile(path.join(source,'art','launch-poster.webp'),path.join(dest,'art','launch-poster.webp'));
   await mkdir(path.join(dest,'fonts'),{recursive:true});
   for(const face of ['Regular','Bold'])await copyFile(path.join(source,'fonts','SourceHanSansCN-'+face+'.ttf'),path.join(dest,'fonts','SourceHanSansCN-'+face+'.ttf'));
   const sheets=await Promise.all(css.map(name=>read(name+'.css')));

@@ -4,8 +4,7 @@
 window.RoamindPageTurn=(()=>{
  'use strict';
  const limit=(v,min,max)=>Math.max(min,Math.min(max,v));
- const interactive='button:not([data-jr-play]),a,input,select,textarea,audio,video,summary,details,[contenteditable=true],[data-no-page-turn]';
- const canvasSnapshots=new WeakMap();
+ const interactive='button:not([data-jr-play]),a,input,select,textarea,audio,video,summary,details,[contenteditable=true],[data-no-page-turn],.jr-folio-media,.rec-wrap';
  let ghostGuard=null;
  function suppressReleasedPointer(id){
   ghostGuard?.();const ac=new AbortController();let timer;
@@ -18,18 +17,14 @@ window.RoamindPageTurn=(()=>{
   // next release must not activate a newly exposed book tile beneath it.
   timer=setTimeout(finish,15000);
  }
- function snapshotCanvas(source){
-  const key=source.width+'x'+source.height+':'+(source.dataset.ready||'');
-  const cached=canvasSnapshots.get(source);
-  if(cached&&cached.key===key)return cached.url;
-  let url='';
-  try{url=source.toDataURL('image/jpeg',.91)}catch{url=source.toDataURL('image/png')}
-  canvasSnapshots.set(source,{key,url});
-  return url;
- }
  function visual(source){
-  if(!source)return document.createElement('div');
-  if(source instanceof HTMLCanvasElement){const img=document.createElement('img');img.src=snapshotCanvas(source);img.className=source.className;img.style.cssText=source.style.cssText;img.style.width=source.style.width||'100%';img.style.height=source.style.height||'100%';img.style.display='block';img.alt='';img.draggable=false;return img;}
+  if(!source){const blank=document.createElement('div');blank.className='rpt-paper-back';blank.ariaHidden='true';return blank;}
+  if(source instanceof HTMLCanvasElement){
+   const copy=document.createElement('canvas');copy.width=source.width;copy.height=source.height;
+   if(source.width&&source.height)copy.getContext('2d').drawImage(source,0,0);
+   copy.className=source.className;copy.style.cssText=source.style.cssText;copy.style.width=source.style.width||'100%';copy.style.height=source.style.height||'100%';copy.style.display='block';
+   return copy;
+  }
   if(source instanceof HTMLImageElement){const img=source.cloneNode(false);for(const name of ['id','hidden','inert','aria-hidden'])img.removeAttribute(name);img.loading='eager';img.alt='';img.draggable=false;return img;}
   const clone=source.cloneNode(true);for(const name of ['id','hidden','inert','aria-hidden'])clone.removeAttribute?.(name);
   clone.querySelectorAll?.('[id]').forEach(el=>el.removeAttribute('id'));
@@ -58,9 +53,9 @@ window.RoamindPageTurn=(()=>{
    const from=getIndex(),custom=getTurn?.(from,direction),to=custom?.to??from+direction;
    if(to<0||to>=getCount()||to===from)return null;
    const opening=getMaterial(from)==='cover',closing=getMaterial(to)==='cover';
-   return {from,to,direction,front:custom?.front??from,back:custom?.back??to,under:custom?.under??to,still:custom?.still??null,spread:!!custom?.spread,material:opening||closing?'cover':'paper',opening};
+   return {from,to,direction,front:custom?.front??from,back:custom?.spread?(custom.back??null):null,under:custom?.under??to,still:custom?.still??null,spread:!!custom?.spread,material:opening||closing?'cover':'paper',opening};
   }
-  function face(source,reverse){const leaf=document.createElement('div');leaf.className='rpt-leaf';leaf.dataset.density='soft';const content=document.createElement('div');content.className='rpt-face';if(reverse)content.classList.add('rpt-countermirror');content.append(visual(source));leaf.append(content);return leaf;}
+  function face(source,reverse){const leaf=document.createElement('div');leaf.className='rpt-leaf';leaf.dataset.density='soft';const content=document.createElement('div');content.className='rpt-face';if(reverse)content.classList.add('rpt-countermirror');content.append(visual(source));const sheen=document.createElement('i');sheen.className='rpt-paper-sheen';sheen.ariaHidden='true';content.append(sheen);leaf.append(content);return leaf;}
   function point(s,distance=s.distance,dy=s.dy){
    const lift=Math.min(s.height*.23,Math.max(0,distance)*.28),base=s.corner==='bottom'?s.height-lift:lift;
    return {x:2*s.width-distance,y:limit(base+dy*.55,2,s.height-2)};
@@ -77,9 +72,10 @@ window.RoamindPageTurn=(()=>{
     s.overlay.style.setProperty('--rpt-contact-opacity',(.08+.42*lift).toFixed(3));
    }else if(s.book){
     s.book.getFlipController().fold(point(s));
-    // A single diffuse darkening follows the bend. No bright ridge or white
-    // reflection is painted over the author's paper, photos or lettering.
-    s.overlay.style.setProperty('--rpt-shadow-strength',(.18*Math.sin(Math.PI*progress)).toFixed(4));
+    const arc=Math.sin(Math.PI*progress);
+    s.overlay.style.setProperty('--rpt-shadow-strength',(.28*arc).toFixed(4));
+    s.overlay.style.setProperty('--rpt-curl-light',(.22*arc).toFixed(4));
+    s.overlay.style.setProperty('--rpt-curl-pos',(Math.max(8,Math.min(92,(1-progress)*100))).toFixed(1)+'%');
    }
   }
   async function rigid(s,bounds){
@@ -136,7 +132,7 @@ window.RoamindPageTurn=(()=>{
     const pages=sources.map(source=>face(source,direction<0));
     await Promise.all(pages.flatMap(page=>[...page.querySelectorAll('img')].map(img=>img.decode?.().catch(()=>{}))));
     if(!valid(s)){overlay.remove();return null;}
-    const book=s.book=new St.PageFlip(bookHost,{width,height,size:'fixed',usePortrait:false,autoSize:false,startPage:0,drawShadow:true,maxShadowOpacity:.18,flippingTime:650,showCover:false,useMouseEvents:false,showPageCorners:false,mobileScrollSupport:true,clickEventForward:false});
+    const book=s.book=new St.PageFlip(bookHost,{width,height,size:'fixed',usePortrait:false,autoSize:false,startPage:0,drawShadow:true,maxShadowOpacity:.3,flippingTime:680,showCover:false,useMouseEvents:false,showPageCorners:false,mobileScrollSupport:true,clickEventForward:false});
     book.loadFromHTML(pages);surface.classList.add('rpt-turning');s.ready=true;
     // Always use the soft forward geometry. Mirroring the whole book and each
     // face makes a genuine reverse curl, including on a single-page phone.
@@ -149,9 +145,9 @@ window.RoamindPageTurn=(()=>{
    if(!valid(s))return;state(s,'committing');
    // A cancelled/aborted turn never reaches this callback. The host commits its
    // own page index exactly once, after the paper has crossed the spine.
-   // Keep the transient overlay for one paint frame after commit settles so
-   // the newly rendered target leaf appears seamlessly with zero blink.
-   const finish=()=>{if(!s.cleared)requestAnimationFrame(()=>clear(s));};
+   // Keep the transient overlay for two paint frames after commit settles so
+   // the newly rendered target leaf is fully composited on GPU with zero blink.
+   const finish=()=>{if(!s.cleared)requestAnimationFrame(()=>requestAnimationFrame(()=>clear(s)));};
    try{const done=onCommit(s.to,{direction:s.direction,from:s.from});Promise.resolve(done).catch(()=>{}).finally(finish);}catch(error){clear(s);onState({state:'error',error});}
   }
   function bounceEdge(direction){
@@ -170,12 +166,12 @@ window.RoamindPageTurn=(()=>{
    const distance=s.distance,dy=s.dy,end=complete?s.span-(s.material==='cover'?0:1):s.material==='cover'?0:1,start=performance.now();
    const remain=limit(Math.abs(end-distance)/Math.max(1,s.span),0,1);
    const speedBoost=s.automatic?1:limit(1+Math.max(0,velocity)*.35,1,1.65);
-   const baseMs=s.automatic?(s.material==='cover'?480:520):complete?Math.max(220,460*remain/speedBoost):Math.max(180,260*(1-remain*.3));
+   const baseMs=s.automatic?(s.material==='cover'?520:580):complete?Math.max(250,510*remain/speedBoost):Math.max(200,290*(1-remain*.3));
    const duration=Math.round(baseMs);
    function tick(now){
     if(!valid(s)){clear(s);return;}
     const t=limit((now-start)/duration,0,1);
-    const ease=s.automatic?(t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2):(1-Math.pow(1-t,3.2));
+    const ease=s.automatic?(t<.5?8*t*t*t*t:1-Math.pow(-2*t+2,4)/2):(1-Math.pow(1-t,3.6));
     s.distance=distance+(end-distance)*ease;s.dy=dy*(1-ease);fold(s);
     if(t<1)s.frame=requestAnimationFrame(tick);else if(complete)commit(s);else clear(s);
    }
@@ -183,6 +179,7 @@ window.RoamindPageTurn=(()=>{
   }
   function down(event){
    if(!enabled()||disposed||event.button!==0||!event.isPrimary||event.target.closest(interactive))return;
+   if(active?.state==='committing')return;
    if(active)cancel();gesture={id:event.pointerId,x:event.clientX,y:event.clientY,lastX:event.clientX,lastTime:performance.now(),velocity:0,dragging:false,captured:false};
   }
   function move(event){

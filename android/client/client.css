@@ -120,3 +120,21 @@
 #ltDialog[data-kind^="capture"][open]{
  height:min(var(--usable-height,100dvh),88dvh);
 }
+
+/* Craft 3.3 — Refined Editorial AI Companion Chat (Dark & Light Themes) */
+.yx-chat .yx-tools{gap:9px;padding:10px 14px;background:linear-gradient(180deg,rgba(28,50,41,.96),rgba(22,42,34,.92));border-bottom:1px solid rgba(201,166,115,.22)}
+.yx-chat .yx-presence>img{border-radius:12px;box-shadow:0 0 0 1.5px rgba(242,197,159,.4),0 4px 12px rgba(3,10,7,.45)}
+.yx-chat .yx-tools nav{gap:6px}
+.yx-chat .yx-tools button{min-height:36px;padding:5px 8px;border-radius:999px;border:1px solid rgba(201,166,115,.26);background:rgba(16,33,27,.55);font:600 12px/1.2 var(--sans,sans-serif)}
+.yx-scroll{padding:18px 14px 20px;background:radial-gradient(ellipse at 50% 10%,rgba(36,64,53,.45),transparent 62%)}
+.yx-thread{gap:18px}
+.yx-avatar{border-radius:10px;box-shadow:0 2px 8px rgba(3,10,7,.32)}
+.yx-chat .yx-answer{padding:13px 15px;border-radius:6px 18px 18px 18px;background:linear-gradient(180deg,#fcf8ee,#f4ecdc);color:#20342a;border:1px solid rgba(201,166,115,.48);box-shadow:0 6px 18px -10px rgba(4,12,8,.42),inset 0 1px 0 rgba(255,255,255,.85)}
+.yx-chat .yx-user{padding:12px 15px;border-radius:18px 6px 18px 18px;background:linear-gradient(135deg,#2e5846,#204033);color:#f9f3e6;border:1px solid rgba(242,197,159,.34);box-shadow:0 6px 18px -10px rgba(3,10,7,.5)}
+.yx-chat .yx-links button{min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid rgba(201,166,115,.3);background:rgba(26,48,39,.75);font:500 12px/1.25 var(--sans,sans-serif)}
+.yx-chat .yx-seeds button{min-height:40px;padding:8px 13px;border-radius:999px;border:1px solid rgba(201,166,115,.32);background:rgba(26,48,39,.7);font:500 12.5px/1.35 var(--sans,sans-serif);transition:transform 140ms ease,border-color 140ms ease}
+.yx-chat .yx-seeds button:active{transform:scale(.97);border-color:var(--rc-action,#f2c59f)}
+.yx-chat form.yx-composer{padding:10px 14px max(10px,env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(22,42,34,.96),rgba(17,33,27,.98));border-top:1px solid rgba(201,166,115,.22)}
+.yx-chat .yx-composer textarea{border-radius:18px;border:1px solid rgba(201,166,115,.34);padding:11px 14px;background:rgba(13,27,21,.9)}
+.yx-chat .yx-voice-toggle,.yx-chat .yx-hold-to-talk,.yx-chat .yx-send,.yx-chat .yx-stop{border-radius:18px}
+.yx-chat .yx-send{padding:9px 16px;box-shadow:0 4px 12px rgba(4,12,8,.34)}

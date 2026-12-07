@@ -104,7 +104,7 @@ window.PhoneCapture = (() => {
     editor(c,lib,d);
   }
   function editor(c,lib,d) {
-    let host, form, files, proof, notice, progress, picker, audioPane, tripSelect;
+    let host, form, files, proof, notice, progress, picker, audioPane, tripToggle, tripPicker;
     let mode='',saving=false,importing=false,record=null,permission=0,micPending=false,allowClose=false,savedMoment=null;
     let timer=null,leaveTask=null,importReady=Promise.resolve(),completeImport=null,cancelLocation=null;
     d.location=locationRecord(d.location);d.placeDetail=String(d.placeDetail||'').slice(0,100);
@@ -130,7 +130,7 @@ window.PhoneCapture = (() => {
       progress?.classList.toggle('ui-busy',importing||micPending||finishing);
       if(savedMoment)return;
       form.querySelector('[data-cs-publish]').disabled=saving||importing||Boolean(record)||micPending||!content(d)||d.attachments.some(a=>a.parts);
-      form.querySelectorAll('[data-cs-tool], [data-cs-drafts], [data-cs-remove], [data-cs-cover-picker], [data-cs-camera], [data-cs-album], [data-cs-import], [data-cs-time], [data-cs-new-book], [data-cs-create-book], [data-cs-location], [data-cs-locate], [data-cs-clear-location], [name=placeDetail], select[name=trip]').forEach(b=>b.disabled=saving||importing||Boolean(record)||micPending);
+      form.querySelectorAll('[data-cs-tool], [data-cs-drafts], [data-cs-remove], [data-cs-cover-picker], [data-cs-camera], [data-cs-album], [data-cs-import], [data-cs-time], [data-cs-new-book], [data-cs-create-book], [data-cs-location], [data-cs-locate], [data-cs-clear-location], [name=placeDetail], [data-cs-trip-toggle], [data-cs-trip-option]').forEach(b=>b.disabled=saving||importing||Boolean(record)||micPending);
       form.querySelector('[data-cs-later]').disabled=saving||importing||micPending||(!draftContent(d)&&!record);
     }
     function leave(callback) {
@@ -149,7 +149,7 @@ window.PhoneCapture = (() => {
       return '<form class="cs-compose" autocomplete="off"><div class="cs-scroll"><div class="cs-top">'+datebar(d.eventAt||d.created)+'<button type="button" class="cs-draft-btn" data-cs-drafts>'+icon('draft')+'草稿箱<span data-cs-count></span></button></div><section id="csClock" class="cs-clock" aria-label="修改片刻时间" hidden></section>'+
         '<label class="cs-writing"><span class="cs-reader">这一刻的文字</span><textarea name="body" id="pcBody" placeholder="此刻，想记下什么？" aria-label="这一刻的文字" rows="4">'+esc(d.body)+'</textarea><span class="cs-entry-caret" aria-hidden="true"></span></label>'+
         '<div class="cs-proof"></div><div class="cs-media-tools" role="group" aria-label="添加素材">'+Object.entries(names).map(([k,n])=>instrument(k,n)).join('')+'</div>'+
-        '<div class="cs-picker" id="csMediaPicker"></div><input hidden type="file" data-cs-file><section class="cs-location" aria-label="这条片刻的地点"><div class="cs-location-row"><button type="button" data-cs-location aria-haspopup="dialog">'+icon('pin')+'<span></span><svg class="cs-chevron" aria-hidden="true" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></button><button type="button" data-cs-locate aria-label="定位这条片刻的地点"><span aria-hidden="true">◎</span> 定位</button><button type="button" data-cs-clear-location aria-label="清除这条片刻的全部地点信息" hidden>清除位置</button></div><label class="cs-location-detail"><span class="cs-reader">补充具体位置</span><input type="text" name="placeDetail" maxlength="100" placeholder="补充具体位置，如街道、店名（选填）" value="'+esc(d.placeDetail)+'"></label><small class="cs-location-note">地点只记在这条片刻，回忆页的筛选保持不变。</small></section><div class="cs-journey"><div class="cs-journey-line"><label class="cs-trip">'+icon('draft')+'<select aria-label="片刻所属行程" name="trip"></select></label><button type="button" data-cs-new-book aria-controls="csBookFields">＋ 新建行程</button></div><div id="csBookFields" class="cs-journey-fields" hidden></div></div></div>'+
+        '<div class="cs-picker" id="csMediaPicker"></div><input hidden type="file" data-cs-file><section class="cs-location" aria-label="这条片刻的地点"><div class="cs-location-row"><button type="button" data-cs-location aria-haspopup="dialog">'+icon('pin')+'<span></span><svg class="cs-chevron" aria-hidden="true" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></button><button type="button" data-cs-locate aria-label="定位这条片刻的地点"><span aria-hidden="true">◎</span> 定位</button><button type="button" data-cs-clear-location aria-label="清除这条片刻的全部地点信息" hidden>清除位置</button></div><label class="cs-location-detail"><span class="cs-reader">补充具体位置</span><input type="text" name="placeDetail" maxlength="100" placeholder="补充具体位置，如街道、店名（选填）" value="'+esc(d.placeDetail)+'"></label><small class="cs-location-note">地点只记在这条片刻，回忆页的筛选保持不变。</small></section><section class="cs-journey" aria-label="归入行程"><div class="cs-journey-line"><button type="button" class="cs-trip-btn" data-cs-trip-toggle aria-haspopup="listbox" aria-expanded="false" aria-controls="csTripPicker">'+icon('draft')+'<span data-cs-trip-label>归入行程（选填）</span><svg class="cs-chevron" aria-hidden="true" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></button><button type="button" data-cs-new-book aria-controls="csBookFields">＋ 新建行程</button></div><div id="csTripPicker" class="cs-trip-picker" role="listbox" aria-label="选择所属行程" hidden></div><div id="csBookFields" class="cs-journey-fields" hidden></div></section></div>'+
         '<footer class="cs-foot"><div aria-live="polite" class="cs-notice"></div><div class="cs-actions"><button type="button" data-cs-later>存草稿</button><button type="submit" data-cs-publish>存入回忆<span aria-hidden="true">✓</span></button></div><small class="cs-status ui-status" role="status"></small></footer></form>';
     }
     function renderLocation(){
@@ -175,11 +175,36 @@ window.PhoneCapture = (() => {
       cancelLocation?.();
       cancelLocation=window.PlacePicker?.open({mode:'moment',value:d.location,autoLocate,available:c.store.moments.map(m=>m.city||m.place).filter(Boolean),onPick:chooseLocation});
     }
+    let tripPickerOpen=false;
     function journeyOptions(){
-      tripSelect.replaceChildren(new Option('添加行程（选填）',''));
-      for(const book of bookList(c))tripSelect.add(new Option(book.title,book.id));
-      if(d.bookId&&![...tripSelect.options].some(o=>o.value===d.bookId))tripSelect.add(new Option((d.bookTitle||'所选手账')+'（不可用）',d.bookId));
-      tripSelect.value=d.bookId||'';
+      if(!tripToggle||!tripPicker)return;
+      const books=bookList(c);
+      const current=books.find(b=>b.id===d.bookId);
+      const missing=Boolean(d.bookId&&!current);
+      const label=current?current.title:missing?(d.bookTitle||'所选手账')+'（不可用）':'归入行程（选填）';
+      const labelEl=tripToggle.querySelector('[data-cs-trip-label]');
+      if(labelEl)labelEl.textContent=label;
+      tripToggle.dataset.selected=String(Boolean(current||missing));
+      tripToggle.setAttribute('aria-expanded',String(tripPickerOpen));
+      tripToggle.setAttribute('aria-label',current?'所属行程：'+current.title+'，点击更换':'选择片刻所属行程');
+      tripPicker.hidden=!tripPickerOpen;
+      if(!tripPickerOpen){tripPicker.replaceChildren();return;}
+      const rows=[
+        {id:'',title:'暂不归入行程',meta:'仅保留在回忆片刻时间线'},
+        ...books.map(b=>({id:b.id,title:b.title||'未命名行程',meta:[b.startDate,b.place||(b.destinations||[]).join(' · ')].filter(Boolean).join(' · ')||'旅途行程'}))
+      ];
+      if(missing)rows.push({id:d.bookId,title:(d.bookTitle||'所选手账')+'（不可用）',meta:'原手账已移出，建议改选其他行程'});
+      tripPicker.innerHTML=rows.map(item=>{
+        const selected=(d.bookId||'')===item.id;
+        return '<button type="button" class="cs-trip-option" role="option" data-cs-trip-option="'+esc(item.id)+'" aria-selected="'+String(selected)+'"><span><b>'+esc(item.title)+'</b><small>'+esc(item.meta)+'</small></span><i aria-hidden="true">'+(selected?'✓':'')+'</i></button>';
+      }).join('');
+      tripPicker.querySelectorAll('[data-cs-trip-option]').forEach(btn=>btn.onclick=()=>{
+        const id=btn.dataset.csTripOption;
+        tripPickerOpen=false;d.journeyFormOpen=false;
+        window.RoamindTactile?.dialTick?.();
+        chooseBook(books.find(b=>b.id===id)||null);
+        journeyFields();
+      });
     }
     function chooseBook(book){
       d.bookId=book?.id||'';d.bookTitle=book?.title||'';d.trip=book?.trip||book?.id||'';d.bookPicked=Boolean(book);delete d.pendingBook;
@@ -394,7 +419,7 @@ window.PhoneCapture = (() => {
       if(savedMoment){const moment=savedMoment;savedMoment=null;c.onSaved?.(moment);}
     }
     c.openSheet('记录片刻',markup(),h=>{
-      host=h;form=host.querySelector('form');proof=form.querySelector('.cs-proof');notice=form.querySelector('.cs-notice');progress=form.querySelector('.cs-status');files=form.querySelector('[data-cs-file]');picker=form.querySelector('.cs-picker');tripSelect=form.elements.trip;
+      host=h;form=host.querySelector('form');proof=form.querySelector('.cs-proof');notice=form.querySelector('.cs-notice');progress=form.querySelector('.cs-status');files=form.querySelector('[data-cs-file]');picker=form.querySelector('.cs-picker');tripToggle=form.querySelector('[data-cs-trip-toggle]');tripPicker=form.querySelector('#csTripPicker');
       currentEditor={form,leave:beforeClose,granted:false};
       const datetime=form.querySelector('[data-cs-time]');
       const clock=form.querySelector('#csClock');
@@ -433,10 +458,16 @@ window.PhoneCapture = (() => {
       form.elements.placeDetail.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();form.elements.placeDetail.blur()}};
       renderLocation();
       journeyOptions();journeyFields();
-      tripSelect.onchange=()=>{d.journeyFormOpen=false;chooseBook(bookList(c).find(b=>b.id===tripSelect.value));journeyFields()};
+      tripToggle.onclick=()=>{
+        tripPickerOpen=!tripPickerOpen;
+        if(tripPickerOpen){d.journeyFormOpen=false;journeyFields();}
+        window.RoamindTactile?.dialTick?.();
+        journeyOptions();
+        if(tripPickerOpen)tripPicker.scrollIntoView({block:'nearest'});
+      };
       form.querySelector('[data-cs-new-book]').onclick=()=>{
         const fields=form.querySelector('#csBookFields');d.journeyFormOpen=fields.hidden;
-        if(d.journeyFormOpen)d.journeyDraft??={title:'',startDate:localDate(),destinations:''};
+        if(d.journeyFormOpen){tripPickerOpen=false;journeyOptions();d.journeyDraft??={title:'',startDate:localDate(),destinations:''};}
         journeyFields();persist();refreshActions();if(d.journeyFormOpen)fields.scrollIntoView({block:'nearest'});
       };
       files.onchange=importFiles;
