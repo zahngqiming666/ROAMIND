@@ -48,3 +48,6 @@ dialog.jx-dialog.jx-share-dialog:not([open]){display:none!important}
 .jsv-page[data-folio-offline=true] .jsv-publication-meta{font-size:12px}
 @media(max-width:540px){.jsv-reading-modes{margin-bottom:16px}.jsv-publication[data-reading-mode=book] .jsv-entry{padding:16px}.jsv-reading-pager{margin-block:16px 24px}.jsv-publication[data-reading-mode=book] .jsv-caption,.jsv-publication[data-reading-mode=book] .jsv-original{font-size:15px}}
 @media(max-height:580px){.jsv-publication[data-reading-mode=book] .jsv-book-stage{width:min(100%,260px)}.jsv-publication[data-reading-mode=book] .jsv-publication-head{padding-block:12px;margin-bottom:16px}.jsv-publication[data-reading-mode=book] h1{font-size:24px;margin-bottom:12px}}
+.jsv-open-help{margin:0 0 16px;border-bottom:1px solid var(--jsv-line);color:var(--jsv-ink);font:15px/1.6 system-ui,sans-serif}
+.jsv-open-help summary{padding:12px 0;cursor:pointer;font-weight:600}
+.jsv-open-help p{margin:0 0 14px;max-width:40em}

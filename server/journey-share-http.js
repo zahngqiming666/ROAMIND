@@ -28,7 +28,10 @@ export async function handleJourneySharePage(request,env,provided){
  const {readShare,renderPage,renderUnavailable}=provided||await dependencies();
  try{
   const view=await readShare(request,env,token);
-  const html=renderPage(view,{token,loginUrl});
+  const html=renderPage(view,{
+   token,loginUrl,origin:new URL(request.url).origin,
+   inWeChat:/MicroMessenger/i.test(request.headers.get('user-agent')||'')
+  });
   return new Response(head?null:html,{status:200,headers});
  }catch(error){
   const unavailable=error instanceof AppError&&[401,403,404,410].includes(error.status);
