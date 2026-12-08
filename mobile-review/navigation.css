@@ -65,8 +65,8 @@
 
 #liteApp #liteDock .rm-sign{width:24px;height:24px;flex:none;color:#c5cab9}
 #liteApp #liteDock [aria-current=true] .rm-sign{color:#f2c59f;stroke-width:1.9}
-.svc-verify-seal,.ct-contract-seal,.tc-receipt-seal{display:inline-flex;align-items:center;gap:4px}
-:is(.svc-verify-seal,.ct-contract-seal,.tc-receipt-seal,.rr-ribbon-pin) .rm-sign{display:inline-block;flex:none;vertical-align:middle}
+.svc-verify-seal,.ct-contract-seal{display:inline-flex;align-items:center;gap:4px}
+:is(.svc-verify-seal,.ct-contract-seal,.rr-ribbon-pin) .rm-sign{display:inline-block;flex:none;vertical-align:middle}
 
 /* A separate, inset shelf keeps the four memory destinations distinct from filters. */
 #liteApp[data-view^="memory-"] #ltTabs .rm-sections {

@@ -35,4 +35,14 @@
 .paper-postcard :is(.hv-text-art,.text-art){background:#f4e9d6;color:#354438}
 .paper-postcard .hv-media:has(.hv-text-art){background:#f4e9d6}
 .env-body.paper-envelope{background-image:linear-gradient(116deg,#edd8b7b3,#c49a6bbb),var(--paper-cotton);background-size:auto,160px}
+.paper-postcard :is(.hv-promo-pill,.promo-pill){box-sizing:border-box;max-width:calc(100% - 20px);padding:5px 9px;border-radius:5px}
+.paper-postcard :is(.hv-back-head,.back-head){align-items:baseline;gap:6px;flex-wrap:wrap}
+.paper-postcard :is(.hv-back-head,.back-head)>:last-child{margin-inline-start:auto;max-width:100%;text-align:right}
+.paper-postcard .card-money{display:inline-flex;align-items:baseline;justify-content:inherit;gap:.25em;flex-wrap:wrap;max-width:100%;color:inherit;font:700 15px/1.25 Roboto,Arial,sans-serif;font-variant-numeric:lining-nums tabular-nums;letter-spacing:normal}
+.paper-postcard .card-money.is-label{font:600 12px/1.4 system-ui,sans-serif}
+.paper-postcard .card-money .card-money-value{display:inline-flex;align-items:baseline;column-gap:.18em;white-space:nowrap}
+.paper-postcard .card-money :is(.card-money-value,.card-money-digits){font:inherit;color:inherit;background:none;border:0;padding:0;border-radius:0}
+.paper-postcard .card-money small{font:600 .74em/1.25 Roboto,Arial,sans-serif;color:inherit;letter-spacing:0;white-space:nowrap}
+.paper-postcard :is(.hv-optin-badge,.optin-route) em{min-width:0;max-width:100%;text-align:end}
+.paper-postcard :is(.hv-optin-badge,.optin-route):has(.card-money){flex-wrap:wrap}
 

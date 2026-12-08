@@ -3,7 +3,8 @@ window.RoamindStartup=(()=>{
  const THEME_KEY='roamind.theme.v1';
  const root=document.documentElement,started=performance.now();
  const nativeScene=typeof window.AndroidClient?.launchScenePainted==='function';
- let sceneTime=nativeScene?null:started,skipRequested=false;
+ let sceneTime=null,skipRequested=false;
+ const readingTime=()=>reduced()?1600:2550;
  if(nativeScene)root.dataset.launchScene='pending';
  let task=null,finished=false,failed=false,slow=false,disposed=false,alarm=0,exitTimer=0,remaining=12000,armedAt=0,errorDialogs=null,skipResolve=null,savedHTML='';
  const reduced=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true;
@@ -56,16 +57,17 @@ window.RoamindStartup=(()=>{
  function bindSkip(screen){
   if(!screen||savedHTML)return;
   savedHTML=screen.outerHTML;
-  screen.addEventListener('click',()=>{if(performance.now()-(sceneTime??started)>380){skipRequested=true;if(skipResolve){const fn=skipResolve;skipResolve=null;fn()}}});
+  screen.addEventListener('click',event=>{if(!event.target.closest('[data-launch-retry]')&&performance.now()-(sceneTime??started)>380){skipRequested=true;if(skipResolve){const fn=skipResolve;skipResolve=null;fn()}}});
  }
  function beginScene(){
   if(sceneTime!==null||failed||disposed||finished)return;
   sceneTime=performance.now();delete root.dataset.launchScene;
-  window.AndroidClient.launchScenePainted();
+  if(nativeScene)window.AndroidClient.launchScenePainted();
  }
- if(nativeScene)document.addEventListener('load',function sceneLoaded(e){
+ document.addEventListener('load',function sceneLoaded(e){
   if(!e.target.matches?.('[data-launch-image]'))return;
   document.removeEventListener('load',sceneLoaded,true);
+  bindSkip(document.getElementById('roamindLaunch'));
   e.target.decode().then(frame).then(beginScene).catch(()=>{});
  },true);
  document.addEventListener('DOMContentLoaded',()=>bindSkip(document.getElementById('roamindLaunch')),{once:true});
@@ -82,7 +84,7 @@ window.RoamindStartup=(()=>{
    if(failed||disposed)return false;
    beginScene();
    if(typeof notify==='function')notify();
-   const minShow=reduced()?0:1950;
+   const minShow=readingTime();
    const wait=skipRequested?0:Math.max(0,minShow-(performance.now()-(sceneTime??started)));
    if(wait>0){
     await new Promise(resolve=>{
@@ -118,7 +120,7 @@ window.RoamindStartup=(()=>{
    setTimeout(()=>el.remove(),500);
   };
   el.addEventListener('click',close,{once:true});
-  setTimeout(close,2100);
+  setTimeout(close,readingTime());
  }
 
  return {

@@ -38,7 +38,7 @@ const Client=(()=>{
    const live=(result.items||[]).map(p=>{const [_,group,type]=cats.find(([pattern])=>new RegExp(pattern).test((p.category||'')+p.title))||['','experience','experience'];
      const photo=media(p.details?.image_url),image='published-'+p.id;if(photo)mediaArt[image]=photo;
      const city=Object.entries(cityNames).find(([key])=>p.destination?.includes(key))?.[1]||p.destination||'all';
-     return {id:p.id,published:true,group,type,city,title:p.title||'在地项目',provider:p.supplier_name||'服务方名称待提供',image:photo?image:'',place:p.destination||'',duration:p.duration_minutes?p.duration_minutes+' 分钟':'待核实',summary:p.description||'',includes:'',excludes:'',audience:p.details?.audience||(p.details?.audiences||[]).join('、'),cancellationPolicy:p.details?.cancellation_policy||'',price:Number.isSafeInteger(p.min_price_cents)?p.min_price_cents/100:null,unit:'次',capacity:p.capacity||1};
+     return {id:p.id,published:true,group,type,city,title:p.title||'在地项目',provider:p.supplier_name||'服务方未填写',image:photo?image:'',place:p.destination||'',duration:p.duration_minutes?p.duration_minutes+' 分钟':'待核实',summary:p.description||'',includes:'',excludes:'',audience:p.details?.audience||(p.details?.audiences||[]).join('、'),cancellationPolicy:p.details?.cancellation_policy||'',price:Number.isSafeInteger(p.min_price_cents)?p.min_price_cents/100:null,unit:'次',capacity:p.capacity||1};
    });
    if(live.length||!settings().demo)offers.splice(0,offers.length,...live);
    if(area==='service'&&!panel.open)content();
@@ -73,7 +73,7 @@ const Client=(()=>{
    if(!featured||area!=='memory'||(tab!=='books'&&tab!=='latest')||main.querySelector('.rr-room,.jr-coverform,.jr-host[data-view=detail],.jr-host[data-view=create],.jr-host[data-view=edit]')){existing?.remove();return}
    if(existing)return;
    const tile=document.createElement('button');tile.type='button';tile.className='client-edition';
-   tile.innerHTML='<b></b><small>阅读手账 · 播放书页影音 · 复制行程安排　›</small>';tile.querySelector('b').textContent=featured.plan.title;tile.onclick=()=>showEdition(featured,'featured-'+revision);main.append(tile);
+   tile.innerHTML='<b></b><small>查看手账、播放录音和视频，或复制行程　›</small>';tile.querySelector('b').textContent=featured.plan.title;tile.onclick=()=>showEdition(featured,'featured-'+revision);main.append(tile);
  }
  function showEdition(edition,id){
    if(!edition)return;
@@ -95,9 +95,9 @@ const Client=(()=>{
  }
  async function storage(d){
    const btn=d.querySelector('[data-js-sync]'),desc=d.querySelector('#jsSyncDesc'),quota=d.querySelector('.js-quota'),badge=d.querySelector('.js-cloud-title small');
-   const paint=()=>{const on=localStorage.getItem(syncPref)==='on';btn.setAttribute('aria-checked',String(on));desc.textContent=on?'手账更改后自动更新你选择的文件。上次保存 '+(localStorage.getItem('roamind.backup-at')||'').slice(0,16).replace('T',' '):'可选择手机或云盘文件，在修改手账后自动保存完整可还原的副本。';};
+   const paint=()=>{const on=localStorage.getItem(syncPref)==='on';btn.setAttribute('aria-checked',String(on));desc.textContent=on?'手账更改后自动更新你选择的文件。上次保存 '+(localStorage.getItem('roamind.backup-at')||'').slice(0,16).replace('T',' '):'选择手机或云盘上的备份文件。修改手账后会自动更新这个文件。';};
    paint();btn.onclick=async()=>{if(localStorage.getItem(syncPref)==='on'){localStorage.removeItem(syncPref);localStorage.removeItem(dirty);clearTimeout(timer);paint();return}
-     btn.disabled=true;try{desc.textContent='正在整理书页，请选择备份文件的存放位置。';await backup(await JournalStorage.archive(()=>{}),'choose');localStorage.setItem(syncPref,'on');localStorage.setItem('roamind.backup-at',new Date().toISOString());paint()}catch(e){desc.textContent=e.message}finally{btn.disabled=false}
+     btn.disabled=true;try{desc.textContent='请选择备份文件的保存位置。';await backup(await JournalStorage.archive(()=>{}),'choose');localStorage.setItem(syncPref,'on');localStorage.setItem('roamind.backup-at',new Date().toISOString());paint()}catch(e){desc.textContent=e.message}finally{btn.disabled=false}
    };
    if(!settings().signed){badge.textContent='未登录';quota.textContent='本机手账可离线保存。登录后可查询账号的媒体云空间。';return}
    try{const q=await api('/journey-media/quota'),v=q.quota;badge.textContent=q.storage_configured?'已连接':'未开通';quota.textContent='账号媒体空间：已用 '+(v.used_bytes/1048576).toFixed(1)+' MB / '+Math.round(v.limit_bytes/1048576)+' MB。备份文件使用所选文件提供方的存储空间。'}catch(e){badge.textContent='未连接';quota.textContent=e.message}
@@ -118,15 +118,15 @@ const Client=(()=>{
  function account(){return window.RoamindAccount?RoamindAccount.open():connectAccount()}
  async function submit(path,payload,button){
    if(button.dataset.pending==='true'||button.dataset.submitted)return;
-   if(!settings().signed){toast('请先连接账号，填写的草稿已保存在本机',undefined,'warning');account();return}
+   if(!settings().signed){toast('草稿已保存，请登录后提交。',undefined,'warning');account();return}
    const form=button.closest('form');if(form)prepareForms(form);
    const status=form?.querySelector('[role=status]'),dialog=button.closest('dialog'),alive=()=>button.isConnected&&(!dialog||dialog.open&&!dialog.dataset.closing);
-   const finish=pendingButton(button,'正在提交…');if(status){status.dataset.state='pending';status.textContent='正在提交，请稍候。'}
+   const finish=pendingButton(button,'正在提交…');if(status){status.dataset.state='pending';status.textContent='正在提交…'}
    try{
      const key='roamind.submit.'+path+JSON.stringify(payload),op=localStorage.getItem(key)||crypto.randomUUID();localStorage.setItem(key,op);
      const value=await api(path,payload,op);try{localStorage.removeItem(key)}catch{}
      button.dataset.submitted=op;finish('已提交',true);
-     if(alive()){const message=value.message||'已收到你的申请。可在对应的订单或咨询记录中查看进度。';if(status){status.dataset.state='success';status.textContent=message}else toast(message)}
+     if(alive()){const message=value.message||'申请已提交。可在订单或咨询记录里查看进度。';if(status){status.dataset.state='success';status.textContent=message}else toast(message)}
      return value;
    }catch(e){finish();if(alive()){if(status){status.dataset.state='error';status.textContent=e.message}else toast(e.message)}}
  }
@@ -140,24 +140,24 @@ const Client=(()=>{
      ...(v.date?{service_date:v.date}:{}),...(v.end?{date_end:v.end}:{}),...(v.time?{time_start:v.time}:{}),...(v.start||['transfer','charter'].includes(type)&&v.specific?{place:v.start||v.specific}:{}),
      ...(v.budget!==''&&v.budget!==undefined&&v.budget!==null?{budget_cents:Math.round(Number(v.budget)*100)}:{}),...(o.published?{preferred_sku_id:o.id}:{})},b);
  }
- function bookTour(p,d,n,notes,b){if(!p.published||!d.id){toast('示例班期仅供浏览。正式预订需选择已发布班期。');return}return submit('/tour-bookings',{departure_id:d.id,people:n,notes},b)}
+ function bookTour(p,d,n,notes,b){if(!p.published||!d.id){toast('这是示例日期。请选择可预订的出发日期。');return}return submit('/tour-bookings',{departure_id:d.id,people:n,notes},b)}
  function ask(localSearch){YouXin.open({localSearch});markScreen('A01','游心','panel');}
  function askTravel(context,back,apply){YouXin.open({prefill:YouXinData.travelPrompt(context),back,apply});}
  async function commercialList(host,kind){
    const targets=kind==='tour'?['/me/tour-bookings','/me/tour-orders']:['/me/service-demands','/me/service-bookings','/me/trip-requests'];
    host.querySelector('.client-request-list[data-record-kind="'+kind+'"]')?.remove();
-   const section=document.createElement('section');section.className='client-form client-request-list';section.dataset.recordKind=kind;section.innerHTML='<h3>'+(kind==='tour'?'账号预订与订单':'账号咨询与预约')+'</h3><p class="ui-status" role="status" aria-live="polite"></p><div data-request-items></div>';host.append(section);
+   const section=document.createElement('section');section.className='client-form client-request-list';section.dataset.recordKind=kind;section.innerHTML='<h3>'+(kind==='tour'?'我的路线订单':'我的服务预约')+'</h3><p class="ui-status" role="status" aria-live="polite"></p><div data-request-items></div>';host.append(section);
    if(!settings().signed){const b=document.createElement('button');b.dataset.uiAction='secondary';b.innerHTML=(window.RoamindUI?.icon('user')||'')+'<span>连接服务账号</span>';b.onclick=()=>connectAccount(()=>closeSheet());section.append(b);return}
    const status=section.querySelector('[role=status]'),items=section.querySelector('[data-request-items]');let loading=false;
-   const statusNames={submitted:'已提交，待核实',needs_info:'待补充信息',dispatching:'正在联系服务方',redispatching:'重新核对服务',awaiting_supplier:'待服务方答复',pending_phone_verification:'待人工核实',manual_required:'待工作人员跟进',awaiting_reschedule:'待协调时间',confirmed:'已确认',fulfilling:'服务中',completed:'已完成',customer_cancelled:'已取消',cancelled:'已取消',awaiting_contract:'待核对合同',awaiting_payment:'待付款',travelling:'出行中',cancelling:'取消申请处理中',refunding:'退款办理中',refunded:'已退款',declined:'未承接',expired:'已失效'};
+   const statusNames={submitted:'已提交，等待确认',needs_info:'待补充信息',dispatching:'正在联系服务方',redispatching:'正在重新联系服务方',awaiting_supplier:'待服务方答复',pending_phone_verification:'待人工核实',manual_required:'待工作人员跟进',awaiting_reschedule:'待协调时间',confirmed:'已确认',fulfilling:'服务中',completed:'已完成',customer_cancelled:'已取消',cancelled:'已取消',awaiting_contract:'待核对合同',awaiting_payment:'待付款',travelling:'出行中',cancelling:'取消申请处理中',refunding:'退款办理中',refunded:'已退款',declined:'未承接',expired:'已失效'};
    const typeNames={stay:'住宿',transfer:'接送',charter:'包车',photo:'旅拍',makeup:'妆造',guide:'向导',experience:'在地体验'};
    const label=row=>statusNames[row.status]||'查看详情';
    const tone=row=>['confirmed','completed'].includes(row.status)?'success':['fulfilling','travelling','dispatching','redispatching','cancelling','refunding'].includes(row.status)?'progress':['needs_info','manual_required','awaiting_reschedule','expired'].includes(row.status)?'warning':row.status==='declined'?'error':['cancelled','customer_cancelled','refunded'].includes(row.status)||!statusNames[row.status]?'neutral':'pending';
-   const title=row=>row.title||row.snapshot?.product?.title||row.description||(typeNames[row.service_type]?'我的'+typeNames[row.service_type]+'服务':kind==='tour'?'线路记录':row.destination?'行程 DIY · '+row.destination:'服务记录');
+   const title=row=>row.title||row.snapshot?.product?.title||row.description||(typeNames[row.service_type]?'我的'+typeNames[row.service_type]+'服务':kind==='tour'?'路线记录':row.destination?'行程 DIY · '+row.destination:'服务记录');
    const date=value=>{if(!value)return '';if(/^\d{4}-\d{2}-\d{2}$/.test(value))return value;const d=new Date(value);return Number.isFinite(+d)?new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(d):String(value)};
    const fields=row=>[
     ['状态',label(row)],['需求内容',row.description],['地点',row.destination||row.place||row.snapshot?.product?.destination],['出行日期',date(row.service_date||row.travel_date||row.snapshot?.departure?.start_date)],['结束日期',date(row.date_end||row.snapshot?.departure?.end_date)],
-    ['开始时间（北京时间）',date(row.starts_at)],['结束时间（北京时间）',date(row.ends_at)],['期望时刻',[row.time_start,row.time_end].filter(Boolean).join(' — ')],['人数',row.people?row.people+' 人':''],['记录金额',Number.isSafeInteger(row.total_cents)?'¥'+(row.total_cents/100).toLocaleString('zh-CN'):''],['预算上限',Number.isSafeInteger(row.budget_cents)?'¥'+(row.budget_cents/100).toLocaleString('zh-CN'):''],['服务约定',row.terms],['备注',row.notes]
+    ['开始时间（北京时间）',date(row.starts_at)],['结束时间（北京时间）',date(row.ends_at)],['期望时间',[row.time_start,row.time_end].filter(Boolean).join(' — ')],['人数',row.people?row.people+' 人':''],['记录金额',Number.isSafeInteger(row.total_cents)?'¥'+(row.total_cents/100).toLocaleString('zh-CN'):''],['预算上限',Number.isSafeInteger(row.budget_cents)?'¥'+(row.budget_cents/100).toLocaleString('zh-CN'):''],['服务约定',row.terms],['备注',row.notes]
    ].filter(([,value])=>value!==undefined&&value!==null&&value!=='');
    function detail(row){
     openSheet('记录详情','<section class="client-form client-record-detail"><h3>'+clean(String(title(row)).slice(0,160))+'</h3><dl>'+fields(row).map(([key,value])=>'<div><dt>'+clean(key)+'</dt><dd'+(key==='状态'?' data-tone="'+tone(row)+'"':'')+'>'+clean(String(value))+'</dd></div>').join('')+'</dl><details><summary>记录编号与状态代码</summary><small>'+clean(row.id||'')+' · '+clean(row.status||'未提供状态')+'</small></details></section>',null,{back:()=>closeSheet()});
@@ -177,7 +177,7 @@ const Client=(()=>{
      if(url.origin!==location.origin||decodeURIComponent(url.pathname)!=='/旅行影像来源.html')return;
      event.preventDefault();event.stopPropagation();
      try{
-       const response=await fetch('/credits.html');if(!response.ok)throw Error('素材署名暂时无法读取');
+       const response=await fetch('/credits.html');if(!response.ok)throw Error('暂时无法读取素材来源');
        const doc=new DOMParser().parseFromString(await response.text(),'text/html');
        const article=doc.getElementById(decodeURIComponent(url.hash.slice(1)))||doc.querySelector('main');
        article.querySelectorAll('button,script').forEach(n=>n.remove());

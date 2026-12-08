@@ -402,13 +402,13 @@ public final class MainActivity extends Activity {
         note.setTextSize(15);
         note.setTextColor(ink);
         note.setHintTextColor(muted);
-        note.setHint("写下此刻…");
+        note.setHint("写几句旅行笔记…");
         note.setText(val(draft, "text"));
         note.setMaxLines(3);
         note.setBackgroundColor(Color.TRANSPARENT);
         editor.addView(note, new LinearLayout.LayoutParams(0, -2, 1));
         watch(note, this::saveDraft);
-        iconButton(editor, "写下此刻", true, this::saveMoment);
+        iconButton(editor, "保存片刻", true, this::saveMoment);
         bottom.addView(editor, new LinearLayout.LayoutParams(0, -2, 1));
         View gap = new View(this);
         bottom.addView(gap, dp(6), 1);

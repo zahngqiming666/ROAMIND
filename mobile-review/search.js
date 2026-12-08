@@ -1,8 +1,8 @@
 window.XYSearch=(()=>{
  const sections={
-  memory:{screen:'Q01',title:'回忆',hint:'片刻、手账、地点或日期',suggestions:['洱海','录音','沙溪']},
+  memory:{screen:'Q01',title:'回忆',hint:'片刻、手账、行程、地点或日期',suggestions:['洱海','录音','沙溪']},
   service:{screen:'Q02',title:'在地行家',hint:'服务、地点或我的预约',suggestions:['住宿','妆造','接送']},
-  tour:{screen:'Q03',title:'精选路线',hint:'线路、供应商或我的团单',suggestions:['沙溪','雪山','摄影']}
+  tour:{screen:'Q03',title:'精选路线',hint:'路线、旅行社或我的订单',suggestions:['沙溪','雪山','摄影']}
  };
  const sessions=new Map();
  let bookReturn=null;
@@ -23,7 +23,7 @@ window.XYSearch=(()=>{
   if(!restore)state.offset=0;
   const title='搜索'+spec.title;
   const form='<section class="xy-search"><form role="search"><label for="xy-query">'+spec.hint+'</label>'+
-   '<div><input id="xy-query" type="search" maxlength="100" autocomplete="off" enterkeyhint="search" placeholder="'+clean(spec.hint)+'" value="'+clean(state.term)+'"><button type="submit">搜索</button></div></form>'+
+   '<div><input id="xy-query" type="search" maxlength="100" autocomplete="off" enterkeyhint="search" placeholder="输入关键词" value="'+clean(state.term)+'"><button type="submit">搜索</button></div></form>'+
    '<div class="xy-search-samples" aria-label="示例搜索">'+spec.suggestions.map(q=>'<button type="button" data-example="'+clean(q)+'">'+clean(q)+'</button>').join('')+
    '</div><p class="xy-search-count" aria-live="polite" tabindex="-1"></p><div class="xy-hits"></div></section>';
   openSheet(title,form,sheet=>{
@@ -33,7 +33,7 @@ window.XYSearch=(()=>{
     state.term=input.value;
     const q=state.term.trim();
     results=q?hits(section,q):[];
-    count.textContent=q?(results.length?spec.title+' · '+results.length+' 个结果':'在'+spec.title+'里没找到「'+q+'」，可以换个地点或名称。'):'';
+    count.textContent=q?(results.length?spec.title+' · '+results.length+' 个结果':'没有找到「'+q+'」，请换个地点或关键词。'):'';
     list.innerHTML=results.map((item,i)=>'<button type="button" data-hit="'+i+'"><span><strong>'+clean(item.title)+'</strong><small>'+clean(item.subtitle)+'</small></span><i aria-hidden="true">›</i></button>').join('');
    }
    input.oninput=e=>{if(!e.isComposing)update()};input.oncompositionend=update;

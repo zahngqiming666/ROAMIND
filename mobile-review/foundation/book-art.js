@@ -89,7 +89,7 @@ const RoamindBooks = (() => {
     const list=visibleBooks(s);
     return (s.onExit?control('exit','‹ 首页'):'')+heading('我的手账',control('create','＋ 新建手账','bk-create-link'))+
       (list.length?'<div class="bk-grid">'+list.map(book=>'<div class="bk-tile">'+cover(book.id,{assets:s.assets})+'<span class="bk-caption"><b>'+safe(book.title)+'</b><small>'+safe(book.place||'私人手账')+' · '+entriesFor(book,s).length+' 则片刻</small></span></div>').join('')+'</div>':
-      '<div class="bk-empty"><h3>书架上还没有手账</h3><p>为第一段行程选一张封面。</p>'+control('create','新建第一本手账')+'</div>');
+      '<div class="bk-empty"><h3>书架上还没有手账</h3>'+control('create','新建手账')+'</div>');
   }
   function preview(s){
     return '<div class="bk-editor-book" aria-hidden="true">'+binding(s.draft,s.assets)+'</div><span class="bk-proofnote"><b>'+templates[s.draft.template].name+'</b><small>封面预览</small></span>';
@@ -97,7 +97,7 @@ const RoamindBooks = (() => {
   function editor(s){
     const edit=s.view==='edit',d=s.draft;
     return heading(edit?'编辑手账':'新建手账',control('library','返回书架'))+
-      '<div class="bk-proof">'+preview(s)+'</div><label class="bk-field">手账名称<input maxlength="30" data-bk-name placeholder="给这段行程起个名字" value="'+safe(d.title)+'"></label>'+
+      '<div class="bk-proof">'+preview(s)+'</div><label class="bk-field">手账名称<input maxlength="30" data-bk-name placeholder="例如：大理三日" value="'+safe(d.title)+'"></label>'+
       '<p class="bk-error" role="status">'+safe(s.error||'')+'</p>'+
       (!edit?'<label class="bk-trip-field">所属行程<select data-bk-trip>'+initial.map(b=>'<option value="'+b.id+'" '+(b.id===s.draft.trip?'selected':'')+'>'+safe(b.title)+'</option>').join('')+'</select></label>':'')+
       '<fieldset class="bk-templates"><legend>封面模板</legend><div>'+Object.entries(templates).map(([key,t])=>'<button type="button" data-bk-template="'+key+'" aria-pressed="'+(d.template===key)+'" aria-label="'+t.name+'"><span class="bk-swatch" aria-hidden="true">'+binding({title:'',template:key,dates:''},s.assets)+'</span><span>'+t.name+'</span></button>').join('')+'</div></fieldset>'+
@@ -120,7 +120,7 @@ const RoamindBooks = (() => {
     const entries=/私人空册|空册|零片刻/.test(s.state)?[]:entriesFor(book,s);
     return '<div class="bk-detailbar">'+control('library','‹ 我的手账')+(/只读/.test(s.state)?'<small>只读</small>':control('edit','编辑封面'))+'</div>'+
       '<div class="bk-folio-head bk-theme-'+book.template+'"><div class="bk-minibook">'+binding(book,s.assets)+'</div><div><small>'+t.name+'</small><h2 tabindex="-1">'+safe(book.title)+'</h2><span>'+safe(book.place||'私人手账')+'</span></div></div>'+
-      (entries.length?entries.map(e=>entry(e,s)).join(''):'<div class="bk-empty"><h3>第一张书页</h3><p>这本手账还没有片刻。</p></div>');
+      (entries.length?entries.map(e=>entry(e,s)).join(''):'<div class="bk-empty"><h3>这本手账还没有片刻</h3></div>');
   }
   function make(view,id,state='',assets,trip='all'){
     const b=lookup(id);

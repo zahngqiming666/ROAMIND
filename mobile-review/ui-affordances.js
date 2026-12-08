@@ -93,7 +93,25 @@ const RoamindUI=(()=>{
  const cities=Object.freeze({dianxi:'大理 · 喜洲',shaxi:'沙溪',snow:'丽江'});
  const cityLabel=(value,fallback='滇西')=>Object.hasOwn(cities,value)?cities[value]:value||fallback;
  const whole=new Intl.NumberFormat('zh-CN'),fraction=new Intl.NumberFormat('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
- const money=yuan=>'¥'+(Number.isInteger(yuan)?whole:fraction).format(yuan);
- return Object.freeze({icon,sign,cityLabel,money,memoryTabs});
+ const money=yuan=>Number.isFinite(yuan)?'¥'+(Number.isInteger(yuan)?whole:fraction).format(yuan||0):'待报价';
+ const escapeText=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function moneyHtml(yuan,unit='',fallback='待报价'){
+  if(!Number.isFinite(yuan))return '<span class="rm-price-status">'+escapeText(fallback)+'</span>';
+  return '<span class="rm-price"><span class="rm-price-figure"><span class="rm-price-currency">¥</span><span class="rm-price-number">'+money(yuan).slice(1)+'</span></span>'+(unit?'<span class="rm-price-unit"> '+escapeText(unit.trim())+'</span>':'')+'</span>';
+ }
+ function moneyTextHtml(value){
+  const input=String(value??''),pattern=/[¥￥](-?\d[\d,]*(?:\.\d+)?)(?:\s*(起(?:\s*\/\s*(?:间夜|人|组|车|次|晚|天|份|间|套))?|\/\s*(?:间夜|人|组|车|次|晚|天|份|间|套)))?/g;
+  let out='',start=0;
+  for(const match of input.matchAll(pattern)){
+   out+=escapeText(input.slice(start,match.index))+moneyHtml(Number(match[1].replaceAll(',','')),match[2]);start=match.index+match[0].length;
+  }
+  return out+escapeText(input.slice(start));
+ }
+ function serviceMoneyHtml(offer){
+  if(offer.type==='custom')return '行程 DIY 功能免费';
+  if(['site','project'].includes(offer.type)||!Number.isFinite(offer.price))return '需询价';
+  return '参考 '+moneyHtml(offer.price,'/ '+(offer.unit||'次'));
+ }
+ return Object.freeze({icon,sign,cityLabel,money,moneyHtml,moneyTextHtml,serviceMoneyHtml,memoryTabs});
 })();
 window.RoamindUI=RoamindUI;

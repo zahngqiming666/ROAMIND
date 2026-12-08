@@ -96,7 +96,7 @@ window.XYBook = (() => {
   try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key?.startsWith(prefix)&&key!==deletedKey)loadItem(key,localStorage.getItem(key));}}catch{}
   window.addEventListener('storage',e=>{if(e.key?.startsWith(prefix)&&e.key!==deletedKey&&e.newValue)loadItem(e.key,e.newValue)});
   function persist(book){
-    if(momentRecoveryBlocked){toast('有一项记录正在恢复，请重新打开应用后再保存。',undefined,'warning');return false}
+    if(momentRecoveryBlocked){toast('记录尚未恢复，请重新打开应用后保存。',undefined,'warning');return false}
     try{book=journeyFields(book);deletedIds.delete(book.id);saveDeleted();localStorage.setItem(prefix+book.id,JSON.stringify(book));bookStore.set(book.id,book);return true;}
     catch{toast('本机空间不足，暂时无法保存。可先导出纪念卡。',undefined,'error');return false;}
   }
@@ -175,7 +175,7 @@ window.XYBook = (() => {
   // comparison deliberately excludes journal pages, artwork and annotations.
   function revisePlan(id,change,expected){
     const book=get(id);if(!book||book.fieldSample)throw Error('原行程已不可用，请重新打开后核对。');
-    if(typeof expected!=='string'||!expected||planVersion(id)!==expected)throw Error('这趟行程刚有其他修改，请重新让游心读取后再调整。');
+    if(typeof expected!=='string'||!expected||planVersion(id)!==expected)throw Error('行程已更新，请重新打开后再编辑。');
     const title=String(change?.title||'').trim(),startDate=String(change?.startDate||'');
     if(!title||title.length>60||startDate&&!ItineraryModel.dateFor(startDate,0)||!Array.isArray(change?.destinations)||!Array.isArray(change?.routes)||!Array.isArray(change?.services))throw Error('新的行程内容不完整，原行程没有更改。');
     const next={...book,title,startDate,destinations:places(change.destinations),routes:clone(change.routes),services:clone(change.services)};
@@ -226,7 +226,7 @@ window.XYBook = (() => {
           }catch(e){if(h.isConnected){setFeedback(msg,e.message,'error');settings.hidden=typeof YouXin==='undefined';}}finally{online.disabled=false;online.classList.remove('ui-busy');h.setAttribute('aria-busy','false');apply.disabled=false;prev.disabled=!index;next.disabled=index===leaves.length-1;}
         };
         settings.onclick=()=>YouXin.settings(draw);
-        apply.onclick=()=>{if(get(id)!==book){setFeedback(msg,'这本手账刚刚有了新修改，请重新打开预览。','warning');return}
+        apply.onclick=()=>{if(get(id)!==book){setFeedback(msg,'手账已更新，请重新打开预览。','warning');return}
           if(persist({...styled,folioReady:true})){closeSheet();done?.(id);toast('排版已保存',undefined,'success');}};
       },'J02',undefined,{update:Boolean(designHost?.isConnected)});
     }
@@ -625,14 +625,14 @@ window.XYBook = (() => {
   function emptyShelf(s){
     const h=s.holder;s.managing=false;s.focused=false;shelfRail();
     h.classList.add('jr-host');h.dataset.view='shelf';h.dataset.focused='false';h.dataset.managing='false';
-    h.innerHTML=shelfHead(s,null,[])+'<section class="jr-shelf-empty"><strong>还没有手账</strong><p>新建一本，再从片刻里选照片、声音和文字入册。</p></section>';
+    h.innerHTML=shelfHead(s,null,[])+'<section class="jr-shelf-empty"><strong>还没有手账</strong><p>新建手账后，可从片刻中添加照片、录音和文字。</p></section>';
     h.onclick=e=>{const id=e.target.closest('button')?.dataset.jr;if(id==='new')s.goto('create',s.id);if(id==='collab')window.ClientFolio?.open()};
   }
   function overviewTile(book,managing=false){
     const places=(book.destinations||[]).join(' · ')||book.place||'';
     const count=(book.pages||[]).length;
     const meta=[places,printedDate(book)].filter(Boolean).join(' · ');
-    const card='<button class="jr-cover-tile jr-volume" type="button" data-jr="'+(managing?'cover-item':'open')+'" data-jr-open-book="'+esc(book.id)+'" aria-label="'+(managing?'编辑':'翻开')+esc(book.title)+'"><span class="jr-volume-image">'+previewCanvas(book.title+'的封面')+'<i class="jr-volume-ribbon" aria-hidden="true"></i></span><span class="jr-volume-caption"><span class="jr-volume-head"><strong>'+esc(book.title)+'</strong><em class="jr-volume-pages">'+count+' 页</em></span><small>'+esc(meta||'待落笔手记')+'</small></span></button>';
+    const card='<button class="jr-cover-tile jr-volume" type="button" data-jr="'+(managing?'cover-item':'open')+'" data-jr-open-book="'+esc(book.id)+'" aria-label="'+(managing?'编辑':'翻开')+esc(book.title)+'"><span class="jr-volume-image">'+previewCanvas(book.title+'的封面')+'<i class="jr-volume-ribbon" aria-hidden="true"></i></span><span class="jr-volume-caption"><span class="jr-volume-head"><strong>'+esc(book.title)+'</strong><em class="jr-volume-pages">'+count+' 页</em></span>'+(meta?'<small>'+esc(meta)+'</small>':'')+'</span></button>';
     if(!managing)return card;
     return '<div class="jr-volume-card">'+card+'<div class="jr-volume-manage"><button type="button" data-jr-edit-book="'+esc(book.id)+'">编辑资料</button><button type="button" data-jr-delete-book="'+esc(book.id)+'">删除</button></div></div>';
   }
@@ -652,7 +652,7 @@ window.XYBook = (() => {
       }
     }else if(view==='shelf'){
       h.innerHTML=shelfHead(s,b)+
-        '<button class="jr-cover-tile" type="button" data-jr="open" aria-label="翻开'+esc(b.title)+'">'+previewCanvas(b.title+'的手作封面')+'</button>'+
+        '<button class="jr-cover-tile" type="button" data-jr="open" aria-label="翻开'+esc(b.title)+'">'+previewCanvas(b.title+'的封面')+'</button>'+
         '<div class="jr-shelf-foot"><div><small>'+(b.fieldSample?'示例手账 · ':'')+esc(b.place)+'</small><strong>'+esc(b.title)+'</strong></div>'+action('open','翻开手账 '+icon('next'),'jr-solid')+'</div>'+
         '<div class="jr-chapters">'+b.pages.slice(0,3).map((p,i)=>'<button data-jr-page="'+i+'"><em>'+String(i+1).padStart(2,'0')+'</em><span>'+esc(p.title)+'</span> ›</button>').join('')+'</div>';
       paint(h.querySelector('canvas'),b,null,0,'cover');
@@ -661,9 +661,9 @@ window.XYBook = (() => {
       const n=b.pages.length;const i=Math.min(Math.max(0,pagePositions.get(b.id)||0),Math.max(0,n-1));const pg=b.pages[i];
       if(!pg||!window.ReadingRoom){
         h.innerHTML='<nav class="jr-toolbar rm-bookbar">'+action('shelf','‹ 书架')+action('cover','编辑封面')+(s.route?'<button data-jr="route" data-ref-route>路线手记</button>':'')+action('share-book','分享手账','jr-sharebook')+'</nav>'+
-          (pg?'<div class="jr-page-wrap" tabindex="0" aria-label="手账内页，可左右翻页">'+previewCanvas([pg.title,pg.text,pg.place].filter(Boolean).join('。'))+'</div><div class="jr-pager"><button data-jr="prev" aria-label="上一页" '+(!i?'disabled':'')+'>‹</button><span><b>'+String(i+1).padStart(2,'0')+'</b> / '+String(n).padStart(2,'0')+'</span><button data-jr="next" aria-label="下一页" '+(i>=n-1?'disabled':'')+'>›</button>'+action('spread','摊开两页')+'</div>':'<div class="jr-empty"><h2>第一张书页</h2><p>选一个回忆片刻，或写一页新的旅行短笺。</p></div>')+
+          (pg?'<div class="jr-page-wrap" tabindex="0" aria-label="手账内页，可左右翻页">'+previewCanvas([pg.title,pg.text,pg.place].filter(Boolean).join('。'))+'</div><div class="jr-pager"><button data-jr="prev" aria-label="上一页" '+(!i?'disabled':'')+'>‹</button><span><b>'+String(i+1).padStart(2,'0')+'</b> / '+String(n).padStart(2,'0')+'</span><button data-jr="next" aria-label="下一页" '+(i>=n-1?'disabled':'')+'>›</button>'+action('spread','摊开两页')+'</div>':'<div class="jr-empty"><h2>还没有书页</h2><p>从片刻添加内容，或新建空白页。</p></div>')+
           '<div class="jr-actions">'+(pg?action('editpage',icon('edit')+' 编辑本页','jr-solid'):'')+action('add',icon('plus')+' 添加书页',pg?'':'jr-solid')+'</div>'+
-          '<div class="jr-tail">'+action('journey-plan','行程安排')+action('summary','纪念卡与成书 '+icon('eye'))+action('recorder','录音机外观')+(pg?.momentId?action('source','查看原片刻'):'')+'</div>'+
+          '<div class="jr-tail">'+action('journey-plan','行程安排')+action('summary','导出与打印 '+icon('eye'))+action('recorder','录音机外观')+(pg?.momentId?action('source','查看原片刻'):'')+'</div>'+
           (undoAppend?.bookId===b.id?'<div class="jr-toastrow">已将片刻另起一页。'+action('undo','撤销入册')+'</div>':'');
         if(pg){
           const host=h.querySelector('.jr-page-wrap'),canvas=host.querySelector('canvas');
@@ -801,7 +801,7 @@ window.XYBook = (() => {
       let expected=appearance(get(s.id));
       JournalEditor.open({
         book:b,page:{id:'cover',template:b.template,...coverDecoration(b.coverDesign)},coverThemes:themes,
-        tool:'stamp',draftKey:'roamind.cover-art.v1.'+(creating?'new':s.id),coverAction:creating?'应用到新手账':'保存封面',
+        tool:'stamp',draftKey:'roamind.cover-art.v1.'+(creating?'new':s.id),coverAction:creating?'用于新手账':'保存封面',
         show:(title,html,ready,options)=>panelOf(title,html,ready,'J04',options.back,options),
         draw:(canvas,book,design,index,size)=>paint(canvas,{...book,template:design.template,title:book.title||'我的旅行'},design,0,'cover',size),
         repaint:(canvas,design,selected)=>proofStates.get(canvas)?.redraw(design,selected),objects:canvas=>proofStates.get(canvas)?.objects||[],
@@ -843,7 +843,7 @@ window.XYBook = (() => {
           s.o.onChange?.({view:'edit',id:saved.id,update:true});proof();
         }
         f.elements.name.value=saved.title;b.title=saved.title;b.pendingDestination='';baseline=JSON.stringify(snapshot());sourceStamp=JSON.stringify(coverFields(saved));exitGranted=false;
-        view.disabled=false;setFeedback(feedback,'手账资料已保存，可继续编辑或翻开手账。','success');toast('手账资料已保存',undefined,'success');return true;
+        view.disabled=false;setFeedback(feedback,'手账资料已保存。','success');toast('手账资料已保存',undefined,'success');return true;
       }finally{saving=false;sync()}
     }
     f.onsubmit=e=>{e.preventDefault();saveCover()};
@@ -860,7 +860,7 @@ window.XYBook = (() => {
     const used=new Set((get(b.id)||b).pages.map(p=>p.momentId));
     const ui=(name,size=20)=>window.RoamindUI?.icon(name,size)||'';
     let dispose=()=>{};
-    panelOf('添加书页','<p class="jr-source-intro">选一条片刻，先预览排版，再加入本册。</p>'+action('blank',ui('plus')+'新建空白页'+ui('arrow',16),'jr-paper-button')+
+    panelOf('添加书页','<p class="jr-source-intro">选择片刻后可预览书页。</p>'+action('blank',ui('plus')+'新建空白页'+ui('arrow',16),'jr-paper-button')+
       '<div class="jr-source-filters" role="group" aria-label="按素材类型选择">'+[['all','全部'],...Object.entries(kinds).map(([key,[label]])=>[key,label])].map(([key,label])=>'<button type="button" data-jr-source-kind="'+key+'" aria-pressed="'+(state.type===key)+'">'+label+'</button>').join('')+'</div>'+
       '<p class="jr-source-count" aria-live="polite"></p><div class="jr-sourcelist">'+entries.map(({moment:m,kinds:types})=>'<button type="button" data-jr-src="'+esc(m.id)+'" aria-label="预览书页：'+esc(m.title||'未命名片刻')+'"><span class="jr-source-thumb" aria-hidden="true">'+ui(kinds[normalized(m.type)][1],28)+'<img alt="" loading="lazy" decoding="async" hidden></span><span class="jr-source-copy"><strong>'+esc(m.title||'未命名片刻')+'</strong><small>'+esc(types.map(t=>kinds[t][0]).join(' · ')+(m.place?' · '+m.place:''))+'</small><small>'+esc(m.date||'')+(used.has(m.id)?'<em>已在本册</em>':'')+'</small></span><span class="jr-source-next" aria-hidden="true">'+ui('arrow',16)+'</span></button>').join('')+'</div><p class="jr-source-empty" hidden>还没有这类片刻。可以先新建空白页。</p>',h=>{
       h.classList.add('jr-source-picker');let choosing=false,stopped=false;
@@ -880,7 +880,7 @@ window.XYBook = (() => {
       function filter(){
         let count=0;buttons.forEach((button,i)=>{button.hidden=state.type!=='all'&&!entries[i].kinds.includes(state.type);if(button.hidden)observer.unobserve(button);else{count++;if(!started.has(button))observer.observe(button)}});
         h.querySelectorAll('[data-jr-source-kind]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.jrSourceKind===state.type)));
-        h.querySelector('.jr-source-count').textContent=(state.type==='all'?'从回忆中选择':kinds[state.type][0])+' · '+count+' 条';
+        h.querySelector('.jr-source-count').textContent=(state.type==='all'?'选择片刻':kinds[state.type][0])+' · '+count+' 条';
         h.querySelector('.jr-source-empty').hidden=count>0;
       }
       filter();if(scroller)scroller.scrollTop=state.scroll;
@@ -896,7 +896,7 @@ window.XYBook = (() => {
   function addMoment(momentOrId){
     const m=typeof momentOrId==='string'?store.moments.find(x=>x.id===momentOrId):momentOrId;
     if(!m||!m.id){toast('找不到这个片刻',undefined,'error');return;}
-    panelOf('选择一本手账','<p class="jr-quote">'+esc(m.title)+'</p><p class="jr-hint" data-tone="info">选好手账后，可预览新书页。</p><div class="jr-pickbooks">'+list().map(b=>'<button data-jr-to="'+esc(b.id)+'"><canvas width="68" height="85" aria-hidden="true"></canvas><span><b>'+esc(b.title)+'</b><small>'+esc(b.place)+' · '+b.pages.length+' 页</small></span>›</button>').join('')+'</div>',h=>{
+    panelOf('选择一本手账','<p class="jr-quote">'+esc(m.title)+'</p><p class="jr-hint" data-tone="info">选择手账后可预览书页。</p><div class="jr-pickbooks">'+list().map(b=>'<button data-jr-to="'+esc(b.id)+'"><canvas width="68" height="85" aria-hidden="true"></canvas><span><b>'+esc(b.title)+'</b><small>'+esc(b.place)+' · '+b.pages.length+' 页</small></span>›</button>').join('')+'</div>',h=>{
       for(const btn of h.querySelectorAll('[data-jr-to]'))paint(btn.querySelector('canvas'),get(btn.dataset.jrTo),null,0,'cover',100);
       h.onclick=e=>{const id=e.target.closest('[data-jr-to]')?.dataset.jrTo;if(!id)return;const b=get(id);
         pageWorkshop(b,momentPage(m,['text','audio'].includes(m.type)?'verse':'post'),{isNew:true,fromFeed:true,back:()=>addMoment(m)});};
@@ -986,7 +986,7 @@ window.XYBook = (() => {
     c.strokeStyle='#c9a6736e';c.lineWidth=.75;c.strokeRect(13.5,13.5,357,549);
     c.fillStyle='#243b30';c.font='600 12.5px '+handFamily;c.fillText(b.title,22,29,brand?230:262);
     if(brand){const scale=Math.min(20/brand.naturalWidth,20/brand.naturalHeight),w=brand.naturalWidth*scale,h=brand.naturalHeight*scale;c.drawImage(brand,270+(20-w)/2,13+(20-h)/2,w,h);}
-    font(c,8,{latin:true});c.fillStyle='#5c6858';c.textAlign='right';c.fillText('R O A M I N D  ·  FOLIO',361,28);c.textAlign='start';
+    font(c,8,{latin:true});c.fillStyle='#5c6858';c.textAlign='right';c.fillText('ROAMIND',361,28);c.textAlign='start';
     rule(c,22,38,362,38,'#c9a67358',.8);
     c.save();c.translate(192,248);c.rotate(-.011);
     c.shadowColor='#221a103b';c.shadowBlur=9;c.shadowOffsetX=2;c.shadowOffsetY=5;
@@ -999,9 +999,9 @@ window.XYBook = (() => {
     const note=b.summary?.trim();c.fillStyle=t.ink;c.font='21px '+handFamily;
     if(note)rows(c,wrapped(c,note,332,2),24,492,26);
     rule(c,22,535,362,535,'#c9a67355',.75);
-    c.fillStyle='#526356';font(c,10);c.fillText([b.place,b.pages.length+' 页手记'].filter(Boolean).join('  ·  '),23,553);
+    c.fillStyle='#526356';font(c,10);c.fillText([b.place,b.pages.length+' 页'].filter(Boolean).join('  ·  '),23,553);
     c.save();c.strokeStyle='#b8533f';c.lineWidth=1;c.strokeRect(298,541,63,16);
-    c.textAlign='center';c.fillStyle='#b8533f';c.font='600 10px '+handFamily;c.fillText('游心手账印',329.5,552.5);c.restore();
+    c.textAlign='center';c.fillStyle='#b8533f';c.font='600 10px '+handFamily;c.fillText('游心',329.5,552.5);c.restore();
     return canvas;
   }
   function filename(title){return (title||'旅行手账').replace(/[\\/:*?"<>|]/g,'_').slice(0,40);}
@@ -1016,12 +1016,12 @@ window.XYBook = (() => {
     const picks=[{id:'',label:'手账封面'}];
     b.pages.forEach(pg=>{
       const m=getMoment(pg),visual=choices.some(s=>s.id===m?.id),id=visual&&!picks.some(x=>x.id===m.id)?m.id:'page:'+pg.id;
-      picks.push({id,label:pg.title||'手记',source:visual?(m.poster||mediaArt[m.cover]||''):mediaArt[stockFor[pg.layout]]});
+      picks.push({id,label:pg.title||'书页',source:visual?(m.poster||mediaArt[m.cover]||''):mediaArt[stockFor[pg.layout]]});
     });
     const current=selectedLeaf(b);
     const key=b.shareMomentId===undefined?(picks.find(x=>x.id===current?.momentId||x.id==='page:'+current?.id)?.id||''):b.shareMomentId;
     const picker='<p class="jr-label">分享哪一页</p><div class="jr-shareimages" role="group" aria-label="选择手账书页或封面">'+picks.map(o=>'<button type="button" data-jr-shareimage="'+esc(o.id)+'" aria-pressed="'+(key===o.id)+'">'+(o.id?'<img '+(o.source?'src="'+esc(o.source)+'"':'')+' alt="">':'<canvas width="68" height="85" aria-hidden="true"></canvas>')+'<span>'+esc(o.label)+'</span></button>').join('')+'</div>';
-    panelOf('纪念卡与成书','<div class="jr-shareproof">'+previewCanvas(b.title+'的旅行纪念卡')+'</div>'+picker+'<label>旅行结语<textarea name="jrSummary" rows="2" maxlength="40" placeholder="写给这趟旅行的一句话">'+esc(b.summary)+'</textarea></label><p class="jr-hint" data-tone="info">导出的纪念卡将保留这一页的纸片、手绘和旁注。</p><div class="jr-workfoot">'+action('print','整本印制预览')+action('export','保存纪念卡图片','jr-inkbutton')+'</div>',h=>{
+    panelOf('导出与打印','<div class="jr-shareproof">'+previewCanvas(b.title+'的旅行纪念卡')+'</div>'+picker+'<label>留言<textarea name="jrSummary" rows="2" maxlength="40" placeholder="添加留言（选填）">'+esc(b.summary)+'</textarea></label><div class="jr-workfoot">'+action('print','全册打印预览')+action('export','保存纪念卡图片','jr-inkbutton')+'</div>',h=>{
       const cv=h.querySelector('canvas');let work=drawSummary(cv,b);
       for(const btn of h.querySelectorAll('[data-jr-shareimage]')){
         if(!btn.dataset.jrShareimage){paint(btn.querySelector('canvas'),b,null,0,'cover',100);continue}
@@ -1046,11 +1046,11 @@ window.XYBook = (() => {
   }
   function printProof(b){
     const sheets=[null,...b.pages];
-    panelOf('整本印制预览','<div class="jr-print-head"><h3>'+esc(b.title)+'</h3><p>160 × 200 毫米 · 封面与内页共 '+sheets.length+' 张</p></div><div class="jr-printgrid">'+sheets.map((p,i)=>'<figure>'+previewCanvas(p?.title||b.title)+'<figcaption>'+esc(i?'第 '+i+' 页 · '+p.title:'封面')+'</figcaption></figure>').join('')+'</div><p class="jr-hint" data-tone="info">在系统打印窗口选择打印机或“另存为 PDF”，按原尺寸输出。</p>'+action('print','打印 / 存为 PDF','jr-inkbutton jr-wide'),h=>{
+    panelOf('全册打印预览','<div class="jr-print-head"><h3>'+esc(b.title)+'</h3><p>160 × 200 毫米 · 封面与内页共 '+sheets.length+' 张</p></div><div class="jr-printgrid">'+sheets.map((p,i)=>'<figure>'+previewCanvas(p?.title||b.title)+'<figcaption>'+esc(i?'第 '+i+' 页 · '+p.title:'封面')+'</figcaption></figure>').join('')+'</div><p class="jr-hint" data-tone="info">在系统打印窗口选择打印机或“另存为 PDF”，按原尺寸输出。</p>'+action('print','打印 / 存为 PDF','jr-inkbutton jr-wide'),h=>{
       h.querySelectorAll('canvas').forEach((cv,i)=>paint(cv,b,sheets[i],Math.max(0,i-1),i?'page':'cover',384));
       const btn=h.querySelector('[data-jr=print]');
       btn.onclick=async()=>{
-        btn.disabled=true;btn.dataset.tone='progress';btn.textContent='准备印刷页…';let frame;
+        btn.disabled=true;btn.dataset.tone='progress';btn.textContent='正在准备打印…';let frame;
         try{
           document.querySelectorAll('iframe.jr-printdoc').forEach(el=>el.remove());
           frame=document.createElement('iframe');frame.className='jr-printdoc';frame.title='旅行手账打印文档';document.body.append(frame);

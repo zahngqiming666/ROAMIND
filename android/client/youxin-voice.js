@@ -22,8 +22,8 @@ const YouXinVoice=(()=>{
    hold.querySelector('strong').textContent=phase==='transcribing'?'正在转文字…':session?.cancelArmed?'松开取消':recording?'松开转文字':'按住说话';
    hold.querySelector('small').textContent=recording?'上滑取消':phase==='transcribing'?'可点取消，草稿不变':'松开转文字 · 上滑取消';
    panel.hidden=!session;panel.dataset.cancel=String(!!session?.cancelArmed);cancelButton.textContent=phase==='transcribing'?'取消转写':'取消';
-   title.textContent=phase==='checking'?'正在准备语音…':phase==='preparing'?'请允许麦克风':phase==='starting'?'正在打开麦克风…':phase==='transcribing'?'正在转成文字…':session?.cancelArmed?'松开就会取消':phase==='holding'?'松开转文字':'正在听';
-   hint.textContent=phase==='preparing'?'允许后请重新按住，不会自动录音。':phase==='transcribing'?'文字会放回输入框，由你确认发送。':session?.cancelArmed?'这段语音不会放入草稿。':'松开转文字，上滑取消。';
+   title.textContent=phase==='checking'?'正在准备语音…':phase==='preparing'?'请允许麦克风':phase==='starting'?'正在打开麦克风…':phase==='transcribing'?'正在转写…':session?.cancelArmed?'松开就会取消':phase==='holding'?'松开转文字':'正在听';
+   hint.textContent=phase==='preparing'?'允许后请重新按住，不会自动录音。':phase==='transcribing'?'转写结果会填入输入框，可编辑后发送。':session?.cancelArmed?'这段语音不会放入草稿。':'松开转文字，上滑取消。';
    changed?.({mode,busy:!!session,phase});
   }
   function focusEntry(){if(live())(mode==='voice'?hold:input).focus({preventScroll:true});}
@@ -49,7 +49,7 @@ const YouXinVoice=(()=>{
   async function release(){
    const s=session;if(!s)return;const shouldCancel=s.cancelArmed||s.phase==='checking'||s.phase==='preparing';clearGesture();
    if(shouldCancel){cancel();return;}if(s.phase==='transcribing')return;s.phase='transcribing';clearClock();render();
-   try{const stopped=await native('stop',{sessionId:s.id});if(checked(s,stopped)&&s.finalCandidate)commit(s,s.candidate);}catch(error){fail(s,error?.message||'这次没有转成文字，请再试一次。');}
+   try{const stopped=await native('stop',{sessionId:s.id});if(checked(s,stopped)&&s.finalCandidate)commit(s,s.candidate);}catch(error){fail(s,error?.message||'转写失败，请重试。');}
   }
   function commit(s,value){
    if(!same(s)||s.phase!=='transcribing')return;const text=typeof value==='string'?value.trim():'';

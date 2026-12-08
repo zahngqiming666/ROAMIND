@@ -26,13 +26,13 @@
     const sources={route:new Set((plan.routes||[]).map(r=>r.id)),service:new Set((plan.services||[]).map(s=>s.id))};
     const days=value.days.map(d=>{
       const key=id(d?.id,'行程日');if(dayIds.has(key))fail('行程日编号重复');dayIds.add(key);
-      return {id:key,title:text(d.title??'',200,'日标题')};
+      return {id:key,title:text(d.title??'',200,'当天标题')};
     });
     const entries=value.entries.map(e=>{
       const key=id(e?.id,'行程项目');if(ids.has(key))fail('行程项目编号重复');ids.add(key);
       const dayId=e.dayId??'',kind=e.kind,refId=e.refId??'';
-      if(dayId!==''&&!dayIds.has(dayId))fail('行程项目的天数不存在');
-      if(!['route','service','activity'].includes(kind))fail('行程项目类型有误');
+      if(dayId!==''&&!dayIds.has(dayId))fail('找不到这项安排对应的行程日');
+      if(!['route','service','activity'].includes(kind))fail('行程安排类型无效');
       if(kind==='activity'?refId!=='':!sources[kind].has(refId))fail('关联的路线或服务不存在');
       const title=text(e.title,1000,'项目名称'),time=text(e.time??'',5,'时间');
       if(!title||time&&!timePattern.test(time))fail('请填写项目名称和有效时间');

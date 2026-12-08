@@ -12,7 +12,7 @@ module.exports=async (page,{click,dir,shot})=>{
   assert.match(await chat.locator('textarea').inputValue(),/规划/);
   await shot('assistant-actions');await click('#ltClose');
   await click('[data-area=service]');
-  const bag=page.getByRole('button',{name:/配装袋 · 行程清单/});
+  const bag=page.getByRole('button',{name:/预订清单/});
   evidence.bag=await bag.evaluate(button=>{
     const target=button.getBoundingClientRect(),text=button.querySelector('span').getBoundingClientRect();
     return {width:target.width,height:target.height,leftInset:text.left-target.left,rightInset:target.right-text.right};

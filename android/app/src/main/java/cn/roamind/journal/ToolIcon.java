@@ -54,7 +54,7 @@ final class ToolIcon extends View {
                 c.drawCircle(13, 13, 10, p);
                 path(c, 13, 6, 13, 14, 8, 14);
                 break;
-            case "写下此刻":
+            case "保存片刻":
                 path(c, 3, 13, 22, 13);
                 path(c, 15, 6, 22, 13, 15, 20);
                 break;

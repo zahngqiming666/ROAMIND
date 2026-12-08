@@ -108,7 +108,7 @@ function content(){
   markScreen('M01','最近片刻','base');
  }else if(area==='memory'&&tab==='vault'){
   window.RoamindVault?.mount(main,{openMoment,openBook:enterBook,openFeed:()=>switchTo('memory','latest','all')});
-  markScreen('V01','旅途珍藏馆','base');
+  markScreen('V01','珍藏','base');
  }else if(area==='memory'&&tab==='itinerary'){
   const selected=trip==='all'?null:JourneyBooks.get(trip);
   if(selected){
@@ -118,7 +118,7 @@ function content(){
    markScreen('I02','每日行程安排','base');
   }else{
    PlanIndex.mount(main,{enter:enterPlan,back:()=>switchTo('memory','latest','all'),missing:trip!=='all'});
-   markScreen('I01','我的行程安排','base');
+   markScreen('I01','我的行程','base');
   }
  }else if(area==='memory'){
   const holder=document.createElement('section');main.append(holder);
@@ -462,7 +462,7 @@ function openMoment(id,back){
   PhoneCapture.mountExtras?.(host,m,{fileURL});
   const notes=document.createElement('section');notes.className='moment-notes';
   if(window.RoamindAccount&&!RoamindAccount.authenticated){
-   notes.innerHTML='<p class="ra-example-note">公开示例 · 登录后可编辑片刻或留下自己的批注。</p><button type="button" class="ma-detail-manage">管理片刻</button>';
+   notes.innerHTML='<p class="ra-example-note">登录后可编辑或批注这条示例片刻。</p><button type="button" class="ma-detail-manage">管理片刻</button>';
    notes.querySelector('button').onclick=()=>MomentActions.open(id,{back:()=>openMoment(id,back)});host.querySelector('article').append(notes);return;
   }
   notes.innerHTML='<details><summary>批注与备注</summary><form class="moment-notes-form"><div data-notes></div><label>我的备注<input maxlength="300" name="remark"></label><label>追加批注<textarea maxlength="1500" name="annotation" rows="2"></textarea></label><p class="ui-status" role="status" data-tone="neutral" aria-live="polite"></p><button type="submit" class="ui-action">保存批注与备注</button></form></details>';
@@ -475,12 +475,12 @@ function openMoment(id,back){
    try{if(save()===false)throw Error('本机未能保存，请检查可用空间。')}catch(error){m.annotations=previous;m.remark=old;return error.message||'未能保存，输入仍保留。'}
    annotation.value='';remark.value=m.remark;renderNotes();status.textContent='批注与备注已保存。';status.dataset.tone='success';status.dataset.error='false';return true;
   }
-  notesGuard=JournalEditor.protectForm(form,{key:'roamind.moment-notes.v1.'+id,read:()=>({remark:remark.value,annotation:annotation.value}),write:value=>{remark.value=String(value.remark||'');annotation.value=String(value.annotation||'')},save:commitNotes,status,title:'批注与备注还没保存',message:'这些内容仅自己可见。保存或存为草稿，再离开。'});
+  notesGuard=JournalEditor.protectForm(form,{key:'roamind.moment-notes.v1.'+id,read:()=>({remark:remark.value,annotation:annotation.value}),write:value=>{remark.value=String(value.remark||'');annotation.value=String(value.annotation||'')},save:commitNotes,status,title:'批注与备注还没保存',message:'备注仅自己可见。离开前可保存修改或保留草稿。'});
   let noteSaving=false;const syncNotes=()=>{submit.disabled=noteSaving||!notesGuard.active;submit.textContent=notesGuard.active?'保存批注与备注':'已保存'};
   form.addEventListener('input',()=>{status.textContent='';status.dataset.tone='neutral';status.dataset.error='false';syncNotes()});
   form.onsubmit=async event=>{event.preventDefault();if(noteSaving)return;noteSaving=true;syncNotes();try{await notesGuard.save()}finally{noteSaving=false;syncNotes()}};
   renderNotes();syncNotes();if(notesGuard.active)notes.querySelector('details').open=true;
-  const add=document.createElement('button');add.className='cine-insert';add.textContent='选入手账…';
+  const add=document.createElement('button');add.className='cine-insert';add.textContent='添加到手账';
   add.onclick=()=>notesGuard.run(()=>XYBook.addMoment(m),'add-to-book');host.querySelector('article').append(add);
   const manage=document.createElement('button');manage.type='button';manage.className='ma-detail-manage';manage.textContent='管理片刻';
   manage.onclick=()=>notesGuard.run(()=>MomentActions.open(id,{back:()=>openMoment(id,back)}),'manage-moment');host.querySelector('article').append(manage);
@@ -597,10 +597,10 @@ if(window.RoamindAccount){
  register('record',record);
  register('create-journey',()=>{enterPlan();main.querySelector('[data-pi-create]')?.click()});
  for(const action of ['create-book','edit-book','edit-page','add-book-page','design-book','book-summary','book-recorder'])register(action,value=>{
-  if(value.id&&!JourneyBooks.get(value.id)){switchTo('memory','books','all');toast('刚才的示例手账不在当前资料中，请重新选择。',undefined,'warning');return}
+  if(value.id&&!JourneyBooks.get(value.id)){switchTo('memory','books','all');toast('找不到这本示例手账，请重新选择。',undefined,'warning');return}
   switchTo('memory','books','all');XYBook.resumeIntent?.(value);
  });
- register('edit-journey',value=>{if(!value.id||!JourneyBooks.get(value.id)){enterPlan();toast('刚才的行程不在当前资料中，请重新选择。',undefined,'warning');return}if(value.control==='cover'){enterPlan();const button=Array.from(main.querySelectorAll('[data-pi-cover]')).find(b=>b.dataset.piCover===value.id);if(button)button.click();else toast('这趟行程目前没有可替换的首图，请先查看已有素材。',undefined,'info')}else{enterPlan(value.id);ItineraryView.resumeIntent(value)}});
+ register('edit-journey',value=>{if(!value.id||!JourneyBooks.get(value.id)){enterPlan();toast('找不到这趟行程，请重新选择。',undefined,'warning');return}if(value.control==='cover'){enterPlan();const button=Array.from(main.querySelectorAll('[data-pi-cover]')).find(b=>b.dataset.piCover===value.id);if(button)button.click();else toast('当前行程没有可用的封面。',undefined,'info')}else{enterPlan(value.id);ItineraryView.resumeIntent(value)}});
  register('manage-moment',value=>MomentActions.open(value.id));
  register('reminders',value=>RoamindReminders.open({journeyId:value.id}));
  for(const kind of ['book','journey','moment','service','tour'])register('share-'+kind,value=>RoamindShare.open({kind,id:value.id}));

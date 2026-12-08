@@ -122,14 +122,14 @@ window.PlacePicker=(()=>{
   if(scope==='memory')options=[...recorded,...options];
   options=[...new Map(options.map(p=>[p.id,p])).values()];
   const s={scope,recording,request:0};session=s;dialog.dataset.placeMode=mode;dialog.dataset.placeScope=recording?'moment':scope;
-  const label=recording?'记录地点':scope==='memory'?'片刻位置':scope==='service'?'服务位置':'游心参考城市';
-  const title=recording?'这一刻在哪里':scope==='memory'?'筛选片刻位置':scope==='service'?'筛选服务位置':'游心参考城市';
-  const hint=recording?'只用于这条片刻，不改变回忆的地点筛选。选择后还可以补充街道、店名或具体位置。':scope==='memory'?'只筛选回忆中的片刻，不改变其他页面。':scope==='service'?'只筛选在地行家，不改变回忆和精选路线。':'只为游心提供本次打开期间的参考城市，不改变三个栏目的筛选。';
-  const placeholder=recording?'输入城市、古镇或街道名称':scope==='service'?'输入服务城市或古镇':scope==='companion'?'输入想规划的参考城市':'输入城市、古镇或片刻地点';
-  dialog.innerHTML='<div class="pp-head"><div><p>'+esc(project||label)+'</p><h2 id="placeTitle">'+title+'</h2></div><button type="button" data-place-close aria-label="关闭地点选择">'+icon('close')+'</button></div>'+
+  const label=recording?'记录地点':scope==='memory'?'片刻位置':scope==='service'?'服务位置':'AI 参考城市';
+  const title=recording?'选择记录地点':scope==='memory'?'筛选片刻位置':scope==='service'?'筛选服务位置':'AI 参考城市';
+  const hint=recording?'仅用于这条片刻。选定后可补充街道或店名。':scope==='memory'?'按地点筛选片刻。':scope==='service'?'按服务地点筛选在地行家。':'仅用于本次 AI 行程建议。';
+  const placeholder=recording?'输入城市、古镇或街道名称':scope==='service'?'输入服务城市或古镇':scope==='companion'?'输入城市名称':'输入城市、古镇或片刻地点';
+  dialog.innerHTML='<div class="pp-head"><div>'+(project&&project!==title?'<p>'+esc(project)+'</p>':'')+'<h2 id="placeTitle">'+title+'</h2></div><button type="button" data-place-close aria-label="关闭地点选择">'+icon('close')+'</button></div>'+
    '<p class="pp-scope-note">'+esc(hint)+'</p><label class="pp-search">'+icon('search')+'<input type="search" id="placeQuery" aria-label="搜索地点" autocomplete="off" maxlength="40" placeholder="'+placeholder+'"></label>'+
    '<div class="pp-scroll"><button type="button" class="pp-locate" data-place-locate data-svc-locate>'+icon('aim')+'<span><b>使用当前位置</b><small>'+(recording?'记录本机定位，可补充具体位置':scope==='companion'?'只提供匹配的城市名，不发送坐标':'按附近已收录地点筛选本栏')+'</small></span>'+icon('next')+'</button><p class="pp-status" role="status" aria-live="polite"></p><div class="pp-content"></div></div>'+
-   '<footer class="pp-footer"><div class="pp-current"><span>'+esc(label)+'</span><strong>'+esc(city?.name||'未选择位置')+'</strong></div><button type="button" class="pp-clear-position" data-place-reset'+(city?'':' disabled')+'>'+icon('close')+'<span>清除位置</span></button><small>'+(recording?'清除这条片刻的地点和具体位置。':scope==='companion'?'移除本次对话的参考城市。':'移除本栏位置筛选，其他筛选保持不变。')+'</small></footer>';
+   '<footer class="pp-footer"><div class="pp-current"><span>'+esc(label)+'</span><strong>'+esc(city?.name||'未选择位置')+'</strong></div><button type="button" class="pp-clear-position" data-place-reset'+(city?'':' disabled')+'>'+icon('close')+'<span>清除位置</span></button><small>'+(recording?'清除这条片刻的地点和具体位置。':scope==='companion'?'移除本次对话的参考城市。':'清除当前栏目的地点筛选。')+'</small></footer>';
   const input=dialog.querySelector('#placeQuery'),content=dialog.querySelector('.pp-content'),status=dialog.querySelector('.pp-status'),locate=dialog.querySelector('[data-place-locate]');
   const active=recording?city?.id:value||city?.id,shown=new Map();
   function chip(p){shown.set(p.id,p);return '<button type="button" class="pp-chip" data-place-id="'+esc(p.id)+'" aria-pressed="'+(p.id===active)+'">'+esc(p.name)+'</button>'}
@@ -139,7 +139,7 @@ window.PlacePicker=(()=>{
    shown.clear();const q=fold(input.value),found=options.filter(p=>matches(p,q));
    if(q){
     const list=[...new Map([...found,...(!catalogOnly?recent.map(resolve).filter(p=>matches(p,q)):[])].map(p=>[p.id,p])).values()];
-     content.innerHTML=heading('搜索结果')+(list.length?list.map(row).join(''):catalogOnly?'<p class="pp-empty">这里暂未收录这个地点的服务。可换一个位置，或点击下方「清除位置」。</p>':row({id:'custom:'+input.value.trim(),name:input.value.trim(),subtitle:recording?'用这个名称记录地点':scope==='memory'?'按片刻记录的位置筛选':'仅作为游心的参考城市'}));return;
+     content.innerHTML=heading('搜索结果')+(list.length?list.map(row).join(''):catalogOnly?'<p class="pp-empty">此地暂无服务。请更换地点或清除筛选。</p>':row({id:'custom:'+input.value.trim(),name:input.value.trim(),subtitle:recording?'用这个名称记录地点':scope==='memory'?'按片刻记录的位置筛选':'用于本次 AI 建议'}));return;
    }
    let html='';
    if(catalogOnly){
@@ -147,7 +147,7 @@ window.PlacePicker=(()=>{
     if(preferred.length)html+=heading('本栏已选 · '+city.name)+preferred.map(row).join('');
     html+=heading(preferred.length?'其他服务位置':'已收录服务位置')+(other.map(row).join('')||(!preferred.length?'<p class="pp-empty">暂无已发布的服务地点。</p>':''));
    }else{
-    if(recent.length)html+=heading('本栏最近选择','<button type="button" data-place-history-clear>清除记录</button>')+'<div class="pp-chips">'+recent.map(resolve).map(chip).join('')+'</div>';
+    if(recent.length)html+=heading('最近选择','<button type="button" data-place-history-clear>清除记录</button>')+'<div class="pp-chips">'+recent.map(resolve).map(chip).join('')+'</div>';
     if(recorded.length)html+=heading('片刻中记录的位置')+recorded.slice(0,24).map(row).join('');
     html+=heading('常用城市')+'<div class="pp-chips">'+catalog.slice(0,8).map(chip).join('')+'</div>'+heading('古镇与目的地')+catalog.filter(p=>sites.has(p.id)&&p.id!=='snow').map(row).join('')+heading('更多城市')+'<div class="pp-chips">'+catalog.slice(8).filter(p=>!sites.has(p.id)).map(chip).join('')+'</div>';
    }
@@ -168,7 +168,7 @@ window.PlacePicker=(()=>{
   };
   input.oninput=()=>{s.request++;locate.disabled=false;status.textContent='';render();dialog.querySelector('.pp-scroll').scrollTop=0};dialog.querySelector('[data-place-close]').onclick=close;
   dialog.querySelector('[data-place-reset]').onclick=()=>choose(null);
-  locate.onclick=()=>{const request=++s.request;locate.disabled=true;status.textContent=recording?'正在获取这一刻的位置…':'正在匹配附近地点…';const ok=p=>{if(session===s&&s.request===request)choose(p,'geo')},fail=msg=>{if(session!==s||s.request!==request)return;status.textContent=msg;locate.disabled=false};if(recording)locateMoment(ok,fail);else nearby(options.map(p=>p.id),ok,fail)};
+  locate.onclick=()=>{const request=++s.request;locate.disabled=true;status.textContent=recording?'正在获取当前位置…':'正在匹配附近地点…';const ok=p=>{if(session===s&&s.request===request)choose(p,'geo')},fail=msg=>{if(session!==s||s.request!==request)return;status.textContent=msg;locate.disabled=false};if(recording)locateMoment(ok,fail);else nearby(options.map(p=>p.id),ok,fail)};
   render();dialog.showModal();(focusSearch?input:dialog.querySelector('[data-place-close]')).focus({preventScroll:true});if(autoLocate)locate.click();
   return ()=>{if(session===s)close()};
  }

@@ -20,7 +20,7 @@ window.RoamindShare=(()=>{
  async function poster(value,kind,options){return RoamindShareCards.preview(value,kind,options)}
  async function brandData(){const source=typeof mediaArt!=='undefined'?mediaArt.brand:'';if(!source)throw Error('游心标识未能读取，请重新打开应用后分享。');const img=new Image();img.src=source;await img.decode();const c=document.createElement('canvas');c.width=480;c.height=Math.round(480*img.height/img.width);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/png')}
  function htmlDocument(title,body,brand=''){
-  return '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\';img-src data:;media-src data:;style-src \'unsafe-inline\';base-uri \'none\';form-action \'none\'"><title>'+clean(title)+' · 游心珍藏笺</title><style>body{margin:0;padding:22px 14px 40px;background:#f5efe3;color:#1c352b;font:16px/1.8 "Noto Serif CJK SC","Songti SC",Georgia,serif}main{max-width:740px;margin:auto;background:#fffdf7;padding:30px 24px 28px;border:1px solid rgba(28,53,43,.22);box-shadow:0 0 0 4px #fffdf7,0 0 0 5px rgba(201,166,115,.55),0 18px 42px rgba(16,33,27,.1)}header{border-bottom:1px solid rgba(201,166,115,.45);padding-bottom:18px;margin-bottom:20px}h1{font-size:30px;line-height:1.35;margin:8px 0 4px;color:#183026}h2{font-size:20px;line-height:1.45;margin:0 0 4px;color:#1c352b}header small,footer{color:#4d6257;font-family:system-ui,-apple-system,sans-serif}.brand{width:136px;height:auto;border-radius:10px;margin:0 0 14px;background:#182e26;padding:10px 14px}img{max-width:100%;height:auto;border-radius:10px}figure{margin:24px 0;padding:0}figcaption{font-size:14px;color:#4d6257}video,audio{max-width:100%;display:block;width:100%}section{border-top:1px dashed rgba(201,166,115,.55);margin-top:24px;padding-top:20px}ol{list-style:none;padding:0;margin:14px 0 0;border-left:1.5px solid rgba(201,166,115,.6)}li{position:relative;padding:10px 0 12px 18px}li::before{content:"";position:absolute;left:-5px;top:18px;width:8px;height:8px;border-radius:50%;background:#c8644e;box-shadow:0 0 0 3px #fffdf7}small,time{display:block;font-family:system-ui,-apple-system,sans-serif;font-size:13px;color:#4d6257}time{color:#9e4430;font-weight:600}li p{margin:5px 0 0}footer{border-top:1px solid rgba(201,166,115,.45);padding-top:18px;margin-top:32px;font-size:12px;line-height:1.7}</style><main><header>'+(brand?'<img class="brand" alt="游心 ROAMIND" src="'+clean(brand)+'">':'')+'<small>游心 ROAMIND · 旅途手作分享笺</small><h1>'+clean(title)+'</h1></header>'+body+'<footer>这是分享者主动导出的旅行珍藏副本，内容以分享时为准。服务与线路信息需向提供方核实。文件保存后，分享者无法远程撤回这份副本。</footer></main></html>';
+  return '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\';img-src data:;media-src data:;style-src \'unsafe-inline\';base-uri \'none\';form-action \'none\'"><title>'+clean(title)+' · 分享的行程</title><style>body{margin:0;padding:22px 14px 40px;background:#f5efe3;color:#1c352b;font:16px/1.8 "Noto Serif CJK SC","Songti SC",Georgia,serif}main{max-width:740px;margin:auto;background:#fffdf7;padding:30px 24px 28px;border:1px solid rgba(28,53,43,.22);box-shadow:0 0 0 4px #fffdf7,0 0 0 5px rgba(201,166,115,.55),0 18px 42px rgba(16,33,27,.1)}header{border-bottom:1px solid rgba(201,166,115,.45);padding-bottom:18px;margin-bottom:20px}h1{font-size:30px;line-height:1.35;margin:8px 0 4px;color:#183026}h2{font-size:20px;line-height:1.45;margin:0 0 4px;color:#1c352b}header small,footer{color:#4d6257;font-family:system-ui,-apple-system,sans-serif}.brand{width:136px;height:auto;border-radius:10px;margin:0 0 14px;background:#182e26;padding:10px 14px}img{max-width:100%;height:auto;border-radius:10px}figure{margin:24px 0;padding:0}figcaption{font-size:14px;color:#4d6257}video,audio{max-width:100%;display:block;width:100%}section{border-top:1px dashed rgba(201,166,115,.55);margin-top:24px;padding-top:20px}ol{list-style:none;padding:0;margin:14px 0 0;border-left:1.5px solid rgba(201,166,115,.6)}li{position:relative;padding:10px 0 12px 18px}li::before{content:"";position:absolute;left:-5px;top:18px;width:8px;height:8px;border-radius:50%;background:#c8644e;box-shadow:0 0 0 3px #fffdf7}small,time{display:block;font-family:system-ui,-apple-system,sans-serif;font-size:13px;color:#4d6257}time{color:#9e4430;font-weight:600}li p{margin:5px 0 0}footer{border-top:1px solid rgba(201,166,115,.45);padding-top:18px;margin-top:32px;font-size:12px;line-height:1.7}</style><main><header>'+(brand?'<img class="brand" alt="游心 ROAMIND" src="'+clean(brand)+'">':'')+'<small>游心 · 行程分享</small><h1>'+clean(title)+'</h1></header>'+body+'<footer>这是导出时的行程。请向服务方确认最新档期和价格。已发送的文件无法撤回。</footer></main></html>';
  }
  async function bookFile(book,progress=()=>{},{signal}={}){const report=text=>{if(signal?.aborted)throw new DOMException('已取消分享','AbortError');progress(text)};const edition=await JourneyShare.edition(book,report);return FolioStandalone.blob(edition,{signal,report,paperWeights:book.pages.map(page=>window.RoamindTactile?.pageWeight(page)||'classic')});}
  async function sharePageImage(book,index,signal){
@@ -36,7 +36,7 @@ window.RoamindShare=(()=>{
  function open({kind,id,back}={}){return requireSignedIn(()=>{
   if(kind==='moment'){MomentActions.open(id,{back});return}
   const value=find(kind,id);if(!value)return toast('找不到这份内容，请刷新后重试。',undefined,'warning');
-  const isBook=kind==='book',isJourney=kind==='journey',src=isBook?'':photo(value,kind),url=publicLink(kind,value),label=({book:'分享手账',journey:'分享行程',service:'分享在地服务',tour:'分享路线'})[kind]||'分享';
+  const isBook=kind==='book',isJourney=kind==='journey',src=isBook?'':photo(value,kind),url=publicLink(kind,value),label=({book:'分享手账',journey:'分享行程',service:'分享服务',tour:'分享路线'})[kind]||'分享';
   const pageCount=isBook?(value.pages?.length||0):0;
   const subject=(value.destinations||[]).join(' → ')||value.place||value.summary||'',kindIcon=isBook?'book':isJourney?'route':'compass';
   const summary=[isBook?pageCount+' 页':'',subject].filter(Boolean).join(' · ');
@@ -48,7 +48,7 @@ window.RoamindShare=(()=>{
    action('data-share-poster','image',isBook?'导出全册图片':isJourney?'导出行程图片':'分享图片',!isBook&&!isJourney)+
    (!isBook?action('data-share-link','message',url?'分享链接':'发送到游心'):'');
   const holoBtn=isBook&&pageCount>0?'<button type="button" class="rs-single-save" data-open-book-holo>制作本页纸卡</button>':'';
-  openSheet(label,'<section class="rs-share"><article class="rs-summary">'+thumb+'<div class="rs-summary-body"><h2>'+clean(value.title)+'</h2>'+(summary?'<p>'+clean(summary)+'</p>':'')+'</div></article><div class="rs-actions">'+actions+'</div><p class="rs-status" role="status" data-tone="info" aria-live="polite"></p><details class="rs-preview-details" open><summary><span>图片预览</span><small data-preview-badge>'+(isBook?(pageCount?'共 '+(pageCount+1)+' 张':'封面'):'正在排版')+'</small></summary><div class="rs-preview-nav" data-preview-nav hidden><button type="button" data-preview-step="-1" aria-label="上一张珍藏卡">‹</button><div class="rs-preview-tabs" data-preview-tabs role="tablist" aria-label="选择预览页"></div><button type="button" data-preview-step="1" aria-label="下一张珍藏卡">›</button></div><div data-poster-wrap><figure class="rs-image-preview"><p data-preview-status>正在生成图片…</p><img data-card-preview hidden alt="即将分享的珍藏卡图片"></figure>'+holoBtn+'<button type="button" class="rs-single-save" data-share-single hidden>'+icon('image')+'<span data-single-label>分享此图</span></button></div></details><details class="rs-help"><summary>'+icon('shield')+'分享说明</summary><p class="rs-note">'+(isBook?'HTML 文件含封面、书页和影音，保存后可用浏览器离线翻阅。在线阅读链接可撤回。':isJourney?'行程文件含日期、地点和每日安排，保存后可用浏览器打开。':'档期和费用请向服务方确认。')+'</p><p class="rs-note">已发出的文件和图片无法撤回。</p></details></section>',h=>{
+  openSheet(label,'<section class="rs-share"><article class="rs-summary">'+thumb+'<div class="rs-summary-body"><h2>'+clean(value.title)+'</h2>'+(summary?'<p>'+clean(summary)+'</p>':'')+'</div></article><div class="rs-actions">'+actions+'</div><p class="rs-status" role="status" data-tone="info" aria-live="polite"></p><details class="rs-preview-details" open><summary><span>图片预览</span><small data-preview-badge>'+(isBook?(pageCount?'共 '+(pageCount+1)+' 张':'封面'):'正在排版')+'</small></summary><div class="rs-preview-nav" data-preview-nav hidden><button type="button" data-preview-step="-1" aria-label="上一张图片">‹</button><div class="rs-preview-tabs" data-preview-tabs role="tablist" aria-label="选择预览页"></div><button type="button" data-preview-step="1" aria-label="下一张图片">›</button></div><div data-poster-wrap><figure class="rs-image-preview"><p data-preview-status>正在生成图片…</p><img data-card-preview hidden alt="分享图片预览"></figure>'+holoBtn+'<button type="button" class="rs-single-save" data-share-single hidden>'+icon('image')+'<span data-single-label>分享此图</span></button></div></details><details class="rs-help"><summary>'+icon('shield')+'分享说明</summary><p class="rs-note">'+(isBook?'HTML 文件含封面、书页和影音，保存后可用浏览器离线翻阅。在线阅读链接可撤回。':isJourney?'行程文件含日期、地点和每日安排，保存后可用浏览器打开。':'档期和费用请向服务方确认。')+'</p><p class="rs-note">已发出的文件和图片无法撤回。</p></details></section>',h=>{
    const section=h.querySelector('.rs-share'),status=section.querySelector('.rs-status'),controller=new AbortController(),urls=[];
    const alive=()=>!controller.signal.aborted&&section.isConnected&&section.closest('dialog')?.open&&!section.closest('dialog').dataset.closing;let busy=false;
    const observer=new MutationObserver(()=>{if(!section.isConnected)dispose()});observer.observe(document.body,{childList:true,subtree:true});
@@ -89,7 +89,7 @@ window.RoamindShare=(()=>{
     if(cache.has(activeCard)){
      image.src=cache.get(activeCard);image.hidden=false;if(hint)hint.hidden=true;return;
     }
-    if(hint){hint.hidden=false;hint.textContent='正在绘制'+(cardItems[activeCard]?.label||'珍藏卡')+'预览…';}
+    if(hint){hint.hidden=false;hint.textContent='正在生成'+(cardItems[activeCard]?.label||'珍藏卡')+'预览…';}
     try{
      const cardBlob=RoamindShareCards.renderAt?await RoamindShareCards.renderAt(value,kind,activeCard,{signal:controller.signal}):await poster(value,kind,{signal:controller.signal});
      if(!alive()||epoch!==renderEpoch)return;
@@ -97,7 +97,7 @@ window.RoamindShare=(()=>{
      cache.set(activeCard,objUrl);blobCache.set(activeCard,cardBlob);
      image.src=objUrl;image.hidden=false;if(hint)hint.hidden=true;
     }catch(error){
-     if(alive()&&epoch===renderEpoch&&hint){hint.hidden=false;hint.textContent='预览暂未生成，可重试分享：'+error.message;}
+     if(alive()&&epoch===renderEpoch&&hint){hint.hidden=false;hint.textContent='预览生成失败，请重试。'+error.message;}
     }
    }
    section.querySelector('[data-open-book-holo]')?.addEventListener('click',()=>{
@@ -123,7 +123,7 @@ window.RoamindShare=(()=>{
      tabs.innerHTML=cardItems.map(item=>'<button type="button" role="tab" data-card-idx="'+item.cardIndex+'" aria-selected="'+(item.cardIndex===activeCard)+'">'+clean(item.label)+'</button>').join('');
      await showCard(activeCard);
     }catch(error){
-     if(alive()&&hint){hint.hidden=false;hint.textContent='预览暂未生成，可重试分享：'+error.message;}
+     if(alive()&&hint){hint.hidden=false;hint.textContent='预览生成失败，请重试。'+error.message;}
     }
    })();
   },{back:back?()=>{dispose();back()}:undefined,onClose:()=>dispose(),beforeClose:()=>dispose(),kind:'journey'});
@@ -134,10 +134,10 @@ window.RoamindShare=(()=>{
    if(u.hostname!=='share')throw Error('分享链接无效。');const data=TravelTransfer.readSnapshot(u.searchParams.get('data')),p=data.kind==='journey'?data.plan:data.item;
    const digest=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value)))).map(n=>n.toString(16).padStart(2,'0')).join('');
    const importHash=data.kind==='journey'?await digest(JSON.stringify(data)):'',resumeId=data.kind==='journey'?'snapshot:'+await digest(url):'';
-   presentIncoming(()=>openSheet('朋友分享给你','<section class="rs-share"><small class="rs-note">'+clean(data.kind==='journey'?'可复制到自己的待出发行程':'分享时的项目快照 · 当前供给需核实')+'</small><h2>'+clean(p.title)+'</h2><p>'+clean(data.kind==='journey'?p.destinations.join(' → '):p.summary||p.place)+'</p>'+(data.kind==='journey'?'<p>'+p.itinerary.days.length+' 天 · '+p.itinerary.entries.length+' 项安排</p>':'')+'<button class="ra-primary" data-receive>'+clean(data.kind==='journey'?'保存为我的待出发行程':'查看当前项目')+'</button><p role="status" data-tone="pending"></p></section>',h=>{
+   presentIncoming(()=>openSheet('朋友分享给你','<section class="rs-share"><small class="rs-note">'+clean(data.kind==='journey'?'可复制到自己的待出发行程':'分享时的项目信息，请向服务方确认档期')+'</small><h2>'+clean(p.title)+'</h2><p>'+clean(data.kind==='journey'?p.destinations.join(' → '):p.summary||p.place)+'</p>'+(data.kind==='journey'?'<p>'+p.itinerary.days.length+' 天 · '+p.itinerary.entries.length+' 项安排</p>':'')+'<button class="ra-primary" data-receive>'+clean(data.kind==='journey'?'保存为我的待出发行程':'查看当前项目')+'</button><p role="status" data-tone="pending"></p></section>',h=>{
     let saved=null;h.querySelector('button').onclick=()=>{
      if(data.kind==='journey'&&window.RoamindAccount&&!RoamindAccount.authenticated){try{window.RoamindVisitor?.rememberIncoming(resumeId,url)}catch{}requireSignedIn(null,{v:1,action:'copy-shared-plan',id:resumeId});return;}
-     try{if(data.kind==='journey'){saved||=JourneyBooks.create({...p,kind:'plan',sourcePlan:'shared:'+importHash});if(!saved)throw Error('本机保存失败，请检查剩余空间。');feedback(h.querySelector('[role=status]'),'已保存为待出发行程。','success');h.querySelector('button').textContent='查看我的行程';h.querySelector('button').onclick=()=>{closeSheet();enterPlan(saved.id)}}else if(data.kind==='service'){if(!CommerceService.openItem(p.id))throw Error('当前目录没有这项服务，快照仅供参考。')}else CommerceTours.openItem(p.id)}catch(e){feedback(h.querySelector('[role=status]'),e.message,'error')}
+     try{if(data.kind==='journey'){saved||=JourneyBooks.create({...p,kind:'plan',sourcePlan:'shared:'+importHash});if(!saved)throw Error('本机保存失败，请检查剩余空间。');feedback(h.querySelector('[role=status]'),'已保存为待出发行程。','success');h.querySelector('button').textContent='查看我的行程';h.querySelector('button').onclick=()=>{closeSheet();enterPlan(saved.id)}}else if(data.kind==='service'){if(!CommerceService.openItem(p.id))throw Error('这项服务已下架。')}else CommerceTours.openItem(p.id)}catch(e){feedback(h.querySelector('[role=status]'),e.message,'error')}
     };
    }));
   }catch(e){presentIncoming(()=>openSheet('朋友分享','<section class="client-form"><h3>暂时无法打开分享</h3><p>'+clean(e.message)+'</p><p>可以继续浏览示例，或请朋友重新发送。</p></section>'))}
@@ -166,16 +166,26 @@ window.RoamindShare=(()=>{
   if(items.length>30)throw Error('一张报价单最多包含 30 项，请分单导出。');
   await document.fonts.ready;
   const mark=new Image();mark.src=mediaArt['brand-mark'];await mark.decode();
-  const W=960,H=Math.max(1140,900+items.length*106);
-  const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const W=960,m=44,pw=W-m*2,bw=pw-96;
+  const cv=document.createElement('canvas');cv.width=W;
   const ctx=cv.getContext('2d');
+  const prices=RoamindShareCards.printPrice;
+  const hero=[prices.parts(spec.total),prices.parts(spec.perPerson)];
+  const columnW=(bw-44)/2,stacked=prices.fit(ctx,hero,42,columnW-48)<34;
+  const heroSize=prices.fit(ctx,hero,42,stacked?bw-320:columnW-48);
+  const H=Math.max(1140,900+items.length*106)+(stacked?18:0);cv.height=H;
+  const rows=items.map(item=>prices.parts(item.price));
+  if(rows.some(row=>row.digits?.includes('.')))for(const row of rows)if(row.digits&&!row.digits.includes('.'))row.digits+='.00';
+  const rowSize=prices.fit(ctx,rows,27,bw*.56);
+  const metrics=rows.map(row=>prices.metrics(ctx,row,rowSize));
+  const unitW=Math.max(0,...metrics.map(v=>v.tail)),priceW=Math.max(0,...metrics.map(v=>v.prefix+v.digits))+unitW;
   // Deep forest outer mat
   const mat=ctx.createLinearGradient(0,0,W,H);
   mat.addColorStop(0,'#1b3228');mat.addColorStop(1,'#102019');
   ctx.fillStyle=mat;ctx.fillRect(0,0,W,H);
 
   // Cotton rag paper sheet
-  const m=44,pw=W-m*2,ph=H-m*2;
+  const ph=H-m*2;
   ctx.save();
   ctx.shadowColor='rgba(4,12,8,0.52)';ctx.shadowBlur=32;ctx.shadowOffsetY=14;
   const paper=ctx.createLinearGradient(m,m,W-m,H-m);
@@ -204,67 +214,59 @@ window.RoamindShare=(()=>{
   const lx=m+48;
   ctx.fillStyle='#e8cb99';ctx.font='600 18px Georgia,"Source Han Serif SC",serif';
   ctx.drawImage(mark,lx,m+28,50,50);
-  ctx.fillText('ROAMIND · 游心档期与人均报价单',lx+64,m+60);
+  ctx.fillText('游心 ROAMIND · 报价单',lx+64,m+60);
   ctx.fillStyle='#fdf3de';ctx.font='700 38px "Source Han Serif SC","Songti SC",serif';
-  ctx.fillText(fitQuoteText(ctx,String(spec.title||'游心行程报价单'),pw-96),lx,m+114);
+  ctx.fillText(fitQuoteText(ctx,String(spec.title||'报价单'),pw-96),lx,m+114);
 
-  // Crimson sculpted stamp seal on top right of cotton body
+  // Quote status shares the metadata baseline.
   ctx.save();
-  ctx.translate(W-m-164,m+headH+46);ctx.rotate(-0.07);
-  ctx.strokeStyle='#9b3328';ctx.lineWidth=3;ctx.strokeRect(0,0,118,48);
-  ctx.strokeStyle='rgba(155,51,40,0.45)';ctx.lineWidth=1;ctx.strokeRect(4,4,110,40);
-  ctx.fillStyle='#9b3328';ctx.font='700 22px "Source Han Serif SC","Songti SC",serif';
-  ctx.textAlign='center';ctx.fillText(fitQuoteText(ctx,spec.seal||'游心核验',103),59,32);
+  ctx.fillStyle='#5c5543';ctx.font='600 19px "Source Han Serif SC","Songti SC",serif';
+  ctx.textAlign='right';ctx.fillText(fitQuoteText(ctx,spec.seal||'参考报价',140),W-m-48,m+headH+66);
   ctx.restore();
 
   // Subtitle & metadata
   let y=m+headH+66;
   ctx.fillStyle='#7c6241';ctx.font='600 21px "Source Han Serif SC","Songti SC",serif';
-  ctx.fillText(fitQuoteText(ctx,String(spec.subtitle||'同游参考清单 · 核位前不扣款'),pw-245),lx,y);
+  ctx.fillText(fitQuoteText(ctx,String(spec.subtitle||'预订清单'),pw-245),lx,y);
   y+=46;
 
-  // Per-person hero split box (the WeChat group decision driver!)
-  const boxH=194,bx=lx,bw=pw-96;
+  const boxH=stacked?212:194,bx=lx;
   ctx.fillStyle='rgba(33,57,47,0.08)';
   ctx.beginPath();ctx.roundRect(bx,y,bw,boxH,14);ctx.fill();
   ctx.strokeStyle='rgba(146,120,82,0.46)';ctx.lineWidth=1.5;
   ctx.setLineDash([7,6]);ctx.beginPath();ctx.roundRect(bx,y,bw,boxH,14);ctx.stroke();ctx.setLineDash([]);
 
-  ctx.fillStyle='#5c5543';ctx.font='600 20px "Source Han Serif SC","Songti SC",serif';
-  ctx.fillText('参考合计',bx+30,y+46);
-  ctx.fillStyle='#8c4527';ctx.font='700 44px Georgia,"Source Han Serif SC",serif';
-  ctx.fillText(String(spec.total||'¥0'),bx+30,y+106,bw-370);
+  const labels=['参考合计','人均（'+Math.max(1,Number(spec.people)||2)+' 人）'];
+  const tails=hero.map(row=>prices.metrics(ctx,row,heroSize).tail);
+  for(const [i,price] of hero.entries()){
+   const left=bx+16+(stacked?0:i*(columnW+12)),top=y+16+(stacked?i*72:0),width=stacked?bw-32:columnW;
+   if(i){ctx.fillStyle='#21392f';ctx.beginPath();ctx.roundRect(left,top,width,stacked?66:108,10);ctx.fill()}
+   ctx.fillStyle=i?'#e5c998':'#5c5543';ctx.font='600 20px "Source Han Serif SC","Songti SC",serif';
+   ctx.fillText(labels[i],left+20,top+(stacked?42:32));
+   ctx.fillStyle=i?'#fff4db':'#8c4527';
+   prices.draw(ctx,price,heroSize,left+width-20-(stacked?Math.max(...tails):tails[i]),top+(stacked?44:84));
+  }
 
-  // Right side: Per-person pill highlight (kept cleanly above the full-width dateNote!)
-  const pillW=296,pillH=104,px=bx+bw-pillW-24,py=y+22;
-  ctx.fillStyle='#21392f';ctx.beginPath();ctx.roundRect(px,py,pillW,pillH,12);ctx.fill();
-  ctx.fillStyle='#e5c998';ctx.font='600 18px "Source Han Serif SC","Songti SC",serif';
-  ctx.fillText('按 '+Math.max(1,Number(spec.people||2))+' 人折算人均',px+24,py+38);
-  ctx.fillStyle='#fff4db';ctx.font='700 35px Georgia,"Source Han Serif SC",serif';
-  ctx.fillText(String(spec.perPerson||'—'),px+24,py+84,pillW-48);
-
-  // Full-width bottom date/status bar inside box — zero collision with right pill!
   ctx.strokeStyle='rgba(146,120,82,0.28)';ctx.lineWidth=1;
-  ctx.beginPath();ctx.moveTo(bx+26,y+144);ctx.lineTo(bx+bw-26,y+144);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(bx+26,y+boxH-50);ctx.lineTo(bx+bw-26,y+boxH-50);ctx.stroke();
   ctx.fillStyle='#4f5d50';ctx.font='500 18px "Source Han Serif SC","Songti SC",serif';
-  ctx.fillText(fitQuoteText(ctx,String(spec.dateNote||'档期以旅行社/行家最终核对为准'),bw-60),bx+30,y+175);
+  ctx.fillText(fitQuoteText(ctx,String(spec.dateNote||'档期由服务方确认'),bw-60),bx+30,y+boxH-19);
 
   y+=boxH+38;
   // Section divider
   ctx.fillStyle='#20352b';ctx.font='700 22px "Source Han Serif SC","Songti SC",serif';
-  ctx.fillText('清单明细（共 '+items.length+' 项）',lx,y);
+  ctx.fillText('报价明细（'+items.length+' 项）',lx,y);
   y+=20;
   ctx.strokeStyle='rgba(146,120,82,0.4)';ctx.lineWidth=1.5;
   ctx.beginPath();ctx.moveTo(lx,y);ctx.lineTo(W-m-48,y);ctx.stroke();
   y+=16;
 
-  for(const item of items){
+  for(const [index,item] of items.entries()){
    ctx.fillStyle='#1f342b';ctx.font='600 24px "Source Han Serif SC","Songti SC",serif';
-   ctx.fillText(fitQuoteText(ctx,String(item.title||'旅行项目'),bw-248),lx,y+32);
+   ctx.fillText(fitQuoteText(ctx,String(item.title||'旅行项目'),bw-priceW-28),lx,y+32);
    ctx.fillStyle='#685d49';ctx.font='500 19px "Source Han Serif SC","Songti SC",serif';
    ctx.fillText(fitQuoteText(ctx,String(item.meta||''),bw-32),lx,y+66);
-   ctx.save();ctx.textAlign='right';ctx.fillStyle='#8c4527';ctx.font='700 25px Georgia,"Source Han Serif SC",serif';
-   ctx.fillText(String(item.price||'待报价'),W-m-48,y+44,220);ctx.restore();
+   ctx.fillStyle='#8c4527';prices.draw(ctx,rows[index],rowSize,W-m-48-unitW,y+32);
    y+=94;
    ctx.strokeStyle='rgba(146,120,82,0.22)';ctx.lineWidth=1;
    ctx.beginPath();ctx.moveTo(lx,y);ctx.lineTo(W-m-48,y);ctx.stroke();
@@ -274,24 +276,24 @@ window.RoamindShare=(()=>{
   // Contract & assurance notes
   y=Math.max(y+22,H-m-170);
   ctx.fillStyle='#4a5343';ctx.font='500 19px "Source Han Serif SC","Songti SC",serif';
-  const noteLines=wrapText(ctx,spec.note||'纯玩无购物 · 费用口径透明 · 本单为同行参考报价，确认档期前不扣款、不占真实名额。',bw,3);
+  const noteLines=wrapText(ctx,spec.note||'报价仅供参考，尚未确认预订或收款。',bw,3);
   noteLines.forEach((line,i)=>ctx.fillText(line,lx,y+i*31));
 
   // Bottom brand footer
   ctx.strokeStyle='rgba(146,120,82,0.34)';ctx.lineWidth=1;
   ctx.beginPath();ctx.moveTo(lx,H-m-68);ctx.lineTo(W-m-48,H-m-68);ctx.stroke();
   ctx.fillStyle='#78684e';ctx.font='600 17px Georgia,"Source Han Serif SC",serif';
-  ctx.fillText('游心 ROAMIND · 旅途手账与精选在地行家',lx,H-m-34);
+  ctx.fillText('游心 ROAMIND',lx,H-m-34);
   ctx.save();ctx.textAlign='right';
   ctx.fillText(fitQuoteText(ctx,String(spec.code||new Date().toISOString().slice(0,10)),bw-350),W-m-48,H-m-34);
   ctx.restore();
 
-  const blob=await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(Error('棉纸报价图生成失败')),'image/png'));
+  const blob=await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(Error('报价单生成失败')),'image/png'));
   return {blob,dataUrl:cv.toDataURL('image/png')};
  }
  async function exportQuotePNG(spec={}){
   const {blob,dataUrl}=await renderQuotePNG(spec);
-  await exportFiles([{blob,filename:filename('游心棉纸报价单-'+(spec.title||'行程'))+'.png'}],{mode:'share',title:(spec.title||'游心')+' · 棉纸档期报价单'});
+  await exportFiles([{blob,filename:filename('报价单-'+(spec.title||'行程'))+'.png'}],{mode:'share',title:(spec.title||'行程')+' · 报价单'});
   return {blob,dataUrl};
  }
  window.addEventListener('roamind:incoming',e=>receive(e.detail.url));

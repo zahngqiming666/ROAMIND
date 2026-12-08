@@ -25,7 +25,7 @@ window.LiteTasks = (() => {
   ];
   function mount(host,html){host.innerHTML='<section class="lt-view">'+html+'</section>';return host.firstElementChild}
   function scopeName(c){return c.trip==='all'?'全部行程':trips[c.trip]+'行程'}
-  function fact(label,value){return '<div><dt>'+safe(label)+'</dt><dd>'+safe(value)+'</dd></div>'}
+  function fact(label,value){return '<div><dt>'+safe(label)+'</dt><dd>'+RoamindUI.moneyTextHtml(value)+'</dd></div>'}
   function btn(text,attr=''){return '<button class="mk-primary" '+attr+'>'+safe(text)+'</button>'}
   function stamp(text){return '<span class="mk-stamp">'+safe(text)+'</span>'}
   function thumb(c,t,cl=''){return '<img class="'+cl+'" src="'+safe(c.art[t.image]||c.art.shaxi)+'" alt="">'}
@@ -44,7 +44,7 @@ window.LiteTasks = (() => {
         thumb(c,t,'mk-service-photo')+'<span><small>服务地点</small><b>'+safe(meeting||region)+'</b><span>'+safe(region)+'</span></span></span>'+
         '<span class="mk-cardtext"><span class="mk-kicker">'+safe(t.kind)+'</span><strong>'+safe(t.title)+'</strong><span class="mk-service-desc">'+safe(t.summary)+'</span></span></button>';
     }
-    const price=isTour?'<strong class="mk-cost">¥'+t.yuan+'<small> / 人</small></strong>':'<span class="mk-more">查看服务 ›</span>';
+    const price=isTour?'<strong class="mk-cost">'+RoamindUI.moneyHtml(t.yuan,'/ 人')+'</strong>':'<span class="mk-more">查看服务 ›</span>';
     return '<button class="mk-offer '+(i===0?'featured':'compact')+'" '+attr+'="'+i+'" aria-label="查看'+safe(t.title)+'">'+
       thumb(c,t,'mk-cover')+'<span class="mk-cardtext"><span class="mk-kicker">'+trips[t.trip]+'<i>·</i>'+safe(t.kind)+'</span><strong>'+safe(t.title)+'</strong>'+
       '<span class="mk-endline"><span>'+safe(isTour?t.length+' · '+t.times[0][0]+' 集合':t.place.split(' · ').pop())+'</span>'+price+'</span></span></button>';
@@ -52,21 +52,21 @@ window.LiteTasks = (() => {
   function browse(c,isTour){
     if(c.tab==='mine')return saved(c,isTour);
     const list=(isTour?tours:services).filter(t=>selection(t.trip,c));
-    const root=mount(c.host,'<div class="mk-market">'+heading(isTour?'跟团':'游心服务',scopeName(c))+'<div class="mk-offers">'+list.map((t,i)=>row(c,t,i,isTour)).join('')+'</div></div>');
-    c.markScreen?.(prefix(isTour)+'01',isTour?'跟团':'游心服务');
+    const root=mount(c.host,'<div class="mk-market">'+heading(isTour?'精选路线':'在地行家',scopeName(c))+'<div class="mk-offers">'+list.map((t,i)=>row(c,t,i,isTour)).join('')+'</div></div>');
+    c.markScreen?.(prefix(isTour)+'01',isTour?'精选路线':'在地行家');
     root.onclick=e=>{const b=e.target.closest(isTour?'[data-tour]':'[data-service]');if(b)detail(c,list[Number(isTour?b.dataset.tour:b.dataset.service)],isTour)};
   }
   function detail(c,t,isTour){
     const track=isTour?'<h3>沿途安排</h3><ol class="mk-track">'+t.times.map(([at,place])=>'<li><time>'+at+'</time>'+safe(place)+'</li>').join('')+'</ol>':
-      '<h3>可以怎样帮你</h3><p>'+safe(t.includes)+'</p>';
+      '<h3>服务内容</h3><p>'+safe(t.includes)+'</p>';
     const key=isTour?'集合地点':'服务地点';
     const top=thumb(c,t,'mk-cover mk-detail-photo')+'<div class="mk-detail-meta">'+stamp(trips[t.trip])+'<span>'+safe(t.kind)+(isTour?' · '+safe(t.length):'')+'</span></div>';
-    const call=isTour?'<div class="mk-terms"><small>示例团费</small><strong>¥'+t.yuan+'<small> / 人</small></strong></div>':'';
+    const call=isTour?'<div class="mk-terms"><small>示例团费</small><strong>'+RoamindUI.moneyHtml(t.yuan,'/ 人')+'</strong></div>':'';
     show(c,prefix(isTour)+'02',t.title,top+'<p>'+safe(t.summary)+'</p><dl class="mk-facts">'+fact(key,t.place)+
       (isTour?fact('可选班期',dates().map(formatDate).join('、')):'')+'</dl>'+track+
-      '<div class="mk-foot">'+call+btn(isTour?'选班期和人数':'填写需求','type="button" data-forward')+'</div>',host=>{
+      '<div class="mk-foot">'+call+btn(isTour?'选择日期与人数':'填写需求','type="button" data-forward')+'</div>',host=>{
         host.querySelector('[data-forward]').onclick=()=>isTour?book(c,t):request(c,t);
-      },()=>{c.closeSheet();c.markScreen?.(prefix(isTour)+'01',isTour?'跟团':'游心服务')},t.title,t.trip);
+      },()=>{c.closeSheet();c.markScreen?.(prefix(isTour)+'01',isTour?'精选路线':'在地行家')},t.title,t.trip);
   }
   function draft(c,key,defaults){
     return c.store.taskDrafts[key]??={...defaults,id:identifier()};
@@ -79,10 +79,10 @@ window.LiteTasks = (() => {
     const field='<fieldset class="mk-dates"><legend>出发班期</legend>'+choices.map(k=>'<label><input type="radio" name="date" value="'+k+'" '+(k===d.date?'checked':'')+'><span>'+formatDate(k)+'<small>周六</small></span></label>').join('')+'</fieldset>';
     show(c,'T03','确认报名',summary(c,t)+'<form class="mk-form">'+field+
       '<label for="mk-guests" class="mk-label">同行人数<select name="count" id="mk-guests">'+[1,2,3,4,5,6].map(n=>'<option value="'+n+'" '+(n===count?'selected':'')+'>'+n+' 人</option>').join('')+'</select></label>'+
-      '<dl class="mk-facts">'+fact('集合',t.place)+'<div><dt>示例合计</dt><dd data-total>¥'+t.yuan*count+'</dd></div></dl><small class="mk-notice">'+note(true)+'</small>'+
+      '<dl class="mk-facts">'+fact('集合',t.place)+'<div><dt>示例合计</dt><dd data-total>'+RoamindUI.moneyHtml(t.yuan*count)+'</dd></div></dl><small class="mk-notice">'+note(true)+'</small>'+
       btn('确认登记','type="submit"')+'</form>',host=>{
        const f=host.querySelector('form');
-       f.onchange=()=>{d.date=f.elements.date.value;d.count=f.elements.count.value;f.querySelector('[data-total]').textContent='¥'+Number(d.count)*t.yuan;c.save()};
+       f.onchange=()=>{d.date=f.elements.date.value;d.count=f.elements.count.value;f.querySelector('[data-total]').innerHTML=RoamindUI.moneyHtml(Number(d.count)*t.yuan);c.save()};
        f.onsubmit=e=>{e.preventDefault();if(!f.reportValidity())return;const n=Number(f.elements.count.value),v=f.elements.date.value;if(!choices.includes(v)||!Number.isInteger(n)||n<1||n>6)return;
           commit(c,key,{id:d.id,title:t.title,date:v,count:n,total:t.yuan*n,trip:t.trip,place:t.place},true,f)};
       },()=>detail(c,t,true),t.title,t.trip);
@@ -92,7 +92,7 @@ window.LiteTasks = (() => {
     const fields='<label class="mk-label">需要的帮助<textarea required rows="3" name="notes" maxlength="300" placeholder="'+safe(t.hint)+'">'+safe(d.notes)+'</textarea></label>'+
       '<label class="mk-label">会合地点<input required name="place" maxlength="60" value="'+safe(d.place)+'"></label>'+
       '<label class="mk-label"><span>希望日期 <small>可稍后商量</small></span><input type="date" name="date" min="'+day(new Date())+'" value="'+safe(d.date)+'"></label>';
-    show(c,'S03','填写服务需求',summary(c,t)+'<form class="mk-form">'+fields+'<small class="mk-notice">'+note(false)+'</small>'+btn('保存这份需求','type="submit"')+'</form>',host=>{
+    show(c,'S03','填写服务需求',summary(c,t)+'<form class="mk-form">'+fields+'<small class="mk-notice">'+note(false)+'</small>'+btn('保存需求','type="submit"')+'</form>',host=>{
       const f=host.querySelector('form'), sync=()=>{for(const k of ['notes','place','date'])d[k]=f.elements[k].value;c.save()};
       f.oninput=e=>{e.target.setCustomValidity?.('');sync()};f.onchange=sync;
       f.onsubmit=e=>{e.preventDefault();for(const k of ['notes','place']){if(!f.elements[k].value.trim()){f.elements[k].setCustomValidity('请补充'+(k==='notes'?'需要的帮助':'会合地点'));f.elements[k].reportValidity();return}}if(!f.reportValidity())return;
@@ -103,7 +103,7 @@ window.LiteTasks = (() => {
     const submit=f.querySelector('[type=submit]');if(submit.disabled)return;
     submit.disabled=true;const source=isTour?c.store.bookings:c.store.requests,d=c.store.taskDrafts[k],existing=source.find(x=>x.id===entry.id);
     if(!existing)source.unshift(entry);delete c.store.taskDrafts[k];
-    if(c.save()===false){if(!existing)source.splice(source.indexOf(entry),1);c.store.taskDrafts[k]=d;submit.disabled=false;c.toast('本机没有保存成功，填写的内容仍在。');return}
+    if(c.save()===false){if(!existing)source.splice(source.indexOf(entry),1);c.store.taskDrafts[k]=d;submit.disabled=false;c.toast('保存失败，已保留当前输入。');return}
     receipt(c,existing||entry,isTour);
   }
   function receipt(c,x,isTour){
@@ -116,7 +116,7 @@ window.LiteTasks = (() => {
     const name=isTour?'我的报名':'我的需求',list=(isTour?c.store.bookings:c.store.requests).filter(x=>selection(x.trip,c)),id=prefix(isTour)+'05';
     c.markScreen?.(id,name);
     const items=list.map((x,i)=>'<button data-saved="'+i+'" class="mk-saved"><small>'+safe(trips[x.trip])+' · '+safe(formatDate(x.date))+'</small><strong>'+safe(x.title)+'</strong><span>本机'+(isTour?'已登记':'已保存')+'　›</span></button>').join('');
-    const root=mount(c.host,'<div class="mk-market">'+heading(name,scopeName(c))+(items||'<div class="mk-empty"><b>还没有'+(isTour?'报名':'需求')+'</b><p>这趟行程的'+(isTour?'报名回执':'服务需求')+'会放在这里。</p>'+btn(isTour?'找跟团':'找服务','type="button" data-browse')+'</div>')+'</div>');
+    const root=mount(c.host,'<div class="mk-market">'+heading(name,scopeName(c))+(items||'<div class="mk-empty"><b>还没有'+(isTour?'报名':'需求')+'</b><p>当前行程的'+(isTour?'报名回执':'服务需求')+'将在这里显示。</p>'+btn(isTour?'浏览路线':'浏览服务','type="button" data-browse')+'</div>')+'</div>');
     root.onclick=e=>{if(e.target.closest('[data-browse]'))return c.setTab('browse');const b=e.target.closest('[data-saved]');if(!b)return;
       const x=list[Number(b.dataset.saved)], t=tours.find(t=>t.trip===x.trip);
       const data=isTour?fact('出发班期',formatDate(x.date))+fact('人数与合计',x.count+' 人 · ¥'+x.total)+fact('集合',x.place||t?.place||'待核对'):
@@ -136,8 +136,8 @@ window.LiteTasks = (() => {
   }
   function ask(c) {
     const st=c.store.taskSearch[c.trip]??={draft:'',submitted:''};
-    const root=mount(c.host,'<h2>问游心</h2><form class="lt-ask"><label for="lt-query">在本机片刻里查找</label>'+
-      '<div><input id="lt-query" type="search" name="query" maxlength="100" required value="'+safe(st.draft)+'" placeholder="输入地点、片刻名称或录音"><button type="submit">查找</button></div></form>'+
+    const root=mount(c.host,'<form class="lt-ask"><label for="lt-query">搜索本机片刻</label>'+
+      '<div><input id="lt-query" type="search" name="query" maxlength="100" required value="'+safe(st.draft)+'" placeholder="输入地点、片刻标题或类型"><button type="submit">查找</button></div></form>'+
       '<div class="lt-prompts">'+['找一段录音','沙溪','最近的影像'].map(q=>'<button type="button" data-prompt="'+q+'">'+q+'</button>').join('')+'</div><div data-results></div>');
     const f=root.querySelector('form'),input=f.elements.query,target=root.querySelector('[data-results]');
     function results(){
@@ -146,9 +146,9 @@ window.LiteTasks = (() => {
       target.innerHTML='<p class="lt-count" role="status">'+safe(st.submitted)+' · '+list.length+' 条片刻</p>'+
         (list.length?'<div class="lt-ledger">'+list.map(m=>'<button type="button" data-moment="'+safe(m.id)+'" class="lt-line"><span><b>'+
         safe(m.title||m.body||types[m.type]||'片刻')+'</b><small>'+safe([m.place||trips[m.trip],types[m.type]].filter(Boolean).join(' · '))+
-        '</small></span><span aria-hidden="true">›</span></button>').join('')+'</div>':'<p class="lt-empty">没有匹配的片刻。试试地点或记录里的原词。</p>');
+        '</small></span><span aria-hidden="true">›</span></button>').join('')+'</div>':'<p class="lt-empty">没有找到片刻。请换个地点或关键词。</p>');
     }
-    function run(){const q=input.value.trim();if(!q){input.setCustomValidity('请先写下搜索词');input.reportValidity();return;}
+    function run(){const q=input.value.trim();if(!q){input.setCustomValidity('请输入关键词');input.reportValidity();return;}
       st.draft=q;st.submitted=q;c.save();results();}
     f.onsubmit=e=>{e.preventDefault();run();};
     input.oninput=()=>{input.setCustomValidity('');st.draft=input.value;c.save();};

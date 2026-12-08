@@ -101,8 +101,8 @@ window.JourneyShare=(()=>{
   const desc=[plan.destinations.join(' → '),book.pages.length+' 页旅行手账'].filter(Boolean).join(' · ');
   const wechat=/MicroMessenger/i.test(navigator.userAgent),info={title:book.title,desc,link:link.href,imgUrl:cover.href};
   const local=['127.0.0.1','localhost','[::1]'].includes(link.hostname);
-  host.innerHTML='<p class="jsv-ready">'+(local?'本机审稿链接已生成，可预览朋友的阅读与复制过程。':'分享链接已生成，朋友点开即可翻阅。')+'</p><div class="jsv-link-actions"><button type="button" data-trip-copy-link>复制链接</button>'+
-    (!wechat&&navigator.share?'<button type="button" data-trip-system-share>系统分享</button>':'')+'</div><input type="text" class="jsv-link-field" aria-label="分享链接" readonly hidden><a data-trip-preview-link href="'+clean(link.href)+'">预览朋友看到的手账 ↗</a><small role="status" aria-live="polite"></small>';
+  host.innerHTML='<p class="jsv-ready">'+(local?'本机预览链接已生成。':'分享链接已生成。')+'</p><div class="jsv-link-actions"><button type="button" data-trip-copy-link>复制链接</button>'+
+    (!wechat&&navigator.share?'<button type="button" data-trip-system-share>系统分享</button>':'')+'</div><input type="text" class="jsv-link-field" aria-label="分享链接" readonly hidden><a data-trip-preview-link href="'+clean(link.href)+'">预览分享内容</a><small role="status" aria-live="polite"></small>';
   const status=host.querySelector('[role=status]'),field=host.querySelector('input');
   host.querySelector('[data-trip-copy-link]').onclick=()=>copyLink(link.href,field,status);
   const system=host.querySelector('[data-trip-system-share]');
@@ -113,7 +113,7 @@ window.JourneyShare=(()=>{
   const book=JourneyBooks.get(id);if(!book)return;
   const plan=planOf(book);
   sheet('行程与分享','<div class="jsv-edition"><canvas role="img" aria-label="手账封面"></canvas><div><small>旅行手账</small><h2>'+clean(book.title)+'</h2><span>'+clean([book.startDate&&book.startDate+' 出发',book.pages.length+' 页'].filter(Boolean).join(' · '))+'</span></div></div>'+
-   '<div class="jsv-send"><button type="button" data-trip-publish>生成分享链接</button><p>持有链接的人可以阅读本册 '+book.pages.length+' 页及页内影音，复制路线与在地服务。</p><small role="status" aria-live="polite"></small></div>'+listMarkup(plan,true),h=>{
+   '<div class="jsv-send"><button type="button" data-trip-publish>生成分享链接</button><p>打开链接的人可以阅读这 '+book.pages.length+' 页手账和影音，并复制行程安排。</p><small role="status" aria-live="polite"></small></div>'+listMarkup(plan,true),h=>{
    XYBook.drawCover(h.querySelector('canvas'),book,256);
    h.querySelectorAll('[data-trip-visit]').forEach(b=>b.onclick=()=>{const kind=b.dataset.tripVisit,ref=plan[kind][+b.dataset.index],mod=kind==='routes'?CommerceTours:CommerceService;
     if(!mod.openItem?.(ref.id,()=>show(id)))toast('当前目录已下架，原行程仍保留此项。')});

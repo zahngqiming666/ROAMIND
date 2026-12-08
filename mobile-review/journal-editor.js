@@ -8,7 +8,7 @@ var JournalEditor=(()=>{
  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const action=(key,label,cls='')=>'<button type="button" class="jr-button '+cls+'" data-jr="'+key+'">'+label+'</button>';
  const mainTools=[['words','文字'],['layout','风格'],['stamp','贴纸'],['material','素材']];
- const extraTools=[['move','移动'],['theme','纸胶带'],['draw','涂鸦'],['gen','生成器']];
+ const extraTools=[['move','移动'],['theme','纸胶带'],['draw','涂鸦'],['gen','自制贴纸']];
  const toolMarks={
   words:'<path d="M4 8V5h16v3M12 5v14m-4 0h8"/>',
   layout:'<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5"/>',
@@ -83,7 +83,7 @@ var JournalEditor=(()=>{
    try{const value={value:clone(o.read()),updatedAt:Date.now()};if(draft==='memory')memoryDrafts.set(o.key,value);else localStorage.setItem(o.key,JSON.stringify(value));return true}catch{return false}
   }
   if(draft&&o.key){
-   try{const saved=draft==='memory'?memoryDrafts.get(o.key):JSON.parse(localStorage.getItem(o.key));if(saved?.value&&typeof saved.value==='object'){o.write(clone(saved.value));tell(draft==='memory'?'已恢复本次会话中未保存的内容。':'已恢复上次未保存的草稿。','warning')}}catch{tell('上次草稿暂时无法读取，正式资料仍保留。','warning')}
+   try{const saved=draft==='memory'?memoryDrafts.get(o.key):JSON.parse(localStorage.getItem(o.key));if(saved?.value&&typeof saved.value==='object'){o.write(clone(saved.value));tell(draft==='memory'?'已恢复本次会话中未保存的内容。':'已恢复上次未保存的草稿。','warning')}}catch{tell('未能读取草稿，已显示上次保存的版本。','warning')}
   }
   function saved(){baseline=clone(o.read());granted=false;clearDraft()}
   function save(){
@@ -207,7 +207,7 @@ var JournalEditor=(()=>{
    const options=layers.map(layer=>layer.key+'|'+layer.label).join('\n');
    if(options!==layerOptions){
     layerOptions=options;
-    layerPicker.replaceChildren(new Option('选中页上的物件',''),...layers.map((layer,i)=>new Option((i+1)+' · '+layer.label,layer.key)).reverse());
+    layerPicker.replaceChildren(new Option('选择书页上的元素',''),...layers.map((layer,i)=>new Option((i+1)+' · '+layer.label,layer.key)).reverse());
    }
    layerPicker.value=selected;layerPicker.parentElement.hidden=layers.length<2||!selected&&!['move','stamp'].includes(tool);
    area.hidden=!f;if(!f)return;
@@ -224,7 +224,7 @@ var JournalEditor=(()=>{
    return '<div class="jr-inks">'+list.map(([color,label])=>'<button type="button" data-jr-ink="'+color+'" aria-pressed="'+(ink===color)+'" style="--jr-ink:'+color+'"><i style="background:'+color+'"></i>'+label+'</button>').join('')+'</div>';
   }
   function waxButtons(activeKey,attr){
-   return '<div class="jr-wax-presets" role="group" aria-label="选择固定火漆印模">'+Object.entries(JournalDesign.waxPresets||{}).map(([k,w])=>'<button type="button" '+attr+'="'+k+'" aria-pressed="'+(activeKey===k)+'"><i style="background:'+w.color+';box-shadow:inset 0 1px 0 '+w.rim+'"></i><span>'+w.name+'</span></button>').join('')+'</div>';
+   return '<div class="jr-wax-presets" role="group" aria-label="选择火漆图案">'+Object.entries(JournalDesign.waxPresets||{}).map(([k,w])=>'<button type="button" '+attr+'="'+k+'" aria-pressed="'+(activeKey===k)+'"><i style="background:'+w.color+';box-shadow:inset 0 1px 0 '+w.rim+'"></i><span>'+w.name+'</span></button>').join('')+'</div>';
   }
   function buildGenWidget(){
    if(genKind==='ticket'){
@@ -243,23 +243,23 @@ var JournalEditor=(()=>{
    if(prev)drawWidgetPreview(prev,buildGenWidget(),JournalStudio.palette(page));
   }
   function renderGenerator(){
-   const tabs='<div class="jr-gen-tabs" role="tablist" aria-label="手账小生成器">'+[['ticket','票根'],['stamp','印章'],['memo','便签']].map(([k,l])=>'<button type="button" role="tab" data-gen-tab="'+k+'" aria-selected="'+(genKind===k)+'">'+l+'</button>').join('')+'</div>';
+   const tabs='<div class="jr-gen-tabs" role="tablist" aria-label="自制贴纸">'+[['ticket','票根'],['stamp','印章'],['memo','便签']].map(([k,l])=>'<button type="button" role="tab" data-gen-tab="'+k+'" aria-selected="'+(genKind===k)+'">'+l+'</button>').join('')+'</div>';
    let body='';
    if(genKind==='ticket'){
     const g=genState.ticket;
-    body='<div class="jr-gen-variants">'+[['ticket','复古车票'],['boarding','复古登机牌']].map(([k,l])=>'<button type="button" data-gen-variant="'+k+'" aria-pressed="'+(g.type===k)+'">'+l+'</button>').join('')+'</div>'+
-     '<div class="jr-gen-fields"><label>出发地<input data-gen-field="from" maxlength="8" value="'+esc(g.from)+'" placeholder="大理"></label><label>目的地<input data-gen-field="to" maxlength="8" value="'+esc(g.to)+'" placeholder="丽江"></label><label class="jr-span-2">日期 / 班次 / 登机口<input data-gen-field="meta" maxlength="12" value="'+esc(g.meta)+'" placeholder="G218 · 06车 或 GATE 08"></label></div>';
+    body='<div class="jr-gen-variants">'+[['ticket','车票'],['boarding','登机牌']].map(([k,l])=>'<button type="button" data-gen-variant="'+k+'" aria-pressed="'+(g.type===k)+'">'+l+'</button>').join('')+'</div>'+
+     '<div class="jr-gen-fields"><label>出发地<input data-gen-field="from" maxlength="8" value="'+esc(g.from)+'" placeholder="大理"></label><label>目的地<input data-gen-field="to" maxlength="8" value="'+esc(g.to)+'" placeholder="丽江"></label><label class="jr-span-2">日期 / 班次 / 登机口<input data-gen-field="meta" maxlength="12" value="'+esc(g.meta)+'" placeholder="例如：G218 次"></label></div>';
    }else if(genKind==='stamp'){
     const g=genState.stamp;
     body='<div class="jr-gen-variants">'+[['badge','打卡圆贴'],['mark','车站邮戳'],['wax','火漆印章']].map(([k,l])=>'<button type="button" data-gen-variant="'+k+'" aria-pressed="'+(g.type===k)+'">'+l+'</button>').join('')+'</div>'+
-     (g.type==='wax'?waxButtons(g.preset||'you','data-gen-wax'):'<div class="jr-gen-fields"><label>地名 / 印字<input data-gen-field="label" maxlength="8" value="'+esc(g.label)+'" placeholder="苍山洱海"></label><label>副标 / 日期<input data-gen-field="sub" maxlength="12" value="'+esc(g.sub)+'" placeholder="ROAMIND POST"></label></div>');
+     (g.type==='wax'?waxButtons(g.preset||'you','data-gen-wax'):'<div class="jr-gen-fields"><label>印章文字<input data-gen-field="label" maxlength="8" value="'+esc(g.label)+'" placeholder="苍山洱海"></label><label>小字或日期<input data-gen-field="sub" maxlength="12" value="'+esc(g.sub)+'" placeholder="选填"></label></div>');
    }else{
     const g=genState.memo;
-    body='<div class="jr-gen-variants">'+[['memo','方格便利贴'],['smile','心情胶囊贴']].map(([k,l])=>'<button type="button" data-gen-variant="'+k+'" aria-pressed="'+(g.type===k)+'">'+l+'</button>').join('')+'</div>'+
+    body='<div class="jr-gen-variants">'+[['memo','方格便利贴'],['smile','心情贴纸']].map(([k,l])=>'<button type="button" data-gen-variant="'+k+'" aria-pressed="'+(g.type===k)+'">'+l+'</button>').join('')+'</div>'+
      '<div class="jr-gen-presets">'+MOOD_PRESETS.map(([t],i)=>'<button type="button" data-gen-preset="'+i+'">'+esc(t)+'</button>').join('')+'</div>'+
-     '<div class="jr-gen-fields"><label class="jr-span-2">'+(g.type==='smile'?'心情短语':'便签标题')+'<input data-gen-field="title" maxlength="12" value="'+esc(g.title)+'"></label>'+(g.type==='memo'?'<label class="jr-span-2">便签小字<input data-gen-field="body" maxlength="24" value="'+esc(g.body)+'"></label>':'')+'</div>';
+     '<div class="jr-gen-fields"><label class="jr-span-2">'+(g.type==='smile'?'心情短语':'便签标题')+'<input data-gen-field="title" maxlength="12" value="'+esc(g.title)+'"></label>'+(g.type==='memo'?'<label class="jr-span-2">便签正文<input data-gen-field="body" maxlength="24" value="'+esc(g.body)+'"></label>':'')+'</div>';
    }
-   return tabs+'<div class="jr-gen-card"><div class="jr-gen-preview-box"><canvas width="220" height="122" data-jr-gen-preview aria-label="实时生成的纸件预览"></canvas></div>'+body+'<button type="button" class="jr-gen-place" data-jr="placeGenerated">放到书页</button></div>';
+   return tabs+'<div class="jr-gen-card"><div class="jr-gen-preview-box"><canvas width="220" height="122" data-jr-gen-preview aria-label="贴纸预览"></canvas></div>'+body+'<button type="button" class="jr-gen-place" data-jr="placeGenerated">添加到书页</button></div>';
   }
   function setExtraTools(open){
    const toggle=host.querySelector('[data-jr=moreTools]');if(!toggle)return;
@@ -280,12 +280,12 @@ var JournalEditor=(()=>{
     settings.innerHTML='<label>标题<input name="jrTitle" maxlength="80" value="'+esc(page.title)+'" placeholder="填写标题"></label><label>书页文字<textarea name="jrText" rows="3" maxlength="12000" placeholder="填写正文">'+esc(page.text)+'</textarea></label><div class="jr-marginal-block"><label>页边旁注<input data-jr-marginal maxlength="120" value="'+esc(noteText)+'" placeholder="填写后，点书页放置"></label>'+inkButtons(PEN_INKS)+'</div>';
    }
    else if(tool==='material'){
-    settings.innerHTML='<div class="jr-scrap"><label class="jr-scrap-pick">贴入照片或票根<input type="file" accept="image/*" multiple data-jr-scrap></label>'+action('sampleScrap','贴便笺')+action('sampleSprig','贴压叶')+'</div><p class="jr-hint" data-tone="info">可拖入图片，再拖动、缩放或旋转。在「风格」中选择照片装裱。</p><div class="jr-material-list">'+page.materials.map(m=>'<button type="button" data-jr-material="'+esc(m.id)+'">'+esc(m.name||'贴入素材')+'</button>').join('')+'</div>';
+    settings.innerHTML='<div class="jr-scrap"><label class="jr-scrap-pick">贴入照片或票根<input type="file" accept="image/*" multiple data-jr-scrap></label>'+action('sampleScrap','贴便笺')+action('sampleSprig','贴压叶')+'</div><p class="jr-hint" data-tone="info">添加后可移动、缩放或旋转图片。</p><div class="jr-material-list">'+page.materials.map(m=>'<button type="button" data-jr-material="'+esc(m.id)+'">'+esc(m.name||'贴入素材')+'</button>').join('')+'</div>';
 
     if(!cover){
      const choices=[['inherit','随本页片刻'],['none','不放录音'],...(o.recordings||[]).map(m=>[m.id,m.title])];
      settings.innerHTML+='<label class="jr-audio-choice">书页录音<select data-jr-audio-track>'+choices.map(([id,title])=>'<option value="'+esc(id)+'">'+esc(title)+'</option>').join('')+'</select></label>';
-     if(!o.recordings?.length)settings.insertAdjacentHTML('beforeend','<p class="jr-hint">在「记录片刻 → 录音」中录制或导入声音，保存后即可在这里选用。</p>');
+     if(!o.recordings?.length)settings.insertAdjacentHTML('beforeend','<p class="jr-hint">先在片刻中保存录音，再到这里选择。</p>');
      settings.querySelector('[data-jr-audio-track]').value=page.audioMomentId===null?'none':page.audioMomentId||'inherit';
     }   }
    else if(tool==='layout'){
@@ -293,7 +293,7 @@ var JournalEditor=(()=>{
     const cuteLayouts=entries.filter(([,s])=>s.group==='cute');
     const travelLayouts=entries.filter(([,s])=>s.group!=='cute');
     const tile=([key,s])=>'<button type="button" data-jr-layout="'+key+'" aria-pressed="'+(page.layout===key)+'"><canvas width="96" height="120" data-jr-choice-proof="'+key+'" aria-hidden="true"></canvas><span>'+s.name+'</span></button>';
-    settings.innerHTML='<p class="jr-group-label">照片拼贴</p><div class="jr-choices jr-layout-choices" role="group" aria-label="可爱手账风格">'+cuteLayouts.map(tile).join('')+'</div><p class="jr-group-label">图文排版</p><div class="jr-choices jr-layout-choices" role="group" aria-label="清雅游记风格">'+travelLayouts.map(tile).join('')+'</div>';
+    settings.innerHTML='<p class="jr-group-label">照片拼贴</p><div class="jr-choices jr-layout-choices" role="group" aria-label="照片拼贴版式">'+cuteLayouts.map(tile).join('')+'</div><p class="jr-group-label">图文排版</p><div class="jr-choices jr-layout-choices" role="group" aria-label="图文版式">'+travelLayouts.map(tile).join('')+'</div>';
     const scene=FieldPaint.paperScene(book,page);
     const sceneOptions=Object.entries(FieldPaint.paperScenes);
     settings.insertAdjacentHTML('afterbegin','<p class="jr-group-label">本页纸景</p><div class="jr-paper-scenes" role="group" aria-label="本页纸景">'+sceneOptions.map(([key,item])=>'<button type="button" data-jr-paper-scene="'+key+'" aria-pressed="'+(scene===key)+'"><img src="'+esc(mediaArt[item.art])+'" alt=""><span>'+item.label+'</span></button>').join('')+'</div>');
@@ -302,7 +302,7 @@ var JournalEditor=(()=>{
    }
    else if(tool==='theme'){
     const activeTape=page.tape||JournalDesign.layouts[page.layout]?.tape||'cream';
-    settings.innerHTML='<p class="jr-group-label">和纸胶带花色</p><div class="jr-tape-row" role="group" aria-label="和纸胶带样式">'+Object.entries(JournalDesign.tapes||{}).map(([key,tp])=>'<button type="button" data-jr-tape="'+key+'" aria-pressed="'+(activeTape===key)+'"><i style="background:'+tp.swatch+';border-color:'+tp.accent+'"></i><span>'+tp.name+'</span></button>').join('')+'</div><p class="jr-group-label">纸面底色</p><div class="jr-theme-choices" role="group" aria-label="九种页面颜色">'+Object.entries(JournalDesign.pageThemes).map(([key,t])=>'<button type="button" data-jr-theme="'+key+'" aria-pressed="'+(page.colorTheme===key)+'"><i style="background:'+t.paper+';color:'+t.ink+';border-color:'+t.accent+'">字</i><span>'+t.name+'</span></button>').join('')+'</div>';
+    settings.innerHTML='<p class="jr-group-label">胶带花色</p><div class="jr-tape-row" role="group" aria-label="胶带花色">'+Object.entries(JournalDesign.tapes||{}).map(([key,tp])=>'<button type="button" data-jr-tape="'+key+'" aria-pressed="'+(activeTape===key)+'"><i style="background:'+tp.swatch+';border-color:'+tp.accent+'"></i><span>'+tp.name+'</span></button>').join('')+'</div><p class="jr-group-label">纸面底色</p><div class="jr-theme-choices" role="group" aria-label="九种页面颜色">'+Object.entries(JournalDesign.pageThemes).map(([key,t])=>'<button type="button" data-jr-theme="'+key+'" aria-pressed="'+(page.colorTheme===key)+'"><i style="background:'+t.paper+';color:'+t.ink+';border-color:'+t.accent+'">字</i><span>'+t.name+'</span></button>').join('')+'</div>';
 
    }
    else if(tool==='stamp'){
@@ -432,13 +432,13 @@ var JournalEditor=(()=>{
   function removeSelected(){if(!selected)return;snapshot();const [kind,id]=selected.split(':');if(selected==='media')page.hideMedia=true;else if(selected==='scrap'){delete page.scrap;delete page.scrapPlacement}else if(kind==='material')page.materials=page.materials.filter(m=>m.id!==id);else if(kind==='sticker')page.stickers.splice(+id,1);else if(kind==='note')page.notes.splice(+id,1);selected='';draw();renderSettings();stash()}
   function savePage(){
    if(busy)return false;
-   if(pendingNote()){message('旁注还没有放到书页上。请轻点书页放下，或清空旁注。','warning');return false}
+   if(pendingNote()){message('旁注还没有添加到书页上。请轻点书页放下，或清空旁注。','warning');return false}
    if(!cover&&!String(page.title||'').trim()){if(page.text?.trim()||page.momentId||page.materials.length||page.scrap||page.notes.length||page.stickers.length||page.strokes.length)page.title=page.text?.trim().split('\n')[0]?.slice(0,18)||page.notes[0]?.text?.slice(0,18)||'随手记';else{message('先写一句话或贴入一份素材。','warning');return false}}
    const result=o.commit(clone(page),fresh);if(!result||result.error){message(result?.error||'未能保存，文字与素材仍在当前页和草稿中。','error');writeDraft();return false}
    try{localStorage.removeItem(draftKey)}catch{}
    book=result.book;index=result.index;fresh=false;saved=true;baseline=JSON.stringify(page);draftKey=o.draftKey||'roamind.page-edit.v1.'+book.id+'/'+page.id;
    const titleInput=host.querySelector('[name=jrTitle]');if(titleInput)titleInput.value=page.title;
-   message(cover?(o.coverAction==='应用到新手账'?'已存入新手账草稿。':'封面已保存。'):'书页已保存','success');sync();o.onSaved?.(result);return true;
+   message(cover?(o.coverAction==='用于新手账'?'已存入新手账草稿。':'封面已保存。'):'书页已保存','success');sync();o.onSaved?.(result);return true;
   }
   let previewSize=null;
   function closePreview(){if(!full)return;previewSize?.disconnect();previewSize=null;full.close();full.remove();full=null;host.querySelector('.jr-editor-main').inert=false;host.querySelector('[data-jr=preview]').focus({preventScroll:true})}
@@ -538,14 +538,14 @@ var JournalEditor=(()=>{
     if(b.dataset.genVariant){genState[genKind].type=b.dataset.genVariant;renderSettings();return}
     if(b.dataset.genWax){genState.stamp.preset=b.dataset.genWax;window.RoamindTactile?.dialTick?.();renderSettings();return}
     if(b.dataset.stampWax){const s=JournalStudio.target(page,selected);if(s&&s.type==='wax'){snapshot();s.fields={preset:b.dataset.stampWax};s.designed=false;window.RoamindTactile?.dialTick?.();repaint();renderSettings();stash()}return}
-    if(b.dataset.jrLayer&&selected){snapshot();if(JournalStudio.reorder(page,selected,b.dataset.jrLayer)){window.RoamindTactile?.dialTick?.();repaint();stash();message({top:'已置于顶层',up:'已上移一层',down:'已下移一层',bottom:'已置于底层'}[b.dataset.jrLayer]||'已调整层级','info')}return}
+    if(b.dataset.jrLayer&&selected){snapshot();if(JournalStudio.reorder(page,selected,b.dataset.jrLayer)){window.RoamindTactile?.dialTick?.();repaint();stash();message({top:'已置于顶层',up:'已上移一层',down:'已下移一层',bottom:'已置于底层'}[b.dataset.jrLayer]||'图层顺序已调整','info')}return}
     if(b.dataset.genPreset!=null){const [t,bd]=MOOD_PRESETS[+b.dataset.genPreset]||[];if(t){genState.memo.title=t;genState.memo.body=bd||'';renderSettings();}return}
     if(a==='placeGenerated'){
      snapshot();
      const w=buildGenWidget();
      const rot=genKind==='memo'?-4:genKind==='stamp'?-7:-3;
      selected=JournalStudio.addSticker(page,{...w,x:.52+((page.stickers.length%3)-1)*.08,y:.56+((page.stickers.length%2)?-.06:.06),scale:.92,rotation:rot});
-     window.RoamindTactile?.stamp?.();repaint();stash();message('已放进本页，可直接拖动和旋转。','success');return;
+     window.RoamindTactile?.stamp?.();repaint();stash();message('已添加，可拖动调整位置。','success');return;
     }
     if(a==='popStroke'&&page.strokes.length){snapshot();page.strokes.pop();repaint();renderSettings();stash();return}
     if(b.dataset.jrMaterial){selected='material:'+b.dataset.jrMaterial;repaint();return}

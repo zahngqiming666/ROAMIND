@@ -32,7 +32,7 @@
   const departure=missing.includes('departure'),back=missing.includes('return');
   const what=departure&&back?'出发和返程':departure?'出发':'返程';
   const when=departure&&back?'出发要早于行程开始，返程要晚于行程结束。':departure?'出发要早于行程开始。':'返程要晚于行程结束。';
-  return '这趟异地行程还没有'+what+'。'+when+'行程安排免费，不会和包车、旅拍等服务记在一起。';
+  return '请补充'+what+'安排。'+when;
  }
  class ItineraryGap extends Error{
   constructor(missing,pages,message){super(message||gapMessage(missing));this.name='ItineraryGap';this.missing=missing.slice();this.pages=pages||{};}
@@ -58,7 +58,7 @@
   return date&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)?{date,time}:null;
  }
  function itineraryTask({entry,date,time,journeyTitle,lead=30,duration=60,tripKind='OUT_OF_TOWN'}){
-  if(entry?.kind==='service'||entry?.charge==='PAID')fail('包车、旅拍等付费服务与免费行程安排分开，不会写入办了么行程提醒。');
+  if(entry?.kind==='service'||entry?.charge==='PAID')fail('付费服务单独预约，不计入办了么行程提醒。');
   const task=reminder({entry,date,time,journeyTitle,lead,duration});
   if(tripKind==='LOCAL')task.tripKind='LOCAL';
   return task;
@@ -109,7 +109,7 @@
  function handshakeJump(text){return {action:'android.intent.action.SEND',type:'text/plain',extras:{'android.intent.extra.TEXT':text}};}
  function prepareItineraryHandoff(spec,selectedIds){
   const guide=itineraryGuidance(spec,selectedIds??null);
-  if(!guide.planTasks.length){const selected=new Set(selectedIds||[]);if((spec.entries||[]).some(entry=>entry?.kind==='service'&&selected.has(entry.id)))fail('包车、旅拍等付费服务与免费行程安排分开，不会写入办了么行程提醒。');fail('请先选择要发送的免费行程安排。');}
+  if(!guide.planTasks.length){const selected=new Set(selectedIds||[]);if((spec.entries||[]).some(entry=>entry?.kind==='service'&&selected.has(entry.id)))fail('付费服务单独预约，不计入办了么行程提醒。');fail('请先选择要发送的免费行程安排。');}
   if(guide.remote&&guide.missing.length)throw new ItineraryGap(guide.missing,guide.pages);
   const items=guide.planTasks.map(task=>wireTask(task,task.tripKind==='OUT_OF_TOWN'?'OUT_OF_TOWN':'LOCAL')).sort((a,b)=>a.due-b.due);
   const title=typeof spec?.title==='string'?spec.title.trim():'';

@@ -14,15 +14,15 @@ window.ClientPublication=(()=>{
  }
  function prepare(book){
    const schedule=scheduleOf(book),hasPlan=schedule.stops.length>0;
-   openSheet('分享这本手账','<form class="client-form"><h3>'+clean(book.title)+'</h3><p>封面与 '+book.pages.length+' 页内容 · '+schedule.stops.length+' 项安排</p><p>朋友打开链接后，可以切换翻页手账和页面浏览。所选书页、声音与影像会按原样分享。</p>'+
-     '<label><input name="consent" type="checkbox" required> 确认原样分享本册书页及页内影音</label>'+
-     (hasPlan?'<label><input name="plan" type="checkbox"> 同时分享可复制的行程安排</label>':'')+
-     '<button>查看发布预览</button><p role="status" aria-live="polite"></p></form>',h=>{
+   openSheet('分享这本手账','<form class="client-form"><h3>'+clean(book.title)+'</h3><p>封面与 '+book.pages.length+' 页内容 · '+schedule.stops.length+' 项安排</p><p>链接包含所选书页、录音和视频。</p>'+
+     '<label><input name="consent" type="checkbox" required> 同意分享本册书页和影音</label>'+
+     (hasPlan?'<label><input name="plan" type="checkbox"> 允许复制行程</label>':'')+
+     '<button>预览分享内容</button><p role="status" aria-live="polite"></p></form>',h=>{
        const f=h.querySelector('form'),alive=()=>f.isConnected&&f.closest('dialog')?.open&&!f.closest('dialog').dataset.closing;
        const check=()=>{if(!alive())throw new DOMException('已离开分享预览','AbortError')};
        f.onsubmit=async e=>{e.preventDefault();if(!f.reportValidity()||!alive())return;const b=f.querySelector('button'),status=f.querySelector('[role=status]');if(b.disabled)return;b.disabled=true;
          const usePlan=!!f.elements.plan?.checked,progress=(text,tone='progress')=>{if(alive()){status.textContent=text;status.dataset.tone=tone}};
-         progress('正在整理发布预览…');
+         progress('正在生成预览…');
          try{const edition=await JourneyShare.edition(book,progress);check();
            if(!edition.cover)throw Error('封面尚未准备好，请重新打开这本手账后重试。');
            const leaves=[{image:edition.cover,title:book.title+' · 封面',folio_role:'cover'},...edition.pages.map(page=>({...page,folio_role:'page'}))];
@@ -52,17 +52,17 @@ window.ClientPublication=(()=>{
  }
  function publishPreview(book,id,preview,plan,schedule){
    openSheet('确认发布','<section class="client-form"><h3>'+clean(preview.view.title)+'</h3><p>'+preview.view.items.map(x=>clean(x.public_caption||x.text||'旅行书页')+' · '+x.media.length+' 份原件').join('<br>')+'</p>'+
-     (plan?'<p>可复制的安排<br>'+schedule.stops.map(s=>clean(s.title)).join(' · ')+'</p>':'')+'<button>确认发布并分享</button><p role="status"></p></section>',h=>{
+     (plan?'<p>可复制的安排<br>'+schedule.stops.map(s=>clean(s.title)).join(' · ')+'</p>':'')+'<button>发布并分享</button><p role="status"></p></section>',h=>{
        const b=h.querySelector('button'),status=h.querySelector('[role=status]');b.onclick=async()=>{b.disabled=true;status.dataset.tone='progress';status.textContent='正在发布…';
          const call=async (path,body,key)=>Client.api('/journey-shares/'+preview.item.id+'/'+path,body,await op(id,key));
          try{const result=await call('publish',{version:preview.item.version,preview_hash:preview.preview_hash},'publish');
            if(plan){const p=await call('copy-template/preview',{plan_version:plan.version,selection:{include:['title','destination','timezone'],stop_keys:schedule.stops.map(v=>v.key)}},'plan-preview');
              await call('copy-template/allow',{template_id:p.item.id,version:p.item.version,preview_hash:p.preview_hash,confirm_public_plan:true},'allow');
            }
-           const url=new URL(result.url,Client.origin).href;status.dataset.tone='success';status.textContent='已发布。撤销链接后，朋友无法继续访问。';
+           const url=new URL(result.url,Client.origin).href;status.dataset.tone='success';status.textContent='已发布，撤销链接后将无法打开。';
            localStorage.setItem('roamind.last-share.'+book.id,JSON.stringify({id:result.item.id,url}));
            b.textContent='转发到微信或其他应用';b.disabled=false;b.onclick=()=>Client.share(url).catch(e=>toast(e.message,undefined,'error'));
-           const revoke=document.createElement('button');revoke.textContent='撤销这个链接';revoke.onclick=async()=>{status.dataset.tone='progress';status.textContent='正在撤销链接…';try{const state=await Client.api('/journey-shares/'+result.item.id);await Client.api('/journey-shares/'+result.item.id+'/revoke',{version:state.item.version});status.dataset.tone='neutral';status.textContent='已撤销';revoke.remove();b.disabled=true;localStorage.removeItem('roamind.last-share.'+book.id)}catch(e){status.dataset.tone='error';status.textContent=e.message}};h.querySelector('section').append(revoke);
+           const revoke=document.createElement('button');revoke.textContent='撤销链接';revoke.onclick=async()=>{status.dataset.tone='progress';status.textContent='正在撤销链接…';try{const state=await Client.api('/journey-shares/'+result.item.id);await Client.api('/journey-shares/'+result.item.id+'/revoke',{version:state.item.version});status.dataset.tone='neutral';status.textContent='已撤销';revoke.remove();b.disabled=true;localStorage.removeItem('roamind.last-share.'+book.id)}catch(e){status.dataset.tone='error';status.textContent=e.message}};h.querySelector('section').append(revoke);
            await Client.share(url);
          }catch(err){status.dataset.tone='error';status.textContent=err.message;b.disabled=false}
        };

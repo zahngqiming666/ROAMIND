@@ -18,7 +18,7 @@
 #ltDialog .mf-hero div{display:grid;gap:3px;justify-items:start}
 #ltDialog .mf-hero small{color:#f0ebde;font-size:12px}
 #ltDialog .mf-hero h3{color:#fff8ed;font-size:clamp(21px,5.7vw,27px);font-weight:650;line-height:1.25;margin:0;letter-spacing:.015em}
-#ltDialog .mf-hero span{color:#ffde9e;font-size:14px;font-weight:650;font-variant-numeric:tabular-nums}
+#ltDialog .mf-hero>div>span{color:#ffde9e;font-size:14px;font-weight:650}
 #ltDialog .svc-form,#ltDialog .mf-more>div{display:grid;gap:15px}
 #ltDialog .mf-native-time{position:relative;display:block;min-width:0}
 #ltDialog .mf-native-time>span{display:none;pointer-events:none;font-weight:400}
@@ -162,7 +162,7 @@
 #ltDialog .mf-priced { grid-template-columns:minmax(0,1fr) minmax(138px,1.2fr); align-items:center; }
 #ltDialog .mf-priced [role=status] { grid-column:1 / -1; }
 #ltDialog .mf-submit .ct-total { display:grid; justify-content:start; gap:2px; margin:0; padding:0; border:0; }
-#ltDialog .mf-submit .ct-total span,#ltDialog .mf-submit .tc-config-total span { color:var(--rc-muted); font:12px/1.4 var(--sans); }
+#ltDialog .mf-submit .ct-total>span,#ltDialog .mf-submit .tc-config-total>span { color:var(--rc-muted); font:12px/1.4 var(--sans); }
 #ltDialog .mf-submit .ct-total b,#ltDialog .mf-submit .tc-config-total strong { color:var(--rc-action); font:650 20px/1.25 var(--sans); overflow-wrap:anywhere; }
 #ltDialog .mf-submit .tc-config-total { padding:0; border:0; }
 #ltDialog .mf-submit .mf-demo { margin:0; color:var(--rc-muted); font:12px/1.5 var(--sans); }

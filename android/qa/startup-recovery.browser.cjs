@@ -29,7 +29,7 @@ module.exports=async function startupRecovery(page,{dir}){
     try{
       await tab.goto(base,{waitUntil:'commit'});
       if(mode==='hard-failure'){
-        await tab.waitForFunction(()=>RoamindStartup.state==='error');
+        await tab.waitForFunction(()=>window.RoamindStartup?.state==='error');
         const result=await tab.evaluate(async()=>await RoamindStartup.ready(()=>AndroidClient.ready()));
         assert.equal(result,false);const after=await boot();assert.equal(after.signals.ready,0);assert.equal(after.signals.hardFailure,1);
         await tab.screenshot({path:path.join(dir,'startup-hard-failure.png')});report.push({mode,after});return;

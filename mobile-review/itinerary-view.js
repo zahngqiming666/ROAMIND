@@ -1,7 +1,7 @@
 /* Local itinerary workspace. Source references stay attached when an entry is rescheduled. */
 window.ItineraryView=(()=>{
  const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
- const kinds={route:'线路',service:'在地服务',activity:'自定安排'};
+ const kinds={route:'精选路线',service:'在地服务',activity:'自定安排'};
  const shapes={
   back:'<path d="m14 5-7 7 7 7"/>',share:'<path d="M12 14V3m-4 4 4-4 4 4M6 11v8a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-8"/>',
   calendar:'<rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M8 3v5m8-5v5M4 11h16"/>',
@@ -60,9 +60,9 @@ window.ItineraryView=(()=>{
    const routeMatch=routes.find(r=>(/沙溪/.test(text)&&r.trip==='shaxi')||(/喜洲|洱海|大理/.test(text)&&r.trip==='dianxi')||(/丽江|雪山|蓝月/.test(text)&&r.trip==='snow'))||routes[0];
    if(!picks.length&&!routeMatch)return '';
    const {cityLabel}=RoamindUI;
-   const svcHtml=picks.map(o=>'<div class="it-bridge-row"><div class="it-bridge-info"><small>'+escape(cityLabel(o.city))+' · '+escape(o.provider)+'</small><b>'+escape(o.title)+'</b><span>'+(o.price?'参考 ¥'+o.price+'/'+(o.unit||'次'):'按项目答复')+'</span></div><div class="it-bridge-btns"><button type="button" data-it-open-svc="'+escape(o.id)+'">看详情</button><button type="button" class="is-accent" data-it-cart-svc="'+escape(o.id)+'">加入配装袋</button></div></div>').join('');
-   const tourHtml=routeMatch?'<div class="it-bridge-tour"><div><small>同城路线</small><b>'+escape(routeMatch.title)+'</b><span>'+escape(routeMatch.supplier?.name||'合作旅行社')+' · ¥'+escape(routeMatch.yuan)+'起</span></div><button type="button" data-it-open-tour="'+escape(routeMatch.id)+'">查看路线</button></div>':'';
-   return '<section class="it-gentle-bridge" data-it-bridge aria-label="沿途行家与精选路线参考"><header><div><h3>同城行家与路线</h3></div><button type="button" class="it-bridge-close" data-it-bridge-dismiss aria-label="暂时收起推荐">收起</button></header><div class="it-bridge-list">'+svcHtml+'</div>'+tourHtml+'</section>';
+   const svcHtml=picks.map(o=>'<div class="it-bridge-row"><div class="it-bridge-info"><small>'+escape(cityLabel(o.city))+' · '+escape(o.provider)+'</small><b>'+escape(o.title)+'</b><span>'+RoamindUI.serviceMoneyHtml(o)+'</span></div><div class="it-bridge-btns"><button type="button" data-it-open-svc="'+escape(o.id)+'">查看详情</button><button type="button" class="is-accent" data-it-cart-svc="'+escape(o.id)+'">加入清单</button></div></div>').join('');
+   const tourHtml=routeMatch?'<div class="it-bridge-tour"><div><small>同城路线</small><b>'+escape(routeMatch.title)+'</b><span>'+escape(routeMatch.supplier?.name||'合作旅行社')+' · '+RoamindUI.moneyHtml(routeMatch.yuan,'起')+'</span></div><button type="button" data-it-open-tour="'+escape(routeMatch.id)+'">查看路线</button></div>':'';
+   return '<section class="it-gentle-bridge" data-it-bridge aria-label="同城行家与路线"><header><div><h3>同城行家与路线</h3></div><button type="button" class="it-bridge-close" data-it-bridge-dismiss aria-label="收起同城推荐">收起</button></header><div class="it-bridge-list">'+svcHtml+'</div>'+tourHtml+'</section>';
   }
   function render(restore=false){
    if(!holder.contains(root))return;
@@ -86,13 +86,13 @@ window.ItineraryView=(()=>{
     '<h1><button type="button" class="it-title-open" data-it-title aria-label="查看和编辑行程：'+escape(book.title)+'"><span>'+escape(book.title)+'</span>'+icon('pen')+'</button></h1>'+
     (placeText?'<p class="it-destinations">'+escape(placeText)+'</p>':'')+'</div></section>'+
     '<nav class="it-tabs" aria-label="安排行程"><button type="button" data-it-tab="days" aria-pressed="'+(!pending)+'">每日安排</button><button type="button" data-it-tab="pending" aria-pressed="'+pending+'">待安排'+(unscheduled?'<span>'+unscheduled+'</span>':'')+'</button></nav>'+
-    (!pending?'<nav class="it-days" aria-label="按天选择">'+rail+'<button type="button" data-it-add-day aria-label="添加一天">'+icon('plus')+'<small>加一天</small></button></nav>':'')+
+    (!pending?'<nav class="it-days" aria-label="按天选择">'+rail+'<button type="button" data-it-add-day aria-label="添加一天">'+icon('plus')+'<small>添加一天</small></button></nav>':'')+
     '<section class="it-agenda"><header class="it-section-head"><div><h2>'+escape(label)+'</h2>'+
     ((!pending&&day)?'<button type="button" class="it-day-edit" data-it-edit-day aria-label="编辑当天">'+icon('pen')+'</button>':'')+'</div>'+
     '<button type="button" class="it-add" data-it-add>'+icon('plus')+'添加安排</button></header>'+
-    (list.length?'<ol class="it-timeline">'+list.map(e=>card(book,e)).join('')+'</ol>':'<div class="it-empty"><p>'+escape(pending?'没有待安排的项目':'这一天还没有安排')+'</p>'+(!pending&&unscheduled?'<button type="button" data-it-empty-action>从待安排中选择'+icon('next')+'</button>':'')+'</div>')+'</section>'+
+    (list.length?'<ol class="it-timeline">'+list.map(e=>card(book,e)).join('')+'</ol>':'<div class="it-empty"><p>'+escape(pending?'没有待安排的项目':'当天暂无安排')+'</p>'+(!pending&&unscheduled?'<button type="button" data-it-empty-action>从待安排中选择'+icon('next')+'</button>':'')+'</div>')+'</section>'+
     '<div class="it-inline-services" data-it-suggestions hidden></div>'+buildGentleBridge(book,plan)+
-    (actions.journal?'<div class="it-footer-actions"><button type="button" class="it-journal it-journal--secondary" data-it-design>编辑手账排版</button><button class="it-journal it-journal--primary" type="button" data-it-journal>'+(actions.makeJournal?'整理成手账':'查看旅行手账')+icon('next')+'</button></div>':'')+'</div></section></div>';
+    (actions.journal?'<div class="it-footer-actions"><button type="button" class="it-journal it-journal--secondary" data-it-design>编辑手账排版</button><button class="it-journal it-journal--primary" type="button" data-it-journal>'+(actions.makeJournal?'整理成手账':'查看手账')+icon('next')+'</button></div>':'')+'</div></section></div>';
    root.querySelector('.it-landscape').src=heroImage;
    const pane=root.querySelector('.it-pane'),strip=root.querySelector('.it-days');
    if(restore)pane.scrollTop=panePos;else panePos=0;
@@ -141,8 +141,8 @@ window.ItineraryView=(()=>{
      for(const el of fields()){if(Object.hasOwn(value,el.name)){if(el.tagName==='SELECT'&&value[el.name]&&![...el.options].some(option=>option.value===String(value[el.name])))el.add(new Option('原选择已不可用',String(value[el.name])));el.value=String(value[el.name]??'');if(el.name==='dayId')el.dispatchEvent(new Event('change'));}}
      if(f.elements.note?.value)f.elements.note.closest('details').open=true;
     };
-    guard=JournalEditor.protectForm(f,{key:'roamind.itinerary-edit.v1.'+id+'/'+key,read,write,status,title:title+'还没保存',message:'保留刚写下的行程安排，再离开。',save:()=>{
-     if(!f.reportValidity())return '请先补全需要填写的内容。';
+    guard=JournalEditor.protectForm(f,{key:'roamind.itinerary-edit.v1.'+id+'/'+key,read,write,status,title:title+'还没保存',message:'离开前可保存安排或保留草稿。',save:()=>{
+     if(!f.reportValidity())return '请填写必填项。';
      return hooks.save();
     }});
     activeForm={guard,markChanged:()=>{refreshPending=true}};
@@ -161,10 +161,10 @@ window.ItineraryView=(()=>{
   function meta(){
    const book=getBook();
    modal('编辑行程','<form class="it-form" data-it-meta-form><label>行程名称<textarea name="title" required maxlength="60" rows="'+Math.max(1,Math.ceil(book.title.length/16))+'">'+escape(book.title)+'</textarea></label>'+
-    '<label>出发日期<input type="date" name="startDate" value="'+escape(book.startDate||'')+'"></label><p class="it-hint">修改出发日后，每一天的日期会一起顺延或提前。</p>'+feedback+'<button class="it-submit" type="submit">保存行程</button><button class="it-remove" type="button" data-it-delete-trip>删除这趟行程</button>'+removeBox+'</form>',host=>{
+    '<label>出发日期<input type="date" name="startDate" value="'+escape(book.startDate||'')+'"></label><p class="it-hint">修改出发日期会同步调整每日日期。</p>'+feedback+'<button class="it-submit" type="submit">保存行程</button><button class="it-remove" type="button" data-it-delete-trip>删除行程</button>'+removeBox+'</form>',host=>{
     const f=host.querySelector('form');
     const del=f.querySelector('[data-it-delete-trip]');
-    if(del)del.onclick=()=>confirmRemoval(f,'删除行程「'+book.title+'」？行程安排及关联手账本将被移除，原始片刻仍保留在「片刻」中。',()=>{
+    if(del)del.onclick=()=>confirmRemoval(f,'删除行程「'+book.title+'」？行程及关联手账将被删除，原始片刻会保留。',()=>{
      if(JourneyBooks.remove(id)){activeForm?.guard.saved();closeSheet('saved');toast('已删除行程「'+book.title+'」',undefined,'neutral');actions.back?.();}
     });
     return {message:'行程已更新',save:()=>{const title=f.elements.title.value.trim();if(!title){tell(f.querySelector('[role=status]'),'请填写行程名称。','warning');return false}
@@ -183,14 +183,14 @@ window.ItineraryView=(()=>{
    if(dayId&&!day)return;
    modal(day?'编辑当天':'添加一天','<form class="it-form" data-it-day-form><label>当天主题<input name="title" maxlength="80" value="'+escape(day?.title||'')+'" placeholder="'+escape(dayNumber(day?num:initial.days.length))+'"></label>'+
     (day&&initial.days.length>1?'<label>日程顺序<select name="position">'+initial.days.map((d,i)=>option(i,dayNumber(i))).join('')+'</select></label>':'')+
-    feedback+'<button class="it-submit" type="submit">'+(day?'保存当天':'添加这一天')+'</button>'+(day&&initial.days.length>1?'<button class="it-remove" type="button" data-it-delete>移除这一天</button>'+removeBox:'')+'</form>',host=>{
+    feedback+'<button class="it-submit" type="submit">'+(day?'保存当天安排':'添加一天')+'</button>'+(day&&initial.days.length>1?'<button class="it-remove" type="button" data-it-delete>移除当天</button>'+removeBox:'')+'</form>',host=>{
     const f=host.querySelector('form'),position=f.elements.position;if(position)position.value=String(num);
     const commit=()=>{const plan=getPlan(),dId=dayId||ItineraryModel.newId(),title=f.elements.title.value.trim();
-     if(dayId&&!plan.days.some(d=>d.id===dId)){tell(f.querySelector('[role=status]'),'这一天已被移除，请重新打开行程。','warning');return false}
+     if(dayId&&!plan.days.some(d=>d.id===dId)){tell(f.querySelector('[role=status]'),'当天已移除，请重新打开行程。','warning');return false}
      plan.days=plan.days.filter(d=>d.id!==dId);plan.days.splice(position?Number(position.value):day?Math.min(num,plan.days.length):plan.days.length,0,{id:dId,title});
      if(!save(f,plan))return false;selected=dId;pending=false;panePos=0;return true;
     };
-    const del=f.querySelector('[data-it-delete]');if(del)del.onclick=()=>confirmRemoval(f,'移除这一天？其中的项目将移到「待安排」。',()=>{
+    const del=f.querySelector('[data-it-delete]');if(del)del.onclick=()=>confirmRemoval(f,'移除当天？其中的项目将移到「待安排」。',()=>{
      const plan=getPlan();if(plan.days.length<=1)return;plan.days=plan.days.filter(d=>d.id!==dayId);for(const e of plan.entries)if(e.dayId===dayId)e.dayId='';
      if(save(f,plan)){pending=true;finish('已移除当天')}
     });
@@ -205,7 +205,7 @@ window.ItineraryView=(()=>{
    const source=sourceFor(book,e),dayOptions=plan.days.map((d,i)=>option(d.id,dayNumber(i)+(d.title?' · '+d.title:''))).join('');
    const facts=source?[source.title!==e.title?source.title:'',source.provider,source.duration,source.includes,source.priceHint].filter(Boolean):[];
    const legValue=e.kind==='service'?'':(e.leg==='departure'||e.leg==='return'||e.leg==='plan'?e.leg:(window.TravelTransfer?.legRole(e)==='departure'?'departure':window.TravelTransfer?.legRole(e)==='return'?'return':'plan'));
-   const legField=e.kind==='service'?'<p class="it-hint">这是付费服务，和免费行程安排分开。它不会出现在发往办了么的行程提醒里。</p>':'<label>在行程中的位置<select name="leg">'+option('plan','行程进行中')+option('departure','出发，早于行程时间')+option('return','返程，晚于行程时间')+'</select></label><p class="it-hint">行程安排免费。包车、旅拍等服务在服务页单独预约，不会写进办了么的行程提醒。</p>';
+   const legField=e.kind==='service'?'<p class="it-hint">付费服务单独预约，不计入行程提醒。</p>':'<label>在行程中的位置<select name="leg">'+option('plan','行程进行中')+option('departure','出发，早于行程时间')+option('return','返程，晚于行程时间')+'</select></label><p class="it-hint">付费服务需单独预约，不计入行程提醒。</p>';
    modal(existing?'编辑安排':'添加安排','<form class="it-form" data-it-entry-form><label>安排名称<input name="title" required maxlength="1000" value="'+escape(e.title)+'" placeholder="例如：在古镇吃午饭"></label>'+
     '<div class="it-field-pair"><label>安排在哪天<select name="dayId">'+option('','待安排')+dayOptions+'</select></label><label>时间<input type="time" name="time" value="'+escape(e.time)+'"></label></div>'+
     legField+
@@ -214,7 +214,7 @@ window.ItineraryView=(()=>{
     (facts.length?'<details class="it-extra"><summary>原'+escape(kinds[e.kind])+'资料</summary><div class="it-facts">'+facts.map(t=>'<p>'+escape(t)+'</p>').join('')+'</div></details>':'')+
     feedback+'<button type="submit" class="it-submit">保存安排</button>'+
     (existing?'<button type="button" class="it-remove" data-it-delete>移除这项安排</button>'+removeBox:'')+
-    (!existing&&(actions.browseRoutes||actions.browseServices)?'<div class="it-browse">'+(actions.browseRoutes?'<button type="button" data-it-browse-route>去选旅行线路</button>':'')+(actions.browseServices?'<button type="button" data-it-browse-service>去选在地服务</button>':'')+'</div>':'')+'</form>',host=>{
+    (!existing&&(actions.browseRoutes||actions.browseServices)?'<div class="it-browse">'+(actions.browseRoutes?'<button type="button" data-it-browse-route>选择精选路线</button>':'')+(actions.browseServices?'<button type="button" data-it-browse-service>选择在地服务</button>':'')+'</div>':'')+'</form>',host=>{
     const f=host.querySelector('form'),fields=f.elements;
     fields.dayId.value=e.dayId;if(fields.leg)fields.leg.value=legValue==='service'?'plan':legValue||'plan';
     function positions(original=false){
@@ -247,7 +247,7 @@ window.ItineraryView=(()=>{
   function beginEdit(control,itemId,leg){
    if(window.RoamindAccount&&!RoamindAccount.authenticated)return requireSignedIn(()=>beginEdit(control,itemId,leg),{v:1,action:'edit-journey',id,control,...(itemId?{itemId}:{}),...(leg==='departure'||leg==='return'?{leg}:{})});
    const plan=getPlan();
-   if(control==='edit-day'&&!plan.days.some(day=>day.id===itemId)||control==='edit-entry'&&!plan.entries.some(entry=>entry.id===itemId)){toast('刚才选择的安排已不存在，请从这趟行程重新选择。',undefined,'warning');return false;}
+   if(control==='edit-day'&&!plan.days.some(day=>day.id===itemId)||control==='edit-entry'&&!plan.entries.some(entry=>entry.id===itemId)){toast('找不到这项安排，请重新选择。',undefined,'warning');return false;}
    if(control==='meta')meta();
    else if(control==='add-day')editDay();
    else if(control==='edit-day')editDay(itemId);

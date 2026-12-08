@@ -36,11 +36,11 @@ function appComponent(name,text){
     case 'app': return checked(text).replace('const seed=[','const seed=Client.demo?[').replace('];\nconst localKey',']:[];\nconst localKey').replaceAll('roamind.light-review','roamind.client').replace('localStorage.setItem(localKey,JSON.stringify(store));return true','localStorage.setItem(localKey,JSON.stringify(store));Client.changed();return true');
     case 'foundation/book-art': return checked(text).replace('new Map(initial.map','new Map((Client.demo?initial:[]).map').replace("books.get(id) || books.get('dianxi')","books.get(id) || books.get('dianxi') || {id:'',title:'',trip:'all',template:'lake',entries:[]}");
     case 'memory': return checked(text).replace('installSamples(store,save);','if(Client.demo)installSamples(store,save);');
-    case 'book': return checked(text).replace('bookStore.set(book.id,book);return true','bookStore.set(book.id,book);Client.changed();return true').replace('if(!b)return;\n    shelfRail();',"if(!b){shelfRail();if(view==='create'){renderCover(s);return}h.innerHTML='<section class=\"client-form\"><h2>我的手账</h2><p>从第一趟行程开始，给这本手账起个名字。</p><button type=\"button\">新建手账</button></section>';h.querySelector('button').onclick=()=>s.goto('create');return}\n    shelfRail();");
+    case 'book': return checked(text).replace('bookStore.set(book.id,book);return true','bookStore.set(book.id,book);Client.changed();return true').replace('if(!b)return;\n    shelfRail();',"if(!b){shelfRail();if(view==='create'){renderCover(s);return}h.innerHTML='<section class=\"client-form\"><h2>我的手账</h2><button type=\"button\">新建手账</button></section>';h.querySelector('button').onclick=()=>s.goto('create');return}\n    shelfRail();");
     case 'tour-catalog': return readFile(path.join(adapters,'catalog.js'),'utf8');
     case 'tour-options': return checked(text).replace("const key=p.poster||seed(p)[0];return","const key=p.poster||seed(p)[0];if(key.startsWith('/remote-media/'))return key;return");
     case 'tour': {
-      text=replace(text,'    button.disabled=true;\n    const id=','   };\n  },()=>detail', "    const submittedDraft=c.store[draftKey][p.id];\n    Promise.resolve(Client.bookTour(p,d,count,f.elements.notes.value.trim(),button)).then(result=>{if(result&&c.store[draftKey][p.id]===submittedDraft){delete c.store[draftKey][p.id];if(c.save()===false)c.toast('申请已提交，但本机草稿状态未能保存。请到账号订单查看，勿重复提交。',undefined,'warning')}});\n");
+      text=replace(text,'    button.disabled=true;\n    const id=','   };\n  },()=>detail', "    const submittedDraft=c.store[draftKey][p.id];\n    Promise.resolve(Client.bookTour(p,d,count,f.elements.notes.value.trim(),button)).then(result=>{if(result&&c.store[draftKey][p.id]===submittedDraft){delete c.store[draftKey][p.id];if(c.save()===false)c.toast('申请已提交，未能更新本机草稿。请在订单中查看，避免重复提交。',undefined,'warning')}});\n");
       text=replace(text,' function transition(c,o,from,patch){',' function search(query){'," function orderDetail(c,o,back){return historicalOrder(c,o,back)}\n");
       return checked(text).replace("showMine(c,axes(c.tab));return","c.host.replaceChildren();if(saved().length)showMine(c,axes(c.tab));Client.commercialList(c.host,'tour');c.markScreen('T04','我的订单');return");
     }
@@ -100,6 +100,7 @@ export async function stageClient(dir){
   await copyFile(path.join(source,'art','launch-poster.webp'),path.join(dest,'art','launch-poster.webp'));
   await mkdir(path.join(dest,'fonts'),{recursive:true});
   for(const face of ['Regular','Bold'])await copyFile(path.join(source,'fonts','SourceHanSansCN-'+face+'.ttf'),path.join(dest,'fonts','SourceHanSansCN-'+face+'.ttf'));
+  for(const file of ['LaunchSerifSC.ttf','LaunchSerif-OFL.txt'])await copyFile(path.join(source,'fonts',file),path.join(dest,'fonts',file));
   const sheets=await Promise.all(css.map(name=>read(name+'.css')));
   sheets.push(await readFile(path.join(adapters,'client.css'),'utf8'));
   sheets.push(await read('ui-feedback.css'), layoutStyles(), actionStyles());
@@ -119,7 +120,7 @@ export async function stageClient(dir){
   html=html.replace('<html lang="zh-CN">','<html lang="zh-CN" data-roamind-boot="loading">').replace('<body>','<body>'+launchHTML);
   html=replace(html,'<dialog id="rvDialog"','<div id="ltToast"','');
   html=html.replace(/<button[^>]*(?:id="audit"|class="rv-open")[\s\S]*?<\/button>/g,'')
-      .replace('<style>__STYLE__</style>','<style id="roamindLaunchCritical">'+launchCSS+'</style><script src="/startup.js"></script><script src="/visitor-context.js"></script><link rel="stylesheet" href="/client.css">')
+      .replace('<style>__STYLE__</style>','<link rel="preload" as="font" type="font/ttf" href="/fonts/LaunchSerifSC.ttf" crossorigin><style id="roamindLaunchCritical">'+launchCSS+'</style><script src="/startup.js"></script><script src="/visitor-context.js"></script><link rel="stylesheet" href="/client.css">')
       .replace(/<script id="deckData"[\s\S]*?<\/script>/,'')
       .replace('__ART__',JSON.stringify(Object.fromEntries(Object.entries(art).map(([id,file])=>[id,'/art/'+file]))))
       .replace('<script>__SCRIPT__</script>','<script src="/client.js"></script>');

@@ -102,20 +102,20 @@ const YouXin = (() => {
       function syncInput(){
         send.disabled=busy||consentBusy||voice?.busy||!input.value.trim();send.hidden=busy||voice?.mode==='voice';halt.hidden=!busy;
         send.textContent=visitor()?'登录':retry?.message===input.value.trim()?'重试':'发送';send.setAttribute('aria-label',visitor()?'登录后保留输入，由你确认发送':send.textContent);
-        input.placeholder=visitor()?'先写下来，登录后再确认发送…':busy?'可以先写下一句…':diyMode?'目的地、天数和想做的事…':'输入消息';
+        input.placeholder=visitor()?'先写下来，登录后再确认发送…':busy?'输入消息…':diyMode?'目的地、天数和想做的事…':'输入消息';
         f.elements.consent.disabled=busy||consentBusy;
         f.elements.consent.closest('label').hidden=visitor();
         thread.setAttribute('aria-busy',String(busy));room.dataset.busy=String(busy);status.classList.toggle('ui-busy',busy||consentBusy);
-        thread.querySelectorAll('[data-retry-turn]').forEach(b=>{b.disabled=busy||consentBusy;b.textContent=b.dataset.retryTurn===messages.at(-1)?.turnId?'重新回答':'再聊这句';});
+        thread.querySelectorAll('[data-retry-turn]').forEach(b=>{b.disabled=busy||consentBusy;b.textContent=b.dataset.retryTurn===messages.at(-1)?.turnId?'重新回答':'重新提问';});
         thread.querySelectorAll('[data-service-accept],[data-service-decline]').forEach(b=>{b.disabled=busy||consentBusy;});
       }
       function applyConsentState(show=false){
         const state=consentStates.get(stateKey());if(!state)return;
         consent=state.intent===false?false:state.confirmed===true;consentBusy=state.pending===true;
         f.elements.consent.checked=state.pending?state.intent:consent;syncInput();remember();
-        if(state.pending)notice(state.intent?'正在开启本次模型授权…':'正在关闭本次模型授权…','progress');
+        if(state.pending)notice(state.intent?'正在保存授权…':'正在关闭本次模型授权…','progress');
         else if(state.error)notice(state.error,'error');
-        else if(show)notice(consent?'本次提问可以交给已连接的模型。':'已关闭模型授权。',consent?'success':'neutral');
+        else if(show)notice(consent?'已允许模型处理本次提问。':'已关闭模型授权。',consent?'success':'neutral');
       }
       refreshConsent={key:stateKey(),apply:()=>{if(alive())applyConsentState(true);}};
       function messageRow(m,pending=false){
@@ -137,20 +137,20 @@ const YouXin = (() => {
         cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{frame=0;if(!alive())return;const box=region.getBoundingClientRect(),area=scroll.getBoundingClientRect();scroll.scrollTop+=box.top-area.top-12;lastScrollTop=scroll.scrollTop;following=nearBottom();latest.textContent='最新';latest.setAttribute('aria-label','回到最新');latest.hidden=false;remember();});return true;
       }
       function suggest(text){
-        voice?.edit();heldInputHeight=0;input.value=input.value.trim()&&input.value.trim()!==text?input.value.trimEnd()+'\n'+text:text;draft=input.value;fitInput();syncInput();showTopics(false);remember();input.focus({preventScroll:true});notice('已放入输入框，可以补充后发送。');
+        voice?.edit();heldInputHeight=0;input.value=input.value.trim()&&input.value.trim()!==text?input.value.trimEnd()+'\n'+text:text;draft=input.value;fitInput();syncInput();showTopics(false);remember();input.focus({preventScroll:true});notice('已填入输入框，可编辑后发送。');
       }
       function finishMessage(view,m){
         cleanActions(view);view.node.classList.remove('yx-thinking');view.node.hidden=false;
         if(m.role==='user'){view.node.textContent=m.text||'';return;}
         const visible=window.AIJourney?AIJourney.visible(m.raw||m.text,m.partial===true):m.text;
         paintAnswer(view.node,visible);view.node.hidden=!visible;
-        if(!m.partial&&!visible&&!m.proposal&&!window.AIJourneyModel?.hasProtocol(m.raw||m.text))line(view.body,'这次没有收到可读的答复，可以重新问我。','yx-message-note','warning');
+        if(!m.partial&&!visible&&!m.proposal&&!window.AIJourneyModel?.hasProtocol(m.raw||m.text))line(view.body,'未收到回复，请重试。','yx-message-note','warning');
         if(!m.partial&&window.AIJourney)AIJourney.decorate(view.body,m,{alive,exit:leaveRoom,back:()=>open(),reply:suggest,request:requestService,changed:()=>{if(following)follow();}});
-        if(m.partial)line(view.body,m.status==='stopped'?(visible?'已停止，已生成的内容保留在这里。':'已停止，可以修改问题后再试。'):visible?'连接中断，以上是已收到的部分。':'还没有收到回答，可以重试。','yx-message-note',m.status==='stopped'?'neutral':'error');
+        if(m.partial)line(view.body,m.status==='stopped'?(visible?'已停止，部分回复已保留。':'已停止，可以修改问题后再试。'):visible?'连接中断，以上是已收到的部分。':'未收到回复，请重试。','yx-message-note',m.status==='stopped'?'neutral':'error');
         const actions=document.createElement('div');actions.className='yx-links';
         if(applyTravel&&m.forTravel===travelRevision&&!m.partial&&visible)actions.append(button('采用到 DIY 草稿',()=>{const apply=applyTravel;applyTravel=null;returnTo=null;leaveRoom();apply(visible);}));
         if(m.partial&&m.prompt){const again=button('重新回答',()=>m.turnId===messages.at(-1)?.turnId?requestTurn(m.prompt,{again:m.turnId,keepDraft:true}):suggest(m.prompt));again.dataset.retryTurn=m.turnId;actions.append(again);}
-        if(visible)actions.append(button('复制',async()=>{try{const text=window.AIJourney?.copyText?AIJourney.copyText(m):m.text;await navigator.clipboard.writeText(text);notice('这段回复已复制。','success');}catch{notice('长按回复文字即可复制。');}}));
+        if(visible)actions.append(button('复制',async()=>{try{const text=window.AIJourney?.copyText?AIJourney.copyText(m):m.text;await navigator.clipboard.writeText(text);notice('已复制回复。','success');}catch{notice('长按回复文字即可复制。');}}));
         for(const source of m.sources||[])if(source.type==='moment')actions.append(button('打开原始片刻',async()=>{
           try{const r=await api('GET','/moments/'+encodeURIComponent(source.id));if(!alive())return;const rec=r.item||r;leaveRoom();openSheet('原始片刻','<article class="client-form"></article>',p=>{const a=p.querySelector('article');line(a,[rec.local_date,rec.place?.name].filter(Boolean).join(' · '));line(a,rec.text||'这是一条媒体片刻');},{back:()=>open()});}
           catch(e){if(alive())notice(e.message,'error');}
@@ -167,7 +167,7 @@ const YouXin = (() => {
       if(Client.demo){
         line(stories,'离线旅行故事','yx-origin','warning');
         for(const story of YouXinData.stories)stories.append(button(story.title,()=>showStory(story)));
-        if(window.AIJourney)stories.append(button('查看行程示例',()=>{showTopics(false,{restore:false});const proposal=AIJourney.example(),m={role:'assistant',text:proposal.text,proposal,demo:true,status:'complete'},view=messageRow(m);messages.push(m);following=true;finishMessage(view,m);notice('预置演示，没有调用模型。保存后仍是待出发草稿。','warning');if(!revealProposal(view))follow(true);}));
+        if(window.AIJourney)stories.append(button('查看行程示例',()=>{showTopics(false,{restore:false});const proposal=AIJourney.example(),m={role:'assistant',text:proposal.text,proposal,demo:true,status:'complete'},view=messageRow(m);messages.push(m);following=true;finishMessage(view,m);notice('这是离线示例。保存后可在行程草稿中编辑。','warning');if(!revealProposal(view))follow(true);}));
       }
       topics.hidden=messages.length>0||!!draft;topicToggle.setAttribute('aria-expanded',String(!topics.hidden));
       topicToggle.onclick=()=>showTopics(topics.hidden);
@@ -192,7 +192,7 @@ const YouXin = (() => {
       };
       h.querySelector('[data-settings]').onclick=()=>{if(direct()||Client.signed)settings();else{leaveRoom();Client.account();}};
       h.querySelector('[data-history]').onclick=()=>{selectedBookId='';if(direct())localHistory();else if(Client.signed)history();else{leaveRoom();Client.account();}};
-      notice(!visitor()&&!direct()&&!Client.signed?'连接个人账号后，就能接着聊。':'',!Client.signed?'warning':'info');
+      notice(!visitor()&&!direct()&&!Client.signed?'登录后可继续对话。':'',!Client.signed?'warning':'info');
       applyConsentState();
       if(direct()&&!visitor()){
         const initial=statusRevision;Client.deviceModel('settings').then(value=>{if(!alive())return;window.AIJourney?.setMemoryConsent(value.memory_consent);if(!value.has_key){h.querySelector('[data-settings]').textContent='连接';if(statusRevision===initial&&!busy)notice('先连接模型，或读一段离线旅行故事。','warning');}}).catch(()=>{});
@@ -253,9 +253,9 @@ const YouXin = (() => {
             if(result.finish_reason&&result.finish_reason!=='stop')throw Error('这次答复没有完整生成，可以缩小范围再试');
             resultMessage={raw:received,text:window.AIJourney?AIJourney.visible(received):received,contextual:result.used_journey_context,proposal:window.AIJourney?AIJourney.complete(received,prepared,result):null};
             const proposal=resultMessage.proposal,hasCard=proposal&&(proposal.journey||proposal.cards?.length||proposal.serviceSuggestion||proposal.question||proposal.followups?.length||proposal.invalid||proposal.omitted);
-            if(!resultMessage.text.trim()&&!hasCard)throw Error('这次没有收到可读的答复');
-            notice(proposal?.invalid?'这次卡片没整理完整，可以重新整理。':'游心AI 已回复'+(result.used_journey_context?' · 已参考授权行程':''),proposal?.invalid?'warning':'success');
-          }else{notice('正在查找你授权的资料…','progress');const r=await api('POST','/ai/dialogue',{conversation_id:conversation,message});if(!current())return;resultMessage={text:r.answer,sources:r.sources};notice(r.model_used?'已结合在线模型整理。':'已根据资料与本地规则整理。','success');}
+            if(!resultMessage.text.trim()&&!hasCard)throw Error('未收到回复');
+            notice(proposal?.invalid?'未能生成完整行程，请重试。':'游心AI 已回复'+(result.used_journey_context?' · 已参考授权行程':''),proposal?.invalid?'warning':'success');
+          }else{notice('正在查找你授权的资料…','progress');const r=await api('POST','/ai/dialogue',{conversation_id:conversation,message});if(!current())return;resultMessage={text:r.answer,sources:r.sources};notice(r.model_used?'由在线模型生成。':'根据本机资料生成。','success');}
           Object.assign(user,{status:'complete',partial:false});Object.assign(assistant,resultMessage,{status:'complete',partial:false,error:''});if(applyTravel)assistant.forTravel=travelRevision;
           finishMessage(out,assistant);persistDevice();retry=null;heldInputHeight=0;fitInput();if(!revealProposal(out))follow();remember();
         }catch(e){if(current())interrupted('failed',e.message);}
@@ -288,12 +288,12 @@ const YouXin = (() => {
   function settings(back=()=>open()){
     if(visitor())return window.requireSignedIn(()=>settings(back),{v:1,action:'model-settings'});
     leaveRoom();const epoch=roomEpoch;let guard;
-    openSheet('模型与记忆','<form class="client-form yx-config"><div class="yx-load-row"><small class="ui-status" role="status" data-tone="info" data-feedback-size="compact" aria-live="polite"></small><button type="button" data-reload hidden>重试读取</button></div><label>模型服务<select name="provider"><option value="deepseek">DeepSeek</option><option value="qwen">通义千问 · 北京</option></select></label><label>API Key<input name="secret" type="password" maxlength="512" autocomplete="new-password"></label><details class="yx-model-options"><summary>模型名称与连接方式</summary><label>模型名称<input name="model" maxlength="100"></label><div data-modes></div><p data-location data-tone="info"></p><div class="yx-remove-slot"><button type="button" data-remove hidden>移除密钥</button></div></details><label class="yx-check"><input type="checkbox" name="memory">允许参考自己的行程、记录偏好与游心参考城市</label><button type="button" data-reference-city aria-haspopup="dialog" aria-controls="placePicker">游心参考城市 · 未选择</button><details class="yx-privacy-details"><summary>参考资料的使用范围</summary><p>只发送记录摘要与参考城市名称，不含原始记录或坐标。参考城市帮助规划，不代表你实际所在位置；选择仅在本次打开期间保留。</p></details><div class="yx-config-actions"><button type="submit" data-save disabled>保存设置</button><button type="button" data-test disabled>测试连接</button></div></form>',h=>{
+    openSheet('模型与记忆','<form class="client-form yx-config"><div class="yx-load-row"><small class="ui-status" role="status" data-tone="info" data-feedback-size="compact" aria-live="polite"></small><button type="button" data-reload hidden>重试读取</button></div><label>模型服务<select name="provider"><option value="deepseek">DeepSeek</option><option value="qwen">通义千问 · 北京</option></select></label><label>API Key<input name="secret" type="password" maxlength="512" autocomplete="new-password"></label><details class="yx-model-options"><summary>模型名称与连接方式</summary><label>模型名称<input name="model" maxlength="100"></label><div data-modes></div><p data-location data-tone="info"></p><div class="yx-remove-slot"><button type="button" data-remove hidden>移除密钥</button></div></details><label class="yx-check"><input type="checkbox" name="memory">允许参考自己的行程、记录偏好与行程参考城市</label><button type="button" data-reference-city aria-haspopup="dialog" aria-controls="placePicker">行程参考城市 · 未选择</button><details class="yx-privacy-details"><summary>参考资料的使用范围</summary><p>只发送记录摘要与参考城市名称，不含原始记录或坐标。参考城市帮助规划，不代表你实际所在位置；关闭对话后将清除本次选择。</p></details><div class="yx-config-actions"><button type="submit" data-save disabled>保存设置</button><button type="button" data-test disabled>测试连接</button></div></form>',h=>{
       const f=h.querySelector('form'),inputs=fields(h),notice=h.querySelector('[role=status]'),test=h.querySelector('[data-test]'),remove=h.querySelector('[data-remove]'),reload=h.querySelector('[data-reload]');
       const alive=()=>epoch===roomEpoch&&f.isConnected,device=direct(),location=h.querySelector('[data-location]');
       location.textContent=device?'本机直连 · 无需另外连接服务账号。密钥由 Android Keystore 加密，模型请求从手机直接发往所选供应商。':'账号网关 · 密钥加密保存在已连接的游心服务器。';
       const reference=h.querySelector('[data-reference-city]');
-      const paintReference=()=>{if(alive())reference.textContent='游心参考城市 · '+(window.PlacePicker?.currentLocation?.()?.name||'未选择');};
+      const paintReference=()=>{if(alive())reference.textContent='行程参考城市 · '+(window.PlacePicker?.currentLocation?.()?.name||'未选择');};
       reference.onclick=()=>{if(alive())window.PlacePicker?.open({scope:'companion',mode:'context',onPick:paintReference});};paintReference();
       if(Client.demo)h.querySelector('[data-modes]').append(button(device?'使用服务账号连接':'改用本机直连',()=>guard.run(()=>{if(device&&!Client.signed){leaveRoom();Client.connectAccount(()=>settings(back));return;}selectMode(!device,back);},'mode')));
       const get=()=>device?Client.deviceModel('settings'):api('GET','/companion/settings');

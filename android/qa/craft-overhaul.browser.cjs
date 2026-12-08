@@ -351,6 +351,8 @@ await test('future-trip',async(p,{click,shot})=>{
   await p.evaluate(()=>TravelCart.open());await click('[data-tc-history]');await click('[data-tc-order]');assert.match(await p.locator('.tc-receipt').innerText(),/按 4 人/);await shot('27-history');
  });
  await test('action-system',require('./action-system.browser.cjs'),{isolated:true});
+ await test('launch-brand',require('./launch-brand.browser.cjs'),{isolated:true});
+ await test('plain-interface-copy',require('./plain-copy.browser.cjs'),{isolated:true});
  if(chosenCases.has('startup-recovery'))await test('startup-recovery',require('./startup-recovery.browser.cjs'),{isolated:true});
  await test('route-image-boundaries',require('./route-image-boundaries.browser.cjs'),{isolated:true});
  await test('global-controls',require('./global-controls.browser.cjs'),{isolated:true});

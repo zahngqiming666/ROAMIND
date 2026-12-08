@@ -44,7 +44,7 @@ final class ArchiveViews {
                                     if (s.length() >= 4) years.add(s.substring(0, 4));
                                 }
                                 if (years.isEmpty()) {
-                                    a.toast("还没有有明确年份的片刻");
+                                    a.toast("还没有标明年份的片刻");
                                     return;
                                 }
                                 String[] y = years.toArray(new String[0]);

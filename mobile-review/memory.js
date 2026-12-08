@@ -178,9 +178,9 @@ window.RefMemory=(()=>{
   function band(items,field,active,label,classes){
    return '<div class="'+classes+'" role="group" aria-label="'+label+'">'+items.map(([value,name])=>'<button type="button" data-rm-'+field+'="'+esc(value)+'" aria-pressed="'+(value===active)+'">'+esc(name)+'</button>').join('')+'</div>';
   }
-  tabs.setAttribute('aria-label','最近片刻的范围与筛选');
+  tabs.setAttribute('aria-label','最近片刻筛选');
   tabs.innerHTML=RoamindUI.memoryTabs('latest',true)+
-   band(subs,'sub',id,'当前范围的筛选项','xy-subband rm-subband');
+   band(subs,'sub',id,'片刻筛选','xy-subband rm-subband');
   function revealTab(row){
    const b=row?.querySelector('[aria-pressed=true]');if(!b)return;
    const rect=b.getBoundingClientRect(),bounds=row.getBoundingClientRect();
@@ -213,11 +213,11 @@ window.RefMemory=(()=>{
    const selector=b.dataset.rmScope?'[data-rm-scope][aria-pressed=true]':'[data-rm-sub][aria-pressed=true]';
    tabs.querySelector(selector)?.focus({preventScroll:true});
   });
-  rail.setAttribute('aria-label','按时间节点定位回忆');rail.dataset.rmRail='time';
+  rail.setAttribute('aria-label','按时间查找片刻');rail.dataset.rmRail='time';
   let lastYear=null;
   rail.innerHTML='<button type="button" class="rm-time-filter lt-rail-caption" data-rm-date-picker aria-haspopup="dialog" aria-label="选择日期或日期范围">'+RoamindUI.icon('calendar',19)+'<span>选日期</span></button>'+dayEntries.map(d=>{const year=d.year||'未知';const divider=lastYear!==year?'<div class="rm-year-cell" aria-label="'+esc(year)+'年">'+esc(year)+'</div>':'';lastYear=year;return divider+'<button type="button" data-rm-day="'+esc(d.key)+'" aria-label="'+esc(d.label)+'"><small>'+esc(d.short)+'</small><b>'+esc(d.day)+'</b></button>'}).join('');
   function datePicker(){
-   openSheet('按日期找回忆','<form class="rm-date-form"><p>选一天，或一段想重温的日子。</p><label>开始日期<input type="date" name="from" required></label><label>结束日期 <small>不填则只看当天</small><input type="date" name="to"></label><p role="status"></p><button type="submit" class="pi-primary">查看这段回忆</button><button type="button" data-rm-clear-date>显示全部时间</button></form>',h=>{const f=h.querySelector('form');f.elements.from.value=selection.range?.from||'';f.elements.to.value=selection.range?.to||'';
+   openSheet('按日期筛选','<form class="rm-date-form"><label>开始日期<input type="date" name="from" required></label><label>结束日期 <small>不填则只看当天</small><input type="date" name="to"></label><p role="status"></p><button type="submit" class="pi-primary">查看片刻</button><button type="button" data-rm-clear-date>显示全部时间</button></form>',h=>{const f=h.querySelector('form');f.elements.from.value=selection.range?.from||'';f.elements.to.value=selection.range?.to||'';
     f.onsubmit=e=>{e.preventDefault();const from=f.elements.from.value,to=f.elements.to.value||from;if(!from||to<from){f.querySelector('[role=status]').textContent='结束日期不能早于开始日期。';return}selection.range={from,to};selection.sub[group]='all';selection.day='';closeSheet();host.scrollTop=0;feed(host,o)};
     h.querySelector('[data-rm-clear-date]').onclick=()=>{selection.range=null;selection.sub[group]='all';selection.day='';closeSheet();feed(host,o)};
    });

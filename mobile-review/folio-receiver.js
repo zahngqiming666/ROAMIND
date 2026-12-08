@@ -80,8 +80,8 @@ window.FolioReceiver=(()=>{
    '<section class="wxf-title"><p>'+clean([plan.startDate&&plan.startDate.replaceAll('-','.')+' 出发',planOnly?schedule.entries.length+' 项安排':total+' 页'].filter(Boolean).join(' · '))+'</p><h1>'+clean(plan.title)+'</h1></section>'+
    '<div class="wxf-switch" role="group" aria-label="分享内容"><button type="button" data-wxf-tab="book" '+(planOnly?'hidden':'')+'>阅读手账</button><button type="button" data-wxf-tab="plan">行程安排</button></div>'+
    '<section class="wxf-reading"><div class="wxf-reading-modes" role="group" aria-label="阅读方式"><button type="button" data-wxf-mode="book">翻页手账</button><button type="button" data-wxf-mode="pages">页面浏览</button></div><div class="wxf-track" role="group" aria-label="旅行手账书页" tabindex="0">'+slides.join('')+'</div><nav class="wxf-pager" aria-label="翻阅手账"><button data-wxf-prev aria-label="上一页">'+arrow()+'</button><p><b data-wxf-caption></b><span><output aria-live="polite"></output><a class="wxf-credit" href="/旅行影像来源.html" hidden>素材署名</a></span></p><button data-wxf-next aria-label="下一页">'+arrow(true)+'</button></nav></section>'+
-   '<section class="wxf-plan jsv" aria-label="行程安排" hidden>'+JourneyShare.listMarkup(plan)+(available?'':'<p>朋友还没有添加可复制的行程项目。</p>')+'</section>'+
-   (options.readOnly?'<footer class="wxf-foot wxf-offline-foot"><small class="wxf-feedback" role="status">离线可读，影音点按播放</small></footer></div>':'<footer class="wxf-foot"><button class="wxf-primary" data-wxf-copy '+(!prev&&!available?'disabled':'')+'>'+ (prev?'打开我的行程安排':available?'复制这份行程安排':'暂无可复制的安排')+(prev||available?'<span aria-hidden="true">↗</span>':'')+'</button><small class="wxf-feedback" role="status">'+(prev?'行程安排已保存在本机。':available?'复制后，可调整日期、路线和服务。':'这份分享目前只提供手账阅读。')+'</small></footer></div>');
+   '<section class="wxf-plan jsv" aria-label="行程安排" hidden>'+JourneyShare.listMarkup(plan)+(available?'':'<p>这份分享没有行程安排。</p>')+'</section>'+
+   (options.readOnly?'<footer class="wxf-foot wxf-offline-foot"><small class="wxf-feedback" role="status">可离线阅读</small></footer></div>':'<footer class="wxf-foot"><button class="wxf-primary" data-wxf-copy '+(!prev&&!available?'disabled':'')+'>'+ (prev?'查看我的行程':available?'复制行程':'暂无可复制的安排')+(prev||available?'<span aria-hidden="true">↗</span>':'')+'</button><small class="wxf-feedback" role="status">'+(prev?'行程已保存到本机。':available?'复制后，可调整日期、路线和服务。':'本次只分享了手账。')+'</small></footer></div>');
   const $=s=>host.querySelector(s),track=$('.wxf-track'),reading=$('.wxf-reading'),itinerary=$('.wxf-plan'),cap=$('[data-wxf-caption]'),counter=$('output');
   let current=-1,scheduled=0,turner=null,disposed=false,mediaEpoch=0,activeMedia=null,coverTarget=null;
   let readingMode=options.mode==='pages'?'pages':'book';
@@ -92,7 +92,7 @@ window.FolioReceiver=(()=>{
   const coverButton=$('[data-wxf-open]');
   if(options.readOnly&&total&&window.RoamindTactile){
    const sound=document.createElement('button');sound.type='button';sound.className='wxf-paper-sound';
-   const update=()=>{const on=RoamindTactile.isEnabled();sound.textContent=on?'纸声已开':'开启纸声';sound.setAttribute('aria-pressed',String(on))};
+   const update=()=>{const on=RoamindTactile.isEnabled();sound.textContent=on?'关闭翻页音效':'开启翻页音效';sound.setAttribute('aria-pressed',String(on))};
    sound.onclick=()=>{if(RoamindTactile.toggle())RoamindTactile.preparePaper();update()};update();$('.wxf-reading-modes').append(sound);
   }
   if(options.readOnly){
@@ -236,7 +236,7 @@ window.FolioReceiver=(()=>{
    (plan.destinations.length?'<div class="wxf-waypoints">'+clean(plan.destinations.join(' → '))+'</div>':'')+
    '<dl>'+counts.map(([n,label])=>'<div><dt>'+label+'</dt><dd>'+n+'<small> 项</small></dd></div>').join('')+'</dl></article>'+
    '<p class="wxf-saved-note">已保存到本机，可调整出发日和每天的安排。</p></section>'+
-   '<footer><button type="button" class="wxf-primary" data-wxf-open-own>打开我的行程安排<span aria-hidden="true">↗</span></button><button type="button" class="wxf-back-read" data-wxf-read-again>'+(edition.pages.length?'继续读朋友的手账':'返回朋友分享的行程')+'</button></footer></div>';
+   '<footer><button type="button" class="wxf-primary" data-wxf-open-own>查看我的行程<span aria-hidden="true">↗</span></button><button type="button" class="wxf-back-read" data-wxf-read-again>'+(edition.pages.length?'继续读朋友的手账':'返回朋友分享的行程')+'</button></footer></div>';
   const heading=host.querySelector('h1');heading.tabIndex=-1;heading.focus({preventScroll:true});
   host.querySelector('[data-wxf-open-own]').onclick=()=>openItinerary(planId);
   host.querySelector('[data-wxf-read-again]').onclick=()=>reader(id,edition,at,'book',options);
@@ -244,7 +244,7 @@ window.FolioReceiver=(()=>{
  }
  async function openURL(id){
   if(!idPattern.test(id))return;
-  const host=surface(),controller=new AbortController();cleanup=()=>controller.abort();host.innerHTML='<div class="wxf-state">'+mark()+'<p role="status">正在翻开手账…</p></div>';
+  const host=surface(),controller=new AbortController();cleanup=()=>controller.abort();host.innerHTML='<div class="wxf-state">'+mark()+'<p role="status">正在打开手账…</p></div>';
   try{
    const res=await fetch('/api/shares/'+encodeURIComponent(id),{headers:{Accept:'application/json'},signal:controller.signal});
    if(!res.ok)throw Error(res.status===404||res.status===410?'这份分享已失效':'暂时无法打开手账');
@@ -253,7 +253,7 @@ window.FolioReceiver=(()=>{
    edition.plan=JourneyShare.planOf(edition.plan);document.title=edition.plan.title+(edition.pages.length?' · 游心旅行手账':' · 游心');
    const url=new URL(location.href);window.RoamindWeChat?.prepare({title:edition.plan.title,desc:edition.plan.destinations.join(' → '),link:url.origin+'/s/'+id,imgUrl:url.origin+'/api/shares/'+id+'/cover'});
    if(url.searchParams.get('scene')==='chat')chat(id,edition);else reader(id,edition);
-  }catch(e){if(controller.signal.aborted||!host.isConnected)return;host.innerHTML='<section class="wxf-state">'+mark()+'<h1>'+clean(e.message)+'</h1><p>可以重新打开，或向朋友索取新的链接。</p><button type="button" class="wxf-primary">重新打开</button></section>';host.querySelector('button').onclick=()=>openURL(id)}
+  }catch(e){if(controller.signal.aborted||!host.isConnected)return;host.innerHTML='<section class="wxf-state">'+mark()+'<h1>'+clean(e.message)+'</h1><p>请重新打开，或请朋友重新分享。</p><button type="button" class="wxf-primary">重新打开</button></section>';host.querySelector('button').onclick=()=>openURL(id)}
  }
  function boot(){
   const share=location.pathname.match(/^\/s\/([\w-]+)\/?$/);

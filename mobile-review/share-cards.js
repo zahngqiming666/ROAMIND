@@ -6,6 +6,57 @@ window.RoamindShareCards=(()=>{
  const string=value=>typeof value==='string'?value:'';
  const check=signal=>{if(signal?.aborted)throw new DOMException('已取消分享','AbortError')};
  const noise=v=>{const f=Math.sin(v*12.9898+19.37)*43758.5453;return f-Math.floor(f)};
+ const numberFace='Roboto,Arial,sans-serif';
+ function priceParts(value){
+  const raw=typeof value==='number'?RoamindUI.money(value):String(value??'').trim();
+  if(/[¥￥]\s*(?:null|undefined|NaN)\b/.test(raw))return {label:'待报价'};
+  const match=/^(?:(约|参考(?:价)?)\s*)?[¥￥]\s*(-?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?)\s*(起)?(?:\s*[/／]\s*([^\s/／]{1,12}))?$/.exec(raw);
+  if(!match)return {label:raw||'待报价'};
+  const [whole,decimal]=match[2].replaceAll(',','').split('.');
+  return {lead:match[1]||'',digits:whole.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(decimal?'.'+decimal.padEnd(2,'0'):''),unit:[match[3],match[4]?'/ '+match[4]:''].filter(Boolean).join(' ')};
+ }
+ function catalogPrice(value,kind){
+  const isTour=kind==='tour',raw=isTour?(value.rate??value.yuan):value.price;
+  if(isTour&&value.rate===null)return '暂无可订班期';
+  if(!isTour&&['project','site'].includes(value.type))return '按项目答复';
+  if(!isTour&&value.type==='custom')return '行程 DIY 功能免费';
+  if(raw==null||String(raw).trim()===''||!Number.isFinite(Number(raw))||Number(raw)<0)return value.priceHint||'待报价';
+  const unit=isTour?(window.TourPosters?.measure?.(value)||value.priceUnit||'人'):(value.unit||'次');
+  return (isTour?'':'参考 ')+RoamindUI.money(Number(raw))+' 起 / '+unit;
+ }
+ function priceMetrics(ctx,parts,size){
+  const digitsFont='700 '+size+'px '+numberFace,smallFont='600 '+Math.round(size*.65)+'px '+numberFace;
+  ctx.font=smallFont;
+  const gap=Math.max(3,Math.round(size*.14)),lead=parts.lead?ctx.measureText(parts.lead).width+gap:0;
+  const prefix=parts.label?0:lead+ctx.measureText('¥').width+gap;
+  const tail=parts.unit?gap+ctx.measureText(parts.unit).width:0;
+  ctx.font=parts.label?smallFont:digitsFont;
+  const digits=ctx.measureText(parts.label||parts.digits).width;
+  return {width:prefix+digits+tail,prefix,digits,tail,gap,smallFont,digitsFont};
+ }
+ // The price column ends at the last digit. Units sit beyond it on the same baseline.
+ function drawPrice(ctx,parts,size,numberRight,baseline){
+  ctx.save();
+  const m=priceMetrics(ctx,parts,size);
+  ctx.textBaseline='alphabetic';ctx.textAlign='right';
+  if(parts.label){ctx.fillText(parts.label,numberRight,baseline);ctx.restore();return}
+  ctx.font=m.digitsFont;ctx.fillText(parts.digits,numberRight,baseline);
+  ctx.font=m.smallFont;const prefixRight=numberRight-m.digits-m.gap;
+  ctx.fillText('¥',prefixRight,baseline);
+  if(parts.lead)ctx.fillText(parts.lead,prefixRight-ctx.measureText('¥').width-m.gap,baseline);
+  if(parts.unit){ctx.textAlign='left';ctx.fillText(parts.unit,numberRight+m.gap,baseline)}
+  ctx.restore();
+ }
+ function fitPrices(ctx,parts,preferred,available){
+  let size=preferred;
+  while(size>1){
+   const widths=parts.map(price=>priceMetrics(ctx,price,size));
+   if(Math.max(0,...widths.map(m=>m.prefix+m.digits))+Math.max(0,...widths.map(m=>m.tail))<=available)break;
+   size--;
+  }
+  return size;
+ }
+ const printPrice={parts:priceParts,catalog:catalogPrice,metrics:priceMetrics,fit:fitPrices,draw:drawPrice};
  function projection(value,kind){
   const result={kind,title:string(value.title),startDate:string(value.startDate),destinations:Array.isArray(value.destinations)?value.destinations.filter(v=>typeof v==='string'):[],blocks:[]};
   const add=(text,type='body')=>{if(text)result.blocks.push({text:string(text),type})};
@@ -20,7 +71,12 @@ window.RoamindShareCards=(()=>{
    result.pages=Array.isArray(value.pages)?value.pages.length:0;add(result.destinations.join(' → '),'route');add(string(value.summary),'body');
   }else{
    add([string(value.place),string(value.provider)||string(value.supplier?.name)].filter(Boolean).join(' · '),'route');
-   add(string(value.summary)||string(value.description),'body');add(string(value.duration),'place');add(string(value.includes),'body');add(string(value.priceHint),'body');
+   add(string(value.summary)||string(value.description),'body');add(string(value.duration),'place');add(string(value.includes),'body');
+   if(kind==='service'||kind==='tour'){
+    const price=catalogPrice(value,kind);
+    add(price,priceParts(price).label&&price===value.priceHint?'body':'price');
+    if(value.priceHint&&value.priceHint!==price&&priceParts(value.priceHint).label)add(value.priceHint);
+   }
    for(const seg of value.segments||[])if(seg&&typeof seg==='object')add([string(seg.when),string(seg.where),string(seg.note)].filter(Boolean).join(' · '),'body');
   }
   return result;
@@ -107,8 +163,8 @@ window.RoamindShareCards=(()=>{
   x.drawImage(identity,M+7,67,44,44);
   x.restore();
   x.fillStyle=INK;x.font='700 29px '+SERIF;x.fillText('游心',M+74,89);
-  x.fillStyle=MUTED;x.font='600 14px '+SANS;x.fillText('R O A M I N D  ·  STATIONERY EDITION',M+75,112);
-  const badge=({journey:'旅行行程笺',book:'手作手账签',service:'在地行家笺',tour:'精选路线笺'})[model.kind]||'游心珍藏签';
+  x.fillStyle=MUTED;x.font='600 14px '+SANS;x.fillText('ROAMIND',M+75,112);
+  const badge=({journey:'旅行行程',book:'旅行手账',service:'在地行家',tour:'精选路线'})[model.kind]||'分享图片';
   sealBadge(x,badge,W-M,66);
   x.fillStyle=INK;x.font='700 42px '+SERIF;
   const title=lines(x,model.title||'未命名手账',W-M*2).slice(0,2);
@@ -118,7 +174,7 @@ window.RoamindShareCards=(()=>{
    x.font='500 22px '+SERIF;x.fillStyle=MUTED;
    const sub=lines(x,route,W-M*2)[0];if(sub){x.fillText(sub,M,y-6);y+=28}
   }
-  if(index){x.font='500 20px '+SANS;x.fillStyle=CINNABAR;x.fillText('续页 · 接上一张',M,y-4);y+=28}
+  if(index){x.font='500 20px '+SANS;x.fillStyle=CINNABAR;x.fillText('续页',M,y-4);y+=28}
   x.save();x.strokeStyle='rgba(201,166,115,0.65)';x.lineWidth=1.1;
   x.beginPath();x.moveTo(M,y+4);x.lineTo(W/2-18,y+4);x.moveTo(W/2+18,y+4);x.lineTo(W-M,y+4);x.stroke();
   x.fillStyle=BRASS;x.textAlign='center';x.font='14px Georgia,serif';x.fillText('✦',W/2,y+9);x.restore();
@@ -136,9 +192,9 @@ window.RoamindShareCards=(()=>{
   x.beginPath();x.arc(30,fy,10,-Math.PI/2,Math.PI/2);x.stroke();
   x.beginPath();x.arc(W-30,fy,10,Math.PI/2,-Math.PI/2);x.stroke();
   x.fillStyle=INK;x.font='600 21px '+SERIF;
-  x.fillText(label||'游心珍藏签 · '+(index+1)+' / '+count,M,H-58);
+  x.fillText(label||'分享图片 · '+(index+1)+' / '+count,M,H-58);
   x.textAlign='right';x.fillStyle=MUTED;x.font='500 18px '+SANS;
-  x.fillText(meta||'游心 ROAMIND · 旅途手作印记',W-M,H-58);
+  x.fillText(meta||'游心 ROAMIND',W-M,H-58);
   x.restore();
  }
  const canvas=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c};
@@ -149,6 +205,15 @@ window.RoamindShareCards=(()=>{
   next();
   const settings={route:[26,40,MUTED,6],day:[32,48,INK,26],date:[22,34,MUTED,0],entry:[29,43,INK,20],place:[23,35,MUTED,2],body:[24,39,MUTED,6]};
   for(const block of model.blocks){
+   if(block.type==='price'){
+    if(y+78>H-134){if(sheets.length>=limit)break;next()}
+    const price=priceParts(block.text);
+    if(price.lead==='参考'||price.lead==='参考价')price.lead='';
+    const size=fitPrices(x,[price],36,W-2*M-160),measure=priceMetrics(x,price,size),base=y+38;
+    x.fillStyle=MUTED;x.font='600 22px '+SANS;x.fillText('参考价',M+26,base);
+    x.fillStyle=INK;drawPrice(x,price,size,W-M-measure.tail,base);y=base+42;
+    continue;
+   }
    const [size,step,color,gap]=settings[block.type]||settings.body;
    const face=block.type==='day'||block.type==='route'?SERIF:SANS;
    const weight=block.type==='day'||block.type==='entry'?'600 ':'400 ';
@@ -162,7 +227,7 @@ window.RoamindShareCards=(()=>{
    }
    for(const [li,text] of wrapped.entries()){
     if(y+step>H-134){
-     if(sheets.length>=limit){footer(x,0,1,'游心 · 预览第 1 张');return sheets}
+     if(sheets.length>=limit){footer(x,0,1,'第 1 张');return sheets}
      next();x.font=weight+size+'px '+face;
     }
     if(block.type==='entry'&&li===0){
@@ -171,7 +236,7 @@ window.RoamindShareCards=(()=>{
     x.fillStyle=color;x.fillText(text,M+indent,y);y+=step;
    }
   }
-  for(const [i,sheet] of sheets.entries()){check(signal);footer(sheet.getContext('2d'),i,sheets.length,'第 '+(i+1)+' / '+sheets.length+' 张 · '+({journey:'行程笺',service:'服务笺',tour:'路线笺'}[kind]||'分享笺'))}
+  for(const [i,sheet] of sheets.entries()){check(signal);footer(sheet.getContext('2d'),i,sheets.length,'第 '+(i+1)+' / '+sheets.length+' 张 · '+({journey:'行程',service:'服务',tour:'路线'}[kind]||'分享图片'))}
   return sheets;
  }
  async function textCards(value,kind,{signal,firstOnly=false,cardIndex}={}){
@@ -201,7 +266,7 @@ window.RoamindShareCards=(()=>{
    choices=[-1,...pages.map((_,i)=>i)];
   }
   for(const index of choices){
-   check(signal);report(index<0?'正在绘制手账封面珍藏卡…':'正在绘制第 '+(index+1)+' / '+pages.length+' 页珍藏卡…');
+   check(signal);report(index<0?'正在生成封面图片…':'正在绘制第 '+(index+1)+' / '+pages.length+' 页图片…');
    const c=canvas(),{x,y}=top(c,identity,model,0),page=document.createElement('canvas');
    if(index<0)await XYBook.drawCover(page,book,1000);else await XYBook.drawLeaf(page,book,pages[index],index,1000);check(signal);
    const note=index<0?string(book.summary).trim():[string(pages[index]?.place),string(pages[index]?.date)].filter(Boolean).join('  ·  ');
@@ -242,7 +307,7 @@ window.RoamindShareCards=(()=>{
   const x=c.getContext('2d');
   const pages=book?.pages||[],idx=Number.isInteger(pageIndex)&&pageIndex>=0&&pageIndex<pages.length?pageIndex:-1;
   const pg=idx>=0?pages[idx]:null;
-  const place=[pg?.place,(book?.destinations||[]).join(' · '),book?.place].find(Boolean)||'远方来信';
+  const place=[pg?.place,(book?.destinations||[]).join(' · '),book?.place].find(Boolean)||'';
   const date=pg?.date||(book?.startDate?book.startDate.replaceAll('-','.'):'');
   const colors=window.XYBook?.palette?await XYBook.palette(book):['#182E26','#2B4A3D','#C8644E','#C9A673','#F6EFE2'];
   check(signal);
@@ -267,7 +332,7 @@ window.RoamindShareCards=(()=>{
    washiCorner(x,fx+18,fy-4,-0.48,'#E2D2A8CC');
 
    const rx=588,rw=PW-rx-52;
-   x.fillStyle=MUTED;x.font='600 14px '+SANS;x.fillText('P O S T  C A R D  ·  游 心',rx,80);
+   x.fillStyle=MUTED;x.font='600 14px '+SANS;x.fillText('明信片',rx,80);
    x.strokeStyle='rgba(201,166,115,0.65)';x.lineWidth=1.1;x.beginPath();x.moveTo(rx,96);x.lineTo(rx+rw,96);x.stroke();
 
    /* Perforated stamp block top-right */
@@ -277,7 +342,7 @@ window.RoamindShareCards=(()=>{
    x.fillStyle='#182E26';x.fillRect(sx+10,sy+10,sw-20,sh-38);
    x.fillStyle='#F2C59F';x.textAlign='center';x.font='700 22px '+SERIF;x.fillText('游心',sx+sw/2,sy+54);
    x.font='500 11px '+SANS;x.fillText('ROAMIND',sx+sw/2,sy+74);
-   x.fillStyle='#4D6257';x.font='600 11px '+SANS;x.fillText('POSTAGE · 邮资',sx+sw/2,sy+sh-10);
+   x.fillStyle='#4D6257';x.font='600 11px '+SANS;x.fillText('纪念邮票',sx+sw/2,sy+sh-10);
    /* Wavy cancellation postmark */
    x.strokeStyle='rgba(28,53,43,0.45)';x.lineWidth=1.3;
    x.beginPath();x.arc(sx-12,sy+66,28,0,Math.PI*2);x.stroke();
@@ -299,25 +364,25 @@ window.RoamindShareCards=(()=>{
    if(date){x.fillStyle=CINNABAR;x.font='600 16px '+SANS;x.fillText(date,rx,ty+14);}
 
    /* Trip palette strip at bottom-right */
-   x.fillStyle=MUTED;x.font='600 12px '+SANS;x.fillText('TRIP PALETTE · 旅程色票',rx,PH-112);
+   x.fillStyle=MUTED;x.font='600 12px '+SANS;x.fillText('手账配色',rx,PH-112);
    const swW=(rw-24)/5;
    colors.forEach((hex,i)=>{
     const bx=rx+i*(swW+6);
     x.fillStyle=hex;x.fillRect(bx,PH-98,swW,32);
     x.strokeStyle='rgba(28,53,43,0.18)';x.lineWidth=1;x.strokeRect(bx,PH-98,swW,32);
    });
-   x.fillStyle=BRASS;x.font='700 12px '+SANS;x.fillText('✦ COLLECTOR FOIL · NO.'+String(Math.max(1,(pageIndex||0)+1)).padStart(2,'0'),rx,PH-44);
+
   }else{
    /* Back of postcard */
    const mid=Math.round(PW*0.54);
-   x.fillStyle=INK;x.font='700 18px '+SERIF;x.fillText('POST CARD  ·  旅途寄语',54,74);
+   x.fillStyle=INK;x.font='700 18px '+SERIF;x.fillText('留言',54,74);
    x.strokeStyle='rgba(201,166,115,0.65)';x.lineWidth=1.1;x.beginPath();x.moveTo(54,90);x.lineTo(PW-54,90);x.stroke();
    /* Vertical center divider */
    x.save();x.strokeStyle='rgba(28,53,43,0.22)';x.lineWidth=1.2;x.setLineDash([6,6]);
    x.beginPath();x.moveTo(mid,112);x.lineTo(mid,PH-52);x.stroke();x.restore();
 
    /* Left message area */
-   const note=string(message).trim()||string(book?.summary).trim()||string(pg?.text).trim()||'把沿途的风与光，折叠进一张明信片寄给你。';
+   const note=string(message).trim()||string(book?.summary).trim()||string(pg?.text).trim()||'';
    x.fillStyle=INK;x.font='500 26px '+SERIF;
    const bodyLines=lines(x,note,mid-108).slice(0,7);
    let my=164;
@@ -328,7 +393,7 @@ window.RoamindShareCards=(()=>{
    }
    posterWaxSeal(x,104,PH-102,'游');
    x.fillStyle=MUTED;x.font='500 17px '+SERIF;
-   x.fillText('寄自 · '+place,152,PH-106);
+   if(place)x.fillText('寄自 '+place,152,PH-106);
    if(date){x.font='500 14px '+SANS;x.fillText(date,152,PH-80);}
 
    /* Right side: postal code boxes + stamp placeholder + address lines */
@@ -339,16 +404,16 @@ window.RoamindShareCards=(()=>{
    const stx=PW-168,sty=116;
    x.save();x.strokeStyle='rgba(28,53,43,0.34)';x.lineWidth=1.2;x.setLineDash([4,4]);x.strokeRect(stx,sty,110,126);x.setLineDash([]);
    x.fillStyle=MUTED;x.textAlign='center';x.font='500 14px '+SERIF;x.fillText('贴邮票处',stx+55,sty+60);
-   x.font='500 11px '+SANS;x.fillText('STAMP',stx+55,sty+80);x.restore();
+   x.restore();
 
-   const addrs=[book?.title||'给远方的你',place,date||'游心 · 手作纪念'];
+   const addrs=[book?.title||'',place,date||''];
    for(let i=0;i<3;i++){
     const ay=330+i*86;
     x.fillStyle=i===0?INK:MUTED;x.font=(i===0?'600 24px ':'500 19px ')+SERIF;
     x.fillText(lines(x,addrs[i],rw)[0]||'',rx,ay);
     x.strokeStyle='rgba(28,53,43,0.25)';x.lineWidth=1.1;x.beginPath();x.moveTo(rx,ay+14);x.lineTo(rx+rw,ay+14);x.stroke();
    }
-   x.fillStyle=MUTED;x.font='500 13px '+SANS;x.fillText('R O A M I N D  ·  HANDCRAFTED POSTCARD',rx,PH-52);
+   x.fillStyle=MUTED;x.font='500 13px '+SANS;x.fillText('游心 ROAMIND',rx,PH-52);
   }
   return c;
  }
@@ -365,8 +430,8 @@ window.RoamindShareCards=(()=>{
   check(signal);
   const c=canvas(),x=c.getContext('2d');
   stationeryFrame(x);
-  x.fillStyle=INK;x.font='700 26px '+SERIF;x.fillText('游心 · 双面纪念明信片',M,94);
-  sealBadge(x,'正反双联',W-M,60);
+  x.fillStyle=INK;x.font='700 26px '+SERIF;x.fillText('游心 · 双面明信片',M,94);
+  sealBadge(x,'正反面',W-M,60);
   const pw=W-M*2,ph=Math.round(pw*(720/1050));
   const y1=130,y2=y1+ph+94;
   x.save();x.shadowColor='rgba(16,33,27,0.2)';x.shadowBlur=24;x.shadowOffsetY=8;
@@ -377,8 +442,8 @@ window.RoamindShareCards=(()=>{
   x.save();x.strokeStyle='rgba(184,82,62,0.55)';x.lineWidth=1.3;x.setLineDash([8,6]);
   x.beginPath();x.moveTo(M,foldY);x.lineTo(W-M,foldY);x.stroke();x.setLineDash([]);
   x.fillStyle=PAPER;x.fillRect(W/2-128,foldY-14,256,28);
-  x.fillStyle=MUTED;x.textAlign='center';x.font='500 16px '+SERIF;x.fillText('✂  正面 / 背面 · 沿虚线折印',W/2,foldY+6);x.restore();
-  footer(x,0,1,book?.title||'游心纪念明信片','游心 ROAMIND · 旅途手作明信片');
+  x.fillStyle=MUTED;x.textAlign='center';x.font='500 16px '+SERIF;x.fillText('沿虚线对折',W/2,foldY+6);x.restore();
+  footer(x,0,1,book?.title||'游心纪念明信片','游心 ROAMIND');
   return blob(c);
  }
  async function items(value,kind,{signal}={}){
@@ -389,5 +454,5 @@ window.RoamindShareCards=(()=>{
  }
  async function render(value,kind,options={}){check(options.signal);return kind==='book'?bookCards(value,options):textCards(value,kind,options)}
  async function renderAt(value,kind,cardIndex,options={}){check(options.signal);return (await render(value,kind,{...options,cardIndex}))[0]}
- return {projection,items,render,renderAt,postcardFace,postcardPair,preview:async(value,kind,options={})=>(await render(value,kind,{...options,firstOnly:options.cardIndex==null}))[0]};
+ return {projection,items,render,renderAt,postcardFace,postcardPair,printPrice,preview:async(value,kind,options={})=>(await render(value,kind,{...options,firstOnly:options.cardIndex==null}))[0]};
 })();

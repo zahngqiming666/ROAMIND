@@ -124,8 +124,8 @@ var JournalStudio=(()=>{
   if(film&&mount!=='none'){
    c.fillStyle='#f4e9cf';
    for(let at=x+4;at<x+f.w-6;at+=18){round(c,at,y-12,9,6,1.5);c.fill();round(c,at,y+f.h+6,9,6,1.5);c.fill();}
-   c.fillStyle='#e5c48c';c.font='600 6.5px Arial,sans-serif';c.fillText('ROAMIND 400 · 35MM',x+4,y-13.5);
-   c.textAlign='right';c.fillText('EXP 01A',x+f.w-4,y+f.h+14.8);c.textAlign='left';
+   c.fillStyle='#e5c48c';c.font='600 6.5px Arial,sans-serif';c.fillText('ROAMIND',x+4,y-13.5);
+   c.textAlign='right';c.fillText('35 mm',x+f.w-4,y+f.h+14.8);c.textAlign='left';
   }
   FieldPaint.photoMount(c,mount,x-(film?6:pad),y-pad,f.w+(film?12:pad*2),f.h+pad+bot,tape);
   if(chin&&!film&&mount!=='none'){
@@ -186,12 +186,12 @@ var JournalStudio=(()=>{
   if(kind==='post'){
    c.save();c.fillStyle=t.soft;c.translate(268,244);c.rotate(.05);round(c,-82,-116,162,222,12);c.fill();c.strokeStyle=t.accent+'46';c.lineWidth=.9;c.setLineDash([3,3]);round(c,-76,-110,150,210,9);c.stroke();c.setLineDash([]);c.restore();
    line(c,27,44,358,44,t.accent+'aa',1.5);
-   text(c,'✿ TRAVEL SCRAPBOOK · 贴纸口袋',27,22,268,20,{size:10.5,color:t.accent,bold:true});
+   text(c,[p.place,p.date].filter(Boolean).join(' · '),27,22,268,20,{size:10.5,color:t.accent,bold:true});
    if(window.FieldPaint?.cuteSparkles)FieldPaint.cuteSparkles(c,338,30,'#e59c5b',.95);
    if(window.FieldPaint?.cutePlaceSticker&&p.place)FieldPaint.cutePlaceSticker(c,p.place,322,262,9);
   }
   if(kind==='verse'){
-   text(c,'致 · 沿途的自己',29,25,224,26,{size:13,color:t.muted,serif:true});
+   text(c,p.place||'',29,25,224,26,{size:13,color:t.muted,serif:true});
    text(c,p.date||'',240,27,118,20,{size:10.5,color:t.muted});
    line(c,29,55,174,55,t.accent+'88',.75);line(c,210,55,356,55,t.accent+'88',.75);
    c.fillStyle=t.accent;c.font='10px Georgia,serif';c.textAlign='center';c.fillText('✦',192,58);c.textAlign='left';
@@ -211,7 +211,7 @@ var JournalStudio=(()=>{
    c.save();c.strokeStyle=t.accent;c.lineWidth=1.15;c.strokeRect(21,18,342,438);
    c.lineWidth=.5;c.strokeRect(25,22,334,430);
    for(const [cx,cy,sx,sy] of [[25,22,1,1],[359,22,-1,1],[25,452,1,-1],[359,452,-1,-1]]){line(c,cx,cy,cx+sx*11,cy,t.accent,1.4);line(c,cx,cy,cx,cy+sy*11,t.accent,1.4)}
-   text(c,'HERBARIUM  ·  草木采集标本',34,30,290,18,{size:10,color:t.accent,bold:true});
+   text(c,'植物标本',34,30,290,18,{size:10,color:t.accent,bold:true});
    line(c,34,48,350,48,t.accent+'55',.6);
    for(let y=92;y<278;y+=28){line(c,332,y,351,y-11,t.accent,.95);c.fillStyle=t.soft;c.beginPath();c.ellipse(342,y-4,4,8,-.5,0,7);c.fill();c.stroke()}
    c.restore();
@@ -219,12 +219,12 @@ var JournalStudio=(()=>{
   if(kind==='film'){
    c.fillStyle=t.soft;c.fillRect(0,0,W,60);
    line(c,24,60,360,60,t.accent+'66',1);
-   text(c,'SCENE '+String(index+1).padStart(2,'0')+'  ·  35MM JOURNAL',26,22,250,22,{size:11.5,color:t.accent,bold:true});
+   text(c,'第 '+(index+1)+' 页',26,22,250,22,{size:11.5,color:t.accent,bold:true});
    text(c,p.date||'',246,24,114,20,{size:9.5,color:t.muted});
    line(c,24,332,360,332,t.muted+'77',.8);
   }
   if(kind==='atlas'){
-   text(c,'沿着地图慢慢走  ·  FIELD ATLAS',26,23,270,22,{size:12,color:t.ink,serif:true,bold:true});
+   text(c,'行程地图',26,23,270,22,{size:12,color:t.ink,serif:true,bold:true});
    compassRose(c,343,34,13,t.accent);
    c.save();c.strokeStyle=t.accent;c.lineWidth=1.8;c.setLineDash([4,4]);c.beginPath();c.moveTo(44,92);c.bezierCurveTo(16,222,88,268,62,358);c.stroke();c.setLineDash([]);
    [[44,92,'01'],[55,220,'02'],[62,358,'03']].forEach(([wx,wy,num])=>{
@@ -236,14 +236,14 @@ var JournalStudio=(()=>{
   if(kind==='blossom'){
    c.save();c.fillStyle=t.soft;c.beginPath();c.roundRect?c.roundRect(28,48,328,274,[164,164,18,18]):c.ellipse(192,196,164,158,0,0,7);c.fill();
    c.strokeStyle=t.accent+'5c';c.lineWidth=1;c.setLineDash([3,3]);if(c.roundRect){c.beginPath();c.roundRect(34,54,316,262,[158,158,12,12]);c.stroke();}c.setLineDash([]);c.restore();
-   text(c,'✿ FLOWERS ALONG THE WAY · 花间小集',24,20,336,22,{size:9.8,color:t.accent,center:true,bold:true});
+   text(c,[p.place,p.date].filter(Boolean).join(' · '),24,20,336,22,{size:9.8,color:t.accent,center:true,bold:true});
    if(window.FieldPaint?.cuteSparkles)FieldPaint.cuteSparkles(c,340,68,'#e59c5b',.95);
    if(window.FieldPaint?.cuteDotSticker)FieldPaint.cuteDotSticker(c,52,298,'rgba(244,185,168,0.82)',7.2);
   }
   if(kind==='ledger'){
    c.fillStyle=t.accent;c.fillRect(24,22,74,28);text(c,'NO. '+String(index+1).padStart(3,'0'),30,28,64,18,{size:10.5,color:t.paper,bold:true});
    line(c,112,22,112,430,t.accent,1.1);line(c,115,22,115,430,t.accent+'40',.5);
-   text(c,'ARCHIVE\n'+(p.place||'沿途站')+'\n'+(p.date||''),26,64,78,190,{size:11,color:t.muted,serif:true});
+   text(c,(p.place||'')+'\n'+(p.date||''),26,64,78,190,{size:11,color:t.muted,serif:true});
    line(c,24,182,102,182,t.muted+'55',.6);
    if(window.FieldPaint?.waxSeal)FieldPaint.waxSeal(c,62,406,'档',t.accent);
   }
@@ -252,7 +252,7 @@ var JournalStudio=(()=>{
    c.save();c.fillStyle=t.soft;round(c,24,18,68,54,10);c.fill();c.strokeStyle=t.accent+'70';c.lineWidth=.9;round(c,24,18,68,54,10);c.stroke();c.restore();
    const dayNum=String(p.date||'').match(/(\d{1,2})\s*$/)?.[1]||String(index+1).padStart(2,'0');
    text(c,dayNum,24,24,68,26,{size:24,color:t.accent,center:true,bold:true,serif:true});
-   text(c,'HOBO LOG',24,52,68,14,{size:7.5,color:t.muted,center:true,bold:true});
+   text(c,'日期',24,52,68,14,{size:7.5,color:t.muted,center:true,bold:true});
    text(c,p.place||'',104,24,244,18,{size:12,color:t.ink,bold:true});
    line(c,104,45,356,45,t.muted+'42',.7);
    text(c,p.date||'',104,50,248,18,{size:10.5,color:t.ink});
@@ -263,7 +263,7 @@ var JournalStudio=(()=>{
    c.save();c.fillStyle=t.soft;round(c,30,44,324,284,28);c.fill();
    c.strokeStyle='#ffffff';c.lineWidth=3.5;round(c,34,48,316,276,24);c.stroke();
    c.strokeStyle=t.accent+'60';c.lineWidth=1;c.setLineDash([3,3]);round(c,38,52,308,268,21);c.stroke();c.setLineDash([]);c.restore();
-   text(c,'✧ POLCO DIARY · 奶油拍立得 ✧',26,20,332,20,{size:10.5,color:t.accent,center:true,bold:true});
+   text(c,[p.place,p.date].filter(Boolean).join(' · '),26,20,332,20,{size:10.5,color:t.accent,center:true,bold:true});
    if(window.FieldPaint?.cuteSparkles){FieldPaint.cuteSparkles(c,52,68,'#e89c5b',1.05);FieldPaint.cuteSparkles(c,334,296,'#cc7d96',1.05)}
    if(window.FieldPaint?.cuteDotSticker){FieldPaint.cuteDotSticker(c,332,74,'rgba(246,192,198,0.85)',7.5);FieldPaint.cuteDotSticker(c,56,294,'rgba(186,220,236,0.88)',7)}
   }
@@ -271,15 +271,15 @@ var JournalStudio=(()=>{
    // Warm cafe journal with coffee ring whisper stain & gingham banner
    c.save();c.fillStyle=t.soft;c.fillRect(24,20,336,30);
    c.fillStyle=t.accent+'28';for(let x=24;x<360;x+=14)c.fillRect(x,20,7,30);c.restore();
-   text(c,'☕  CAFE MOMENT · 慢享午后手记',34,26,316,20,{size:10.5,color:t.ink,center:true,bold:true});
+   text(c,[p.place,p.date].filter(Boolean).join(' · '),34,26,316,20,{size:10.5,color:t.ink,center:true,bold:true});
    c.save();c.strokeStyle='rgba(156,112,68,0.16)';c.lineWidth=3.2;c.beginPath();c.arc(332,396,30,0,Math.PI*2);c.stroke();
    c.lineWidth=1.2;c.beginPath();c.arc(334,398,27,0,Math.PI*2);c.stroke();c.restore();
    if(window.FieldPaint?.cuteSparkles)FieldPaint.cuteSparkles(c,46,66,'#c58a4b',.9);
   }
   if(kind==='magazine'){
    // Kinfolk / Monocle editorial masthead
-   text(c,'R O A M I N D   I S S U E',26,18,220,18,{size:11,color:t.ink,bold:true,serif:true});
-   text(c,'VOL. '+String(index+1).padStart(2,'0')+'  ·  FIELD',256,19,102,16,{size:9.5,color:t.muted,bold:true});
+   text(c,'ROAMIND',26,18,220,18,{size:11,color:t.ink,bold:true,serif:true});
+   text(c,'第 '+(index+1)+' 页',256,19,102,16,{size:9.5,color:t.muted,bold:true});
    line(c,26,40,358,40,t.ink+'aa',1.2);line(c,26,43,358,43,t.ink+'35',.5);
    text(c,p.place||'',26,49,332,16,{size:9.5,color:t.muted});
   }
@@ -292,7 +292,7 @@ var JournalStudio=(()=>{
     c.beginPath();c.moveTo(x,H-22);c.lineTo(x+12,H-22);c.lineTo(x+7,H-14);c.lineTo(x-5,H-14);c.closePath();c.fill();
    }
    c.strokeStyle='#2e5484aa';c.lineWidth=1;c.strokeRect(26,32,102,22);
-   text(c,'PAR AVION · 航空',30,36,94,16,{size:9.2,color:'#2e5484',center:true,bold:true});
+   text(c,'航空信件',30,36,94,16,{size:9.2,color:'#2e5484',center:true,bold:true});
    c.restore();
    if(window.FieldPaint?.postageStamp)FieldPaint.postageStamp(c,312,30,4,p.place,'indigo');
   }
@@ -301,7 +301,7 @@ var JournalStudio=(()=>{
    c.save();c.fillStyle='#ffffff';c.shadowColor='rgba(20,30,24,0.12)';c.shadowBlur=12;c.shadowOffsetY=4;
    c.fillRect(34,42,316,282);c.restore();
    c.strokeStyle=t.muted+'36';c.lineWidth=.7;c.strokeRect(34,42,316,282);
-   text(c,'EXHIBITION  NO.'+String(index+1).padStart(2,'0'),34,20,316,16,{size:9,color:t.muted,center:true,bold:true});
+   text(c,'第 '+(index+1)+' 页',34,20,316,16,{size:9,color:t.muted,center:true,bold:true});
   }
   if(window.FieldPaint){
    if(kind==='post'||kind==='atlas'||kind==='cafe')FieldPaint.tornKraft(c,f.x-f.w/2-8,f.y-f.h/2+10,f.w+14,f.h-14,2.1,kind==='post'?'#f1e1c0':'#dfc9a2',index+11);
@@ -394,7 +394,7 @@ var JournalStudio=(()=>{
    c.restore();
    c.strokeStyle=spec.color+'99';c.lineWidth=.8;c.stroke();
    c.setLineDash([2.2,2]);line(c,hw-34,-hh+17,hw-34,hh-4,spec.color+'88',.85);c.setLineDash([]);
-   text(c,'BOARDING PASS · 游心航程',-hw+8,-hh+3.5,w-16,12,{size:6.8,color:'#fff7e8',bold:true});
+   text(c,'登机牌',-hw+8,-hh+3.5,w-16,12,{size:6.8,color:'#fff7e8',bold:true});
    text(c,fields.from+'  ✈  '+fields.to,-hw+9,-8,w-46,20,{size:12,color:'#1f3444',bold:true,serif:true});
    text(c,fields.meta||'GATE 08',-hw+9,12,w-52,14,{size:8.2,color:spec.color,bold:true});
    c.fillStyle='#2a3f5088';for(let i=0;i<15;i++)c.fillRect(hw-29, -12+i*2.6, 16, i%3===0?1.2:.5);
@@ -406,7 +406,7 @@ var JournalStudio=(()=>{
    c.lineWidth=.6;c.beginPath();c.arc(0,0,26.5,0,7);c.stroke();
    for(let k=0;k<3;k++){c.beginPath();c.moveTo(22,-8+k*8);c.bezierCurveTo(32,-12+k*8,38,-4+k*8,46,-8+k*8);c.stroke();}
    text(c,fields.label,-28,-10,56,22,{size:11.5,color:spec.color,center:true,bold:true,serif:true});
-   text(c,fields.sub||'ROAMIND POST',-27,12,54,12,{size:6.2,color:spec.color,center:true});
+   text(c,fields.sub||'',-27,12,54,12,{size:6.2,color:spec.color,center:true});
   }
   else if(s.type==='badge'){
    const place=fields.label||'沿途打卡';
@@ -428,7 +428,7 @@ var JournalStudio=(()=>{
     c.fillStyle='#e58e76';c.beginPath();c.moveTo(-13,1);c.lineTo(14,1);c.lineTo(9,7);c.lineTo(-9,7);c.closePath();c.fill();
    }
    text(c,place,-28,9,56,14,{size:9.2,color:fg,center:true,bold:true});
-   text(c,fields.sub||'FIELD NOTE',-26,21,52,10,{size:6,color:fg+'cc',center:true});
+   text(c,fields.sub||'',-26,21,52,10,{size:6,color:fg+'cc',center:true});
   }
   else if(s.type==='wax'){
    const presetKey=JournalDesign.waxPresets?.[fields.preset]?fields.preset:'you';
@@ -527,9 +527,9 @@ var JournalStudio=(()=>{
    for(let y=-hh+18;y<hh-6;y+=12)line(c,-hw+6,y,hw-6,y,'#e4d5aa70',.55);
    c.restore();
    tornTape(c,0,-hh+6,46,12,-2,'rose',19);
-   text(c,fields.title||'今日小确幸',-hw+10,-hh+18,w-20,18,{size:10.5,color:spec.color,bold:true});
+   text(c,fields.title||'便签',-hw+10,-hh+18,w-20,18,{size:10.5,color:spec.color,bold:true});
    line(c,-hw+10,-hh+35,hw-10,-hh+35,spec.color+'44',.75);
-   text(c,fields.body||'慢慢走也有好风景',-hw+10,-hh+40,w-20,h-48,{size:9.8,color:'#3c4a39',leading:1.35});
+   text(c,fields.body||'',-hw+10,-hh+40,w-20,h-48,{size:9.8,color:'#3c4a39',leading:1.35});
   }
   else if(s.type==='star'){
    c.fillStyle='#ffffff';star(c,0,-6,39);c.fill();c.shadowColor='transparent';

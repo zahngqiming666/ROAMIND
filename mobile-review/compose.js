@@ -190,8 +190,8 @@ window.PhoneCapture = (() => {
       tripPicker.hidden=!tripPickerOpen;
       if(!tripPickerOpen){tripPicker.replaceChildren();return;}
       const rows=[
-        {id:'',title:'暂不归入行程',meta:'仅保留在回忆片刻时间线'},
-        ...books.map(b=>({id:b.id,title:b.title||'未命名行程',meta:[b.startDate,b.place||(b.destinations||[]).join(' · ')].filter(Boolean).join(' · ')||'旅途行程'}))
+        {id:'',title:'暂不归入行程',meta:'只显示在片刻列表'},
+        ...books.map(b=>({id:b.id,title:b.title||'未命名行程',meta:[b.startDate,b.place||(b.destinations||[]).join(' · ')].filter(Boolean).join(' · ')||'旅行行程'}))
       ];
       if(missing)rows.push({id:d.bookId,title:(d.bookTitle||'所选手账')+'（不可用）',meta:'原手账已移出，建议改选其他行程'});
       tripPicker.innerHTML=rows.map(item=>{
@@ -368,7 +368,7 @@ window.PhoneCapture = (() => {
           }
           r.saved=i+1;r.error=false;
         }
-      }).catch(()=>{r.error=true;fail('暂时无法保存本段录音，请保留页面后重试。')});
+      }).catch(()=>{r.error=true;fail('未能保存录音，请在此页面重试。')});
       return r.writes;
     }
     async function startRecording(){
@@ -402,7 +402,7 @@ window.PhoneCapture = (() => {
         try{await finishTake(c,r.asset,r.chunks,()=>persist(true))}
         catch{r.ending=null;fail('录音片段已保留，未能生成试听。请清理本机空间后重试。');return false}
         record=null;
-        if(!r.saved)fail('这一段太短，尚未取得录音。');
+        if(!r.saved)fail('录音太短，请重新录制。');
         displayPicker('');renderProof();refreshActions();return true;
       })();
       updateAudio();refreshActions();status('正在保存录音…');
@@ -497,7 +497,7 @@ window.PhoneCapture = (() => {
         savedMoment=m;allowClose=true;saving=false;form.dataset.saved='true';form.setAttribute('aria-busy','false');
         for(const control of form.querySelectorAll('input,select,button'))control.disabled=true;
         form.querySelector('[data-cs-count]').textContent=hasDrafts()?' · '+hasDrafts():'';
-        body.readOnly=true;fail('');status('已存入回忆 · 仅自己可见');
+        body.readOnly=true;fail('');status('片刻已保存，仅自己可见');
         const filter=window.PlacePicker?.current('memory');
         if(filter&&!PlacePicker.matchesMoment(m))fail('已保存。当前回忆只看「'+filter.name+'」，这条片刻'+(m.place?'记录在「'+m.place+'」':'未填写地点')+'，可点下方直接查看。','info');
         const next=form.querySelector('[data-cs-later]'),view=form.querySelector('[data-cs-publish]');
@@ -505,7 +505,7 @@ window.PhoneCapture = (() => {
         view.disabled=false;view.type='button';view.textContent='查看片刻';view.onclick=()=>{onClose();c.openMoment(m.id)};
       };
       renderProof();refreshActions();const count=form.querySelector('[data-cs-count]');count.textContent=hasDrafts()?' · '+hasDrafts():'';
-      status(draftContent(d)?'已接着上次的草稿':'仅自己可见');
+      status(draftContent(d)?'已恢复草稿':'仅自己可见');
       const incomplete=d.attachments.filter(a=>a.parts);
       if(incomplete.length){
         importing=true;importReady=new Promise(resolve=>{completeImport=resolve});refreshActions();

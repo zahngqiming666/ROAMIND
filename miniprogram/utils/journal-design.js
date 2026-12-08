@@ -1,21 +1,21 @@
 // Safe layout vocabulary shared by the phone reader and the Android canvas.
 var JournalDesign=(()=>{
  const widgets={
-  smile:{name:'心情胶囊',line:'软萌心情',group:'cute',color:'#356252',fields:[['label','心情短语',12]]},
-  sun:{name:'微笑太阳',line:'晴朗天色',group:'cute',color:'#9a6024',fields:[['label','天气短语',10]]},
-  cloud:{name:'棉花糖云',line:'软软云朵',group:'cute',color:'#466b85',fields:[['label','云朵随笔',10]]},
-  coffee:{name:'手冲咖啡',line:'慢享一杯',group:'cute',color:'#7a4d34',fields:[['label','饮品小记',10]]},
-  paw:{name:'小猫脚印',line:'沿途偶遇',group:'cute',color:'#9a554c',fields:[['label','软萌小字',10]]},
-  memo:{name:'方格便签',line:'手写便利贴',group:'cute',color:'#4d5d43',fields:[['title','便签小标',10],['body','便签正文',24]]},
-  heart:{name:'草莓心签',line:'心动珍藏',group:'cute',color:'#9c4559',fields:[['label','珍藏短句',12]]},
-  flower:{name:'小花贴纸',line:'路边花事',group:'cute',color:'#9c5666',fields:[['label','花事短句',12]]},
-  star:{name:'闪闪星签',line:'星光落袋',group:'cute',color:'#4d587d',fields:[['label','星签短句',12]]},
-  ticket:{name:'复古车票',line:'沿线车票',group:'travelogue',color:'#984730',fields:[['from','出发地',8],['to','目的地',8],['meta','日期/班次',12]]},
-  boarding:{name:'复古登机牌',line:'云端航程',group:'travelogue',color:'#2e5778',fields:[['from','出发城市',8],['to','到达城市',8],['meta','航班/舱位',12]]},
-  mark:{name:'车站邮戳',line:'纪念邮局',group:'travelogue',color:'#9b493d',fields:[['label','地名戳字',8],['sub','日期副标',12]]},
-  badge:{name:'打卡圆贴',line:'城市留念',group:'travelogue',color:'#2f6653',fields:[['label','打卡地点',8],['sub','短句副标',10]]},
-  wax:{name:'火漆印章',line:'固定浮雕印模',group:'travelogue',color:'#a33f30',fields:[['preset','火漆印模',12]]},
-  leaf:{name:'压花标本',line:'草木采集',group:'travelogue',color:'#42664d',fields:[['label','采集名录',12]]},
+  smile:{name:'心情胶囊',line:'心情贴纸',group:'cute',color:'#356252',fields:[['label','心情短语',12]]},
+  sun:{name:'微笑太阳',line:'太阳贴纸',group:'cute',color:'#9a6024',fields:[['label','天气短语',10]]},
+  cloud:{name:'棉花糖云',line:'云朵贴纸',group:'cute',color:'#466b85',fields:[['label','云朵随笔',10]]},
+  coffee:{name:'手冲咖啡',line:'咖啡贴纸',group:'cute',color:'#7a4d34',fields:[['label','饮品小记',10]]},
+  paw:{name:'小猫脚印',line:'沿途偶遇',group:'cute',color:'#9a554c',fields:[['label','贴纸文字',10]]},
+  memo:{name:'方格便签',line:'手写便利贴',group:'cute',color:'#4d5d43',fields:[['title','便签标题',10],['body','便签正文',24]]},
+  heart:{name:'草莓心签',line:'爱心贴纸',group:'cute',color:'#9c4559',fields:[['label','珍藏短句',12]]},
+  flower:{name:'小花贴纸',line:'小花贴纸',group:'cute',color:'#9c5666',fields:[['label','贴纸文字',12]]},
+  star:{name:'闪闪星签',line:'星星',group:'cute',color:'#4d587d',fields:[['label','贴纸文字',12]]},
+  ticket:{name:'复古车票',line:'车票',group:'travelogue',color:'#984730',fields:[['from','出发地',8],['to','目的地',8],['meta','日期/班次',12]]},
+  boarding:{name:'复古登机牌',line:'登机牌',group:'travelogue',color:'#2e5778',fields:[['from','出发城市',8],['to','到达城市',8],['meta','航班/舱位',12]]},
+  mark:{name:'车站邮戳',line:'纪念邮局',group:'travelogue',color:'#9b493d',fields:[['label','地名',8],['sub','日期',12]]},
+  badge:{name:'打卡圆贴',line:'城市留念',group:'travelogue',color:'#2f6653',fields:[['label','打卡地点',8],['sub','说明',10]]},
+  wax:{name:'火漆印章',line:'火漆图案',group:'travelogue',color:'#a33f30',fields:[['preset','火漆印模',12]]},
+  leaf:{name:'压花标本',line:'草木采集',group:'travelogue',color:'#42664d',fields:[['label','植物名称',12]]},
   ribbon:{name:'丝带书签',line:'沿途记忆',group:'travelogue',color:'#46647d',fields:[['label','书签题字',12]]}
  };
  const waxPresets={
@@ -49,24 +49,24 @@ var JournalDesign=(()=>{
   polco:{name:'韩系咕卡',note:'闪星、蝴蝶结与拍立得',group:'cute',decoration:'heart',theme:'lavender',tape:'rose'},
   blossom:{name:'花间拼贴',note:'拱形相纸、压花与星点',group:'cute',decoration:'flower',theme:'lavender',tape:'rose'},
   post:{name:'贴纸口袋',note:'斜贴拍立得与票根贴纸',group:'cute',decoration:'ticket',theme:'clay',tape:'mint'},
-  cafe:{name:'咖啡馆札',note:'拿铁格纹、手作慢时光',group:'cute',decoration:'coffee',theme:'ochre',tape:'kraft'},
+  cafe:{name:'咖啡手记',note:'格纹纸与咖啡杯印',group:'cute',decoration:'coffee',theme:'ochre',tape:'kraft'},
   scene:{name:'行旅游记',note:'杂志留白、相角与车站章',group:'travelogue',decoration:'mark',theme:'ivory',tape:'kraft'},
   magazine:{name:'画报特辑',note:'刊头细线与胶片参数',group:'travelogue',decoration:'badge',theme:'mono',tape:'kraft'},
   verse:{name:'宣纸长信',note:'横线信笺、铜夹与火漆',group:'travelogue',decoration:'wax',theme:'ivory',tape:'kraft'},
   film:{name:'35mm 胶片',note:'齿孔画幅、暗房与字幕',group:'travelogue',decoration:'star',theme:'night',tape:'kraft'},
-  botanic:{name:'草木博物',note:'双线标本框与压叶采集',group:'travelogue',decoration:'leaf',theme:'forest',tape:'mint'},
-  atlas:{name:'经纬行迹',note:'坐标网格、罗盘与路线',group:'travelogue',decoration:'boarding',theme:'sea',tape:'kraft'},
+  botanic:{name:'植物标本',note:'双线标本框与压叶采集',group:'travelogue',decoration:'leaf',theme:'forest',tape:'mint'},
+  atlas:{name:'行程地图',note:'坐标网格、罗盘与路线',group:'travelogue',decoration:'boarding',theme:'sea',tape:'kraft'},
   ledger:{name:'旅途手簿',note:'档案编号、分栏与火漆',group:'travelogue',decoration:'ribbon',theme:'ochre',tape:'kraft'},
   airmail:{name:'复古邮札',note:'红蓝航空边与旅行邮戳',group:'travelogue',decoration:'mark',theme:'ivory',tape:'kraft'},
-  gallery:{name:'画廊策展',note:'宽白卡纸、展签与极简',group:'travelogue',decoration:'wax',theme:'mono',tape:'kraft'}
+  gallery:{name:'画廊相框',note:'宽白卡纸、展签与极简',group:'travelogue',decoration:'wax',theme:'mono',tape:'kraft'}
  };
- const themes={rail:'沿线车票',botany:'草木采集',coast:'海岸来信',town:'街巷见闻'};
+ const themes={rail:'车票',botany:'草木采集',coast:'海岸来信',town:'街巷见闻'};
  const defaults={
-  smile:['今日份好心情'],sun:['晴朗微风'],cloud:['云朵软绵绵'],coffee:['慢享这一杯'],paw:['偶遇一只猫'],
-  memo:['今日小确幸','慢慢走也有好风景'],heart:['值得珍藏'],flower:['花开在路上'],star:['星光落袋'],
+  smile:['今天心情不错'],sun:['晴朗微风'],cloud:['多云'],coffee:['喝咖啡'],paw:['偶遇一只猫'],
+  memo:['便签',''],heart:['值得珍藏'],flower:['花开在路上'],star:['星星'],
   ticket:['出发地','目的地','ROAMIND'],boarding:['出发地','目的地','GATE 08'],
-  mark:['此地留印','ROAMIND POST'],badge:['沿途打卡','FIELD NOTE'],wax:['you'],
-  leaf:['沿途的叶'],ribbon:['慢慢读这一页']
+  mark:['地名',''],badge:['沿途打卡',''],wax:['you'],
+  leaf:['沿途的叶'],ribbon:['书签']
  };
  function chars(value){
   const text=String(value||'').replace(/[\r\n]/g,' ');

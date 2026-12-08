@@ -16,7 +16,7 @@ var RoamindRecorder=(()=>{
  }
  function markup(moment,options={}){
   const id=String(moment?.id||''),bookId=String(options.bookId||moment?.bookId||''),setting={...resolve({momentId:id,bookId}),...(options.style&&Object.hasOwn(styles,options.style)?{style:options.style}:{}),...(options.width&&Object.hasOwn(widths,options.width)?{width:options.width}:{})};
-  const token='rec-'+(++serial),title=moment?.title||'沿途的一段声音',duration=moment?.duration||'';
+  const token='rec-'+(++serial),title=moment?.title||'录音',duration=moment?.duration||'';
   if(!options.preview)records.set(token,{moment:{...moment},bookId,options});
   return '<div class="rec-wrap"><div class="rec-device" data-no-page-turn="true" data-recorder-key="'+token+'" data-recorder-style="'+setting.style+'" data-recorder-width="'+setting.width+'"'+(options.preview?' data-preview="true"':'')+'>'+
    RoamindRecorderFace.markup({title,duration,preview:options.preview})+'</div>'+
@@ -79,12 +79,12 @@ var RoamindRecorder=(()=>{
   const title=scope==='book'?'这本手账的录音机':scope==='moment'?'这个片刻的录音机':'录音机外观';
   const inherited=scope==='moment'?'跟随手账或全局':scope==='book'?'跟随全局':'';
   const sample={id:'recorder-preview',title:'录音预览',duration:'00:26'};
-  const html='<section class="rec-settings">'+(scope==='global'?'<p class="rec-setting-note">手账和片刻可单独更改录音机外观。</p>':'')+'<div class="rec-style-choices" role="group" aria-label="录音机实体风格">'+(scope!=='global'?'<button type="button" data-rec-style="inherit" aria-pressed="'+(draft.style==='inherit')+'"><strong>'+inherited+'</strong></button>':'')+Object.entries(styles).map(([name,s])=>'<button type="button" data-rec-style="'+name+'" aria-pressed="'+(draft.style===name)+'"><span class="rec-preview">'+markup(sample,{style:name,width:'wide',preview:true,showMemo:false})+'</span><strong>'+s.name+'</strong></button>').join('')+'</div><label class="rec-width-label">机身宽窄<select data-rec-width>'+((scope!=='global'?'<option value="inherit">'+inherited+'</option>':'')+Object.entries(widths).map(([v,label])=>'<option value="'+v+'">'+label+'</option>').join(''))+'</select></label><p class="rec-setting-note">自动适应会随可用宽度切换；宽版适合横向展示，窄版适合手机书页。</p><p class="ui-status" role="status"></p><button type="button" class="rec-save" data-rec-save>保存外观</button></section>';
+  const html='<section class="rec-settings">'+(scope==='global'?'<p class="rec-setting-note">手账和片刻可单独更改录音机外观。</p>':'')+'<div class="rec-style-choices" role="group" aria-label="录音机款式">'+(scope!=='global'?'<button type="button" data-rec-style="inherit" aria-pressed="'+(draft.style==='inherit')+'"><strong>'+inherited+'</strong></button>':'')+Object.entries(styles).map(([name,s])=>'<button type="button" data-rec-style="'+name+'" aria-pressed="'+(draft.style===name)+'"><span class="rec-preview">'+markup(sample,{style:name,width:'wide',preview:true,showMemo:false})+'</span><strong>'+s.name+'</strong></button>').join('')+'</div><label class="rec-width-label">机身宽度<select data-rec-width>'+((scope!=='global'?'<option value="inherit">'+inherited+'</option>':'')+Object.entries(widths).map(([v,label])=>'<option value="'+v+'">'+label+'</option>').join(''))+'</select></label><p class="rec-setting-note">选择「自动适应」会随屏幕宽度调整。</p><p class="ui-status" role="status"></p><button type="button" class="rec-save" data-rec-save>保存外观</button></section>';
   openSheet(title,html,h=>{
    const select=h.querySelector('[data-rec-width]'),status=h.querySelector('.rec-settings > [role=status]'),save=h.querySelector('[data-rec-save]');select.value=draft.width;
    h.querySelectorAll('[data-rec-style]').forEach(b=>b.onclick=()=>{draft.style=b.dataset.recStyle;h.querySelectorAll('[data-rec-style]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));save.disabled=false;status.textContent=''});
    select.onchange=()=>{draft.width=select.value;save.disabled=false;status.textContent=''};
-   save.onclick=()=>{if(!setPreference(options,draft)){status.textContent='未能保存外观，原有选择仍保留。';return}status.textContent='外观已保存，录音内容保持不变。';save.disabled=true;options.onChange?.(resolve(options))};
+   save.onclick=()=>{if(!setPreference(options,draft)){status.textContent='未能保存外观，原有选择仍保留。';return}status.textContent='录音机外观已保存。';save.disabled=true;options.onChange?.(resolve(options))};
   },{kind:'recorder-settings',back:options.back});
  }
  if(typeof document!=='undefined'){

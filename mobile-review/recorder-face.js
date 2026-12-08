@@ -7,7 +7,7 @@ var RoamindRecorderFace=(()=>{
  function markup({title,duration='',preview=false,offline=false}){
   const label=escape(title||'本页录音'),length=escape(duration);
   const key=preview?'<span class="rec-play" aria-hidden="true"></span>':'<button type="button" class="rec-play" '+(offline?'data-wxf-sound':'data-recorder-play')+' aria-pressed="false" aria-label="播放录音：'+label+'"><i aria-hidden="true"></i></button>';
-  return '<div class="rec-chassis">'+key+'<div class="rec-display"><b>'+label+'</b><em>'+(length||'旅途录音')+'</em></div></div>'+
+  return '<div class="rec-chassis">'+key+'<div class="rec-display"><b>'+label+'</b><em>'+(length||'录音')+'</em></div></div>'+
    (preview?'':'<div class="rec-transport"><time data-rec-elapsed>0:00</time><input type="range" data-rec-seek min="0" max="1000" step="1" value="0" disabled aria-label="录音播放进度"><time data-rec-total>'+(length||'—:—')+'</time></div><span class="rec-status" role="status" aria-live="polite"></span>');
  }
  function reflect(device,audio){

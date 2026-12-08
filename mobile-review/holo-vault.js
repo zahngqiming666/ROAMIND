@@ -4,9 +4,9 @@
 window.RoamindVault=(()=>{
  const KEY='roamind.vault.v1',REMOVED_KEY='roamind.vault.removed.v1';
  const STOCKS=[
-  ['cotton','棉卡','COTTON RAG 350G'],
-  ['coated','铜版纸','COATED ART 300G'],
-  ['kraft','浅色牛皮纸','LIGHT KRAFT 320G']
+  ['cotton','棉卡'],
+  ['coated','铜版纸'],
+  ['kraft','浅色牛皮纸']
  ];
  const STOCK_MAP={aurora:'cotton',gold:'coated',pearl:'kraft',cotton:'cotton',coated:'coated',kraft:'kraft'};
  const ORIENTS=[['portrait','竖版纸卡'],['landscape','横版纸卡']];
@@ -17,6 +17,19 @@ window.RoamindVault=(()=>{
  const safeName=v=>String(v||'游心珍藏纸卡').replace(/[\u0000-\u001f<>:"/\\|?*]/g,' ').trim().slice(0,60)||'游心珍藏纸卡';
  const isDemo=()=>typeof Client==='undefined'||Client.demo!==false;
 
+ function cardPrice(value){
+  const price=RoamindShareCards.printPrice.parts(value);
+  if(price.label)return '<strong class="card-money is-label">'+esc(price.label)+'</strong>';
+  return '<strong class="card-money">'+(price.lead?'<small>'+esc(price.lead)+'</small>':'')+
+   '<span class="card-money-value"><small>¥</small><span class="card-money-digits">'+esc(price.digits)+'</span></span>'+
+   (price.unit?'<small>'+esc(price.unit)+'</small>':'')+'</strong>';
+ }
+ function printedTerms(promo){
+  const terms=String(promo?.contract||'').trim();
+  const oldDefault=/^纯玩无购物 · (?:(\d+)人起成团|精品小团) · 出发前\d+h可全退$/.exec(terms);
+  if(oldDefault)return oldDefault[1]?oldDefault[1]+' 人起成团':'';
+  return terms;
+ }
  function readRaw(key,fallback){try{const v=JSON.parse(localStorage.getItem(key)||'null');return v??fallback}catch{return fallback}}
  function writeRaw(key,val){try{localStorage.setItem(key,JSON.stringify(val));return true}catch{return false}}
  function readList(key){const value=readRaw(key,[]);return Array.isArray(value)?value:[]}
@@ -43,7 +56,7 @@ window.RoamindVault=(()=>{
    list.push(normalizeCard({
     id:'demo-moment-card',demo:true,kind:'moment',momentId:vid.id,
     title:vid.title||'洱海日落 · 动态片刻',
-    message:vid.body||'风起的时候，水面铺满细碎暖光，把这一刻印成纸卡寄给你。',
+    message:vid.body||'',
     place:vid.place||'大理 · 洱海',date:vid.date||'2025-10-12',
     mediaKind:vid.type||'photo',stock:'cotton',orientation:'landscape',createdAt:1760000000001
    }));
@@ -55,7 +68,7 @@ window.RoamindVault=(()=>{
    list.push(normalizeCard({
     id:'demo-book-card',demo:true,kind:'book-page',bookId:b.id,pageId:p.id,pageIndex:0,
     title:p.title||b.title||'滇西漫游手记',
-    message:b.summary||p.text||'慢慢走过的每一页纸，都值得留作手边珍藏。',
+    message:b.summary||p.text||'',
     place:p.place||b.place||'大理 · 沙溪',date:p.date||b.startDate||'',
     mediaKind:'book-page',stock:'kraft',orientation:'portrait',createdAt:1760000000000
    }));
@@ -164,7 +177,7 @@ window.RoamindVault=(()=>{
   const hit=list.find(p=>[p.area,p.place,p.title].some(v=>v&&text&&text.includes(String(v).slice(0,2))))||
    list.find(p=>(/沙溪/.test(text)&&p.trip==='shaxi')||(/喜洲|洱海|大理/.test(text)&&p.trip==='dianxi')||(/丽江|雪山|蓝月/.test(text)&&p.trip==='snow'))||
    list[0];
-  return hit?{id:hit.id,title:hit.title,area:hit.area||hit.place||'',price:hit.yuan?('¥'+hit.yuan+'起'):''}:null;
+  return hit?{id:hit.id,title:hit.title,area:hit.area||hit.place||'',price:RoamindShareCards.printPrice.catalog(hit,'tour')}:null;
  }
 
  const cutoutPositions={left:'靠左',center:'居中',right:'靠右'};
@@ -204,9 +217,9 @@ window.RoamindVault=(()=>{
  function buildOfflineHTML(card,assets){
   const mark=RoamindUI.sign('envelope',25);
   const title=esc(card.title||'游心珍藏纸卡');
-  const place=esc(card.place||'沿途一隅');
+  const place=esc(card.place||'');
   const date=esc(card.date||'');
-  const msg=esc(card.message||'把沿途的风与光，印成一张手边纸卡寄给你。');
+  const msg=esc(card.message||'');
   const stock=normalizeStock(card.stock||card.foil);
   const metaStock=stockMeta(stock);
   const orient=card.orientation==='landscape'?'landscape':'portrait';
@@ -218,21 +231,21 @@ window.RoamindVault=(()=>{
   const promo=isPromo?(card.promo||{}):null;
   const advisor=esc(card.advisor||promo?.advisor||promo?.provider||'');
   const routeBadge=!isPromo&&card.attachRoute?card.attachRoute:null;
-  const frontBadge=promo?.price?'<span class="promo-pill">'+esc(promo.price)+(promo.badge?' · '+esc(promo.badge):'')+'</span>':'';
+  const frontBadge=isPromo?'<span class="promo-pill">'+cardPrice(promo.price)+'</span>':'';
   const mediaFront=hasVid
    ?'<div class="media-wrap"><video id="hvVid" playsinline webkit-playsinline preload="metadata" loop'+(assets.imageData?' poster="'+assets.imageData+'"':'')+' src="'+assets.videoData+'"></video>'+frontBadge+'<button type="button" class="play-pill" id="hvVidBtn" data-no-drag>▶ 播放影像</button>'+petCorners+'</div>'
    :hasImg
-    ?'<div class="media-wrap"><img src="'+assets.imageData+'" alt="'+title+'">'+frontBadge+(hasAud?'<button type="button" class="play-pill" id="hvAudFrontBtn" data-no-drag>'+(isPromo?'♪ 向导原声':'♪ 聆听原声')+'</button>':'')+petCorners+'</div>'
-    :'<div class="media-wrap text-art"><span class="seal">'+mark+'</span><p>'+msg+'</p></div>';
+    ?'<div class="media-wrap"><img src="'+assets.imageData+'" alt="'+title+'">'+frontBadge+(hasAud?'<button type="button" class="play-pill" id="hvAudFrontBtn" data-no-drag>播放录音</button>':'')+petCorners+'</div>'
+    :'<div class="media-wrap text-art">'+frontBadge+'<span class="seal">'+mark+'</span><p>'+msg+'</p></div>';
   const backMedia=(hasVid?'<div class="back-media" data-no-drag><video id="hvBackVid" controls playsinline webkit-playsinline'+(assets.imageData?' poster="'+assets.imageData+'"':'')+' src="'+assets.videoData+'"></video></div>':'')+
    (hasAud?'<div class="back-media" data-no-drag><audio id="hvAud" controls src="'+assets.audioData+'"></audio></div>':'');
   const promoPoints=isPromo&&Array.isArray(promo?.highlights)&&promo.highlights.length
    ?'<ul class="promo-list">'+promo.highlights.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'';
-  const promoContract=isPromo&&promo?.contract?'<p class="promo-contract">✓ '+esc(promo.contract)+'</p>':'';
-  const copyPayload=isPromo?('【游心核验 · '+String(card.title||'')+'】'+String(promo?.price||'')+'｜'+String(card.advisor||promo?.advisor||promo?.provider||'游心顾问')+'｜想了解最近可订档期与人均报价'):'';
-  const promoCta=isPromo?'<button type="button" class="promo-cta" id="hvPromoCta" data-no-drag data-copy="'+esc(copyPayload)+'">'+esc(promo?.ctaLabel||'复制档期口令')+'</button>':'';
-  const optInCorner=routeBadge?'<div class="optin-route" data-no-drag><span>同款灵感</span><b>'+esc(routeBadge.title)+'</b>'+(routeBadge.price?'<em>'+esc(routeBadge.price)+'</em>':'')+'</div>':'';
-  const envSub=isPromo?(advisor||'游心合作机构 · 甄选路线'):(place+(date?' · '+date:''));
+  const terms=printedTerms(promo),promoContract=terms?'<p class="promo-contract">'+esc(terms)+'</p>':'';
+  const copyPayload=isPromo?[card.title,promo.price,card.advisor||promo.advisor||promo.provider,'想了解可预订的日期和价格'].filter(value=>value!=null&&value!=='').join(' · '):'';
+  const promoCta=isPromo?'<button type="button" class="promo-cta" id="hvPromoCta" data-no-drag data-copy="'+esc(copyPayload)+'">复制咨询信息</button>':'';
+  const optInCorner=routeBadge?'<div class="optin-route" data-no-drag><span>相关路线</span><b>'+esc(routeBadge.title)+'</b>'+(routeBadge.price?'<em>'+cardPrice(routeBadge.price)+'</em>':'')+'</div>':'';
+  const locationDate=[place,date].filter(Boolean).join(' · '),envSub=isPromo?advisor:locationDate;
 
   return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>'+title+' · 游心 3D 珍藏纸卡</title><style>'+
    '*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% 24%,#1a3127 0%,#0e1d17 65%,#09130f 100%);color:#f6efe2;font-family:"Noto Serif CJK SC","Songti SC","PingFang SC",system-ui,sans-serif;-webkit-font-smoothing:antialiased}'+
@@ -288,7 +301,7 @@ window.RoamindVault=(()=>{
    '.promo-contract{margin:0;font-size:11.5px;line-height:1.45;color:#2e5540;font-weight:600}'+
    '.promo-cta{position:relative;z-index:12;min-height:38px;padding:8px 12px;border-radius:9px;border:0;background:#1f382e;color:#f6e2bb;font:600 12.5px/1.2 system-ui,sans-serif;cursor:pointer;pointer-events:auto;touch-action:auto}'+
    '.optin-route{display:flex;align-items:center;gap:6px;padding:6px 9px;border-radius:8px;background:rgba(33,57,47,.08);border:1px dashed rgba(132,108,72,.42);font-size:11px;color:#3d493c}'+
-   '.optin-route span{padding:1px 6px;border-radius:999px;background:#243e33;color:#f5dfb8;font-size:10px}.optin-route b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.optin-route em{font-style:normal;font-weight:700;color:#8a492a}'+
+   '.optin-route>span{padding:1px 6px;border-radius:999px;background:#243e33;color:#f5dfb8;font-size:10px}.optin-route b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.optin-route em{font-style:normal;font-weight:700;color:#8a492a}'+
    '.back-media{position:relative;z-index:12;pointer-events:auto;touch-action:auto}.back-media video{width:100%;max-height:140px;border-radius:8px;background:#101e18;pointer-events:auto}.back-media audio{width:100%;height:36px;pointer-events:auto}'+
    '.back-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:7px;border-top:1px dashed rgba(154,132,96,.42)}'+
    '.wax{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;background:radial-gradient(circle at 35% 30%,#c8604c,#9c3929 65%,#6e2217);color:#fbe0cf;font:700 14px serif;box-shadow:0 3px 8px rgba(70,22,14,.32)}'+
@@ -309,16 +322,16 @@ window.RoamindVault=(()=>{
    '<div class="env-backdrop" id="hvEnvelope" role="dialog" aria-label="拆开游心火漆信封">'+
     '<div><div class="env-shell" id="hvEnvShell" data-stock="'+stock+'">'+
      '<div class="env-flap" aria-hidden="true"></div>'+
-     '<button type="button" class="env-wax paper-seal" id="hvWaxBtn" aria-label="划开火漆拆封纸卡">'+mark+'</button>'+
+     '<button type="button" class="env-wax paper-seal" id="hvWaxBtn" aria-label="打开信封">'+mark+'</button>'+
      '<div class="env-body paper-envelope"><div class="env-letter"><small>游心纸卡</small><strong>'+title+'</strong><span>'+envSub+'</span></div></div>'+
-    '</div><p class="env-hint">点按或向右滑动火漆拆封</p></div>'+
+    '</div><p class="env-hint">点击或右滑火漆即可打开</p></div>'+
    '</div>'+
    '<main class="main-wrap" inert><header><small>'+(isPromo?'合作推广卡':'珍藏纸卡')+'</small><h1>'+title+'</h1><p>'+envSub+'</p></header>'+
    '<div class="stage paper-postcard" id="stage" data-stock="'+stock+'" data-orient="'+orient+'" data-book="'+String(isPage)+'"><div class="card" id="card" data-flipped="false">'+
-   '<section class="face front">'+mediaFront+'<div class="front-meta"><div><b>'+title+'</b><br><small>'+place+(date?' · '+date:'')+'</small></div><em id="stockTag">'+metaStock[2]+'</em></div><i class="paper-fibre" aria-hidden="true"></i><i class="light"></i><i class="frame"></i></section>'+
-   '<section class="face back"><div class="back-head"><span>'+(isPromo?(card.kind==='service-promo'?'在地行家':'精选路线'):'寄语')+'</span><span>'+(promo?.price?esc(promo.price):date)+'</span></div><p class="back-msg">'+msg+'</p>'+promoPoints+promoContract+backMedia+promoCta+optInCorner+paperCutout(assets.cutout,positionFor(card))+'<div class="back-foot"><div><strong>'+(advisor||place)+'</strong><br><small style="opacity:.74">游心 ROAMIND · '+(isPromo?'核验合作推广纸卡':'离线珍藏纸卡')+'</small></div><span class="wax paper-seal">'+mark+'</span></div><i class="paper-fibre" aria-hidden="true"></i><i class="light"></i><i class="frame"></i></section>'+
+   '<section class="face front">'+mediaFront+'<div class="front-meta"><div><b>'+title+'</b><br><small>'+locationDate+'</small></div><em id="stockTag">'+metaStock[1]+'</em></div><i class="paper-fibre" aria-hidden="true"></i><i class="light"></i><i class="frame"></i></section>'+
+   '<section class="face back"><div class="back-head"><span>'+(isPromo?(card.kind==='service-promo'?'在地行家':'精选路线'):'寄语')+'</span><span>'+(isPromo?cardPrice(promo.price):date)+'</span></div><p class="back-msg">'+msg+'</p>'+promoPoints+promoContract+backMedia+promoCta+optInCorner+paperCutout(assets.cutout,positionFor(card))+'<div class="back-foot"><div><strong>'+(advisor||place)+'</strong><br><small style="opacity:.74">游心 ROAMIND</small></div><span class="wax paper-seal">'+mark+'</span></div><i class="paper-fibre" aria-hidden="true"></i><i class="light"></i><i class="frame"></i></section>'+
    '</div></div><p class="tip">拖动查看侧面</p>'+
-   '<div class="controls"><button type="button" id="flipBtn">看背面</button>'+STOCKS.map(([k,l,t])=>'<button type="button" data-s="'+k+'" data-tag="'+t+'" aria-pressed="'+(stock===k)+'">'+l+'</button>').join('')+'<button type="button" id="oriBtn">'+(orient==='portrait'?'切换横版':'切换竖版')+'</button><button type="button" id="sealReplayBtn">重看拆封</button></div></main>'+
+   '<div class="controls"><button type="button" id="flipBtn">看背面</button>'+STOCKS.map(([k,l])=>'<button type="button" data-s="'+k+'" data-tag="'+l+'" aria-pressed="'+(stock===k)+'">'+l+'</button>').join('')+'<button type="button" id="oriBtn">'+(orient==='portrait'?'切换横版':'切换竖版')+'</button><button type="button" id="sealReplayBtn">重看拆封</button></div></main>'+
    '<div class="copy-toast" id="hvCopyToast"></div>'+
    '<script>'+
    'const stage=document.getElementById("stage"),card=document.getElementById("card"),flipBtn=document.getElementById("flipBtn"),oriBtn=document.getElementById("oriBtn"),stockTag=document.getElementById("stockTag");'+
@@ -343,14 +356,14 @@ window.RoamindVault=(()=>{
    'oriBtn.onclick=()=>{const next=stage.dataset.orient==="portrait"?"landscape":"portrait";stage.dataset.orient=next;oriBtn.textContent=next==="portrait"?"切换横版":"切换竖版";};'+
    'document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{stage.dataset.stock=b.dataset.s;envShell.dataset.stock=b.dataset.s;if(stockTag)stockTag.textContent=b.dataset.tag;document.querySelectorAll("[data-s]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));});'+
    'if(vid&&vbtn){const syncV=()=>{vbtn.textContent=vid.paused?"▶ 播放影像":"❚❚ 暂停";};vbtn.onclick=e=>{e.stopPropagation();if(vid.paused)vid.play().catch(()=>{});else vid.pause();};vid.addEventListener("play",syncV);vid.addEventListener("pause",syncV);vid.addEventListener("ended",syncV);}'+
-   'if(aud&&abtn){const syncA=()=>{abtn.textContent=aud.paused?"'+(isPromo?'♪ 向导原声':'♪ 聆听原声')+'":"❚❚ 暂停原声";};abtn.onclick=e=>{e.stopPropagation();if(aud.paused)aud.play().catch(()=>{});else aud.pause();};aud.addEventListener("play",syncA);aud.addEventListener("pause",syncA);aud.addEventListener("ended",syncA);}'+
-   'if(cta){cta.onclick=async e=>{e.stopPropagation();const txt=cta.dataset.copy||"";try{await navigator.clipboard.writeText(txt);toastEl.textContent="档期口令已复制";}catch{window.prompt("长按复制档期咨询口令",txt);return;}toastEl.classList.add("show");setTimeout(()=>toastEl.classList.remove("show"),2200);};}'+
+   'if(aud&&abtn){const syncA=()=>{abtn.textContent=aud.paused?"播放录音":"暂停录音";};abtn.onclick=e=>{e.stopPropagation();if(aud.paused)aud.play().catch(()=>{});else aud.pause();};aud.addEventListener("play",syncA);aud.addEventListener("pause",syncA);aud.addEventListener("ended",syncA);}'+
+   'if(cta){cta.onclick=async e=>{e.stopPropagation();const txt=cta.dataset.copy||"";try{await navigator.clipboard.writeText(txt);toastEl.textContent="咨询信息已复制";}catch{window.prompt("请复制咨询信息",txt);return;}toastEl.classList.add("show");setTimeout(()=>toastEl.classList.remove("show"),2200);};}'+
    '<\/script></body></html>';
  }
 
  async function exportOfflineHtml(card,onStatus=()=>{}){
   card={...card};
-  onStatus('正在内嵌影像与音频生成离线 3D 纸卡…','progress');
+  onStatus('正在生成离线纸卡…','progress');
   const media=await resolveMedia(card);
   const [imageData,videoData,audioData,cotton,seal,cutout]=await Promise.all([
    media.imageUrl?urlToDataURI(media.imageUrl):'',
@@ -361,13 +374,13 @@ window.RoamindVault=(()=>{
   ]);
   const html=buildOfflineHTML(card,{imageData,videoData,audioData,cotton,seal,cutout});
   const blob=new Blob([html],{type:'text/html;charset=utf-8'});
-  const file={blob,filename:safeName('游心3D纸卡-'+card.title)+'.html'};
+  const file={blob,filename:safeName('纸卡-'+card.title)+'.html'};
   if(window.RoamindShare?.exportFiles){
    await RoamindShare.exportFiles([file],{mode:'share',title:card.title+' · 游心 3D 珍藏纸卡'});
   }else{
    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
   }
-  onStatus('离线 3D 纸卡 HTML 已生成，任意浏览器直接打开即可倾斜翻面并播放影音。','success');
+  onStatus('纸卡文件已生成，可用浏览器离线打开。','success');
  }
 
  function bindInteractiveCard(stage,cardEl,flipBtn,onFlip){
@@ -454,7 +467,7 @@ window.RoamindVault=(()=>{
   const metaStock=stockMeta(stock);
   const card={
    id:draft.id||'',kind:draft.kind||'moment',momentId:draft.momentId||'',bookId:draft.bookId||'',pageId:draft.pageId||'',pageIndex:draft.pageIndex||0,
-   title:draft.title||'未命名珍藏',message:draft.message||'',place:draft.place||'',date:draft.date||'',
+   title:draft.title||'未命名纸卡',message:draft.message||'',place:draft.place||'',date:draft.date||'',
    mediaKind:draft.mediaKind||'photo',stock,foil:stock,cutout:cutoutFor(draft),cutoutPosition:positionFor(draft),
    orientation:draft.orientation||(draft.kind==='book-page'?'portrait':'landscape'),
    createdAt:draft.createdAt||Date.now(),
@@ -466,25 +479,25 @@ window.RoamindVault=(()=>{
   const isPromo=card.kind==='tour-promo'||card.kind==='service-promo';
   const suggestedRoute=!isPromo?findMatchingRoute(card.place+' '+card.title):null;
   const promoListHtml=isPromo&&card.promo?.highlights?.length?'<ul class="hv-promo-list">'+card.promo.highlights.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'';
-  const promoContractHtml=isPromo&&card.promo?.contract?'<p class="hv-promo-contract">✓ '+esc(card.promo.contract)+'</p>':'';
-  const sheetTitle=isPromo?(card.kind==='service-promo'?'3D 在地行家名片卡':'3D 精选路线推广卡'):(existing?'珍藏 3D 纸卡':'制作 3D 纸卡');
+  const terms=isPromo?printedTerms(card.promo):'',promoContractHtml=terms?'<p class="hv-promo-contract">'+esc(terms)+'</p>':'';
+  const sheetTitle=isPromo?(card.kind==='service-promo'?'行家名片':'路线推广卡'):(existing?'珍藏纸卡':'制作 3D 纸卡');
   openSheet(sheetTitle,
    '<section class="hv-studio"><style>'+window.RoamindFolioAssets.paperCardCSS+'</style>'+
    '<div class="hv-stage paper-postcard" data-hv-stage data-stock="'+esc(card.stock)+'" data-orient="'+esc(card.orientation)+'" data-book="'+String(isPage)+'">'+
     '<div class="hv-ambient" aria-hidden="true"></div>'+
     '<div class="hv-card" data-hv-card data-flipped="false" role="button" tabindex="0" aria-pressed="false" aria-label="划动倾斜纸卡，轻点翻面">'+
      '<span class="hv-face hv-front">'+
-      '<span class="hv-media" data-hv-front-media><span class="hv-loading">正在渲染纸卡…</span></span>'+
-      '<span class="hv-front-meta"><b>'+esc(card.title)+'</b><small>'+esc([card.place,card.promo?.price||card.date].filter(Boolean).join(' · ')||'游心旅途珍藏')+'</small><em data-hv-stock-tag>'+esc(metaStock[2])+'</em></span>'+
+      '<span class="hv-media" data-hv-front-media><span class="hv-loading">正在生成纸卡…</span></span>'+
+      '<span class="hv-front-meta"><b>'+esc(card.title)+'</b><small>'+esc([card.place,card.date].filter(Boolean).join(' · '))+'</small><em data-hv-stock-tag>'+esc(metaStock[1])+'</em></span>'+
       '<i class="paper-fibre" aria-hidden="true"></i><i class="hv-light" aria-hidden="true"></i><i class="hv-frame" aria-hidden="true"></i>'+
      '</span>'+
      '<span class="hv-face hv-back">'+
-      '<span class="hv-back-head"><span>'+(isPromo?(card.kind==='service-promo'?'在地行家':'精选路线'):'寄语')+'</span><span>'+esc(card.promo?.price||card.date)+'</span></span>'+
-      '<p class="hv-back-msg" data-hv-back-msg>'+esc(card.message||'把沿途的风与光，印成一张手边纸卡寄给你。')+'</p>'+
+      '<span class="hv-back-head"><span>'+(isPromo?(card.kind==='service-promo'?'在地行家':'精选路线'):'寄语')+'</span><span>'+(isPromo?cardPrice(card.promo?.price):esc(card.date))+'</span></span>'+
+      '<p class="hv-back-msg" data-hv-back-msg>'+esc(card.message||'')+'</p>'+
       promoListHtml+promoContractHtml+
       '<div class="hv-back-media" data-hv-back-media></div>'+
-      '<div class="hv-optin-badge" data-hv-optin-badge'+(card.attachRoute?'':' hidden')+'><span>同款灵感</span><b data-hv-optin-title>'+esc(card.attachRoute?.title||'')+'</b><em data-hv-optin-price>'+esc(card.attachRoute?.price||'')+'</em></div>'+
-      paperCutout('',card.cutoutPosition)+'<span class="hv-back-foot"><span><b data-hv-foot-name>'+esc(card.advisor||card.place||'沿途一隅')+'</b><small>'+(isPromo?'游心 ROAMIND · 核验推广纸卡':'游心 ROAMIND · 立体珍藏纸卡')+'</small></span><i class="hv-wax paper-seal">'+RoamindUI.sign('envelope',19)+'</i></span>'+
+      '<div class="hv-optin-badge" data-hv-optin-badge'+(card.attachRoute?'':' hidden')+'><span>相关路线</span><b data-hv-optin-title>'+esc(card.attachRoute?.title||'')+'</b><em data-hv-optin-price>'+(card.attachRoute?.price!=null?cardPrice(card.attachRoute.price):'')+'</em></div>'+
+      paperCutout('',card.cutoutPosition)+'<span class="hv-back-foot"><span><b data-hv-foot-name>'+esc(card.advisor||card.place||'')+'</b><small>游心 ROAMIND</small></span><i class="hv-wax paper-seal">'+RoamindUI.sign('envelope',19)+'</i></span>'+
       '<i class="paper-fibre" aria-hidden="true"></i><i class="hv-light" aria-hidden="true"></i><i class="hv-frame" aria-hidden="true"></i>'+
      '</span>'+
     '</div>'+
@@ -495,9 +508,9 @@ window.RoamindVault=(()=>{
     '<div><p class="hv-field-title">卡片方向</p><div class="hv-pills hv-pills-2" role="group" aria-label="版式方向">'+ORIENTS.map(([k,l])=>'<button type="button" data-hv-orient="'+k+'" aria-pressed="'+(card.orientation===k)+'">'+l+'</button>').join('')+'</div></div>'+
    '</div>'+
    cutoutPicker(card)+
-   '<label class="hv-note-field"><span>'+(isPromo?'推荐语':'背面寄语')+'</span><input type="text" maxlength="80" data-hv-msg value="'+esc(card.message)+'" placeholder="填写寄语"></label>'+
+   '<label class="hv-note-field"><span>'+(isPromo?'推荐语':'背面留言')+'</span><input type="text" maxlength="80" data-hv-msg value="'+esc(card.message)+'" placeholder="填写留言"></label>'+
    (isPromo?'<label class="hv-note-field"><span>背面署名</span><input type="text" maxlength="40" data-hv-advisor value="'+esc(card.advisor)+'" placeholder="如：苍洱慢行 · 顾问小周 / 微信联系"></label>':'')+
-   (!isPromo&&suggestedRoute?'<label class="hv-optin-toggle"><input type="checkbox" data-hv-optin '+(card.attachRoute?'checked':'')+'><span>附上同款路线<small>'+esc(suggestedRoute.title)+'</small></span></label>':'')+
+   (!isPromo&&suggestedRoute?'<label class="hv-optin-toggle"><input type="checkbox" data-hv-optin '+(card.attachRoute?'checked':'')+'><span>附上相关路线<small>'+esc(suggestedRoute.title)+'</small></span></label>':'')+
    '<div class="hv-primary-actions">'+
     '<button type="button" class="hv-btn hv-btn-save" data-hv-save>'+(existing?'保存修改':'存入珍藏')+'</button>'+
     '<button type="button" class="hv-btn hv-btn-html" data-hv-html>导出纸卡文件</button>'+
@@ -533,7 +546,7 @@ window.RoamindVault=(()=>{
 
    resolveMedia(card).then(m=>{
     if(!root.isConnected)return;
-    const badge=isPromo&&card.promo?.price?'<span class="hv-promo-pill">'+esc(card.promo.price)+'</span>':'';
+    const badge=isPromo?'<span class="hv-promo-pill">'+cardPrice(card.promo?.price)+'</span>':'';
     if(m.isVideo&&m.videoUrl){
      frontMedia.innerHTML='<video playsinline webkit-playsinline loop preload="metadata"'+(m.imageUrl?' poster="'+esc(m.imageUrl)+'"':'')+' src="'+esc(m.videoUrl)+'"></video>'+badge+'<button type="button" class="hv-play-pill" data-hv-media-ctl="video">▶ 播放影像</button>';
      backMedia.innerHTML='<video controls playsinline webkit-playsinline'+(m.imageUrl?' poster="'+esc(m.imageUrl)+'"':'')+' src="'+esc(m.videoUrl)+'" data-hv-media-ctl="native"></video>';
@@ -543,22 +556,22 @@ window.RoamindVault=(()=>{
      btn.onclick=e=>{e.stopPropagation();window.RoamindTactile?.haptic?.(8);if(v.paused)v.play().catch(()=>{});else v.pause()};
      v.addEventListener('play',syncV);v.addEventListener('pause',syncV);v.addEventListener('ended',syncV);
     }else if(m.imageUrl){
-     frontMedia.innerHTML='<img src="'+esc(m.imageUrl)+'" alt="'+esc(card.title)+'">'+badge+(m.isAudio&&m.audioUrl?'<button type="button" class="hv-play-pill" data-hv-media-ctl="audio">'+(isPromo?'♪ 向导原声':'♪ 聆听原声')+'</button>':'');
+     frontMedia.innerHTML='<img src="'+esc(m.imageUrl)+'" alt="'+esc(card.title)+'">'+badge+(m.isAudio&&m.audioUrl?'<button type="button" class="hv-play-pill" data-hv-media-ctl="audio">播放录音</button>':'');
     }else{
-     frontMedia.innerHTML='<div class="hv-text-art"><span>游</span><p>'+esc(card.message||card.title)+'</p></div>';
+     frontMedia.innerHTML='<div class="hv-text-art"><span>游</span><p>'+esc(card.message||card.title)+'</p></div>'+badge;
     }
     if(m.imageUrl||m.isVideo&&m.videoUrl)frontMedia.insertAdjacentHTML('beforeend',petCorners);
     if(m.isAudio&&m.audioUrl){
      backMedia.innerHTML+='<audio controls src="'+esc(m.audioUrl)+'" data-hv-media-ctl="native"></audio>';
      const a=backMedia.querySelector('audio'),abtn=frontMedia.querySelector('[data-hv-media-ctl="audio"]');
      if(a&&abtn){
-      const syncA=()=>{abtn.textContent=a.paused?(isPromo?'♪ 向导原声':'♪ 聆听原声'):'❚❚ 暂停原声'};
+      const syncA=()=>{abtn.textContent=a.paused?'播放录音':'暂停录音'};
       abtn.addEventListener('pointerdown',e=>e.stopPropagation());
       abtn.onclick=e=>{e.stopPropagation();window.RoamindTactile?.haptic?.(8);if(a.paused)a.play().catch(()=>{});else a.pause()};
       a.addEventListener('play',syncA);a.addEventListener('pause',syncA);a.addEventListener('ended',syncA);
      }
     }
-   }).catch(()=>{if(root.isConnected)frontMedia.innerHTML='<div class="hv-text-art"><span>游</span><p>'+esc(card.title)+'</p></div>'});
+   }).catch(()=>{if(root.isConnected)frontMedia.innerHTML='<div class="hv-text-art"><span>游</span><p>'+esc(card.title)+'</p></div>'+(isPromo?'<span class="hv-promo-pill">'+cardPrice(card.promo?.price)+'</span>':'')});
 
    const art=stage.querySelector('.paper-cutout'),thumb=root.querySelector('[data-hv-cutout-preview]'),positions=root.querySelector('.hv-paper-positions');
    async function showCutout(){
@@ -584,7 +597,7 @@ window.RoamindVault=(()=>{
    root.querySelectorAll('[data-hv-stock]').forEach(b=>b.onclick=()=>{
     card.stock=normalizeStock(b.dataset.hvStock);card.foil=card.stock;
     stage.dataset.stock=card.stock;
-    if(stockTag)stockTag.textContent=stockMeta(card.stock)[2];
+    if(stockTag)stockTag.textContent=stockMeta(card.stock)[1];
     root.querySelectorAll('[data-hv-stock]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
     window.RoamindTactile?.dialTick?.();
    });
@@ -594,14 +607,14 @@ window.RoamindVault=(()=>{
     window.RoamindTactile?.dialTick?.();
    });
    msgInput.oninput=()=>{card.message=msgInput.value;backMsg.textContent=card.message.trim()||'把沿途的风与光，印成一张手边纸卡寄给你。'};
-   if(advisorInput)advisorInput.oninput=()=>{card.advisor=advisorInput.value.trim();if(footName)footName.textContent=card.advisor||card.place||'沿途一隅'};
+   if(advisorInput)advisorInput.oninput=()=>{card.advisor=advisorInput.value.trim();if(footName)footName.textContent=card.advisor||card.place||''};
    if(optInBox&&suggestedRoute){
     optInBox.onchange=()=>{
      card.attachRoute=optInBox.checked?suggestedRoute:null;
      if(optInBadge){
       optInBadge.hidden=!card.attachRoute;
       optInBadge.querySelector('[data-hv-optin-title]').textContent=card.attachRoute?.title||'';
-      optInBadge.querySelector('[data-hv-optin-price]').textContent=card.attachRoute?.price||'';
+      optInBadge.querySelector('[data-hv-optin-price]').innerHTML=card.attachRoute?.price!=null?cardPrice(card.attachRoute.price):'';
      }
      window.RoamindTactile?.tick?.();
     };
@@ -611,8 +624,8 @@ window.RoamindVault=(()=>{
     if(!saved){setStatus('本机空间不足或无法写入。请腾出空间后重新保存。','error');return}
     card.id=saved.id;
     window.RoamindTactile?.stamp?.();
-    setStatus('已收进「珍藏」纸卡馆，可在回忆 → 珍藏中随时翻看。','success');
-    toast('已存入「珍藏」',undefined,'success');
+    setStatus('纸卡已保存到珍藏。','success');
+    toast('已保存',undefined,'success');
    };
    const htmlBtn=root.querySelector('[data-hv-html]');
    htmlBtn.onclick=async()=>{
@@ -634,18 +647,17 @@ window.RoamindVault=(()=>{
   if(!p)return;
   const coverUrl=(window.TourPosters?.source?.({art:mediaArt},p))||mediaArt[p.image]||mediaArt['tour-poster-lake']||'';
   const isLake=p.trip==='dianxi'||/湖|洱海|喜洲/.test((p.title||'')+(p.area||''));
-  const unitLabel=window.TourPosters?.measure?.(p)||p.priceUnit||'人';
   const highlights=p.days?.length
    ?p.days.map(([t,stop])=>t+' · '+stop).slice(0,3)
    :(p.times||[]).map(([tm,stop])=>tm+' '+stop).slice(0,3);
-  const defaultAdvisor=(p.supplier?.short||p.supplier?.name||'游心合作社')+' · 专属顾问';
+  const defaultAdvisor=p.supplier?.short||p.supplier?.name||'';
   const advisorSig=window.RoamindAccount?.partnerSignature?.(defaultAdvisor)||defaultAdvisor;
   openStudio({
    kind:'tour-promo',
    title:p.title||'游心精选路线',
-   message:p.summary||'纯玩小团慢走滇西，留足停下来拍照和发呆的时间。',
-   place:(p.area||p.place||'滇西')+' · '+(p.length||'精选线'),
-   date:p.supplier?.name||'游心合作旅行社',
+   message:p.summary||'',
+   place:[p.area||p.place,p.length].filter(Boolean).join(' · '),
+   date:p.supplier?.name||'',
    mediaKind:'tour-promo',
    stock:'cotton',
    orientation:'portrait',
@@ -654,12 +666,11 @@ window.RoamindVault=(()=>{
    advisor:advisorSig,
    promo:{
     badge:p.length||p.kind||'精选路线',
-    price:'¥'+(p.rate??p.yuan)+' 起/'+unitLabel,
-    provider:p.supplier?.name||'游心合作旅行社',
+    price:RoamindShareCards.printPrice.catalog(p,'tour'),
+    provider:p.supplier?.name||'',
     advisor:advisorSig,
-    contract:'纯玩无购物 · '+(p.minimum>1?p.minimum+'人起成团':'精品小团')+' · 出发前'+(p.supplier?.policyHours||48)+'h可全退',
+    contract:[p.minimum>1?p.minimum+' 人起成团':'',p.supplier?.cancellationPolicy||''].filter(Boolean).join(' · '),
     highlights,
-    ctaLabel:'复制档期口令',
     refId:p.id,refKind:'tour'
    }
   },options);
@@ -671,14 +682,14 @@ window.RoamindVault=(()=>{
   const cityCn=cityLabel(o.city);
   const coverUrl=mediaArt[o.image]||mediaArt['svc-portrait']||'';
   const isLake=/喜洲|洱海|大理/.test(cityCn+(o.place||''));
-  const defaultSvcAdvisor=(o.provider||'在地行家')+' · 游心核验';
+  const defaultSvcAdvisor=o.provider||'';
   const svcAdvisorSig=window.RoamindAccount?.partnerSignature?.(defaultSvcAdvisor)||defaultSvcAdvisor;
   openStudio({
    kind:'service-promo',
    title:o.title||'游心在地行家',
-   message:o.summary||'在地慢游小众服务，提前确认档期与行程偏好。',
+   message:o.summary||'',
    place:cityCn+' · '+(o.place||'在地服务'),
-   date:o.provider||'游心核验行家',
+   date:o.provider||'',
    mediaKind:'service-promo',
    stock:'kraft',
    orientation:'portrait',
@@ -687,12 +698,11 @@ window.RoamindVault=(()=>{
    advisor:svcAdvisorSig,
    promo:{
     badge:cityCn+' · 在地行家',
-    price:o.price?('参考 ¥'+o.price+'/'+(o.unit||'次')):'按项目答复',
+    price:RoamindShareCards.printPrice.catalog(o,'service'),
     provider:o.provider||'在地行家',
     advisor:svcAdvisorSig,
-    contract:[o.duration,o.place].filter(Boolean).join(' · ')||'顾问 1 对 1 核档期',
+    contract:[o.duration,o.place].filter(Boolean).join(' · ')||'',
     highlights:[o.includes?'包含：'+o.includes:'',o.audience?'适合：'+o.audience:''].filter(Boolean).slice(0,3),
-    ctaLabel:'复制预约口令',
     refId:o.id,refKind:'service'
    }
   },options);
@@ -727,7 +737,7 @@ window.RoamindVault=(()=>{
    const hasMoments=typeof store!=='undefined'&&Boolean(store.moments?.length);
    const shown=all.filter(c=>filter==='all'||(filter==='portrait'?c.orientation==='portrait':filter==='landscape'?c.orientation==='landscape':c.kind===filter));
    host.innerHTML='<section class="hv-vault">'+
-    '<header class="hv-vault-head"><div><h1>旅途珍藏</h1><p>'+(all.length?all.length+' 张纸卡':hasMoments?'选择片刻后即可制作纸卡。':'先记录片刻，再制作纸卡。')+'</p><button type="button" class="hv-vault-new" data-hv-pick-moment>'+(hasMoments?'制作纸卡':'记录片刻')+'<i aria-hidden="true">›</i></button></div><img class="hv-envelope-art" src="'+esc(mediaArt['atelier-envelope'])+'" alt="" width="152" height="128" decoding="async"></header>'+
+    '<header class="hv-vault-head"><div><h1>珍藏</h1>'+(all.length?'<p>'+all.length+' 张纸卡</p>':hasMoments?'':'<p>先记录片刻，再制作纸卡。</p>')+'<button type="button" class="hv-vault-new" data-hv-pick-moment>'+(hasMoments?'制作纸卡':'记录片刻')+'<i aria-hidden="true">›</i></button></div><img class="hv-envelope-art" src="'+esc(mediaArt['atelier-envelope'])+'" alt="" width="152" height="128" decoding="async"></header>'+
     (all.length?'<div class="hv-filter-row" role="group" aria-label="筛选珍藏纸卡">'+
      [['all','全部'],['portrait','竖版'],['landscape','横版'],['moment','片刻'],['book-page','手账页']].map(([k,l])=>'<button type="button" data-hv-filter="'+k+'" aria-pressed="'+(filter===k)+'">'+l+'</button>').join('')+
     '</div>':'')+
@@ -739,7 +749,7 @@ window.RoamindVault=(()=>{
         '<span class="hv-tile-info"><strong>'+esc(c.title)+'</strong><small>'+esc([c.place,st[1]].filter(Boolean).join(' · '))+'</small></span>'+
        '</button>';
       }).join('')+'</div>'
-     :all.length?'<div class="hv-empty"><h2>这类纸卡还没有收藏</h2><button type="button" data-hv-filter="all">查看全部纸卡</button></div>':'')+
+     :all.length?'<div class="hv-empty"><h2>暂无这类纸卡</h2><button type="button" data-hv-filter="all">查看全部纸卡</button></div>':'')+
     '</section>';
 
    host.querySelectorAll('[data-hv-thumb]').forEach(slot=>{

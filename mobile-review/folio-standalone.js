@@ -5,16 +5,16 @@ window.FolioStandalone=(()=>{
  const json=value=>JSON.stringify(value).replaceAll('<','\\u003c');
  function check(signal){if(signal?.aborted)throw new DOMException('已取消导出','AbortError')}
  async function data(source,kind,signal){
-  check(signal);if(typeof source!=='string'||!source)throw Error('这份手账有原件尚未读取，未生成不完整的文件。');
-  if(source.startsWith('data:')){if(!source.startsWith('data:'+kind+'/'))throw Error('这份手账的原件类型不匹配。');return source}
-  const response=await fetch(source,{signal});if(!response.ok)throw Error('原件暂时无法读取，请重试。没有省略任何书页或影音。');
+  check(signal);if(typeof source!=='string'||!source)throw Error('手账中有原文件尚未读取，请重试。');
+  if(source.startsWith('data:')){if(!source.startsWith('data:'+kind+'/'))throw Error('附件格式与手账记录不符。');return source}
+  const response=await fetch(source,{signal});if(!response.ok)throw Error('暂时无法读取附件，请重试。');
   const blob=await response.blob();check(signal);
-  if(!blob.size||!blob.type.startsWith(kind+'/'))throw Error('原件暂时无法读取，请重试。没有省略任何书页或影音。');
+  if(!blob.size||!blob.type.startsWith(kind+'/'))throw Error('暂时无法读取附件，请重试。');
   return new Promise((resolve,reject)=>{
    const reader=new FileReader(),abort=()=>{reader.abort();reject(new DOMException('已取消导出','AbortError'))};
    signal?.addEventListener('abort',abort,{once:true});
    reader.onload=()=>{signal?.removeEventListener('abort',abort);resolve(reader.result)};
-   reader.onerror=()=>{signal?.removeEventListener('abort',abort);reject(Error('原件读取失败，未生成不完整的文件。'))};
+   reader.onerror=()=>{signal?.removeEventListener('abort',abort);reject(Error('读取附件失败，请重试。'))};
    reader.onabort=()=>signal?.removeEventListener('abort',abort);reader.readAsDataURL(blob);
   });
  }
@@ -39,7 +39,7 @@ window.FolioStandalone=(()=>{
    }
    snapshot.pages.push(item);
   }
-  check(signal);report('正在封装离线阅读器…');
+  check(signal);report('正在生成手账文件…');
   const brandData=await data(brand||(typeof mediaArt!=='undefined'?mediaArt.brand:''),'image',signal);
   let font='';
   if(fontURL)font='@font-face{font-family:RoamindOffline;src:url("'+await data(fontURL,'font',signal)+'")}body{--serif:RoamindOffline,system-ui,sans-serif}';
@@ -52,8 +52,8 @@ window.FolioStandalone=(()=>{
   const hash=btoa(String.fromCharCode(...new Uint8Array(digest)));
   check(signal);
   const css='html,body{margin:0;background:#10211b;color:#f6efe2;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;--serif:"Noto Serif CJK SC","Songti SC",Georgia,system-ui,serif}#folioLoading{margin:40vh auto 0;text-align:center;color:#c3cfc4;font:15px/1.6 var(--serif);letter-spacing:.08em}'+assets.pageTurnCSS+'\n'+assets.readerCSS+font+' .wxf-head,.wxf-slide,.wxf-shell h1,.wxf-shell p{min-width:0;overflow-wrap:anywhere}';
-  const result='<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; media-src data:; font-src data:; style-src \'unsafe-inline\'; script-src \'sha256-'+hash+'\'; base-uri \'none\'; form-action \'none\'"><title>'+escape(snapshot.plan.title)+' · 游心手账</title><style>'+css+'</style></head><body data-folio-offline="true"><p id="folioLoading">正在打开手账…</p><noscript>请在允许 JavaScript 的浏览器中打开这份完整手账。阅读无需联网、应用或账号。</noscript><script>'+runtime+'</script></body></html>';
-  if(new Blob([result]).size>MAX_HTML)throw Error('这本手账的完整文件超过 128 MiB，请压缩原件后重试。没有省略任何书页或影音。');
+  const result='<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; media-src data:; font-src data:; style-src \'unsafe-inline\'; script-src \'sha256-'+hash+'\'; base-uri \'none\'; form-action \'none\'"><title>'+escape(snapshot.plan.title)+' · 游心手账</title><style>'+css+'</style></head><body data-folio-offline="true"><p id="folioLoading">正在打开手账…</p><noscript>请使用已启用 JavaScript 的浏览器打开，支持离线阅读。</noscript><script>'+runtime+'</script></body></html>';
+  if(new Blob([result]).size>MAX_HTML)throw Error('手账文件超过 128 MiB，请压缩图片或影音后重试。');
   check(signal);return result;
  }
  async function blob(edition,options){return new Blob([await html(edition,options)],{type:'text/html;charset=utf-8'})}

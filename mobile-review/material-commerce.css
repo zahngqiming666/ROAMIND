@@ -71,7 +71,7 @@
 #ltDialog .ct-pair-row+.ct-pair-row { border-top:1px solid var(--md-layout-divider); }
 #ltDialog .ct-pair-info b { color:var(--rc-ink); font:var(--md-sys-type-title-medium); }
 #ltDialog .ct-pair-info small { color:var(--rc-muted); font:var(--md-sys-type-label-medium); }
-#ltDialog .ct-pair-info span { color:var(--rc-action); font:var(--md-sys-type-label-medium); }
+#ltDialog .ct-pair-info>span { color:var(--rc-action); font:var(--md-sys-type-label-medium); }
 #ltDialog .ct-pair-info :is(small,b) { white-space:normal; overflow-wrap:anywhere; }
 
 #ltDialog .svc-dossier { min-inline-size:0; }
@@ -143,4 +143,53 @@
   #ltDialog .ct-pass .to-detail-cover { grid-template-columns:88px minmax(0,1fr); padding:12px; }
   #ltDialog .mf-fields { gap:var(--md-space-4); padding-block:var(--md-space-2) var(--md-space-4); }
   #ltDialog .mf-submit { padding-block:var(--md-space-2); }
+}
+
+/* Keep price digits in a lining, tabular Latin face. Chinese units retain the app typeface. */
+:is(#liteApp,#ltDialog) .rm-price {
+  display:inline-flex; flex-wrap:wrap; align-items:baseline; vertical-align:baseline;
+  justify-content:inherit; min-inline-size:0; max-inline-size:100%;
+  gap:0 .2em; margin:0; padding:0; border:0; color:inherit;
+  font-size:var(--rm-amount-size,1em); font-weight:inherit; line-height:1.25;
+  letter-spacing:0; text-indent:0; text-shadow:none; white-space:normal;
+  font-variant-numeric:lining-nums tabular-nums;
+}
+:is(#liteApp,#ltDialog) .rm-price :is(.rm-price-figure,.rm-price-number,.rm-price-currency,.rm-price-unit) {
+  display:inline; position:static; flex:none; inline-size:auto; min-inline-size:0; max-inline-size:none;
+  margin:0; padding:0; border:0; color:inherit; font:inherit; line-height:inherit;
+  white-space:nowrap; letter-spacing:0; text-indent:0; vertical-align:baseline; font-style:normal;
+}
+:is(#liteApp,#ltDialog) .rm-price :is(.rm-price-number,.rm-price-currency,.rm-price-figure) {
+  --ui-family:Roboto,Arial,sans-serif; font-variant-numeric:lining-nums tabular-nums!important;
+  font-feature-settings:"lnum" 1,"tnum" 1!important;
+}
+:is(#liteApp,#ltDialog) .rm-price .rm-price-unit { font-size:max(11px,.77em); font-weight:500; }
+:is(#liteApp,#ltDialog) .rm-price-status { font-size:inherit; font-weight:500; }
+:is(#liteApp,#ltDialog) :is(.to-imprint,.to-detail-caption) .to-price {
+  display:block; position:static; justify-self:start; max-width:100%; border:0; border-radius:0; padding:0;
+  background:transparent; backdrop-filter:none; color:var(--rc-action,#f2c59f); white-space:normal; --rm-amount-size:16px;
+}
+:is(#liteApp,#ltDialog) :is(.to-lead,.to-full) .to-price { max-inline-size:calc(100% - 16px); --rm-amount-size:20px; }
+#ltDialog .ct-fare,#ltDialog .svc-offer-price { --rm-amount-size:18px; }
+#ltDialog :is(.ra-desk-meta,.ct-pair-info,.tc-combo-info,.svc-pair-tour,.aj-price),.it-gentle-bridge { --rm-amount-size:14px; }
+#ltDialog :is(.svc-pricing b,.tc-line-bottom strong,.tc-review-lines em,.tc-receipt-items b,[data-q-unit],[data-mf-unit]) { --rm-amount-size:16px; }
+#ltDialog :is(.svc-total strong,.tc-checkout strong,.tc-totals>div:first-child dd,[data-total],[data-tc-price],[data-q-total]) { --rm-amount-size:22px; }
+#ltDialog .tc-added>strong { --rm-amount-size:26px; }
+#ltDialog .ct-quote-summary { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:baseline; gap:4px 12px; }
+#ltDialog .ct-quote-summary>div { display:grid; grid-template-rows:subgrid; grid-row:span 2; align-items:baseline; }
+#ltDialog .ct-quote-summary>div:last-child { text-align:end; }
+#ltDialog :is(.tc-totals dd,.svc-pricing>div>b,.svc-total strong,.tc-receipt-items>li>b,.tc-review-lines em) {
+  justify-self:end; justify-content:end; text-align:end; min-width:0; font-variant-numeric:lining-nums tabular-nums;
+}
+#ltDialog .tc-review-lines>li>div { grid-template-columns:minmax(0,1fr) auto; align-items:baseline; }
+#ltDialog .tc-review-lines>li>div>:not(em) { grid-column:1; }
+#ltDialog .tc-review-lines em { grid-column:2; grid-row:1 / span 3; }
+
+/* Quote status stays on the paper baseline beside the heading. */
+.quote-reference {
+  flex: none;
+  color: #4d5347;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
 }

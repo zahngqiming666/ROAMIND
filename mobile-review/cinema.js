@@ -14,8 +14,8 @@ window.MemoryCinema=(()=>{
     '</button></div><div class="cine-caption cine-wide-caption"><span>'+esc(time)+'<i></i>'+esc(tripName)+'</span><button type="button" data-detail="'+esc(m.id)+'">'+esc(m.title)+'</button>'+
     (m.body?'<p>'+esc(m.body)+'</p>':'')+'</div><div class="cine-caption rm-film-note">'+PortraitNote.markup(m,tripName)+'</div></div>';
   });
-  return '<div class="cine-reel" aria-label="同程影像"><div class="cine-track" tabindex="0" aria-label="同一行程的影像，可左右滑动">'+cards.join('')+'</div>'+
-    (items.length>1?'<div class="cine-nav"><span>同程影像</span><div class="cine-index" aria-hidden="true">'+items.map((_,i)=>'<i '+(!i?'class="on"':'')+'></i>').join('')+'</div><div class="cine-navkeys"><button data-cine-step="-1" aria-label="上一张同程影像" disabled>‹</button><output>1 / '+items.length+'</output><button data-cine-step="1" aria-label="下一张同程影像">›</button></div></div>':'')+'</div>';
+  return '<div class="cine-reel" aria-label="行程照片与视频"><div class="cine-track" tabindex="0" aria-label="同一行程的影像，可左右滑动">'+cards.join('')+'</div>'+
+    (items.length>1?'<div class="cine-nav"><span>行程照片与视频</span><div class="cine-index" aria-hidden="true">'+items.map((_,i)=>'<i '+(!i?'class="on"':'')+'></i>').join('')+'</div><div class="cine-navkeys"><button data-cine-step="-1" aria-label="上一张照片或视频" disabled>‹</button><output>1 / '+items.length+'</output><button data-cine-step="1" aria-label="下一张照片或视频">›</button></div></div>':'')+'</div>';
  }
  function bind(host,signal){
   const on=(el,type,fn,opts={})=>el.addEventListener(type,fn,{...opts,signal});
