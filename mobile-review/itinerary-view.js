@@ -43,6 +43,35 @@ window.ItineraryView=(()=>{
     (line?'<span class="it-source-name">'+escape(line)+'</span>':'')+
     (e.note?'<span class="it-excerpt">'+escape(e.note)+'</span>':'')+'</button></li>';
   }
+  function buildGentleBridge(book,plan){
+   try{if(sessionStorage.getItem('roamind.it.bridge.hide.'+book.id)==='1')return '';}catch{}
+   const text=[book.title,book.place,...(book.destinations||[]),...plan.entries.map(e=>e.title+' '+e.place)].join(' ');
+   const savedSvc=new Set((book.services||[]).map(s=>s.id));
+   const savedRoute=new Set((book.routes||[]).map(r=>r.id));
+   const catalog=window.CommerceService?.catalog?.().filter(o=>o&&o.type!=='custom'&&!savedSvc.has(o.id))||[];
+   const cityScore=o=>{
+    const c=String(o.city||'').slice(0,2);
+    if(c&&text.includes(c))return 0;
+    if(/喜洲|洱海|大理/.test(text)&&/大理|喜洲/.test(o.city+o.place))return 0;
+    if(/沙溪/.test(text)&&/沙溪/.test(o.city+o.place))return 0;
+    if(/丽江|雪山|蓝月/.test(text)&&/丽江/.test(o.city+o.place))return 0;
+    return 1;
+   };
+   const roleOrder=['transfer','photo','guide','charter','experience','stay'];
+   const picks=catalog.slice().sort((a,b)=>{
+    const ca=cityScore(a),cb=cityScore(b);if(ca!==cb)return ca-cb;
+    const ra=roleOrder.indexOf(a.type),rb=roleOrder.indexOf(b.type);
+    return (ra<0?99:ra)-(rb<0?99:rb);
+   }).slice(0,2);
+   const routes=(window.CommerceTours?.baseProducts?.()||[]).filter(r=>!savedRoute.has(r.id));
+   const routeMatch=routes.find(r=>(/沙溪/.test(text)&&r.trip==='shaxi')||(/喜洲|洱海|大理/.test(text)&&r.trip==='dianxi')||(/丽江|雪山|蓝月/.test(text)&&r.trip==='snow'))||routes[0];
+   if(!picks.length&&!routeMatch)return '';
+   const cityNames={dianxi:'大理 · 喜洲',shaxi:'沙溪',snow:'丽江'};
+   const cityLabel=v=>cityNames[v]||v||'滇西';
+   const svcHtml=picks.map(o=>'<div class="it-bridge-row"><div class="it-bridge-info"><small>'+escape(cityLabel(o.city))+' · '+escape(o.provider)+'</small><b>'+escape(o.title)+'</b><span>'+(o.price?'参考 ¥'+o.price+'/'+(o.unit||'次'):'按项目答复')+'</span></div><div class="it-bridge-btns"><button type="button" data-it-open-svc="'+escape(o.id)+'">看详情</button><button type="button" class="is-accent" data-it-cart-svc="'+escape(o.id)+'">＋ 配装</button></div></div>').join('');
+   const tourHtml=routeMatch?'<button type="button" class="it-bridge-tour" data-it-open-tour="'+escape(routeMatch.id)+'"><div><small>同目的地精选路线对照</small><b>'+escape(routeMatch.title)+' · ¥'+escape(routeMatch.yuan)+'起</b><span>'+escape(routeMatch.supplier?.name||'合作旅行社')+' · 纯玩小团省心比价</span></div><em>对比 ›</em></button>':'';
+   return '<section class="it-gentle-bridge" data-it-bridge aria-label="沿途行家与精选路线参考"><header><div><small>GENTLE NOTE · 沿途顺手参考</small><h3>需要顺手配一位在地行家吗？</h3></div><button type="button" class="it-bridge-close" data-it-bridge-dismiss aria-label="暂时收起推荐">收起 ×</button></header><div class="it-bridge-list">'+svcHtml+'</div>'+tourHtml+'</section>';
+  }
   function render(restore=false){
    if(!holder.contains(root))return;
    const book=getBook(),plan=getPlan();
@@ -64,6 +93,7 @@ window.ItineraryView=(()=>{
     ((!pending&&day)?'<button type="button" class="it-day-edit" data-it-edit-day aria-label="编辑当天">'+icon('pen')+'</button>':'')+'</header>'+
     (list.length?'<ol class="it-timeline">'+list.map(e=>card(book,e)).join('')+'</ol>':'<div class="it-empty"><b>'+escape(pending?'没有待安排的项目':'这一天还没有安排')+'</b><button type="button" data-it-empty-action>'+escape(!pending&&unscheduled?'从待安排中选择':'添加安排')+icon('next')+'</button></div>')+
     '<div class="it-inline-services" data-it-suggestions hidden></div>'+
+    buildGentleBridge(book,plan)+
     (actions.journal?'<div class="it-footer-actions"><button type="button" class="it-journal it-journal--secondary" data-it-design>游心排版手账</button><button class="it-journal it-journal--primary" type="button" data-it-journal>'+ (actions.makeJournal?'整理成手账':'查看旅行手账') +icon('next')+'</button></div>':'')+'</section></div>';
    if(heroImage)root.querySelector('.it-landscape').src=heroImage;
    const pane=root.querySelector('.it-pane'),strip=root.querySelector('.it-days');
@@ -233,6 +263,10 @@ window.ItineraryView=(()=>{
    if(b.hasAttribute('data-it-entry')){beginEdit('edit-entry',b.dataset.itEntry);return}
    if(b.hasAttribute('data-it-add')){beginEdit('add-entry',pending?'':selected);return}
    if(b.hasAttribute('data-it-empty-action')){if(!pending&&byDay(getPlan(),'').length){pending=true;render()}else beginEdit('add-entry',pending?'':selected);return}
+   if(b.hasAttribute('data-it-bridge-dismiss')){try{sessionStorage.setItem('roamind.it.bridge.hide.'+id,'1')}catch{}root.querySelector('[data-it-bridge]')?.remove();return}
+   if(b.dataset.itOpenSvc){window.CommerceService?.openItem?.(b.dataset.itOpenSvc,()=>closeSheet());return}
+   if(b.dataset.itCartSvc){const offer=window.CommerceService?.catalog?.().find(o=>o.id===b.dataset.itCartSvc);if(offer)window.TravelCart?.addService?.(offer,{back:()=>closeSheet()});return}
+   if(b.dataset.itOpenTour){window.CommerceTours?.openItem?.(b.dataset.itOpenTour,()=>closeSheet());return}
    if(b.hasAttribute('data-it-tab')){pending=b.dataset.itTab==='pending';render();return}
    if(b.hasAttribute('data-it-day')){selected=b.dataset.itDay;pending=false;render()}
   };

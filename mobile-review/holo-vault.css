@@ -111,3 +111,16 @@
 .hv-picker-list{display:grid;gap:8px;padding:4px 0 12px}
 .hv-picker-list button{display:grid;gap:3px;text-align:left;padding:11px 13px;border-radius:12px;border:1px solid var(--rm-line);background:var(--rm-surface);color:var(--rm-ink)}
 .hv-picker-list b{font:600 14.5px/1.35 var(--serif)}.hv-picker-list small{font:11.5px/1.35 var(--sans);color:var(--rm-muted)}
+
+/* Craft 4.0 — B2B2C Promo Card Badges, Opt-in Corner Route Attribution */
+.hv-promo-pill{position:absolute;left:9px;top:9px;z-index:10;padding:3px 9px;border-radius:999px;background:rgba(16,33,27,.84);border:1px solid rgba(242,197,159,.48);color:#f7dfb7;font:600 10.5px/1.2 var(--sans);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.hv-promo-list{margin:0;padding:0 0 0 15px;display:grid;gap:2px;font:11.5px/1.5 var(--serif);color:inherit}
+.hv-promo-contract{margin:0;font:600 10.5px/1.4 var(--sans);color:#2d5640}
+.hv-stage[data-stock="kraft"] .hv-promo-contract{color:#4b351e}
+.hv-optin-badge{display:flex;align-items:center;gap:5px;padding:5px 8px;border-radius:7px;background:rgba(33,57,47,.08);border:1px dashed rgba(132,108,72,.44);font:10.5px/1.2 var(--sans);color:#3a4639}
+.hv-optin-badge span{flex:none;padding:1px 5px;border-radius:999px;background:#233d32;color:#f5dfb8;font-size:9.5px}
+.hv-optin-badge b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.hv-optin-badge em{flex:none;font-style:normal;font-weight:700;color:#8a492a}
+.hv-optin-toggle{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;align-items:start;padding:9px 11px;border-radius:10px;border:1px dashed rgba(201,166,115,.36);background:rgba(24,46,38,.65);color:var(--rm-ink);font:500 12px/1.4 var(--sans);cursor:pointer}
+.hv-optin-toggle input{margin:2px 0 0;width:16px;height:16px;accent-color:#f2c59f}
+.hv-optin-toggle small{display:block;margin-top:2px;font-size:10.5px;color:var(--rm-muted)}

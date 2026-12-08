@@ -297,7 +297,7 @@ window.RoamindPageTurn=(()=>{
   ctx.restore();
  }
 
- function attach({surface,getIndex,getCount,getBounds,getSource,getMaterial=()=>'paper',enabled=()=>true,beforeTurn=()=>{},onCommit=()=>{},onState=()=>{},onBoundary=()=>{},getTurn}){
+ function attach({surface,getIndex,getCount,getBounds,getSource,getMaterial=()=>'paper',getPaperWeight=()=>'classic',enabled=()=>true,beforeTurn=()=>{},onCommit=()=>{},onState=()=>{},onBoundary=()=>{},getTurn}){
   if(!surface)throw Error('A page-turn surface is required');
   const events=new AbortController(),motion=matchMedia('(prefers-reduced-motion:reduce)');
   let active=null,gesture=null,disposed=false,suppressUntil=0;
@@ -318,7 +318,8 @@ window.RoamindPageTurn=(()=>{
    const from=getIndex(),custom=getTurn?.(from,direction),to=custom?.to??from+direction;
    if(to<0||to>=getCount()||to===from)return null;
    const opening=getMaterial(from)==='cover',closing=getMaterial(to)==='cover';
-   return {from,to,direction,front:custom?.front??from,back:custom?.spread?(custom.back??null):null,under:custom?.under??to,still:custom?.still??null,spread:!!custom?.spread,material:opening||closing?'cover':'paper',opening};
+   const weight=getPaperWeight(from)||'classic';
+   return {from,to,direction,front:custom?.front??from,back:custom?.spread?(custom.back??null):null,under:custom?.under??to,still:custom?.still??null,spread:!!custom?.spread,material:opening||closing?'cover':'paper',opening,weight};
   }
 
   function fold(s){
@@ -468,11 +469,13 @@ window.RoamindPageTurn=(()=>{
    if(!s.ready)return;
    if(s.reduced){if(complete)commit(s);else clear(s);return;}
    state(s,complete?'settling':'returning');
-   if(complete)window.RoamindTactile?.paperTurn?.(s.direction);
+   if(complete)window.RoamindTactile?.paperTurn?.(s.direction,s.weight||'classic');
    const startDist=s.distance,startDy=s.dy,endDist=complete?s.span:0,start=performance.now();
    const remain=limit(Math.abs(endDist-startDist)/Math.max(1,s.span),0,1);
    const speedBoost=s.automatic?1:limit(1+Math.max(0,velocity)*0.45,1,1.75);
-   const baseMs=s.automatic?(s.material==='cover'?460:440):complete?Math.max(190,410*remain/speedBoost):Math.max(170,260*(0.35+remain*0.65));
+   const weightMs=s.weight==='heavy'?485:s.weight==='crisp'?385:440;
+   const dragScale=s.weight==='heavy'?445:s.weight==='crisp'?365:410;
+   const baseMs=s.automatic?(s.material==='cover'?460:weightMs):complete?Math.max(180,dragScale*remain/speedBoost):Math.max(165,260*(0.35+remain*0.65));
    const duration=Math.round(baseMs);
    function tick(now){
     if(!valid(s)){clear(s);return;}

@@ -263,6 +263,178 @@ window.CommerceTours=(()=>{
    h.querySelectorAll('[data-ct-open]').forEach(b=>b.onclick=()=>detail(c,product(b.dataset.ctOpen),()=>compare(c,results,ids)));
   },c.closeSheet);
  }
+ const guideVoices={
+  'lake-story':{guide:'领队阿松 · 蓝月谷实录',audio:'demo-shore',duration:'0:18',quote:'“早九点风还没起，蓝月谷像一块静下来的玉，我们绕开大巴团，走林边那段安静水岸。”'},
+  'town-story':{guide:'向导阿禾 · 沙溪古镇实录',audio:'demo-yunnan-birds',duration:'0:16',quote:'“四点半后的西斜光照在戏台屋檐上最温柔，我带你从东门小巷慢慢走进去。”'},
+  'ridge-story':{guide:'领队老周 · 白水河实录',audio:'demo-yunnan-birds',duration:'0:17',quote:'“清晨云还没遮住雪线，先在碎石岸找好前景，不用赶路，等光线落下来再按快门。”'}
+ };
+ function guideVoiceFor(p){
+  if(guideVoices[p.id])return guideVoices[p.id];
+  const isLake=p.trip==='dianxi'||/湖|洱海|喜洲/.test((p.title||'')+(p.area||''));
+  return {
+   guide:(p.supplier?.short||'在地领队')+' · 实探语音',
+   audio:isLake?'demo-shore':'demo-yunnan-birds',
+   duration:isLake?'0:18':'0:16',
+   quote:'“这条线我们自己走过很多遍，留足停下来拍照与发呆的时间，全程纯玩不进购物店。”'
+  };
+ }
+ function sampleFolioSpecs(c,p){
+  const heroSrc=TourPosters.source(c,p)||c.art[p.image]||c.art['tour-poster-lake']||'';
+  const fallbackArts={snow:['bluevalley','snowpeak','tour-poster-lake'],shaxi:['shaxi','tour-poster-town','street'],dianxi:['tour-poster-xizhou','demo-erhai-shore','demo-xizhou']};
+  const pool=(fallbackArts[p.trip]||['bluevalley','shaxi','demo-erhai-shore']).map(k=>c.art[k]).filter(Boolean);
+  const pages=[];
+  pages.push({
+   kind:'cover',
+   tag:(p.area||places[p.trip]||'在地精选')+' · '+p.length,
+   title:p.title,
+   subtitle:p.supplier.name+' 联合勘线',
+   note:p.summary,
+   stamp:'探路样书',
+   image:heroSrc||pool[0]||''
+  });
+  const blockMap=new Map();
+  (p.blocks||[]).forEach(b=>{const k=Number(b.day||1);if(!blockMap.has(k))blockMap.set(k,b)});
+  if(p.days?.length){
+   p.days.forEach(([title,stop,desc],i)=>{
+    const blk=blockMap.get(i+1);
+    const key=String(blk?.image||'');
+    const img=(/^data:image\/(?:webp|jpeg|png);base64,/i.test(key)?key:c.art[key])||pool[i%Math.max(1,pool.length)]||heroSrc;
+    pages.push({
+     kind:'day',
+     tag:'DAY 0'+(i+1)+' · '+(stop||p.place),
+     title:blk?.title||title,
+     subtitle:stop||p.place,
+     note:blk?.text||desc,
+     stamp:'第 '+(i+1)+' 日',
+     image:img
+    });
+   });
+  }else{
+   (p.times||[]).slice(0,3).forEach(([time,stop],i)=>{
+    pages.push({
+     kind:'day',
+     tag:time+' · 沿途经停',
+     title:stop,
+     subtitle:p.place+' · '+p.length,
+     note:i===0?p.summary:(p.supplier.strength||'慢节奏带队，留足停步记录与取景的余地。'),
+     stamp:'手记 0'+(i+1),
+     image:pool[i%Math.max(1,pool.length)]||heroSrc
+    });
+   });
+  }
+  pages.push({
+   kind:'note',
+   tag:'游心核验 · 纯玩小团',
+   title:'这一趟，为什么值得跟对人',
+   subtitle:p.supplier.name,
+   note:'费用包含：'+(p.supplier.includes||'全程领队与在地讲解')+'。'+((p.supplier.prep||'')?'行前建议：'+p.supplier.prep:''),
+   stamp:'纯玩核验',
+   image:pool[pages.length%Math.max(1,pool.length)]||heroSrc
+  });
+  return pages;
+ }
+ function loadImageSafe(src){
+  return new Promise(resolve=>{
+   if(!src){resolve(null);return}
+   const img=new Image();img.crossOrigin='anonymous';
+   img.onload=()=>resolve(img);img.onerror=()=>resolve(null);
+   img.src=src;
+  });
+ }
+ function wrapCanvasLines(ctx,text,maxW,maxLines){
+  const chars=[...String(text||'').trim()],lines=[];let line='';
+  for(const ch of chars){
+   const next=line+ch;
+   if(ctx.measureText(next).width>maxW&&line){
+    lines.push(line);line=ch;
+    if(lines.length>=maxLines-1)break;
+   }else line=next;
+  }
+  if(line&&lines.length<maxLines){
+   if(lines.length===maxLines-1&&chars.length>lines.join('').length+line.length)line=line.slice(0,Math.max(1,line.length-1))+'…';
+   lines.push(line);
+  }
+  return lines;
+ }
+ async function renderSampleLeafCanvas(spec,index,total){
+  const W=720,H=500,cv=document.createElement('canvas');
+  cv.width=W;cv.height=H;
+  const ctx=cv.getContext('2d');
+  // Warm laid cotton paper base
+  const bg=ctx.createLinearGradient(0,0,W,H);
+  bg.addColorStop(0,'#f7f0e0');bg.addColorStop(.55,'#f1e7d2');bg.addColorStop(1,'#e7dabf');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  // Subtle laid horizontal paper ribs
+  ctx.strokeStyle='rgba(128,108,78,0.065)';ctx.lineWidth=1;
+  for(let y=8;y<H;y+=7){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  // Left book spine shadow
+  const spine=ctx.createLinearGradient(0,0,34,0);
+  spine.addColorStop(0,'rgba(24,33,26,0.18)');spine.addColorStop(1,'rgba(24,33,26,0)');
+  ctx.fillStyle=spine;ctx.fillRect(0,0,34,H);
+  // Hairline editorial frame
+  ctx.strokeStyle='rgba(146,120,82,0.34)';ctx.lineWidth=1.2;
+  ctx.strokeRect(20,18,W-40,H-36);
+
+  const img=await loadImageSafe(spec.image);
+  // Left/top photo card frame with gentle tape detail
+  const px=38,py=40,pw=316,ph=384;
+  ctx.save();
+  ctx.fillStyle='#ffffff';
+  ctx.shadowColor='rgba(26,34,27,0.18)';ctx.shadowBlur=16;ctx.shadowOffsetY=7;
+  ctx.fillRect(px,py,pw,ph);
+  ctx.restore();
+  if(img){
+   const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;
+   const targetW=pw-18,targetH=ph-52;
+   const scale=Math.max(targetW/iw,targetH/ih),sw=targetW/scale,sh=targetH/scale;
+   const sx=(iw-sw)/2,sy=(ih-sh)/2;
+   ctx.drawImage(img,sx,sy,sw,sh,px+9,py+9,targetW,targetH);
+  }else{
+   ctx.fillStyle='#2a4037';ctx.fillRect(px+9,py+9,pw-18,ph-52);
+  }
+  // Photo polaroid caption line
+  ctx.fillStyle='#6c614c';ctx.font='500 17px "Source Han Serif SC","Songti SC",serif';
+  ctx.fillText(String(spec.subtitle||'').slice(0,18),px+14,py+ph-16);
+  // Translucent kraft washi tape at photo top-center
+  ctx.save();
+  ctx.translate(px+pw/2,py+2);ctx.rotate(-0.04);
+  ctx.fillStyle='rgba(218,192,146,0.68)';
+  ctx.fillRect(-46,-11,92,22);
+  ctx.restore();
+
+  // Right editorial copy column
+  const rx=384,rw=W-rx-38;
+  ctx.fillStyle='#8c623d';ctx.font='600 17px "Source Han Serif SC","Songti SC",serif';
+  ctx.fillText(spec.tag||'探路样书',rx,74);
+  // Thin gold rule
+  ctx.fillStyle='#c4a26c';ctx.fillRect(rx,88,52,2);
+  // Heading
+  ctx.fillStyle='#1d3028';ctx.font='700 30px "Source Han Serif SC","Songti SC",serif';
+  const titleLines=wrapCanvasLines(ctx,spec.title,rw,2);
+  titleLines.forEach((line,i)=>ctx.fillText(line,rx,132+i*40));
+  // Body note
+  const noteTop=132+titleLines.length*40+18;
+  ctx.fillStyle='#465040';ctx.font='400 20px "Source Han Serif SC","Songti SC",serif';
+  const noteLines=wrapCanvasLines(ctx,spec.note,rw,6);
+  noteLines.forEach((line,i)=>ctx.fillText(line,rx,noteTop+i*32));
+
+  // Sculpted crimson stamp seal at bottom-right
+  const sxSeal=W-126,sySeal=H-98;
+  ctx.save();
+  ctx.translate(sxSeal,sySeal);ctx.rotate(-0.08);
+  ctx.strokeStyle='#9b3328';ctx.lineWidth=2.2;
+  ctx.strokeRect(0,0,82,36);
+  ctx.strokeStyle='rgba(155,51,40,0.45)';ctx.lineWidth=1;
+  ctx.strokeRect(3,3,76,30);
+  ctx.fillStyle='#9b3328';ctx.font='700 16px "Source Han Serif SC","Songti SC",serif';
+  ctx.textAlign='center';ctx.fillText(spec.stamp||'探路样书',41,24);
+  ctx.restore();
+
+  // Page folio index
+  ctx.fillStyle='#83755a';ctx.font='600 16px Georgia,serif';
+  ctx.fillText(String(index+1).padStart(2,'0')+' / '+String(total).padStart(2,'0'),rx,H-42);
+  return cv;
+ }
  function routeBody(c,p,preferredDate){
   const s=p.supplier,slots=departures(p),leading=slots.find(d=>d.date===preferredDate&&seats(p,d)>0)||p.first;
   const published=p.published,meeting=leading?.meetingPoint||'集合安排待旅行社核实',groupSize=minimum(p,leading);
@@ -277,16 +449,69 @@ window.CommerceTours=(()=>{
   }).join('');
   const itinerary=p.days?.length?'<ol class="ct-days ct-thread">'+p.days.map(([title,stop,description],i)=>'<li><span>第'+(i+1)+'天</span><div><small>'+clean(stop)+'</small><strong>'+clean(title)+'</strong><p>'+clean(description)+'</p>'+blocks(i+1)+'</div></li>').join('')+'</ol>':published?'<p class="ct-muted">每日行程待旅行社补充。</p>':'<ol class="ct-stops ct-thread">'+p.times.map(([time,stop])=>'<li><time>'+clean(time)+'</time><b>'+clean(stop)+'</b></li>').join('')+'</ol>'+blocks(1);
   const section=(title,inner)=>'<details class="ct-fold"><summary>'+title+'</summary>'+inner+'</details>';
+  const voice=guideVoiceFor(p),voiceSrc=c.art[voice.audio]||'';
+  const sampleCount=sampleFolioSpecs(c,p).length;
+  const groupRule=groupSize>1?groupSize+' 人成团 · '+(leading?.capacity||8)+' 人封顶':'精品小团 · 最多 '+(leading?.capacity||8)+' '+countUnit(p);
+  const refundShort=published?(s.cancellationPolicy?'见合同退改细则':'确认前核对退改条款'):('出发前 '+s.policyHours+'h 全额退');
+  const contractCard='<section class="ct-contract-card" aria-label="游心棉纸行程契约卡">'+
+   '<header class="ct-contract-head"><div><small>ROAMIND · COTTON CONTRACT</small><h4>游心棉纸行程契约</h4></div><span class="ct-contract-seal">游心核验</span></header>'+
+   '<div class="ct-contract-grid">'+
+   '<div><small>成团口径</small><b>'+clean(groupRule)+'</b></div>'+
+   '<div><small>履约机构</small><b>'+clean(s.name)+'</b></div>'+
+   '<div><small>纯玩保障</small><b>无隐形购物 · 费用透明</b></div>'+
+   '<div><small>退改安心</small><b>'+clean(refundShort)+'</b></div>'+
+   '</div>'+
+   '<p class="ct-contract-foot">含：'+clean((s.includes||'全程带队讲解与行程资料').slice(0,48))+'</p>'+
+   '</section>';
+  const folioWidget='<section class="ct-folio-box" data-ct-folio aria-label="探路样书预览">'+
+   '<header class="ct-folio-head"><div><small>FIELD FOLIO · 可左滑翻页</small><h3>《探路样书》实拍手账</h3></div><span class="ct-folio-count" data-folio-count>01 / '+String(sampleCount).padStart(2,'0')+'</span></header>'+
+   '<div class="ct-folio-stage" data-folio-stage><canvas class="ct-folio-canvas" data-folio-canvas width="720" height="500" aria-label="路线探路样书页面"></canvas></div>'+
+   '<div class="ct-folio-bar"><button type="button" class="ct-folio-nav" data-folio-dir="-1" disabled>‹ 上一页</button><span class="ct-folio-hint">轻滑纸页 · 预见这趟旅程</span><button type="button" class="ct-folio-nav" data-folio-dir="1">下一页 ›</button></div>'+
+   (voiceSrc?'<div class="ct-voice-bar" data-ct-voice><button type="button" class="ct-voice-play" data-voice-toggle aria-pressed="false" aria-label="试听向导原声"><i aria-hidden="true"></i></button><div class="ct-voice-meta"><div class="ct-voice-top"><strong>'+clean(voice.guide)+'</strong><span data-voice-time>'+clean(voice.duration)+'</span></div><p>'+clean(voice.quote)+'</p><div class="ct-voice-waves" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div><audio preload="none" src="'+clean(voiceSrc)+'"></audio></div>':'')+
+   '</section>';
   return '<div class="ct-journey"><div class="ct-pass">'+TourPosters.detailPoster(c,p,false)+
    '<div class="ct-buyline"><span><small>最近班期</small><strong class="ct-next-date">'+(leading?[shortDate(leading.date),published?'':p.times[0][0]].filter(Boolean).join(' '):'暂无可订班期')+'</strong></span>'+
    '<button type="button" class="ct-primary" data-route-action="book" '+(!leading?'disabled':'')+'>'+icon('calendar')+'<span>'+(unit(p)==='人'?'选班期与人数':'选班期与数量')+'</span></button></div>'+
-   '<button type="button" class="tc-add-detail" data-route-action="cart"><span aria-hidden="true">＋</span> 加入行程清单 <small>与服务一起确认</small></button><div class="ct-route-actions" aria-label="路线操作"><button type="button" class="ct-link" data-route-action="keep">'+icon('plus')+'<span>加入行程安排</span></button><button type="button" class="ct-link" data-route-action="share">'+icon('up')+'<span>分享这条路线</span></button></div></div>'+
+   '<div class="ct-soft-ctas"><button type="button" class="ct-quote-btn" data-route-action="quote"><strong>免费核档期 · 领棉纸报价单</strong><small>不扣款 · 10 秒生成人均测算</small></button><button type="button" class="ct-promo-btn" data-route-action="promo-card"><strong>3D 推广卡</strong><small>火漆信封导出</small></button></div>'+
+   '<button type="button" class="tc-add-detail" data-route-action="cart"><span aria-hidden="true">＋</span> 加入行程配装袋 <small>支持多人分摊与组合确认</small></button><div class="ct-route-actions" aria-label="路线操作"><button type="button" class="ct-link" data-route-action="keep">'+icon('plus')+'<span>加入行程安排</span></button><button type="button" class="ct-link" data-route-action="share">'+icon('up')+'<span>分享这条路线</span></button></div></div>'+
    '<div class="ct-manual"><p class="ct-provider"><b>'+clean(s.name)+' 承办</b><small>第三方旅行社 · '+(published?'已发布':'演示')+'</small></p>'+
+   folioWidget+contractCard+
    '<section class="ct-plan"><p>'+clean(p.summary)+'</p><h3>行程安排</h3>'+itinerary+'</section>'+
    (departureNote?'<p class="ct-slotnote">'+clean(departureNote)+'</p>':'')+
    section('行前与活动安排',facts(preparation))+
    section('费用与退改',facts(priceTerms))+
    section('签约、收款与服务责任',facts(fact('销售渠道','游心')+fact('签约主体',s.contract||(published?'待旅行社提供':s.name))+fact('履约机构',s.name)+fact('收款主体',s.payee||(published?'待旅行社提供':s.name))+fact('退款主体',s.refund||(published?'待旅行社提供':s.name))+fact('售后说明',published?'请按已确认合同向签约旅行社申请退改；记录可在“我的订单”查看。':'我的订单 → 退订或联系售后，由游心受理并协同旅行社处理。')))+'</div></div>';
+ }
+ function quickQuote(c,p,back,preferredDate){
+  const slots=departures(p),first=slots.find(d=>d.date===preferredDate&&seats(p,d)>0)||slots.find(d=>seats(p,d)>0)||slots[0];
+  const baseUnit=first?.unit??p.yuan;
+  const dateOpts=slots.length?slots.map(d=>'<option value="'+clean(d.date)+'" '+(d===first?'selected':'')+'>'+clean(dateRange(d.date,p.days?.length))+' · ¥'+clean(d.unit)+'/'+unit(p)+'</option>').join(''):'<option value="">待旅行社核对最近班期</option>';
+  const body='<section class="ct-quote-sheet"><div class="ct-quote-card" data-quote-card><header class="ct-contract-head"><div><small>COTTON QUOTE · 免费核档期</small><h4>'+clean(p.title)+'</h4></div><span class="ct-contract-seal">游心报价</span></header>'+
+   '<form class="ct-quote-form"><label>意向出发班期<select name="date">'+dateOpts+'</select></label>'+
+   '<label>同行人数（实时算人均）<div class="ct-quote-party" role="group" aria-label="选择同行人数">'+[1,2,3,4,6].map(n=>'<button type="button" data-qp="'+n+'" aria-pressed="'+(n===2)+'">'+n+' 人</button>').join('')+'</div></label>'+
+   '<div class="ct-quote-summary"><div><small>参考单价</small><b data-q-unit>¥'+amount(baseUnit)+' / '+unit(p)+'</b></div><div><small data-q-label>2 人合计参考</small><strong data-q-total>¥'+amount(baseUnit*2)+'</strong></div></div>'+
+   '<p class="ct-quote-note">履约方：'+clean(p.supplier.name)+' · '+clean(p.supplier.includes||'全程领队与在地讲解')+' · 免费核位，确认前不扣款。</p>'+
+   '<div class="ct-quote-actions"><button type="button" class="ct-primary" data-q-cart>加入配装袋 · 一起核档期</button><button type="button" class="ct-link" data-q-book>直接选班期预订 ›</button></div>'+
+   '</form></div></section>';
+  sheet(c,'T07','棉纸档期报价单',body,h=>{
+   const f=h.querySelector('.ct-quote-form');let people=2;
+   function currentUnit(){const s=slots.find(d=>d.date===f.elements.date.value);return s?.unit??baseUnit}
+   function paint(){
+    const u=currentUnit(),total=unit(p)==='车'?u:u*people,per=Math.round(total/Math.max(1,people));
+    h.querySelector('[data-q-unit]').textContent=unit(p)==='车'?('¥'+amount(u)+' / 车（约 ¥'+amount(per)+'/人）'):('¥'+amount(u)+' / '+unit(p));
+    h.querySelector('[data-q-label]').textContent=people+' 人合计参考';
+    h.querySelector('[data-q-total]').textContent='¥'+amount(total);
+    h.querySelectorAll('[data-qp]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.qp)===people)));
+   }
+   f.elements.date.onchange=paint;
+   f.onclick=e=>{
+    const qp=e.target.closest('[data-qp]');
+    if(qp){people=Number(qp.dataset.qp);window.RoamindTactile?.tick?.();paint();return}
+    if(e.target.closest('[data-q-cart]')){window.RoamindTactile?.sealStamp?.();window.TravelCart?.addTour(p,{back:()=>quickQuote(c,p,back,f.elements.date.value),preferredPeople:people,preferredDate:f.elements.date.value});return}
+    if(e.target.closest('[data-q-book]')){checkout(c,p,back,f.elements.date.value);}
+   };
+   paint();
+  },back,p.title,p.trip);
  }
  function detail(c,initial,back,preferredDate){
   if(!initial){c.toast('这条线路已下架。');return}
@@ -301,17 +526,82 @@ window.CommerceTours=(()=>{
   sheet(c,'T02','线路详情',body,h=>{
    const track=h.querySelector('.ct-route-track'),pages=[...track.children],nav=h.querySelector('.ct-route-steps');
    const obs=new ResizeObserver(()=>fit());
-   let frame=0;
+   let frame=0,cleanups=new Map();
    const actKeys={book:'data-forward',enlarge:'data-to-enlarge',keep:'data-ct-keep'};
    function fit(){const y=pages[index].offsetHeight;if(y&&Math.abs(track.clientHeight-y)>1)track.style.height=y+'px'}
+   function mountPageCraft(i){
+    const pageEl=pages[i],p=pageAt(i);
+    if(!pageEl||cleanups.has(pageEl))return;
+    const teardown=[];
+    // 1. Mount tactile 《探路样书》 sample flipbook
+    const folioBox=pageEl.querySelector('[data-ct-folio]');
+    if(folioBox){
+     const stage=folioBox.querySelector('[data-folio-stage]');
+     const canvas=folioBox.querySelector('[data-folio-canvas]');
+     const countEl=folioBox.querySelector('[data-folio-count]');
+     const prevBtn=folioBox.querySelector('[data-folio-dir="-1"]');
+     const nextBtn=folioBox.querySelector('[data-folio-dir="1"]');
+     const specs=sampleFolioSpecs(c,p),cache=new Map();
+     let leafIdx=0,disposed=false;
+     const getLeaf=async idx=>{
+      if(cache.has(idx))return cache.get(idx);
+      const rendered=await renderSampleLeafCanvas(specs[idx],idx,specs.length);
+      cache.set(idx,rendered);return rendered;
+     };
+     async function drawCurrent(){
+      const leaf=await getLeaf(leafIdx);if(disposed||!canvas.isConnected)return;
+      const g=canvas.getContext('2d');g.clearRect(0,0,canvas.width,canvas.height);g.drawImage(leaf,0,0,canvas.width,canvas.height);
+      if(countEl)countEl.textContent=String(leafIdx+1).padStart(2,'0')+' / '+String(specs.length).padStart(2,'0');
+      if(prevBtn)prevBtn.disabled=leafIdx<=0;
+      if(nextBtn)nextBtn.disabled=leafIdx>=specs.length-1;
+     }
+     drawCurrent();
+     // Pre-warm next page for instant zero-lag curl
+     if(specs.length>1)getLeaf(1);
+     const turner=window.RoamindPageTurn?.attach({
+      surface:stage,
+      getIndex:()=>leafIdx,
+      getCount:()=>specs.length,
+      getBounds:()=>canvas.getBoundingClientRect(),
+      getSource:idx=>getLeaf(idx),
+      getPaperWeight:()=>'heavy',
+      onState:({state})=>{if(state==='dragging'||state==='settling')track.style.overflowX='hidden';else if(state==='idle')track.style.overflowX='';},
+      onCommit:async next=>{leafIdx=next;await drawCurrent();if(next+1<specs.length)getLeaf(next+1);}
+     });
+     prevBtn?.addEventListener('click',()=>{if(leafIdx>0)turner?turner.turn(-1):(leafIdx--,drawCurrent())});
+     nextBtn?.addEventListener('click',()=>{if(leafIdx<specs.length-1)turner?turner.turn(1):(leafIdx++,drawCurrent())});
+     teardown.push(()=>{disposed=true;turner?.destroy?.();track.style.overflowX='';});
+    }
+    // 2. Wire guide voice player
+    const voiceBox=pageEl.querySelector('[data-ct-voice]');
+    if(voiceBox){
+     const audio=voiceBox.querySelector('audio'),btn=voiceBox.querySelector('[data-voice-toggle]');
+     const syncVoice=()=>{
+      const playing=audio&&!audio.paused&&!audio.ended;
+      voiceBox.classList.toggle('is-playing',Boolean(playing));
+      btn?.setAttribute('aria-pressed',String(Boolean(playing)));
+     };
+     audio?.addEventListener('play',()=>{document.querySelectorAll('audio,video').forEach(el=>{if(el!==audio&&!el.paused)el.pause()});syncVoice()});
+     audio?.addEventListener('pause',syncVoice);
+     audio?.addEventListener('ended',()=>{if(audio)audio.currentTime=0;syncVoice()});
+     btn?.addEventListener('click',()=>{
+      if(!audio)return;
+      if(audio.paused){window.RoamindTactile?.tapePress?.();audio.play().catch(()=>c.toast('轻点再次试听向导语音'));}
+      else{window.RoamindTactile?.tapeRelease?.();audio.pause();}
+     });
+     teardown.push(()=>{if(audio&&!audio.paused)audio.pause();});
+    }
+    cleanups.set(pageEl,()=>teardown.forEach(fn=>fn()));
+   }
+   function pauseAllAudio(){pages.forEach(el=>el.querySelectorAll('audio').forEach(a=>{if(!a.paused)a.pause()}))}
    function enable(i,enabled){
     const page=pages[i];page.inert=!enabled;page.toggleAttribute('data-ct-current',enabled);
     for(const [action,attr] of Object.entries(actKeys))page.querySelector('[data-route-action="'+action+'"]')?.toggleAttribute(attr,enabled);
    }
    function display(i){
-    const last=index,entered=pages[i];enable(last,false);obs.unobserve(pages[last]);index=i;
+    const last=index,entered=pages[i];enable(last,false);obs.unobserve(pages[last]);if(last!==i)pauseAllAudio();index=i;
     for(const k of [i-1,i,i+1]){
-     if(pages[k]&&!pages[k].firstChild)pages[k].innerHTML=routeBody(c,pageAt(k),pageAt(k).id===initial.id?preferredDate:undefined);
+     if(pages[k]&&!pages[k].firstChild){pages[k].innerHTML=routeBody(c,pageAt(k),pageAt(k).id===initial.id?preferredDate:undefined);mountPageCraft(k);}
     }
     enable(i,true);obs.observe(entered);
     if(last!==i){
@@ -336,6 +626,8 @@ window.CommerceTours=(()=>{
     const p=pageAt(index),date=p.id===initial.id?preferredDate:undefined,oldScroll=h.scrollTop;
     const restore=()=>{detail(c,product(p.id),back,date);h.scrollTop=oldScroll};
     if(action.dataset.routeAction==='share')return RoamindShare.open({kind:'tour',id:p.id,back:restore});
+    if(action.dataset.routeAction==='promo-card')return window.RoamindVault?.openForTour?.(p,{back:restore});
+    if(action.dataset.routeAction==='quote')return quickQuote(c,p,restore,date);
     if(action.dataset.routeAction==='cart')return window.TravelCart?.addTour(p,{back:restore});
     if(action.dataset.routeAction==='book')return checkout(c,p,back,date);
     if(action.dataset.routeAction==='enlarge'){
@@ -348,7 +640,7 @@ window.CommerceTours=(()=>{
      JourneyShare.picker({id:p.id,title:p.title,provider:p.supplier.name,place:p.place,stops:routeStops(p),segments},restore);
     }
    };
-   stopTracking=()=>{track.onscroll=null;obs.disconnect();cancelAnimationFrame(frame)};
+   stopTracking=()=>{track.onscroll=null;obs.disconnect();cancelAnimationFrame(frame);cleanups.forEach(fn=>fn());cleanups.clear();};
    refreshLayer={get id(){return pageAt(index).id},reopen:()=>detail(c,product(pageAt(index).id),back)};
   },goBack,initial.title,initial.trip,{onClose:()=>{
    stopTracking?.();stopTracking=null;refreshLayer=null;

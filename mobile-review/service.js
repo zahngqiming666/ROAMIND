@@ -346,10 +346,11 @@ window.CommerceService=(()=>{
    '<div class="svc-price svc-offer-price"><span><strong>'+esc(price)+'</strong></span>'+act('inquire',booking,'solid')+'</div>'+
    '<div class="svc-detail-spec"><div><small>'+esc(stay?'房型':transport?'用车规格':'服务安排')+'</small><strong>'+esc(o.duration)+'</strong></div><div><small>'+esc(stay?'入住地点':transport?'接送范围':'服务地点')+'</small><strong>'+esc(o.place)+'</strong></div></div>'+
    '<p class="svc-summary">'+esc(o.summary)+'</p><section class="svc-detail-includes"><h3>费用说明</h3>'+facts([['包含',o.includes||(o.published?'由服务方在报价中列明':'')],['另计',o.excludes||(o.published?'另行收费项目需事先核对':'')],['适合人群',o.audience],['退改说明',o.cancellationPolicy]])+'</section>'+
-   '<button type="button" class="tc-add-detail" data-svc-action="cart"><span aria-hidden="true">＋</span> 加入行程清单 <small>与路线一起确认</small></button><div class="svc-actions">'+act('fav',fav?'已收藏':'收藏')+act('plan',plan?'管理行程安排':'加入行程安排')+act('share','分享服务')+'</div><p class="svc-help">'+esc(supplyRole(o))+(o.published?'。':'。此处为本机示例供给，影像含 AI 场景与分镜示意。')+'档期和最终费用由顾问核对后答复。</p></article>';
+   '<button type="button" class="tc-add-detail" data-svc-action="cart"><span aria-hidden="true">＋</span> 加入行程配装袋 <small>与路线组合核档期</small></button><div class="svc-actions">'+act('fav',fav?'已收藏':'收藏')+act('plan',plan?'管理行程安排':'加入行程安排')+act('promo-card','3D 名片卡')+act('share','分享服务')+'</div><p class="svc-help">'+esc(supplyRole(o))+(o.published?'。':'。此处为本机示例供给，影像含 AI 场景与分镜示意。')+'档期和最终费用由顾问核对后答复。</p></article>';
   panel(c,'S02',o.title,o.title,o.city,html,h=>{wireGallery(h,c,o,restore,mediaIndex,false,i=>{mediaIndex=i});h.onclick=e=>{const key=e.target.closest('[data-svc-action]')?.dataset.svcAction;
    if(key==='change-place')destination(c,o.type,false,false,o.city);
    if(key==='cart')return window.TravelCart?.addService(o,{back:restore});
+   if(key==='promo-card')return window.RoamindVault?.openForService?.(o,{back:restore});
    if(key==='inquire')requestForm(c,o,o.id==='custom-day'?'day':o.id==='custom-trip'?'full':fromPlace?'place':'single',restore);
    if(key==='plan')planForm(c,o,restore);
    if(key==='share')RoamindShare.open({kind:'service',id:o.id,back:restore});

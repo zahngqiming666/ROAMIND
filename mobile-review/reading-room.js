@@ -435,8 +435,15 @@ window.ReadingRoom=(()=>{
    if(turner){turner.turn(step);return;}
    mark(to);paintPages(false);
   }
+  function paperWeightFor(i){
+   const p=book.pages[i];if(!p)return 'classic';
+   const th=String(p.colorTheme||''),lo=String(p.layout||'');
+   if(['kraft','oat','matcha','rose','warm'].includes(th)||['polaroid','scrapbook','collage','diary'].includes(lo))return 'heavy';
+   if(['blueprint','slate','ink','mist'].includes(th)||['editorial','magazine','newspaper','gallery','poster'].includes(lo))return 'crisp';
+   return 'classic';
+  }
   if(window.RoamindPageTurn)turner=RoamindPageTurn.attach({
-   surface:stage,getIndex:()=>current,getCount:()=>n,getMaterial:()=>'paper',enabled:()=>mode!=='flat'&&!directory&&!coverTurn&&!travel,
+   surface:stage,getIndex:()=>current,getCount:()=>n,getMaterial:()=>'paper',getPaperWeight:paperWeightFor,enabled:()=>mode!=='flat'&&!directory&&!coverTurn&&!travel,
    getBounds:i=>stage.querySelector('[data-rr-page="'+i+'"]')?.getBoundingClientRect(),
    getSource:async(i,{signal})=>{
     if(i<0||i>=n)return null;

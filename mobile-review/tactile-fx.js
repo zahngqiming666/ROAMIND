@@ -96,19 +96,23 @@ window.RoamindTactile=(()=>{
    recoil.connect(gr).connect(ac.destination);recoil.start(now+0.022);recoil.stop(now+0.11);
   }catch{}
  }
- /* Soft cotton-paper rustle on page turn. */
- function paperTurn(direction=1){
-  haptic(7);
+ /* Paper-stock-aware rustle on page turn: heavy (cotton/kraft), crisp (coated/magazine), classic (default). */
+ function paperTurn(direction=1,weight='classic'){
+  haptic(weight==='heavy'?9:weight==='crisp'?5:7);
   const ac=audioCtx();if(!ac)return;
   const now=ac.currentTime;
+  const profile=weight==='heavy'
+   ?{s:direction>0?660:920,m:direction>0?1480:1240,e:520,q:0.85,dur:0.175,peak:0.095}
+   :weight==='crisp'
+    ?{s:direction>0?1280:1760,m:direction>0?2780:2360,e:1020,q:1.35,dur:0.122,peak:0.072}
+    :{s:direction>0?960:1420,m:direction>0?2250:1920,e:780,q:1.05,dur:0.145,peak:0.082};
   try{
    const src=ac.createBufferSource();src.buffer=noise(ac);
    const bp=ac.createBiquadFilter();bp.type='bandpass';
-   const startF=direction>0?960:1420,midF=direction>0?2250:1920,endF=780;
-   bp.frequency.setValueAtTime(startF,now);bp.frequency.exponentialRampToValueAtTime(midF,now+0.05);bp.frequency.exponentialRampToValueAtTime(endF,now+0.135);
-   bp.Q.value=1.05;
-   const g=ac.createGain();g.gain.setValueAtTime(0.0001,now);g.gain.linearRampToValueAtTime(0.082,now+0.028);g.gain.exponentialRampToValueAtTime(0.0001,now+0.145);
-   src.connect(bp).connect(g).connect(ac.destination);src.start(now);src.stop(now+0.155);
+   bp.frequency.setValueAtTime(profile.s,now);bp.frequency.exponentialRampToValueAtTime(profile.m,now+profile.dur*0.34);bp.frequency.exponentialRampToValueAtTime(profile.e,now+profile.dur*0.92);
+   bp.Q.value=profile.q;
+   const g=ac.createGain();g.gain.setValueAtTime(0.0001,now);g.gain.linearRampToValueAtTime(profile.peak,now+0.026);g.gain.exponentialRampToValueAtTime(0.0001,now+profile.dur);
+   src.connect(bp).connect(g).connect(ac.destination);src.start(now);src.stop(now+profile.dur+0.012);
   }catch{}
  }
  /* Soft woody hardcover bump when reaching first/last page boundary. */
@@ -147,5 +151,5 @@ window.RoamindTactile=(()=>{
    osc.connect(g).connect(ac.destination);osc.start(now);osc.stop(now+0.054);
   }catch{}
  }
- return {isEnabled,setEnabled,toggle,haptic,tapePress,tapeRelease,paperTurn,edgeBump,dialTick,stamp};
+ return {isEnabled,setEnabled,toggle,haptic,tapePress,tapeRelease,paperTurn,edgeBump,dialTick,tick:dialTick,stamp,sealStamp:stamp};
 })();

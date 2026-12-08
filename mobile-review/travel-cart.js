@@ -9,7 +9,21 @@ window.TravelCart=(()=>{
  const cents=value=>typeof value==='number'&&Number.isFinite(value)&&value>=0&&Number.isSafeInteger(Math.round(value*100))?Math.round(value*100):null;
  const read=()=>M.parse(localStorage.getItem(key));
  const authenticated=()=>window.RoamindAccount?.authenticated===true;
- let removed=null;
+ let removed=null,splitPeople=0;
+ function comboCandidates(items){
+  const catalog=window.CommerceService?.catalog?.().filter(o=>o&&o.type!=='custom')||[];
+  if(!catalog.length)return [];
+  const inCart=new Set(items.filter(i=>i.kind==='service').map(i=>i.productId));
+  const cities=items.map(i=>String(i.place||'')).join(' ');
+  const prefOrder=['transfer','photo','guide','charter','experience','stay'];
+  return catalog.filter(o=>!inCart.has(o.id)).sort((a,b)=>{
+   const am=cities&&cities.includes(String(a.city||'').slice(0,2))?0:1;
+   const bm=cities&&cities.includes(String(b.city||'').slice(0,2))?0:1;
+   if(am!==bm)return am-bm;
+   const ai=prefOrder.indexOf(a.type),bi=prefOrder.indexOf(b.type);
+   return (ai<0?99:ai)-(bi<0?99:bi);
+  }).slice(0,2);
+ }
  function feedback(host,message,tone='error'){const node=host?.querySelector('[data-tc-status]');if(node){node.textContent=message;node.dataset.tone=tone}else toast(message,undefined,tone)}
  function write(next,host){
   try{const raw=JSON.stringify(next);M.parse(raw);localStorage.setItem(key,raw)}
@@ -73,17 +87,26 @@ window.TravelCart=(()=>{
  function show({back}={}){
   let state;try{state=read()}catch(error){openSheet('行程清单','<section class="tc-empty"><h2>清单暂时没打开</h2><p>'+esc(error.message)+'</p><button type="button" class="tc-primary" data-tc-retry>重新读取</button></section>',h=>{h.querySelector('button').onclick=()=>show({back})},{kind:'travel-cart',back});return}
   const selected=state.items.filter(i=>i.selected),summary=M.total(selected),problems=new Map(state.items.map(i=>[i.key,issue(i)]));
+  const activeSplit=splitPeople||Math.max(1,selected[0]?.people||state.defaults.people||2);
+  const perPersonCents=Math.round(summary.cents/Math.max(1,activeSplit));
+  const combos=state.items.length?comboCandidates(state.items):[];
+  const cityNames={dianxi:'大理 · 喜洲',shaxi:'沙溪',snow:'丽江'};
+  const cityLabel=v=>cityNames[v]||v||'滇西';
+  const comboShelf=combos.length?'<section class="tc-combo-shelf" aria-label="顺手拼一项在地服务"><header><strong>顺手拼一项在地服务</strong><small>组合核档期更省心</small></header><div class="tc-combo-list">'+combos.map(o=>'<div class="tc-combo-card"><div class="tc-combo-info"><small>'+esc(cityLabel(o.city))+' · '+esc(o.provider)+'</small><b>'+esc(o.title)+'</b><span>'+(o.price?'参考 ¥'+o.price+'/'+(o.unit||'次'):'按项目答复')+'</span></div><button type="button" class="tc-combo-add" data-tc-combo="'+esc(o.id)+'">＋ 拼入</button></div>').join('')+'</div></section>':'';
+  const splitBar=state.items.length?'<div class="tc-split-bar" role="group" aria-label="按同行人数折算人均"><span>同行分摊</span><div>'+[1,2,3,4,6].map(n=>'<button type="button" data-tc-split="'+n+'" aria-pressed="'+(activeSplit===n)+'">'+n+'人</button>').join('')+'</div></div>':'';
   const line=item=>'<article class="tc-line" data-tc-line="'+esc(item.key)+'"><label class="tc-check"><input type="checkbox" data-tc-select="'+esc(item.key)+'" '+(item.selected?'checked':'')+' aria-label="选择'+esc(item.title)+'"></label>'+image(item)+'<div class="tc-line-copy"><small>'+kindName(item)+' · '+esc(item.provider)+'</small><h3>'+esc(item.title)+'</h3><p>'+esc(item.date+(item.time?' '+item.time:''))+'<br>'+esc(quantityText(item))+'</p><div class="tc-line-bottom"><strong>'+price(item)+'</strong><button type="button" data-tc-edit="'+esc(item.key)+'">修改 <span aria-hidden="true">⌄</span></button><button type="button" data-tc-remove="'+esc(item.key)+'" aria-label="移除'+esc(item.title)+'">移除</button></div>'+(problems.get(item.key)?'<p class="tc-issue">'+esc(problems.get(item.key))+'</p>':'')+'</div></article>';
-  const body='<section class="tc-sheet"><header class="tc-heading"><div><p>把这趟需要的，一起收好</p><h2>'+state.items.length+' 项旅行安排</h2></div><button type="button" data-tc-history>清单记录 <span>'+state.orders.length+'</span> ›</button></header>'+
-   (state.items.length?'<details class="tc-common"><summary>统一设置日期与人数 <span>少填几次</span></summary><form data-tc-common><label>日期<input name="date" type="date" min="'+today()+'" value="'+esc(state.defaults.date>=today()?state.defaults.date:'')+'"></label><label>同行人数<input name="people" type="number" min="1" max="100" step="1" value="'+state.defaults.people+'" required></label><button type="submit">应用到已选项目</button><small>无对应班期或余位不足的路线会保留原安排，逐项提示。</small></form></details><div class="tc-selection"><label><input type="checkbox" data-tc-select-all '+(selected.length===state.items.length?'checked':'')+'> 全选</label><span>已选 '+selected.length+' / '+state.items.length+'</span></div><div class="tc-lines">'+state.items.map(line).join('')+'</div>':'<div class="tc-empty">'+bag+'<h3>先把喜欢的安排放进来</h3><p>在地服务和精选路线共用这份清单。<br>选好以后，再一起核对。</p><div><button type="button" data-tc-browse="service">找在地行家</button><button type="button" data-tc-browse="tour">看精选路线</button></div></div>')+
+  const body='<section class="tc-sheet"><header class="tc-heading"><div><p>把这趟需要的，一起收好</p><h2>'+state.items.length+' 项行程配装</h2></div><button type="button" data-tc-history>报价记录 <span>'+state.orders.length+'</span> ›</button></header>'+
+   (state.items.length?'<details class="tc-common"><summary>统一设置日期与人数 <span>少填几次</span></summary><form data-tc-common><label>日期<input name="date" type="date" min="'+today()+'" value="'+esc(state.defaults.date>=today()?state.defaults.date:'')+'"></label><label>同行人数<input name="people" type="number" min="1" max="100" step="1" value="'+state.defaults.people+'" required></label><button type="submit">应用到已选项目</button><small>无对应班期或余位不足的路线会保留原安排，逐项提示。</small></form></details><div class="tc-selection"><label><input type="checkbox" data-tc-select-all '+(selected.length===state.items.length?'checked':'')+'> 全选</label><span>已选 '+selected.length+' / '+state.items.length+'</span></div><div class="tc-lines">'+state.items.map(line).join('')+'</div>'+comboShelf:'<div class="tc-empty">'+bag+'<h3>先把喜欢的安排放进来</h3><p>在地行家和精选路线共用这份配装袋。<br>拼好以后一起核档期、算人均。</p><div><button type="button" data-tc-browse="service">找在地行家</button><button type="button" data-tc-browse="tour">看精选路线</button></div></div>')+
    (removed?'<div class="tc-undo">已移除「'+esc(removed.title)+'」<button type="button" data-tc-undo>撤销</button></div>':'')+status()+
-   (state.items.length?'<footer class="tc-checkout"><div><span>已选参考合计</span><strong>'+money(summary.cents)+'</strong>'+(summary.unquoted?'<small>另有 '+summary.unquoted+' 项待报价</small>':'')+'</div><button type="button" class="tc-primary" data-tc-checkout '+(!selected.length||selected.some(i=>problems.get(i.key))?'disabled':'')+'>一起确认 <span>'+summary.count+' 项</span></button><p>统一核对后再结账；当前演示不扣款、不占用真实名额。</p></footer>':'')+'</section>';
-  openSheet('行程清单',body,h=>{
+   (state.items.length?'<footer class="tc-checkout">'+splitBar+'<div><span>已选参考合计</span><strong>'+money(summary.cents)+'</strong><em class="tc-per-person">按 '+activeSplit+' 人折算 · 人均约 '+money(perPersonCents)+'</em>'+(summary.unquoted?'<small>另有 '+summary.unquoted+' 项待报价</small>':'')+'</div><button type="button" class="tc-primary" data-tc-checkout '+(!selected.length||selected.some(i=>problems.get(i.key))?'disabled':'')+'>一起核档期 <span>'+summary.count+' 项</span></button><p>统一核对档期后再签约；当前演示不扣款、不占用真实名额。</p></footer>':'')+'</section>';
+  openSheet('行程配装袋',body,h=>{
    const restore=()=>show({back});
    h.onclick=e=>{
     const b=e.target.closest('button');if(!b)return;
     if(b.hasAttribute('data-tc-history'))return history(restore);
     if(b.dataset.tcBrowse)return browse(b.dataset.tcBrowse);
+    if(b.dataset.tcSplit){splitPeople=Number(b.dataset.tcSplit);window.RoamindTactile?.tick?.();const top=h.scrollTop;restore();document.getElementById('ltSheetBody').scrollTop=top;return}
+    if(b.dataset.tcCombo){edit('service',b.dataset.tcCombo,{back:restore,preferredPeople:activeSplit});return}
     if(b.dataset.tcEdit){const item=read().items.find(i=>i.key===b.dataset.tcEdit);if(item)edit(item.kind,item.productId,{back:restore});return}
     if(b.dataset.tcRemove){const fresh=read(),at=fresh.items.findIndex(i=>i.key===b.dataset.tcRemove);if(at<0)return;const before=fresh.items.splice(at,1)[0];fresh.revision++;if(write(fresh,h)){removed=before;restore()}return}
     if(b.hasAttribute('data-tc-undo')&&removed){try{const fresh=read();if(fresh.items.some(i=>i.key===removed.key)){feedback(h,'这个项目已重新加入，现有安排保持不变。','info');return}const next=M.upsert(fresh,removed);if(write(next,h)){removed=null;restore()}}catch(error){feedback(h,error.message)}return}
@@ -104,9 +127,9 @@ window.TravelCart=(()=>{
    };
   },{kind:'travel-cart',back});
  }
- function edit(kind,id,{back,draft=null,notice=''}={}){
+ function edit(kind,id,{back,draft=null,notice='',preferredPeople=0,preferredDate=''}={}){
   const p=source(kind,id);if(!p){toast('这个项目已更新或不再提供，请重新选择。',undefined,'warning');return open()}
-  const state=read(),old=state.items.find(i=>i.key===kind+':'+id),defaults=state.defaults,input=draft||old||{};
+  const state=read(),old=state.items.find(i=>i.key===kind+':'+id),defaults=state.defaults,input={...(draft||old||{}),...(preferredPeople?{people:preferredPeople}:{}),...(preferredDate?{date:preferredDate}:{})};
   const slots=(p.dates||[]).filter(d=>d.date>=today()&&(d.manual||d.remaining>0));
   if(kind==='tour'&&!slots.length){toast('这条路线暂时没有可选班期，可先看看其他路线。',undefined,'info');return}
   const initialSlot=kind==='tour'?(slots.find(d=>d.cartId===(input.departure||input.departureId))||slots.find(d=>d.date===(input.date||defaults.date))||slots[0]):null;
@@ -141,7 +164,9 @@ window.TravelCart=(()=>{
   },{kind:'travel-cart',back});
  }
  function receipt(order,back){
-  openSheet('清单确认记录','<section class="tc-receipt"><span class="tc-success" aria-hidden="true">✓</span><p class="tc-eyebrow">演示订单 · 保存在本机</p><h2>这份安排，收好了</h2><p>已把 '+order.items.length+' 项安排收在同一份清单记录中。</p><dl class="tc-totals"><div><dt>参考合计</dt><dd>'+money(order.referenceCents)+'</dd></div>'+(order.unquoted?'<div><dt>待报价</dt><dd>'+order.unquoted+' 项</dd></div>':'')+'<div><dt>实际支付</dt><dd>¥0 · 未收款</dd></div></dl><ul class="tc-receipt-items">'+order.items.map(i=>'<li><span>'+esc(i.title)+'</span><small>'+esc(i.date)+' · '+esc(quantityText(i))+(i.departureLabel?' · '+esc(i.departureLabel):'')+'</small><b>'+price(i)+'</b></li>').join('')+'</ul><p class="tc-note">这不是付款或预订凭证。演示不会向服务方发送申请，也不会占用班期名额。</p><button type="button" class="tc-primary" data-tc-done>回到行程清单</button><small class="tc-receipt-id">'+esc(order.id)+'</small></section>',h=>{h.querySelector('[data-tc-done]').onclick=()=>show()},{kind:'travel-cart',back});
+  const people=splitPeople||Math.max(1,order.items[0]?.people||2);
+  const perCents=Math.round((order.referenceCents||0)/Math.max(1,people));
+  openSheet('棉纸档期报价回执','<section class="tc-receipt tc-cotton-receipt"><header class="tc-receipt-head"><div><small>ROAMIND · COTTON QUOTE RECEIPT</small><h2>游心档期与报价回执</h2></div><span class="tc-receipt-seal">游心核验</span></header><p class="tc-receipt-sub">已将 '+order.items.length+' 项行程配装收在同一份报价回执中，待旅行社与行家协同核对档期。</p><dl class="tc-totals"><div><dt>已知项目参考合计</dt><dd>'+money(order.referenceCents)+'</dd></div><div><dt>按 '+people+' 人折算人均</dt><dd>约 '+money(perCents)+' / 人</dd></div>'+(order.unquoted?'<div><dt>待单独报价</dt><dd>'+order.unquoted+' 项</dd></div>':'')+'<div><dt>本次实际扣款</dt><dd>¥0 · 核位前不收款</dd></div></dl><ul class="tc-receipt-items">'+order.items.map(i=>'<li><span>'+esc(i.title)+'</span><small>'+esc(i.date)+' · '+esc(quantityText(i))+(i.departureLabel?' · '+esc(i.departureLabel):'')+'</small><b>'+price(i)+'</b></li>').join('')+'</ul><p class="tc-note">本回执为本机档期报价单，确认前不会扣款或锁定真实名额。</p><button type="button" class="tc-primary" data-tc-done>回到行程配装袋</button><small class="tc-receipt-id">回执编号 · '+esc(order.id)+'</small></section>',h=>{h.querySelector('[data-tc-done]').onclick=()=>show()},{kind:'travel-cart',back});
  }
  function history(back){
   const orders=read().orders;openSheet('清单记录','<section class="tc-history"><p class="tc-note">本机演示订单，未付款、未预约。正式订单仍在各栏目的订单入口查看。</p>'+(orders.length?orders.map((o,index)=>'<button type="button" data-tc-order="'+index+'"><span><b>'+o.items.length+' 项旅行安排</b><small>'+esc(new Date(o.createdAt).toLocaleString('zh-CN',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}))+' · 演示确认</small></span><strong>'+money(o.referenceCents)+' ›</strong></button>').join(''):'<div class="tc-empty"><h3>这里收好一起确认的安排</h3><p>清单确认后，记录会保存在这里。</p></div>')+'</section>',h=>{h.onclick=e=>{const b=e.target.closest('[data-tc-order]');if(b)receipt(orders[Number(b.dataset.tcOrder)],()=>history(back))}},{kind:'travel-cart',back});

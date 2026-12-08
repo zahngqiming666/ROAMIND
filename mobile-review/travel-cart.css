@@ -135,3 +135,39 @@
 .tc-history strong{font:14px/1.5 var(--serif);color:#8b4b36}
 @media(max-width:345px){#liteApp #ltTabs .tc-tabs .xy-band{gap:10px;padding-inline:10px 5px}#liteApp #ltTabs .tc-tabs .xy-band button[data-axis]{font-size:15px}.tc-add-detail{flex-wrap:wrap;font-size:13px;gap:5px}.tc-add-detail small{font-size:10px}.tc-heading{gap:5px}#ltDialog .tc-heading h2{font-size:18px}.tc-heading>button{font-size:11px}.tc-line{grid-template-columns:34px 55px minmax(0,1fr);gap:6px}.tc-line>img,.tc-line>.tc-image-fallback{width:55px;height:69px}.tc-check{width:44px}.tc-line-copy h3{font-size:13px}.tc-line-bottom{gap:4px}.tc-line-bottom button{padding-inline:2px}.tc-checkout>div>strong{font-size:21px}#ltDialog[data-kind=travel-cart] .tc-primary{font-size:13px;padding-inline:12px}.tc-field-pair{gap:8px}}
 @media(prefers-reduced-motion:reduce){.tc-common summary:after{transition:none}}
+
+/* Craft 4.0 — 人均分摊条 + 顺手拼在地服务 + 棉纸报价回执卡 */
+.tc-combo-shelf{margin:14px 0 4px;padding:11px 12px;border-radius:13px;border:1px dashed rgba(201,166,115,.36);background:rgba(32,56,46,.62)}
+.tc-combo-shelf>header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:9px}
+.tc-combo-shelf>header strong{font:600 13px/1.35 var(--serif);color:#f3ddb6}
+.tc-combo-shelf>header small{font:11px/1.3 var(--serif);color:var(--tc-sub)}
+.tc-combo-list{display:grid;gap:8px}
+.tc-combo-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border-radius:10px;border:1px solid rgba(201,166,115,.22);background:rgba(20,38,31,.88)}
+.tc-combo-info{min-width:0;display:grid;gap:2px}
+.tc-combo-info small{font:10.5px/1.3 var(--serif);color:var(--tc-sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tc-combo-info b{font:600 13px/1.35 var(--serif);color:var(--tc-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tc-combo-info span{font:600 11.5px/1.3 Georgia,var(--serif);color:#f2c59f}
+.tc-combo-add{flex:none;min-height:34px;padding:4px 11px;border-radius:999px;border:1px solid rgba(242,197,159,.46);background:rgba(242,197,159,.14);color:#f5deb6;font:600 12px/1.2 var(--serif);cursor:pointer}
+.tc-split-bar{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid rgba(201,166,115,.2)}
+.tc-split-bar>span{font:600 11.5px/1.2 var(--serif);color:var(--tc-sub);white-space:nowrap}
+.tc-split-bar>div{display:flex;gap:5px}
+.tc-split-bar button{min-height:28px;padding:2px 9px;border-radius:999px;border:1px solid rgba(201,166,115,.3);background:rgba(255,245,222,.06);color:var(--tc-sub);font:600 11px/1.1 var(--sans,sans-serif);cursor:pointer}
+.tc-split-bar button[aria-pressed="true"]{background:#f2c59f;color:#1b3126;border-color:transparent}
+.tc-per-person{display:inline-block;width:max-content;margin-top:2px;padding:2px 8px;border-radius:999px;background:rgba(242,197,159,.14);color:#f6deb7;font:600 11px/1.35 var(--sans,sans-serif);font-style:normal}
+.tc-cotton-receipt{text-align:left;padding:16px 15px 18px;border-radius:14px;border:1px solid rgba(154,129,88,.48);background:linear-gradient(155deg,#faf3e3,#ede2ca);color:#20342b;box-shadow:0 12px 28px -14px rgba(3,10,7,.58),inset 0 0 0 3px rgba(255,251,241,.52)}
+.tc-receipt-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px dashed rgba(146,120,82,.45)}
+.tc-receipt-head small{display:block;font:600 9.5px/1.2 Georgia,serif;letter-spacing:.13em;color:#866541}
+#ltDialog[data-kind=travel-cart] .tc-cotton-receipt h2{color:#1d3328;font-size:19px;margin-top:3px}
+.tc-receipt-seal{flex:none;padding:3px 8px;border:1.5px solid #9d362b;border-radius:3px;color:#9d362b;font:700 11px/1.2 var(--serif);letter-spacing:.08em;transform:rotate(-4deg)}
+#ltDialog[data-kind=travel-cart] .tc-cotton-receipt p{color:#4e5746}
+.tc-cotton-receipt .tc-totals{margin:10px 0;padding:10px 11px;border-radius:10px;background:rgba(33,57,47,.07)}
+.tc-cotton-receipt .tc-totals dt{color:#5e5645}
+.tc-cotton-receipt .tc-totals dd{color:#21352b}
+.tc-cotton-receipt .tc-totals>div:first-child dd{color:#8c4527}
+.tc-cotton-receipt .tc-receipt-items{border-top-color:rgba(146,120,82,.36)}
+.tc-cotton-receipt .tc-receipt-items>li{border-bottom-color:rgba(146,120,82,.26)}
+.tc-cotton-receipt .tc-receipt-items span{color:#1f332a}
+.tc-cotton-receipt .tc-receipt-items small{color:#665c49}
+.tc-cotton-receipt .tc-receipt-items b{color:#8c4527}
+.tc-cotton-receipt .tc-receipt-id{text-align:center;color:#736752}
+#ltDialog[data-kind=travel-cart] .tc-cotton-receipt .tc-primary{background:#21392f;color:#f7e2bc}
