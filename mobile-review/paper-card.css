@@ -32,9 +32,11 @@
 .paper-postcard :is(.hv-play-pill,.play-pill){min-height:48px;min-width:48px}
 .paper-seal>svg{opacity:0}
 .paper-postcard :is(.hv-back-msg,.back-msg){overflow-wrap:anywhere}
-.paper-postcard :is(.hv-text-art,.text-art){background:#f4e9d6;color:#354438}
-.paper-postcard .hv-media:has(.hv-text-art){background:#f4e9d6}
-.env-body.paper-envelope{background-image:linear-gradient(116deg,#edd8b7b3,#c49a6bbb),var(--paper-cotton);background-size:auto,160px}
+.paper-postcard :is(.hv-text-art,.text-art){background:linear-gradient(160deg,#fbf4e6,#efe1c7);color:#26372c}
+.paper-postcard .hv-media:has(.hv-text-art),.paper-postcard .media-wrap:has(.hv-text-art){background:#f4e9d6}
+.paper-postcard .hv-media:has(.hv-audio-art),.paper-postcard .media-wrap:has(.hv-audio-art){background:#162820}
+.env-body.paper-envelope{background-image:linear-gradient(155deg,#f4e5c8d8,#d9bc92e0),var(--paper-cotton);background-size:auto,160px}
+.env-shell[data-stock="kraft"] .env-body.paper-envelope{background-image:linear-gradient(155deg,#e2c79fd8,#c6a473e0),var(--paper-cotton)}
 .paper-postcard :is(.hv-promo-pill,.promo-pill){box-sizing:border-box;max-width:calc(100% - 20px);padding:5px 9px;border-radius:5px}
 .paper-postcard :is(.hv-back-head,.back-head){align-items:baseline;gap:6px;flex-wrap:wrap}
 .paper-postcard :is(.hv-back-head,.back-head)>:last-child{margin-inline-start:auto;max-width:100%;text-align:right}

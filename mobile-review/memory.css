@@ -136,7 +136,17 @@
 .rm-saved-actions button:first-child{background:var(--rc-action,#f2c59f);border-color:transparent;color:var(--rc-action-ink,#1a3126)}
 @media(max-width:345px){.rm-saved-notice{padding:10px}.rm-saved-actions{gap:5px}.rm-saved-actions button{padding-inline:6px;font-size:11px}}
 
-/* Craft 5.0 — 片刻时间轴卡片直达 3D 火漆纸卡 */
+/* Craft 5.0 — 片刻时间轴卡片直达 3D 火漆纸卡 + 统一 Hero 卡与极简时间筛选 */
+.rm-moments-hero{margin:4px 0 10px}
+.rm-moments-hero .jr-shelf-scene{min-height:136px}
+.rm-moments-hero h1.rm-feed-count{margin:0;color:#fbefdb;font:600 clamp(21px,5.9vw,29px)/1.19 var(--serif);letter-spacing:.025em}
+.rm-moments-hero p{margin:5px 0 9px;color:#d9e2d2;font:13px/1.45 var(--sans,system-ui,sans-serif)}
+.rm-moments-hero .rm-key{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.rm-time-chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid rgba(201,166,115,.26);background:rgba(28,50,41,.72);color:#e6d9bf;font:500 12.5px/1.2 var(--sans,system-ui,sans-serif)}
+.rm-time-chip i{font-style:normal;opacity:.75;font-size:11px}
+.rm-date-presets{display:flex;flex-wrap:wrap;gap:7px}
+.rm-date-presets button{min-height:36px;padding:5px 12px;border-radius:999px;border:1px solid var(--rm-line);background:var(--rm-surface);color:var(--rm-ink);font:500 12.5px/1.2 var(--sans,system-ui,sans-serif)}
+.rm-date-presets button[aria-pressed=true]{background:var(--rc-action,#f2c59f);color:var(--rc-action-ink,#1a3126);border-color:transparent;font-weight:700}
 .rm-entry-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
 .rm-entry-bar .rm-time{min-width:0;margin:0}
 #liteApp .rm-quick-3d{flex:none}

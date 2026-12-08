@@ -318,9 +318,25 @@ window.AIJourney=(()=>{
   mode=['day','full'].includes(mode)?mode:'';
   const c=client(),profile=c?.profile?.()||{},owner=JSON.stringify([c?.origin||'',!!c?.signed,profile.id||profile.accountId||profile.name||'']);
   const prefill=Object.hasOwn(options,'prefill')?String(options.prefill||''):diyDrafts.get(owner)||'';
-  const placeholder=mode==='day'?'想去哪儿，怎么安排这一天？':'目的地、天数和想做的事…';
-  openSheet('行程 DIY','<form class="aj-diy-form"><h3>'+(mode==='day'?'规划一天':mode==='full'?'规划多日行程':'规划行程')+'</h3><p>规划免费，住宿、用车等服务另行计费。</p><label>想去哪里，或需要什么<textarea name="brief" rows="4" maxlength="1500" placeholder="'+placeholder+'" required></textarea></label><p class="aj-note">在线建议须由你授权模型处理。你连接的模型如有调用费用，按供应商账户规则计算。</p><button type="submit" class="aj-primary">生成行程</button><button type="button" data-example>查看示例</button></form>',h=>{
+  const placeholder=mode==='day'
+   ?'例：喜洲、洱海西岸 · 1天慢游 · 上午拍稻田，下午去码头看日落，需要包车'
+   :'例：大理、喜洲、沙溪 · 3天2晚 · 2人慢游，想住小院和拍写真，不赶早';
+  const templates=mode==='day'
+   ?['喜洲、洱海西岸 · 1天 · 上午逛古镇和稻田，下午湖边看落日','沙溪古镇 · 1天 · 慢逛寺登街与玉津桥，想约当地向导讲解','丽江、蓝月谷 · 1天 · 需要往返包车，下午回古城喝咖啡']
+   :['大理、喜洲、沙溪 · 3天2晚 · 2人慢游，想住白族小院并看洱海日落','丽江、玉湖村、蓝月谷 · 2天1晚 · 轻松看雪山，需要半日包车','喜洲、沙溪 · 4天3晚 · 亲子出行，安排手作拓印和古镇轻旅拍'];
+  const guideHtml='<div class="aj-diy-guide">'+
+   '<strong>填写指引</strong>'+
+   '<ul>'+
+    '<li><b>怎么写：</b>依次写清「目的地 + 天数/日期 + 节奏或偏好」即可自动生成分日路线</li>'+
+    '<li><b>分隔符号：</b>多个地点用顿号「<b>、</b>」或空格隔开，不同需求用逗号「<b>，</b>」或「<b>·</b>」隔开</li>'+
+   '</ul>'+
+   '<div class="aj-diy-chips" role="group" aria-label="一键填入行程模板">'+
+    templates.map(t=>'<button type="button" data-diy-tpl="'+t.replace(/"/g,'&quot;')+'">'+t.split(' · ').slice(0,2).join(' · ')+'</button>').join('')+
+   '</div>'+
+  '</div>';
+  openSheet('行程 DIY','<form class="aj-diy-form"><h3>'+(mode==='day'?'规划一天':mode==='full'?'规划多日行程':'规划行程')+'</h3><p>规划免费，住宿、用车等服务另行计费。</p>'+guideHtml+'<label>想去哪里，或需要什么<textarea name="brief" rows="4" maxlength="1500" placeholder="'+placeholder+'" required></textarea></label><p class="aj-note">在线建议须由你授权模型处理。你连接的模型如有调用费用，按供应商账户规则计算。</p><button type="submit" class="aj-primary">生成行程</button><button type="button" data-example>查看示例</button></form>',h=>{
    const form=h.querySelector('form'),input=form.elements.brief;input.value=prefill;const remember=()=>diyDrafts.set(owner,input.value);input.oninput=remember;remember();
+   form.querySelectorAll('[data-diy-tpl]').forEach(btn=>btn.onclick=()=>{input.value=btn.dataset.diyTpl;remember();input.focus({preventScroll:true});});
    form.onsubmit=e=>{e.preventDefault();remember();const brief=input.value.trim();if(!brief)return;YouXin.open({prefill:brief,diy:true,diyScope:mode,back:()=>openDIY({prefill:input.value,mode,back})});};
    const demo=form.querySelector('[data-example]');demo.hidden=!client()?.demo;demo.onclick=()=>YouXin.open({example:true,diy:true,diyScope:mode,back:()=>openDIY({prefill:form.elements.brief.value,mode,back})});
   },{kind:'ai-journey',...(back?{back}:{})});

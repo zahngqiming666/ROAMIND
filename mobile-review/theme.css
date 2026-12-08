@@ -1,4 +1,7 @@
 /* UI aliases use the shared, contrast-checked screen standard. See design/ui-tokens.json. */
+*,*::before,*::after{-webkit-tap-highlight-color:transparent}
+button,a,summary,label,[role=button],[role=tab]{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:is(button,a,summary,[role=button],[role=tab]):focus:not(:focus-visible){outline:none}
 :root{
  color-scheme:dark;
  --rm-bg:var(--rc-bg);--rm-surface:var(--rc-surface);--rm-raised:var(--rc-raised);

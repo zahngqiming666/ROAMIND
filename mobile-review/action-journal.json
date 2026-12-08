@@ -121,6 +121,8 @@
   ],
   "compact": [
     ".jr-shelf-actions button",
+    "[data-jr-edit-book]",
+    "[data-jr-delete-book]",
     ".jr-page-zoom button",
     ".jr-history-btns button",
     ".jr-kit-picker button",

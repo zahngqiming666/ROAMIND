@@ -96,7 +96,7 @@ module.exports = async function actionSystem(page, {click}) {
   await verify('.jr-kit-picker button:first-child','segment',{height:32,radius:'999px 8px 8px 999px'});
   await verify('.jr-kit-picker button:nth-child(2)','segment',{height:32,radius:'999px'});
   await verify('.jr-kit-picker button:last-child','segment',{height:32,radius:'8px 999px 999px 8px'});
-  await press('.jr-kit-picker button:last-child','4px');
+  await press('.jr-kit-picker button:last-child','8px 999px 999px 8px');
   await click('#ltClose');
   await page.locator('#ltDialog').waitFor({state:'hidden'});
   await click('[data-rr-step="1"]');
@@ -106,7 +106,7 @@ module.exports = async function actionSystem(page, {click}) {
   await click('[data-area=tour]');
   await page.evaluate(()=>CommerceTours.openItem(CommerceTours.baseProducts()[0].id));
   await verify('[data-route-action=quote]', 'tonal',{radius:'999px'});
-  await press('[data-route-action=quote]','8px');
+  await press('[data-route-action=quote]','999px');
   await verify('[data-q-cart]', 'primary',{height:40,radius:'999px'});
   await verify('[data-q-png]', 'secondary',{height:40,radius:'999px'});
   await verify('[data-q-book]', 'tertiary',{radius:'999px'});

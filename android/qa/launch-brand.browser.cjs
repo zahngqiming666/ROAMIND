@@ -58,6 +58,6 @@ module.exports=async function launchBrand(page,{dir}){
  await screen.waitFor({state:'hidden',timeout:20000});
  const timing=await page.evaluate(()=>window.brandTiming);
  timing.reducedMotion=reduced;
- assert.ok((timing.leaving||timing.removed)-timing.appeared>=(reduced?1500:2450),JSON.stringify(timing));
+ assert.ok((timing.leaving||timing.removed)-timing.appeared>=(reduced?350:700),JSON.stringify(timing));
  fs.writeFileSync(path.join(dir,'brand-timing.json'),JSON.stringify(timing,null,2));
 };

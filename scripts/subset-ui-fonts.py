@@ -13,10 +13,12 @@ client = root / "mobile-review"
 fonts = client / "fonts"
 inputs = sorted(client.glob("*.js")) + sorted((client / "foundation").glob("*.js"))
 inputs += sorted((root / "android" / "client").glob("*.js"))
-inputs += [client / "index.html", root / "android" / "client" / "startup.html"]
+inputs += sorted((root / "miniprogram" / "utils").glob("*.js"))
+inputs += [client / "index.html", client / "demo-share.json", root / "android" / "client" / "startup.html"]
 characters = set(chr(i) for i in range(32, 127))
 for file in inputs:
-    characters.update(file.read_text(encoding="utf-8"))
+    if file.exists():
+        characters.update(file.read_text(encoding="utf-8"))
 
 for weight in ("Regular", "Bold"):
     font = TTFont(fonts / f"SourceHanSansCN-{weight}.ttf", recalcTimestamp=False)

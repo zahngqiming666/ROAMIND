@@ -71,7 +71,7 @@ window.PlanIndex=(()=>{
    return b.rank-a.rank||String(b.book.startDate||'').localeCompare(String(a.book.startDate||''));
   });
   function create(){return requireSignedIn(()=>{
-   openSheet('新建行程','<form class="pi-create"><label>行程名称<input name="title" maxlength="60" required placeholder="例如 大理周末"></label><label>目的地 <small>选填，可填多个</small><input name="places" placeholder="例如 喜洲、沙溪"></label><label>出发日 <small>选填</small><input name="start" type="date"></label><label class="pi-invite"><input type="checkbox" name="invite"><span><b>邀请同行</b><small>创建后选择同行人</small></span></label><p role="status" aria-live="polite"></p><button class="pi-primary" type="submit">创建行程</button><button type="button" data-pi-ai>规划行程</button><div class="pi-created-actions" hidden><button class="pi-primary" type="button" data-pi-open>查看行程</button><button type="button" data-pi-invite hidden>选择同行人</button></div></form>',paper=>{
+   openSheet('新建行程','<form class="pi-create"><label>行程名称<input name="title" maxlength="60" required placeholder="例如 大理周末"></label><label>目的地 <small>选填，多个地点用顿号「、」或逗号隔开</small><input name="places" placeholder="例如 喜洲、沙溪、洱海"></label><label>出发日 <small>选填</small><input name="start" type="date"></label><label class="pi-invite"><input type="checkbox" name="invite"><span><b>邀请同行</b><small>创建后选择同行人</small></span></label><p role="status" aria-live="polite"></p><button class="pi-primary" type="submit">创建行程</button><button type="button" data-pi-ai>规划行程</button><div class="pi-created-actions" hidden><button class="pi-primary" type="button" data-pi-open>查看行程</button><button type="button" data-pi-invite hidden>选择同行人</button></div></form>',paper=>{
     const form=paper.querySelector('form');let created=null,working=false;
     form.querySelector('[data-pi-ai]').onclick=()=>AIJourney.openDIY({prefill:form.elements.places.value?'帮我安排去'+form.elements.places.value+'的行程':''});
     form.onsubmit=e=>{e.preventDefault();if(created||working)return;working=true;const values=form.elements,b=form.querySelector('[type=submit]');b.disabled=true;
@@ -115,7 +115,9 @@ window.PlanIndex=(()=>{
     };
    },{kind:'itinerary',back:goBack});
   }
-  host.innerHTML='<section class="pi-index"><header class="pi-heading"><h1>我的行程</h1><button type="button" class="pi-new" data-pi-create aria-label="新建行程"><span aria-hidden="true">＋</span> 新建</button></header>'+
+  const totalDays=rows.reduce((sum,r)=>sum+(r.plan?.days?.length||0),0);
+  const heroArt=mediaArt['atelier-itinerary']||mapArt();
+  host.innerHTML='<section class="pi-index"><header class="pi-heading jr-library-head"><div class="jr-shelf-scene rm-atelier-hero"><div class="jr-shelf-title"><h1>我的行程</h1><p>'+rows.length+' 趟行程'+(totalDays?' · '+totalDays+' 天安排':'')+'</p><button type="button" class="pi-new" data-pi-create aria-label="新建行程">'+(window.RoamindUI?.icon('plus',17)||'')+'新建行程</button></div><img class="jr-shelf-art" src="'+clean(heroArt)+'" alt="" width="160" height="140" decoding="async"></div></header>'+
    (missing?'<p role="status">本机没有这趟行程，可从分享文件复制。</p>':'')+
    (rows.length?'<div class="pi-list">'+rows.map((row,index)=>card(row,index,today)).join('')+'</div>':'<div class="pi-empty"><img src="'+clean(mapArt())+'" alt=""><h2>暂无行程</h2><p>新建行程，或输入目的地和日期开始规划。</p><button type="button" class="pi-primary" data-pi-empty>规划行程</button></div>')+'</section>';
   host.querySelector('[data-pi-create]').onclick=create;

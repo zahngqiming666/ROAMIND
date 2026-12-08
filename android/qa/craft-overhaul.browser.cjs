@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict');
 const {chromium}=require(process.env.ROAMIND_PLAYWRIGHT||'playwright');
 const assets=path.resolve(process.env.ROAMIND_QA_ASSETS),out=path.resolve(process.env.ROAMIND_QA_OUT);
-const mime={'.html':'text/html;charset=utf-8','.js':'application/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.ttf':'font/ttf','.mp4':'video/mp4','.m4a':'audio/mp4','.wav':'audio/wav','.json':'application/json'};
+const mime={'.html':'text/html;charset=utf-8','.js':'application/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2','.ttf':'font/ttf','.mp4':'video/mp4','.m4a':'audio/mp4','.wav':'audio/wav','.json':'application/json'};
 const errors=[],results=[];
 const chosenCases=new Set((process.env.ROAMIND_QA_CASES||'').split(',').map(s=>s.trim()).filter(Boolean));
 fs.mkdirSync(out,{recursive:true});

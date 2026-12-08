@@ -99,7 +99,10 @@ export async function stageClient(dir){
   }
   await copyFile(path.join(source,'art','launch-poster.webp'),path.join(dest,'art','launch-poster.webp'));
   await mkdir(path.join(dest,'fonts'),{recursive:true});
-  for(const face of ['Regular','Bold'])await copyFile(path.join(source,'fonts','SourceHanSansCN-'+face+'.ttf'),path.join(dest,'fonts','SourceHanSansCN-'+face+'.ttf'));
+  for(const face of ['Regular','Bold']){
+    await copyFile(path.join(source,'fonts','RoamindUI-'+face+'.woff2'),path.join(dest,'fonts','RoamindUI-'+face+'.woff2'));
+    await copyFile(path.join(source,'fonts','SourceHanSansCN-'+face+'.ttf'),path.join(dest,'fonts','SourceHanSansCN-'+face+'.ttf'));
+  }
   for(const file of ['LaunchSerifSC.ttf','LaunchSerif-OFL.txt'])await copyFile(path.join(source,'fonts',file),path.join(dest,'fonts',file));
   const sheets=await Promise.all(css.map(name=>read(name+'.css')));
   sheets.push(await readFile(path.join(adapters,'client.css'),'utf8'));
@@ -120,7 +123,7 @@ export async function stageClient(dir){
   html=html.replace('<html lang="zh-CN">','<html lang="zh-CN" data-roamind-boot="loading">').replace('<body>','<body>'+launchHTML);
   html=replace(html,'<dialog id="rvDialog"','<div id="ltToast"','');
   html=html.replace(/<button[^>]*(?:id="audit"|class="rv-open")[\s\S]*?<\/button>/g,'')
-      .replace('<style>__STYLE__</style>','<link rel="preload" as="font" type="font/ttf" href="/fonts/LaunchSerifSC.ttf" crossorigin><style id="roamindLaunchCritical">'+launchCSS+'</style><script src="/startup.js"></script><script src="/visitor-context.js"></script><link rel="stylesheet" href="/client.css">')
+      .replace('<style>__STYLE__</style>','<link rel="preload" as="font" type="font/ttf" href="/fonts/LaunchSerifSC.ttf" crossorigin><link rel="preload" as="font" type="font/woff2" href="/fonts/RoamindUI-Regular.woff2" crossorigin><style id="roamindLaunchCritical">'+launchCSS+'</style><script src="/startup.js"></script><script src="/visitor-context.js"></script><link rel="stylesheet" href="/client.css">')
       .replace(/<script id="deckData"[\s\S]*?<\/script>/,'')
       .replace('__ART__',JSON.stringify(Object.fromEntries(Object.entries(art).map(([id,file])=>[id,'/art/'+file]))))
       .replace('<script>__SCRIPT__</script>','<script src="/client.js"></script>');

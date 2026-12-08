@@ -64,7 +64,7 @@
 #ltDialog .jr-workfoot [data-jr-draft]:empty{display:none}
 .jr-other-stickers summary,.rs-share details>summary{min-height:48px}
 
-.hv-vault .hv-vault-head{border-bottom:1px solid var(--journal-rule);padding-block-end:16px}
+.hv-vault .hv-vault-head{border-bottom:0;padding-block-end:0}
 .hv-vault .hv-filter-row{padding-block:0}
 .hv-studio{gap:20px}
 .hv-studio .hv-controls-row{gap:16px}

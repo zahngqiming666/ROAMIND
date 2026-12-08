@@ -175,19 +175,8 @@ window.RefMemory=(()=>{
   const hiddenReason=hiddenRecent?(place&&!PlacePicker.matchesMoment(recent)?'它'+(recent.place?'记录在「'+recent.place+'」':'未填写地点')+'，当前只显示「'+place.name+'」。':'它不在当前的时间或行程筛选范围内。'):'';
   for(const moment of list){const d=calendar(moment);if(!days.has(d.key))days.set(d.key,{...d,items:[]});days.get(d.key).items.push(moment)}
   const dayEntries=Array.from(days.values());
-  function band(items,field,active,label,classes){
-   return '<div class="'+classes+'" role="group" aria-label="'+label+'">'+items.map(([value,name])=>'<button type="button" data-rm-'+field+'="'+esc(value)+'" aria-pressed="'+(value===active)+'">'+esc(name)+'</button>').join('')+'</div>';
-  }
-  tabs.setAttribute('aria-label','最近片刻筛选');
-  tabs.innerHTML=RoamindUI.memoryTabs('latest',true)+
-   band(subs,'sub',id,'片刻筛选','xy-subband rm-subband');
-  function revealTab(row){
-   const b=row?.querySelector('[aria-pressed=true]');if(!b)return;
-   const rect=b.getBoundingClientRect(),bounds=row.getBoundingClientRect();
-   if(rect.right>bounds.right-8)row.scrollLeft+=rect.right-bounds.right+12;
-   else if(rect.left<bounds.left+8)row.scrollLeft-=bounds.left-rect.left+12;
-  }
-  revealTab(tabs.lastElementChild);
+  tabs.setAttribute('aria-label','回忆导航');
+  tabs.innerHTML=RoamindUI.memoryTabs('latest',true);
   for(const row of tabs.children){
    let start=null;
    listen(row,'pointerdown',e=>{if(e.isPrimary&&e.button===0&&row.scrollWidth<=row.clientWidth+1)start={id:e.pointerId,x:e.clientX,y:e.clientY}});
@@ -216,8 +205,11 @@ window.RefMemory=(()=>{
   rail.setAttribute('aria-label','按时间查找片刻');rail.dataset.rmRail='time';
   let lastYear=null;
   rail.innerHTML='<button type="button" class="rm-time-filter lt-rail-caption" data-rm-date-picker aria-haspopup="dialog" aria-label="选择日期或日期范围">'+RoamindUI.icon('calendar',19)+'<span>选日期</span></button>'+dayEntries.map(d=>{const year=d.year||'未知';const divider=lastYear!==year?'<div class="rm-year-cell" aria-label="'+esc(year)+'年">'+esc(year)+'</div>':'';lastYear=year;return divider+'<button type="button" data-rm-day="'+esc(d.key)+'" aria-label="'+esc(d.label)+'"><small>'+esc(d.short)+'</small><b>'+esc(d.day)+'</b></button>'}).join('');
+  const activeSubLabel=(subs.find(([val])=>val===id)?.[1])||'全部时间';
   function datePicker(){
-   openSheet('按日期筛选','<form class="rm-date-form"><label>开始日期<input type="date" name="from" required></label><label>结束日期 <small>不填则只看当天</small><input type="date" name="to"></label><p role="status"></p><button type="submit" class="pi-primary">查看片刻</button><button type="button" data-rm-clear-date>显示全部时间</button></form>',h=>{const f=h.querySelector('form');f.elements.from.value=selection.range?.from||'';f.elements.to.value=selection.range?.to||'';
+   const quickPills='<div class="rm-date-presets" role="group" aria-label="快捷时间段">'+subs.map(([val,label])=>'<button type="button" data-rm-preset="'+esc(val)+'" aria-pressed="'+(val===id&&!selection.range)+'">'+esc(label)+'</button>').join('')+'</div>';
+   openSheet('按日期筛选','<form class="rm-date-form">'+quickPills+'<label>开始日期<input type="date" name="from" required></label><label>结束日期 <small>不填则只看当天</small><input type="date" name="to"></label><p role="status"></p><button type="submit" class="pi-primary">查看片刻</button><button type="button" data-rm-clear-date>显示全部时间</button></form>',h=>{const f=h.querySelector('form');f.elements.from.value=selection.range?.from||'';f.elements.to.value=selection.range?.to||'';
+    h.querySelectorAll('[data-rm-preset]').forEach(btn=>btn.onclick=()=>{selection.range=null;selection.sub[group]=btn.dataset.rmPreset;selection.day='';closeSheet();host.scrollTop=0;feed(host,o)});
     f.onsubmit=e=>{e.preventDefault();const from=f.elements.from.value,to=f.elements.to.value||from;if(!from||to<from){f.querySelector('[role=status]').textContent='结束日期不能早于开始日期。';return}selection.range={from,to};selection.sub[group]='all';selection.day='';closeSheet();host.scrollTop=0;feed(host,o)};
     h.querySelector('[data-rm-clear-date]').onclick=()=>{selection.range=null;selection.sub[group]='all';selection.day='';closeSheet();feed(host,o)};
    });
@@ -226,13 +218,18 @@ window.RefMemory=(()=>{
   const contextBook=!!selectedBook,contextTrip=group==='trip'&&id!=='all';
   const lead=list.find(m=>(m.type==='video'||m.type==='live')&&(m.poster||o.art[m.cover]));
   const projection=lead?[lead,...list.filter(m=>m!==lead&&lead.trip&&lead.trip!=='all'&&m.trip===lead.trip&&['video','photo','live'].includes(m.type)&&(m.poster||o.art[m.cover])).slice(0,4)]:null;
-  host.innerHTML='<div class="rm-feed"><div class="rm-feed-tools"><h1 class="rm-feed-count">共 '+list.length+' 条片刻</h1><div class="rm-book-actions">'+(contextTrip?'<button data-rm-plans>这趟行程 ›</button>':'')+(contextBook?'<button data-rm-library>翻开这本 ›</button>':'')+'<button class="rm-key" data-rm-create>＋ 整理手账</button></div></div>'+
+  const momentsArt=o.art['atelier-moments']||'';
+  const timeBadge=selection.range?(selection.range.from===selection.range.to?selection.range.from:selection.range.from+' 至 '+selection.range.to):activeSubLabel;
+  host.innerHTML='<div class="rm-feed">'+
+   '<header class="rm-moments-hero jr-library-head"><div class="jr-shelf-scene rm-atelier-hero"><div class="jr-shelf-title"><h1 class="rm-feed-count">旅行片刻</h1><p>共 '+list.length+' 条片刻'+(id!=='all'||selection.range?' · '+esc(timeBadge):'')+'</p><button type="button" class="rm-key" data-rm-create>'+(window.RoamindUI?.icon('plus',17)||'')+'整理手账</button></div>'+(momentsArt?'<img class="jr-shelf-art" src="'+esc(momentsArt)+'" alt="" width="160" height="140" decoding="async">':'')+'</div></header>'+
+   '<div class="rm-feed-tools"><button type="button" class="rm-time-chip" data-rm-open-time>'+RoamindUI.icon('calendar',15)+'<span>'+esc(timeBadge)+'</span><i aria-hidden="true">▾</i></button><div class="rm-book-actions">'+(contextTrip?'<button data-rm-plans>这趟行程 ›</button>':'')+(contextBook?'<button data-rm-library>翻开这本 ›</button>':'')+'</div></div>'+
    (hiddenRecent?'<section class="rm-saved-notice" aria-label="刚保存的片刻"><div><span aria-hidden="true">✓</span><strong>片刻已保存</strong></div><p>'+esc(hiddenReason)+'</p><div class="rm-saved-actions"><button type="button" data-detail="'+esc(recent.id)+'">查看片刻 <span aria-hidden="true">↗</span></button><button type="button" data-rm-show-all>查看全部</button></div></section>':'')+
    (place?'<div class="rm-place-summary"><span>片刻位置 · '+esc(place.name)+'<small>'+list.length+' 条片刻</small></span><button type="button" data-rm-clear-place>清除位置</button></div>':'')+
    (selection.range?'<button type="button" class="rm-range-summary" data-rm-range>'+esc(selection.range.from===selection.range.to?selection.range.from:selection.range.from+' — '+selection.range.to)+' · '+list.length+' 条片刻　编辑</button>':'')+
    (dayEntries.length?dayEntries.map(d=>'<section class="rm-day-group" data-rm-group="'+esc(d.key)+'" aria-label="'+esc(d.label)+'">'+timeline(d.items,o.art,false,projection)+'</section>').join(''):'<section class="rm-empty"><p>'+(place||selection.range||id!=='all'?'没有符合当前筛选的片刻。':'还没有片刻')+'</p><div class="rm-empty-actions">'+(selection.range||id!=='all'?'<button type="button" data-rm-all-time>查看全部时间</button><button type="button" data-rm-adjust-time>调整时间</button>':'')+(!place&&!selection.range&&id==='all'&&o.record?'<button type="button" data-rm-record>记录片刻</button>':'')+'</div></section>')+'</div>';
   MemoryCinema.bind(host,events.signal);
   host.querySelector('[data-rm-range]')?.addEventListener('click',datePicker);
+  host.querySelector('[data-rm-open-time]')?.addEventListener('click',datePicker);
   host.querySelector('[data-rm-adjust-time]')?.addEventListener('click',datePicker);
   host.querySelector('[data-rm-all-time]')?.addEventListener('click',()=>{selection.range=null;selection.sub[group]='all';selection.day='';host.scrollTop=0;feed(host,o)});
   host.querySelector('[data-rm-record]')?.addEventListener('click',()=>o.record());

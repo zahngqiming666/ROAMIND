@@ -4,7 +4,7 @@ window.RoamindStartup=(()=>{
  const root=document.documentElement,started=performance.now();
  const nativeScene=typeof window.AndroidClient?.launchScenePainted==='function';
  let sceneTime=null,skipRequested=false;
- const readingTime=()=>reduced()?1600:2550;
+ const readingTime=()=>reduced()?420:820;
  if(nativeScene)root.dataset.launchScene='pending';
  let task=null,finished=false,failed=false,slow=false,disposed=false,alarm=0,exitTimer=0,remaining=12000,armedAt=0,errorDialogs=null,skipResolve=null,savedHTML='';
  const reduced=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true;
@@ -77,15 +77,26 @@ window.RoamindStartup=(()=>{
   task=(async()=>{
    const screen=document.getElementById('roamindLaunch');
    bindSkip(screen);
-   if(document.fonts?.ready)await document.fonts.ready;
+   if(document.fonts?.load){
+    await Promise.race([
+     Promise.all([
+      document.fonts.load('600 24px "Roamind Launch Serif"','游心').catch(()=>{}),
+      document.fonts.load('400 15px "Roamind UI"','回忆手账').catch(()=>{})
+     ]),
+     new Promise(resolve=>setTimeout(resolve,280))
+    ]);
+   }
    const images=[...document.querySelectorAll('[data-launch-image],#ltBrand')].slice(0,3);
-   await Promise.all(images.map(img=>typeof img.decode==='function'?img.decode().catch(()=>{}):Promise.resolve()));
-   await frame();await frame();
+   await Promise.race([
+    Promise.all(images.map(img=>typeof img.decode==='function'?img.decode().catch(()=>{}):Promise.resolve())),
+    new Promise(resolve=>setTimeout(resolve,320))
+   ]);
+   await frame();
    if(failed||disposed)return false;
    beginScene();
    if(typeof notify==='function')notify();
    const minShow=readingTime();
-   const wait=skipRequested?0:Math.max(0,minShow-(performance.now()-(sceneTime??started)));
+   const wait=skipRequested?0:Math.max(0,minShow-(performance.now()-started));
    if(wait>0){
     await new Promise(resolve=>{
      skipResolve=resolve;
@@ -99,7 +110,7 @@ window.RoamindStartup=(()=>{
    if(disposed)return false;
    finished=true;
    if(reduced())root.removeAttribute('data-roamind-boot');
-   else exitTimer=setTimeout(()=>{screen?.remove();root.removeAttribute('data-roamind-boot')},500);
+   else exitTimer=setTimeout(()=>{screen?.remove();root.removeAttribute('data-roamind-boot')},260);
    dispatchEvent(new CustomEvent('roamind:ready'));
    return true;
   })().catch(()=>{fail();return false});

@@ -68,8 +68,11 @@ function bars(){
  }
  const axes=XYMarket.axes(area,tab),scope=lt('ltTabs');
  const oldX=Object.fromEntries(Array.from(scope.querySelectorAll('[data-band]'),b=>[b.dataset.band,b.scrollLeft]));
- const axisButton=(level,item,selected)=>'<button type="button" data-axis="'+level+'" data-key="'+clean(item.id)+'" aria-current="'+(item.id===selected)+'"'+(item.dropdown?' data-dropdown="true" aria-haspopup="dialog"':'')+'><span>'+clean(item.label)+'</span>'+(item.dropdown?'<svg class="xy-chevron" aria-hidden="true" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg>':'')+'</button>';
- const band=(level,items,selected,label)=>'<div data-band="'+level+'" class="'+(level==='primary'?'xy-band':'xy-subband')+'" role="group" aria-label="'+clean(label)+'">'+items.map(item=>axisButton(level,item,selected)).join('')+'</div>';
+ const axisButton=(level,item,selected)=>{
+  const svcSymbol=area==='service'&&level==='primary'?(RoamindUI.serviceTabSymbol?.(item.id)||''):'';
+  return '<button type="button" data-axis="'+level+'" data-key="'+clean(item.id)+'" aria-current="'+(item.id===selected)+'"'+(item.dropdown?' data-dropdown="true" aria-haspopup="dialog"':'')+'>'+svcSymbol+'<span>'+clean(item.label)+'</span>'+(item.dropdown?'<svg class="xy-chevron" aria-hidden="true" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg>':'')+'</button>';
+ };
+ const band=(level,items,selected,label)=>'<div data-band="'+level+'" class="'+(level==='primary'?(area==='service'?'xy-band rm-band rm-sections svc-sections':'xy-band'):'xy-subband')+'" role="group" aria-label="'+clean(label)+'">'+items.map(item=>axisButton(level,item,selected)).join('')+'</div>';
  scope.setAttribute('aria-label',routes[area][0]+'的范围与筛选');
  const orders=area==='tour'&&axes.primary.find(item=>item.id==='mine');
  let primary;

@@ -192,10 +192,8 @@
 #liteApp .jr-shelf-head h2{overflow-wrap:anywhere;font:600 21px/1.22 var(--serif);color:var(--rc-ink,#f6efe2);margin:0}
 #liteApp .jr-shelf-head small{display:block;margin-top:4px;font:12px/1.45 var(--serif);letter-spacing:.02em;color:var(--rc-muted,#c3cfc4)}
 .jr-volume-card{display:flex;flex-direction:column;min-width:0}
-.jr-volume-manage{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
-#liteApp .jr-volume-manage button{min-height:36px;padding:4px 8px;border-radius:10px;border:1px solid rgba(201,166,115,.22);background:rgba(30,52,44,.8);color:var(--rc-ink,#f6efe2);font:600 12px/1.25 var(--sans,system-ui,sans-serif);transition:transform 140ms ease}
-#liteApp .jr-volume-manage button:active{transform:scale(.97)}
-#liteApp .jr-volume-manage button[data-jr-delete-book]{border-color:rgba(218,116,96,.38);background:rgba(200,100,78,.12);color:#f4b4a5}
+.jr-volume-manage{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);gap:6px;margin-top:8px}
+#liteApp .jr-volume-manage button{--md-padding:6px;min-height:48px;white-space:nowrap;font-size:12.5px!important;padding-inline:6px!important}
 #liteApp .jr-shelf-empty{margin:24px 0;padding:28px 18px;border:1px dashed var(--rc-line,#3a5549);border-radius:16px;background:rgba(24,46,38,.55);text-align:center;color:var(--rc-muted,#c3cfc4)}
 #liteApp .jr-shelf-empty strong{display:block;color:var(--rc-ink,#f6efe2);font:600 18px/1.4 var(--serif);margin-bottom:6px}
 #liteApp .jr-shelf-empty p{margin:0 0 16px;font:13px/1.6 var(--sans,system-ui,sans-serif)}
@@ -242,10 +240,10 @@
  box-shadow:inset 0 1px 0 #aec7a83c,inset 0 -3px 2px #0d241a55,0 5px 12px #071a1235;
 }
 .jr-shelf-scene:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.24;background-image:repeating-linear-gradient(35deg,transparent 0 3px,#bfd0b71c 3.5px 4px)}
-#liteApp .jr-shelf-scene .jr-shelf-title{position:relative;z-index:1;flex:0 1 61%;padding:16px 0 16px clamp(14px,4vw,21px);box-sizing:border-box;min-width:0}
-#liteApp .jr-shelf-scene h2{font:600 clamp(21px,5.9vw,29px)/1.19 var(--serif);color:#fbefdb;letter-spacing:.025em;text-wrap:balance}
+#liteApp .jr-shelf-scene .jr-shelf-title{position:relative;z-index:1;flex:0 1 62%;padding:16px 0 16px clamp(14px,4vw,21px);box-sizing:border-box;min-width:0}
+#liteApp .jr-shelf-scene h1,#liteApp .jr-shelf-scene h2{margin:0;font:600 clamp(21px,5.9vw,29px)/1.19 var(--serif);color:#fbefdb;letter-spacing:.025em;text-wrap:balance}
 .jr-shelf-scene p{margin:5px 0 9px;color:#d9e2d2;font:13px/1.45 var(--sans,system-ui,sans-serif)}
-.jr-shelf-art{position:absolute;right:0;top:50%;width:clamp(104px,39%,184px);height:92%;transform:translateY(-50%);object-fit:contain;pointer-events:none}
+.jr-shelf-art{position:absolute;right:6px;top:50%;width:clamp(104px,37%,172px);height:88%;transform:translateY(-50%);object-fit:contain;pointer-events:none}
 #liteApp .jr-shelf-scene .jr-solid{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:7px 15px;background:linear-gradient(#f6d4b5,#ebba93);color:#23382b;border:1px solid #f5d5b6;border-radius:13px;font:700 14px/1.25 var(--sans);box-shadow:inset 0 1px 0 #fff3df80,0 3px 0 #775e44,0 5px 8px #0b1d1642}
 #liteApp .jr-shelf-scene .jr-solid:active{transform:translateY(1px);box-shadow:inset 0 1px 0 #fff3df80,0 1px 0 #775e44}
 .jr-library-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 5px}
@@ -258,5 +256,4 @@
 .jr-volume .jr-volume-caption strong{font-size:16px;line-height:1.42}
 .jr-volume .jr-volume-caption small{font:12px/1.5 var(--sans);color:#c0cfc1}
 .jr-volume .jr-volume-pages{min-width:max-content;background:transparent;color:#d3c1a7;border:0;padding:0;font:12px/1.45 var(--sans)}
-#liteApp .jr-volume-manage button{min-height:44px}
 @media(max-width:350px){.jr-shelf-art{width:38%}#liteApp .jr-library-bar .jr-ghost{padding-inline:6px}}

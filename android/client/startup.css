@@ -28,7 +28,7 @@ html[data-roamind-boot] dialog::backdrop{background:transparent}
 #roamindLaunch .rl-status p:empty,#roamindLaunch [hidden]{display:none!important}
 #roamindLaunch .rl-retry{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding-inline:18px;border-radius:24px;color:#1a3126;background:#f2c59f;text-decoration:none}
 #roamindLaunch .rl-retry:focus-visible{outline:2px solid #142c21;outline-offset:2px}
-#roamindLaunch[data-leaving="true"]{opacity:0;pointer-events:none;transition:opacity 360ms ease-out}
+#roamindLaunch[data-leaving="true"]{opacity:0;pointer-events:none;transition:opacity 240ms ease-out}
 html[data-launch-scene="pending"] #roamindLaunch .rl-poster{animation-play-state:paused}
 @keyframes rl-dawn{from{transform:scale(1.025)}to{transform:scale(1)}}
 @media(max-width:350px){#roamindLaunch .rl-stage{padding-top:max(8.5dvh,env(safe-area-inset-top))}#roamindLaunch .rl-quote{font-size:20px}}

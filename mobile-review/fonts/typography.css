@@ -1,4 +1,6 @@
+@font-face{font-family:"Roamind UI";src:url("fonts/RoamindUI-Regular.woff2") format("woff2");font-weight:100 549;font-style:normal;font-display:swap}
+@font-face{font-family:"Roamind UI";src:url("fonts/RoamindUI-Bold.woff2") format("woff2");font-weight:550 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Roamind Source Han";src:local("Source Han Sans CN Regular"),local("SourceHanSansCN-Regular"),url("fonts/SourceHanSansCN-Regular.ttf") format("truetype");font-weight:100 549;font-style:normal;font-display:swap}
 @font-face{font-family:"Roamind Source Han";src:local("Source Han Sans CN Bold"),local("SourceHanSansCN-Bold"),url("fonts/SourceHanSansCN-Bold.ttf") format("truetype");font-weight:550 900;font-style:normal;font-display:swap}
-:root{--ui-family:"Roamind Source Han","Source Han Sans CN","思源黑体 CN",sans-serif;--serif:var(--ui-family);--sans:var(--ui-family);--hand:var(--ui-family)}
+:root{--ui-family:"Roamind UI","Roamind Source Han","Source Han Sans CN","思源黑体 CN",sans-serif;--serif:var(--ui-family);--sans:var(--ui-family);--hand:var(--ui-family)}
 html,body,body *,body *::before,body *::after{font-family:var(--ui-family)!important}

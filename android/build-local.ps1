@@ -48,7 +48,8 @@ try {
   # Android AssetManager expects POSIX paths, including archives built on Windows.
   foreach($file in Get-ChildItem -LiteralPath $assetDir -File -Recurse){
     $relative=$file.FullName.Substring($assetDir.TrimEnd('\').Length+1).Replace('\','/')
-    [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive,$file.FullName,('assets/'+$relative),[IO.Compression.CompressionLevel]::Optimal) | Out-Null
+    $level = if ($file.Extension -in @('.woff2','.webp','.jpg','.mp4','.m4a')) { [IO.Compression.CompressionLevel]::NoCompression } else { [IO.Compression.CompressionLevel]::Optimal }
+    [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive,$file.FullName,('assets/'+$relative),$level) | Out-Null
   }
 } finally { $archive.Dispose() }
 $aligned=Join-Path $build 'aligned.apk'

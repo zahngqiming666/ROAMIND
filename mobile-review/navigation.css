@@ -68,43 +68,64 @@
 .svc-verify-seal,.ct-contract-seal{display:inline-flex;align-items:center;gap:4px}
 :is(.svc-verify-seal,.ct-contract-seal,.rr-ribbon-pin) .rm-sign{display:inline-block;flex:none;vertical-align:middle}
 
-/* A separate, inset shelf keeps the four memory destinations distinct from filters. */
-#liteApp[data-view^="memory-"] #ltTabs .rm-sections {
+/* A separate, inset shelf keeps the four memory destinations and three service sections unified. */
+#liteApp[data-view^="memory-"] #ltTabs .rm-sections,
+#liteApp[data-view^="service-"] #ltTabs .svc-sections {
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;
   box-sizing:border-box;margin:2px auto 4px;padding:3px;width:calc(100% - 20px);max-width:440px;
   border:1px solid #40594a;border-radius:15px;background:#1a3027;
   box-shadow:inset 0 2px 5px #09181186,0 1px #b7caac16;
 }
-#liteApp[data-view^="memory-"] #ltTabs .rm-sections button {
-  display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;
-  min-height:48px;box-sizing:border-box;padding:4px 2px;
-  border:1px solid transparent;border-radius:11px;background:transparent;
-  color:#d7e2d3;font:600 15px/1.3 var(--sans,system-ui,sans-serif);letter-spacing:.01em;
+#liteApp[data-view^="service-"] #ltTabs .tc-tabs {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;
+  width:calc(100% - 20px);max-width:440px;margin:2px auto 4px;padding:0;
 }
-#liteApp[data-view^="memory-"] #ltTabs .rm-sections button:is([aria-current=true],[aria-pressed=true]) {
+#liteApp[data-view^="service-"] #ltTabs .svc-sections {
+  grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:none;margin:0;padding:3px;
+  overflow:visible;
+}
+#liteApp[data-view^="memory-"] #ltTabs .rm-sections button,
+#liteApp[data-view^="service-"] #ltTabs .svc-sections button[data-axis] {
+  display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;
+  min-height:48px;box-sizing:border-box;padding:4px 3px;
+  border:1px solid transparent;border-radius:11px;background:transparent;
+  color:#d7e2d3;font:600 14.5px/1.25 var(--sans,system-ui,sans-serif);letter-spacing:.01em;
+}
+#liteApp[data-view^="service-"] #ltTabs .svc-sections button[data-axis] {
+  font-size:13px;gap:3px;padding:4px 2px;
+}
+#liteApp[data-view^="service-"] #ltTabs .svc-sections .rm-tab-symbol,
+#liteApp[data-view^="service-"] #ltTabs .svc-sections .rm-tab-symbol svg {
+  flex:0 0 17px;width:17px;height:17px;
+}
+#liteApp[data-view^="memory-"] #ltTabs .rm-sections button:is([aria-current=true],[aria-pressed=true]),
+#liteApp[data-view^="service-"] #ltTabs .svc-sections button[data-axis][aria-current=true] {
   color:#fff3dd;border-color:#a1aa83;background:linear-gradient(160deg,#415a48,#334c3c);
   box-shadow:inset 0 2px 3px #14281c99,inset 0 -1px #e0d6a624;
 }
-#liteApp[data-view^="memory-"] #ltTabs .rm-sections button:is([aria-current=true],[aria-pressed=true])::after{content:none}
+#liteApp[data-view^="memory-"] #ltTabs .rm-sections button:is([aria-current=true],[aria-pressed=true])::after,
+#liteApp[data-view^="service-"] #ltTabs .svc-sections button[data-axis][aria-current=true]::after{content:none}
 #liteApp #ltTabs .rm-tab-symbol {
-  display:grid;place-items:center;flex:0 0 20px;height:20px;
+  display:grid;place-items:center;flex:0 0 19px;height:19px;
   filter:drop-shadow(0 1px 1px #071810);pointer-events:none;
 }
 #ltTabs .rm-tab-itinerary{color:#e6bf88}
 #ltTabs .rm-tab-books{color:#abcbb2}
 #ltTabs .rm-tab-vault{color:#e6b2a0}
 #ltTabs .rm-tab-latest{color:#b9d2d8}
-#liteApp #ltTabs .rm-tab-symbol svg{width:20px;height:20px}
-#liteApp[data-view^="memory-"] #ltTabs .rm-sections button:active {
+#liteApp #ltTabs .rm-tab-symbol svg{width:19px;height:19px}
+#liteApp[data-view^="memory-"] #ltTabs .rm-sections button:active,
+#liteApp[data-view^="service-"] #ltTabs .svc-sections button[data-axis]:active {
   background:#284234;box-shadow:inset 0 2px 3px #0a1e16;
 }
-#liteApp[data-view^="memory-"] #ltTabs .rm-subband{padding:3px 12px 7px;gap:6px}
-#liteApp[data-view=memory-latest] #ltTabs .rm-subband button[data-rm-sub] {
-  min-height:48px;padding:4px 11px;font:500 13px/1.2 var(--sans,system-ui,sans-serif);
-  color:#d1ded0;background:transparent;border-color:#475b4e;
+#liteApp[data-view^="service-"] #ltTabs .tc-tabs .tc-entry {
+  min-height:54px;height:54px;margin:0;padding:0 11px;min-width:64px;
+  border-radius:15px;border-color:#40594a;background:#1a3027;
+  box-shadow:inset 0 2px 5px #09181186,0 1px #b7caac16;
 }
-#liteApp[data-view=memory-latest] #ltTabs .rm-subband button[data-rm-sub][aria-pressed=true] {
-  color:#f3ddbb;background:#304637;border-color:#819372;font-weight:650;box-shadow:none;
+@media(max-width:365px){
+  #liteApp[data-view^="service-"] #ltTabs .svc-sections .rm-tab-symbol{display:none}
+  #liteApp[data-view^="service-"] #ltTabs .svc-sections button[data-axis]{font-size:13px}
 }
 #liteApp:not([data-rail-hidden=true]) .lt-work:has(>#ltRail [data-axis=rail]),
 #liteApp:not([data-rail-hidden=true]) .lt-work:has(>#ltRail [data-rm-day]) {
