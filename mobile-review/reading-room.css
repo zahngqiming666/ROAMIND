@@ -192,7 +192,7 @@
 @media(orientation:landscape) and (max-height:680px){
  .rr-room[data-mode=spread]{grid-template-rows:minmax(0,1fr) auto}
  .rr-room[data-mode=spread] .rr-head{grid-column:1;grid-row:1}
- .rr-room[data-mode=spread] .rr-reading-modes{grid-column:1;grid-row:2;flex-direction:column;gap:2px;padding:0 3px 6px;background:none;border:0}
+ .rr-room[data-mode=spread] .rr-reading-modes{grid-column:1;grid-row:2;grid-template-columns:minmax(0,1fr);margin:0 4px;gap:2px;padding:0 3px 6px;background:none;border:0}
  #liteApp .rr-room[data-mode=spread] .rr-reading-modes button{width:100%;min-height:44px;padding:4px;font-size:12px}
  .rr-room[data-mode=spread] .rr-viewport{grid-column:2;grid-row:1 / span 2;align-content:start;overflow-y:auto;overflow-x:hidden}
  .rr-room[data-mode=spread] .rr-pages{margin:8px auto}

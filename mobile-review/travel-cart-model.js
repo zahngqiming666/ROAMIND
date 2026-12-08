@@ -13,7 +13,7 @@
  function parse(raw){
   if(raw===null||raw===undefined||raw==='')return fresh();
   let value;try{value=JSON.parse(raw)}catch{fail('行程清单暂时无法读取，已有资料未被覆盖。')}
-  if(value?.v!==1||!integer(value.revision,0,Number.MAX_SAFE_INTEGER)||!Array.isArray(value.items)||value.items.length>30||!value.items.every(validItem)||new Set(value.items.map(i=>i.key)).size!==value.items.length||!Array.isArray(value.orders)||!value.orders.every(o=>o&&plain(o.id,100)&&o.id&&Number.isFinite(o.createdAt)&&o.status==='demo_confirmed'&&o.paidCents===0&&o.chargePerformed===false&&Array.isArray(o.items)&&o.items.length>0&&o.items.every(validItem)&&o.referenceCents===total(o.items).cents&&o.unquoted===total(o.items).unquoted)||!value.defaults||!(value.defaults.date===''||date(value.defaults.date))||!integer(value.defaults.people,1,100))fail('行程清单格式暂不兼容，已有资料未被覆盖。');
+  if(value?.v!==1||!integer(value.revision,0,Number.MAX_SAFE_INTEGER)||!Array.isArray(value.items)||value.items.length>30||!value.items.every(validItem)||new Set(value.items.map(i=>i.key)).size!==value.items.length||!Array.isArray(value.orders)||!value.orders.every(o=>o&&plain(o.id,100)&&o.id&&Number.isFinite(o.createdAt)&&(o.splitPeople===undefined||integer(o.splitPeople,1,100))&&o.status==='demo_confirmed'&&o.paidCents===0&&o.chargePerformed===false&&Array.isArray(o.items)&&o.items.length>0&&o.items.every(validItem)&&matchesTotal(o))||!value.defaults||!(value.defaults.date===''||date(value.defaults.date))||!integer(value.defaults.people,1,100)||(value.defaults.splitPeople!==undefined&&!integer(value.defaults.splitPeople,1,100)))fail('行程清单格式暂不兼容，已有资料未被覆盖。');
   return value;
  }
  function total(items){
@@ -21,12 +21,13 @@
   for(const item of items){if(!validItem(item))fail('有项目需要重新选择日期或数量。');if(item.unitCents===null)unquoted++;else{cents+=item.unitCents*item.quantity*(item.unit==='间夜'?item.nights:1);if(!Number.isSafeInteger(cents))fail('金额过大，请调整清单。')}}
   return {cents,unquoted,count:items.length};
  }
+ function matchesTotal(order){const sum=total(order.items);return order.referenceCents===sum.cents&&order.unquoted===sum.unquoted}
  function upsert(state,item){
   if(!validItem(item))fail('请核对日期、人数和数量。');
   const next=clone(state),at=next.items.findIndex(i=>i.key===item.key);
   if(at<0&&next.items.length>=30)fail('清单最多保留 30 项，请先整理或确认已选项目。');
   if(at<0)next.items.push(clone(item));else next.items[at]=clone(item);
-  next.defaults={date:item.date,people:item.people};next.revision++;return next;
+  next.defaults={...next.defaults,date:item.date,people:item.people};next.revision++;return next;
  }
  const signature=state=>JSON.stringify({revision:state.revision,items:state.items.filter(i=>i.selected)});
  function checkout(state,{expected,id,now=Date.now()}={}){
@@ -35,7 +36,7 @@
   if(items.some(i=>i.priceValidUntil!==null&&i.priceValidUntil<=now))fail('班期报价已到期，请重新核对。');
   if(typeof id!=='string'||!id||state.orders.some(o=>o.id===id))fail('这次确认已处理，请查看清单记录。');
   const summary=total(items),next=clone(state);
-  const order={id,createdAt:now,status:'demo_confirmed',paidCents:0,chargePerformed:false,items:clone(items),referenceCents:summary.cents,unquoted:summary.unquoted};
+  const order={id,splitPeople:state.defaults.splitPeople||items[0].people,createdAt:now,status:'demo_confirmed',paidCents:0,chargePerformed:false,items:clone(items),referenceCents:summary.cents,unquoted:summary.unquoted};
   next.orders.unshift(order);next.items=next.items.filter(i=>!i.selected);next.revision++;return {state:next,order};
  }
  const api={parse,fresh,date,validItem,total,upsert,signature,checkout};

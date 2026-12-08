@@ -63,6 +63,24 @@ const RoamindUI=(()=>{
   const numeric=Number(size),pixels=Number.isFinite(numeric)?Math.min(48,Math.max(12,numeric)):20;
   return `<svg class="ru-icon ru-icon--${key}" width="${pixels}" height="${pixels}" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false">${shapes[key]}</svg>`;
  }
- return Object.freeze({icon});
+ // Engraved pictograms for controls and document types, on a common 24 px grid.
+ const signPaths=Object.freeze({
+  memory:'M5 4h13a2 2 0 0 1 2 2v14H6a3 3 0 0 1-3-3V7a3 3 0 0 1 2-3Zm2 0v16m4-11h5m-5 4h3',
+  service:'M12 21s7-6.4 7-12A7 7 0 0 0 5 9c0 5.6 7 12 7 12Zm-2.3-12a2.3 2.3 0 1 0 4.6 0 2.3 2.3 0 0 0-4.6 0Z',
+  tour:'m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15',
+  dossier:'M4 4h16v16H4Zm3 5a2 2 0 1 0 4 0 2 2 0 0 0-4 0Zm-1 7c.4-3.1 5.6-3.1 6 0m2-7h3m-3 4h3',
+  contract:'M5 3h10l4 4v14H5Zm9 0v5h5m-11 4h6m-6 4 2 2 5-5',
+  quote:'M5 3h14v18l-3-2-4 2-4-2-3 2V3Zm4 4 3 4 3-4m-6 5h6m-6 3h6m-3-4v6',
+  bookmark:'M7 3h10v18l-5-4-5 4V3Zm3 4h4',
+  envelope:'M3 6h18v13H3V6Zm0 1 9 7 9-7'
+ });
+ function sign(name,size=24){
+  return '<svg class="rm-sign" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="'+signPaths[name]+'"/></svg>';
+ }
+ const cities=Object.freeze({dianxi:'大理 · 喜洲',shaxi:'沙溪',snow:'丽江'});
+ const cityLabel=(value,fallback='滇西')=>Object.hasOwn(cities,value)?cities[value]:value||fallback;
+ const whole=new Intl.NumberFormat('zh-CN'),fraction=new Intl.NumberFormat('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const money=yuan=>'¥'+(Number.isInteger(yuan)?whole:fraction).format(yuan);
+ return Object.freeze({icon,sign,cityLabel,money});
 })();
 window.RoamindUI=RoamindUI;

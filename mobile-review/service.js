@@ -46,7 +46,7 @@ window.CommerceService=(()=>{
  const inquiryOnly=o=>o.type==='project'||o.type==='site';
  const supplyRole=o=>o.type==='custom'?'游心顾问承接规划':inquiryOnly(o)?'项目方提供信息，游心受理咨询':'合作服务方提供，游心受理与跟进';
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const money=n=>'¥'+Number(n).toLocaleString('zh-CN');
+ const money=RoamindUI.money;
  const statuses={new:'咨询中',quoted:'已报价',booked:'已预订 · 待付款',paid:'已支付',active:'履约中',done:'已完成',cancelled:'已取消',after:'售后处理中',refundOffer:'待确认退款方案',refunding:'退款处理中',refunded:'已退款',replied:'已答复'};
  const filters={all:'全部状态',fav:'收藏',plan:'已入计划',new:'咨询中',quoted:'已报价',booked:'待付款',paid:'已支付',active:'履约中',done:'已完成',after:'售后',cancelled:'已取消'};
  const nav={group:'all',mode:'catalog',mineGroup:'all',filter:'all'};
@@ -360,12 +360,12 @@ window.CommerceService=(()=>{
   const stay=o.type==='stay',transport=o.group==='transport';
   const booking=inquiryOnly(o)?'咨询项目':o.type==='custom'?'免费安排行程':stay?'询房态与报价':transport?'询用车与报价':'询档期与报价';
   const changePlace=fromProject&&new Set(matching(o.type).map(row=>row.city)).size>1?act('change-place','换地点'):'';
-  const greet=expertGreeting(o),voiceSrc=art(c,greet.audio);
-  const cancelBrief=o.cancellationPolicy?String(o.cancellationPolicy).slice(0,22):'出发前 24h 可协商改期';
-  const verifyCard='<section class="svc-verify-card" aria-label="游心行家核验档案"><header><div><small>ROAMIND · VERIFIED LOCAL EXPERT</small><h4>游心行家核验档案</h4></div><span class="svc-verify-seal">实探核验</span></header><div class="svc-verify-grid"><div><small>档期响应</small><b>平均 20 分钟答复</b></div><div><small>费用口径</small><b>明码参考 · 无隐形推销</b></div><div><small>退改说明</small><b>'+esc(cancelBrief)+'</b></div></div></section>';
+  const greet=expertGreeting(o),voiceSrc=o.published?'':c.art[greet.audio];
+  const cancelBrief=o.cancellationPolicy?String(o.cancellationPolicy).slice(0,22):o.published?'以确认的退改条款为准':'示例 · 出发前 24h 可协商改期';
+  const verifyCard='<section class="svc-verify-card" aria-label="游心行家核验档案"><header><div><small>ROAMIND · VERIFIED LOCAL EXPERT</small><h4>游心行家核验档案</h4></div><span class="svc-verify-seal">'+RoamindUI.sign('dossier',16)+''+(o.published?'已发布':'示例档案')+'</span></header><div class="svc-verify-grid"><div><small>档期响应</small><b>'+ (o.published?'待服务方回复':'示例 · 约 20 分钟') +'</b></div><div><small>费用口径</small><b>明码参考 · 无隐形推销</b></div><div><small>退改说明</small><b>'+esc(cancelBrief)+'</b></div></div></section>';
   const voiceBar=voiceSrc?'<div class="svc-voice-bar" data-svc-voice><button type="button" class="svc-voice-play" data-svc-voice-btn aria-pressed="false" aria-label="试听行家原声问候"><i aria-hidden="true"></i></button><div class="svc-voice-copy"><div><strong>'+esc(greet.label)+'</strong><span>'+esc(greet.duration)+'</span></div><p>'+esc(greet.quote)+'</p></div><audio preload="none" src="'+esc(voiceSrc)+'"></audio></div>':'';
   const routes=window.CommerceTours?.baseProducts?.()||[];
-  const pairRoute=routes.find(r=>r.trip===o.city)||routes[0];
+  const pairRoute=routes.find(r=>r.trip===o.city);
   const pairTourHtml=pairRoute?'<button type="button" class="svc-pair-tour" data-svc-pair-tour="'+esc(pairRoute.id)+'"><div><small>同目的地可搭 · 精选小团路线</small><b>'+esc(pairRoute.title)+' · ¥'+esc(pairRoute.yuan)+'起</b><span>'+esc(pairRoute.supplier?.name||'游心合作旅行社')+' · '+esc(pairRoute.length)+' · 纯玩无购物</span></div><em>看路线 ›</em></button>':'';
   const html='<article class="svc-dossier" data-svc-detail="'+esc(o.type)+'" data-svc-id="'+esc(o.id)+'"><div class="svc-pass">'+gallery(c,o)+'<div class="svc-provider"><span>'+(o.published?'服务方':'示例服务方')+'</span><strong>'+esc(o.provider)+'</strong>'+changePlace+'</div></div>'+
    '<div class="svc-price svc-offer-price"><span><strong>'+esc(price)+'</strong></span>'+act('inquire',booking,'solid')+'</div>'+

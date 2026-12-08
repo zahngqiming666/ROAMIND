@@ -7,7 +7,7 @@ window.RoamindVisitor=(()=>{
  const signed=native?!!(profile.signed||profile.demo&&profile.demoSigned):local.getItem(authKey)==='active';
  const preview=native&&typeof profile.preview==='boolean'?profile.preview:!signed;
  const isolated=native&&profile.preview===true;
- const actions=new Set(['account','settings','record','create-book','create-journey','ai-chat','ai-diy','ai-journal','ai-example','model-settings','backup','edit-book','edit-page','add-book-page','design-book','book-summary','book-recorder','edit-journey','manage-moment','share-book','share-journey','share-moment','service-inquire','tour-book','service-plan','tour-plan','service-favorite','share-service','share-tour','reminders','copy-shared-plan','cart','cart-add-service','cart-add-tour']);
+ const actions=new Set(['account','settings','partner-desk','record','create-book','create-journey','ai-chat','ai-diy','ai-journal','ai-example','model-settings','backup','edit-book','edit-page','add-book-page','design-book','book-summary','book-recorder','edit-journey','manage-moment','share-book','share-journey','share-moment','service-inquire','tour-book','service-plan','tour-plan','service-favorite','share-service','share-tour','reminders','copy-shared-plan','cart','cart-add-service','cart-add-tour']);
  function intent(value){
   if(!value||value.v!==1||!actions.has(value.action))return null;
   const result={v:1,action:value.action};
@@ -49,7 +49,7 @@ window.RoamindVisitor=(()=>{
  const forwarded=new WeakSet();
  if(!native)window.addEventListener('storage',event=>{
   if(forwarded.has(event))return;
-  if(event.storageArea===local&&event.key===authKey){event.stopImmediatePropagation();reload();return;}
+  if(event.storageArea===local&&(event.key===authKey||event.key===null&&signed!==Boolean(local.getItem(authKey)==='active'))){event.stopImmediatePropagation();reload();return;}
   const namespaced=event.key?.startsWith(prefix);
   if(preview){
    event.stopImmediatePropagation();if(!namespaced)return;

@@ -145,7 +145,7 @@ window.RoamindVault=(()=>{
   if(!url)return '';
   if(url.startsWith('data:'))return url;
   const res=await fetch(url);
-  if(!res.ok)return '';
+  if(!res.ok)throw Error('纸卡素材读取失败，请重新打开后重试');
   const blob=await res.blob();
   return new Promise((resolve,reject)=>{
    const r=new FileReader();
@@ -166,6 +166,7 @@ window.RoamindVault=(()=>{
  }
 
  function buildOfflineHTML(card,assets){
+  const mark=RoamindUI.sign('envelope',25);
   const title=esc(card.title||'游心珍藏纸卡');
   const place=esc(card.place||'沿途一隅');
   const date=esc(card.date||'');
@@ -186,7 +187,7 @@ window.RoamindVault=(()=>{
    ?'<div class="media-wrap"><video id="hvVid" playsinline webkit-playsinline preload="metadata" loop'+(assets.imageData?' poster="'+assets.imageData+'"':'')+' src="'+assets.videoData+'"></video>'+frontBadge+'<button type="button" class="play-pill" id="hvVidBtn" data-no-drag>▶ 播放影像</button></div>'
    :hasImg
     ?'<div class="media-wrap"><img src="'+assets.imageData+'" alt="'+title+'">'+frontBadge+(hasAud?'<button type="button" class="play-pill" id="hvAudFrontBtn" data-no-drag>'+(isPromo?'♪ 向导原声':'♪ 聆听原声')+'</button>':'')+'</div>'
-    :'<div class="media-wrap text-art"><span class="seal">游</span><p>'+msg+'</p></div>';
+    :'<div class="media-wrap text-art"><span class="seal">'+mark+'</span><p>'+msg+'</p></div>';
   const backMedia=(hasVid?'<div class="back-media" data-no-drag><video id="hvBackVid" controls playsinline webkit-playsinline'+(assets.imageData?' poster="'+assets.imageData+'"':'')+' src="'+assets.videoData+'"></video></div>':'')+
    (hasAud?'<div class="back-media" data-no-drag><audio id="hvAud" controls src="'+assets.audioData+'"></audio></div>':'');
   const promoPoints=isPromo&&Array.isArray(promo?.highlights)&&promo.highlights.length
@@ -220,6 +221,7 @@ window.RoamindVault=(()=>{
    '.env-letter strong{display:block;margin-top:5px;font-size:17px;line-height:1.35;letter-spacing:.04em}'+
    '.env-letter span{display:block;margin-top:4px;font-size:11.5px;opacity:.78}'+
    '.env-hint{margin:16px 0 0;text-align:center;font-size:12px;color:#e4caa2;letter-spacing:.06em}'+
+   '.env-wax .rm-sign,.wax .rm-sign,.seal .rm-sign{width:58%;height:58%}.env-letter strong,.env-letter span,.front-meta b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.env-letter,.front-meta,.back,.main-wrap header{overflow-wrap:anywhere;min-width:0}.front-meta small{overflow-wrap:anywhere}.back>*{flex-shrink:0}.card[data-flipped="true"]{touch-action:pan-y}.env-shell{max-height:68dvh}.env-letter strong{line-height:1.25}.main-wrap header{max-width:100%}'+
    'header{text-align:center}header small{display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid rgba(226,193,144,.32);background:rgba(226,193,144,.08);color:#e6c496;font:600 11px/1.3 system-ui,sans-serif;letter-spacing:.12em}'+
    'header h1{margin:8px 0 2px;font-size:20px;font-weight:600;letter-spacing:.04em}header p{margin:0;color:#b8c7bc;font-size:12px}'+
    '.stage{position:relative;perspective:1300px;width:min(92vw,420px);padding:14px 6px;user-select:none;-webkit-user-select:none}'+
@@ -275,14 +277,14 @@ window.RoamindVault=(()=>{
    '<div class="env-backdrop" id="hvEnvelope" role="dialog" aria-label="拆开游心火漆信封">'+
     '<div><div class="env-shell" id="hvEnvShell" data-stock="'+stock+'">'+
      '<div class="env-flap" aria-hidden="true"></div>'+
-     '<button type="button" class="env-wax" id="hvWaxBtn" aria-label="划开火漆拆封纸卡">游</button>'+
+     '<button type="button" class="env-wax" id="hvWaxBtn" aria-label="划开火漆拆封纸卡">'+mark+'</button>'+
      '<div class="env-body"><div class="env-letter"><small>ROAMIND · 游心火漆邮笺</small><strong>'+title+'</strong><span>'+envSub+'</span></div></div>'+
     '</div><p class="env-hint">轻点或向右轻划火漆印 · 拆封 3D 立体纸卡</p></div>'+
    '</div>'+
-   '<main class="main-wrap"><header><small>'+(isPromo?'ROAMIND · 游心甄选 3D 推广卡':'ROAMIND · 游心 3D 珍藏纸卡')+'</small><h1>'+title+'</h1><p>'+envSub+'</p></header>'+
+   '<main class="main-wrap" inert><header><small>'+(isPromo?'ROAMIND · 游心甄选 3D 推广卡':'ROAMIND · 游心 3D 珍藏纸卡')+'</small><h1>'+title+'</h1><p>'+envSub+'</p></header>'+
    '<div class="stage" id="stage" data-stock="'+stock+'" data-orient="'+orient+'" data-book="'+String(isPage)+'"><div class="card" id="card" data-flipped="false">'+
    '<section class="face front">'+mediaFront+'<div class="front-meta"><div><b>'+title+'</b><br><small>'+place+(date?' · '+date:'')+'</small></div><em id="stockTag">'+metaStock[2]+'</em></div><i class="grain"></i><i class="light"></i><i class="frame"></i></section>'+
-   '<section class="face back"><div class="back-head"><span>'+(isPromo?(card.kind==='service-promo'?'LOCAL EXPERT · 在地行家':'CURATED ROUTE · 游心精选'):'POST CARD · 旅途寄语')+'</span><span>'+(promo?.price?esc(promo.price):date)+'</span></div><p class="back-msg">'+msg+'</p>'+promoPoints+promoContract+backMedia+promoCta+optInCorner+'<div class="back-foot"><div><strong>'+(advisor||place)+'</strong><br><small style="opacity:.74">游心 ROAMIND · '+(isPromo?'核验合作推广纸卡':'离线珍藏纸卡')+'</small></div><span class="wax">游</span></div><i class="grain"></i><i class="light"></i><i class="frame"></i></section>'+
+   '<section class="face back"><div class="back-head"><span>'+(isPromo?(card.kind==='service-promo'?'LOCAL EXPERT · 在地行家':'CURATED ROUTE · 游心精选'):'POST CARD · 旅途寄语')+'</span><span>'+(promo?.price?esc(promo.price):date)+'</span></div><p class="back-msg">'+msg+'</p>'+promoPoints+promoContract+backMedia+promoCta+optInCorner+'<div class="back-foot"><div><strong>'+(advisor||place)+'</strong><br><small style="opacity:.74">游心 ROAMIND · '+(isPromo?'核验合作推广纸卡':'离线珍藏纸卡')+'</small></div><span class="wax">'+mark+'</span></div><i class="grain"></i><i class="light"></i><i class="frame"></i></section>'+
    '</div></div><p class="tip">指尖轻划或轻倾手机观察纸张微光 · 轻点翻转正反面</p>'+
    '<div class="controls"><button type="button" id="flipBtn">翻转背面 ↻</button>'+STOCKS.map(([k,l,t])=>'<button type="button" data-s="'+k+'" data-tag="'+t+'" aria-pressed="'+(stock===k)+'">'+l+'</button>').join('')+'<button type="button" id="oriBtn">'+(orient==='portrait'?'切换横版':'切换竖版')+'</button><button type="button" id="sealReplayBtn">重看拆封</button></div></main>'+
    '<div class="copy-toast" id="hvCopyToast"></div>'+
@@ -291,17 +293,17 @@ window.RoamindVault=(()=>{
    'const env=document.getElementById("hvEnvelope"),envShell=document.getElementById("hvEnvShell"),waxBtn=document.getElementById("hvWaxBtn"),replayBtn=document.getElementById("sealReplayBtn");'+
    'const vid=document.getElementById("hvVid"),backVid=document.getElementById("hvBackVid"),vbtn=document.getElementById("hvVidBtn"),aud=document.getElementById("hvAud"),abtn=document.getElementById("hvAudFrontBtn"),cta=document.getElementById("hvPromoCta"),toastEl=document.getElementById("hvCopyToast");'+
    'let spin=0,flipped=false,drag=null,sealed=true,gRx=0,gRy=0;'+
-   'function playWaxSound(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),now=c.currentTime,buf=c.createBuffer(1,Math.floor(c.sampleRate*.16),c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/d.length)*.25;const s=c.createBufferSource();s.buffer=buf;const f=c.createBiquadFilter();f.type="bandpass";f.frequency.setValueAtTime(760,now);f.frequency.exponentialRampToValueAtTime(1680,now+.11);const g=c.createGain();g.gain.setValueAtTime(.22,now);g.gain.exponentialRampToValueAtTime(.001,now+.16);s.connect(f);f.connect(g);g.connect(c.destination);s.start(now);const o=c.createOscillator(),og=c.createGain();o.type="triangle";o.frequency.setValueAtTime(220,now);o.frequency.exponentialRampToValueAtTime(92,now+.08);og.gain.setValueAtTime(.14,now);og.gain.exponentialRampToValueAtTime(.001,now+.09);o.connect(og);og.connect(c.destination);o.start(now);o.stop(now+.1);}catch{}}'+
-   'function openEnvelope(){if(!sealed)return;sealed=false;playWaxSound();env.classList.add("is-opening");setTimeout(()=>{env.classList.add("is-opened");document.body.classList.remove("is-sealed");},340);}'+
-   'function replayEnvelope(){sealed=true;document.body.classList.add("is-sealed");env.classList.remove("is-opening","is-opened");}'+
+   'function playWaxSound(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),now=c.currentTime,buf=c.createBuffer(1,Math.floor(c.sampleRate*.16),c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/d.length)*.25;const s=c.createBufferSource();s.buffer=buf;const f=c.createBiquadFilter();f.type="bandpass";f.frequency.setValueAtTime(760,now);f.frequency.exponentialRampToValueAtTime(1680,now+.11);const g=c.createGain();g.gain.setValueAtTime(.22,now);g.gain.exponentialRampToValueAtTime(.001,now+.16);s.connect(f);f.connect(g);g.connect(c.destination);s.onended=()=>c.close().catch(()=>{});s.start(now);const o=c.createOscillator(),og=c.createGain();o.type="triangle";o.frequency.setValueAtTime(220,now);o.frequency.exponentialRampToValueAtTime(92,now+.08);og.gain.setValueAtTime(.14,now);og.gain.exponentialRampToValueAtTime(.001,now+.09);o.connect(og);og.connect(c.destination);o.start(now);o.stop(now+.1);}catch{}}'+
+   'function openEnvelope(){if(!sealed)return;sealed=false;playWaxSound();env.classList.add("is-opening");setTimeout(()=>{env.classList.add("is-opened");document.body.classList.remove("is-sealed");document.querySelector("main").inert=false;flipBtn.focus({preventScroll:true});},340);}'+
+   'function replayEnvelope(){stopMedia();sealed=true;document.querySelector("main").inert=true;document.body.classList.add("is-sealed");env.classList.remove("is-opening","is-opened");waxBtn.focus({preventScroll:true});}'+
    'window.openEnvelope=openEnvelope;waxBtn.onclick=openEnvelope;replayBtn.onclick=replayEnvelope;'+
    'let envStart=null;envShell.addEventListener("pointerdown",e=>{envStart={x:e.clientX,y:e.clientY};});envShell.addEventListener("pointermove",e=>{if(envStart&&Math.hypot(e.clientX-envStart.x,e.clientY-envStart.y)>28){envStart=null;openEnvelope();}});envShell.addEventListener("pointerup",()=>{envStart=null;});'+
    'function setH(rx,ry,px,py){const h=Math.min(1,Math.hypot(px-50,py-50)/52);card.style.setProperty("--rx",rx.toFixed(2)+"deg");card.style.setProperty("--ry",ry.toFixed(2)+"deg");card.style.setProperty("--px",px.toFixed(1)+"%");card.style.setProperty("--py",py.toFixed(1)+"%");card.style.setProperty("--hyp",h.toFixed(3));card.style.setProperty("--sx",(-ry*.65).toFixed(1)+"px");card.style.setProperty("--sy",(14+rx*.48).toFixed(1)+"px");}'+
-   'function flip(d=1){flipped=!flipped;spin+=180*d;card.dataset.flipped=String(flipped);card.classList.remove("is-dragging");if(flipped&&vid&&!vid.paused)vid.pause();if(!flipped&&backVid&&!backVid.paused)backVid.pause();setH(0,spin,flipped?38:62,36);flipBtn.textContent=flipped?"翻回正面 ↺":"翻转背面 ↻";}'+
+   'function stopMedia(){[vid,backVid,aud].forEach(m=>{if(m&&!m.paused)m.pause()})}document.addEventListener("play",e=>{[vid,backVid,aud].forEach(m=>{if(m&&m!==e.target&&!m.paused)m.pause()})},true);document.addEventListener("visibilitychange",()=>{if(document.hidden)stopMedia()});function flip(d=1){stopMedia();flipped=!flipped;spin+=180*d;card.dataset.flipped=String(flipped);card.classList.remove("is-dragging");if(flipped&&vid&&!vid.paused)vid.pause();if(!flipped&&backVid&&!backVid.paused)backVid.pause();setH(0,spin,flipped?38:62,36);flipBtn.textContent=flipped?"翻回正面 ↺":"翻转背面 ↻";}'+
    'function rest(){card.classList.remove("is-dragging");setH(0,spin,52,44);}'+
    'window.addEventListener("deviceorientation",e=>{if(drag||sealed||e.beta==null||e.gamma==null)return;const tx=Math.max(-6,Math.min(6,(e.beta-42)*-.16)),ty=Math.max(-6,Math.min(6,e.gamma*.18));gRx+=(tx-gRx)*.14;gRy+=(ty-gRy)*.14;setH(gRx,spin+gRy,50+gRy*4.2,48-gRx*4.2);},{passive:true});'+
    'document.querySelectorAll("[data-no-drag]").forEach(el=>{el.addEventListener("pointerdown",e=>e.stopPropagation());el.addEventListener("click",e=>e.stopPropagation());});'+
-   'card.addEventListener("pointerdown",e=>{if(e.target.closest("[data-no-drag],video,audio,button"))return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now(),m:false,dx:0};card.setPointerCapture&&card.setPointerCapture(e.pointerId);card.classList.add("is-dragging");});'+
+   'card.addEventListener("pointerdown",e=>{if(e.target.closest("[data-no-drag],video,audio,button")||flipped&&card.querySelector(".back").scrollHeight>card.querySelector(".back").clientHeight)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now(),m:false,dx:0};card.setPointerCapture&&card.setPointerCapture(e.pointerId);card.classList.add("is-dragging");});'+
    'card.addEventListener("pointermove",e=>{const r=card.getBoundingClientRect(),nx=Math.max(0,Math.min(1,(e.clientX-r.left)/Math.max(1,r.width))),ny=Math.max(0,Math.min(1,(e.clientY-r.top)/Math.max(1,r.height)));if(drag&&drag.id===e.pointerId){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.dx=dx;if(Math.hypot(dx,dy)>10)drag.m=true;setH(Math.max(-22,Math.min(22,-dy*.16-(ny-.5)*10)),spin+Math.max(-32,Math.min(32,dx*.2+(nx-.5)*12)),nx*100,ny*100);}else if(e.pointerType==="mouse"&&!drag){setH(-(ny-.5)*18,spin+(nx-.5)*22,nx*100,ny*100);}});'+
    'function end(e){if(!drag||drag.id!==e.pointerId)return;const d=drag;drag=null;try{card.releasePointerCapture&&card.releasePointerCapture(e.pointerId)}catch{}const v=Math.abs(d.dx)/Math.max(1,Date.now()-d.t);if(!d.m)flip(1);else if(Math.abs(d.dx)>60||(v>.45&&Math.abs(d.dx)>32))flip(d.dx>=0?1:-1);else rest();}'+
    'card.addEventListener("pointerup",end);card.addEventListener("pointercancel",()=>{drag=null;rest();});card.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse"&&!drag)rest();});'+
@@ -310,7 +312,7 @@ window.RoamindVault=(()=>{
    'document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{stage.dataset.stock=b.dataset.s;envShell.dataset.stock=b.dataset.s;if(stockTag)stockTag.textContent=b.dataset.tag;document.querySelectorAll("[data-s]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));});'+
    'if(vid&&vbtn){const syncV=()=>{vbtn.textContent=vid.paused?"▶ 播放影像":"❚❚ 暂停";};vbtn.onclick=e=>{e.stopPropagation();if(vid.paused)vid.play().catch(()=>{});else vid.pause();};vid.addEventListener("play",syncV);vid.addEventListener("pause",syncV);vid.addEventListener("ended",syncV);}'+
    'if(aud&&abtn){const syncA=()=>{abtn.textContent=aud.paused?"'+(isPromo?'♪ 向导原声':'♪ 聆听原声')+'":"❚❚ 暂停原声";};abtn.onclick=e=>{e.stopPropagation();if(aud.paused)aud.play().catch(()=>{});else aud.pause();};aud.addEventListener("play",syncA);aud.addEventListener("pause",syncA);aud.addEventListener("ended",syncA);}'+
-   'if(cta){cta.onclick=async e=>{e.stopPropagation();const txt=cta.dataset.copy||"";try{await navigator.clipboard.writeText(txt);}catch{}toastEl.textContent="已复制档期咨询口令，直接粘贴发给顾问即可";toastEl.classList.add("show");setTimeout(()=>toastEl.classList.remove("show"),2200);};}'+
+   'if(cta){cta.onclick=async e=>{e.stopPropagation();const txt=cta.dataset.copy||"";try{await navigator.clipboard.writeText(txt);toastEl.textContent="档期口令已复制";}catch{window.prompt("长按复制档期咨询口令",txt);return;}toastEl.classList.add("show");setTimeout(()=>toastEl.classList.remove("show"),2200);};}'+
    '<\/script></body></html>';
  }
 
@@ -447,7 +449,7 @@ window.RoamindVault=(()=>{
       promoListHtml+promoContractHtml+
       '<div class="hv-back-media" data-hv-back-media></div>'+
       '<div class="hv-optin-badge" data-hv-optin-badge'+(card.attachRoute?'':' hidden')+'><span>同款灵感</span><b data-hv-optin-title>'+esc(card.attachRoute?.title||'')+'</b><em data-hv-optin-price>'+esc(card.attachRoute?.price||'')+'</em></div>'+
-      '<span class="hv-back-foot"><span><b data-hv-foot-name>'+esc(card.advisor||card.place||'沿途一隅')+'</b><small>'+(isPromo?'游心 ROAMIND · 核验推广纸卡':'游心 ROAMIND · 立体珍藏纸卡')+'</small></span><i class="hv-wax">游</i></span>'+
+      '<span class="hv-back-foot"><span><b data-hv-foot-name>'+esc(card.advisor||card.place||'沿途一隅')+'</b><small>'+(isPromo?'游心 ROAMIND · 核验推广纸卡':'游心 ROAMIND · 立体珍藏纸卡')+'</small></span><i class="hv-wax">'+RoamindUI.sign('envelope',19)+'</i></span>'+
       '<i class="hv-grain" aria-hidden="true"></i><i class="hv-light" aria-hidden="true"></i><i class="hv-frame" aria-hidden="true"></i>'+
      '</span>'+
     '</div>'+
@@ -601,8 +603,8 @@ window.RoamindVault=(()=>{
 
  function openForService(o,options={}){
   if(!o)return;
-  const cityNames={dianxi:'大理 · 喜洲',shaxi:'沙溪',snow:'丽江'};
-  const cityCn=cityNames[o.city]||o.city||'滇西';
+  const {cityLabel}=RoamindUI;
+  const cityCn=cityLabel(o.city);
   const coverUrl=mediaArt[o.image]||mediaArt['svc-portrait']||'';
   const isLake=/喜洲|洱海|大理/.test(cityCn+(o.place||''));
   const defaultSvcAdvisor=(o.provider||'在地行家')+' · 游心核验';
@@ -651,7 +653,10 @@ window.RoamindVault=(()=>{
   },options);
  }
 
+ let unbindVault=null;
+ function unmount(){unbindVault?.();unbindVault=null}
  function mount(host,ctx={}){
+  unmount();
   let filter='all';
   function render(){
    const all=list();
@@ -697,8 +702,9 @@ window.RoamindVault=(()=>{
   }
   const onChange=()=>{if(host.isConnected)render();else window.removeEventListener('roamind:vault-changed',onChange)};
   window.addEventListener('roamind:vault-changed',onChange);
+  unbindVault=()=>window.removeEventListener('roamind:vault-changed',onChange);
   render();
  }
 
- return {list,get,saveCard,removeCard,openStudio,openForMoment,openForBookPage,openForTour,openForService,exportOfflineHtml,buildOfflineHTML,mount};
+ return {list,get,saveCard,removeCard,openStudio,openForMoment,openForBookPage,openForTour,openForService,exportOfflineHtml,buildOfflineHTML,mount,unmount};
 })();

@@ -1,7 +1,7 @@
 const mediaArt=JSON.parse(document.getElementById('liteData').textContent);
 const lt=id=>document.getElementById(id);
 const clean=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const pic=(k,alt='',klass='')=>'<img class="'+klass+'" src="'+mediaArt[k]+'" alt="'+clean(alt)+'">';
+const pic=(k,alt='',klass='')=>'<img class="'+klass+'" decoding="async" src="'+mediaArt[k]+'" alt="'+clean(alt)+'">';
 const tripNames={all:'全部',dianxi:'滇西',snow:'雪山',shaxi:'沙溪'};
 const seed=[
  {id:'lake-film',type:'video',title:'落日停在洱海',body:'沿着西岸走到码头，最后一班船正好靠岸。',place:'洱海西岸',trip:'dianxi',date:'11月27日 17:42',cover:'sunset',clip:'movie',duration:'0:07'},

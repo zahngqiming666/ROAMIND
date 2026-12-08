@@ -143,22 +143,29 @@ window.RoamindShare=(()=>{
   finally{window.dispatchEvent(new Event('roamind:incoming-ready'))}
  }
  function restoreIncoming(id){const url=window.RoamindVisitor?.takeIncoming(id);if(url)return receive(url);toast('原分享已过期，请重新打开朋友发来的内容。尚未保存任何行程。',undefined,'warning')}
- function wrapText(ctx,text,maxW,maxLines){
-  const chars=[...String(text||'').trim()],lines=[];let line='';
-  for(const ch of chars){
-   const next=line+ch;
-   if(ctx.measureText(next).width>maxW&&line){lines.push(line);line=ch;if(lines.length>=maxLines-1)break}
-   else line=next;
+ function fitQuoteText(ctx,value,width){
+  const text=String(value??'');
+  if(ctx.measureText(text).width<=width)return text;
+  const chars=Array.from(text);
+  let lo=0,hi=chars.length;
+  while(lo<hi){const mid=Math.ceil((lo+hi)/2);if(ctx.measureText(chars.slice(0,mid).join('')+'…').width<=width)lo=mid;else hi=mid-1}
+  return chars.slice(0,lo).join('')+'…';
+ }
+ function wrapText(ctx,text,width,maxLines){
+  const chars=Array.from(text),lines=[];let line='';
+  for(let i=0;i<chars.length;i++){
+   if(lines.length===maxLines-1){lines.push(fitQuoteText(ctx,line+chars.slice(i).join(''),width));return lines}
+   if(line&&ctx.measureText(line+chars[i]).width>width){lines.push(line);line=''}
+   line+=chars[i];
   }
-  if(line&&lines.length<maxLines){
-   if(lines.length===maxLines-1&&chars.length>lines.join('').length+line.length)line=line.slice(0,Math.max(1,line.length-1))+'…';
-   lines.push(line);
-  }
-  return lines;
+  if(line)lines.push(line);return lines;
  }
  async function renderQuotePNG(spec={}){
-  const items=(spec.items||[]).slice(0,6);
-  const W=960,H=Math.max(1140,820+items.length*106);
+  const items=spec.items||[];
+  if(items.length>30)throw Error('一张报价单最多包含 30 项，请分单导出。');
+  await document.fonts.ready;
+  const mark=new Image();mark.src=mediaArt['brand-mark'];await mark.decode();
+  const W=960,H=Math.max(1140,900+items.length*106);
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;
   const ctx=cv.getContext('2d');
   // Deep forest outer mat
@@ -195,9 +202,10 @@ window.RoamindShare=(()=>{
   // Letterhead copy
   const lx=m+48;
   ctx.fillStyle='#e8cb99';ctx.font='600 18px Georgia,"Source Han Serif SC",serif';
-  ctx.fillText('ROAMIND · 游心档期与人均报价单',lx,m+60);
+  ctx.drawImage(mark,lx,m+28,50,50);
+  ctx.fillText('ROAMIND · 游心档期与人均报价单',lx+64,m+60);
   ctx.fillStyle='#fdf3de';ctx.font='700 38px "Source Han Serif SC","Songti SC",serif';
-  ctx.fillText(String(spec.title||'游心行程报价单').slice(0,18),lx,m+114);
+  ctx.fillText(fitQuoteText(ctx,String(spec.title||'游心行程报价单'),pw-96),lx,m+114);
 
   // Crimson sculpted stamp seal on top right of cotton body
   ctx.save();
@@ -205,13 +213,13 @@ window.RoamindShare=(()=>{
   ctx.strokeStyle='#9b3328';ctx.lineWidth=3;ctx.strokeRect(0,0,118,48);
   ctx.strokeStyle='rgba(155,51,40,0.45)';ctx.lineWidth=1;ctx.strokeRect(4,4,110,40);
   ctx.fillStyle='#9b3328';ctx.font='700 22px "Source Han Serif SC","Songti SC",serif';
-  ctx.textAlign='center';ctx.fillText(spec.seal||'游心核验',59,32);
+  ctx.textAlign='center';ctx.fillText(fitQuoteText(ctx,spec.seal||'游心核验',103),59,32);
   ctx.restore();
 
   // Subtitle & metadata
   let y=m+headH+66;
   ctx.fillStyle='#7c6241';ctx.font='600 21px "Source Han Serif SC","Songti SC",serif';
-  ctx.fillText(String(spec.subtitle||'同游参考清单 · 核位前不扣款').slice(0,28),lx,y);
+  ctx.fillText(fitQuoteText(ctx,String(spec.subtitle||'同游参考清单 · 核位前不扣款'),pw-245),lx,y);
   y+=46;
 
   // Per-person hero split box (the WeChat group decision driver!)
@@ -224,7 +232,7 @@ window.RoamindShare=(()=>{
   ctx.fillStyle='#5c5543';ctx.font='600 20px "Source Han Serif SC","Songti SC",serif';
   ctx.fillText('参考合计',bx+30,y+46);
   ctx.fillStyle='#8c4527';ctx.font='700 44px Georgia,"Source Han Serif SC",serif';
-  ctx.fillText(String(spec.total||'¥0'),bx+30,y+106);
+  ctx.fillText(String(spec.total||'¥0'),bx+30,y+106,bw-370);
 
   // Right side: Per-person pill highlight (kept cleanly above the full-width dateNote!)
   const pillW=296,pillH=104,px=bx+bw-pillW-24,py=y+22;
@@ -232,13 +240,13 @@ window.RoamindShare=(()=>{
   ctx.fillStyle='#e5c998';ctx.font='600 18px "Source Han Serif SC","Songti SC",serif';
   ctx.fillText('按 '+Math.max(1,Number(spec.people||2))+' 人折算人均',px+24,py+38);
   ctx.fillStyle='#fff4db';ctx.font='700 35px Georgia,"Source Han Serif SC",serif';
-  ctx.fillText(String(spec.perPerson||'—'),px+24,py+84);
+  ctx.fillText(String(spec.perPerson||'—'),px+24,py+84,pillW-48);
 
   // Full-width bottom date/status bar inside box — zero collision with right pill!
   ctx.strokeStyle='rgba(146,120,82,0.28)';ctx.lineWidth=1;
   ctx.beginPath();ctx.moveTo(bx+26,y+144);ctx.lineTo(bx+bw-26,y+144);ctx.stroke();
   ctx.fillStyle='#4f5d50';ctx.font='500 18px "Source Han Serif SC","Songti SC",serif';
-  ctx.fillText(String(spec.dateNote||'档期以旅行社/行家最终核对为准').slice(0,42),bx+30,y+175);
+  ctx.fillText(fitQuoteText(ctx,String(spec.dateNote||'档期以旅行社/行家最终核对为准'),bw-60),bx+30,y+175);
 
   y+=boxH+38;
   // Section divider
@@ -251,11 +259,11 @@ window.RoamindShare=(()=>{
 
   for(const item of items){
    ctx.fillStyle='#1f342b';ctx.font='600 24px "Source Han Serif SC","Songti SC",serif';
-   ctx.fillText(String(item.title||'旅行项目').slice(0,24),lx,y+32);
+   ctx.fillText(fitQuoteText(ctx,String(item.title||'旅行项目'),bw-248),lx,y+32);
    ctx.fillStyle='#685d49';ctx.font='500 19px "Source Han Serif SC","Songti SC",serif';
-   ctx.fillText(String(item.meta||'').slice(0,34),lx,y+66);
+   ctx.fillText(fitQuoteText(ctx,String(item.meta||''),bw-32),lx,y+66);
    ctx.save();ctx.textAlign='right';ctx.fillStyle='#8c4527';ctx.font='700 25px Georgia,"Source Han Serif SC",serif';
-   ctx.fillText(String(item.price||'待报价'),W-m-48,y+44);ctx.restore();
+   ctx.fillText(String(item.price||'待报价'),W-m-48,y+44,220);ctx.restore();
    y+=94;
    ctx.strokeStyle='rgba(146,120,82,0.22)';ctx.lineWidth=1;
    ctx.beginPath();ctx.moveTo(lx,y);ctx.lineTo(W-m-48,y);ctx.stroke();
@@ -274,7 +282,7 @@ window.RoamindShare=(()=>{
   ctx.fillStyle='#78684e';ctx.font='600 17px Georgia,"Source Han Serif SC",serif';
   ctx.fillText('游心 ROAMIND · 旅途手账与精选在地行家',lx,H-m-34);
   ctx.save();ctx.textAlign='right';
-  ctx.fillText(String(spec.code||new Date().toISOString().slice(0,10)),W-m-48,H-m-34);
+  ctx.fillText(fitQuoteText(ctx,String(spec.code||new Date().toISOString().slice(0,10)),bw-350),W-m-48,H-m-34);
   ctx.restore();
 
   const blob=await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(Error('棉纸报价图生成失败')),'image/png'));

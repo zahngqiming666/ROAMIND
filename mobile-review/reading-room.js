@@ -312,7 +312,7 @@ window.ReadingRoom=(()=>{
   room.innerHTML='<header class="rr-head"><button type="button" data-jr="shelf" class="rr-back" aria-label="返回手账书架"><i aria-hidden="true"></i><span>书架</span></button><div class="rr-title"><strong title="'+clean(book.title)+'">'+clean(book.title)+'</strong>'+(book.place?'<small>'+clean(book.place)+'</small>':'')+'</div>'+
    '<button class="rr-share-book" type="button" data-jr="share-book">分享</button><button class="rr-more" type="button" data-rr-menu aria-label="手账选项" aria-expanded="false"><i aria-hidden="true"></i></button>'+
    '<div class="rr-menu" hidden><button data-rr-spread-toggle>双页摊读</button><button data-rr-zen>静心翻阅</button>'+(ambientTrack?'<button data-rr-ambient>随翻伴音：关闭</button>':'')+'<button data-rr-sound>翻页与按键拟音：'+(soundOn?'开':'关')+'</button><button data-rr-design>游心排版手账</button><button data-rr-itinerary>行程安排</button><button data-jr="cover">编辑封面</button>'+(selectable?'<button data-jr="route">路线手记</button>':'')+'<button data-jr="summary">纪念卡与成书</button><button data-rr-storage>本机资料与备份</button><button data-rr-review>给这屏意见</button><button class="rr-menu-danger" data-jr="delete-book">删除这本手账</button></div></header>'+
-   '<nav class="rr-reading-modes" aria-label="阅读方式"><button type="button" data-rr-mode="page">翻页手账</button><button type="button" data-rr-mode="flat">长卷浏览</button><button type="button" data-rr-directory>全册总览</button></nav><div class="rr-viewport" tabindex="0" aria-label="当前书页，可上下滚动阅读，左右翻页"><button type="button" class="rr-zen-exit" data-rr-zen-exit hidden>退出静心</button><div class="rr-ambient-bar" data-rr-ambient-bar hidden><span>♪ 伴音中 · '+clean(ambientTrack?.title||'旅途原声')+'</span><button type="button" data-rr-ambient>暂停</button></div><div class="rr-pages"><button type="button" class="rr-ribbon-pin" data-rr-pin aria-pressed="false" aria-label="夹上红绸书签" title="夹上红绸书签"><span>游</span></button><div class="rr-leaf-host"></div></div><nav class="rr-index" aria-label="本册书页" hidden><h3><span>全册书页总览 · 共 '+n+' 页</span><button type="button" data-rr-directory-close>返回阅读</button></h3>'+statsStrip+soundWall+'<div class="rr-palette-strip" data-rr-palette hidden aria-label="本趟旅程色彩标本"></div><div class="rr-index-grid">'+book.pages.map((p,i)=>'<button type="button" data-rr-jump="'+i+'" data-rr-page-id="'+clean(p.id)+'"><span class="rr-index-thumb"><canvas aria-hidden="true"></canvas><em>'+label(i)+'</em><i class="rr-index-pin" aria-label="已夹红绸书签"'+(pinnedIds.has(p.id)?'':' hidden')+'></i></span><span class="rr-index-meta"><b>'+clean(p.title||'空白书页')+'</b>'+(p.place||p.date?'<small>'+clean([p.place,p.date].filter(Boolean).join(' · '))+'</small>':'<small>手账内页</small>')+'</span></button>').join('')+'</div></nav>'+
+   '<nav class="rr-reading-modes" aria-label="阅读方式"><button type="button" data-rr-mode="page">翻页手账</button><button type="button" data-rr-mode="flat">长卷浏览</button><button type="button" data-rr-directory>全册总览</button></nav><div class="rr-viewport" tabindex="0" aria-label="当前书页，可上下滚动阅读，左右翻页"><button type="button" class="rr-zen-exit" data-rr-zen-exit hidden>退出静心</button><div class="rr-ambient-bar" data-rr-ambient-bar hidden><span>♪ 伴音中 · '+clean(ambientTrack?.title||'旅途原声')+'</span><button type="button" data-rr-ambient>暂停</button></div><div class="rr-pages"><button type="button" class="rr-ribbon-pin" data-rr-pin aria-pressed="false" aria-label="夹上红绸书签" title="夹上红绸书签"><span>'+RoamindUI.sign('bookmark',15)+'</span></button><div class="rr-leaf-host"></div></div><nav class="rr-index" aria-label="本册书页" hidden><h3><span>全册书页总览 · 共 '+n+' 页</span><button type="button" data-rr-directory-close>返回阅读</button></h3>'+statsStrip+soundWall+'<div class="rr-palette-strip" data-rr-palette hidden aria-label="本趟旅程色彩标本"></div><div class="rr-index-grid">'+book.pages.map((p,i)=>'<button type="button" data-rr-jump="'+i+'" data-rr-page-id="'+clean(p.id)+'"><span class="rr-index-thumb"><canvas aria-hidden="true"></canvas><em>'+label(i)+'</em><i class="rr-index-pin" aria-label="已夹红绸书签"'+(pinnedIds.has(p.id)?'':' hidden')+'></i></span><span class="rr-index-meta"><b>'+clean(p.title||'空白书页')+'</b>'+(p.place||p.date?'<small>'+clean([p.place,p.date].filter(Boolean).join(' · '))+'</small>':'<small>手账内页</small>')+'</span></button>').join('')+'</div></nav>'+
    (hasUndo?'<button class="rr-undo" data-jr="undo">撤销刚加入的书页</button>':'')+'</div>'+
    '<footer class="rr-foot"><button class="rr-add" type="button" data-jr="add"><i aria-hidden="true">＋</i>添一页</button><button class="rr-share-trip" type="button" data-rr-itinerary>行程</button><div class="rr-pagekeys"><button aria-label="上一页" data-rr-step="-1">‹</button><output aria-label="页码" aria-live="polite"></output><button aria-label="下一页" data-rr-step="1">›</button></div></footer>';
   holder.replaceChildren(room);
@@ -369,7 +369,7 @@ window.ReadingRoom=(()=>{
   function pageImage(i){
    if(i<0||i>=n)return Promise.resolve(null);
    if(pageImages.has(i))return pageImages.get(i);
-   const canvas=document.createElement('canvas'),job=XYBook.drawLeaf(canvas,book,book.pages[i],i,1000).then(()=>{readyCanvases.set(i,canvas);return canvas});
+   const canvas=document.createElement('canvas'),job=XYBook.drawLeaf(canvas,book,book.pages[i],i,1000).then(()=>{if(!events.signal.aborted&&pageImages.get(i)===job)readyCanvases.set(i,canvas);return canvas});
    pageImages.set(i,job);while(pageImages.size>8){const oldest=pageImages.keys().next().value;if(oldest===current||oldest===current+1||oldest===current-1){const held=pageImages.get(oldest);pageImages.delete(oldest);pageImages.set(oldest,held);}else{pageImages.delete(oldest);readyCanvases.delete(oldest);snapshotCanvases.delete(oldest);}}
    return job;
   }
@@ -381,7 +381,7 @@ window.ReadingRoom=(()=>{
    const base=readyCanvases.get(i)||await pageImage(i);
    if(!base||events.signal.aborted)return null;
    const snap=await composeLeafSnapshot(base,book,book.pages[i],cssW);
-   if(!events.signal.aborted)snapshotCanvases.set(i,{canvas:snap,refW:cssW});
+   if(!events.signal.aborted&&readyCanvases.get(i)===base)snapshotCanvases.set(i,{canvas:snap,refW:cssW});
    return snap;
   }
   function warmNeighbors(version){
@@ -415,7 +415,7 @@ window.ReadingRoom=(()=>{
    const leaf=leafHost.querySelector('[data-rr-leaf="'+i+'"]');if(!leaf)return;
    scroller.scrollTo({top:i===0?0:Math.max(0,scroller.scrollTop+leaf.getBoundingClientRect().top-scroller.getBoundingClientRect().top-4),behavior});
   }
-  function cancelCover(){coverEpoch++;coverTurn?.cancel()}
+  function cancelCover(){coverEpoch++;const opening=coverTurn;coverTurn=null;opening?.cancel()}
   function paintPages(scrollToCurrent=true,{committing=false}={}){
    stop();if(!committing)turner?.cancel();cancelCover();io?.disconnect();monitoring=false;cancelAnimationFrame(marker);const version=++paintVersion;
    room.dataset.mode=mode;room.dataset.directory=String(directory);stage.hidden=directory;

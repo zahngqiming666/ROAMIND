@@ -34,7 +34,7 @@ async function layout(page){
   await page.evaluate(()=>selectSection('service'));await page.locator('#ltTabs').getByRole('button',{name:'行程 DIY',exact:true}).click();
   for(const mode of ['day','full']){
    await page.locator('[data-svc-mode='+mode+']').click();await page.locator('.aj-diy-form').waitFor();
-   assert.match(await page.locator('.aj-diy-form [name=brief]').inputValue(),mode==='day'?/一天/:/多日/);
+   assert.equal(await page.locator('.aj-diy-form .aj-origin').innerText(),mode==='day'?'安排一天':'安排整段旅行');assert.equal(await page.locator('.aj-diy-form [name=brief]').inputValue(),'');
    assert.equal(await page.locator('.tr-custom,.mf-steps').count(),0);const bounds=await layout(page);
    if(mode==='day')await page.screenshot({path:path.join(output,'new-diy-'+width+'.png')});
    checks.push({name:'新DIY入口',width,mode,passed:true,bounds});await close(page);

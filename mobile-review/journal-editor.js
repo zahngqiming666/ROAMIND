@@ -294,7 +294,7 @@ var JournalEditor=(()=>{
    if(gesture.key.startsWith('note:')){nx=JournalStudio.clamp((gesture.startTarget.x??.15)+dx/gesture.width,0,.95);ny=JournalStudio.clamp((gesture.startTarget.y??.5)+dy/gesture.height,.02,.98)}
    else{nx=JournalStudio.clamp(gesture.frame.x/384+dx/gesture.width,0,1);ny=JournalStudio.clamp(gesture.frame.y/480+dy/gesture.height,0,1)}
    // Magnetic alignment snap (8px tolerance) to page center & media anchor axes
-   const SNAP=0.022,xTargets=[0.5],yTargets=[0.5];
+   const xTargets=[0.5],yTargets=[0.5];
    if(gesture.key!=='media'){
     const mf=objects().find(f=>f.key==='media');
     if(mf){
@@ -302,7 +302,7 @@ var JournalEditor=(()=>{
      yTargets.push(mf.y/480,(mf.y-mf.h/2)/480,(mf.y+mf.h/2)/480);
     }
    }
-   let gx=null,gy=null,bestX=SNAP,bestY=SNAP;
+   let gx=null,gy=null,bestX=8/gesture.width,bestY=8/gesture.height;
    for(const tx of xTargets){const d=Math.abs(nx-tx);if(d<bestX){bestX=d;gx=tx;}}
    for(const ty of yTargets){const d=Math.abs(ny-ty);if(d<bestY){bestY=d;gy=ty;}}
    if(gx!==null)nx=gx;if(gy!==null)ny=gy;

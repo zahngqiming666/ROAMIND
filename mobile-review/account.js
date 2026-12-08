@@ -2,7 +2,7 @@
 window.RoamindAccount=(()=>{
  const key='roamind.demo-session.v1',introKey='roamind.visitor.intro.v1',partnerKey='roamind.partner.profile.v1';let loginDialog=null,intro=null,busy=false,pending=null,readyOnce=false,loginEpoch=0;
  function readPartner(){try{const v=JSON.parse(localStorage.getItem(partnerKey)||'{}');return {agency:String(v.agency||'').slice(0,28),advisor:String(v.advisor||'').slice(0,20),contact:String(v.contact||'').slice(0,32)}}catch{return {agency:'',advisor:'',contact:''}}}
- function savePartner(next){const cleanVal={agency:String(next?.agency||'').trim().slice(0,28),advisor:String(next?.advisor||'').trim().slice(0,20),contact:String(next?.contact||'').trim().slice(0,32)};try{localStorage.setItem(partnerKey,JSON.stringify(cleanVal));return cleanVal}catch{return cleanVal}}
+ function savePartner(next){const cleanVal={agency:String(next?.agency||'').trim().slice(0,28),advisor:String(next?.advisor||'').trim().slice(0,20),contact:String(next?.contact||'').trim().slice(0,32)};try{localStorage.setItem(partnerKey,JSON.stringify(cleanVal));return cleanVal}catch{return null}}
  function partnerSignature(fallback=''){const p=readPartner(),parts=[p.agency,p.advisor,p.contact].filter(Boolean);return parts.length?parts.join(' · '):fallback}
  const handlers=new Map();
  const native=()=>typeof Client!=='undefined'&&!!window.AndroidClient;
@@ -35,7 +35,6 @@ window.RoamindAccount=(()=>{
  function back(){if(loginDialog?.open){cancelLogin();return true}if(intro?.open){dismissIntro();return true}return false;}
  function login(value){
   if(authenticated())return value?resume(value):open();
-  if(typeof closeSheet==='function'&&document.getElementById('ltDialog')?.open)closeSheet('login');
   if(value)pending=normalize(value)||{v:1,action:'account'};
   pending||={v:1,action:'account'};
   if(!loginDialog){loginDialog=document.createElement('dialog');loginDialog.id='roamindLogin';loginDialog.className='ra-login';loginDialog.setAttribute('aria-labelledby','raLoginTitle');document.body.append(loginDialog);loginDialog.addEventListener('cancel',e=>{e.preventDefault();cancelLogin()});}
@@ -77,15 +76,16 @@ window.RoamindAccount=(()=>{
  },{v:1,action:'settings'});}
  function accountInfo(back){const p=profile();openSheet('我的账号','<section class="ra-account-info"><span class="ra-avatar">游</span><h2>'+clean(p.name||'旅行体验官')+'</h2><p>'+clean(p.signed?'已登录服务账号':'本机演示账号')+'</p><dl><dt>手机号</dt><dd>未在此版本核验绑定</dd><dt>当前模式</dt><dd>'+clean(p.demo?'演示体验':'连接服务')+'</dd></dl><p>正式账号使用微信、手机验证码或密码登录后，都需要完成手机号绑定。本次演示不收集你的手机号，也不会伪造绑定状态。</p>'+(native()?'<button class="ra-primary" data-connect>连接已有服务账号</button>':'')+'</section>',h=>{h.querySelector('[data-connect]')?.addEventListener('click',()=>Client.connectAccount(back))},{back});}
  function partnerDesk(back){
+  if(!authenticated())return requireSignedIn(()=>partnerDesk(back),{v:1,action:'partner-desk'});
   let tab='tours',partySize=4;
-  const cityNames={dianxi:'大理 · 喜洲',shaxi:'沙溪',snow:'丽江'};
+  const {cityLabel}=RoamindUI;
   function renderDesk(){
    const p=readPartner(),sig=partnerSignature('未设置（默认使用产品原承接方署名）');
    const tours=window.CommerceTours?.baseProducts?.()||[];
    const services=(window.CommerceService?.catalog?.()||[]).filter(o=>o&&o.type!=='custom');
    const listHtml=tab==='tours'
     ?tours.map(t=>'<article class="ra-desk-item"><div class="ra-desk-meta"><small>'+clean(t.area||t.place||'滇西')+' · '+clean(t.length||'精选线')+'</small><b>'+clean(t.title)+'</b><span>¥'+clean(t.yuan)+' 起/'+(t.priceUnit||'人')+' · '+clean(t.supplier?.name||'')+'</span></div><div class="ra-desk-acts"><button type="button" class="is-wax" data-desk-card-tour="'+clean(t.id)+'">3D 火漆卡</button><button type="button" data-desk-png-tour="'+clean(t.id)+'">棉纸报价图</button></div></article>').join('')
-    :services.map(o=>'<article class="ra-desk-item"><div class="ra-desk-meta"><small>'+clean(cityNames[o.city]||o.city||'滇西')+' · '+clean(o.provider)+'</small><b>'+clean(o.title)+'</b><span>'+(o.price?'参考 ¥'+clean(o.price)+'/'+(o.unit||'次'):'按项目答复')+'</span></div><div class="ra-desk-acts"><button type="button" class="is-wax" data-desk-card-svc="'+clean(o.id)+'">3D 名片卡</button><button type="button" data-desk-png-svc="'+clean(o.id)+'">棉纸报价图</button></div></article>').join('');
+    :services.map(o=>'<article class="ra-desk-item"><div class="ra-desk-meta"><small>'+clean(cityLabel(o.city))+' · '+clean(o.provider)+'</small><b>'+clean(o.title)+'</b><span>'+(o.price?'参考 ¥'+clean(o.price)+'/'+(o.unit||'次'):'按项目答复')+'</span></div><div class="ra-desk-acts"><button type="button" class="is-wax" data-desk-card-svc="'+clean(o.id)+'">3D 名片卡</button><button type="button" data-desk-png-svc="'+clean(o.id)+'">棉纸报价图</button></div></article>').join('');
    openSheet('合作顾问与旅行社发单台','<section class="ra-partner-desk">'+
     '<form class="ra-partner-form" data-partner-form><header><div><small>ROAMIND · PARTNER DESK</small><h3>专属顾问署名 · 同步至 3D 卡与报价图</h3></div><span class="ra-partner-seal">发单助手</span></header>'+
     '<div class="ra-partner-fields"><label>机构 / 旅行社<input name="agency" maxlength="28" value="'+clean(p.agency)+'" placeholder="如：苍洱慢行旅行社"></label><label>顾问 / 行家名<input name="advisor" maxlength="20" value="'+clean(p.advisor)+'" placeholder="如：顾问小周"></label><label class="is-wide">微信 / 联系口令<input name="contact" maxlength="32" value="'+clean(p.contact)+'" placeholder="如：微信 canger_zhou · 核档期直联"></label></div>'+
@@ -98,6 +98,7 @@ window.RoamindAccount=(()=>{
      f.onsubmit=e=>{
       e.preventDefault();
       const saved=savePartner({agency:f.elements.agency.value,advisor:f.elements.advisor.value,contact:f.elements.contact.value});
+      if(!saved){feedback(status,'署名保存失败，请检查本机空间后重试。','error');return}
       const nextSig=partnerSignature('未设置（默认使用产品原承接方署名）');
       h.querySelector('[data-partner-sig]').textContent='当前署名：'+nextSig;
       window.RoamindTactile?.stamp?.();
@@ -117,17 +118,17 @@ window.RoamindAccount=(()=>{
        const item=tours.find(x=>x.id===pt.dataset.deskPngTour);if(!item||pt.disabled)return;pt.disabled=true;
        try{
         const total=(item.priceUnit==='车'?item.yuan:item.yuan*partySize);
-        const per=Math.round(total/Math.max(1,partySize));
+        const per=Math.round(total*100/partySize)/100;
         window.RoamindTactile?.stamp?.();
         await window.RoamindShare?.exportQuotePNG?.({
          title:item.title,
          subtitle:partnerSignature(item.supplier?.name||'游心合作旅行社')+' · '+(item.length||'精选线'),
          seal:'顾问报价',
          people:partySize,
-         total:'¥'+total.toLocaleString('zh-CN'),
-         perPerson:'¥'+per.toLocaleString('zh-CN')+' / 人',
+         total:RoamindUI.money(total),
+         perPerson:RoamindUI.money(per)+' / 人',
          dateNote:(item.area||item.place||'滇西')+' · 按 '+partySize+' 人同行测算 · 核位前不扣款',
-         items:[{title:item.title,meta:(item.length||'精选线')+' · '+partySize+' 人 · '+(item.supplier?.name||'合作社'),price:'¥'+total.toLocaleString('zh-CN')}],
+         items:[{title:item.title,meta:(item.length||'精选线')+' · '+partySize+' 人 · '+(item.supplier?.name||'合作社'),price:RoamindUI.money(total)}],
          note:'顾问直联：'+partnerSignature(item.supplier?.name||'游心旅行顾问')+'。纯玩无购物，费用口径透明。'
         });
         feedback(status,'已为「'+item.title+'」生成 '+partySize+' 人棉纸报价图。','success');
@@ -140,17 +141,17 @@ window.RoamindAccount=(()=>{
        const item=services.find(x=>x.id===ps.dataset.deskPngSvc);if(!item||ps.disabled)return;ps.disabled=true;
        try{
         const unitPrice=Number(item.price||0),total=item.unit==='人'?unitPrice*partySize:unitPrice;
-        const per=total?Math.round(total/Math.max(1,partySize)):0;
+        const per=total?Math.round(total*100/partySize)/100:0;
         window.RoamindTactile?.stamp?.();
         await window.RoamindShare?.exportQuotePNG?.({
          title:item.title,
-         subtitle:partnerSignature(item.provider)+' · '+(cityNames[item.city]||item.city||'滇西'),
+         subtitle:partnerSignature(item.provider)+' · '+(cityLabel(item.city)),
          seal:'行家报价',
          people:partySize,
-         total:total?('¥'+total.toLocaleString('zh-CN')):'按项目答复',
-         perPerson:per?('¥'+per.toLocaleString('zh-CN')+' / 人'):'定制报价',
+         total:total?(RoamindUI.money(total)):'按项目答复',
+         perPerson:per?(RoamindUI.money(per)+' / 人'):'定制报价',
          dateNote:(item.duration||'在地服务')+' · '+(item.place||'滇西')+' · 核档期前不扣款',
-         items:[{title:item.title,meta:(item.duration||'')+' · '+item.provider,price:total?('¥'+total.toLocaleString('zh-CN')):'待报价'}],
+         items:[{title:item.title,meta:(item.duration||'')+' · '+item.provider,price:total?(RoamindUI.money(total)):'待报价'}],
          note:'行家/顾问直联：'+partnerSignature(item.provider)+'。明码参考，无隐形消费。'
         });
         feedback(status,'已为「'+item.title+'」生成棉纸报价图。','success');
@@ -182,7 +183,7 @@ window.RoamindAccount=(()=>{
  async function resume(value){const next=normalize(value);if(!next||!authenticated())return false;pending=null;const handler=handlers.get(next.action);if(!handler){open();return false}await handler(next);return true;}
  function ready(){
   if(readyOnce)return;readyOnce=true;document.documentElement.classList.remove('ra-locked');document.getElementById('liteApp').inert=false;document.documentElement.dataset.visitor=String(!authenticated());
-  registerIntent('account',open);registerIntent('settings',()=>settings(open));registerIntent('model-settings',()=>typeof YouXin!=='undefined'?YouXin.settings(open):settings(open));registerIntent('backup',()=>{open();JournalStorage.settings()});registerIntent('ai-diy',()=>AIJourney.openDIY({back:open}));registerIntent('ai-chat',value=>typeof YouXin!=='undefined'?YouXin.open({prefill:value.draft||''}):ask());registerIntent('ai-journal',()=>typeof YouXin!=='undefined'?YouXin.chooseJournal():open());registerIntent('ai-example',()=>AIJourney.preview(AIJourney.example()));
+  registerIntent('account',open);registerIntent('partner-desk',()=>partnerDesk(open));registerIntent('settings',()=>settings(open));registerIntent('model-settings',()=>typeof YouXin!=='undefined'?YouXin.settings(open):settings(open));registerIntent('backup',()=>{open();JournalStorage.settings()});registerIntent('ai-diy',()=>AIJourney.openDIY({back:open}));registerIntent('ai-chat',value=>typeof YouXin!=='undefined'?YouXin.open({prefill:value.draft||''}):ask());registerIntent('ai-journal',()=>typeof YouXin!=='undefined'?YouXin.chooseJournal():open());registerIntent('ai-example',()=>AIJourney.preview(AIJourney.example()));
   if(!authenticated()){let seen=false;try{seen=sessionStorage.getItem(introKey)==='seen'}catch{}if(!seen&&!profile().hasIncoming)introduction();return}
   Promise.resolve(native()&&typeof profile().preview==='boolean'?Client.takeLoginIntent():window.RoamindVisitor?.takeResume()).then(value=>value&&resume(value)).catch(e=>toast('已登录，刚才的操作暂未恢复。'+e.message,undefined,'warning'));
  }

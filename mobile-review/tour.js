@@ -460,16 +460,16 @@ window.CommerceTours=(()=>{
   }).join('');
   const itinerary=p.days?.length?'<ol class="ct-days ct-thread">'+p.days.map(([title,stop,description],i)=>'<li><span>第'+(i+1)+'天</span><div><small>'+clean(stop)+'</small><strong>'+clean(title)+'</strong><p>'+clean(description)+'</p>'+blocks(i+1)+'</div></li>').join('')+'</ol>':published?'<p class="ct-muted">每日行程待旅行社补充。</p>':'<ol class="ct-stops ct-thread">'+p.times.map(([time,stop])=>'<li><time>'+clean(time)+'</time><b>'+clean(stop)+'</b></li>').join('')+'</ol>'+blocks(1);
   const section=(title,inner)=>'<details class="ct-fold"><summary>'+title+'</summary>'+inner+'</details>';
-  const voice=guideVoiceFor(p),voiceSrc=c.art[voice.audio]||'';
+  const voice=guideVoiceFor(p),voiceSrc=published?'':c.art[voice.audio]||'';
   const sampleCount=sampleFolioSpecs(c,p).length;
   const groupRule=groupSize>1?groupSize+' 人成团 · '+(leading?.capacity||8)+' 人封顶':'精品小团 · 最多 '+(leading?.capacity||8)+' '+countUnit(p);
   const refundShort=published?(s.cancellationPolicy?'见合同退改细则':'确认前核对退改条款'):('出发前 '+s.policyHours+'h 全额退');
   const contractCard='<section class="ct-contract-card" aria-label="游心棉纸行程契约卡">'+
-   '<header class="ct-contract-head"><div><small>ROAMIND · COTTON CONTRACT</small><h4>游心棉纸行程契约</h4></div><span class="ct-contract-seal">游心核验</span></header>'+
+   '<header class="ct-contract-head"><div><small>ROAMIND · COTTON CONTRACT</small><h4>游心棉纸行程契约</h4></div><span class="ct-contract-seal">'+RoamindUI.sign('contract',16)+'游心核验</span></header>'+
    '<div class="ct-contract-grid">'+
    '<div><small>成团口径</small><b>'+clean(groupRule)+'</b></div>'+
    '<div><small>履约机构</small><b>'+clean(s.name)+'</b></div>'+
-   '<div><small>纯玩保障</small><b>无隐形购物 · 费用透明</b></div>'+
+   '<div><small>纯玩保障</small><b>'+(published?'以机构合同明细为准':'无隐形购物 · 费用透明')+'</b></div>'+
    '<div><small>退改安心</small><b>'+clean(refundShort)+'</b></div>'+
    '</div>'+
    '<p class="ct-contract-foot">含：'+clean((s.includes||'全程带队讲解与行程资料').slice(0,48))+'</p>'+
@@ -481,8 +481,8 @@ window.CommerceTours=(()=>{
    (voiceSrc?'<div class="ct-voice-bar" data-ct-voice><button type="button" class="ct-voice-play" data-voice-toggle aria-pressed="false" aria-label="试听向导原声"><i aria-hidden="true"></i></button><div class="ct-voice-meta"><div class="ct-voice-top"><strong>'+clean(voice.guide)+'</strong><span data-voice-time>'+clean(voice.duration)+'</span></div><p>'+clean(voice.quote)+'</p><div class="ct-voice-waves" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div><audio preload="none" src="'+clean(voiceSrc)+'"></audio></div>':'')+
    '</section>';
   const experts=pairedLocalExperts(p);
-  const cityNames={dianxi:'大理 · 喜洲',shaxi:'沙溪',snow:'丽江'};
-  const pairShelf=experts.length?'<section class="ct-pair-experts" aria-label="路线常搭在地行家"><header><div><small>PAIR WITH LOCAL EXPERTS</small><h4>这趟路线常顺手搭的在地行家</h4></div><span>可一起核档期</span></header><div class="ct-pair-list">'+experts.map(o=>'<div class="ct-pair-row"><div class="ct-pair-info"><small>'+clean(cityNames[o.city]||o.city||'滇西')+' · '+clean(o.provider)+'</small><b>'+clean(o.title)+'</b><span>'+(o.price?'参考 ¥'+clean(o.price)+'/'+clean(o.unit||'次'):'按项目答复')+'</span></div><div class="ct-pair-btns"><button type="button" data-route-pair-open="'+clean(o.id)+'">看作品</button><button type="button" class="is-gold" data-route-pair-cart="'+clean(o.id)+'">＋ 配装</button></div></div>').join('')+'</div></section>':'';
+  const {cityLabel}=RoamindUI;
+  const pairShelf=experts.length?'<section class="ct-pair-experts" aria-label="路线常搭在地行家"><header><div><small>PAIR WITH LOCAL EXPERTS</small><h4>这趟路线常顺手搭的在地行家</h4></div><span>可一起核档期</span></header><div class="ct-pair-list">'+experts.map(o=>'<div class="ct-pair-row"><div class="ct-pair-info"><small>'+clean(cityLabel(o.city))+' · '+clean(o.provider)+'</small><b>'+clean(o.title)+'</b><span>'+(o.price?'参考 ¥'+clean(o.price)+'/'+clean(o.unit||'次'):'按项目答复')+'</span></div><div class="ct-pair-btns"><button type="button" data-route-pair-open="'+clean(o.id)+'">看作品</button><button type="button" class="is-gold" data-route-pair-cart="'+clean(o.id)+'">＋ 配装</button></div></div>').join('')+'</div></section>':'';
   return '<div class="ct-journey"><div class="ct-pass">'+TourPosters.detailPoster(c,p,false)+
    '<div class="ct-buyline"><span><small>最近班期</small><strong class="ct-next-date">'+(leading?[shortDate(leading.date),published?'':p.times[0][0]].filter(Boolean).join(' '):'暂无可订班期')+'</strong></span>'+
    '<button type="button" class="ct-primary" data-route-action="book" '+(!leading?'disabled':'')+'>'+icon('calendar')+'<span>'+(unit(p)==='人'?'选班期与人数':'选班期与数量')+'</span></button></div>'+
@@ -500,7 +500,7 @@ window.CommerceTours=(()=>{
   const slots=departures(p),first=slots.find(d=>d.date===preferredDate&&seats(p,d)>0)||slots.find(d=>seats(p,d)>0)||slots[0];
   const baseUnit=first?.unit??p.yuan;
   const dateOpts=slots.length?slots.map(d=>'<option value="'+clean(d.date)+'" '+(d===first?'selected':'')+'>'+clean(dateRange(d.date,p.days?.length))+' · ¥'+clean(d.unit)+'/'+unit(p)+'</option>').join(''):'<option value="">待旅行社核对最近班期</option>';
-  const body='<section class="ct-quote-sheet"><div class="ct-quote-card" data-quote-card><header class="ct-contract-head"><div><small>COTTON QUOTE · 免费核档期</small><h4>'+clean(p.title)+'</h4></div><span class="ct-contract-seal">游心报价</span></header>'+
+  const body='<section class="ct-quote-sheet"><div class="ct-quote-card" data-quote-card><header class="ct-contract-head"><div><small>COTTON QUOTE · 免费核档期</small><h4>'+clean(p.title)+'</h4></div><span class="ct-contract-seal">'+RoamindUI.sign('quote',16)+'游心报价</span></header>'+
    '<form class="ct-quote-form"><label>意向出发班期<select name="date">'+dateOpts+'</select></label>'+
    '<label>同行人数（实时算人均）<div class="ct-quote-party" role="group" aria-label="选择同行人数">'+[1,2,3,4,6].map(n=>'<button type="button" data-qp="'+n+'" aria-pressed="'+(n===2)+'">'+n+' 人</button>').join('')+'</div></label>'+
    '<div class="ct-quote-summary"><div><small>参考单价</small><b data-q-unit>¥'+amount(baseUnit)+' / '+unit(p)+'</b></div><div><small data-q-label>2 人合计参考</small><strong data-q-total>¥'+amount(baseUnit*2)+'</strong></div></div>'+
@@ -689,8 +689,7 @@ window.CommerceTours=(()=>{
    };
    stopTracking=()=>{track.onscroll=null;obs.disconnect();cancelAnimationFrame(frame);cleanups.forEach(fn=>fn());cleanups.clear();};
    refreshLayer={get id(){return pageAt(index).id},reopen:()=>detail(c,product(pageAt(index).id),back)};
-  },goBack,initial.title,initial.trip,{onClose:()=>{
-   stopTracking?.();stopTracking=null;refreshLayer=null;
+  },goBack,initial.title,initial.trip,{onDispose:()=>{stopTracking?.();stopTracking=null;refreshLayer=null},onClose:()=>{
    requestAnimationFrame(()=>{const card=markSelection(c,selectedId);if(card){card.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});card.focus({preventScroll:true})}});
   }});
  }

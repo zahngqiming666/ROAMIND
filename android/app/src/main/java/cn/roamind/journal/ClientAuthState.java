@@ -11,7 +11,7 @@ import java.util.*;
 final class ClientAuthState {
     static final long TTL=120000L;
     private static final Set<String> ACTIONS=new HashSet<>(Arrays.asList(
-        "account","settings","record","create-book","create-journey","ai-chat","ai-diy","ai-journal","ai-example","model-settings","backup",
+        "account","settings","partner-desk","record","create-book","create-journey","ai-chat","ai-diy","ai-journal","ai-example","model-settings","backup",
         "edit-book","edit-page","add-book-page","design-book","book-summary","book-recorder","edit-journey","manage-moment",
         "share-book","share-journey","share-moment","service-inquire","tour-book","service-plan","tour-plan","service-favorite",
         "share-service","share-tour","reminders","copy-shared-plan","cart","cart-add-service","cart-add-tour"));

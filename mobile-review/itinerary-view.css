@@ -121,3 +121,5 @@
 .it-bridge-tour b{font:600 13.5px/1.35 var(--serif);color:#fff2d8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .it-bridge-tour span{font:11px/1.35 var(--serif);color:#c5d1c2}
 .it-bridge-tour em{flex:none;font:700 12px/1 var(--serif);font-style:normal;color:#f3cf95}
+
+@media (orientation:landscape) and (max-height:550px){#liteApp:has(.it-plan){width:100%;max-width:100%}.it-plan .it-nav{min-width:0}.it-plan .it-nav strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}

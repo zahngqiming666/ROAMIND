@@ -4,7 +4,7 @@ const {chromium}=require(process.env.ROAMIND_PLAYWRIGHT||'playwright');
 const assets=path.resolve(process.env.ROAMIND_QA_ASSETS||'android/app/build/generated/roamindCommonArtwork');
 const out=path.resolve(process.env.ROAMIND_QA_OUT||'work/qa-commerce');fs.mkdirSync(out,{recursive:true});
 const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.ttf':'font/ttf','.mp4':'video/mp4','.m4a':'audio/mp4','.wav':'audio/wav'};
-const server=http.createServer((req,res)=>{try{const p=decodeURIComponent(new URL(req.url,'http://localhost').pathname),base=p.startsWith('/journal/')?assets:path.join(assets,'client'),file=path.resolve(base,'.'+(p==='/'?'/index.html':p));if(!file.startsWith(base+path.sep))throw Error('path');res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'});res.end(fs.readFileSync(file));}catch{res.writeHead(404);res.end();}});
+const server=http.createServer((req,res)=>{try{const p=decodeURIComponent(new URL(req.url,'http://localhost').pathname),base=p.startsWith('/journal/')?assets:path.join(assets,'client'),file=path.resolve(base,'.'+(p==='/'?'/index.html':p));if(!file.startsWith(base+path.sep))throw Error('path');const bytes=fs.readFileSync(file);res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'});res.end(bytes);}catch{res.writeHead(404);res.end();}});
 function bridge({live}){
  window.__ready=false;window.__calls=[];window.__profile={base:live?'https://catalog.invalid':'',demo:true,demoSigned:true,signed:true,name:'商业流程验证',fixed:false};
  const agency='大理白族自治州喜洲古镇在地文化与自然体验旅行服务有限公司';
@@ -33,7 +33,7 @@ async function submit(page){await page.locator('[data-svc-submit]').click();awai
 async function bounds(page,selector){return page.locator(selector).evaluate(e=>({client:e.clientWidth,scroll:e.scrollWidth,left:e.getBoundingClientRect().left,right:e.getBoundingClientRect().right,viewport:innerWidth}))}
 async function run(name,fn,{width=360,live=false}={}){
  const context=await browser.newContext({viewport:{width,height:780},locale:'zh-CN'});await context.addInitScript(bridge,{live});const page=await context.newPage();page.setDefaultTimeout(9000);page.on('pageerror',e=>pageErrors.push({name,message:e.message}));
- try{await page.goto('http://127.0.0.1:'+server.address().port);await page.waitForFunction(()=>window.__ready);await page.evaluate(()=>document.fonts.ready);const evidence=await fn(page);results.push({name,pass:true,evidence});console.log('PASS '+name)}
+ try{await page.goto('http://127.0.0.1:'+server.address().port);await page.waitForFunction(()=>window.__ready);await page.locator("#roamindLaunch").waitFor({state:"hidden"});await page.evaluate(()=>document.fonts.ready);const evidence=await fn(page);results.push({name,pass:true,evidence});console.log('PASS '+name)}
  catch(e){results.push({name,pass:false,error:e.stack});console.error('FAIL '+name+' '+e.message);await shot(page,name+'-failure').catch(()=>{})}
  finally{await context.close()}
 }

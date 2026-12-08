@@ -7,7 +7,6 @@ import android.graphics.drawable.GradientDrawable;
 import android.view.*;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.*;
-import java.io.InputStream;
 
 /** Opaque, accessible launch surface. It never decides when the WebView is ready. */
 final class StartupCover extends FrameLayout {
@@ -23,10 +22,7 @@ final class StartupCover extends FrameLayout {
         column.setVisibility(GONE);
         ScrollView scroll=new ScrollView(context);scroll.setFillViewport(true);scroll.setVerticalScrollBarEnabled(false);scroll.addView(column,new ScrollView.LayoutParams(LayoutParams.MATCH_PARENT,LayoutParams.WRAP_CONTENT));addView(scroll,new LayoutParams(LayoutParams.MATCH_PARENT,LayoutParams.MATCH_PARENT));
         FrameLayout symbol=new FrameLayout(context);glow=new Glow(context);symbol.addView(glow,new LayoutParams(LayoutParams.MATCH_PARENT,LayoutParams.MATCH_PARENT));
-        ImageView mark=new ImageView(context);mark.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);mark.setScaleType(ImageView.ScaleType.FIT_CENTER);mark.setColorFilter(PAPER,PorterDuff.Mode.SRC_IN);
-        try(InputStream source=context.getAssets().open("brand/roamind-mark.png")){mark.setImageBitmap(BitmapFactory.decodeStream(source));}
-        catch(Exception ignored){mark.setImageResource(R.drawable.launcher_mark);}
-        symbol.addView(mark,new LayoutParams(dp(60),dp(72),Gravity.CENTER));column.addView(symbol,new LinearLayout.LayoutParams(dp(124),dp(124)));
+        column.addView(symbol,new LinearLayout.LayoutParams(dp(124),dp(124)));
         TextView name=text("游心",28,PAPER);name.setTypeface(android.graphics.Typeface.create("sans-serif-medium",android.graphics.Typeface.NORMAL));name.setLetterSpacing(.14f);name.setPadding(dp(5),0,0,0);column.addView(name);
         TextView promise=text("愿每一程，都值得被记得",14,PAPER);promise.setAlpha(.86f);promise.setPadding(0,dp(15),0,dp(25));column.addView(promise);
         status=text("正在打开这一程",13,Color.rgb(184,201,186));status.setGravity(Gravity.CENTER);status.setMinHeight(dp(52));status.setMaxWidth(dp(280));status.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);column.addView(status,new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT,LayoutParams.WRAP_CONTENT));

@@ -66,8 +66,7 @@ window.ItineraryView=(()=>{
    const routes=(window.CommerceTours?.baseProducts?.()||[]).filter(r=>!savedRoute.has(r.id));
    const routeMatch=routes.find(r=>(/沙溪/.test(text)&&r.trip==='shaxi')||(/喜洲|洱海|大理/.test(text)&&r.trip==='dianxi')||(/丽江|雪山|蓝月/.test(text)&&r.trip==='snow'))||routes[0];
    if(!picks.length&&!routeMatch)return '';
-   const cityNames={dianxi:'大理 · 喜洲',shaxi:'沙溪',snow:'丽江'};
-   const cityLabel=v=>cityNames[v]||v||'滇西';
+   const {cityLabel}=RoamindUI;
    const svcHtml=picks.map(o=>'<div class="it-bridge-row"><div class="it-bridge-info"><small>'+escape(cityLabel(o.city))+' · '+escape(o.provider)+'</small><b>'+escape(o.title)+'</b><span>'+(o.price?'参考 ¥'+o.price+'/'+(o.unit||'次'):'按项目答复')+'</span></div><div class="it-bridge-btns"><button type="button" data-it-open-svc="'+escape(o.id)+'">看详情</button><button type="button" class="is-accent" data-it-cart-svc="'+escape(o.id)+'">＋ 配装</button></div></div>').join('');
    const tourHtml=routeMatch?'<button type="button" class="it-bridge-tour" data-it-open-tour="'+escape(routeMatch.id)+'"><div><small>同目的地精选路线对照</small><b>'+escape(routeMatch.title)+' · ¥'+escape(routeMatch.yuan)+'起</b><span>'+escape(routeMatch.supplier?.name||'合作旅行社')+' · 纯玩小团省心比价</span></div><em>对比 ›</em></button>':'';
    return '<section class="it-gentle-bridge" data-it-bridge aria-label="沿途行家与精选路线参考"><header><div><small>GENTLE NOTE · 沿途顺手参考</small><h3>需要顺手配一位在地行家吗？</h3></div><button type="button" class="it-bridge-close" data-it-bridge-dismiss aria-label="暂时收起推荐">收起 ×</button></header><div class="it-bridge-list">'+svcHtml+'</div>'+tourHtml+'</section>';

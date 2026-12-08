@@ -1,10 +1,6 @@
-const main=lt('ltMain'),panel=lt('ltDialog'),paper=lt('ltSheetBody'),review=lt('rvDialog');
+const main=lt('ltMain'),panel=lt('ltDialog'),review=lt('rvDialog');
+let paper=lt('ltSheetBody');
 const routes={memory:['回忆'],service:['在地行家'],tour:['精选路线']};
-const dockShapes={
- memory:'<i class="dk-pages"></i><i class="dk-cover"></i><i class="dk-ribbon"></i>',
- service:'<i class="dk-ground"></i><i class="dk-pin"></i><i class="dk-inset"></i>',
- tour:'<i class="dk-handle"></i><i class="dk-case"></i><i class="dk-tag"></i>'
-};
 const chosenTabs={memory:'latest',tour:'browse',service:'browse'};
 let readingLocation=false;
 const sectionAtLocation=()=>location.hash.slice(1).split('?')[0];
@@ -51,7 +47,7 @@ function markScreen(id,name,layer=panel.open?'panel':'base'){
 function bars(){
  lt('homePlace').hidden=area==='memory'?tab!=='latest':tab!=='browse';paintHomePlace();
  if(!lt('liteDock').children.length){
-  lt('liteDock').innerHTML='<div class="lt-tray">'+Object.entries(routes).map(([key,[label]])=>'<button type="button" data-area="'+key+'"><i class="dk-object dk-'+key+'" aria-hidden="true">'+dockShapes[key]+'</i><span>'+label+'</span></button>').join('')+'</div><button type="button" id="liteAdd" aria-label="记录片刻" title="记录片刻"><span aria-hidden="true"></span></button>';
+  lt('liteDock').innerHTML='<div class="lt-tray">'+Object.entries(routes).map(([key,[label]])=>'<button type="button" data-area="'+key+'">'+RoamindUI.sign(key)+'<span>'+label+'</span></button>').join('')+'</div><button type="button" id="liteAdd" aria-label="记录片刻" title="记录片刻"><span aria-hidden="true"></span></button>';
  }
  const tray=lt('liteDock').querySelector('.lt-tray');
  tray.style.setProperty('--dock-x',Object.keys(routes).indexOf(area)*100+'%');
@@ -103,6 +99,7 @@ function displayHeading(label){
  const heading=lt('book-heading');if(heading)heading.textContent=label||'我的手账';
 }
 function content(){
+ window.RoamindVault?.unmount();
  RefMemory.leave?.();
  lt('liteApp').dataset.view=area+'-'+tab;lt('liteApp').dataset.material='forest';lt('ltBrand').src=mediaArt.brand;bars();main.classList.remove('rm-paper-atlas');main.replaceChildren();bookControl=null;
  if(area==='memory'&&tab==='latest'){
@@ -337,6 +334,13 @@ function restoreSheetPosition(state){
  }
  paper.scrollTop=state.scroll;
 }
+function resetSheetBody(){
+ paper.querySelectorAll('audio,video').forEach(media=>media.pause());
+ options?.onDispose?.();
+ paper.replaceChildren();
+ const fresh=document.createElement('div');fresh.id=paper.id;fresh.className=paper.className;
+ paper.replaceWith(fresh);paper=fresh;
+}
 function openSheet(title,html,ready,opts={}){
  window.PlacePicker?.close();
  sheetGeneration++;closeGuard=null;
@@ -345,7 +349,7 @@ function openSheet(title,html,ready,opts={}){
  panel.style.minHeight=update?'min('+previous.height+'px,var(--usable-height,100dvh))':'';
  if(first){previousFocus=lastGesture?.element?.isConnected&&clock()-lastGesture.t<500?lastGesture.element:document.activeElement;panel.showModal()}
  const backward=reversing;reversing=false;
- options=opts||{};panelScreen=null;panel.dataset.kind=options.kind||'detail';
+ resetSheetBody();options=opts||{};panelScreen=null;panel.dataset.kind=options.kind||'detail';
  lt('sheetBack').hidden=typeof options.back!=='function';lt('ltSheetTitle').textContent=title;paper.innerHTML=html;paper.scrollTop=0;
  if(first){const heading=lt('ltSheetTitle');heading.tabIndex=-1;heading.focus({preventScroll:true})}
  ready?.(paper);window.RefFlows?.decorate?.(paper);if(window.AndroidClient&&typeof Client!=='undefined')Client.prepareForms?.(paper);
@@ -355,7 +359,7 @@ function closeSheet(reason='close'){
  if(closeGuard)return closeGuard;
  if(!panel.open)return Promise.resolve(false);
  const generation=sheetGeneration,current=options;
- const finish=()=>{closing=null;if(!panel.open||generation!==sheetGeneration)return;panel.close();delete panel.dataset.closing;panel.style.minHeight='';const reset=current.onClose;options={};panelScreen=null;paper.replaceChildren();markScreen(baseScreen.id,baseScreen.name,'base');reset?.();returnFocus(previousFocus)};
+ const finish=()=>{closing=null;if(!panel.open||generation!==sheetGeneration)return;panel.close();delete panel.dataset.closing;panel.style.minHeight='';const reset=current.onClose;resetSheetBody();options={};panelScreen=null;markScreen(baseScreen.id,baseScreen.name,'base');reset?.();returnFocus(previousFocus)};
  const perform=allowed=>{
   if(allowed===false||generation!==sheetGeneration||!panel.open)return false;
   panel.dataset.closing='true';

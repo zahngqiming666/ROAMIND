@@ -1,5 +1,6 @@
 /* UI aliases use the shared, contrast-checked screen standard. See design/ui-tokens.json. */
 :root{
+ color-scheme:dark;
  --rm-bg:var(--rc-bg);--rm-surface:var(--rc-surface);--rm-raised:var(--rc-raised);
  --rm-ink:var(--rc-ink);--rm-muted:var(--rc-muted);--rm-accent:var(--rc-action);--rm-line:var(--rc-line);
  --rm-jade:var(--rc-success-fg);--rm-clay:var(--rc-warning-fg);--rm-mist:var(--rc-info-fg);

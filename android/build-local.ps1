@@ -59,6 +59,6 @@ if (!(Test-Path -LiteralPath $store)){
   run "$Jdk\bin\keytool.exe" @('-genkeypair','-keystore',$store,'-storepass','android','-keypass','android','-alias','roamind-test','-keyalg','RSA','-keysize','3072','-validity','3650','-dname','CN=ROAMIND Local Test')
 }
 run "$Jdk\bin\java.exe" @('-jar',"$tool\lib\apksigner.jar",'sign','--v4-signing-enabled','false','--ks',$store,'--ks-pass','pass:android','--key-pass','pass:android','--out',$Output,$aligned)
-run "$Jdk\bin\java.exe" @('-jar',"$tool\lib\apksigner.jar",'verify','--verbose','--print-certs',$Output)
+run "$Jdk\bin\java.exe" @('-jar',"$tool\lib\apksigner.jar",'verify','--min-sdk-version','24','--verbose','--print-certs',$Output)
 Get-FileHash -Algorithm SHA256 -LiteralPath $Output
 

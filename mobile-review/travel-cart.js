@@ -4,21 +4,22 @@ window.TravelCart=(()=>{
  const M=TravelCartModel,key='roamind.travel-cart.v1';
  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const clip=(value,max)=>String(value??'').trim().slice(0,max);
- const money=cents=>'¥'+(cents/100).toLocaleString('zh-CN',{minimumFractionDigits:cents%100?2:0,maximumFractionDigits:2});
+ const money=cents=>RoamindUI.money(cents/100);
  const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
  const cents=value=>typeof value==='number'&&Number.isFinite(value)&&value>=0&&Number.isSafeInteger(Math.round(value*100))?Math.round(value*100):null;
  const read=()=>M.parse(localStorage.getItem(key));
  const authenticated=()=>window.RoamindAccount?.authenticated===true;
- let removed=null,splitPeople=0;
+ let removed=null;
  function comboCandidates(items){
   const catalog=window.CommerceService?.catalog?.().filter(o=>o&&o.type!=='custom')||[];
   if(!catalog.length)return [];
   const inCart=new Set(items.filter(i=>i.kind==='service').map(i=>i.productId));
-  const cities=items.map(i=>String(i.place||'')).join(' ');
+  const cities=items.map(i=>RoamindUI.cityLabel(i.place,'')).join(' ');
+  const matches=o=>RoamindUI.cityLabel(o.city,'').split(/\s*·\s*/).some(city=>city&&cities.includes(city));
   const prefOrder=['transfer','photo','guide','charter','experience','stay'];
   return catalog.filter(o=>!inCart.has(o.id)).sort((a,b)=>{
-   const am=cities&&cities.includes(String(a.city||'').slice(0,2))?0:1;
-   const bm=cities&&cities.includes(String(b.city||'').slice(0,2))?0:1;
+   const am=matches(a)?0:1;
+   const bm=matches(b)?0:1;
    if(am!==bm)return am-bm;
    const ai=prefOrder.indexOf(a.type),bi=prefOrder.indexOf(b.type);
    return (ai<0?99:ai)-(bi<0?99:bi);
@@ -35,7 +36,7 @@ window.TravelCart=(()=>{
  }
  const count=()=>{if(!authenticated())return 0;try{return read().items.length}catch{return 0}};
  const bag='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.5h14l1 13H4l1-13Z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></svg>';
- function updateEntries(){for(const b of document.querySelectorAll('[data-travel-cart]')){const n=count();b.querySelector('em').textContent=n?String(n):'';b.querySelector('em').hidden=!n;b.setAttribute('aria-label','行程清单'+(n?'，'+n+'项':''))}}
+ function updateEntries(){const n=count();for(const b of document.querySelectorAll('[data-travel-cart]')){b.querySelector('em').textContent=n?String(n):'';b.querySelector('em').hidden=!n;b.setAttribute('aria-label','行程清单'+(n?'，'+n+'项':''))}}
  function mountEntry(scope,area){
   if(!['service','tour'].includes(area)||scope.querySelector('[data-travel-cart]'))return;
   let row=scope.querySelector('.xy-tour-top');
@@ -87,11 +88,10 @@ window.TravelCart=(()=>{
  function show({back}={}){
   let state;try{state=read()}catch(error){openSheet('行程清单','<section class="tc-empty"><h2>清单暂时没打开</h2><p>'+esc(error.message)+'</p><button type="button" class="tc-primary" data-tc-retry>重新读取</button></section>',h=>{h.querySelector('button').onclick=()=>show({back})},{kind:'travel-cart',back});return}
   const selected=state.items.filter(i=>i.selected),summary=M.total(selected),problems=new Map(state.items.map(i=>[i.key,issue(i)]));
-  const activeSplit=splitPeople||Math.max(1,selected[0]?.people||state.defaults.people||2);
+  const activeSplit=state.defaults.splitPeople||Math.max(1,selected[0]?.people||state.defaults.people||2);
   const perPersonCents=Math.round(summary.cents/Math.max(1,activeSplit));
   const combos=state.items.length?comboCandidates(state.items):[];
-  const cityNames={dianxi:'大理 · 喜洲',shaxi:'沙溪',snow:'丽江'};
-  const cityLabel=v=>cityNames[v]||v||'滇西';
+  const {cityLabel}=RoamindUI;
   const comboShelf=combos.length?'<section class="tc-combo-shelf" aria-label="顺手拼一项在地服务"><header><strong>顺手拼一项在地服务</strong><small>组合核档期更省心</small></header><div class="tc-combo-list">'+combos.map(o=>'<div class="tc-combo-card"><div class="tc-combo-info"><small>'+esc(cityLabel(o.city))+' · '+esc(o.provider)+'</small><b>'+esc(o.title)+'</b><span>'+(o.price?'参考 ¥'+o.price+'/'+(o.unit||'次'):'按项目答复')+'</span></div><button type="button" class="tc-combo-add" data-tc-combo="'+esc(o.id)+'">＋ 拼入</button></div>').join('')+'</div></section>':'';
   const splitBar=state.items.length?'<div class="tc-split-bar" role="group" aria-label="按同行人数折算人均"><span>同行分摊</span><div>'+[1,2,3,4,6].map(n=>'<button type="button" data-tc-split="'+n+'" aria-pressed="'+(activeSplit===n)+'">'+n+'人</button>').join('')+'</div></div>':'';
   const line=item=>'<article class="tc-line" data-tc-line="'+esc(item.key)+'"><label class="tc-check"><input type="checkbox" data-tc-select="'+esc(item.key)+'" '+(item.selected?'checked':'')+' aria-label="选择'+esc(item.title)+'"></label>'+image(item)+'<div class="tc-line-copy"><small>'+kindName(item)+' · '+esc(item.provider)+'</small><h3>'+esc(item.title)+'</h3><p>'+esc(item.date+(item.time?' '+item.time:''))+'<br>'+esc(quantityText(item))+'</p><div class="tc-line-bottom"><strong>'+price(item)+'</strong><button type="button" data-tc-edit="'+esc(item.key)+'">修改 <span aria-hidden="true">⌄</span></button><button type="button" data-tc-remove="'+esc(item.key)+'" aria-label="移除'+esc(item.title)+'">移除</button></div>'+(problems.get(item.key)?'<p class="tc-issue">'+esc(problems.get(item.key))+'</p>':'')+'</div></article>';
@@ -105,7 +105,7 @@ window.TravelCart=(()=>{
     const b=e.target.closest('button');if(!b)return;
     if(b.hasAttribute('data-tc-history'))return history(restore);
     if(b.dataset.tcBrowse)return browse(b.dataset.tcBrowse);
-    if(b.dataset.tcSplit){splitPeople=Number(b.dataset.tcSplit);window.RoamindTactile?.tick?.();const top=h.scrollTop;restore();document.getElementById('ltSheetBody').scrollTop=top;return}
+    if(b.dataset.tcSplit){const fresh=read();fresh.defaults.splitPeople=Number(b.dataset.tcSplit);fresh.revision++;if(!write(fresh,h))return;window.RoamindTactile?.tick?.();const top=h.scrollTop;restore();document.getElementById('ltSheetBody').scrollTop=top;return}
     if(b.dataset.tcCombo){edit('service',b.dataset.tcCombo,{back:restore,preferredPeople:activeSplit});return}
     if(b.dataset.tcEdit){const item=read().items.find(i=>i.key===b.dataset.tcEdit);if(item)edit(item.kind,item.productId,{back:restore});return}
     if(b.dataset.tcRemove){const fresh=read(),at=fresh.items.findIndex(i=>i.key===b.dataset.tcRemove);if(at<0)return;const before=fresh.items.splice(at,1)[0];fresh.revision++;if(write(fresh,h)){removed=before;restore()}return}
@@ -122,7 +122,7 @@ window.TravelCart=(()=>{
     const fresh=read(),skipped=[];let changed=0;
     for(let i=0;i<fresh.items.length;i++){const item=fresh.items[i];if(!item.selected)continue;const p=source(item.kind,item.productId);try{if(!p)throw Error('项目已下架');let departureId=item.departureId;if(p.kind==='tour'&&date&&date!==item.date){const matches=p.dates.filter(d=>d.date===date);if(matches.length!==1)throw Error(matches.length?'当天有多个班期，请单独选择':'当天没有可选班期');departureId=matches[0].cartId}fresh.items[i]=itemFrom(p,{...item,departureId,people,date:date||item.date});changed++}catch(error){skipped.push(item.title+'：'+error.message)}}
     if(!changed){feedback(h,skipped.length?skipped.join('；'):'请先选择要一起设置的项目。');return}
-    fresh.defaults={date:date||fresh.defaults.date,people};fresh.revision++;
+    fresh.defaults={...fresh.defaults,date:date||fresh.defaults.date,people,splitPeople:people};fresh.revision++;
     if(write(fresh,h)){restore();feedback(document.getElementById('ltSheetBody'),'已更新 '+changed+' 项。'+(skipped.length?'以下保留原安排：'+skipped.join('；'):''),skipped.length?'warning':'success')}
    };
   },{kind:'travel-cart',back});
@@ -164,9 +164,9 @@ window.TravelCart=(()=>{
   },{kind:'travel-cart',back});
  }
  function receipt(order,back){
-  const people=splitPeople||Math.max(1,order.items[0]?.people||2);
+  const people=order.splitPeople||Math.max(1,order.items[0]?.people||2);
   const perCents=Math.round((order.referenceCents||0)/Math.max(1,people));
-  openSheet('棉纸档期报价回执','<section class="tc-receipt tc-cotton-receipt"><header class="tc-receipt-head"><div><small>ROAMIND · COTTON QUOTE RECEIPT</small><h2>游心档期与报价回执</h2></div><span class="tc-receipt-seal">游心核验</span></header><p class="tc-receipt-sub">已将 '+order.items.length+' 项行程配装收在同一份报价回执中，待旅行社与行家协同核对档期。</p><dl class="tc-totals"><div><dt>已知项目参考合计</dt><dd>'+money(order.referenceCents)+'</dd></div><div><dt>按 '+people+' 人折算人均</dt><dd>约 '+money(perCents)+' / 人</dd></div>'+(order.unquoted?'<div><dt>待单独报价</dt><dd>'+order.unquoted+' 项</dd></div>':'')+'<div><dt>本次实际扣款</dt><dd>¥0 · 核位前不收款</dd></div></dl><ul class="tc-receipt-items">'+order.items.map(i=>'<li><span>'+esc(i.title)+'</span><small>'+esc(i.date)+' · '+esc(quantityText(i))+(i.departureLabel?' · '+esc(i.departureLabel):'')+'</small><b>'+price(i)+'</b></li>').join('')+'</ul><p class="tc-note">本回执为本机档期报价单，确认前不会扣款或锁定真实名额。</p><button type="button" class="tc-receipt-png" data-tc-png>保存棉纸报价图（发微信群给同行人）</button><button type="button" class="tc-primary" data-tc-done>回到行程配装袋</button><small class="tc-receipt-id">回执编号 · '+esc(order.id)+'</small></section>',h=>{
+  openSheet('棉纸档期报价回执','<section class="tc-receipt tc-cotton-receipt"><header class="tc-receipt-head"><div><small>ROAMIND · COTTON QUOTE RECEIPT</small><h2>游心档期与报价回执</h2></div><span class="tc-receipt-seal">'+RoamindUI.sign('quote',16)+'游心核验</span></header><p class="tc-receipt-sub">已将 '+order.items.length+' 项行程配装收在同一份报价回执中，待旅行社与行家协同核对档期。</p><dl class="tc-totals"><div><dt>已知项目参考合计</dt><dd>'+money(order.referenceCents)+'</dd></div><div><dt>按 '+people+' 人折算人均</dt><dd>约 '+money(perCents)+' / 人</dd></div>'+(order.unquoted?'<div><dt>待单独报价</dt><dd>'+order.unquoted+' 项</dd></div>':'')+'<div><dt>本次实际扣款</dt><dd>¥0 · 核位前不收款</dd></div></dl><ul class="tc-receipt-items">'+order.items.map(i=>'<li><span>'+esc(i.title)+'</span><small>'+esc(i.date)+' · '+esc(quantityText(i))+(i.departureLabel?' · '+esc(i.departureLabel):'')+'</small><b>'+price(i)+'</b></li>').join('')+'</ul><p class="tc-note">本回执为本机档期报价单，确认前不会扣款或锁定真实名额。</p><button type="button" class="tc-receipt-png" data-tc-png>保存棉纸报价图（发微信群给同行人）</button><button type="button" class="tc-primary" data-tc-done>回到行程配装袋</button><small class="tc-receipt-id">回执编号 · '+esc(order.id)+'</small></section>',h=>{
    h.querySelector('[data-tc-done]').onclick=()=>show();
    h.querySelector('[data-tc-png]').onclick=async e=>{
     const b=e.currentTarget;if(b.disabled)return;b.disabled=true;
@@ -174,7 +174,7 @@ window.TravelCart=(()=>{
      window.RoamindTactile?.stamp?.();
      const sig=window.RoamindAccount?.partnerSignature?.('');
      await window.RoamindShare?.exportQuotePNG?.({
-      title:order.items.length===1?order.items[0].title:('滇西 '+order.items.length+' 项行程配装报价'),
+      title:order.items.length===1?order.items[0].title:('同行 '+order.items.length+' 项行程配装报价'),
       subtitle:sig?(sig+' · 游心协同档期回执'):'游心多项目协同档期回执 · 发群一键核人均',
       seal:'游心核验',
       people,
@@ -185,7 +185,7 @@ window.TravelCart=(()=>{
       items:order.items.map(i=>({title:i.title,meta:i.date+' · '+quantityText(i),price:price(i)})),
       note:(sig?('专属顾问：'+sig+'。'):'')+'本单由游心协同合作旅行社与在地行家核对档期，确认前不扣款、不占真实名额。'
      });
-     toast('棉纸报价回执图已保存，发群商量超方便',undefined,'success');
+     toast('棉纸报价图已生成',undefined,'success');
     }catch(err){if(err?.name!=='AbortError')toast(err?.message||'保存失败，请重试',undefined,'warning')}
     finally{if(b.isConnected)b.disabled=false}
    };
