@@ -3,6 +3,7 @@ package cn.roamind.journal;
 import android.Manifest;
 import android.app.Activity;
 import android.content.*;
+import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
@@ -84,7 +85,12 @@ public final class ClientActivity extends Activity {
     }
     private String provisioned(){int id=getResources().getIdentifier("market_service_origin","string",getPackageName());return id==0?"":getString(id);}
     private ClientAuthState.Identity committedIdentity(){String configured=provisioned();return new ClientAuthState.Identity(configured.isEmpty()?prefs.getString("base",""):configured,prefs.getString("session",""),prefs.getString("owner","guest"),prefs.getBoolean("demo_signed",false));}
+    private void setReaderSpread(boolean open){
+        int orientation=open?ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE:ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
+        if(getRequestedOrientation()!=orientation)setRequestedOrientation(orientation);
+    }
     private void mount(){
+        setReaderSpread(false);
         speechEpoch++;if(speechInput!=null)speechInput.reset();
         ready=false;incomingListening=false;epoch++;authState.mount();modelJobs.cancelAll("账号界面已更新，本次请求已停止");profileChangeRequest=null;String target=provisioned();fixed=!target.isEmpty();
         startupHandler.removeCallbacksAndMessages(null);boolean intro=false;firstIntro=false;
@@ -111,7 +117,7 @@ public final class ClientActivity extends Activity {
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);s.setMediaPlaybackRequiresUserGesture(true);s.setGeolocationEnabled(true);
         if(getApplicationInfo()!=null&&(getApplicationInfo().flags&android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE)!=0)WebView.setWebContentsDebuggingEnabled(true);
         web.setWebViewClient(new WebViewClient(){
-            @Override public void onPageStarted(WebView v,String url,android.graphics.Bitmap icon){if(v==web){speechEpoch++;if(speechInput!=null)speechInput.reset();}}
+            @Override public void onPageStarted(WebView v,String url,android.graphics.Bitmap icon){if(v==web){setReaderSpread(false);speechEpoch++;if(speechInput!=null)speechInput.reset();}}
             @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest req){return mountedGeneration!=epoch||!local(req.getUrl(),mountedHost);}
             @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest req){
                 if(mountedGeneration!=epoch||!local(req.getUrl(),mountedHost))return error(403,"Forbidden");try{return asset(req,mountedBase,mountedToken,mountedDemo);}catch(Exception e){return error(404,"Not Found");}
@@ -154,7 +160,7 @@ public final class ClientActivity extends Activity {
     private void failStartup(int gen){
         if(gen!=epoch||isDestroyed())return;
         if(startup.finished()){ready=false;startup.begin(gen,SystemClock.elapsedRealtime(),false);showStartupCover(false);}
-        if(!startup.fail(gen))return;startupHandler.removeCallbacksAndMessages(null);
+        if(!startup.fail(gen))return;setReaderSpread(false);startupHandler.removeCallbacksAndMessages(null);
         if(web!=null)web.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         if(cover!=null)cover.showError();
     }
@@ -225,6 +231,9 @@ public final class ClientActivity extends Activity {
     private final CompanionTransport companion=new CompanionTransport();
     private DeviceCompanion deviceCompanion;
     private final class Bridge {
+        @JavascriptInterface public void readerSpread(boolean open){
+            runOnUiThread(()->{if(generation==epoch&&!isDestroyed())setReaderSpread(open);});
+        }
         @JavascriptInterface public void stopAdvice(){if(generation==epoch)modelJobs.cancelAll("已停止本次请求");}
         final int generation;final String profileHost,profileBase,profileToken,profileOwner,profileJSON;final boolean profileDemo,profileDemoSigned,profilePreview,profileFixed;
         Bridge(int n){generation=n;profileHost=host;profileBase=base;profileToken=token;profileOwner=owner;profileDemo=demo;profileDemoSigned=demoSigned;profilePreview=preview;profileFixed=fixed;

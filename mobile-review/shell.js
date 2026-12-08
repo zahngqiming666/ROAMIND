@@ -342,6 +342,7 @@ function resetSheetBody(){
  paper.replaceWith(fresh);paper=fresh;
 }
 function openSheet(title,html,ready,opts={}){
+ window.ReadingRoom?.exitSpread();
  window.PlacePicker?.close();
  sheetGeneration++;closeGuard=null;
  const first=!panel.open,update=!first&&opts?.update===true,position=update?sheetPosition():null,previous=first?null:panel.getBoundingClientRect();cancelClose();
@@ -401,6 +402,7 @@ function stepBack(){
  if(lt('deckDialog').open){lt('deckDialog').close();return true}
  if(guardEditor(stepBack,'back'))return true;
  if(panel.open){if(typeof options.back==='function'){reversing=true;options.back();reversing=false}else closeSheet();return true}
+ if(window.ReadingRoom?.exitSpread())return true;
  if(bookControl&&(XYBook.back?.()||RefMemory.back(main.querySelector('.bk-host'))))return true;
  if(XYSearch.returnFromBook())return true;
  if(area==='memory'&&tab==='itinerary'){if(trip==='all')switchTo('memory','latest','all');else enterPlan();return true}

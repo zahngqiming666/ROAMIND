@@ -1,6 +1,6 @@
 window.ReadingRoom=(()=>{
  const modes=new Map(),revealJobs=new WeakMap(),snapshotJobs=new WeakMap(),opened=new Set();
- let dispose=null,travel=null,forwarding=false,cancelTurn=null,recorderFacePromise=null;
+ let dispose=null,leaveSpread=null,travel=null,forwarding=false,cancelTurn=null,recorderFacePromise=null;
  function loadRecorderFace(){
   if(recorderFacePromise)return recorderFacePromise;
   const src=(typeof mediaArt!=='undefined'&&mediaArt.recorder)||'';
@@ -233,8 +233,7 @@ window.ReadingRoom=(()=>{
   if(!holder.closest('#ltMain')||!n)return;
   const on=(t,name,f,opts={})=>t.addEventListener(name,f,{...opts,signal:events.signal});
   const rotation=matchMedia('(orientation:landscape) and (max-height:680px), (orientation:landscape) and (pointer:coarse)');
-  const key=()=>book.id+(rotation.matches?'/wide':'/tall');
-  const currentMode=()=>modes.get(key())||'page';
+
   const bookmarkKey='roamind.reading.bookmark.'+book.id;
   const pinKey='roamind.reading.pins.'+book.id;
   let bookmark='';
@@ -243,7 +242,7 @@ window.ReadingRoom=(()=>{
   try{const raw=JSON.parse(localStorage.getItem(pinKey)||'[]');if(Array.isArray(raw))pinnedIds=new Set(raw)}catch{}
   function savePins(){try{localStorage.setItem(pinKey,JSON.stringify([...pinnedIds]))}catch{}}
   const saved=book.pages.findIndex(page=>page.id===bookmark);
-  let mode=currentMode(),current=opened.has(book.id)||saved<0?index:saved,io,indexObserver,monitoring=false,frame,marker,turner=null,paintVersion=0,directory=false,coverTurn=null,coverEpoch=0,warmTimer=0,zen=false,ambientAudio=null,capsuleAudio=null,capsuleActiveIdx=-1;
+  let mode=modes.get(book.id)||'page',current=opened.has(book.id)||saved<0?index:saved,io,indexObserver,monitoring=false,frame,marker,turner=null,paintVersion=0,directory=false,coverTurn=null,coverEpoch=0,warmTimer=0,zen=false,ambientAudio=null,capsuleAudio=null,capsuleActiveIdx=-1;
   const firstVisit=!opened.has(book.id);
   opened.add(book.id);
   const real=i=>Math.max(0,Math.min(n-1,i));
@@ -311,7 +310,7 @@ window.ReadingRoom=(()=>{
   const soundWall=audioEntries.length?'<div class="rr-sound-wall" aria-label="本册有声切片胶囊"><span class="rr-palette-label">♪ 旅途声音切片 · 轻点直听</span><div class="rr-sound-chips">'+audioEntries.map(({i,page,track})=>'<button type="button" class="rr-sound-chip" data-rr-capsule="'+i+'" aria-pressed="false"><i aria-hidden="true"></i><span>第 '+label(i)+' 页 · '+clean(track.title||page.title||'旅途留声')+'</span></button>').join('')+'</div></div>':'';
   room.innerHTML='<header class="rr-head"><button type="button" data-jr="shelf" class="rr-back" aria-label="返回手账书架"><i aria-hidden="true"></i><span>书架</span></button><div class="rr-title"><strong title="'+clean(book.title)+'">'+clean(book.title)+'</strong>'+(book.place?'<small>'+clean(book.place)+'</small>':'')+'</div>'+
    '<button class="rr-share-book" type="button" data-jr="share-book">分享</button><button class="rr-more" type="button" data-rr-menu aria-label="手账选项" aria-expanded="false"><i aria-hidden="true"></i></button>'+
-   '<div class="rr-menu" hidden><button data-rr-spread-toggle>双页摊读</button><button data-rr-zen>静心翻阅</button>'+(ambientTrack?'<button data-rr-ambient>随翻伴音：关闭</button>':'')+'<button data-rr-sound>翻页与按键拟音：'+(soundOn?'开':'关')+'</button><button data-rr-design>游心排版手账</button><button data-rr-itinerary>行程安排</button><button data-jr="cover">编辑封面</button>'+(selectable?'<button data-jr="route">路线手记</button>':'')+'<button data-jr="summary">纪念卡与成书</button><button data-rr-storage>本机资料与备份</button><button data-rr-review>给这屏意见</button><button class="rr-menu-danger" data-jr="delete-book">删除这本手账</button></div></header>'+
+   '<div class="rr-menu" hidden><button type="button" data-rr-spread-toggle>横屏看双页</button><button data-rr-zen>静心翻阅</button>'+(ambientTrack?'<button data-rr-ambient>随翻伴音：关闭</button>':'')+'<button data-rr-sound>翻页与按键拟音：'+(soundOn?'开':'关')+'</button><button data-rr-design>游心排版手账</button><button data-rr-itinerary>行程安排</button><button data-jr="cover">编辑封面</button>'+(selectable?'<button data-jr="route">路线手记</button>':'')+'<button data-jr="summary">纪念卡与成书</button><button data-rr-storage>本机资料与备份</button><button data-rr-review>给这屏意见</button><button class="rr-menu-danger" data-jr="delete-book">删除这本手账</button></div></header>'+
    '<nav class="rr-reading-modes" aria-label="阅读方式"><button type="button" data-rr-mode="page">翻页手账</button><button type="button" data-rr-mode="flat">长卷浏览</button><button type="button" data-rr-directory>全册总览</button></nav><div class="rr-viewport" tabindex="0" aria-label="当前书页，可上下滚动阅读，左右翻页"><button type="button" class="rr-zen-exit" data-rr-zen-exit hidden>退出静心</button><div class="rr-ambient-bar" data-rr-ambient-bar hidden><span>♪ 伴音中 · '+clean(ambientTrack?.title||'旅途原声')+'</span><button type="button" data-rr-ambient>暂停</button></div><div class="rr-pages"><button type="button" class="rr-ribbon-pin" data-rr-pin aria-pressed="false" aria-label="夹上红绸书签" title="夹上红绸书签"><span>'+RoamindUI.sign('bookmark',15)+'</span></button><div class="rr-leaf-host"></div></div><nav class="rr-index" aria-label="本册书页" hidden><h3><span>全册书页总览 · 共 '+n+' 页</span><button type="button" data-rr-directory-close>返回阅读</button></h3>'+statsStrip+soundWall+'<div class="rr-palette-strip" data-rr-palette hidden aria-label="本趟旅程色彩标本"></div><div class="rr-index-grid">'+book.pages.map((p,i)=>'<button type="button" data-rr-jump="'+i+'" data-rr-page-id="'+clean(p.id)+'"><span class="rr-index-thumb"><canvas aria-hidden="true"></canvas><em>'+label(i)+'</em><i class="rr-index-pin" aria-label="已夹红绸书签"'+(pinnedIds.has(p.id)?'':' hidden')+'></i></span><span class="rr-index-meta"><b>'+clean(p.title||'空白书页')+'</b>'+(p.place||p.date?'<small>'+clean([p.place,p.date].filter(Boolean).join(' · '))+'</small>':'<small>手账内页</small>')+'</span></button>').join('')+'</div></nav>'+
    (hasUndo?'<button class="rr-undo" data-jr="undo">撤销刚加入的书页</button>':'')+'</div>'+
    '<footer class="rr-foot"><button class="rr-add" type="button" data-jr="add"><i aria-hidden="true">＋</i>添一页</button><button class="rr-share-trip" type="button" data-rr-itinerary>行程</button><div class="rr-pagekeys"><button aria-label="上一页" data-rr-step="-1">‹</button><output aria-label="页码" aria-live="polite"></output><button aria-label="下一页" data-rr-step="1">›</button></div></footer>';
@@ -336,7 +335,7 @@ window.ReadingRoom=(()=>{
    room.querySelector('[data-rr-step="1"]').setAttribute('aria-disabled',String(end===n-1));
    room.querySelectorAll('[data-rr-jump]').forEach(b=>b.setAttribute('aria-current',String(+b.dataset.rrJump===current)));
    const spBtn=room.querySelector('[data-rr-spread-toggle]');
-   if(spBtn)spBtn.textContent=mode==='spread'?'切换单页翻阅':'双页摊读';
+   if(spBtn)spBtn.textContent=mode==='spread'?'回到单页':'横屏看双页';
    syncRibbon();
   }
   function syncRibbon(){
@@ -495,7 +494,15 @@ window.ReadingRoom=(()=>{
    onCommit:to=>{mark(to);directory=false;paintPages(false,{committing:true});return Promise.all([...leafHost.querySelectorAll('.rr-page')].map(draw));}
   });
   cancelTurn=()=>{turner?.cancel();cancelCover()};
-  function orient(){if(!room.isConnected)return;mode=currentMode();directory=false;snapshotCanvases.clear();paintPages()}
+  function setMode(next){
+   const wasSpread=mode==='spread';
+   mode=next;directory=false;
+   modes.set(book.id,next==='spread'?'page':next);
+   if(wasSpread!==(next==='spread'))window.AndroidClient?.readerSpread?.(next==='spread');
+   snapshotCanvases.clear();paintPages();
+  }
+  leaveSpread=()=>{if(mode!=='spread')return false;setMode('page');return true};
+  function orient(){if(room.isConnected){snapshotCanvases.clear();paintPages()}}
   on(rotation,'change',orient);
   on(scroller,'scroll',()=>{
    if(!monitoring||mode!=='flat'||frame)return;
@@ -514,9 +521,9 @@ window.ReadingRoom=(()=>{
    const b=e.target.closest('button');
    if(b===menuButton){menu.hidden=!menu.hidden;menuButton.setAttribute('aria-expanded',String(!menu.hidden));return}
    if(!b&&!menu.hidden){closeMenu();return}if(b)closeMenu();
-   if(b?.hasAttribute('data-rr-mode')){const m=b.dataset.rrMode;if(m!==mode||directory){mode=m;directory=false;modes.set(key(),mode);snapshotCanvases.clear();paintPages()}return}
-   if(b?.hasAttribute('data-rr-spread-toggle')){mode=mode==='spread'?'page':'spread';directory=false;modes.set(key(),mode);snapshotCanvases.clear();paintPages();return}
-   if(b?.hasAttribute('data-rr-directory')){stop();turner?.cancel();directory=true;room.dataset.directory='true';stage.hidden=true;room.querySelector('.rr-index').hidden=false;room.querySelectorAll('[data-rr-mode]').forEach(x=>x.setAttribute('aria-pressed','false'));room.querySelectorAll('.rr-reading-modes [data-rr-directory]').forEach(x=>x.setAttribute('aria-pressed','true'));scroller.scrollTop=0;return}
+   if(b?.hasAttribute('data-rr-mode')){const m=b.dataset.rrMode;if(m!==mode||directory)setMode(m);return}
+   if(b?.hasAttribute('data-rr-spread-toggle')){setMode(mode==='spread'?'page':'spread');return}
+   if(b?.hasAttribute('data-rr-directory')){if(mode==='spread')setMode('page');stop();turner?.cancel();directory=true;room.dataset.directory='true';stage.hidden=true;room.querySelector('.rr-index').hidden=false;room.querySelectorAll('[data-rr-mode]').forEach(x=>x.setAttribute('aria-pressed','false'));room.querySelectorAll('.rr-reading-modes [data-rr-directory]').forEach(x=>x.setAttribute('aria-pressed','true'));scroller.scrollTop=0;return}
    if(b?.hasAttribute('data-rr-directory-close')){directory=false;paintPages();return}
    if(b?.hasAttribute('data-rr-step')){flip(+b.dataset.rrStep);return}
    if(b?.hasAttribute('data-rr-jump')){mark(+b.dataset.rrJump);directory=false;paintPages();return}
@@ -542,7 +549,7 @@ window.ReadingRoom=(()=>{
   });
   on(scroller,'keydown',e=>{if(e.target!==scroller||!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();flip(e.key==='ArrowRight'?1:-1)});
   const watch=new MutationObserver(()=>{if(!room.isConnected)cleanup()});watch.observe(main,{childList:true,subtree:true});
-  function cleanup(){stop();stopAmbient();stopCapsule();clearTimeout(warmTimer);events.abort();io?.disconnect();indexObserver?.disconnect();watch.disconnect();turner?.destroy();pageImages.clear();readyCanvases.clear();snapshotCanvases.clear();cancelCover();cancelAnimationFrame(frame);cancelAnimationFrame(marker);if(dispose===cleanup){dispose=null;cancelTurn=null}}
+  function cleanup(){stop();stopAmbient();stopCapsule();clearTimeout(warmTimer);events.abort();io?.disconnect();indexObserver?.disconnect();watch.disconnect();turner?.destroy();pageImages.clear();readyCanvases.clear();snapshotCanvases.clear();cancelCover();cancelAnimationFrame(frame);cancelAnimationFrame(marker);if(dispose===cleanup){if(mode==='spread')window.AndroidClient?.readerSpread?.(false);leaveSpread=null;dispose=null;cancelTurn=null}}
   dispose=cleanup;paintPages();
   if(firstVisit&&!travel&&!reduced()){
    const leaf=stage.querySelector('[data-rr-page="'+current+'"]'),lid=document.createElement('canvas');
@@ -566,5 +573,5 @@ window.ReadingRoom=(()=>{
    return Promise.all(visible.map(draw));
   });
  }
- return {mount};
+ return {mount,exitSpread:()=>leaveSpread?.()||false};
 })();

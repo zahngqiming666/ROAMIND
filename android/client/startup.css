@@ -1,4 +1,4 @@
-/* Cinematic dark moonlit-pine opening animation. */
+/* Keep the original sunrise visible between the dark title and caption. */
 html{background:#0f1f18;color-scheme:dark}
 html[data-roamind-boot],html[data-roamind-boot] body{margin:0;min-height:100%}
 html[data-roamind-boot="loading"] body>:not(#roamindLaunch):not(script):not(style),
@@ -6,7 +6,7 @@ html[data-roamind-boot="error"] body>:not(#roamindLaunch):not(script):not(style)
 html[data-roamind-boot] dialog::backdrop{background:transparent}
 
 #roamindLaunch{
- --rl-bg:#0e1d17;--rl-ink:#f5efe2;--rl-sub:#c8d1c4;--rl-rule:#e8b38a;--rl-mist:rgba(210,224,212,.14);
+ --rl-bg:#10211b;--rl-ink:#f5efe2;--rl-sub:#c8d1c4;--rl-rule:#e8b38a;--rl-mist:rgba(245,221,187,.09);
  position:fixed;inset:0;z-index:2147483646;display:grid;overflow:hidden;
  background:var(--rl-bg);color:var(--rl-ink);
  font-family:"Noto Serif CJK SC","Songti SC","STSong",Georgia,serif;
@@ -20,15 +20,13 @@ html[data-roamind-boot] dialog::backdrop{background:transparent}
  -webkit-mask-image:linear-gradient(180deg,transparent 0%,transparent 28%,#000 41%,#000 71%,transparent 83%,transparent 100%);
  mask-image:linear-gradient(180deg,transparent 0%,transparent 28%,#000 41%,#000 71%,transparent 83%,transparent 100%);
  animation:rl-pan 2600ms cubic-bezier(.16,.62,.28,1) both;
- filter:brightness(.52) contrast(1.14) saturate(.64) hue-rotate(112deg);
- opacity:.94;
+ filter:brightness(.94) contrast(1.02) saturate(.9);
 }
 
 #roamindLaunch .rl-vignette{
  position:absolute;inset:0;
  background:
-  linear-gradient(180deg,#0e1d17 0%,rgba(14,29,23,.92) 22%,rgba(14,29,23,.24) 46%,rgba(14,29,23,.18) 64%,rgba(14,29,23,.92) 86%,#0e1d17 100%),
-  radial-gradient(ellipse at 50% 52%,rgba(242,197,159,.14),transparent 62%);
+  linear-gradient(180deg,var(--rl-bg) 0%,rgba(16,33,27,.88) 24%,rgba(16,33,27,.10) 43%,rgba(16,33,27,.04) 60%,rgba(16,33,27,.12) 70%,rgba(16,33,27,.9) 86%,var(--rl-bg) 100%);
 }
 
 #roamindLaunch .rl-mist{

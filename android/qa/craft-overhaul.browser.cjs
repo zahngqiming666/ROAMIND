@@ -17,7 +17,7 @@ const server=http.createServer((req,res)=>{
 function bridge(){
  if(location.protocol==='http:')localStorage.setItem('roamind.theme.v1','light');
  window.__files={};window.__sent=[];
- window.AndroidClient={profile:()=>JSON.stringify({base:'',demo:true,demoSigned:true,signed:false,preview:false,name:'演示旅行者'}),ready(){},stopAdvice(){},
+ window.AndroidClient={profile:()=>JSON.stringify({base:'',demo:true,demoSigned:true,signed:false,preview:false,name:'演示旅行者'}),ready(){},stopAdvice(){},readerSpread(open){window.__readerSpread=open},
   request(id,action,args){
    const a=JSON.parse(args);let result=null;
    if(action==='legacy')result={books:[],moments:[]};
@@ -67,9 +67,9 @@ async function run(browser,size){
  await test('reader',async(p,{click,shot})=>{
   await p.evaluate(()=>enterBook('dianxi'));await p.locator('.rr-room').waitFor();
   await click('[data-rr-step="1"]');await p.waitForTimeout(700);await click('[data-rr-pin]');await shot('06-reader-ribbon');
-  await click('[data-rr-menu]');await click('[data-rr-spread-toggle]');await shot('07-spread');
+  await click('[data-rr-menu]');await click('[data-rr-spread-toggle]');await shot('07-spread');assert.equal(await p.evaluate(()=>window.__readerSpread),true);
   if(width>height)assert.ok(await p.locator('.rr-reading-modes button').evaluateAll(buttons=>buttons.every(b=>b.scrollWidth<=b.clientWidth+1)&&buttons[0].getBoundingClientRect().bottom<=buttons[1].getBoundingClientRect().top));
-  await click('[data-rr-mode=flat]');await shot('08-scroll');await click('[data-rr-directory]');await shot('09-directory');
+  await click('[data-rr-mode=flat]');await shot('08-scroll');assert.equal(await p.evaluate(()=>window.__readerSpread),false);await click('[data-rr-directory]');await shot('09-directory');
  });
  await test('workshop',async(p,{click,shot})=>{
   await p.evaluate(()=>enterBook('dianxi'));await click('[data-rr-edit]');await p.locator('.jr-editor-main').waitFor();await shot('10-workshop');await click('[data-jr-tool=words]');
