@@ -143,6 +143,148 @@ window.RoamindShare=(()=>{
   finally{window.dispatchEvent(new Event('roamind:incoming-ready'))}
  }
  function restoreIncoming(id){const url=window.RoamindVisitor?.takeIncoming(id);if(url)return receive(url);toast('原分享已过期，请重新打开朋友发来的内容。尚未保存任何行程。',undefined,'warning')}
+ function wrapText(ctx,text,maxW,maxLines){
+  const chars=[...String(text||'').trim()],lines=[];let line='';
+  for(const ch of chars){
+   const next=line+ch;
+   if(ctx.measureText(next).width>maxW&&line){lines.push(line);line=ch;if(lines.length>=maxLines-1)break}
+   else line=next;
+  }
+  if(line&&lines.length<maxLines){
+   if(lines.length===maxLines-1&&chars.length>lines.join('').length+line.length)line=line.slice(0,Math.max(1,line.length-1))+'…';
+   lines.push(line);
+  }
+  return lines;
+ }
+ async function renderQuotePNG(spec={}){
+  const items=(spec.items||[]).slice(0,6);
+  const W=960,H=Math.max(1140,820+items.length*106);
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const ctx=cv.getContext('2d');
+  // Deep forest outer mat
+  const mat=ctx.createLinearGradient(0,0,W,H);
+  mat.addColorStop(0,'#1b3228');mat.addColorStop(1,'#102019');
+  ctx.fillStyle=mat;ctx.fillRect(0,0,W,H);
+
+  // Cotton rag paper sheet
+  const m=44,pw=W-m*2,ph=H-m*2;
+  ctx.save();
+  ctx.shadowColor='rgba(4,12,8,0.52)';ctx.shadowBlur=32;ctx.shadowOffsetY=14;
+  const paper=ctx.createLinearGradient(m,m,W-m,H-m);
+  paper.addColorStop(0,'#faf3e4');paper.addColorStop(.55,'#f3ead6');paper.addColorStop(1,'#e9dec5');
+  ctx.fillStyle=paper;
+  ctx.beginPath();ctx.roundRect(m,m,pw,ph,20);ctx.fill();
+  ctx.restore();
+
+  // Subtle laid horizontal cotton fibers
+  ctx.save();ctx.beginPath();ctx.roundRect(m,m,pw,ph,20);ctx.clip();
+  ctx.strokeStyle='rgba(130,108,78,0.065)';ctx.lineWidth=1;
+  for(let y=m+10;y<m+ph;y+=7){ctx.beginPath();ctx.moveTo(m,y);ctx.lineTo(m+pw,y);ctx.stroke()}
+  // Top deep-pine letterhead band
+  const headH=156;
+  const headGrad=ctx.createLinearGradient(m,m,m+pw,m+headH);
+  headGrad.addColorStop(0,'#213a30');headGrad.addColorStop(1,'#162a22');
+  ctx.fillStyle=headGrad;ctx.fillRect(m,m,pw,headH);
+  ctx.fillStyle='#c9a673';ctx.fillRect(m,m+headH-3,pw,3);
+  ctx.restore();
+
+  // Inner editorial double frame
+  ctx.strokeStyle='rgba(154,128,88,0.34)';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.roundRect(m+16,m+headH+16,pw-32,ph-headH-32,12);ctx.stroke();
+
+  // Letterhead copy
+  const lx=m+48;
+  ctx.fillStyle='#e8cb99';ctx.font='600 18px Georgia,"Source Han Serif SC",serif';
+  ctx.fillText('ROAMIND · 游心档期与人均报价单',lx,m+60);
+  ctx.fillStyle='#fdf3de';ctx.font='700 38px "Source Han Serif SC","Songti SC",serif';
+  ctx.fillText(String(spec.title||'游心行程报价单').slice(0,18),lx,m+114);
+
+  // Crimson sculpted stamp seal on top right of cotton body
+  ctx.save();
+  ctx.translate(W-m-164,m+headH+46);ctx.rotate(-0.07);
+  ctx.strokeStyle='#9b3328';ctx.lineWidth=3;ctx.strokeRect(0,0,118,48);
+  ctx.strokeStyle='rgba(155,51,40,0.45)';ctx.lineWidth=1;ctx.strokeRect(4,4,110,40);
+  ctx.fillStyle='#9b3328';ctx.font='700 22px "Source Han Serif SC","Songti SC",serif';
+  ctx.textAlign='center';ctx.fillText(spec.seal||'游心核验',59,32);
+  ctx.restore();
+
+  // Subtitle & metadata
+  let y=m+headH+66;
+  ctx.fillStyle='#7c6241';ctx.font='600 21px "Source Han Serif SC","Songti SC",serif';
+  ctx.fillText(String(spec.subtitle||'同游参考清单 · 核位前不扣款').slice(0,28),lx,y);
+  y+=46;
+
+  // Per-person hero split box (the WeChat group decision driver!)
+  const boxH=194,bx=lx,bw=pw-96;
+  ctx.fillStyle='rgba(33,57,47,0.08)';
+  ctx.beginPath();ctx.roundRect(bx,y,bw,boxH,14);ctx.fill();
+  ctx.strokeStyle='rgba(146,120,82,0.46)';ctx.lineWidth=1.5;
+  ctx.setLineDash([7,6]);ctx.beginPath();ctx.roundRect(bx,y,bw,boxH,14);ctx.stroke();ctx.setLineDash([]);
+
+  ctx.fillStyle='#5c5543';ctx.font='600 20px "Source Han Serif SC","Songti SC",serif';
+  ctx.fillText('参考合计',bx+30,y+46);
+  ctx.fillStyle='#8c4527';ctx.font='700 44px Georgia,"Source Han Serif SC",serif';
+  ctx.fillText(String(spec.total||'¥0'),bx+30,y+106);
+
+  // Right side: Per-person pill highlight (kept cleanly above the full-width dateNote!)
+  const pillW=296,pillH=104,px=bx+bw-pillW-24,py=y+22;
+  ctx.fillStyle='#21392f';ctx.beginPath();ctx.roundRect(px,py,pillW,pillH,12);ctx.fill();
+  ctx.fillStyle='#e5c998';ctx.font='600 18px "Source Han Serif SC","Songti SC",serif';
+  ctx.fillText('按 '+Math.max(1,Number(spec.people||2))+' 人折算人均',px+24,py+38);
+  ctx.fillStyle='#fff4db';ctx.font='700 35px Georgia,"Source Han Serif SC",serif';
+  ctx.fillText(String(spec.perPerson||'—'),px+24,py+84);
+
+  // Full-width bottom date/status bar inside box — zero collision with right pill!
+  ctx.strokeStyle='rgba(146,120,82,0.28)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(bx+26,y+144);ctx.lineTo(bx+bw-26,y+144);ctx.stroke();
+  ctx.fillStyle='#4f5d50';ctx.font='500 18px "Source Han Serif SC","Songti SC",serif';
+  ctx.fillText(String(spec.dateNote||'档期以旅行社/行家最终核对为准').slice(0,42),bx+30,y+175);
+
+  y+=boxH+38;
+  // Section divider
+  ctx.fillStyle='#20352b';ctx.font='700 22px "Source Han Serif SC","Songti SC",serif';
+  ctx.fillText('清单明细（共 '+items.length+' 项）',lx,y);
+  y+=20;
+  ctx.strokeStyle='rgba(146,120,82,0.4)';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(lx,y);ctx.lineTo(W-m-48,y);ctx.stroke();
+  y+=16;
+
+  for(const item of items){
+   ctx.fillStyle='#1f342b';ctx.font='600 24px "Source Han Serif SC","Songti SC",serif';
+   ctx.fillText(String(item.title||'旅行项目').slice(0,24),lx,y+32);
+   ctx.fillStyle='#685d49';ctx.font='500 19px "Source Han Serif SC","Songti SC",serif';
+   ctx.fillText(String(item.meta||'').slice(0,34),lx,y+66);
+   ctx.save();ctx.textAlign='right';ctx.fillStyle='#8c4527';ctx.font='700 25px Georgia,"Source Han Serif SC",serif';
+   ctx.fillText(String(item.price||'待报价'),W-m-48,y+44);ctx.restore();
+   y+=94;
+   ctx.strokeStyle='rgba(146,120,82,0.22)';ctx.lineWidth=1;
+   ctx.beginPath();ctx.moveTo(lx,y);ctx.lineTo(W-m-48,y);ctx.stroke();
+   y+=10;
+  }
+
+  // Contract & assurance notes
+  y=Math.max(y+22,H-m-170);
+  ctx.fillStyle='#4a5343';ctx.font='500 19px "Source Han Serif SC","Songti SC",serif';
+  const noteLines=wrapText(ctx,spec.note||'纯玩无购物 · 费用口径透明 · 本单为同行参考报价，确认档期前不扣款、不占真实名额。',bw,3);
+  noteLines.forEach((line,i)=>ctx.fillText(line,lx,y+i*31));
+
+  // Bottom brand footer
+  ctx.strokeStyle='rgba(146,120,82,0.34)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(lx,H-m-68);ctx.lineTo(W-m-48,H-m-68);ctx.stroke();
+  ctx.fillStyle='#78684e';ctx.font='600 17px Georgia,"Source Han Serif SC",serif';
+  ctx.fillText('游心 ROAMIND · 旅途手账与精选在地行家',lx,H-m-34);
+  ctx.save();ctx.textAlign='right';
+  ctx.fillText(String(spec.code||new Date().toISOString().slice(0,10)),W-m-48,H-m-34);
+  ctx.restore();
+
+  const blob=await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(Error('棉纸报价图生成失败')),'image/png'));
+  return {blob,dataUrl:cv.toDataURL('image/png')};
+ }
+ async function exportQuotePNG(spec={}){
+  const {blob,dataUrl}=await renderQuotePNG(spec);
+  await exportFiles([{blob,filename:filename('游心棉纸报价单-'+(spec.title||'行程'))+'.png'}],{mode:'share',title:(spec.title||'游心')+' · 棉纸档期报价单'});
+  return {blob,dataUrl};
+ }
  window.addEventListener('roamind:incoming',e=>receive(e.detail.url));
- return {open,receive,presentIncoming,restoreIncoming,exportFiles,filename,poster,planHtml,bookFile};
+ return {open,receive,presentIncoming,restoreIncoming,exportFiles,exportQuotePNG,renderQuotePNG,filename,poster,planHtml,bookFile};
 })();

@@ -243,3 +243,20 @@
 .ct-quote-actions{display:grid;gap:8px;margin-top:2px}
 .ct-quote-actions .ct-primary{width:100%}
 .ct-quote-actions .ct-link{justify-self:center}
+
+/* Craft 4.5 — 路线常搭在地行家组合推荐 & 棉纸报价单保存图片按钮 */
+.ct-pair-experts{margin:0 0 14px;padding:13px 12px 12px;border-radius:14px;border:1px dashed rgba(217,185,129,.42);background:linear-gradient(155deg,rgba(40,64,53,.66),rgba(23,41,34,.82));display:grid;gap:9px}
+.ct-pair-experts>header{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.ct-pair-experts>header small{display:block;font:600 9.5px/1.2 Georgia,serif;letter-spacing:.12em;color:#e5c38c}
+#ltDialog .ct-pair-experts>header h4{margin:2px 0 0;font:700 14.5px/1.3 var(--serif);color:#f7edd9}
+.ct-pair-experts>header>span{flex:none;font:600 11px/1.2 var(--serif);color:#c7d3c4}
+.ct-pair-list{display:grid;gap:7px}
+.ct-pair-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border-radius:10px;border:1px solid rgba(154,129,88,.34);background:#fbf6e9}
+.ct-pair-info{min-width:0;display:grid;gap:2px}
+.ct-pair-info small{font:10.5px/1.3 var(--serif);color:#6e624c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ct-pair-info b{font:600 13.5px/1.35 var(--serif);color:#20342b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ct-pair-info span{font:600 11.5px/1.3 Georgia,var(--serif);color:#8a492a}
+.ct-pair-btns{flex:none;display:flex;gap:5px}
+.ct-pair-btns button{min-height:32px;padding:4px 9px;border-radius:999px;border:1px solid rgba(132,108,72,.4);background:#f3ead7;color:#2c4034;font:600 11.5px/1.1 var(--serif);cursor:pointer}
+.ct-pair-btns button.is-gold{border-color:#264135;background:#21392f;color:#f7e2bc}
+.ct-quote-save-png{width:100%;min-height:44px;border-radius:10px;border:1px solid rgba(33,57,47,.34);background:#fff9eb;color:#20352b;font:600 13.5px/1.3 var(--serif);cursor:pointer;box-shadow:0 2px 6px rgba(24,38,31,.08)}

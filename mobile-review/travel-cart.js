@@ -166,7 +166,29 @@ window.TravelCart=(()=>{
  function receipt(order,back){
   const people=splitPeople||Math.max(1,order.items[0]?.people||2);
   const perCents=Math.round((order.referenceCents||0)/Math.max(1,people));
-  openSheet('棉纸档期报价回执','<section class="tc-receipt tc-cotton-receipt"><header class="tc-receipt-head"><div><small>ROAMIND · COTTON QUOTE RECEIPT</small><h2>游心档期与报价回执</h2></div><span class="tc-receipt-seal">游心核验</span></header><p class="tc-receipt-sub">已将 '+order.items.length+' 项行程配装收在同一份报价回执中，待旅行社与行家协同核对档期。</p><dl class="tc-totals"><div><dt>已知项目参考合计</dt><dd>'+money(order.referenceCents)+'</dd></div><div><dt>按 '+people+' 人折算人均</dt><dd>约 '+money(perCents)+' / 人</dd></div>'+(order.unquoted?'<div><dt>待单独报价</dt><dd>'+order.unquoted+' 项</dd></div>':'')+'<div><dt>本次实际扣款</dt><dd>¥0 · 核位前不收款</dd></div></dl><ul class="tc-receipt-items">'+order.items.map(i=>'<li><span>'+esc(i.title)+'</span><small>'+esc(i.date)+' · '+esc(quantityText(i))+(i.departureLabel?' · '+esc(i.departureLabel):'')+'</small><b>'+price(i)+'</b></li>').join('')+'</ul><p class="tc-note">本回执为本机档期报价单，确认前不会扣款或锁定真实名额。</p><button type="button" class="tc-primary" data-tc-done>回到行程配装袋</button><small class="tc-receipt-id">回执编号 · '+esc(order.id)+'</small></section>',h=>{h.querySelector('[data-tc-done]').onclick=()=>show()},{kind:'travel-cart',back});
+  openSheet('棉纸档期报价回执','<section class="tc-receipt tc-cotton-receipt"><header class="tc-receipt-head"><div><small>ROAMIND · COTTON QUOTE RECEIPT</small><h2>游心档期与报价回执</h2></div><span class="tc-receipt-seal">游心核验</span></header><p class="tc-receipt-sub">已将 '+order.items.length+' 项行程配装收在同一份报价回执中，待旅行社与行家协同核对档期。</p><dl class="tc-totals"><div><dt>已知项目参考合计</dt><dd>'+money(order.referenceCents)+'</dd></div><div><dt>按 '+people+' 人折算人均</dt><dd>约 '+money(perCents)+' / 人</dd></div>'+(order.unquoted?'<div><dt>待单独报价</dt><dd>'+order.unquoted+' 项</dd></div>':'')+'<div><dt>本次实际扣款</dt><dd>¥0 · 核位前不收款</dd></div></dl><ul class="tc-receipt-items">'+order.items.map(i=>'<li><span>'+esc(i.title)+'</span><small>'+esc(i.date)+' · '+esc(quantityText(i))+(i.departureLabel?' · '+esc(i.departureLabel):'')+'</small><b>'+price(i)+'</b></li>').join('')+'</ul><p class="tc-note">本回执为本机档期报价单，确认前不会扣款或锁定真实名额。</p><button type="button" class="tc-receipt-png" data-tc-png>保存棉纸报价图（发微信群给同行人）</button><button type="button" class="tc-primary" data-tc-done>回到行程配装袋</button><small class="tc-receipt-id">回执编号 · '+esc(order.id)+'</small></section>',h=>{
+   h.querySelector('[data-tc-done]').onclick=()=>show();
+   h.querySelector('[data-tc-png]').onclick=async e=>{
+    const b=e.currentTarget;if(b.disabled)return;b.disabled=true;
+    try{
+     window.RoamindTactile?.stamp?.();
+     await window.RoamindShare?.exportQuotePNG?.({
+      title:order.items.length===1?order.items[0].title:('滇西 '+order.items.length+' 项行程配装报价'),
+      subtitle:'游心多项目协同档期回执 · 发群一键核人均',
+      seal:'游心核验',
+      people,
+      total:money(order.referenceCents),
+      perPerson:money(perCents)+' / 人',
+      dateNote:'共 '+order.items.length+' 项安排 · 核位前不收款',
+      code:order.id,
+      items:order.items.map(i=>({title:i.title,meta:i.date+' · '+quantityText(i),price:price(i)})),
+      note:'本单由游心协同合作旅行社与在地行家核对档期，确认前不扣款、不占真实名额。'
+     });
+     toast('棉纸报价回执图已保存，发群商量超方便',undefined,'success');
+    }catch(err){if(err?.name!=='AbortError')toast(err?.message||'保存失败，请重试',undefined,'warning')}
+    finally{if(b.isConnected)b.disabled=false}
+   };
+  },{kind:'travel-cart',back});
  }
  function history(back){
   const orders=read().orders;openSheet('清单记录','<section class="tc-history"><p class="tc-note">本机演示订单，未付款、未预约。正式订单仍在各栏目的订单入口查看。</p>'+(orders.length?orders.map((o,index)=>'<button type="button" data-tc-order="'+index+'"><span><b>'+o.items.length+' 项旅行安排</b><small>'+esc(new Date(o.createdAt).toLocaleString('zh-CN',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}))+' · 演示确认</small></span><strong>'+money(o.referenceCents)+' ›</strong></button>').join(''):'<div class="tc-empty"><h3>这里收好一起确认的安排</h3><p>清单确认后，记录会保存在这里。</p></div>')+'</section>',h=>{h.onclick=e=>{const b=e.target.closest('[data-tc-order]');if(b)receipt(orders[Number(b.dataset.tcOrder)],()=>history(back))}},{kind:'travel-cart',back});

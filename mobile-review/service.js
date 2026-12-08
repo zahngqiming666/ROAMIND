@@ -334,6 +334,24 @@ window.CommerceService=(()=>{
    panel(c,'S21','影像预览',o.title,o.city,gallery(c,o,true),p=>wireGallery(p,c,o,back,selected,true,i=>{selected=i}),()=>back(selected))};
   display();if(initial)requestAnimationFrame(()=>go(initial,false));
  }
+ function expertGreeting(o){
+  const quotes={
+   photo:'“我更喜欢在巷口刚斜下来的自然光里抓拍，不摆拍不催赶，走完刚好能收一整页手账。”',
+   makeup:'“出发前先聊好服装和光线，保留你原本的气质，海风吹起时也依然自然舒服。”',
+   film:'“不用对着镜头表演，把散步、喝茶和湖风声录下来，剪成一段以后会反复看的小短片。”',
+   transfer:'“出站口提前十五分钟等你，行李我来搬，沿途想停下来看云或买杯热茶随时说。”',
+   charter:'“比导航更熟哪段湖岸人少、几点光线最柔和，整天节奏都按你们的体力慢慢来。”',
+   guide:'“不背枯燥的导游词，我带你从老木门、茶马旧道和院落故事里真正读懂这座古镇。”',
+   stay:'“院子安静、被褥晒过高原太阳，傍晚回院里可以一起喝壶热茶聊聊明天的路。”'
+  };
+  const isLake=o.city==='dianxi'||/喜洲|洱海|大理/.test((o.place||'')+(o.title||''));
+  return {
+   label:o.provider+' · 行家原声问候',
+   audio:isLake?'demo-shore':'demo-yunnan-birds',
+   duration:isLake?'0:18':'0:16',
+   quote:quotes[o.type]||'“所有档期与细节都提前沟通清楚，纯在地体验，没有隐形推销。”'
+  };
+ }
  function detail(c,o,back,fromPlace=false,mediaIndex=0,fromProject=false){
   if(o.type==='custom')return startMode(c,o.id==='custom-day'?'day':'full');
   const s=state(c),fav=s.favorites.includes(o.id),plan=s.plans.some(x=>x.offerId===o.id&&(!window.planCatalogTarget||(x.bookId||x.trip)===window.planCatalogTarget));
@@ -342,20 +360,49 @@ window.CommerceService=(()=>{
   const stay=o.type==='stay',transport=o.group==='transport';
   const booking=inquiryOnly(o)?'咨询项目':o.type==='custom'?'免费安排行程':stay?'询房态与报价':transport?'询用车与报价':'询档期与报价';
   const changePlace=fromProject&&new Set(matching(o.type).map(row=>row.city)).size>1?act('change-place','换地点'):'';
+  const greet=expertGreeting(o),voiceSrc=art(c,greet.audio);
+  const cancelBrief=o.cancellationPolicy?String(o.cancellationPolicy).slice(0,22):'出发前 24h 可协商改期';
+  const verifyCard='<section class="svc-verify-card" aria-label="游心行家核验档案"><header><div><small>ROAMIND · VERIFIED LOCAL EXPERT</small><h4>游心行家核验档案</h4></div><span class="svc-verify-seal">实探核验</span></header><div class="svc-verify-grid"><div><small>档期响应</small><b>平均 20 分钟答复</b></div><div><small>费用口径</small><b>明码参考 · 无隐形推销</b></div><div><small>退改说明</small><b>'+esc(cancelBrief)+'</b></div></div></section>';
+  const voiceBar=voiceSrc?'<div class="svc-voice-bar" data-svc-voice><button type="button" class="svc-voice-play" data-svc-voice-btn aria-pressed="false" aria-label="试听行家原声问候"><i aria-hidden="true"></i></button><div class="svc-voice-copy"><div><strong>'+esc(greet.label)+'</strong><span>'+esc(greet.duration)+'</span></div><p>'+esc(greet.quote)+'</p></div><audio preload="none" src="'+esc(voiceSrc)+'"></audio></div>':'';
+  const routes=window.CommerceTours?.baseProducts?.()||[];
+  const pairRoute=routes.find(r=>r.trip===o.city)||routes[0];
+  const pairTourHtml=pairRoute?'<button type="button" class="svc-pair-tour" data-svc-pair-tour="'+esc(pairRoute.id)+'"><div><small>同目的地可搭 · 精选小团路线</small><b>'+esc(pairRoute.title)+' · ¥'+esc(pairRoute.yuan)+'起</b><span>'+esc(pairRoute.supplier?.name||'游心合作旅行社')+' · '+esc(pairRoute.length)+' · 纯玩无购物</span></div><em>看路线 ›</em></button>':'';
   const html='<article class="svc-dossier" data-svc-detail="'+esc(o.type)+'" data-svc-id="'+esc(o.id)+'"><div class="svc-pass">'+gallery(c,o)+'<div class="svc-provider"><span>'+(o.published?'服务方':'示例服务方')+'</span><strong>'+esc(o.provider)+'</strong>'+changePlace+'</div></div>'+
    '<div class="svc-price svc-offer-price"><span><strong>'+esc(price)+'</strong></span>'+act('inquire',booking,'solid')+'</div>'+
    '<div class="svc-detail-spec"><div><small>'+esc(stay?'房型':transport?'用车规格':'服务安排')+'</small><strong>'+esc(o.duration)+'</strong></div><div><small>'+esc(stay?'入住地点':transport?'接送范围':'服务地点')+'</small><strong>'+esc(o.place)+'</strong></div></div>'+
+   verifyCard+voiceBar+
    '<p class="svc-summary">'+esc(o.summary)+'</p><section class="svc-detail-includes"><h3>费用说明</h3>'+facts([['包含',o.includes||(o.published?'由服务方在报价中列明':'')],['另计',o.excludes||(o.published?'另行收费项目需事先核对':'')],['适合人群',o.audience],['退改说明',o.cancellationPolicy]])+'</section>'+
-   '<button type="button" class="tc-add-detail" data-svc-action="cart"><span aria-hidden="true">＋</span> 加入行程配装袋 <small>与路线组合核档期</small></button><div class="svc-actions">'+act('fav',fav?'已收藏':'收藏')+act('plan',plan?'管理行程安排':'加入行程安排')+act('promo-card','3D 名片卡')+act('share','分享服务')+'</div><p class="svc-help">'+esc(supplyRole(o))+(o.published?'。':'。此处为本机示例供给，影像含 AI 场景与分镜示意。')+'档期和最终费用由顾问核对后答复。</p></article>';
-  panel(c,'S02',o.title,o.title,o.city,html,h=>{wireGallery(h,c,o,restore,mediaIndex,false,i=>{mediaIndex=i});h.onclick=e=>{const key=e.target.closest('[data-svc-action]')?.dataset.svcAction;
-   if(key==='change-place')destination(c,o.type,false,false,o.city);
-   if(key==='cart')return window.TravelCart?.addService(o,{back:restore});
-   if(key==='promo-card')return window.RoamindVault?.openForService?.(o,{back:restore});
-   if(key==='inquire')requestForm(c,o,o.id==='custom-day'?'day':o.id==='custom-trip'?'full':fromPlace?'place':'single',restore);
-   if(key==='plan')planForm(c,o,restore);
-   if(key==='share')RoamindShare.open({kind:'service',id:o.id,back:restore});
-   if(key==='fav'&&save(c,d=>{d.favorites=fav?d.favorites.filter(id=>id!==o.id):[o.id,...d.favorites]})){restore();if(c.tab==='mine')c.refresh()}
-  }},back);
+   '<button type="button" class="tc-add-detail" data-svc-action="cart"><span aria-hidden="true">＋</span> 加入行程配装袋 <small>与路线组合核档期</small></button><div class="svc-actions">'+act('fav',fav?'已收藏':'收藏')+act('plan',plan?'管理行程安排':'加入行程安排')+act('promo-card','3D 名片卡')+act('share','分享服务')+'</div>'+pairTourHtml+'<p class="svc-help">'+esc(supplyRole(o))+(o.published?'。':'。此处为本机示例供给，影像含 AI 场景与分镜示意。')+'档期和最终费用由顾问核对后答复。</p></article>';
+  panel(c,'S02',o.title,o.title,o.city,html,h=>{
+   wireGallery(h,c,o,restore,mediaIndex,false,i=>{mediaIndex=i});
+   const vBox=h.querySelector('[data-svc-voice]');
+   if(vBox){
+    const audio=vBox.querySelector('audio'),vBtn=vBox.querySelector('[data-svc-voice-btn]');
+    const syncV=()=>{const on=Boolean(audio&&!audio.paused&&!audio.ended);vBox.classList.toggle('is-playing',on);vBtn?.setAttribute('aria-pressed',String(on));};
+    audio?.addEventListener('play',()=>{document.querySelectorAll('audio,video').forEach(el=>{if(el!==audio&&!el.paused)el.pause()});syncV()});
+    audio?.addEventListener('pause',syncV);
+    audio?.addEventListener('ended',()=>{if(audio)audio.currentTime=0;syncV()});
+    vBtn?.addEventListener('click',()=>{
+     if(!audio)return;
+     if(audio.paused){window.RoamindTactile?.tapePress?.();audio.play().catch(()=>c.toast('轻点再次试听行家问候'));}
+     else{window.RoamindTactile?.tapeRelease?.();audio.pause();}
+    });
+    const obs=new MutationObserver(()=>{if(!h.isConnected){if(audio&&!audio.paused)audio.pause();obs.disconnect()}});
+    if(h.parentElement)obs.observe(h.parentElement,{childList:true});
+   }
+   h.onclick=e=>{
+    const pairTour=e.target.closest('[data-svc-pair-tour]');
+    if(pairTour){window.CommerceTours?.openItem?.(pairTour.dataset.svcPairTour,restore);return}
+    const key=e.target.closest('[data-svc-action]')?.dataset.svcAction;
+    if(key==='change-place')destination(c,o.type,false,false,o.city);
+    if(key==='cart')return window.TravelCart?.addService(o,{back:restore});
+    if(key==='promo-card')return window.RoamindVault?.openForService?.(o,{back:restore});
+    if(key==='inquire')requestForm(c,o,o.id==='custom-day'?'day':o.id==='custom-trip'?'full':fromPlace?'place':'single',restore);
+    if(key==='plan')planForm(c,o,restore);
+    if(key==='share')RoamindShare.open({kind:'service',id:o.id,back:restore});
+    if(key==='fav'&&save(c,d=>{d.favorites=fav?d.favorites.filter(id=>id!==o.id):[o.id,...d.favorites]})){restore();if(c.tab==='mine')c.refresh()}
+   };
+  },back);
  }
  function planForm(c,o,back){
   const s=state(c),preferred=window.planCatalogTarget,prev=s.plans.find(p=>p.offerId===o.id&&(!preferred||(p.bookId||p.trip)===preferred)),trip=preferred||prev?.bookId||prev?.trip||o.city;

@@ -435,6 +435,17 @@ window.CommerceTours=(()=>{
   ctx.fillText(String(index+1).padStart(2,'0')+' / '+String(total).padStart(2,'0'),rx,H-42);
   return cv;
  }
+ function pairedLocalExperts(p){
+  const catalog=window.CommerceService?.catalog?.().filter(o=>o&&o.type!=='custom')||[];
+  if(!catalog.length)return [];
+  const roleOrder=['transfer','photo','guide','charter','experience','stay'];
+  return catalog.slice().sort((a,b)=>{
+   const am=a.city===p.trip?0:1,bm=b.city===p.trip?0:1;
+   if(am!==bm)return am-bm;
+   const ra=roleOrder.indexOf(a.type),rb=roleOrder.indexOf(b.type);
+   return (ra<0?99:ra)-(rb<0?99:rb);
+  }).slice(0,2);
+ }
  function routeBody(c,p,preferredDate){
   const s=p.supplier,slots=departures(p),leading=slots.find(d=>d.date===preferredDate&&seats(p,d)>0)||p.first;
   const published=p.published,meeting=leading?.meetingPoint||'集合安排待旅行社核实',groupSize=minimum(p,leading);
@@ -469,13 +480,16 @@ window.CommerceTours=(()=>{
    '<div class="ct-folio-bar"><button type="button" class="ct-folio-nav" data-folio-dir="-1" disabled>‹ 上一页</button><span class="ct-folio-hint">轻滑纸页 · 预见这趟旅程</span><button type="button" class="ct-folio-nav" data-folio-dir="1">下一页 ›</button></div>'+
    (voiceSrc?'<div class="ct-voice-bar" data-ct-voice><button type="button" class="ct-voice-play" data-voice-toggle aria-pressed="false" aria-label="试听向导原声"><i aria-hidden="true"></i></button><div class="ct-voice-meta"><div class="ct-voice-top"><strong>'+clean(voice.guide)+'</strong><span data-voice-time>'+clean(voice.duration)+'</span></div><p>'+clean(voice.quote)+'</p><div class="ct-voice-waves" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div><audio preload="none" src="'+clean(voiceSrc)+'"></audio></div>':'')+
    '</section>';
+  const experts=pairedLocalExperts(p);
+  const cityNames={dianxi:'大理 · 喜洲',shaxi:'沙溪',snow:'丽江'};
+  const pairShelf=experts.length?'<section class="ct-pair-experts" aria-label="路线常搭在地行家"><header><div><small>PAIR WITH LOCAL EXPERTS</small><h4>这趟路线常顺手搭的在地行家</h4></div><span>可一起核档期</span></header><div class="ct-pair-list">'+experts.map(o=>'<div class="ct-pair-row"><div class="ct-pair-info"><small>'+clean(cityNames[o.city]||o.city||'滇西')+' · '+clean(o.provider)+'</small><b>'+clean(o.title)+'</b><span>'+(o.price?'参考 ¥'+clean(o.price)+'/'+clean(o.unit||'次'):'按项目答复')+'</span></div><div class="ct-pair-btns"><button type="button" data-route-pair-open="'+clean(o.id)+'">看作品</button><button type="button" class="is-gold" data-route-pair-cart="'+clean(o.id)+'">＋ 配装</button></div></div>').join('')+'</div></section>':'';
   return '<div class="ct-journey"><div class="ct-pass">'+TourPosters.detailPoster(c,p,false)+
    '<div class="ct-buyline"><span><small>最近班期</small><strong class="ct-next-date">'+(leading?[shortDate(leading.date),published?'':p.times[0][0]].filter(Boolean).join(' '):'暂无可订班期')+'</strong></span>'+
    '<button type="button" class="ct-primary" data-route-action="book" '+(!leading?'disabled':'')+'>'+icon('calendar')+'<span>'+(unit(p)==='人'?'选班期与人数':'选班期与数量')+'</span></button></div>'+
    '<div class="ct-soft-ctas"><button type="button" class="ct-quote-btn" data-route-action="quote"><strong>免费核档期 · 领棉纸报价单</strong><small>不扣款 · 10 秒生成人均测算</small></button><button type="button" class="ct-promo-btn" data-route-action="promo-card"><strong>3D 推广卡</strong><small>火漆信封导出</small></button></div>'+
    '<button type="button" class="tc-add-detail" data-route-action="cart"><span aria-hidden="true">＋</span> 加入行程配装袋 <small>支持多人分摊与组合确认</small></button><div class="ct-route-actions" aria-label="路线操作"><button type="button" class="ct-link" data-route-action="keep">'+icon('plus')+'<span>加入行程安排</span></button><button type="button" class="ct-link" data-route-action="share">'+icon('up')+'<span>分享这条路线</span></button></div></div>'+
    '<div class="ct-manual"><p class="ct-provider"><b>'+clean(s.name)+' 承办</b><small>第三方旅行社 · '+(published?'已发布':'演示')+'</small></p>'+
-   folioWidget+contractCard+
+   folioWidget+contractCard+pairShelf+
    '<section class="ct-plan"><p>'+clean(p.summary)+'</p><h3>行程安排</h3>'+itinerary+'</section>'+
    (departureNote?'<p class="ct-slotnote">'+clean(departureNote)+'</p>':'')+
    section('行前与活动安排',facts(preparation))+
@@ -491,7 +505,7 @@ window.CommerceTours=(()=>{
    '<label>同行人数（实时算人均）<div class="ct-quote-party" role="group" aria-label="选择同行人数">'+[1,2,3,4,6].map(n=>'<button type="button" data-qp="'+n+'" aria-pressed="'+(n===2)+'">'+n+' 人</button>').join('')+'</div></label>'+
    '<div class="ct-quote-summary"><div><small>参考单价</small><b data-q-unit>¥'+amount(baseUnit)+' / '+unit(p)+'</b></div><div><small data-q-label>2 人合计参考</small><strong data-q-total>¥'+amount(baseUnit*2)+'</strong></div></div>'+
    '<p class="ct-quote-note">履约方：'+clean(p.supplier.name)+' · '+clean(p.supplier.includes||'全程领队与在地讲解')+' · 免费核位，确认前不扣款。</p>'+
-   '<div class="ct-quote-actions"><button type="button" class="ct-primary" data-q-cart>加入配装袋 · 一起核档期</button><button type="button" class="ct-link" data-q-book>直接选班期预订 ›</button></div>'+
+   '<div class="ct-quote-actions"><button type="button" class="ct-primary" data-q-cart>加入配装袋 · 一起核档期</button><button type="button" class="ct-quote-save-png" data-q-png>保存棉纸报价图（发微信群商量）</button><button type="button" class="ct-link" data-q-book>直接选班期预订 ›</button></div>'+
    '</form></div></section>';
   sheet(c,'T07','棉纸档期报价单',body,h=>{
    const f=h.querySelector('.ct-quote-form');let people=2;
@@ -504,9 +518,31 @@ window.CommerceTours=(()=>{
     h.querySelectorAll('[data-qp]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.qp)===people)));
    }
    f.elements.date.onchange=paint;
-   f.onclick=e=>{
+   f.onclick=async e=>{
     const qp=e.target.closest('[data-qp]');
     if(qp){people=Number(qp.dataset.qp);window.RoamindTactile?.tick?.();paint();return}
+    if(e.target.closest('[data-q-png]')){
+     const btn=e.target.closest('[data-q-png]');if(btn.disabled)return;btn.disabled=true;
+     const u=currentUnit(),total=unit(p)==='车'?u:u*people,per=Math.round(total/Math.max(1,people));
+     const dVal=f.elements.date.value;
+     try{
+      window.RoamindTactile?.stamp?.();
+      await window.RoamindShare?.exportQuotePNG?.({
+       title:p.title,
+       subtitle:p.supplier.name+' · '+(p.length||'精选线')+' · 纯玩小团',
+       seal:'游心报价',
+       people,
+       total:'¥'+amount(total),
+       perPerson:'¥'+amount(per)+' / 人',
+       dateNote:'意向班期：'+(dVal?dateRange(dVal,p.days?.length):'待旅行社核实'),
+       items:[{title:p.title,meta:(dVal?dateRange(dVal,p.days?.length)+' · ':'')+people+' 人 · '+p.supplier.name,price:'¥'+amount(total)}],
+       note:'包含：'+(p.supplier.includes||'全程领队与在地讲解')+'。纯玩无购物，核位前不扣款。'
+      });
+      c.toast('棉纸报价单图片已生成，可直接发给同行朋友商量',undefined,'success');
+     }catch(err){if(err?.name!=='AbortError')c.toast(err?.message||'生成报价图失败，请重试',undefined,'warning')}
+     finally{if(btn.isConnected)btn.disabled=false}
+     return;
+    }
     if(e.target.closest('[data-q-cart]')){window.RoamindTactile?.sealStamp?.();window.TravelCart?.addTour(p,{back:()=>quickQuote(c,p,back,f.elements.date.value),preferredPeople:people,preferredDate:f.elements.date.value});return}
     if(e.target.closest('[data-q-book]')){checkout(c,p,back,f.elements.date.value);}
    };
@@ -622,6 +658,16 @@ window.CommerceTours=(()=>{
    if(nav)nav.onclick=e=>{const b=e.target.closest('[data-route-step]');if(b)scrollTo(index+Number(b.dataset.routeStep),true)};
    h.firstElementChild.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)&&!e.target.matches('select,textarea,input')){e.preventDefault();scrollTo(index+(e.key==='ArrowLeft'?-1:1),true)}};
    track.onclick=e=>{
+    const pairOpen=e.target.closest('[data-route-pair-open]');
+    const pairCart=e.target.closest('[data-route-pair-cart]');
+    if((pairOpen||pairCart)&&e.target.closest('.ct-route-page')===pages[index]){
+     const p=pageAt(index),date=p.id===initial.id?preferredDate:undefined,oldScroll=h.scrollTop;
+     const restore=()=>{detail(c,product(p.id),back,date);h.scrollTop=oldScroll};
+     if(pairOpen){window.CommerceService?.openItem?.(pairOpen.dataset.routePairOpen,restore);return}
+     const offer=window.CommerceService?.catalog?.().find(x=>x.id===pairCart.dataset.routePairCart);
+     if(offer)window.TravelCart?.addService?.(offer,{back:restore});
+     return;
+    }
     const action=e.target.closest('[data-route-action]');if(!action||action.closest('.ct-route-page')!==pages[index])return;
     const p=pageAt(index),date=p.id===initial.id?preferredDate:undefined,oldScroll=h.scrollTop;
     const restore=()=>{detail(c,product(p.id),back,date);h.scrollTop=oldScroll};
