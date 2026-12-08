@@ -94,7 +94,7 @@ public final class ClientActivity extends Activity {
         speechEpoch++;if(speechInput!=null)speechInput.reset();
         ready=false;incomingListening=false;epoch++;authState.mount();modelJobs.cancelAll("账号界面已更新，本次请求已停止");profileChangeRequest=null;String target=provisioned();fixed=!target.isEmpty();
         startupHandler.removeCallbacksAndMessages(null);boolean intro=false;firstIntro=false;
-        startup.begin(epoch,SystemClock.elapsedRealtime(),intro);showStartupCover(intro);
+        startup.begin(epoch,SystemClock.elapsedRealtime(),intro);showStartupCover();
         android.view.inputmethod.InputMethodManager keyboard=(android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE);if(keyboard!=null)keyboard.hideSoftInputFromWindow(frame.getWindowToken(),0);
         mediaIo.execute(()->{for(String key:new ArrayList<>(momentExports.keySet()))if(!key.equals(pendingMomentKey))discardMomentExport(key);});
         base=target.isEmpty()?prefs.getString("base",""):target;
@@ -109,7 +109,9 @@ public final class ClientActivity extends Activity {
         if(incoming!=null&&!supportedIncoming(incoming))incoming=null;startupIncoming=incoming;
         if(incoming!=null&&newIncomingSource)authState.rememberSource(incoming.toString(),SystemClock.elapsedRealtime());newIncomingSource=false;scheduleAuthExpiry();
         if(web!=null){web.removeJavascriptInterface("AndroidClient");frame.removeView(web);web.destroy();}
-        web=new WebView(this);web.setBackgroundColor(StartupCover.FOREST);frame.addView(web,0,new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT,FrameLayout.LayoutParams.MATCH_PARENT));
+        // The landscape stays underneath the transparent WebView while Chromium starts.
+        // Its first animation frame must be able to paint before the app-ready handshake.
+        web=new WebView(this);web.setBackgroundColor(Color.TRANSPARENT);frame.addView(web,new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT,FrameLayout.LayoutParams.MATCH_PARENT));
         web.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         final int mountedGeneration=epoch;final String mountedHost=host,mountedBase=base,mountedToken=token;final boolean mountedDemo=demo;
         WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);
@@ -143,15 +145,20 @@ public final class ClientActivity extends Activity {
         web.addJavascriptInterface(new Bridge(epoch),"AndroidClient");web.loadUrl("https://"+host+"/");
         armStartupTimeout();
     }
-    private void showStartupCover(boolean intro){
-        StartupCover previous=cover;cover=new StartupCover(this,intro,()->{if(startupIncoming!=null)incoming=startupIncoming;mount();});
+    private void showStartupCover(){
+        StartupCover previous=cover;cover=new StartupCover(this,()->{if(startupIncoming!=null)incoming=startupIncoming;mount();});
         frame.addView(cover,new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT,FrameLayout.LayoutParams.MATCH_PARENT));
         if(previous!=null){previous.dispose();frame.removeView(previous);}
     }
     private void armStartupTimeout(){
         if(startupTimeout!=null)startupHandler.removeCallbacks(startupTimeout);
         if(!foreground||ready||startup.failed()||startup.finished())return;final int gen=epoch;
-        startupTimeout=()->failStartup(gen);startupHandler.postDelayed(startupTimeout,15000);
+        startupTimeout=()->{
+            if(!foreground||isDestroyed()||!startup.markSlow(gen)||cover==null)return;
+            if(web!=null)web.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+            cover.bringToFront();cover.showRecovery(false);
+        };
+        startupHandler.postDelayed(startupTimeout,15000);
     }
     private void scheduleAuthExpiry(){runOnUiThread(()->{
         if(isDestroyed())return;authExpiryHandler.removeCallbacksAndMessages(null);long wait=authState.expiryDelay(SystemClock.elapsedRealtime());
@@ -159,10 +166,10 @@ public final class ClientActivity extends Activity {
     });}
     private void failStartup(int gen){
         if(gen!=epoch||isDestroyed())return;
-        if(startup.finished()){ready=false;startup.begin(gen,SystemClock.elapsedRealtime(),false);showStartupCover(false);}
+        if(startup.finished()){ready=false;startup.begin(gen,SystemClock.elapsedRealtime(),false);showStartupCover();}
         if(!startup.fail(gen))return;setReaderSpread(false);startupHandler.removeCallbacksAndMessages(null);
         if(web!=null)web.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
-        if(cover!=null)cover.showError();
+        if(cover!=null){cover.bringToFront();cover.showRecovery(true);}
     }
     private void paintReady(int gen){
         if(gen!=epoch||web==null||isDestroyed()||!startup.handshake(gen))return;final WebView page=web;
@@ -239,6 +246,16 @@ public final class ClientActivity extends Activity {
         Bridge(int n){generation=n;profileHost=host;profileBase=base;profileToken=token;profileOwner=owner;profileDemo=demo;profileDemoSigned=demoSigned;profilePreview=preview;profileFixed=fixed;
             profileJSON=obj("base",preview?"":base,"name",preview?"":name,"signed",!preview&&!token.isEmpty(),"demo",demo,"demoSigned",!preview&&demoSigned,"preview",preview,"fixed",fixed,"hasIncoming",incoming!=null).toString();}
         @JavascriptInterface public String profile(){return profileJSON;}
+        @JavascriptInterface public void launchScenePainted(){runOnUiThread(()->{
+            final WebView page=web;final StartupCover shown=cover;
+            if(page==null||shown==null||!startup.valid(generation)||isDestroyed())return;
+            page.postVisualStateCallback(generation,new WebView.VisualStateCallback(){
+                @Override public void onComplete(long id){
+                    if(page!=web||shown!=cover||!startup.valid(generation)||isDestroyed())return;
+                    if(shown.showWebScene())page.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+                }
+            });
+        });}
         @JavascriptInterface public void incomingReady(){runOnUiThread(()->{if(generation==epoch&&!isDestroyed()&&startup.valid(generation)){incomingListening=true;dispatchIncoming();}});}
         @JavascriptInterface public void ready(){runOnUiThread(()->paintReady(generation));}
         @JavascriptInterface public void startupFailed(){runOnUiThread(()->failStartup(generation));}
@@ -513,7 +530,7 @@ public final class ClientActivity extends Activity {
     }}
     private void back(){if(speechInput!=null&&speechInput.active()){speechInput.cancelAll("cancelled","已取消本次语音。");return;}if(web==null||!ready){finish();return;}web.evaluateJavascript("!!(window.clientBack&&clientBack())",v->{if(!"true".equals(v))finish();});}
     @Override public void onBackPressed(){back();}
-    @Override protected void onPause(){foreground=false;if(speechInput!=null)speechInput.pause();if(startupTimeout!=null)startupHandler.removeCallbacks(startupTimeout);if(cover!=null)cover.pauseMotion();if(web!=null){web.evaluateJavascript("document.querySelectorAll('video,audio').forEach(m=>m.pause())",null);web.onPause();}super.onPause();}
+    @Override protected void onPause(){foreground=false;if(speechInput!=null)speechInput.pause();if(startupTimeout!=null)startupHandler.removeCallbacks(startupTimeout);if(web!=null){web.evaluateJavascript("document.querySelectorAll('video,audio').forEach(m=>m.pause())",null);web.onPause();}super.onPause();}
     @Override protected void onStop(){if(speechInput!=null)speechInput.cancelAll("background","已离开前台，本次语音已取消。");super.onStop();}
     @Override protected void onResume(){
         super.onResume();foreground=true;
@@ -523,7 +540,7 @@ public final class ClientActivity extends Activity {
             if(web!=null){web.setVisibility(View.INVISIBLE);web.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);web.stopLoading();}
             authState.close();mount();
         }
-        if(web!=null)web.onResume();if(cover!=null)cover.resumeMotion();armStartupTimeout();if(web!=null)revealStartup(epoch,web);
+        if(web!=null)web.onResume();armStartupTimeout();if(web!=null)revealStartup(epoch,web);
     }
     @Override protected void onDestroy(){if(speechInput!=null)speechInput.close();epoch++;authState.close();startup.close();startupHandler.removeCallbacksAndMessages(null);authExpiryHandler.removeCallbacksAndMessages(null);if(cover!=null){cover.dispose();frame.removeView(cover);cover=null;}modelJobs.close();io.shutdownNow();final String keep=isChangingConfigurations()&&pendingMomentExport!=null?pendingMomentKey:null;mediaIo.execute(()->{for(String key:new ArrayList<>(momentExports.keySet()))if(!key.equals(keep))discardMomentExport(key);});mediaIo.shutdown();if(web!=null){frame.removeView(web);web.removeJavascriptInterface("AndroidClient");web.destroy();web=null;}super.onDestroy();}
 }

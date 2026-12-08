@@ -45,8 +45,8 @@ window.JournalStorage = (() => {
       if(p==null)return {};
       if(!record(p)){if(strict)invalid();return {}}
       const out={};
-      for(const [key,values] of [['style',['classic','cassette','reel']],['width',['auto','wide','narrow']]])if(p[key]!=null){
-        if(values.includes(p[key]))out[key]=p[key];else if(strict)invalid();
+      for(const [key,values] of [['style',['classic','deck','cassette','reel']],['width',['auto','wide','narrow']]])if(p[key]!=null){
+        if(values.includes(p[key]))out[key]=key==='style'?RoamindRecorderFace.style(p[key]):p[key];else if(strict)invalid();
       }
       return out;
     };
@@ -90,7 +90,7 @@ window.JournalStorage = (() => {
   function collect(){
     const books=JourneyBooks.list().map(clone),wanted=new Set();
     for(const b of books){
-      for(const p of b.pages)if(p.momentId)wanted.add(p.momentId);
+      for(const p of b.pages){if(p.momentId)wanted.add(p.momentId);if(p.audioMomentId)wanted.add(p.audioMomentId)}
       if(b.shareMomentId)wanted.add(b.shareMomentId);
     }
     const moments=store.moments.filter(m=>wanted.has(m.id)).map(clone);
@@ -233,6 +233,7 @@ window.JournalStorage = (() => {
       const value=clone(original);
       for(const p of value.pages){
         if(renameMoments.has(p.momentId))p.momentId=renameMoments.get(p.momentId);
+        if(renameMoments.has(p.audioMomentId))p.audioMomentId=renameMoments.get(p.audioMomentId);
         if(p.visualFile)p.visualFile=renameFiles.get(p.visualFile);
       }
       if(renameMoments.has(value.shareMomentId))value.shareMomentId=renameMoments.get(value.shareMomentId);

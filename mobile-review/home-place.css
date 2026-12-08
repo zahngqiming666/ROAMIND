@@ -37,9 +37,9 @@
 .pn-tags{flex:1;flex-wrap:wrap;gap:4px 6px;min-width:0}
 .pn-tags span,.rm-margin-caption .pn-tags span{font:11px/1.4 Georgia,var(--serif);color:#d9c39d;letter-spacing:.025em}
 .pn-tags i{height:1px;width:8px;background:#ad9974;flex:none}
-.pn-keep{display:inline-flex;align-items:center;justify-content:flex-end;gap:4px;min-height:44px;min-width:44px;flex:none;padding:1px 0;color:#dfcead;font:12px/1.25 var(--serif);touch-action:manipulation}
+.pn-keep{display:inline-flex;align-items:center;justify-content:flex-end;gap:4px;min-height:48px;min-width:48px;flex:none;padding:1px 0;color:#dfcead;font:12px/1.25 var(--serif);touch-action:manipulation}
 .pn-keep i{display:inline-block;width:10px;height:13px;background:currentColor;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%,0 0,1.5px 1.5px,1.5px 10px,50% 8px,calc(100% - 1.5px) 10px,calc(100% - 1.5px) 1.5px,1.5px 1.5px)}
-.rm-margin-caption .pn-title,.rm-film-note.cine-caption>.pn-title{display:block;min-height:36px;padding:0 0 3px;color:#faf0d9;font:600 clamp(21px,5.4vw,26px)/1.25 var(--serif);letter-spacing:.025em;text-align:left;overflow-wrap:anywhere}
+.rm-margin-caption .pn-title,.rm-film-note.cine-caption>.pn-title{display:block;min-height:48px;min-width:48px;padding:0 0 3px;color:#faf0d9;font:600 clamp(21px,5.4vw,26px)/1.25 var(--serif);letter-spacing:.025em;text-align:left;overflow-wrap:anywhere}
 .rm-margin-caption .pn-writing,.rm-film-note.cine-caption>.pn-writing{font:14px/1.65 var(--serif);color:#d9d9c8;margin:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .pn-keep:focus-visible,.pn-title:focus-visible{outline:2px solid #eacb89;outline-offset:1px}
 @media(orientation:landscape) and (max-height:560px){

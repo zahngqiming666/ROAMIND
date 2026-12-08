@@ -39,30 +39,22 @@ window.RoamindShare=(()=>{
   const isBook=kind==='book',isJourney=kind==='journey',src=isBook?'':photo(value,kind),url=publicLink(kind,value),label=({book:'分享手账',journey:'分享行程',service:'分享在地服务',tour:'分享路线'})[kind]||'分享';
   const pageCount=isBook?(value.pages?.length||0):0;
   const subject=(value.destinations||[]).join(' → ')||value.place||value.summary||'',kindIcon=isBook?'book':isJourney?'route':'compass';
-  const kicker=isBook?'手作线装手账 · 封面 + '+pageCount+' 页手记':isJourney?'旅行行程安排':kind==='service'?'在地行家服务':'精选旅行路线';
+  const summary=[isBook?pageCount+' 页':'',subject].filter(Boolean).join(' · ');
   const thumb=isBook?'<span class="rs-book-thumb"><canvas data-rs-cover aria-label="'+clean(value.title)+'封面缩略图"></canvas></span>':(src?'<img src="'+clean(src)+'" alt="">':'<span class="rs-summary-art">'+icon(kindIcon)+'</span>');
-  const action=(attr,name,text,detail,primary=false)=>'<button type="button" '+attr+(primary?' class="ra-primary"':'')+'>'+icon(name)+'<span>'+text+(detail?'<small>'+detail+'</small>':'')+'</span>'+icon('up')+'</button>';
+  const action=(attr,name,text,primary=false)=>'<button type="button" '+attr+(primary?' class="ra-primary"':'')+'>'+icon(name)+'<span>'+text+'</span></button>';
   let dispose=()=>{};
-  const actions=(isBook?action('data-share-file','book','分享完整手账文件','整册封面、书页与影音 · 朋友浏览器直接翻阅',true):isJourney?action('data-share-file','calendar','分享行程文件','日期、地点与每日时间轴 · 浏览器即可打开',true):'')+
-   (isBook&&typeof Client!=='undefined'&&Client.signed?action('data-share-publish','up','分享在线阅读链接','支持翻页与长卷阅读 · 分享后可随时撤回'):'')+
-   action('data-share-poster','image',isBook?'导出全套手账珍藏卡（共 '+(pageCount+1)+' 张）':isJourney?'分享整套行程珍藏卡':'分享珍藏卡图片',isBook?'含封面与全部书页 · 双细线装裱与朱砂印记':isJourney?'按天自动编排多张笺卡':'包含项目详情与游心印记',!isBook&&!isJourney)+
-   (!isBook?action('data-share-link','message',url?'分享链接':'发送到游心',url?'朋友可在网页查看':'接收方需安装游心 App'):'');
-  const holoBtn=isBook&&pageCount>0?'<button type="button" class="rs-single-save rs-holo-launch" data-open-book-holo>将当前书页制成 3D 珍藏纸卡（横/竖版 · 三种纸材）</button>':'';
-  openSheet(label,'<section class="rs-share"><article class="rs-summary">'+thumb+'<div class="rs-summary-body"><span class="rs-summary-kicker">'+clean(kicker)+'</span><h2>'+clean(value.title)+'</h2>'+(subject?'<p>'+clean(subject)+'</p>':'')+'</div></article>'+(isBook?'<div class="rs-palette" data-rs-palette hidden></div>':'')+'<div class="rs-actions">'+actions+'</div><p class="rs-status" role="status" data-tone="info" aria-live="polite"></p><details class="rs-preview-details" open><summary><span>珍藏卡逐张预览</span><small data-preview-badge>'+(isBook?(pageCount?'共 '+(pageCount+1)+' 张':'封面'):'正在排版')+'</small></summary><div class="rs-preview-nav" data-preview-nav hidden><button type="button" data-preview-step="-1" aria-label="上一张珍藏卡">‹</button><div class="rs-preview-tabs" data-preview-tabs role="tablist" aria-label="选择预览页"></div><button type="button" data-preview-step="1" aria-label="下一张珍藏卡">›</button></div><div data-poster-wrap><figure class="rs-image-preview"><p data-preview-status>正在绘制珍藏卡预览…</p><img data-card-preview hidden alt="即将分享的珍藏卡图片"></figure>'+holoBtn+'<button type="button" class="rs-single-save" data-share-single hidden>'+icon('image')+'<span data-single-label>仅保存当前预览的这一张图片</span></button></div></details><details class="rs-help"><summary>'+icon('shield')+'分享内容与打开方式</summary><p class="rs-note">'+(isBook?'手账文件包含本册封面、已编排书页和页内影音。朋友保存后用任意浏览器打开，即可体验逼真的翻页手账或连续浏览。':isJourney?'包含这趟行程的名称、日期、每日安排和说明，私人片刻和对话不会加入。行程文件保存后可直接用浏览器阅读。':'包含所选项目的信息；档期和费用需向服务方确认。')+'</p><p class="rs-note">文件和图片是分享时的副本，发出后无法远程撤回。</p></details></section>',h=>{
+  const actions=(isBook?action('data-share-file','book','分享手账文件',true):isJourney?action('data-share-file','calendar','分享行程文件',true):'')+
+   (isBook&&typeof Client!=='undefined'&&Client.signed?action('data-share-publish','up','分享阅读链接'):'')+
+   action('data-share-poster','image',isBook?'导出全册图片':isJourney?'导出行程图片':'分享图片',!isBook&&!isJourney)+
+   (!isBook?action('data-share-link','message',url?'分享链接':'发送到游心'):'');
+  const holoBtn=isBook&&pageCount>0?'<button type="button" class="rs-single-save" data-open-book-holo>制作本页纸卡</button>':'';
+  openSheet(label,'<section class="rs-share"><article class="rs-summary">'+thumb+'<div class="rs-summary-body"><h2>'+clean(value.title)+'</h2>'+(summary?'<p>'+clean(summary)+'</p>':'')+'</div></article><div class="rs-actions">'+actions+'</div><p class="rs-status" role="status" data-tone="info" aria-live="polite"></p><details class="rs-preview-details" open><summary><span>图片预览</span><small data-preview-badge>'+(isBook?(pageCount?'共 '+(pageCount+1)+' 张':'封面'):'正在排版')+'</small></summary><div class="rs-preview-nav" data-preview-nav hidden><button type="button" data-preview-step="-1" aria-label="上一张珍藏卡">‹</button><div class="rs-preview-tabs" data-preview-tabs role="tablist" aria-label="选择预览页"></div><button type="button" data-preview-step="1" aria-label="下一张珍藏卡">›</button></div><div data-poster-wrap><figure class="rs-image-preview"><p data-preview-status>正在生成图片…</p><img data-card-preview hidden alt="即将分享的珍藏卡图片"></figure>'+holoBtn+'<button type="button" class="rs-single-save" data-share-single hidden>'+icon('image')+'<span data-single-label>分享此图</span></button></div></details><details class="rs-help"><summary>'+icon('shield')+'分享说明</summary><p class="rs-note">'+(isBook?'HTML 文件含封面、书页和影音，保存后可用浏览器离线翻阅。在线阅读链接可撤回。':isJourney?'行程文件含日期、地点和每日安排，保存后可用浏览器打开。':'档期和费用请向服务方确认。')+'</p><p class="rs-note">已发出的文件和图片无法撤回。</p></details></section>',h=>{
    const section=h.querySelector('.rs-share'),status=section.querySelector('.rs-status'),controller=new AbortController(),urls=[];
    const alive=()=>!controller.signal.aborted&&section.isConnected&&section.closest('dialog')?.open&&!section.closest('dialog').dataset.closing;let busy=false;
    const observer=new MutationObserver(()=>{if(!section.isConnected)dispose()});observer.observe(document.body,{childList:true,subtree:true});
    dispose=()=>{controller.abort();observer.disconnect();for(const u of urls)URL.revokeObjectURL(u);urls.length=0};
    const coverCanvas=section.querySelector('[data-rs-cover]');
    if(coverCanvas&&window.XYBook)XYBook.drawCover(coverCanvas,value,180);
-   if(isBook&&window.XYBook?.palette){
-    XYBook.palette(value).then(colors=>{
-     const pal=section.querySelector('[data-rs-palette]');
-     if(!pal||!alive()||!colors?.length)return;
-     pal.innerHTML='<span>旅程色票</span><div>'+colors.map(hex=>'<i style="background:'+clean(hex)+'" title="'+clean(hex)+'"></i>').join('')+'</div>';
-     pal.hidden=false;
-    }).catch(()=>{});
-   }
    const act=(selector,work)=>{const b=section.querySelector(selector);if(!b)return;b.onclick=async()=>{if(busy||!alive())return;busy=true;section.querySelectorAll('.rs-actions button,.rs-single-save').forEach(x=>x.disabled=true);b.classList.add('ui-busy');b.setAttribute('aria-busy','true');feedback(status,'正在准备分享…','progress');try{await work();if(alive())feedback(status,'已打开系统分享或保存窗口。','pending');}catch(e){if(alive())feedback(status,e.name==='AbortError'?'已取消分享。':e.message,e.name==='AbortError'?'neutral':'error');}finally{busy=false;if(alive()){section.querySelectorAll('.rs-actions button,.rs-single-save').forEach(x=>x.disabled=false);b.classList.remove('ui-busy');b.removeAttribute('aria-busy');}}};};
    const report=text=>{if(alive())feedback(status,text,'progress')};
    act('[data-share-poster]',async()=>{const cards=await RoamindShareCards.render(value,kind,{signal:controller.signal,report});if(alive())await exportFiles(cards.map((blob,i)=>({blob,filename:filename(value.title)+'-'+(i+1)+'.png'})),{title:value.title,text:value.title+(url?'\n'+url:'')});});
@@ -77,7 +69,7 @@ window.RoamindShare=(()=>{
     if(!cardItems.length)return;
     const item=cardItems[activeCard]||cardItems[0];
     if(badge)badge.textContent=item.label+' · 共 '+cardItems.length+' 张';
-    if(singleLabel)singleLabel.textContent='仅分享/保存此张（'+item.label+'）';
+    if(singleLabel)singleLabel.textContent='分享此图';
     if(singleBtn)singleBtn.hidden=cardItems.length<=1;
     nav.hidden=cardItems.length<=1;
     const prev=nav.querySelector('[data-preview-step="-1"]'),next=nav.querySelector('[data-preview-step="1"]');

@@ -28,7 +28,10 @@ window.FolioStandalone=(()=>{
    const item={title:typeof page.title==='string'?page.title:'',image:await data(page.image,'image',signal)};
    if(['classic','heavy','crisp'].includes(paperWeights[index]))item.paperWeight=paperWeights[index];
    if(page.credit)item.credit=String(page.credit);
-   if(page.audio)item.audio=await data(page.audio,'audio',signal);
+   if(page.audio){
+    item.audio=await data(page.audio,'audio',signal);item.audioTitle=String(page.audioTitle||'').slice(0,240);
+    item.recorderStyle=RoamindRecorderFace.style(page.recorderStyle)||'deck';
+   }
    if(page.motion){
     const motion=page.motion,frame=motion.frame;
     if(!frame||![frame.cx,frame.cy,frame.width,frame.height,frame.angle].every(Number.isFinite)||frame.width<=0||frame.height<=0)throw Error('有一页影音的位置资料不完整，请重新整理后导出。');

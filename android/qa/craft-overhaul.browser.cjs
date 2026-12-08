@@ -62,6 +62,12 @@ async function run(browser,size){
   finally{await p.close();if(isolated)await ctx.close()}
  }
  await test('launch',async(p,{shot})=>{await shot('02-moments');assert.equal(await p.locator('#liteDock .rm-sign').count(),3);assert.equal(await p.locator('#ltBrand').evaluate(e=>e.naturalWidth),408);assert.deepEqual(await p.evaluate(()=>[document.documentElement.dataset.uiTheme,localStorage.getItem('roamind.theme.v1'),getComputedStyle(document.documentElement).colorScheme]),['dark',null,'dark'])});
+ if(!chosenCases.size||['page-heights-offline','page-heights-app','reader-hit-targets'].some(name=>chosenCases.has(name))){
+  const heights=require('./journal-page-size.browser.cjs');
+  await test('page-heights-offline',heights.offline,{isolated:true});
+  await test('page-heights-app',heights.app,{isolated:true});
+  await test('reader-hit-targets',heights.hitTargets,{isolated:true});
+ }
  await test('moment',async(p,{click,shot,exported})=>{
   await click('[data-rm-holo]');await shot('03-card-studio');
   const picker=p.locator('[data-hv-cutout]'),thumb=p.locator('[data-hv-cutout-preview]');
@@ -298,6 +304,7 @@ async function run(browser,size){
   assert.equal(distinct,kinds.length+1,'cold reader draws every persisted paper item and the plain page distinctly');
  },{isolated:true});
  await test('itinerary',async(p,{shot})=>{await p.evaluate(()=>enterPlan());await shot('12-trips');await p.evaluate(()=>enterPlan('dianxi'));await shot('13-trip-detail')});
+ await test('itinerary-cards',require('./itinerary-cards.browser.cjs'),{isolated:true});
  await test('service',async(p,{click,shot})=>{
   await click('[data-area=service]');await p.evaluate(()=>CommerceService.openItem(CommerceService.catalog().find(o=>o.type==='guide').id));
   await p.locator('.svc-verify-card').scrollIntoViewIfNeeded();await shot('14-expert');
@@ -343,6 +350,22 @@ await test('future-trip',async(p,{click,shot})=>{
   await shot('26-combination');await click('[data-tc-checkout]');await click('[data-tc-confirm] [type=submit]');assert.match(await p.locator('.tc-receipt').innerText(),/按 4 人/);
   await p.evaluate(()=>TravelCart.open());await click('[data-tc-history]');await click('[data-tc-order]');assert.match(await p.locator('.tc-receipt').innerText(),/按 4 人/);await shot('27-history');
  });
+ await test('action-system',require('./action-system.browser.cjs'),{isolated:true});
+ if(chosenCases.has('startup-recovery'))await test('startup-recovery',require('./startup-recovery.browser.cjs'),{isolated:true});
+ await test('route-image-boundaries',require('./route-image-boundaries.browser.cjs'),{isolated:true});
+ await test('global-controls',require('./global-controls.browser.cjs'),{isolated:true});
+ await test('navigation-focus',async(p)=>{
+  const tabs=p.locator('#ltTabs .rm-sections');
+  for(const name of ['行程','手账','珍藏','片刻']){
+   const tab=tabs.getByRole('button',{name,exact:true});
+   await tab.focus();await tab.press('Enter');
+   await p.waitForFunction(name=>document.activeElement?.closest('.rm-sections')&&document.activeElement.textContent.trim()===name,name);
+  }
+  await p.locator('#liteDock [data-area=service]').click();
+  const guide=p.locator('#ltRail [data-axis=rail][data-key=guide]');await guide.focus();await guide.press('Enter');
+  assert.ok(await guide.evaluate(b=>b===document.activeElement&&b.getAttribute('aria-current')==='true'));
+  const dock=p.locator('#liteDock [data-area]');assert.ok(await dock.evaluateAll(bs=>bs.every(b=>b.getBoundingClientRect().height>=44)));
+ },{isolated:true});
  await test('vault-actions',async(p,{click,shot})=>{
   await p.evaluate(()=>switchTo('memory','latest','all'));
   const tabs=p.locator('#ltTabs .rm-sections');
@@ -367,6 +390,35 @@ await test('future-trip',async(p,{click,shot})=>{
   await click('[data-hv-save]');assert.equal(await p.locator('.hv-status').getAttribute('data-tone'),'success');
   assert.ok(await p.evaluate(()=>RoamindVault.list().some(c=>c.message==='寄一张沿途的纸卡'&&c.stock==='kraft'&&c.orientation==='portrait')));
  });
+
+ await test('recording-player',async(p,{shot,click,dir})=>{
+  await p.evaluate(()=>RoamindRecorder.openSettings({scope:'global'}));
+  const choices=p.locator('[data-rec-style]');assert.deepEqual(await choices.evaluateAll(xs=>xs.map(b=>b.dataset.recStyle)),['classic','deck']);await shot('01-recorder-styles');
+  await click('[data-rec-style="deck"]');await click('[data-rec-save]');await p.evaluate(()=>closeSheet());await p.locator('#ltDialog').waitFor({state:'hidden'});
+  const migrated=await p.evaluate(()=>{const k=RoamindRecorder.key,old=localStorage.getItem(k);localStorage.setItem(k,JSON.stringify({version:1,global:{style:'cassette'},books:{dianxi:{style:'reel'}},moments:{}}));const result=RoamindRecorder.resolve({bookId:'dianxi'}).style;if(old)localStorage.setItem(k,old);else localStorage.removeItem(k);return result;});assert.equal(migrated,'deck');
+  await p.evaluate(()=>enterBook('dianxi'));await click('[data-rr-edit="0"]');await click('[data-jr-tool=material]');
+  const track=p.locator('[data-jr-audio-track]');const id=await track.locator('option').evaluateAll(xs=>xs.find(x=>!['none','inherit'].includes(x.value)).value);await track.selectOption(id);await shot('02-author-sound');await click('[data-jr=savepage]');await click('[data-jr=viewSaved]');await p.locator('#ltDialog').waitFor({state:'hidden'});
+  assert.equal(await p.evaluate(()=>JourneyBooks.get('dianxi').pages[0].audioMomentId),id);
+  const device=p.locator('.rr-room .rec-device:visible').first(),play=device.locator('.rec-play'),slider=device.locator('[data-rec-seek]');
+  await play.click();await p.waitForFunction(()=>[...document.querySelectorAll('.rr-room audio')].some(a=>!a.paused&&a.currentTime>.15));
+  await play.click();const media=device.locator('audio');assert.ok(await media.evaluate(a=>a.paused&&a.currentTime>0));const prior=await media.evaluate(a=>a.currentTime);
+  await slider.fill('500');await p.waitForFunction(()=>[...document.querySelectorAll('.rr-room audio')].some(a=>a.currentTime/a.duration>.45));
+  await play.click();await p.waitForTimeout(220);await play.click();assert.ok(await media.evaluate(a=>a.currentTime)>prior);await shot('03-page-recorder');
+  const html=await p.evaluate(async()=>await (await RoamindShare.bookFile(JourneyBooks.get('dianxi'))).text());const out=path.join(dir,'recorder-book.html');fs.writeFileSync(out,html);
+  await p.context().setOffline(true);await p.goto(require('node:url').pathToFileURL(out).href);await click('[data-wxf-open]');const front=p.locator('.wxf-slide[data-wxf-index="1"]'),key=front.locator('[data-wxf-sound]');await key.click();
+  await p.waitForFunction(()=>[...document.querySelectorAll('.wxf-slide[data-wxf-index="1"] audio')].some(a=>a.currentTime>.1&&!a.paused));await key.click();await p.waitForFunction(()=>document.querySelector('.wxf-slide[data-wxf-index="1"] [data-wxf-sound]').getAttribute('aria-pressed')==='false');
+  const fader=front.locator('[data-rec-seek]');await fader.fill('550');assert.ok(await front.locator('audio').evaluate(a=>a.currentTime/a.duration>.5));await key.click();await shot('04-offline-recorder');await click('[data-wxf-next]');assert.ok(await front.locator('audio').evaluate(a=>a.paused));await p.context().setOffline(false);
+ },{isolated:true});
+ await test('microphone-transport',async(p,{click,shot})=>{
+  await p.context().grantPermissions(['microphone'],{origin:new URL(p.url()).origin});await p.evaluate(()=>record());await click('[data-cs-tool=audio]');await click('[data-cs-mic]');
+  const pause=p.locator('[data-cs-pause]');await pause.waitFor();await p.waitForTimeout(1250);await pause.click();await shot('05-record-paused');
+  await pause.click();await p.waitForTimeout(900);await click('[data-cs-stop]');await p.locator('.cs-compose audio[controls]').first().waitFor();await shot('06-recorded-take');
+  assert.ok(await p.locator('[data-cs-publish]').isEnabled());await click('[data-cs-publish]');
+  await p.waitForFunction(()=>store.moments.some(m=>m.attachments?.some(a=>a.file?.startsWith('pc-media-')&&a.kind==='audio')));
+  const proof=await p.evaluate(async()=>{const m=store.moments.find(m=>m.attachments?.some(a=>a.file?.startsWith('pc-media-')&&a.kind==='audio')),t=m.attachments.find(a=>a.kind==='audio');const u=await fileURL(t.file);const blob=await(await fetch(u)).blob();return {bytes:blob.size,type:blob.type}});
+  assert.ok(proof.bytes>500&&proof.type.startsWith('audio/'));
+ },{isolated:true});
+
  await context.close();
 }
-(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch({executablePath:process.env.ROAMIND_QA_BROWSER,headless:true});try{for(const size of [[390,844],[844,390]])await run(browser,size);for(const name of chosenCases)assert.ok(results.some(r=>r.name===name),'Unknown QA case: '+name)}finally{await browser.close();server.close();fs.writeFileSync(path.join(out,'results.json'),JSON.stringify({results,errors},null,2))}console.log('PAGE_ERRORS:',errors.filter(e=>e[0]==='PAGE_ERROR').length, 'ERRORS:',errors.length);if(results.some(r=>!r.pass)||errors.length)process.exitCode=1})().catch(e=>{console.error(e);server.close();process.exitCode=1});
+(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch({executablePath:process.env.ROAMIND_QA_BROWSER,headless:true,args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});try{for(const size of (process.env.ROAMIND_QA_PHONE320==='1'?[[390,844],[844,390],[320,568]]:[[390,844],[844,390]]))await run(browser,size);for(const name of chosenCases)assert.ok(results.some(r=>r.name===name),'Unknown QA case: '+name)}finally{await browser.close();server.close();fs.writeFileSync(path.join(out,'results.json'),JSON.stringify({results,errors},null,2))}console.log('PAGE_ERRORS:',errors.filter(e=>e[0]==='PAGE_ERROR').length, 'ERRORS:',errors.length);if(results.some(r=>!r.pass)||errors.length)process.exitCode=1})().catch(e=>{console.error(e);server.close();process.exitCode=1});

@@ -22,6 +22,7 @@
   "bg": "bg.webp",
   "grain": "grain.webp",
   "paper": "paper.webp",
+  "recorder-deck": "recorder-deck.webp",
   "recorder": "recorder.webp",
   "sunset": "sunset.webp",
   "street": "street.webp",
@@ -98,5 +99,6 @@
   "demo-erhai-film": "demo-erhai-film.mp4",
   "svc-atelier": "svc-atelier.mp4",
   "demo-shore": "demo-shore.wav",
-  "demo-yunnan-birds": "demo-yunnan-birds.wav"
+  "demo-yunnan-birds": "demo-yunnan-birds.wav",
+  "trip-map": "trip-map.webp"
 }

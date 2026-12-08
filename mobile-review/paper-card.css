@@ -29,6 +29,7 @@
 .paper-postcard .paper-seal,.env-wax.paper-seal{background:var(--paper-seal) center/contain no-repeat;border:0;box-shadow:none;border-radius:0;filter:drop-shadow(0 2px 1px #53321f44);flex:none}
 .paper-postcard .paper-seal{width:35px;height:35px}
 .env-wax.paper-seal{width:70px;height:70px}
+.paper-postcard :is(.hv-play-pill,.play-pill){min-height:48px;min-width:48px}
 .paper-seal>svg{opacity:0}
 .paper-postcard :is(.hv-back-msg,.back-msg){overflow-wrap:anywhere}
 .paper-postcard :is(.hv-text-art,.text-art){background:#f4e9d6;color:#354438}

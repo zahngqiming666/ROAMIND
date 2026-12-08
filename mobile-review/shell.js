@@ -1,4 +1,5 @@
 const main=lt('ltMain'),panel=lt('ltDialog'),review=lt('rvDialog');
+const sheetHistory=[];
 let paper=lt('ltSheetBody');
 const routes={memory:['回忆'],service:['在地行家'],tour:['精选路线']};
 const chosenTabs={memory:'latest',tour:'browse',service:'browse'};
@@ -168,8 +169,13 @@ function switchTo(a,t,g=a===area?trip:'all'){
  const across=area!==a,scopeChange=g!==trip;
  const oldIndex=across?Object.keys(routes).indexOf(area):tabs[area].findIndex(v=>v[0]===tab);
  const newIndex=across?Object.keys(routes).indexOf(a):tabs[a].findIndex(v=>v[0]===t);
+ const focused=document.activeElement;
+ const focusSection=!across&&focused?.closest('#ltTabs .rm-sections');
+ const focusTrip=!across&&focused?.matches('#ltRail [data-trip-key]');
  area=a;tab=t;trip=g;chosenTabs[a]=t;openBook=null;bookView='shelf';
  content();main.scrollTop=positions.get(keyFor())||0;
+ if(focusSection)lt('ltTabs').querySelector('.rm-sections :is([aria-current=true],[aria-pressed=true])')?.focus({preventScroll:true});
+ if(focusTrip)lt('ltRail').querySelector('[data-trip-key][aria-current=true]')?.focus({preventScroll:true});
  moving?.cancel();
  const dest=main.firstElementChild;
  if(!dest)return;
@@ -358,16 +364,27 @@ function openSheet(title,html,ready,opts={}){
  window.ReadingRoom?.exitSpread();
  window.PlacePicker?.close();
  sheetGeneration++;closeGuard=null;
- const first=!panel.open,update=!first&&opts?.update===true,position=update?sheetPosition():null,previous=first?null:panel.getBoundingClientRect();cancelClose();
+ const first=!panel.open,update=!first&&opts?.update===true,position=first?null:sheetPosition(),previous=first?null:panel.getBoundingClientRect();cancelClose();
  surfaceMotions.get(panel)?.cancel();surfaceMotions.get(paper)?.cancel();
  panel.style.minHeight=update?'min('+previous.height+'px,var(--usable-height,100dvh))':'';
  if(first){previousFocus=lastGesture?.element?.isConnected&&clock()-lastGesture.t<500?lastGesture.element:document.activeElement;panel.showModal()}
- const backward=reversing;reversing=false;
+ const heading=lt('ltSheetTitle'),backward=reversing;reversing=false;
+ let returning=null;
+ if(first)sheetHistory.length=0;
+ else if(backward){
+  const at=sheetHistory.map(entry=>entry.title).lastIndexOf(title);
+  if(at>=0)returning=sheetHistory.splice(at)[0].position;
+ }else if(!update&&opts.back&&heading.textContent!==title){
+  sheetHistory.push({title:heading.textContent,position});
+ }
  resetSheetBody();options=opts||{};panelScreen=null;panel.dataset.kind=options.kind||'detail';
- lt('sheetBack').hidden=typeof options.back!=='function';lt('ltSheetTitle').textContent=title;paper.innerHTML=html;paper.scrollTop=0;
- if(first){const heading=lt('ltSheetTitle');heading.tabIndex=-1;heading.focus({preventScroll:true})}
+ lt('sheetBack').hidden=typeof options.back!=='function';heading.textContent=title;paper.innerHTML=html;paper.scrollTop=0;
+ heading.tabIndex=-1;
+ if(!update)heading.focus({preventScroll:true});
  ready?.(paper);window.RefFlows?.decorate?.(paper);if(window.AndroidClient&&typeof Client!=='undefined')Client.prepareForms?.(paper);
- if(update)restoreSheetPosition(position);else enterSurface(panel.dataset.kind,backward,first,previous);
+ if(update)restoreSheetPosition(position);
+ else{if(returning)restoreSheetPosition(returning);enterSurface(panel.dataset.kind,backward,first,previous)}
+ if(!panel.contains(document.activeElement))heading.focus({preventScroll:true});
 }
 function closeSheet(reason='close'){
  if(closeGuard)return closeGuard;

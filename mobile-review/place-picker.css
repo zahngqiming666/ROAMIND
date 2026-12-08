@@ -7,9 +7,9 @@
 #placePicker .pp-head p{color:#66573f;font-size:12px;line-height:1.3;letter-spacing:.04em;margin:0 0 4px}
 #placePicker .pp-head h2{margin:0;font-size:25px;font-weight:600;letter-spacing:.04em;line-height:1.2;color:#263b30}
 #placePicker .pp-head>button{height:44px;width:44px;margin-top:-3px;display:grid;place-items:center;border-radius:50%}
-#placePicker .pp-search{margin:0 18px 11px;min-height:43px;display:flex;gap:8px;align-items:center;background:#fffdf5;border:1px solid #b7b399;border-radius:8px;padding:0 11px;flex:none}
+#placePicker .pp-search{margin:0 18px 11px;min-height:48px;display:flex;gap:8px;align-items:center;background:#fffdf5;border:1px solid #b7b399;border-radius:8px;padding:0 11px;flex:none}
 #placePicker .pp-search svg{width:16px;height:16px;color:#686f57}
-#placePicker .pp-search input{flex:1;min-width:0;width:100%;background:none;border:0;color:#263c30;line-height:1.5;font-size:16px;box-shadow:none;padding:7px 0}
+#placePicker .pp-search input{flex:1;min-width:0;min-height:46px;width:100%;background:none;border:0;color:#263c30;line-height:1.5;font-size:16px;box-shadow:none;padding:7px 0}
 #placePicker .pp-search:focus-within{outline:2px solid #847550;outline-offset:1px}
 #placePicker .pp-search input:focus{outline:0}
 #placePicker .pp-scroll{padding:0 18px 6px;overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#a39f85 transparent}

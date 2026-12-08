@@ -1,0 +1,31 @@
+{
+  "release": "1.14.0",
+  "source": "https://github.com/material-components/material-components-android/tree/1.14.0/lib/java/com/google/android/material",
+  "sourceSha256": {
+    "button/res/values/tokens.xml": "523ff53a7ac6f40cb1fb2ad16ee6c11063f2e31c489b67d3cddc6fd18be1371d",
+    "button/res/values/styles.xml": "b6fb84f1d6838bfc1dadd5468e2dd5da8540e3c0f5135b82794a40aa60c53202",
+    "chip/res/values/tokens.xml": "d49d7e2c78064056e7c3a3892c3b621355e5bd31734d60967057733c9d6c410a",
+    "shape/res/values/tokens.xml": "c3b039c3caf7f30f29e37af60f91c68d496115ff14937e350cd263c398aea94e",
+    "button/res/values/button_group_tokens.xml": "4cfbf46e584b515c56a8ea7f8e08ec524d177c98e005573a6bb9bf0e8bdfd636",
+    "button/res/values/icon_btn_tokens.xml": "cb98dd5052adc1c65a2e7527c36be5333bfd058a4be6de497b06e8d871cf0171",
+    "resources/res/values/tokens.xml": "ecf40ced8796b3c07e86f593f13372e15734ea13287367699e0c9093dbfb615b"
+  },
+  "css": {
+    "sys-minimum-touch-target": "48px",
+    "comp-button-small-inset": "4px",
+    "comp-button-small-space": "16px",
+    "comp-button-xsmall-inset": "8px",
+    "comp-button-xsmall-space": "12px",
+    "sys-shape-small": "8px",
+    "sys-shape-extra-small": "4px",
+    "sys-shape-medium": "12px",
+    "comp-filter-chip-height": "32px",
+    "comp-connected-gap": "2px",
+    "comp-button-leading-icon": "20px",
+    "comp-icon-button-icon": "24px",
+    "sys-state-hover": "0.08",
+    "sys-state-pressed": "0.1",
+    "sys-state-focus": "0.1",
+    "sys-state-disabled": "0.38"
+  }
+}

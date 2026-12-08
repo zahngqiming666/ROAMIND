@@ -9,7 +9,7 @@ window.MomentActions=(()=>{
  const setFeedback=(element,text,tone)=>{if(element){element.textContent=text;element.dataset.tone=tone;element.dataset.error=String(tone==='error')}};
  const deliveryTone=(result,mode)=>mode==='share'?(result?.destination==='download'?'warning':'pending'):['gallery','document'].includes(result?.destination)?'success':'pending';
  const displayName=(value,extension)=>String(value||'游心片刻').replace(/[\u0000-\u001f<>:"/\\|?*]/g,' ').trim().slice(0,70)+'.'+extension;
- const summary=m=>[title(m),m.body&&m.body!==m.title?m.body:'',[m.date,m.place].filter(Boolean).join(' · '),'游心 ROAMIND · 愿每一程都值得被记得。'].filter(Boolean).join('\n\n');
+ const summary=m=>[title(m),m.body&&m.body!==m.title?m.body:'',[m.date,m.place].filter(Boolean).join(' · '),'游心 ROAMIND'].filter(Boolean).join('\n\n');
  function sheet(name,html,ready,back,options={}){openSheet(name,'<section class="ma-room">'+html+'</section>',h=>ready(h.firstElementChild),{kind:'moment-actions',...(back?{back}:{}),...options})}
  function refresh(id){
   const host=document.getElementById('ltMain'),offset=host?.scrollTop||0;content();
@@ -173,8 +173,8 @@ window.MomentActions=(()=>{
    for(const line of metadata){c.fillText(line,92,y);y+=38}
    y+=38;c.fillStyle='#283d31';c.font='400 38px '+family;for(const line of chunk){c.fillText(line,92,y);y+=59}
    const foot=canvas.height-118;c.strokeStyle='#bdc3b7';c.beginPath();c.moveTo(92,foot-44);c.lineTo(988,foot-44);c.stroke();
-   c.fillStyle='#657164';c.font='400 25px '+family;c.fillText('愿每一程都值得被记得。',92,foot);
-   c.textAlign='right';c.fillText(chunks.length>1?(index+1)+' / '+chunks.length:'私人记录 · 自愿分享',988,foot);c.textAlign='left';
+   c.fillStyle='#657164';c.font='400 25px '+family;c.fillText('游心 ROAMIND',92,foot);
+   c.textAlign='right';c.fillText(chunks.length>1?(index+1)+' / '+chunks.length:'',988,foot);c.textAlign='left';
    const blob=await new Promise((resolve,reject)=>canvas.toBlob(v=>v?resolve(v):reject(Error('分享卡生成失败，请重试。')),'image/png'));
    files.push({blob,filename:displayName(title(m)+(chunks.length>1?'_'+(index+1):''),'png')});
   }

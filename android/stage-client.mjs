@@ -2,13 +2,14 @@ import {mkdir, copyFile, readFile, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {generateUIColors} from '../scripts/generate-ui-colors.mjs';
+import {actionStyles, layoutStyles} from '../mobile-review/action-styles.mjs';
 import {folioAssetsScript} from '../mobile-review/folio-assets.mjs';
 
 const source = fileURLToPath(new URL('../mobile-review/', import.meta.url));
 const adapters = fileURLToPath(new URL('client/', import.meta.url));
 const read = async name => (await readFile(path.join(source,name),'utf8')).replace(/\r\n/g,'\n');
 const css = 'foundation/lite ui-affordances foundation/book-art foundation/shell foundation/tasks foundation/compose frame flows xy memory market book service tour navigation cinema capture spread home-place memory-stock page-turn reading-room book-workbench place-picker storage-settings journey-share tour-options safe-frame service-entry folio-receiver book-binding cover-picker ui-colors theme itinerary-view plan-index modern-forms moment-actions account travel-cart share-center holo-vault recorder ai-journey date-time-picker fonts/typography'.split(' ');
-const components = 'ui-affordances tactile-fx foundation/book-art tasks compose trip-demo app memory-stock portrait-note cinema recorder memory field-paint journal-player itinerary-model travel-transfer journal-studio journal-editor book ../miniprogram/utils/assistant-reply ai-journey-model ai-service-suggestions ai-journey moment-actions spread place-picker service tour-catalog tour-options tour market search storage-settings cover-picker page-turn reading-room journey-share folio-receiver folio-standalone itinerary-view plan-index account travel-cart-model travel-cart share-cards share-center holo-vault reminders shell date-time-picker'.split(' ');
+const components = 'ui-affordances tactile-fx foundation/book-art tasks compose trip-demo app memory-stock portrait-note cinema recorder-face recorder memory field-paint journal-player itinerary-model travel-transfer journal-studio journal-editor book ../miniprogram/utils/assistant-reply ai-journey-model ai-service-suggestions ai-journey moment-actions spread place-picker service tour-catalog tour-options tour market search storage-settings cover-picker page-turn reading-room journey-share folio-receiver folio-standalone itinerary-view plan-index account travel-cart-model travel-cart share-cards share-center holo-vault reminders shell date-time-picker'.split(' ');
 
 function replace(text,start,end,value){
   const a=text.indexOf(start),b=text.indexOf(end,a+start.length);
@@ -101,7 +102,7 @@ export async function stageClient(dir){
   for(const face of ['Regular','Bold'])await copyFile(path.join(source,'fonts','SourceHanSansCN-'+face+'.ttf'),path.join(dest,'fonts','SourceHanSansCN-'+face+'.ttf'));
   const sheets=await Promise.all(css.map(name=>read(name+'.css')));
   sheets.push(await readFile(path.join(adapters,'client.css'),'utf8'));
-  sheets.push(await read('ui-feedback.css'));
+  sheets.push(await read('ui-feedback.css'), layoutStyles(), actionStyles());
   await writeFile(path.join(dest,'client.css'),sheets.join('\n'));
   const {persona}=await import('../server/travel-advice.js');
   await writeFile(path.join(dest,'ai-persona.txt'),persona,'utf8');

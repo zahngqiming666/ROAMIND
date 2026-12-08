@@ -1,0 +1,74 @@
+/* Shared compact layout for the Android WebView and the journal's offline shell. */
+:root {
+  --md-sys-color-surface: var(--rc-bg,#10211b);
+  --md-sys-color-surface-container-low: #142820;
+  --md-sys-color-surface-container: var(--rc-surface,#182e26);
+  --md-sys-color-surface-container-high: #213a30;
+  --md-sys-color-surface-container-highest: #2a4438;
+  --md-layout-divider: #40594c;
+  --md-layout-outline: #849b8b;
+  --md-space-1: 4px;
+  --md-space-2: 8px;
+  --md-space-3: 12px;
+  --md-space-4: 16px;
+  --md-space-6: 24px;
+  --md-sys-type-headline-small: 400 24px/32px var(--ui-family,system-ui,sans-serif);
+  --md-sys-type-title-large: 500 22px/28px var(--ui-family,system-ui,sans-serif);
+  --md-sys-type-title-medium: 500 16px/24px var(--ui-family,system-ui,sans-serif);
+  --md-sys-type-body-large: 400 16px/24px var(--ui-family,system-ui,sans-serif);
+  --md-sys-type-body-medium: 400 14px/20px var(--ui-family,system-ui,sans-serif);
+  --md-sys-type-label-medium: 500 12px/16px var(--ui-family,system-ui,sans-serif);
+}
+#ltDialog[open]:not([data-kind=spread]) {
+  border: 0;
+  border-radius: 28px 28px 0 0;
+  background: var(--md-sys-color-surface-container);
+}
+#ltDialog[open]::before {
+  width: 32px; height: 4px; border-radius: 2px;
+  margin: 10px auto 2px; background: var(--md-layout-outline);
+}
+#ltDialog[open][data-kind] > header, #ltDialog[open] > header {
+  box-sizing: border-box; min-width: 0; min-height: 56px;
+  gap: 4px; padding: 0 8px 0 16px;
+  background: var(--md-sys-color-surface-container);
+  border: 0; border-bottom: 1px solid var(--md-layout-divider);
+}
+#ltDialog[open] > header:has(#sheetBack:not([hidden])) { padding-inline-start: 8px; }
+#ltDialog[open] #sheetBack { margin-inline-start: 0; }
+#ltDialog[open] #ltSheetTitle {
+  min-width: 0; margin: 0; padding: 4px 0;
+  font: var(--md-sys-type-title-large); color: var(--rc-ink,#f6efe2);
+  text-wrap: pretty; overflow-wrap: anywhere;
+}
+#ltDialog[open] #ltSheetBody {
+  min-inline-size: 0; max-inline-size: 100%; box-sizing: border-box;
+  overscroll-behavior: contain; scroll-padding-block: 16px;
+}
+#ltDialog[open]:not([data-kind^=journal]):not([data-kind=spread]):not([data-kind^=capture]) #ltSheetBody {
+  background-color: var(--md-sys-color-surface-container);
+}
+#liteApp[data-view="memory-latest"] .rm-feed-tools {
+  gap: 8px; margin: 0 0 12px; color: var(--md-sys-color-on-surface-variant,#d0d9cf);
+  font: var(--md-sys-type-label-medium);
+}
+#liteApp[data-view="memory-latest"] .rm-feed-tools > span { border: 0; padding: 0; }
+#liteApp[data-view="memory-latest"] .rm-feed .rm-entry-bar { gap: 8px; min-width: 0; }
+#liteApp[data-view="memory-latest"] .rm-feed .rm-entry-bar small { font: var(--md-sys-type-label-medium); }
+#ltDialog .ma-room,#ltDialog .ma-form { display: grid; gap: var(--md-space-4); }
+#ltDialog .ma-form label { display:grid; gap:var(--md-space-2); font:var(--md-sys-type-title-medium); }
+#ltDialog .ma-room .ma-hint,#ltDialog .ma-form .ma-hint {
+  color: var(--md-sys-color-on-surface-variant,#d0d9cf); font: var(--md-sys-type-body-medium);
+}
+@media(max-height:480px) {
+  #ltDialog[open] > header,#ltDialog[open][data-kind] > header { min-height: 48px; }
+  #ltDialog[open] #ltSheetTitle { font: var(--md-sys-type-title-medium); }
+  #ltDialog[open]::before { margin-block: 5px 1px; }
+}
+.yx-chat .yx-empty {
+  color:var(--md-sys-color-on-surface-variant,#d0d9cf);
+  font:var(--md-sys-type-body-large); margin:16px 0 8px;
+}
+#roamindDateTimePicker[open] { border:0; border-radius:28px 28px 0 0; }
+#roamindDateTimePicker .rdt-head h2 { font:var(--md-sys-type-title-large); }
+#ltDialog .rm-range-summary { white-space:normal; }

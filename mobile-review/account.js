@@ -41,11 +41,11 @@ window.RoamindAccount=(()=>{
   if(loginDialog.open)return;
   const p=profile(),epoch=++loginEpoch;
   const reason=pending.action==='ai-chat'?'登录后会保留你刚写的话，由你确认再发送。':'登录后会回到刚才的操作，不会自动预约、付款或发送内容。';
-  loginDialog.innerHTML='<section class="ra-signin"><header><span class="ra-brand">游心 <small>ROAMIND</small></span><button type="button" data-login-cancel aria-label="取消登录，继续浏览">'+icon('close')+'</button></header><h1 id="raLoginTitle">把自己的旅程留下来</h1><p class="ra-signin-reason">'+reason+'</p><div class="ra-login-box">'+(p.demo?'<button type="button" class="ra-primary" data-demo-login>用演示账号继续 '+icon('arrow')+'</button><small class="ra-demo-note">演示账号 · 本机保存 · 无需填写手机号</small>':'<button type="button" class="ra-primary" data-account-connect>登录游心账号</button>')+'<details class="ra-login-methods"><summary>其他登录方式</summary><p>微信、手机号、账号密码登录将在正式服务中开放，最终均需验证并绑定手机号。当前演示账号不代表已完成手机号验证。</p><button type="button" data-account-connect>已有服务账号？连接服务</button></details><p role="status" data-tone="info" aria-live="polite"></p><small class="ra-privacy">定位和 AI 读取记忆会单独征求你的同意。<button type="button" data-ra-about>了解数据使用</button></small></div><button type="button" class="ra-browse" data-login-cancel>暂不登录，继续浏览</button></section>';
+  loginDialog.innerHTML='<section class="ra-signin"><header><span class="ra-brand">游心 <small>ROAMIND</small></span><button type="button" data-login-cancel aria-label="取消登录，继续浏览">'+icon('close')+'</button></header><h1 id="raLoginTitle">登录游心</h1><p class="ra-signin-reason">'+reason+'</p><div class="ra-login-box">'+(p.demo?'<button type="button" class="ra-primary" data-demo-login>登录演示账号 '+icon('arrow')+'</button><small class="ra-demo-note">演示账号 · 本机保存 · 无需填写手机号</small>':'<button type="button" class="ra-primary" data-account-connect>登录游心账号</button>')+'<details class="ra-login-methods"><summary>其他登录方式</summary><p>微信、手机号、账号密码登录将在正式服务中开放，最终均需验证并绑定手机号。当前演示账号不代表已完成手机号验证。</p><button type="button" data-account-connect>连接服务账号</button></details><p role="status" data-tone="info" aria-live="polite"></p><small class="ra-privacy">定位和 AI 读取记忆会单独征求你的同意。<button type="button" data-ra-about>了解数据使用</button></small></div><button type="button" class="ra-browse" data-login-cancel>继续浏览</button></section>';
   loginDialog.showModal();
   loginDialog.querySelectorAll('[data-login-cancel]').forEach(b=>b.onclick=cancelLogin);
   loginDialog.querySelector('[data-demo-login]')?.addEventListener('click',async e=>{
-   if(busy)return;busy=true;const b=e.currentTarget,s=loginDialog.querySelector('[role=status]');b.disabled=true;b.setAttribute('aria-busy','true');b.textContent='正在开启你的旅程…';feedback(s,'正在开启你的旅程…','progress');
+   if(busy)return;busy=true;const b=e.currentTarget,s=loginDialog.querySelector('[role=status]');b.disabled=true;b.setAttribute('aria-busy','true');b.textContent='正在登录…';feedback(s,'正在登录…','progress');
    try{const next=normalize(pending)||{v:1,action:'account'};if(native()){await Client.demoLogin(next);if(epoch!==loginEpoch||!loginDialog.open)return;document.documentElement.classList.add('ra-switching');Client.reloadAccount();}else RoamindVisitor.login(next)}catch(err){if(epoch!==loginEpoch||!loginDialog.open)return;feedback(s,err.message,'error');b.disabled=false;b.removeAttribute('aria-busy');b.textContent='重新登录演示账号'}finally{if(epoch===loginEpoch)busy=false}
   });
   loginDialog.querySelectorAll('[data-account-connect]').forEach(b=>b.onclick=()=>{if(native()){const next=normalize(pending);loginEpoch++;loginDialog.close();Client.connectAccount(()=>cancelLogin(),{intent:next,onCancel:cancelLogin});}else feedback(loginDialog.querySelector('[role=status]'),'网页预览使用演示账号；连接正式服务请在 App 中操作。','warning')});
@@ -56,7 +56,7 @@ window.RoamindAccount=(()=>{
   if(intro?.open)return;
   if(!intro){intro=document.createElement('dialog');intro.id='roamindIntro';intro.className='ra-intro';intro.setAttribute('aria-labelledby','raIntroTitle');document.body.append(intro);intro.addEventListener('cancel',e=>{e.preventDefault();dismissIntro()});}
   const cover=typeof mediaArt!=='undefined'?(mediaArt.sunset||mediaArt.shaxi):'';
-  intro.innerHTML='<section class="ra-intro-page"><div class="ra-landscape" aria-hidden="true">'+(cover?'<img data-launch-image src="'+clean(cover)+'" alt="">':'')+'</div><header><span class="ra-brand">游心 <small>ROAMIND</small></span><button type="button" data-intro-login>已有账号 · 登录</button></header><div class="ra-intro-copy"><p class="ra-eyebrow">旅行，也可以慢慢收藏。</p><h1 id="raIntroTitle">留住路上的片刻，<br>也期待下一程。</h1><p class="ra-lead">照片、声音和心事，翻成一本手账。<br>想出发时，再和游心聊聊。</p></div><div class="ra-intro-actions"><div class="ra-intro-features"><span>'+icon('image')+'记录片刻</span><span>'+icon('book')+'翻成手账</span><span>'+icon('spark')+'规划下一程</span></div><button type="button" class="ra-primary" data-intro-browse>先看看示例 '+icon('arrow')+'</button><button type="button" class="ra-intro-record" data-intro-record>开始记录自己的旅程</button><p>公开示例可离线浏览 · 登录后自动保留你的私密记录</p></div></section>';
+  intro.innerHTML='<section class="ra-intro-page"><div class="ra-landscape" aria-hidden="true">'+(cover?'<img data-launch-image src="'+clean(cover)+'" alt="">':'')+'</div><header><span class="ra-brand">游心 <small>ROAMIND</small></span><button type="button" data-intro-login>登录</button></header><div class="ra-intro-copy"><h1 id="raIntroTitle">旅行手账</h1></div><div class="ra-intro-actions"><div class="ra-intro-features"><span>'+icon('image')+'记录片刻</span><span>'+icon('book')+'翻成手账</span><span>'+icon('spark')+'规划下一程</span></div><button type="button" class="ra-primary" data-intro-browse>浏览示例 '+icon('arrow')+'</button><button type="button" class="ra-intro-record" data-intro-record>记录片刻</button><p>公开示例可离线浏览 · 登录后自动保留你的私密记录</p></div></section>';
   intro.querySelectorAll('[data-intro-browse]').forEach(b=>b.onclick=dismissIntro);
   intro.querySelector('[data-intro-record]').onclick=()=>{dismissIntro();login({v:1,action:'record'})};
   intro.querySelector('[data-intro-login]').onclick=()=>login({v:1,action:'account'});intro.showModal();
@@ -66,7 +66,7 @@ window.RoamindAccount=(()=>{
   busy=true;try{pending=null;if(native()){await Client.signOut();document.documentElement.classList.add('ra-switching');Client.reloadAccount()}else RoamindVisitor.logout()}catch(e){toast(e.message,undefined,'error')}finally{busy=false}
  }
  function settings(back){return requireSignedIn(()=>{
-  openSheet('设置','<section class="ra-menu"><p class="ra-section-note">让游心更像你的随身手账</p><button data-ra-recorder><b>录音机样式</b><span>三种风格 · 宽窄版型 · 分别设置</span></button><button data-ra-storage><b>本机资料与备份</b><span>存储空间、完整备份和还原</span></button><button data-ra-ai><b>游心与记忆授权</b><span>查看对话设置、模型连接与授权范围</span></button><button data-ra-account><b>账号与手机号</b><span>'+clean(profile().signed?'已连接服务账号':'演示账号 · 手机号未绑定')+'</span></button><button data-ra-logout><b>退出登录</b><span>保留这台设备上已有的片刻和手账</span></button></section>',h=>{
+  openSheet('设置','<section class="ra-menu"><button data-ra-recorder><b>录音机样式</b><span>'+clean(Object.values(RoamindRecorder.styles).map(style=>style.name).join(' · '))+'</span></button><button data-ra-storage><b>本机资料与备份</b><span>存储空间、完整备份和还原</span></button><button data-ra-ai><b>游心与记忆授权</b><span>查看对话设置、模型连接与授权范围</span></button><button data-ra-account><b>账号与手机号</b><span>'+clean(profile().signed?'已连接服务账号':'演示账号 · 手机号未绑定')+'</span></button><button data-ra-logout><b>退出登录</b><span>保留这台设备上已有的片刻和手账</span></button></section>',h=>{
    decorateMenu(h);h.querySelector('[data-ra-recorder]').onclick=()=>window.RoamindRecorder?.openSettings({back:()=>settings(back)});
    h.querySelector('[data-ra-storage]').onclick=()=>window.JournalStorage?.settings();
    h.querySelector('[data-ra-ai]').onclick=()=>{if(typeof YouXin!=='undefined')YouXin.settings(()=>settings(back));else toast('在 App 中连接游心 AI',undefined,'info')};
@@ -74,13 +74,13 @@ window.RoamindAccount=(()=>{
    h.querySelector('[data-ra-logout]').onclick=signOut;
   },{back});
  },{v:1,action:'settings'});}
- function accountInfo(back){const p=profile();openSheet('我的账号','<section class="ra-account-info"><span class="ra-avatar">游</span><h2>'+clean(p.name||'旅行体验官')+'</h2><p>'+clean(p.signed?'已登录服务账号':'本机演示账号')+'</p><dl><dt>手机号</dt><dd>未在此版本核验绑定</dd><dt>当前模式</dt><dd>'+clean(p.demo?'演示体验':'连接服务')+'</dd></dl><p>正式账号使用微信、手机验证码或密码登录后，都需要完成手机号绑定。本次演示不收集你的手机号，也不会伪造绑定状态。</p>'+(native()?'<button class="ra-primary" data-connect>连接已有服务账号</button>':'')+'</section>',h=>{h.querySelector('[data-connect]')?.addEventListener('click',()=>Client.connectAccount(back))},{back});}
+ function accountInfo(back){const p=profile();openSheet('我的账号','<section class="ra-account-info"><span class="ra-avatar">游</span><h2>'+clean(p.name||'旅行体验官')+'</h2><p>'+clean(p.signed?'已登录服务账号':'本机演示账号')+'</p><dl><dt>手机号</dt><dd>未在此版本核验绑定</dd><dt>当前模式</dt><dd>'+clean(p.demo?'演示体验':'连接服务')+'</dd></dl><p>演示账号无需手机号，资料保存在本机。</p>'+(native()?'<button class="ra-primary" data-connect>连接已有服务账号</button>':'')+'</section>',h=>{h.querySelector('[data-connect]')?.addEventListener('click',()=>Client.connectAccount(back))},{back});}
  function partnerDesk(back){
   if(!authenticated())return requireSignedIn(()=>partnerDesk(back),{v:1,action:'partner-desk'});
   let tab='tours',partySize=4,draft=readPartner();
   const {cityLabel}=RoamindUI;
   function renderDesk(){
-   const p=draft,sig=partnerSignature('未设置（默认使用产品原承接方署名）');
+   const p=draft,sig=partnerSignature('未设置，使用服务方名称');
    const tours=window.CommerceTours?.baseProducts?.()||[];
    const services=(window.CommerceService?.catalog?.()||[]).filter(o=>o&&o.type!=='custom');
    const listHtml=tab==='tours'
@@ -88,11 +88,11 @@ window.RoamindAccount=(()=>{
     :services.map(o=>'<article class="ra-desk-item"><div class="ra-desk-meta"><small>'+clean(cityLabel(o.city))+' · '+clean(o.provider)+'</small><b>'+clean(o.title)+'</b><span>'+(o.price?'参考 ¥'+clean(o.price)+'/'+(o.unit||'次'):'按项目答复')+'</span></div><div class="ra-desk-acts"><button type="button" class="is-wax" data-desk-card-svc="'+clean(o.id)+'">3D 名片卡</button><button type="button" data-desk-png-svc="'+clean(o.id)+'">棉纸报价图</button></div></article>').join('');
    openSheet('合作顾问与旅行社发单台','<section class="ra-partner-desk">'+
     '<form class="ra-partner-form" data-partner-form><header><div><h3>专属顾问署名</h3><p>保存后，将同步到 3D 推广卡与棉纸报价图。</p></div></header>'+
-    '<div class="ra-partner-fields"><label>机构 / 旅行社<input name="agency" maxlength="28" value="'+clean(p.agency)+'" placeholder="如：苍洱慢行旅行社"></label><label>顾问 / 行家名<input name="advisor" maxlength="20" value="'+clean(p.advisor)+'" placeholder="如：顾问小周"></label><label class="is-wide">微信 / 联系口令<input name="contact" maxlength="32" value="'+clean(p.contact)+'" placeholder="如：微信 canger_zhou · 核档期直联"></label></div>'+
+    '<div class="ra-partner-fields"><label>机构 / 旅行社<input name="agency" maxlength="28" value="'+clean(p.agency)+'" placeholder="如：苍洱慢行旅行社"></label><label>顾问 / 行家名<input name="advisor" maxlength="20" value="'+clean(p.advisor)+'" placeholder="如：顾问小周"></label><label class="is-wide">微信 / 联系口令<input name="contact" maxlength="32" value="'+clean(p.contact)+'" placeholder="例如 canger_zhou"></label></div>'+
     '<div class="ra-partner-foot"><small data-partner-sig>当前署名：'+clean(sig)+'</small><button type="submit" class="ra-partner-save">保存署名</button></div><p class="ra-signature-status" role="status" aria-live="polite"></p></form>'+
     '<div class="ra-desk-bar"><div class="ra-desk-tabs" role="tablist"><button type="button" data-desk-tab="tours" aria-selected="'+(tab==='tours')+'">精选路线（'+tours.length+'）</button><button type="button" data-desk-tab="services" aria-selected="'+(tab==='services')+'">在地行家（'+services.length+'）</button></div>'+
     '<div class="ra-desk-party" role="group" aria-label="报价图默认人数"><span>报价人数</span>'+[2,4,6].map(n=>'<button type="button" data-desk-party="'+n+'" aria-pressed="'+(partySize===n)+'">'+n+'人</button>').join('')+'</div></div>'+
-    '<div class="ra-desk-list">'+listHtml+'</div>'+
+    '<div class="ra-desk-list">'+(listHtml||'<p class="ra-desk-empty">暂无可发单项目。</p>')+'</div>'+
     '<p class="ra-desk-status" role="status" data-tone="info" aria-live="polite"></p></section>',h=>{
      const f=h.querySelector('[data-partner-form]'),status=h.querySelector('.ra-desk-status');
      const signatureStatus=f.querySelector('.ra-signature-status');
@@ -102,10 +102,10 @@ window.RoamindAccount=(()=>{
       const saved=savePartner({agency:f.elements.agency.value,advisor:f.elements.advisor.value,contact:f.elements.contact.value});
       if(!saved){feedback(signatureStatus,'署名保存失败，请检查本机空间后重试。','error');return}
       draft=saved;
-      const nextSig=partnerSignature('未设置（默认使用产品原承接方署名）');
+      const nextSig=partnerSignature('未设置，使用服务方名称');
       h.querySelector('[data-partner-sig]').textContent='当前署名：'+nextSig;
       window.RoamindTactile?.stamp?.();
-      feedback(signatureStatus,saved.agency||saved.advisor||saved.contact?'专属署名已保存，导出 3D 火漆推广卡与棉纸报价图将自动带入。':'已清空自定义署名，恢复产品默认机构署名。','success');
+      feedback(signatureStatus,saved.agency||saved.advisor||saved.contact?'署名已保存。':'已恢复服务方署名。','success');
      };
      h.onclick=async e=>{
       const tBtn=e.target.closest('[data-desk-tab]');
@@ -171,7 +171,7 @@ window.RoamindAccount=(()=>{
   const icon=name=>window.RoamindUI?.icon(name,24)||'';
   const quick=(name,symbol,title,detail)=>'<button type="button" class="ra-shortcut ra-shortcut--'+name+'" data-ra-'+name+'><span class="ra-shortcut-icon">'+icon(symbol)+'</span><b>'+title+'</b><span>'+detail+'</span></button>';
   const signed=authenticated();
-  openSheet(signed?'账号与设置':'登录与设置','<section class="ra-menu ra-home"><button type="button" class="ra-profile" data-ra-profile aria-label="'+(signed?'查看我的账号':'登录，保存自己的旅程')+'"><span class="ra-avatar" aria-hidden="true">游</span><span class="ra-profile-copy"><strong>'+clean(signed?p.name||'旅行体验官':'先看看，再出发')+'</strong><span>'+clean(signed?(p.signed?'已登录':'演示账号已登录')+' · 查看账号':'示例浏览 · 登录保存自己的旅程')+'</span></span>'+icon('arrow')+'</button><section class="ra-quick-section" aria-labelledby="raQuickTitle"><h3 id="raQuickTitle">常用</h3><div class="ra-shortcuts">'+quick('diy','route','行程 DIY','功能免费')+quick('ai','spark','游心设置','模型与记忆')+quick('storage','layers','资料备份','保存与恢复')+'</div></section><button type="button" class="ra-partner-entry" data-ra-partner><b>合作顾问与旅行社发单台</b><span>一键出 3D 火漆卡与棉纸报价图 · 自定义署名</span></button><button type="button" data-ra-settings><b>全部设置</b><span>录音机样式、账号与偏好</span></button><button type="button" class="ra-rail-control" data-ra-rail aria-label="'+clean(shown?'收起侧栏':'展开侧栏')+'"><span><b>'+clean(shown?'收起侧栏':'展开侧栏')+'</b><small>时间轴、分类与筛选</small></span><span class="ra-rail-state">'+clean(shown?'已展开':'已收起')+'</span></button></section>',h=>{
+  openSheet(signed?'账号与设置':'登录与设置','<section class="ra-menu ra-home"><button type="button" class="ra-profile" data-ra-profile aria-label="'+(signed?'查看我的账号':'登录，保存自己的旅程')+'"><span class="ra-avatar" aria-hidden="true">游</span><span class="ra-profile-copy"><strong>'+clean(signed?p.name||'旅行体验官':'访客')+'</strong><span>'+clean(signed?(p.signed?'已登录':'演示账号已登录')+' · 查看账号':'示例浏览 · 登录保存自己的旅程')+'</span></span>'+icon('arrow')+'</button><section class="ra-quick-section" aria-labelledby="raQuickTitle"><h3 id="raQuickTitle">常用</h3><div class="ra-shortcuts">'+quick('diy','route','行程 DIY','功能免费')+quick('ai','spark','游心设置','模型与记忆')+quick('storage','layers','资料备份','保存与恢复')+'</div></section><button type="button" class="ra-partner-entry" data-ra-partner><b>合作顾问与旅行社发单台</b><span>顾问署名、推广卡与报价图</span></button><button type="button" data-ra-settings><b>全部设置</b><span>录音机样式、账号与偏好</span></button><button type="button" class="ra-rail-control" data-ra-rail aria-label="'+clean(shown?'收起侧栏':'展开侧栏')+'"><span><b>'+clean(shown?'收起侧栏':'展开侧栏')+'</b><small>时间轴、分类与筛选</small></span><span class="ra-rail-state">'+clean(shown?'已展开':'已收起')+'</span></button></section>',h=>{
    decorateMenu(h);
    h.querySelector('[data-ra-profile]').onclick=()=>signed?accountInfo(open):login({v:1,action:'account'});
    h.querySelector('[data-ra-partner]').onclick=()=>partnerDesk(open);

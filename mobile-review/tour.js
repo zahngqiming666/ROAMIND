@@ -465,47 +465,47 @@ window.CommerceTours=(()=>{
   const groupRule=groupSize>1?groupSize+' 人成团 · '+(leading?.capacity||8)+' 人封顶':'精品小团 · 最多 '+(leading?.capacity||8)+' '+countUnit(p);
   const refundShort=published?(s.cancellationPolicy?'见合同退改细则':'确认前核对退改条款'):('出发前 '+s.policyHours+'h 全额退');
   const contractCard='<section class="ct-contract-card" aria-label="游心棉纸行程契约卡">'+
-   '<header class="ct-contract-head"><div><small>ROAMIND · COTTON CONTRACT</small><h4>游心棉纸行程契约</h4></div><span class="ct-contract-seal">'+RoamindUI.sign('contract',16)+'游心核验</span></header>'+
+   '<header class="ct-contract-head"><div><h4>游心棉纸行程契约</h4></div><span class="ct-contract-seal">'+RoamindUI.sign('contract',16)+'游心核验</span></header>'+
    '<div class="ct-contract-grid">'+
    '<div><small>成团口径</small><b>'+clean(groupRule)+'</b></div>'+
    '<div><small>履约机构</small><b>'+clean(s.name)+'</b></div>'+
-   '<div><small>纯玩保障</small><b>'+(published?'以机构合同明细为准':'无隐形购物 · 费用透明')+'</b></div>'+
-   '<div><small>退改安心</small><b>'+clean(refundShort)+'</b></div>'+
+   '<div><small>购物安排</small><b>'+(published?'以机构合同明细为准':'无购物安排')+'</b></div>'+
+   '<div><small>退改条件</small><b>'+clean(refundShort)+'</b></div>'+
    '</div>'+
    '<p class="ct-contract-foot">含：'+clean((s.includes||'全程带队讲解与行程资料').slice(0,48))+'</p>'+
    '</section>';
   const folioWidget='<section class="ct-folio-box" data-ct-folio aria-label="探路样书预览">'+
-   '<header class="ct-folio-head"><div><small>FIELD FOLIO · 可左滑翻页</small><h3>《探路样书》实拍手账</h3></div><span class="ct-folio-count" data-folio-count>01 / '+String(sampleCount).padStart(2,'0')+'</span></header>'+
+   '<header class="ct-folio-head"><div><h3>探路样书</h3></div><span class="ct-folio-count" data-folio-count>01 / '+String(sampleCount).padStart(2,'0')+'</span></header>'+
    '<div class="ct-folio-stage" data-folio-stage><canvas class="ct-folio-canvas" data-folio-canvas width="720" height="500" aria-label="路线探路样书页面"></canvas></div>'+
-   '<div class="ct-folio-bar"><button type="button" class="ct-folio-nav" data-folio-dir="-1" disabled>‹ 上一页</button><span class="ct-folio-hint">轻滑纸页 · 预见这趟旅程</span><button type="button" class="ct-folio-nav" data-folio-dir="1">下一页 ›</button></div>'+
+   '<div class="ct-folio-bar"><button type="button" class="ct-folio-nav" data-folio-dir="-1" disabled>‹ 上一页</button><span class="ct-folio-hint">左右滑动翻页</span><button type="button" class="ct-folio-nav" data-folio-dir="1">下一页 ›</button></div>'+
    (voiceSrc?'<div class="ct-voice-bar" data-ct-voice><button type="button" class="ct-voice-play" data-voice-toggle aria-pressed="false" aria-label="试听向导原声"><i aria-hidden="true"></i></button><div class="ct-voice-meta"><div class="ct-voice-top"><strong>'+clean(voice.guide)+'</strong><span data-voice-time>'+clean(voice.duration)+'</span></div><p>'+clean(voice.quote)+'</p><div class="ct-voice-waves" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div><audio preload="none" src="'+clean(voiceSrc)+'"></audio></div>':'')+
    '</section>';
   const experts=pairedLocalExperts(p);
   const {cityLabel}=RoamindUI;
-  const pairShelf=experts.length?'<section class="ct-pair-experts" aria-label="路线常搭在地行家"><header><div><small>PAIR WITH LOCAL EXPERTS</small><h4>这趟路线常顺手搭的在地行家</h4></div><span>可一起核档期</span></header><div class="ct-pair-list">'+experts.map(o=>'<div class="ct-pair-row"><div class="ct-pair-info"><small>'+clean(cityLabel(o.city))+' · '+clean(o.provider)+'</small><b>'+clean(o.title)+'</b><span>'+(o.price?'参考 ¥'+clean(o.price)+'/'+clean(o.unit||'次'):'按项目答复')+'</span></div><div class="ct-pair-btns"><button type="button" data-route-pair-open="'+clean(o.id)+'">看作品</button><button type="button" class="is-gold" data-route-pair-cart="'+clean(o.id)+'">＋ 配装</button></div></div>').join('')+'</div></section>':'';
+  const pairShelf=experts.length?'<section class="ct-pair-experts" aria-label="路线常搭在地行家"><header><div><h4>同城行家</h4></div></header><div class="ct-pair-list">'+experts.map(o=>'<div class="ct-pair-row"><div class="ct-pair-info"><small>'+clean(cityLabel(o.city))+' · '+clean(o.provider)+'</small><b>'+clean(o.title)+'</b><span>'+(o.price?'参考 ¥'+clean(o.price)+'/'+clean(o.unit||'次'):'按项目答复')+'</span></div><div class="ct-pair-btns"><button type="button" data-route-pair-open="'+clean(o.id)+'">看作品</button><button type="button" class="is-gold" data-route-pair-cart="'+clean(o.id)+'">加入配装袋</button></div></div>').join('')+'</div></section>':'';
   return '<div class="ct-journey"><div class="ct-pass">'+TourPosters.detailPoster(c,p,false)+
-   '<div class="ct-buyline"><span><small>最近班期</small><strong class="ct-next-date">'+(leading?[shortDate(leading.date),published?'':p.times[0][0]].filter(Boolean).join(' '):'暂无可订班期')+'</strong></span>'+
-   '<button type="button" class="ct-primary" data-route-action="book" '+(!leading?'disabled':'')+'>'+icon('calendar')+'<span>'+(unit(p)==='人'?'选班期与人数':'选班期与数量')+'</span></button></div>'+
-   '<div class="ct-soft-ctas"><button type="button" class="ct-quote-btn" data-route-action="quote"><strong>免费核档期 · 领棉纸报价单</strong><small>不扣款 · 10 秒生成人均测算</small></button><button type="button" class="ct-promo-btn" data-route-action="promo-card"><strong>3D 推广卡</strong><small>火漆信封导出</small></button></div>'+
-   '<button type="button" class="tc-add-detail" data-route-action="cart"><span aria-hidden="true">＋</span> 加入行程配装袋 <small>支持多人分摊与组合确认</small></button><div class="ct-route-actions" aria-label="路线操作"><button type="button" class="ct-link" data-route-action="keep">'+icon('plus')+'<span>加入行程安排</span></button><button type="button" class="ct-link" data-route-action="share">'+icon('up')+'<span>分享这条路线</span></button></div></div>'+
+   '<section class="ct-booking-panel" aria-label="班期与报价"><div class="ct-buyline"><span><small>最近班期</small><strong class="ct-next-date">'+(leading?[shortDate(leading.date),published?'':p.times[0][0]].filter(Boolean).join(' '):'暂无可订班期')+'</strong></span><span><small>本班参考价</small><strong class="ct-fare">'+(leading&&leading.unit!=null?'¥'+amount(leading.unit)+' / '+clean(unit(p)):'待核对')+'</strong></span></div>'+
+   '<button type="button" class="ct-primary" data-route-action="book" '+(!leading?'disabled':'')+'>'+icon('calendar')+'<span>'+(unit(p)==='人'?'选班期与人数':'选班期与数量')+'</span></button>'+
+   '<div class="ct-soft-ctas"><button type="button" class="ct-quote-btn" data-route-action="quote">获取报价单</button><button type="button" class="tc-add-detail" data-route-action="cart">加入配装袋</button></div></section>'+
+   '<div class="ct-route-actions" aria-label="路线操作"><button type="button" class="ct-link" data-route-action="keep" aria-label="加入行程安排"><span>加入行程</span></button><button type="button" class="ct-link" data-route-action="share" aria-label="分享这条路线"><span>分享路线</span></button><button type="button" class="ct-link" data-route-action="promo-card">3D 推广卡</button></div></div>'+
    '<div class="ct-manual"><p class="ct-provider"><b>'+clean(s.name)+' 承办</b><small>第三方旅行社 · '+(published?'已发布':'演示')+'</small></p>'+
-   folioWidget+contractCard+pairShelf+
+   folioWidget+contractCard+
    '<section class="ct-plan"><p>'+clean(p.summary)+'</p><h3>行程安排</h3>'+itinerary+'</section>'+
    (departureNote?'<p class="ct-slotnote">'+clean(departureNote)+'</p>':'')+
    section('行前与活动安排',facts(preparation))+
    section('费用与退改',facts(priceTerms))+
-   section('签约、收款与服务责任',facts(fact('销售渠道','游心')+fact('签约主体',s.contract||(published?'待旅行社提供':s.name))+fact('履约机构',s.name)+fact('收款主体',s.payee||(published?'待旅行社提供':s.name))+fact('退款主体',s.refund||(published?'待旅行社提供':s.name))+fact('售后说明',published?'请按已确认合同向签约旅行社申请退改；记录可在“我的订单”查看。':'我的订单 → 退订或联系售后，由游心受理并协同旅行社处理。')))+'</div></div>';
+   section('签约、收款与服务责任',facts(fact('销售渠道','游心')+fact('签约主体',s.contract||(published?'待旅行社提供':s.name))+fact('履约机构',s.name)+fact('收款主体',s.payee||(published?'待旅行社提供':s.name))+fact('退款主体',s.refund||(published?'待旅行社提供':s.name))+fact('售后说明',published?'请按已确认合同向签约旅行社申请退改；记录可在“我的订单”查看。':'我的订单 → 退订或联系售后，由游心受理并协同旅行社处理。')))+pairShelf+'</div></div>';
  }
  function quickQuote(c,p,back,preferredDate){
   const slots=departures(p),first=slots.find(d=>d.date===preferredDate&&seats(p,d)>0)||slots.find(d=>seats(p,d)>0)||slots[0];
   const baseUnit=first?.unit??p.yuan;
   const dateOpts=slots.length?slots.map(d=>'<option value="'+clean(d.date)+'" '+(d===first?'selected':'')+'>'+clean(dateRange(d.date,p.days?.length))+' · ¥'+clean(d.unit)+'/'+unit(p)+'</option>').join(''):'<option value="">待旅行社核对最近班期</option>';
-  const body='<section class="ct-quote-sheet"><div class="ct-quote-card" data-quote-card><header class="ct-contract-head"><div><small>COTTON QUOTE · 免费核档期</small><h4>'+clean(p.title)+'</h4></div><span class="ct-contract-seal">'+RoamindUI.sign('quote',16)+'游心报价</span></header>'+
-   '<form class="ct-quote-form"><label>意向出发班期<select name="date">'+dateOpts+'</select></label>'+
-   '<label>同行人数（实时算人均）<div class="ct-quote-party" role="group" aria-label="选择同行人数">'+[1,2,3,4,6].map(n=>'<button type="button" data-qp="'+n+'" aria-pressed="'+(n===2)+'">'+n+' 人</button>').join('')+'</div></label>'+
+  const body='<section class="ct-quote-sheet"><div class="ct-quote-card" data-quote-card><header class="ct-contract-head"><div><h4>'+clean(p.title)+'</h4></div><span class="ct-contract-seal">'+RoamindUI.sign('quote',16)+'游心报价</span></header>'+
+   '<form class="ct-quote-form"><div class="ct-quote-inputs"><label>意向出发班期<select name="date">'+dateOpts+'</select></label>'+
+   '<label>同行人数<div class="ct-quote-party" role="group" aria-label="选择同行人数">'+[1,2,3,4,6].map(n=>'<button type="button" data-qp="'+n+'" aria-pressed="'+(n===2)+'">'+n+' 人</button>').join('')+'</div></label>'+
    '<div class="ct-quote-summary"><div><small>参考单价</small><b data-q-unit>¥'+amount(baseUnit)+' / '+unit(p)+'</b></div><div><small data-q-label>2 人合计参考</small><strong data-q-total>¥'+amount(baseUnit*2)+'</strong></div></div>'+
    '<p class="ct-quote-note">履约方：'+clean(p.supplier.name)+' · '+clean(p.supplier.includes||'全程领队与在地讲解')+' · 免费核位，确认前不扣款。</p>'+
-   '<div class="ct-quote-actions"><button type="button" class="ct-primary" data-q-cart>加入配装袋 · 一起核档期</button><button type="button" class="ct-quote-save-png" data-q-png>保存棉纸报价图（发微信群商量）</button><button type="button" class="ct-link" data-q-book>直接选班期预订 ›</button></div>'+
+   '<div class="ct-quote-actions"><button type="button" class="ct-quote-save-png" data-q-png>保存棉纸报价图</button><button type="button" class="ct-link" data-q-book>选择班期</button></div></div><footer class="ct-quote-submit"><button type="button" class="ct-primary" data-q-cart>加入配装袋</button></footer>'+
    '</form></div></section>';
   sheet(c,'T07','棉纸档期报价单',body,h=>{
    const f=h.querySelector('.ct-quote-form');let people=2;

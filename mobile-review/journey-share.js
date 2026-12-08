@@ -50,7 +50,7 @@ window.JourneyShare=(()=>{
   const blob=await res.blob();
   return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(Error('本页影音未能读取。'));r.readAsDataURL(blob)});
  }
- async function sourceOf(media){return asDataURL(media.file?await fileURL(media.file):mediaArt[media.clip])}
+ async function sourceOf(media){return asDataURL(media.file?await fileURL(media.file):mediaArt[media.clip||media.soundClip])}
  async function edition(book,report=()=>{}){
   const plan=planOf(book),cv=document.createElement('canvas');
   await XYBook.drawCover(cv,book,832);
@@ -65,7 +65,11 @@ window.JourneyShare=(()=>{
      frame:{cx:frame.cx,cy:frame.cy,width:frame.width,height:frame.height,angle:frame.angle,fit:frame.fit==='contain'?'contain':'cover'}};
    }
    const audio=XYBook.leafAudio(leaf),credit=XYBook.leafCredit(leaf);
-   if(audio)page.audio=await sourceOf(audio);
+   if(audio){
+    page.audio=await sourceOf(audio);
+    page.audioTitle=text(audio.title||leaf.title);
+    page.recorderStyle=window.RoamindRecorder?.resolve({bookId:book.id,momentId:audio.id||leaf.momentId||leaf.id}).style||'deck';
+   }
    if(credit)page.credit=credit;
    result.pages.push(page);
   }

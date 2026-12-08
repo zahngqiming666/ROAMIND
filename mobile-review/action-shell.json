@@ -1,0 +1,86 @@
+{
+  "primary": [
+    ".lt-primary",
+    ".cf-primary",
+    ".yx-send",
+    ".yx-hold-to-talk",
+    "#ltSheetBody .client-form button[type=submit]:not([value=register])",
+    ".ma-primary",
+    "[data-rm-record]",
+    "[data-rm-create]",
+    "[data-rdt-confirm]"
+  ],
+  "secondary": [
+    ".cf-invite",
+    ".cf-actions [data-copy]",
+    ".cf-actions [data-refresh]",
+    ".yx-stop",
+    ".client-form button[value=register]",
+    ".ma-detail-manage",
+    ".ma-actions > button:not(.ma-primary,.ma-danger)",
+    ".ma-confirm [data-cancel]",
+    "[data-rm-plans]",
+    "[data-rm-library]",
+    ".bk-action[data-bk-action=library]",
+    ".yx-seeds button",
+    ".yx-stories button",
+    ".rm-saved-actions [data-detail]"
+  ],
+  "tertiary": [
+    ".cf-actions [data-new]",
+    "#rvBrowse",
+    "#rvExport",
+    "#refCompare",
+    ".ma-form [data-view-trip]",
+    "[data-rm-show-all]",
+    "[data-rm-clear-place]",
+    "[data-rm-clear-date]",
+    "[data-rm-all-time]",
+    "[data-rm-adjust-time]",
+    ".rm-stationmore",
+    ".yx-tools [data-history]",
+    ".yx-tools [data-settings]",
+    ".yx-tools [data-topics]",
+    ".yx-latest",
+    "[data-rdt-clear]",
+    ".rdt-actions [data-rdt-cancel]",
+    ".rdt-month-title"
+  ],
+  "icon": [
+    "#sheetBack",
+    "#ltClose",
+    "#sourceClose",
+    "#rvClose",
+    ".yx-voice-toggle",
+    "[data-cine-step]",
+    ".rm-cover-edit",
+    ".rdt-icon"
+  ],
+  "compact": [
+    "#sheetBack",
+    "#ltClose",
+    "#sourceClose",
+    "#rvClose",
+    "[data-cine-step]",
+    "[data-rm-show-all]",
+    "[data-rm-clear-place]",
+    "[data-rm-clear-date]",
+    "[data-rm-all-time]",
+    "[data-rm-adjust-time]",
+    ".rm-stationmore"
+  ],
+  "chip": [
+    ".rdt-shortcuts button",
+    ".rdt-month-grid button"
+  ],
+  "segment": [],
+  "danger": [
+    ".ma-danger"
+  ],
+  "paper": [],
+  "dark": [],
+  "selected": [],
+  "tonal": [
+    "[data-rm-holo]"
+  ]
+}

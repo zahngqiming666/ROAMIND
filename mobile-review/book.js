@@ -122,7 +122,7 @@ window.XYBook = (() => {
     const body=isTrip
       ?'确定删除行程「<strong>'+esc(target.title)+'</strong>」吗？该行程安排及关联手账本将被移除，你拍摄和写下的原始片刻仍会安全保留在「片刻」中。'
       :'确定删除手账「<strong>'+esc(target.title)+'</strong>」吗？本册封面与手账排版页将被移除，原始照片、视频和录音仍安全保留在「片刻」中。';
-    openSheet(title,'<div class="jr-confirm-delete"><p>'+body+'</p><div class="jr-confirm-delete-actions"><button type="button" data-confirm-no>先留着</button><button type="button" data-confirm-yes>确认删除</button></div></div>',host=>{
+    openSheet(title,'<div class="jr-confirm-delete"><p>'+body+'</p><div class="jr-confirm-delete-actions"><button type="button" data-confirm-no>取消</button><button type="button" data-confirm-yes>确认删除</button></div></div>',host=>{
       host.querySelector('[data-confirm-no]').onclick=()=>closeSheet();
       host.querySelector('[data-confirm-yes]').onclick=async()=>{
         if(removeJourney(id)){
@@ -215,12 +215,12 @@ window.XYBook = (() => {
       const leaves=JournalDesign.decorate(pages,places,spec),styled={...book,template:spec.theme,pages:leaves};
       panelOf('游心手账工坊','<div class="jd-proof"><figure>'+previewCanvas('新封面')+'</figure><figure>'+previewCanvas('书页预览')+'</figure></div>'+
         '<div class="jd-pagekeys"><button data-prev aria-label="前一页">‹</button><span>'+esc(origin)+' · '+JournalDesign.themes[spec.theme]+' · '+(index+1)+' / '+leaves.length+'</span><button data-next aria-label="后一页">›</button></div>'+
-        '<p class="jr-hint" data-tone="info">在线排版只发送目的地与素材类型。你可以先翻看，再采用。</p><button type="button" data-design-online>请游心在线排版</button><small class="jd-status ui-status" role="status" data-tone="neutral"></small><button type="button" data-design-settings hidden>配置模型连接</button><button data-design-apply class="jr-inkbutton">采用排版并打开手账</button>',h=>{
+        '<p class="jr-hint" data-tone="info">在线排版只发送目的地与素材类型。</p><button type="button" data-design-online>在线排版</button><small class="jd-status ui-status" role="status" data-tone="neutral"></small><button type="button" data-design-settings hidden>配置模型连接</button><button data-design-apply class="jr-inkbutton">采用排版</button>',h=>{
         designHost=h;
         const [cover,leaf]=h.querySelectorAll('canvas');paint(cover,styled,null,0,'cover',430);paint(leaf,styled,leaves[index],index,'page',430);
         const prev=h.querySelector('[data-prev]'),next=h.querySelector('[data-next]'),online=h.querySelector('[data-design-online]'),apply=h.querySelector('[data-design-apply]'),settings=h.querySelector('[data-design-settings]'),msg=h.querySelector('[role=status]');
         prev.disabled=!index;next.disabled=index===leaves.length-1;prev.onclick=()=>{index--;draw()};next.onclick=()=>{index++;draw()};
-        online.onclick=async()=>{if(online.disabled)return;online.disabled=true;online.classList.add('ui-busy');h.setAttribute('aria-busy','true');apply.disabled=true;prev.disabled=true;next.disabled=true;setFeedback(msg,'游心正在为这本手账选纸、选组件…','progress');
+        online.onclick=async()=>{if(online.disabled)return;online.disabled=true;online.classList.add('ui-busy');h.setAttribute('aria-busy','true');apply.disabled=true;prev.disabled=true;next.disabled=true;setFeedback(msg,'正在排版…','progress');
           try{if(typeof YouXin==='undefined')throw Error('请在应用或小程序中使用在线排版');const suggestion=await YouXin.journalLayout(brief);
             if(!h.isConnected||!document.querySelector('#ltDialog')?.open)return;spec=suggestion;origin='在线模型排版';draw();
           }catch(e){if(h.isConnected){setFeedback(msg,e.message,'error');settings.hidden=typeof YouXin==='undefined';}}finally{online.disabled=false;online.classList.remove('ui-busy');h.setAttribute('aria-busy','false');apply.disabled=false;prev.disabled=!index;next.disabled=index===leaves.length-1;}
@@ -429,12 +429,13 @@ window.XYBook = (() => {
     return items.find(m=>leaf?.visualFile&&m.file===leaf.visualFile)||items[0];
   }
   function leafAudio(leaf){
-    const moment=getMoment(leaf);
+    if(leaf?.audioMomentId===null)return null;
+    const moment=leaf?.audioMomentId?getMoment({momentId:leaf.audioMomentId}):getMoment(leaf);
     if(moment?.type==='audio')return moment;
     const attached=moment?.attachments?.find(a=>a.kind==='audio'&&a.file);
     if(attached)return {...moment,...attached,type:'audio',id:moment.id,title:attached.name||moment.title};
-    if(moment?.credit==='demo-sound'&&leaf?.soundClip==='demo-shore'&&moment.soundClip===leaf.soundClip)return {clip:leaf.soundClip};
-    if(moment?.credit==='demo-yunnan-birds'&&leaf?.soundClip==='demo-yunnan-birds'&&moment.soundClip===leaf.soundClip)return {clip:leaf.soundClip};
+    if(moment?.credit==='demo-sound'&&moment.soundClip==='demo-shore'&&(leaf.audioMomentId||leaf.soundClip===moment.soundClip))return {...moment,clip:moment.soundClip};
+    if(moment?.credit==='demo-yunnan-birds'&&moment.soundClip==='demo-yunnan-birds'&&(leaf.audioMomentId||leaf.soundClip===moment.soundClip))return {...moment,clip:moment.soundClip};
     return null;
   }
   function leafCredit(leaf){
@@ -445,19 +446,17 @@ window.XYBook = (() => {
     const clip=leafAudio(leaf)?.clip;
     return clip==='demo-yunnan-birds'?'demo-yunnan-birds':clip==='demo-shore'?'demo-sound':'';
   }
-  function mountPlayer(host,canvas,book,index){
+  function mountPlayer(host,canvas,book,index,audioHost){
     JournalPlayer.mount(host,canvas);
     const leaf=book?.pages[index];if(!leaf||!host.matches('.rr-page,.fs-leaf,.jr-page-wrap'))return;
     const audio=leafAudio(leaf),credit=leafCredit(leaf);
     const inRoom=host.matches('.rr-page');
-    const parent=inRoom?host:host;
-    if(inRoom)host.parentElement?.querySelector(':scope > .jr-folio-media')?.remove();
+    const parent=inRoom?audioHost:host;
+    if(!parent)return;
     parent.querySelector(':scope > .jr-folio-media')?.remove();
-    // In ReadingRoom, keep the paper uncluttered: only mount in-page overlay when real audio exists.
-    // Credit attribution lives cleanly in the page footer (.rr-leaf-foot) without covering artwork.
     if(inRoom&&!audio)return;
     if(!audio&&!credit)return;
-    const bar=document.createElement('div');bar.className='jr-folio-media'+(inRoom?' jr-folio-media--inpage':'');
+    const bar=document.createElement('div');bar.className='jr-folio-media';
     bar.dataset.noPageTurn='true';
     if(audio){
       if(window.RoamindRecorder){
@@ -620,7 +619,7 @@ window.XYBook = (() => {
     const primary=action(s.managing?'manage':'new',RoamindUI.icon(s.managing?'check':'plus',17)+(s.managing?'完成管理':'新建手账'),'jr-solid');
     const illustration=art?'<img class="jr-shelf-art" alt="" width="160" height="140" decoding="async" src="'+esc(art)+'">':'';
     const tools=!s.managing?(window.ClientFolio?action('collab',RoamindUI.icon('people',16)+'同行','jr-ghost'):'')+(count?action('manage',RoamindUI.icon('settings',16)+'管理','jr-ghost'):''):'';
-    return '<header class="jr-shelf-head jr-library-head"><div class="jr-shelf-scene"><div class="jr-shelf-title"><h2>旅行手账架</h2><p>'+count+' 册手账 · '+pages+' 页旅途记录</p>'+primary+'</div>'+illustration+'</div>'+
+    return '<header class="jr-shelf-head jr-library-head"><div class="jr-shelf-scene"><div class="jr-shelf-title"><h2>手账书架</h2><p>'+count+' 册 · '+pages+' 页</p>'+primary+'</div>'+illustration+'</div>'+
       (count||tools?'<div class="jr-library-bar"><h3>'+(s.managing?'管理手账':'全部手账')+'</h3><div class="jr-shelf-actions">'+tools+'</div></div>':'')+'</header>';
   }
   function emptyShelf(s){
@@ -710,8 +709,8 @@ window.XYBook = (() => {
     let sourceStamp=JSON.stringify(coverFields(sourceAtOpen||{})),baseline=JSON.stringify(initial),saving=false,exitGranted=false,pendingExit=null,focusFrame=0,disposed=false,detachObserver=null;
     const ui=name=>window.RoamindUI?.icon(name,18)||'';
     h.innerHTML='<nav class="jr-toolbar">'+action('cancel',ui('arrow')+' 返回')+'</nav><form class="jr-coverform">'+
-      '<label>手账名称<input name="name" maxlength="60" required value="'+esc(b.title)+'" placeholder="为这次旅行起个名字"></label>'+
-      '<button type="button" class="jr-cover-picker-open" data-cover-picker aria-haspopup="dialog"><span class="jr-coverproof">'+previewCanvas('自定义封面预览')+'</span><span class="jr-choose-cover"></span>'+ui('arrow')+'</button>'+
+      '<label>手账名称<input name="name" maxlength="60" required value="'+esc(b.title)+'" placeholder="填写手账名称"></label>'+
+      '<p class="jr-cover-name">当前封面 · <span data-current-cover-name></span></p><button type="button" class="jr-cover-picker-open" data-cover-picker aria-haspopup="dialog"><span class="jr-coverproof">'+previewCanvas('自定义封面预览')+'</span><span class="jr-choose-cover">更换封面</span>'+ui('arrow')+'</button>'+
       '<button type="button" class="jr-button jr-cover-design" data-cover-design aria-haspopup="dialog">'+ui('layers')+' 装饰封面</button>'+
       '<label><span>旅行开始日期 <small>选填</small></span><input name="startDate" type="date" value="'+esc(b.startDate||'')+'"></label>'+
       '<div class="jr-places"><label for="jr-destinations">旅途地点</label><div class="jr-place-chips" aria-live="polite"></div><div class="jr-place-add"><input id="jr-destinations" name="destinations" maxlength="180" placeholder="城市、村镇或沿途地点"><button type="button" data-jr-add-place>添加</button></div></div>'+
@@ -767,7 +766,8 @@ window.XYBook = (() => {
       const preview={...b,title:b.title||'我的旅行'};
       paint(h.querySelector('.jr-coverproof canvas'),preview,null,0,'cover');
       const trigger=h.querySelector('[data-cover-picker]');trigger.dataset.selectedTheme=b.template;
-      trigger.querySelector('.jr-choose-cover').innerHTML='<strong>'+esc(themeFor(b).name)+'</strong><small>'+ui('layers')+(s.view==='create'?'选择封面':'更换封面')+'</small>';
+      trigger.querySelector('.jr-choose-cover').textContent=s.view==='create'?'选择封面':'更换封面';
+      f.querySelector('[data-current-cover-name]').textContent=themeFor(b).name;
     }
     function showPlaces(){
       chosen.innerHTML=b.destinations.map((p,i)=>'<button type="button" data-jr-drop-place="'+i+'" aria-label="移除'+esc(p)+'">'+esc(p)+' <span aria-hidden="true">×</span></button>').join('');
@@ -860,9 +860,9 @@ window.XYBook = (() => {
     const used=new Set((get(b.id)||b).pages.map(p=>p.momentId));
     const ui=(name,size=20)=>window.RoamindUI?.icon(name,size)||'';
     let dispose=()=>{};
-    panelOf('添加书页','<p class="jr-source-intro">选一条片刻，先预览排版，再加入本册。</p>'+action('blank',ui('plus')+'写一张空白短笺'+ui('arrow',16),'jr-paper-button')+
+    panelOf('添加书页','<p class="jr-source-intro">选一条片刻，先预览排版，再加入本册。</p>'+action('blank',ui('plus')+'新建空白页'+ui('arrow',16),'jr-paper-button')+
       '<div class="jr-source-filters" role="group" aria-label="按素材类型选择">'+[['all','全部'],...Object.entries(kinds).map(([key,[label]])=>[key,label])].map(([key,label])=>'<button type="button" data-jr-source-kind="'+key+'" aria-pressed="'+(state.type===key)+'">'+label+'</button>').join('')+'</div>'+
-      '<p class="jr-source-count" aria-live="polite"></p><div class="jr-sourcelist">'+entries.map(({moment:m,kinds:types})=>'<button type="button" data-jr-src="'+esc(m.id)+'" aria-label="预览书页：'+esc(m.title||'未命名片刻')+'"><span class="jr-source-thumb" aria-hidden="true">'+ui(kinds[normalized(m.type)][1],28)+'<img alt="" loading="lazy" decoding="async" hidden></span><span class="jr-source-copy"><strong>'+esc(m.title||'未命名片刻')+'</strong><small>'+esc(types.map(t=>kinds[t][0]).join(' · ')+(m.place?' · '+m.place:''))+'</small><small>'+esc(m.date||'')+(used.has(m.id)?'<em>已在本册</em>':'')+'</small></span><span class="jr-source-next" aria-hidden="true">'+ui('arrow',16)+'</span></button>').join('')+'</div><p class="jr-source-empty" hidden>还没有这类片刻。可以先写一张空白短笺。</p>',h=>{
+      '<p class="jr-source-count" aria-live="polite"></p><div class="jr-sourcelist">'+entries.map(({moment:m,kinds:types})=>'<button type="button" data-jr-src="'+esc(m.id)+'" aria-label="预览书页：'+esc(m.title||'未命名片刻')+'"><span class="jr-source-thumb" aria-hidden="true">'+ui(kinds[normalized(m.type)][1],28)+'<img alt="" loading="lazy" decoding="async" hidden></span><span class="jr-source-copy"><strong>'+esc(m.title||'未命名片刻')+'</strong><small>'+esc(types.map(t=>kinds[t][0]).join(' · ')+(m.place?' · '+m.place:''))+'</small><small>'+esc(m.date||'')+(used.has(m.id)?'<em>已在本册</em>':'')+'</small></span><span class="jr-source-next" aria-hidden="true">'+ui('arrow',16)+'</span></button>').join('')+'</div><p class="jr-source-empty" hidden>还没有这类片刻。可以先新建空白页。</p>',h=>{
       h.classList.add('jr-source-picker');let choosing=false,stopped=false;
       const scroller=h.closest('#ltSheetBody'),buttons=[...h.querySelectorAll('[data-jr-src]')];
       const started=new WeakSet(),sources=new Map(buttons.map((button,i)=>[button,visuals(entries[i].moment)[0]]));
@@ -896,7 +896,7 @@ window.XYBook = (() => {
   function addMoment(momentOrId){
     const m=typeof momentOrId==='string'?store.moments.find(x=>x.id===momentOrId):momentOrId;
     if(!m||!m.id){toast('找不到这个片刻',undefined,'error');return;}
-    panelOf('选择一本手账','<p class="jr-quote">'+esc(m.title)+'</p><p class="jr-hint" data-tone="info">将另起一页，下一步可以先看排版。</p><div class="jr-pickbooks">'+list().map(b=>'<button data-jr-to="'+esc(b.id)+'"><canvas width="68" height="85" aria-hidden="true"></canvas><span><b>'+esc(b.title)+'</b><small>'+esc(b.place)+' · '+b.pages.length+' 页</small></span>›</button>').join('')+'</div>',h=>{
+    panelOf('选择一本手账','<p class="jr-quote">'+esc(m.title)+'</p><p class="jr-hint" data-tone="info">选好手账后，可预览新书页。</p><div class="jr-pickbooks">'+list().map(b=>'<button data-jr-to="'+esc(b.id)+'"><canvas width="68" height="85" aria-hidden="true"></canvas><span><b>'+esc(b.title)+'</b><small>'+esc(b.place)+' · '+b.pages.length+' 页</small></span>›</button>').join('')+'</div>',h=>{
       for(const btn of h.querySelectorAll('[data-jr-to]'))paint(btn.querySelector('canvas'),get(btn.dataset.jrTo),null,0,'cover',100);
       h.onclick=e=>{const id=e.target.closest('[data-jr-to]')?.dataset.jrTo;if(!id)return;const b=get(id);
         pageWorkshop(b,momentPage(m,['text','audio'].includes(m.type)?'verse':'post'),{isNew:true,fromFeed:true,back:()=>addMoment(m)});};
@@ -925,7 +925,8 @@ window.XYBook = (() => {
       opts.onSaved?.(pagePositions.get(b.id));render();if(main)main.scrollTop=offset;
       const restored=main?.querySelector('.rr-viewport');if(restored&&reading){restored.scrollTop=reading.top;restored.scrollLeft=reading.left}
     }
-    return JournalEditor.open({book:b,page:p,isNew:opts.isNew,index:opts.isNew?b.pages.length:b.pages.findIndex(x=>x.id===p.id),fromFeed:opts.fromFeed,tool:opts.tool,
+    const recordings=store.moments.filter(m=>leafAudio({momentId:m.id,soundClip:m.soundClip})).map(m=>({id:m.id,title:m.title||'未命名录音'}));
+    return JournalEditor.open({book:b,page:p,recordings,isNew:opts.isNew,index:opts.isNew?b.pages.length:b.pages.findIndex(x=>x.id===p.id),fromFeed:opts.fromFeed,tool:opts.tool,
       show:(title,html,ready,options)=>panelOf(title,html,ready,opts.isNew?'J03':'J04',options.back,options),
       draw:(canvas,book,page,index,resolution)=>paint(canvas,book,page,index,'page',resolution),
       repaint:(canvas,page,selection)=>proofStates.get(canvas)?.redraw(page,selection),objects:canvas=>proofStates.get(canvas)?.objects||[],importImage:importScrap,

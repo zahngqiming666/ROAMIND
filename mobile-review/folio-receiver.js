@@ -71,7 +71,9 @@ window.FolioReceiver=(()=>{
   const cover=planOnly?'':'<img class="wxf-paper" alt="'+clean(plan.title)+'的封面" src="'+clean(source(edition.cover,'image'))+'">';
   const slides=['<article class="wxf-slide" data-wxf-index="0"><figure class="wxf-leaf is-cover" data-material="cover">'+cover+(total?'<button class="wxf-unseal" data-wxf-open><span>'+openLabel()+'</span><i aria-hidden="true">›</i></button>':'')+'</figure></article>'];
   for(const [i,p] of pages.entries()){
-   const audio=p.audio?'<div class="wxf-sound"><audio aria-label="本页录音" preload="none" src="'+clean(source(p.audio,'audio'))+'"></audio><button type="button" data-wxf-sound aria-label="播放本页录音" aria-pressed="false"><i aria-hidden="true"></i></button><div><b>'+(Object.hasOwn(audioCredits,p.credit)?audioCredits[p.credit]:'本页录音')+'</b><input type="range" min="0" max="1" step="0.01" value="0" aria-label="录音播放进度" disabled></div><time>0:00</time></div>':'';
+   const soundTitle=p.audioTitle||audioCredits[p.credit]||p.title||'本页录音';
+   const audio=p.audio?'<div class="wxf-sound" data-no-page-turn="true"><div class="rec-device" data-recorder-style="'+(RoamindRecorderFace.style(p.recorderStyle)||'deck')+'">'+
+    RoamindRecorderFace.markup({title:soundTitle,offline:true})+'<audio aria-label="'+clean(soundTitle)+'" preload="metadata" src="'+clean(source(p.audio,'audio'))+'"></audio></div></div>':'';
    slides.push('<article class="wxf-slide" data-wxf-index="'+(i+1)+'">'+mediaMarkup(p)+audio+'</article>');
   }
   host.innerHTML='<div class="wxf-shell"><header class="wxf-head">'+readerBack(options)+mark()+'<span class="wxf-context">'+(planOnly?'朋友分享的行程安排':'朋友分享的手账')+'</span></header>'+
@@ -79,7 +81,7 @@ window.FolioReceiver=(()=>{
    '<div class="wxf-switch" role="group" aria-label="分享内容"><button type="button" data-wxf-tab="book" '+(planOnly?'hidden':'')+'>阅读手账</button><button type="button" data-wxf-tab="plan">行程安排</button></div>'+
    '<section class="wxf-reading"><div class="wxf-reading-modes" role="group" aria-label="阅读方式"><button type="button" data-wxf-mode="book">翻页手账</button><button type="button" data-wxf-mode="pages">页面浏览</button></div><div class="wxf-track" role="group" aria-label="旅行手账书页" tabindex="0">'+slides.join('')+'</div><nav class="wxf-pager" aria-label="翻阅手账"><button data-wxf-prev aria-label="上一页">'+arrow()+'</button><p><b data-wxf-caption></b><span><output aria-live="polite"></output><a class="wxf-credit" href="/旅行影像来源.html" hidden>素材署名</a></span></p><button data-wxf-next aria-label="下一页">'+arrow(true)+'</button></nav></section>'+
    '<section class="wxf-plan jsv" aria-label="行程安排" hidden>'+JourneyShare.listMarkup(plan)+(available?'':'<p>朋友还没有添加可复制的行程项目。</p>')+'</section>'+
-   (options.readOnly?'<footer class="wxf-foot wxf-offline-foot"><small class="wxf-feedback" role="status">这份手账可离线阅读 · 影音由你点击播放</small></footer></div>':'<footer class="wxf-foot"><button class="wxf-primary" data-wxf-copy '+(!prev&&!available?'disabled':'')+'>'+ (prev?'打开我的行程安排':available?'复制这份行程安排':'暂无可复制的安排')+(prev||available?'<span aria-hidden="true">↗</span>':'')+'</button><small class="wxf-feedback" role="status">'+(prev?'行程安排已保存在本机。':available?'复制后，可调整日期、路线和服务。':'这份分享目前只提供手账阅读。')+'</small></footer></div>');
+   (options.readOnly?'<footer class="wxf-foot wxf-offline-foot"><small class="wxf-feedback" role="status">离线可读，影音点按播放</small></footer></div>':'<footer class="wxf-foot"><button class="wxf-primary" data-wxf-copy '+(!prev&&!available?'disabled':'')+'>'+ (prev?'打开我的行程安排':available?'复制这份行程安排':'暂无可复制的安排')+(prev||available?'<span aria-hidden="true">↗</span>':'')+'</button><small class="wxf-feedback" role="status">'+(prev?'行程安排已保存在本机。':available?'复制后，可调整日期、路线和服务。':'这份分享目前只提供手账阅读。')+'</small></footer></div>');
   const $=s=>host.querySelector(s),track=$('.wxf-track'),reading=$('.wxf-reading'),itinerary=$('.wxf-plan'),cap=$('[data-wxf-caption]'),counter=$('output');
   let current=-1,scheduled=0,turner=null,disposed=false,mediaEpoch=0,activeMedia=null,coverTarget=null;
   let readingMode=options.mode==='pages'?'pages':'book';
@@ -129,6 +131,7 @@ window.FolioReceiver=(()=>{
   }
   function go(at,instant=false){
    const next=Math.max(0,Math.min(total,at)),slide=track.children[next];if(!slide)return;
+   if(readingMode==='book'&&next!==current)slide.scrollTop=0;
    track.scrollTo({left:slide.offsetLeft-track.children[0].offsetLeft,behavior:instant||matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});if(instant)markPage(next);
   }
   function cancelOpening(){coverTarget=null;turner?.cancel()}
@@ -152,9 +155,8 @@ window.FolioReceiver=(()=>{
    getBounds:(index=Math.max(0,current))=>{
     const slide=track.children[index],leaf=slide?.querySelector('.wxf-paper');if(!leaf)return null;
     const rect=leaf.getBoundingClientRect(),shift=slide.offsetLeft-track.children[0].offsetLeft-track.scrollLeft;
-    // Measure this leaf at its real layout size, projected into the reading
-    // slot after go(index). Audio controls may make it smaller than the cover.
-    return {left:rect.left-shift,top:rect.top,width:rect.width,height:rect.height};
+    // Project the target onto the current track position before starting the turn.
+    return {left:rect.left-shift,top:rect.top+(index===current?0:slide.scrollTop),width:rect.width,height:rect.height};
    },
    getSource:async(index,{signal}={})=>{const img=track.children[index]?.querySelector('.wxf-paper');if(!img)throw Error('这页暂时无法读取');await img.decode();if(signal?.aborted)throw new DOMException('已取消翻页','AbortError');return img},
    getTurn:(from,direction)=>from===0&&direction>0&&coverTarget!==null?{to:coverTarget,front:0,back:coverTarget,under:coverTarget}:null,
@@ -198,18 +200,11 @@ window.FolioReceiver=(()=>{
    };
   }
   for(const bar of host.querySelectorAll('.wxf-sound')){
-   const audio=bar.querySelector('audio'),button=bar.querySelector('button'),seek=bar.querySelector('input'),clock=bar.querySelector('time');
-   const asTime=value=>{const seconds=Math.max(0,Math.floor(value||0));return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')};
-   function reflect(){
-    const playing=!audio.paused&&!audio.ended,hasDuration=Number.isFinite(audio.duration)&&audio.duration>0;
-    button.setAttribute('aria-label',playing?'暂停本页录音':'播放本页录音');button.setAttribute('aria-pressed',String(playing));seek.disabled=!hasDuration;
-    const progress=hasDuration?audio.currentTime/audio.duration:0;seek.value=progress;seek.style.setProperty('--played',progress*100+'%');
-    clock.textContent=asTime(audio.currentTime)+(hasDuration?' / '+asTime(audio.duration):'');
-    seek.setAttribute('aria-valuetext',clock.textContent);
-   }
-   button.onclick=async()=>{if(!isCurrent(bar))return;if(!audio.paused){audio.pause();return}quiet(audio);const request=mediaEpoch;try{await audio.play();if(request!==mediaEpoch||!isCurrent(bar)||activeMedia!==audio)audio.pause()}catch(e){if(request===mediaEpoch&&isCurrent(bar)&&e.name!=='AbortError')$('.wxf-feedback').textContent='这段录音暂时无法播放，请重试。'}};
-   seek.oninput=()=>{if(Number.isFinite(audio.duration))audio.currentTime=Number(seek.value)*audio.duration};
-   audio.onplay=()=>{if(!isCurrent(bar)||activeMedia!==audio)audio.pause();reflect()};audio.onpause=audio.ontimeupdate=audio.onloadedmetadata=audio.onended=reflect;
+   const device=bar.querySelector('.rec-device'),audio=bar.querySelector('audio'),button=bar.querySelector('button'),seek=bar.querySelector('input');
+   const reflect=()=>RoamindRecorderFace.reflect(device,audio);
+   button.onclick=async()=>{if(!isCurrent(bar))return;if(!audio.paused){audio.pause();reflect();return}quiet(audio);const request=mediaEpoch;try{await audio.play();if(request!==mediaEpoch||!isCurrent(bar)||activeMedia!==audio)audio.pause()}catch(e){if(request===mediaEpoch&&isCurrent(bar)&&e.name!=='AbortError')$('.wxf-feedback').textContent='这段录音暂时无法播放，请重试。'}};
+   seek.oninput=()=>{if(Number.isFinite(audio.duration))audio.currentTime=Number(seek.value)*audio.duration/1000};
+   audio.onplay=()=>{if(!isCurrent(bar)||activeMedia!==audio)audio.pause();reflect()};audio.onpause=audio.ontimeupdate=audio.onloadedmetadata=audio.ondurationchange=audio.onended=reflect;reflect();
   }
   const vis=()=>{if(document.hidden){cancelOpening();quiet()}};document.addEventListener('visibilitychange',vis);
   const resize=()=>{cancelOpening();if(!reading.hidden)go(Math.max(current,0),true)};window.addEventListener('resize',resize);

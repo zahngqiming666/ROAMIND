@@ -1,20 +1,18 @@
 /* One branded sheet for all shared date/time inputs; original input semantics stay intact. */
 #roamindDateTimePicker{--rdt-selected-bg:var(--rc-pending-bg,#493b20);--rdt-selected-ink:var(--rc-pending-fg,#f7d899);--rdt-selected-line:var(--rc-pending-border,#c3a364);position:fixed;inset:auto 0 0;box-sizing:border-box;width:min(100%,480px);max-width:100%;max-height:calc(100dvh - max(8px,env(safe-area-inset-top)));margin:auto auto 0;padding:0;overflow:hidden;border:1px solid var(--rc-line,#40574d);border-bottom:0;border-radius:24px 24px 0 0;background:var(--rc-surface,#1b322b);color:var(--rc-ink,#f4eddf);box-shadow:0 -12px 48px #06110d50;font-family:inherit;overscroll-behavior:contain;color-scheme:dark}
-[data-ui-theme="light"] #roamindDateTimePicker{color-scheme:light}
 #roamindDateTimePicker[open]{display:flex;flex-direction:column}
 #roamindDateTimePicker::backdrop{background:#07140fc2;backdrop-filter:blur(5px)}
 #roamindDateTimePicker *{box-sizing:border-box}
 #roamindDateTimePicker button,#roamindDateTimePicker input{font:inherit;color:inherit}
-#roamindDateTimePicker button{min-width:44px;min-height:44px;margin:0;padding:8px 12px;border:1px solid transparent;border-radius:14px;background:transparent;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#roamindDateTimePicker button{min-width:44px;min-height:48px;margin:0;padding:8px 12px;border:1px solid transparent;border-radius:14px;background:transparent;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #roamindDateTimePicker button:disabled{opacity:.32;cursor:default}
 #roamindDateTimePicker :is(button,input):focus-visible{outline:3px solid var(--rc-focus,#ddd3ff);outline-offset:-3px}
 #roamindDateTimePicker button:not(:disabled):active{background:var(--rc-raised,#263e35)}
 #roamindDateTimePicker .rdt-handle{flex:none;width:34px;height:4px;border-radius:4px;margin:8px auto 2px;background:var(--rc-control-line,#829d90);opacity:.6}
 #roamindDateTimePicker .rdt-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;padding:4px 16px 10px}
 #roamindDateTimePicker .rdt-head>div{min-width:0}
-#roamindDateTimePicker .rdt-eyebrow{margin:0 0 3px;color:var(--rc-muted,#bccac0);font-size:10px;line-height:1.4;letter-spacing:.1em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #roamindDateTimePicker h2{margin:0;font-size:18px;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
-#roamindDateTimePicker .rdt-icon{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:10px;border-radius:50%;background:var(--rc-raised,#263e35)}
+#roamindDateTimePicker .rdt-icon{display:grid;place-items:center;flex:none;width:48px;height:48px;padding:10px;border-radius:50%;background:var(--rc-raised,#263e35)}
 #roamindDateTimePicker svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #roamindDateTimePicker .rdt-body{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--rc-control-line) transparent;padding-bottom:8px}
 #roamindDateTimePicker .rdt-selection{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 16px 4px;padding:12px 0;border-top:1px solid var(--rc-line,#40574d)}
@@ -27,7 +25,7 @@
 #roamindDateTimePicker .rdt-calendar{padding:0 4px}
 #roamindDateTimePicker .rdt-calendar [role="row"]{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 #roamindDateTimePicker .rdt-calendar [role="gridcell"]{min-width:0}
-#roamindDateTimePicker .rdt-calendar button{position:relative;display:block;width:100%;min-width:0;min-height:44px;height:44px;padding:0;font-size:15px;font-variant-numeric:tabular-nums;border-radius:13px;scroll-margin-top:76px;scroll-margin-bottom:8px}
+#roamindDateTimePicker .rdt-calendar button{position:relative;display:block;width:100%;min-width:0;min-height:48px;height:48px;padding:0;font-size:15px;font-variant-numeric:tabular-nums;border-radius:13px;scroll-margin-top:76px;scroll-margin-bottom:8px}
 #roamindDateTimePicker .rdt-calendar button.is-adjacent{color:var(--rc-muted,#bccac0)}
 #roamindDateTimePicker .rdt-calendar button.is-today::after{content:"";position:absolute;width:4px;height:4px;bottom:4px;left:calc(50% - 2px);border-radius:50%;background:currentColor}
 #roamindDateTimePicker :is(.rdt-calendar,.rdt-month-grid,.rdt-time-list) button[aria-pressed="true"]{background:var(--rdt-selected-bg);color:var(--rdt-selected-ink);border-color:var(--rdt-selected-line);font-weight:700}
@@ -42,7 +40,7 @@
 #roamindDateTimePicker .rdt-actions .rdt-confirm{background:var(--rc-action,#e8c8a6);color:var(--rc-action-ink,#23382c)}
 #roamindDateTimePicker .rdt-actions .rdt-confirm:not(:disabled):active{filter:brightness(.93)}
 #roamindDateTimePicker .rdt-year-label{display:flex;align-items:center;gap:3px;font-size:15px}
-#roamindDateTimePicker .rdt-year-label input{width:92px;min-height:44px;padding:8px;border:1px solid var(--rc-control-line,#829d90);border-radius:12px;text-align:center;background:var(--rc-bg,#11231e);font-size:17px;font-variant-numeric:tabular-nums}
+#roamindDateTimePicker .rdt-year-label input{width:92px;min-height:48px;padding:8px;border:1px solid var(--rc-control-line,#829d90);border-radius:12px;text-align:center;background:var(--rc-bg,#11231e);font-size:17px;font-variant-numeric:tabular-nums}
 #roamindDateTimePicker .rdt-month-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 16px}
 #roamindDateTimePicker .rdt-month-grid button{min-height:48px;border-color:var(--rc-line,#40574d)}
 #roamindDateTimePicker .rdt-return{display:block;width:calc(100% - 32px);margin:0 16px;color:var(--rc-muted,#bccac0)}
@@ -51,6 +49,5 @@
 #roamindDateTimePicker .rdt-time-unit{min-width:0}
 #roamindDateTimePicker .rdt-time-unit h3{margin:0;padding:4px 0 8px;text-align:center;color:var(--rc-muted,#bccac0);font-size:12px;font-weight:400}
 #roamindDateTimePicker .rdt-time-list{position:relative;display:flex;flex-direction:column;gap:4px;height:220px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--rc-control-line) transparent;padding:4px;border:1px solid var(--rc-line,#40574d);border-radius:18px;background:var(--rc-bg,#11231e)}
-#roamindDateTimePicker .rdt-time-list button{flex:none;min-height:44px;font-size:22px;font-variant-numeric:tabular-nums}
+#roamindDateTimePicker .rdt-time-list button{flex:none;min-height:48px;font-size:22px;font-variant-numeric:tabular-nums}
 @media(max-width:340px){#roamindDateTimePicker .rdt-head{padding-inline:12px}#roamindDateTimePicker .rdt-selection{margin-inline:12px}#roamindDateTimePicker .rdt-selection strong{font-size:18px}#roamindDateTimePicker .rdt-time-selection strong{font-size:28px}#roamindDateTimePicker .rdt-shortcuts{padding-inline:12px}#roamindDateTimePicker .rdt-footer{padding-inline:12px}}
-@media(max-height:520px){#roamindDateTimePicker{border-radius:18px 18px 0 0}#roamindDateTimePicker .rdt-eyebrow{display:none}#roamindDateTimePicker .rdt-head{padding-block:2px 6px}#roamindDateTimePicker .rdt-time-list{height:176px}#roamindDateTimePicker .rdt-selection{padding-block:8px}}

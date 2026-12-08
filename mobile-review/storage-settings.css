@@ -42,9 +42,9 @@ dialog.js-storage{
 .js-cloud-title small{font-size:11px;margin-left:auto;color:#66675a}
 .js-syncrow{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:12px 0 6px}
 .js-syncrow b{font-size:14px}
-.js-storage [role=switch]{position:relative;min-width:48px;min-height:44px;padding:0;border:0;background:none}
-.js-storage [role=switch]::before{content:"";position:absolute;inset:9px 0;border:1px solid #aea48e;border-radius:20px;background:#d3cbbb;box-shadow:inset 0 1px 2px #6b625630}
-.js-storage [role=switch] i{position:absolute;width:19px;height:19px;left:4px;top:12.5px;border:1px solid #b0a48c;border-radius:50%;background:linear-gradient(#fffaf1,#e7e0cf);box-shadow:0 1px 2px #473a2138;transition:transform .15s}
+.js-storage [role=switch]{position:relative;min-width:48px;min-height:48px;padding:0;border:0;background:none}
+.js-storage [role=switch]::before{content:"";position:absolute;inset:11px 0;border:1px solid #aea48e;border-radius:20px;background:#d3cbbb;box-shadow:inset 0 1px 2px #6b625630}
+.js-storage [role=switch] i{position:absolute;width:19px;height:19px;left:4px;top:14.5px;border:1px solid #b0a48c;border-radius:50%;background:linear-gradient(#fffaf1,#e7e0cf);box-shadow:0 1px 2px #473a2138;transition:transform .15s}
 .js-storage [role=switch][aria-checked=true]::before{background:#446053;border-color:#3b5046}
 .js-storage [role=switch][aria-checked=true] i{transform:translateX(21px);border-color:#cdd2b9}
 .js-storage footer{position:static;display:flex;justify-content:space-between;gap:12px;margin-top:13px;padding-top:3px;border-top:1px solid var(--js-rule)}

@@ -1,5 +1,6 @@
 /* Build-time assets for the same reader in the app, public links and offline files. */
 import {readFileSync,writeFileSync} from 'node:fs';
+import {actionStyles, layoutStyles} from './action-styles.mjs';
 import {createHash} from 'node:crypto';
 
 const read=path=>readFileSync(new URL(path,import.meta.url),'utf8').replace(/\r\n?/g,'\n');
@@ -13,12 +14,19 @@ export function embeddedBookBindingCSS(){
  });
 }
 
+export function embeddedRecorderCSS(){
+ return read('recorder.css').replace(/url\("(art\/recorder(?:-deck)?\.webp)"\)/g,(_,file)=>{
+  const encoded=readFileSync(new URL(file,import.meta.url)).toString('base64');
+  return 'url("data:image/webp;base64,'+encoded+'")';
+ });
+}
+
 export function folioAssetsScript(){
  const receiver=read('folio-receiver.js');
  if(!receiver.includes('return {openURL};'))throw Error('FolioReceiver export changed; update the standalone adapter.');
- const assets={version:1,paperCardCSS:read('paper-card.css'),
-  readerJS:read('itinerary-model.js')+'\n'+read('journey-share.js')+'\n'+receiver.replace('return {openURL};','return {openURL,reader,close(){cleanup();root?.remove();root=null;delete document.documentElement.dataset.wxFolio}};'),
-  readerCSS:read('journey-share.css')+'\n'+read('folio-receiver.css')+'\n'+embeddedBookBindingCSS(),
+ const assets={version:1,paperCardCSS:read('paper-card.css'),cardActionCSS:layoutStyles(true)+'\n'+actionStyles(['journal']),
+  readerJS:read('recorder-face.js')+'\n'+read('itinerary-model.js')+'\n'+read('journey-share.js')+'\n'+receiver.replace('return {openURL};','return {openURL,reader,close(){cleanup();root?.remove();root=null;delete document.documentElement.dataset.wxFolio}};'),
+  readerCSS:embeddedRecorderCSS()+'\n'+read('journey-share.css')+'\n'+read('folio-receiver.css')+'\n'+embeddedBookBindingCSS()+'\n'+layoutStyles(true)+'\n'+actionStyles(['journal']),
   pageTurnJS:read('tactile-fx.js')+'\n'+engine(),pageTurnCSS:read('page-turn.css'),
   creditsText:read('art/旅行影像来源.html').replace(/<style\b[\s\S]*?<\/style>/gi,'').replace(/<script\b[\s\S]*?<\/script>/gi,'').replace(/<\/?(?:p|h[1-6]|li|section|article|br)\b[^>]*>/gi,'\n').replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&nbsp;/g,' ').replace(/\n\s*\n+/g,'\n\n').trim()};
  return 'window.RoamindFolioAssets='+quoted(assets)+';\n';

@@ -3,13 +3,13 @@ const YouXin = (() => {
   const api = (method,path,data) => Client.aiRequest(method,path,data??null);
   let conversation='',consent=false,messages=[],draft='',turn='',retry=null,localSearch=null;
   let applyTravel=null,travelRevision=0,diyMode=false,diyScope='',selectedBookId='';
-  let greeting=YouXinData.welcome(),active=null,localMode=null,returnTo=null;
+  let active=null,localMode=null,returnTo=null;
   let roomEpoch=0,disposeRoom=null,consentTask=Promise.resolve();
   const deviceChats=new Map(),roomStates=new Map(),consentStates=new Map();let refreshConsent=null;
   const direct=()=>Client.demo&&(localMode??!Client.signed);
   const visitor=()=>!!window.RoamindAccount&&!RoamindAccount.authenticated;
   const stateKey=()=>String(direct())+':'+(conversation||'new');
-  function resetChat(){conversation='';consent=false;messages=[];draft='';retry=null;selectedBookId='';greeting=YouXinData.welcome();for(const key of ['true:new','false:new']){roomStates.delete(key);consentStates.delete(key);}}
+  function resetChat(){conversation='';consent=false;messages=[];draft='';retry=null;selectedBookId='';for(const key of ['true:new','false:new']){roomStates.delete(key);consentStates.delete(key);}}
   function persistDevice(){
     if(!direct()||!conversation)return;
     deviceChats.set(conversation,messages.map(m=>({...m})));
@@ -60,9 +60,9 @@ const YouXin = (() => {
     if(options.example&&window.AIJourney){const proposal=AIJourney.example();messages.push({role:'assistant',text:proposal.text,proposal,demo:true,status:'complete'});}
     const epoch=roomEpoch,remembered=roomStates.get(stateKey());
     openSheet(diyMode?'行程 DIY':'和游心聊聊','<section class="client-form yx-room yx-chat">'+
-      '<header class="yx-tools"><div class="yx-presence"><img src="/art/ai.webp" width="40" height="40" alt=""><div><strong>游心AI</strong><small>'+(diyMode?'行程 DIY 功能免费'+(diyScope==='day'?' · 一天':diyScope==='full'?' · 多日':''):'旅途的事，慢慢说')+'</small></div></div><nav aria-label="对话管理"><button type="button" data-topics aria-controls="yxTopics" aria-expanded="false">话题</button><button type="button" data-history>历史</button><button type="button" data-settings aria-label="模型与记忆设置">设置</button></nav></header>'+
+      '<header class="yx-tools"><div class="yx-presence"><img src="/art/ai.webp" width="40" height="40" alt=""><div><strong>游心AI</strong><small>'+(diyMode?'行程 DIY 功能免费'+(diyScope==='day'?' · 一天':diyScope==='full'?' · 多日':''):'旅行助手')+'</small></div></div><nav aria-label="对话管理"><button type="button" data-topics aria-controls="yxTopics" aria-expanded="false">话题</button><button type="button" data-history>历史</button><button type="button" data-settings aria-label="模型与记忆设置">设置</button></nav></header>'+
       '<div class="yx-conversation"><div class="yx-scroll" tabindex="0" aria-label="聊天记录"><div class="yx-thread" role="log" aria-label="与游心的对话" aria-live="polite" aria-relevant="additions"></div><section class="yx-topics" id="yxTopics" aria-label="聊点什么"><div class="yx-seeds yx-primary-topics"></div><details class="yx-more-topics"><summary>更多话题'+(Client.demo?' / 离线示例':'')+'</summary><div class="yx-seeds yx-extra-topics"></div><div class="yx-stories"></div></details></section></div><button type="button" class="yx-latest" hidden>回到最新</button></div>'+
-      '<form class="yx-composer"><div class="yx-voice-feedback" hidden aria-live="polite"><div><strong data-voice-title></strong><span data-voice-time aria-hidden="true"></span><small data-voice-hint></small></div><button type="button" data-voice-cancel>取消</button></div><div class="yx-compose-line"><button type="button" class="yx-voice-toggle" aria-label="切换到语音输入" aria-pressed="false"><span class="yx-voice-toggle-icon" aria-hidden="true"></span></button><label class="yx-input-label"><span class="yx-sr">和游心说说</span><textarea rows="1" maxlength="1800" required placeholder="想说什么，慢慢来…" enterkeyhint="enter"></textarea></label><button type="button" class="yx-hold-to-talk" hidden aria-label="按住说话，松开转文字，上滑取消。键盘可按住空格或回车；读屏可点按开始，再点按结束。"><strong>按住说话</strong><small>松开转文字 · 上滑取消</small></button><button class="yx-send" type="submit" disabled>发送</button><button class="yx-stop" data-stop type="button" hidden>停止</button></div><small class="yx-voice-privacy" hidden>手机识别服务可能联网；文字仅回填草稿，确认后再发送。</small><div class="yx-compose-meta"><label class="yx-check"><input name="consent" type="checkbox">允许模型处理本次提问</label><small class="yx-status" role="status" data-tone="info" data-feedback-size="compact"></small></div></form></section>',h=>{
+      '<form class="yx-composer"><div class="yx-voice-feedback" hidden aria-live="polite"><div><strong data-voice-title></strong><span data-voice-time aria-hidden="true"></span><small data-voice-hint></small></div><button type="button" data-voice-cancel>取消</button></div><div class="yx-compose-line"><button type="button" class="yx-voice-toggle" aria-label="切换到语音输入" aria-pressed="false"><span class="yx-voice-toggle-icon" aria-hidden="true"></span></button><label class="yx-input-label"><span class="yx-sr">消息</span><textarea rows="1" maxlength="1800" required placeholder="输入消息" enterkeyhint="enter"></textarea></label><button type="button" class="yx-hold-to-talk" hidden aria-label="按住说话，松开转文字，上滑取消。键盘可按住空格或回车；读屏可点按开始，再点按结束。"><strong>按住说话</strong><small>松开转文字 · 上滑取消</small></button><button class="yx-send" type="submit" disabled>发送</button><button class="yx-stop" data-stop type="button" hidden>停止</button></div><small class="yx-voice-privacy" hidden>手机识别服务可能联网；文字仅回填草稿，确认后再发送。</small><div class="yx-compose-meta"><label class="yx-check"><input name="consent" type="checkbox">允许模型处理本次提问</label><small class="yx-status" role="status" data-tone="info" data-feedback-size="compact"></small></div></form></section>',h=>{
       const room=h.querySelector('.yx-chat'),scroll=h.querySelector('.yx-scroll'),thread=h.querySelector('.yx-thread'),topics=h.querySelector('.yx-topics'),seeds=h.querySelector('.yx-primary-topics'),more=h.querySelector('.yx-more-topics'),extras=h.querySelector('.yx-extra-topics'),stories=h.querySelector('.yx-stories');
       const f=h.querySelector('form'),input=f.querySelector('textarea'),send=f.querySelector('[type=submit]'),halt=f.querySelector('[data-stop]'),status=h.querySelector('.yx-status'),latest=h.querySelector('.yx-latest'),topicToggle=h.querySelector('[data-topics]');
       h.querySelector('.yx-tools nav').prepend(latest);latest.hidden=false;latest.textContent='最新';latest.setAttribute('aria-label','回到最新');
@@ -102,7 +102,7 @@ const YouXin = (() => {
       function syncInput(){
         send.disabled=busy||consentBusy||voice?.busy||!input.value.trim();send.hidden=busy||voice?.mode==='voice';halt.hidden=!busy;
         send.textContent=visitor()?'登录':retry?.message===input.value.trim()?'重试':'发送';send.setAttribute('aria-label',visitor()?'登录后保留输入，由你确认发送':send.textContent);
-        input.placeholder=visitor()?'先写下来，登录后再确认发送…':busy?'可以先写下一句…':diyMode?'目的地、天数和想做的事…':'想说什么，慢慢来…';
+        input.placeholder=visitor()?'先写下来，登录后再确认发送…':busy?'可以先写下一句…':diyMode?'目的地、天数和想做的事…':'输入消息';
         f.elements.consent.disabled=busy||consentBusy;
         f.elements.consent.closest('label').hidden=visitor();
         thread.setAttribute('aria-busy',String(busy));room.dataset.busy=String(busy);status.classList.toggle('ui-busy',busy||consentBusy);
@@ -119,6 +119,7 @@ const YouXin = (() => {
       }
       refreshConsent={key:stateKey(),apply:()=>{if(alive())applyConsentState(true);}};
       function messageRow(m,pending=false){
+        thread.querySelector('.yx-empty')?.remove();
         m.id??=crypto.randomUUID();const row=document.createElement('article');row.className='yx-message yx-message--'+(m.role==='user'?'user':'assistant');row.dataset.messageId=m.id;
         row.setAttribute('aria-label',m.role==='user'?'你说':'游心AI的回复');
         if(m.role!=='user'){
@@ -156,17 +157,17 @@ const YouXin = (() => {
         }));
         view.body.append(actions);
       }
-      const welcome=messageRow({role:'assistant',text:greeting});welcome.row.classList.add('yx-greeting');paintAnswer(welcome.node,greeting);
+      if(!messages.length)line(thread,'输入目的地、日期或想找的片刻。','yx-empty');
       messages.forEach(m=>finishMessage(messageRow(m),m));
-      for(const [label,prompt]of [['聊聊近况','今天想和你聊聊近况，陪我慢慢说一会儿。'],['安排下一程','想找个地方慢慢走走，你能陪我一起安排下一程吗？'],['做成手账','帮我把这段行程做成手账。']])seeds.append(button(label,()=>suggest(prompt)));
-      const journal=button('选择已有行程做手账',chooseJournal);journal.dataset.journalStart='';
-      extras.append(button('回看走过的路',()=>suggest('参考我以前的行程，推荐下一次出发')),journal);
-      if(window.AIJourney)extras.append(button('补充行程 DIY 偏好',()=>{leaveRoom();AIJourney.openDIY({back:()=>open()});}));
+      for(const [label,prompt]of [['整理记录','帮我整理今天的旅行记录。'],['规划行程','帮我规划一段行程。'],['做成手账','帮我把这段行程做成手账。']])seeds.append(button(label,()=>suggest(prompt)));
+      const journal=button('用行程做手账',chooseJournal);journal.dataset.journalStart='';
+      extras.append(button('查看过往行程',()=>suggest('参考我以前的行程，推荐下一次出发')),journal);
+      if(window.AIJourney)extras.append(button('设置行程偏好',()=>{leaveRoom();AIJourney.openDIY({back:()=>open()});}));
       if(localSearch)extras.append(button('查找本机片刻',()=>{leaveRoom();localSearch();}));
       if(Client.demo){
-        line(stories,'预置旅行故事 · 离线可读','yx-origin','warning');
+        line(stories,'离线旅行故事','yx-origin','warning');
         for(const story of YouXinData.stories)stories.append(button(story.title,()=>showStory(story)));
-        if(window.AIJourney)stories.append(button('看预置 DIY · 离线演示',()=>{showTopics(false,{restore:false});const proposal=AIJourney.example(),m={role:'assistant',text:proposal.text,proposal,demo:true,status:'complete'},view=messageRow(m);messages.push(m);following=true;finishMessage(view,m);notice('预置演示，没有调用模型。保存后仍是待出发草稿。','warning');if(!revealProposal(view))follow(true);}));
+        if(window.AIJourney)stories.append(button('查看行程示例',()=>{showTopics(false,{restore:false});const proposal=AIJourney.example(),m={role:'assistant',text:proposal.text,proposal,demo:true,status:'complete'},view=messageRow(m);messages.push(m);following=true;finishMessage(view,m);notice('预置演示，没有调用模型。保存后仍是待出发草稿。','warning');if(!revealProposal(view))follow(true);}));
       }
       topics.hidden=messages.length>0||!!draft;topicToggle.setAttribute('aria-expanded',String(!topics.hidden));
       topicToggle.onclick=()=>showTopics(topics.hidden);
@@ -274,7 +275,7 @@ const YouXin = (() => {
   function chooseJournal(){
     if(visitor())return window.requireSignedIn(chooseJournal,{v:1,action:'ai-journal'});
     leaveRoom();
-    openSheet('为哪一程做手账？','<section class="client-form yx-room"><div class="yx-seeds"></div></section>',h=>{
+    openSheet('选择行程','<section class="client-form yx-room"><div class="yx-seeds"></div></section>',h=>{
       const host=h.querySelector('.yx-seeds'),books=JourneyBooks.list();
       for(const b of books){const entry=button(b.title,()=>JourneyBooks.designJournal(b.id,()=>enterBook(b.id)));entry.dataset.designBook=b.id;host.append(entry);}
       if(!books.length)line(host,'先在「回忆 → 行程」建一趟行程，就能用它做手账。');
@@ -282,7 +283,7 @@ const YouXin = (() => {
   }
   function showStory(story){
     leaveRoom();
-    openSheet(story.title,'<article class="client-form yx-room"></article>',h=>{const a=h.querySelector('article');line(a,'预置故事 · 离线可读','yx-origin','warning');line(a,story.route);line(a,story.story,'yx-answer');line(a,story.advice);a.append(button('带着这段行程提问',()=>open({prefill:story.question})));},{back:()=>open()});
+    openSheet(story.title,'<article class="client-form yx-room"></article>',h=>{const a=h.querySelector('article');line(a,'离线故事','yx-origin','warning');line(a,story.route);line(a,story.story,'yx-answer');line(a,story.advice);a.append(button('带着这段行程提问',()=>open({prefill:story.question})));},{back:()=>open()});
   }
   function settings(back=()=>open()){
     if(visitor())return window.requireSignedIn(()=>settings(back),{v:1,action:'model-settings'});

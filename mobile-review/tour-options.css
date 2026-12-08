@@ -35,7 +35,7 @@
 .to-section h2,.to-departures h2{margin:0;font:600 19px/1.4 var(--serif);color:var(--to-ink);letter-spacing:.05em}
 .to-section>span,.to-departures>span{color:var(--to-quiet);white-space:nowrap;font:11px/1.4 Georgia,var(--serif)}
 .to-sample{display:block;margin-top:16px;color:#bcb8a1;font:11px/1.5 var(--serif)}
-.to-options .to-compare{display:inline-flex;justify-content:center;align-items:center;min-height:38px;padding:0 10px;color:var(--to-gold);border:1px solid var(--to-rule);border-radius:6px;font:600 12px var(--serif)}
+.to-options .to-compare{display:inline-flex;justify-content:center;align-items:center;min-height:44px;padding:0 10px;color:var(--to-gold);border:1px solid var(--to-rule);border-radius:6px;font:600 12px var(--serif)}
 .to-feature{width:100%;margin:0;overflow:hidden;border:1px solid #4d6457;border-radius:14px;background:#1c3129;box-shadow:0 8px 22px #05110c4d}
 .to-feature-open{display:block;width:100%}
 .to-lead .to-cover-name{font-weight:600;letter-spacing:.025em}
@@ -58,14 +58,14 @@
 .to-imprint strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:#f5eddb;font:600 clamp(13px,3.6vw,14.5px)/1.38 var(--serif)}
 .to-imprint small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:11px/1.45 var(--sans,sans-serif);color:#b7c5ba}
 .to-empty{font:15px/1.7 var(--serif);color:var(--to-quiet)}
-#ltDialog .to-detail-cover{display:grid;grid-template-columns:minmax(0,39%) minmax(0,1fr);gap:17px;align-items:center;width:100%;padding:14px 18px 10px;background:linear-gradient(130deg,#314238,#1b2b24);border:0;color:#efe6ce;text-align:left}
+#ltDialog .to-detail-cover{display:grid;cursor:pointer;grid-template-columns:minmax(0,39%) minmax(0,1fr);gap:17px;align-items:center;width:100%;padding:14px 18px 10px;background:linear-gradient(130deg,#314238,#1b2b24);border:0;color:#efe6ce;text-align:left}
 .to-detail-cover .to-print{width:100%;justify-self:start;border:1px solid #c4aa7e66;border-radius:3px;box-shadow:2px 4px 8px #0a120f60}
 .to-detail .to-cover-meta{font-size:8px;left:7%;top:6%;gap:3px}.to-detail .to-cover-meta i{width:5px}
 .to-detail-caption{display:grid;justify-items:start;gap:7px;color:#f5ead3}
 .to-detail-caption>small,.to-detail-caption>span{color:#d8c49f;font:12px/1.45 var(--serif)}
 #ltDialog .to-detail-caption>strong{color:#fbefd4;font:600 clamp(22px,5.7vw,29px)/1.35 var(--serif)}
-#ltDialog .to-detail-caption>b{display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:6px 9px;border:1px solid #ccb58b69;border-radius:4px;color:#f0d7ae;font:500 12px/1.3 var(--serif)}
-.to-detail-caption i{font:normal 17px/1 sans-serif}
+#ltDialog .to-detail-open{display:inline-flex;align-items:center;gap:5px;margin-top:4px}
+
 #ltDialog[open][data-kind=route-poster],#ltDialog[data-kind=route-poster]>header{color:#f5ebd4;background:#1c2d24}
 #ltDialog[data-kind=route-poster]>header{border-color:#c7b58c40}
 #ltDialog[data-kind=route-poster]>header:after{display:none}
@@ -88,7 +88,7 @@
 .to-rack .to-print:not(.to-supplied):not(.to-typeset) img{object-fit:cover}
 .to-detail .to-price strong,.to-full .to-price strong{color:#fce9c2!important}
 #ltDialog .ct-route-steps{display:flex;justify-content:center;align-items:center;gap:11px;background:#22362b;color:#e1d2ad;border-bottom:1px solid #c0b08a39}
-.ct-route-steps button{width:46px;min-height:38px;font:24px/1 Georgia,serif;color:#f1ddb5}.ct-route-steps span{font:12px/1.4 var(--serif)}
+.ct-route-steps button{width:46px;min-height:44px;font:24px/1 Georgia,serif;color:#f1ddb5}.ct-route-steps span{font:12px/1.4 var(--serif)}
 .ct-route-track{position:relative;display:flex;width:100%;align-items:flex-start;overflow-x:auto;overflow-y:hidden;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
 .ct-route-track::-webkit-scrollbar{display:none}.ct-route-page{width:100%;flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
 #ltDialog .ct-journey .ct-buyline .ct-next-date{font:600 clamp(15px,4.4vw,19px)/1.4 var(--serif)}
@@ -107,11 +107,10 @@
 .ct-day-block figcaption{color:#c8bea4;font:11px/1.65 var(--serif);margin:4px 0}.ct-day-block p{white-space:pre-line;overflow-wrap:anywhere}
 #ltDialog .ct-manual .ct-fold{color:#e8dec5}.ct-route-steps button:disabled{opacity:.3}
 
-.catalog-coming{box-sizing:border-box;min-width:0;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:13px;padding:22px 12px;border:1px dashed #c8bb8b50;border-radius:13px;background:linear-gradient(160deg,#c4bb8310,#18322660);text-align:center;color:#d5ceb3}.catalog-coming>span{font:200 38px var(--sans);color:#a8b69a}.catalog-coming b{font-size:12px;line-height:1.8;font-weight:500}.catalog-coming small{font-size:10px;line-height:1.8;color:#a8b4a3}.svc-project-wall .catalog-coming{min-height:200px}.to-rack .catalog-coming{height:100%;min-height:250px}.it-tabs .it-remind{margin-left:auto;min-width:44px;font-size:12px;white-space:nowrap}.it-tabs{flex-wrap:wrap}.it-tabs .it-add{flex-shrink:0}
+.catalog-coming{box-sizing:border-box;min-width:0;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:13px;padding:22px 12px;border:1px dashed #c8bb8b50;border-radius:13px;background:linear-gradient(160deg,#c4bb8310,#18322660);text-align:center;color:#d5ceb3}.catalog-coming>span{font:200 38px var(--sans);color:#a8b69a}.catalog-coming b{font-size:12px;line-height:1.8;font-weight:500}.catalog-coming small{font-size:10px;line-height:1.8;color:#a8b4a3}.svc-project-wall .catalog-coming{min-height:200px}
 
 .to-preference-note{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:0 0 14px;padding:10px 12px;border:1px solid var(--rm-line);border-radius:11px;font:11px/1.6 var(--sans);color:var(--rm-muted);background:var(--rm-surface)}.to-preference-note button{border:0;background:none;min-height:38px;color:var(--rm-accent);font:12px var(--sans);padding:4px 0}
 
 /* Craft 5.0 — 精选路线信任微标 */
 .to-trust-pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
 .to-trust-pills i{font-style:normal;padding:2px 7px;border-radius:999px;border:1px solid rgba(228,195,148,.34);background:rgba(228,195,148,.1);color:#eed4a6;font:600 10px/1.3 var(--sans,sans-serif);letter-spacing:.03em}
-.to-imprint-tag{display:inline-block;margin-top:2px;font-style:normal;font:600 10px/1.3 var(--sans,sans-serif);color:#dfbe8d;letter-spacing:.02em}

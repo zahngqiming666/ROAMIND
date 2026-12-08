@@ -1,0 +1,123 @@
+/* Material 3 Expressive, Material Components Android 1.14.0. The native HTML control
+   owns focus and the entire hit area. Its inset paint layer carries the Material face. */
+@layer roamind-actions {
+  :root { /* material-tokens */ }
+  :root, @{dark} {
+    --md-sys-color-primary: var(--rc-action,#f2c59f);
+    --md-sys-color-on-primary: var(--rc-action-ink,#1a3126);
+    --md-sys-color-on-surface: var(--rc-ink,#f6efe2);
+    --md-sys-color-on-surface-variant: #d0d9cf;
+    --md-sys-color-secondary-container: #345346;
+    --md-sys-color-on-secondary-container: #e0f3e4;
+    --md-sys-color-outline-variant: #778d80;
+    --md-sys-color-error: #ffb4a3;
+  }
+  @{paper} {
+    --md-sys-color-primary: #244c39;
+    --md-sys-color-on-primary: #fff9ec;
+    --md-sys-color-on-surface: #24372c;
+    --md-sys-color-on-surface-variant: #425447;
+    --md-sys-color-secondary-container: #d6e8d7;
+    --md-sys-color-on-secondary-container: #18392a;
+    --md-sys-color-outline-variant: #7a897a;
+    --md-sys-color-error: #883b2c;
+  }
+  @{all} {
+    --md-face-inset: var(--md-comp-button-small-inset);
+    --md-face-radius: 999px;
+    --md-padding: var(--md-comp-button-small-space);
+    --md-face: transparent;
+    --md-edge: transparent;
+    --md-ink: var(--md-sys-color-on-surface-variant);
+    --md-state-opacity: 0;
+    position: relative;
+    isolation: isolate !important;
+    contain: layout;
+    box-sizing: border-box !important;
+    min-width: var(--md-sys-minimum-touch-target) !important;
+    min-height: var(--md-sys-minimum-touch-target) !important;
+    border: 0 !important;
+    border-radius: var(--md-face-radius) !important;
+    background: transparent !important;
+    color: var(--md-ink) !important;
+    padding: calc(var(--md-face-inset) + 2px) var(--md-padding) !important;
+    font-family: var(--ui-family,system-ui,sans-serif) !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    line-height: 20px !important;
+    letter-spacing: .1px !important;
+    text-decoration: none !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+    touch-action: manipulation;
+  }
+  @{all}::after {
+    content: "" !important;
+    pointer-events: none !important;
+    position: absolute !important;
+    z-index: -1 !important;
+    inset: var(--md-face-inset) 0 !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    transform: none !important;
+    margin: 0 !important;
+    opacity: 1 !important;
+    box-sizing: border-box !important;
+    border: 1px solid var(--md-edge) !important;
+    border-radius: var(--md-face-radius) !important;
+    background: var(--md-face) !important;
+    box-shadow: inset 0 0 0 100vmax color-mix(in srgb, var(--md-ink) calc(var(--md-state-opacity) * 100%), transparent) !important;
+    display: block !important;
+    transition: border-radius 150ms cubic-bezier(.2,0,0,1), background-color 120ms linear;
+  }
+  @{compact} { --md-face-inset: var(--md-comp-button-xsmall-inset); --md-padding: var(--md-comp-button-xsmall-space); }
+  @{primary} { --rm-action-role: primary; --md-face: var(--md-sys-color-primary); --md-ink: var(--md-sys-color-on-primary); }
+  @{tonal} { --rm-action-role: tonal; --md-face: var(--md-sys-color-secondary-container); --md-ink: var(--md-sys-color-on-secondary-container); }
+  @{secondary} { --rm-action-role: secondary; --md-edge: var(--md-sys-color-outline-variant); }
+  @{tertiary} { --rm-action-role: tertiary; --md-ink: var(--md-sys-color-primary); --md-padding: 8px; }
+  @{icon} { --rm-action-role: icon; --md-padding: 0px; }
+  @{chip} {
+    --rm-action-role: chip;
+    --md-face-inset: calc((var(--md-sys-minimum-touch-target) - var(--md-comp-filter-chip-height))/2);
+    --md-face-radius: var(--md-sys-shape-small);
+    --md-edge: var(--md-sys-color-outline-variant);
+    --md-padding: 8px;
+  }
+  @{segment} {
+    --rm-action-role: segment;
+    --md-face-radius: var(--md-sys-shape-small);
+    --md-face: var(--md-sys-color-secondary-container);
+    --md-ink: var(--md-sys-color-on-secondary-container);
+    --md-padding: 8px;
+  }
+  :where(.rr-reading-modes,.rr-menu .rr-modes,.jr-tooltabs,.jr-kit-picker,.jr-gen-tabs,.wxf-reading-modes,.wxf-switch,.tf-rule,.ra-desk-tabs,.md-connected) {
+    gap: var(--md-comp-connected-gap) !important;
+  }
+  @{segment}:first-of-type { --md-face-radius: 999px var(--md-sys-shape-small) var(--md-sys-shape-small) 999px; }
+  @{segment}:last-of-type { --md-face-radius: var(--md-sys-shape-small) 999px 999px var(--md-sys-shape-small); }
+  @{selected} { --md-face: var(--md-sys-color-primary); --md-ink: var(--md-sys-color-on-primary); --md-edge: transparent; }
+  @{segment}:is([aria-pressed=true],[aria-selected=true],[aria-current=true]) { --md-face-radius: 999px; }
+  @{chip}:is([aria-pressed=true],[aria-selected=true],[aria-checked=true]) {
+    --md-face: var(--md-sys-color-secondary-container);
+    --md-ink: var(--md-sys-color-on-secondary-container);
+  }
+  @{danger} { --rm-action-role: danger; --md-ink: var(--md-sys-color-error); --md-edge: var(--md-sys-color-error); }
+  @{all}:focus-visible { --md-state-opacity: var(--md-sys-state-focus); outline: 3px solid var(--md-sys-color-primary) !important; outline-offset: -2px !important; }
+  @media (hover:hover) and (pointer:fine) {
+    @{all}:hover:not(:disabled):not([aria-disabled=true]) { --md-state-opacity: var(--md-sys-state-hover); }
+  }
+  @{all}[aria-busy=true] { cursor: progress; }
+  @{all}:active:not(:disabled):not([aria-disabled=true]) { --md-state-opacity: var(--md-sys-state-pressed); --md-face-radius: var(--md-sys-shape-small); }
+  @{segment}:active:not(:disabled):not([aria-disabled=true]) { --md-face-radius: var(--md-sys-shape-extra-small); }
+  @{all}:is(:disabled,[aria-disabled=true]) {
+    --md-face: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+    --md-ink: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled) * 100%), transparent);
+    --md-edge: transparent;
+    opacity: 1 !important;
+    cursor: default;
+  }
+  @media (prefers-reduced-motion:reduce) { @{all}::after { transition: none !important; } }
+  @media (forced-colors:active) { @{all}::after { border-color: ButtonText !important; } }
+}

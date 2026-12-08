@@ -2,7 +2,10 @@
 window.RoamindStartup=(()=>{
  const THEME_KEY='roamind.theme.v1';
  const root=document.documentElement,started=performance.now();
- let task=null,finished=false,failed=false,disposed=false,alarm=0,exitTimer=0,remaining=12000,armedAt=0,errorDialogs=null,skipResolve=null,savedHTML='';
+ const nativeScene=typeof window.AndroidClient?.launchScenePainted==='function';
+ let sceneTime=nativeScene?null:started,skipRequested=false;
+ if(nativeScene)root.dataset.launchScene='pending';
+ let task=null,finished=false,failed=false,slow=false,disposed=false,alarm=0,exitTimer=0,remaining=12000,armedAt=0,errorDialogs=null,skipResolve=null,savedHTML='';
  const reduced=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true;
  const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
 
@@ -19,8 +22,8 @@ window.RoamindStartup=(()=>{
  function message(){
   unblockRetry();
   const screen=document.getElementById('roamindLaunch');if(!screen)return;
-  screen.setAttribute('aria-busy','false');
-  const status=screen.querySelector('[data-launch-status]');if(status)status.textContent='这一页暂时没打开。重新打开后，已有记录仍会保留。';
+  screen.setAttribute('aria-busy',String(!failed));
+  const status=screen.querySelector('[data-launch-status]');if(status)status.textContent=failed?'打开失败，请重试。':'正在打开，可继续等待。';
   const retry=screen.querySelector('[data-launch-retry]');if(retry)retry.hidden=false;
  }
  function unblockRetry(){
@@ -39,17 +42,32 @@ window.RoamindStartup=(()=>{
   if(essential||event instanceof ErrorEvent&&/\/client\.js(?:[?#]|$)/.test(event.filename||''))fail();
  }
  function pauseAlarm(){if(!alarm)return;clearTimeout(alarm);alarm=0;remaining=Math.max(0,remaining-(performance.now()-armedAt))}
- function visibility(){pauseAlarm();if(document.hidden||failed||finished||disposed)return;armedAt=performance.now();alarm=setTimeout(fail,remaining)}
+ function showSlow(){
+  alarm=0;if(disposed||finished||failed)return;
+  slow=true;message();
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',message,{once:true});
+ }
+ function visibility(){pauseAlarm();if(document.hidden||failed||slow||finished||disposed)return;armedAt=performance.now();alarm=setTimeout(showSlow,remaining)}
  function cleanup(){pauseAlarm();errorDialogs?.disconnect();window.removeEventListener('error',onError,true);document.removeEventListener('DOMContentLoaded',message);document.removeEventListener('visibilitychange',visibility);}
  window.addEventListener('error',onError,true);
  document.addEventListener('visibilitychange',visibility);visibility();
  window.addEventListener('pagehide',event=>{if(event.persisted)return;disposed=true;cleanup();clearTimeout(exitTimer);},{once:true});
 
  function bindSkip(screen){
-  if(!screen)return;
-  if(!savedHTML)savedHTML=screen.outerHTML;
-  screen.addEventListener('click',()=>{if(skipResolve&&performance.now()-started>380){const fn=skipResolve;skipResolve=null;fn()}},{once:true});
+  if(!screen||savedHTML)return;
+  savedHTML=screen.outerHTML;
+  screen.addEventListener('click',()=>{if(performance.now()-(sceneTime??started)>380){skipRequested=true;if(skipResolve){const fn=skipResolve;skipResolve=null;fn()}}});
  }
+ function beginScene(){
+  if(sceneTime!==null||failed||disposed||finished)return;
+  sceneTime=performance.now();delete root.dataset.launchScene;
+  window.AndroidClient.launchScenePainted();
+ }
+ if(nativeScene)document.addEventListener('load',function sceneLoaded(e){
+  if(!e.target.matches?.('[data-launch-image]'))return;
+  document.removeEventListener('load',sceneLoaded,true);
+  e.target.decode().then(frame).then(beginScene).catch(()=>{});
+ },true);
  document.addEventListener('DOMContentLoaded',()=>bindSkip(document.getElementById('roamindLaunch')),{once:true});
 
  function ready(notify){
@@ -62,9 +80,10 @@ window.RoamindStartup=(()=>{
    await Promise.all(images.map(img=>typeof img.decode==='function'?img.decode().catch(()=>{}):Promise.resolve()));
    await frame();await frame();
    if(failed||disposed)return false;
+   beginScene();
    if(typeof notify==='function')notify();
    const minShow=reduced()?0:1950;
-   const wait=Math.max(0,minShow-(performance.now()-started));
+   const wait=skipRequested?0:Math.max(0,minShow-(performance.now()-(sceneTime??started)));
    if(wait>0){
     await new Promise(resolve=>{
      skipResolve=resolve;

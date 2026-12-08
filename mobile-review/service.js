@@ -183,10 +183,10 @@ window.CommerceService=(()=>{
    '<span>'+esc(o.includes)+'</span><span class="svc-local-spec"><span>'+esc(o.duration)+'</span><strong>'+esc(refPrice(o))+'</strong></span></span></button>';
  }
  function benefits(c){
-  panel(c,'S22','为什么选在地行家','在地行家','all','<div class="svc-benefits"><h3>从作品，到行程。</h3>'+[
-   ['先看，再约','旅拍、妆造和跟拍可以先看照片与短片，对照风格、时长、精修张数和交付要求。'],
-   ['一项一项算清楚','顾问和服务方核对档期后，给出包含项目、另计费用和有效期。接受报价后再预订。'],
-   ['接进已有行程','可以只订一个小时或一天，也可以把几项组合进已有路线。咨询、预约与售后在同一份服务单里。']
+  panel(c,'S22','服务说明','在地行家','all','<div class="svc-benefits">'+[
+   ['作品与交付','在行家档案查看照片、短片、服务时长及交付要求。'],
+   ['档期与报价','提交询价后，由服务方确认档期、包含项目、另计费用和报价有效期。'],
+   ['预约与售后','确认报价后可预约。询价、预约与售后记录可在“我的服务”查看。']
   ].map(([t,b])=>'<div><b>'+t+'</b><p>'+b+'</p></div>').join('')+'</div>');
  }
  function home(c){
@@ -194,7 +194,7 @@ window.CommerceService=(()=>{
   const planning=nav.mode==='plan',overview=nav.group==='all',title=planning?'行程 DIY':overview?'在地行家':groupBy(nav.group)?.[2]||'在地行家';
   const list=projects.filter(([type])=>(overview||offers.some(o=>o.group===nav.group&&o.type===type))&&(type==='custom'||scopedOffers().some(o=>o.type===type)));
   const intro='<header class="svc-sign"><h1>'+esc(title)+'</h1>'+
-   (overview&&!planning?'<button type="button" data-svc-about>为什么选我们</button>':'')+'</header>';
+   (overview&&!planning?'<button type="button" data-svc-about>服务说明</button>':'')+'</header>';
   const here=PlacePicker.current('service');
   const locationBar=here?'<div class="svc-filter-summary"><span>服务位置 · '+esc(here.name)+'</span><button type="button" data-svc-clear-place>显示全部</button></div>':'';
   const noServices=here&&!offers.some(o=>o.type!=='custom'&&PlacePicker.matchesService(o));
@@ -362,17 +362,17 @@ window.CommerceService=(()=>{
   const changePlace=fromProject&&new Set(matching(o.type).map(row=>row.city)).size>1?act('change-place','换地点'):'';
   const greet=expertGreeting(o),voiceSrc=o.published?'':c.art[greet.audio];
   const cancelBrief=o.cancellationPolicy?String(o.cancellationPolicy).slice(0,22):o.published?'以确认的退改条款为准':'示例 · 出发前 24h 可协商改期';
-  const verifyCard='<section class="svc-verify-card" aria-label="游心行家核验档案"><header><div><small>ROAMIND · VERIFIED LOCAL EXPERT</small><h4>游心行家核验档案</h4></div><span class="svc-verify-seal">'+RoamindUI.sign('dossier',16)+''+(o.published?'已发布':'示例档案')+'</span></header><div class="svc-verify-grid"><div><small>档期响应</small><b>'+ (o.published?'待服务方回复':'示例 · 约 20 分钟') +'</b></div><div><small>费用口径</small><b>明码参考 · 无隐形推销</b></div><div><small>退改说明</small><b>'+esc(cancelBrief)+'</b></div></div></section>';
+  const verifyCard='<section class="svc-verify-card" aria-label="游心行家核验档案"><header><div><h4>行家核验档案</h4></div><span class="svc-verify-seal">'+RoamindUI.sign('dossier',16)+''+(o.published?'已发布':'示例档案')+'</span></header><div class="svc-verify-grid"><div><small>档期响应</small><b>'+ (o.published?'待服务方回复':'示例 · 约 20 分钟') +'</b></div><div><small>费用口径</small><b>预约前确认报价</b></div><div><small>退改说明</small><b>'+esc(cancelBrief)+'</b></div></div></section>';
   const voiceBar=voiceSrc?'<div class="svc-voice-bar" data-svc-voice><button type="button" class="svc-voice-play" data-svc-voice-btn aria-pressed="false" aria-label="试听行家原声问候"><i aria-hidden="true"></i></button><div class="svc-voice-copy"><div><strong>'+esc(greet.label)+'</strong><span>'+esc(greet.duration)+'</span></div><p>'+esc(greet.quote)+'</p></div><audio preload="none" src="'+esc(voiceSrc)+'"></audio></div>':'';
   const routes=window.CommerceTours?.baseProducts?.()||[];
   const pairRoute=routes.find(r=>r.trip===o.city);
-  const pairTourHtml=pairRoute?'<button type="button" class="svc-pair-tour" data-svc-pair-tour="'+esc(pairRoute.id)+'"><div><small>同目的地可搭 · 精选小团路线</small><b>'+esc(pairRoute.title)+' · ¥'+esc(pairRoute.yuan)+'起</b><span>'+esc(pairRoute.supplier?.name||'游心合作旅行社')+' · '+esc(pairRoute.length)+' · 纯玩无购物</span></div><em>看路线 ›</em></button>':'';
+  const pairTourHtml=pairRoute?'<section class="svc-pair-tour"><h3>同城路线</h3><div><b>'+esc(pairRoute.title)+'</b><span>'+esc(pairRoute.supplier?.name||'游心合作旅行社')+' · '+esc(pairRoute.length)+' · ¥'+esc(pairRoute.yuan)+'起</span></div><button type="button" data-svc-pair-tour="'+esc(pairRoute.id)+'">查看路线</button></section>':'';
   const html='<article class="svc-dossier" data-svc-detail="'+esc(o.type)+'" data-svc-id="'+esc(o.id)+'"><div class="svc-pass">'+gallery(c,o)+'<div class="svc-provider"><span>'+(o.published?'服务方':'示例服务方')+'</span><strong>'+esc(o.provider)+'</strong>'+changePlace+'</div></div>'+
-   '<div class="svc-price svc-offer-price"><span><strong>'+esc(price)+'</strong></span>'+act('inquire',booking,'solid')+'</div>'+
-   '<div class="svc-detail-spec"><div><small>'+esc(stay?'房型':transport?'用车规格':'服务安排')+'</small><strong>'+esc(o.duration)+'</strong></div><div><small>'+esc(stay?'入住地点':transport?'接送范围':'服务地点')+'</small><strong>'+esc(o.place)+'</strong></div></div>'+
+   '<section class="svc-booking-panel" aria-label="服务安排与报价"><div class="svc-detail-spec"><div><small>'+esc(stay?'房型':transport?'用车规格':'服务安排')+'</small><strong>'+esc(o.duration)+'</strong></div><div><small>'+esc(stay?'入住地点':transport?'接送范围':'服务地点')+'</small><strong>'+esc(o.place)+'</strong></div></div>'+
+   '<div class="svc-price svc-offer-price"><span><strong>'+esc(price)+'</strong></span>'+act('inquire',booking,'solid')+'</div><button type="button" class="tc-add-detail" data-svc-action="cart">加入配装袋</button></section>'+
    verifyCard+voiceBar+
    '<p class="svc-summary">'+esc(o.summary)+'</p><section class="svc-detail-includes"><h3>费用说明</h3>'+facts([['包含',o.includes||(o.published?'由服务方在报价中列明':'')],['另计',o.excludes||(o.published?'另行收费项目需事先核对':'')],['适合人群',o.audience],['退改说明',o.cancellationPolicy]])+'</section>'+
-   '<button type="button" class="tc-add-detail" data-svc-action="cart"><span aria-hidden="true">＋</span> 加入行程配装袋 <small>与路线组合核档期</small></button><div class="svc-actions">'+act('fav',fav?'已收藏':'收藏')+act('plan',plan?'管理行程安排':'加入行程安排')+act('promo-card','3D 名片卡')+act('share','分享服务')+'</div>'+pairTourHtml+'<p class="svc-help">'+esc(supplyRole(o))+(o.published?'。':'。此处为本机示例供给，影像含 AI 场景与分镜示意。')+'档期和最终费用由顾问核对后答复。</p></article>';
+   '<div class="svc-actions">'+act('fav',fav?'已收藏':'收藏')+act('plan',plan?'管理行程安排':'加入行程安排')+act('promo-card','3D 名片卡')+act('share','分享服务')+'</div>'+pairTourHtml+'<p class="svc-help">'+esc(supplyRole(o))+(o.published?'。':'。此处为本机示例供给，影像含 AI 场景与分镜示意。')+'档期和最终费用由顾问核对后答复。</p></article>';
   panel(c,'S02',o.title,o.title,o.city,html,h=>{
    wireGallery(h,c,o,restore,mediaIndex,false,i=>{mediaIndex=i});
    const vBox=h.querySelector('[data-svc-voice]');
@@ -633,7 +633,7 @@ window.CommerceService=(()=>{
  function mine(c){
   const a=axes('mine'),all=activeRecords(c),items=all.filter(i=>(nav.filter==='all'||i.key===nav.filter)&&(a.railId==='all'||i.group===a.railId));
   c.host.innerHTML='<section class="svc-index"><header class="svc-intro"><h1>我的服务</h1><small>'+items.length+' 项</small></header>'+
-   (items.length?items.map((v,i)=>'<button type="button" data-svc-record="'+i+'" class="svc-line"><span><small>'+esc(groupBy(v.group)?.[2]||'在地服务')+'</small><b>'+esc(v.title)+'</b></span><em>'+esc(v.sub)+'</em></button>').join(''):'<div class="svc-empty"><h3>这里会收好你的服务</h3><p>收藏、旅行计划，以及提交后的询价和预约都可以在这里查看。</p>'+act('browse','查看在地服务','solid')+'</div>')+'</section>';
+   (items.length?items.map((v,i)=>'<button type="button" data-svc-record="'+i+'" class="svc-line"><span><small>'+esc(groupBy(v.group)?.[2]||'在地服务')+'</small><b>'+esc(v.title)+'</b></span><em>'+esc(v.sub)+'</em></button>').join(''):'<div class="svc-empty"><h3>暂无服务记录</h3><p>可在此查看收藏、询价与预约。</p>'+act('browse','查看在地服务','solid')+'</div>')+'</section>';
   bindServiceSwipe(c.host.firstChild);
   c.host.firstChild.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.svcAction==='browse'){c.setTab('browse');return}const v=items[Number(b.dataset.svcRecord)];if(!v)return;
    if(v.record)receipt(c,v.record);else if(v.plan)planForm(c,itemBy(v.id),()=>{c.closeSheet();c.refresh()});else detail(c,itemBy(v.id));

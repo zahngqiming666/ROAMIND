@@ -21,8 +21,8 @@ window.TourPosters=(()=>{
    tag(p)+'</span>';
  }
  function detailPoster(c,p,active){
-  return '<button type="button" class="to-detail-cover" data-route-action="enlarge" '+(active?'data-to-enlarge ':'')+'aria-label="放大查看'+clean(p.title)+'的完整海报">'+cover(c,p,'detail')+
-   '<span class="to-detail-caption"><small>'+clean(p.area||p.place)+'</small><strong>'+clean(p.title)+'</strong><span>'+clean(p.kind)+' · '+clean(p.length)+'</span><b>看完整海报 <i aria-hidden="true">⤢</i></b></span></button>';
+  return '<label class="to-detail-cover">'+cover(c,p,'detail')+
+   '<span class="to-detail-caption"><small>'+clean(p.area||p.place)+'</small><strong>'+clean(p.title)+'</strong><span>'+clean(p.kind)+' · '+clean(p.length)+'</span><button type="button" class="to-detail-open" data-route-action="enlarge" '+(active?'data-to-enlarge ':'')+'aria-label="放大查看'+clean(p.title)+'的完整海报">查看海报</button></span></label>';
  }
  const proof=(c,p)=>'<figure class="to-proof">'+cover(c,p,'full')+'<figcaption><strong>'+clean(p.title)+'</strong><span>'+clean(p.supplier.name)+' 承办</span></figcaption></figure>';
  const button=(p,type)=>'<button type="button" class="'+type+'" data-tour="'+clean(p.id)+'" aria-label="查看'+clean(p.title)+'的行程">';
@@ -32,9 +32,9 @@ window.TourPosters=(()=>{
   host.innerHTML='<section class="to-options ct-index" aria-label="精选路线">'+preferenceNotice+(c.summary?'<div class="ct-filter-summary">'+clean(c.summary)+' <button type="button" class="ct-link" data-tr-reset>清空</button></div>':'')+(lead?
    '<article class="to-feature">'+button(lead,'to-feature-open')+cover(c,lead,'lead')+'<span class="to-letter"><strong>'+clean(lead.title)+'</strong>'+
     '<span class="to-meta"><small>'+clean(lead.supplier.name)+' 承办</small><span class="to-start" aria-label="'+clean(lead.first?short(lead.first.date)+'出发，'+lead.length:'暂无可订班期')+'">'+clean(lead.first?short(lead.first.date)+' · '+lead.length:'暂无可订班期')+'</span></span>'+
-    '<span class="to-trust-pills"><i>纯玩核验</i><i>探路样书</i><i>向导原声</i></span></span></button></article>'+
+    '<span class="to-trust-pills"><i>'+(lead.published?'已发布':'示例路线')+'</i><i>探路样书</i>'+(lead.published?'':'<i>向导原声</i>')+'</span></span></button></article>'+
     (others.length?'<section class="to-shelf"><header class="to-section"><h2>线路书架</h2><button type="button" class="to-compare" data-ct-compare>比较线路</button></header>'+
-     '<div class="to-rack">'+others.map(p=>'<article>'+button(p,'to-jacket')+cover(c,p,'print')+'<span class="to-imprint"><strong>'+clean(p.title)+'</strong><small>'+clean(p.supplier.name)+'</small><em class="to-imprint-tag">纯玩核验 · 探路样书</em></span></button></article>').join('')+(others.length%2?'<article class="catalog-coming to-coming"><span aria-hidden="true">＋</span><b>更多路线正在开发中</b><small>下一段风景<br>敬请期待</small></article>':'')+'</div></section>':''):
+     '<div class="to-rack">'+others.map(p=>'<article>'+button(p,'to-jacket')+cover(c,p,'print')+'<span class="to-imprint"><strong>'+clean(p.title)+'</strong><small>'+clean(p.supplier.name)+'</small></span></button></article>').join('')+'</div></section>':''):
     '<p class="ct-empty">当前条件下暂无线路。<button type="button" class="ct-link" data-tr-reset>清空筛选</button></p>')+'</section>';
   host.firstChild.onclick=e=>{
    if(e.target.closest('[data-to-include]')){includeVisited=!includeVisited;render(c);return}

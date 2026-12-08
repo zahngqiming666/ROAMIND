@@ -25,7 +25,7 @@ window.XYSearch=(()=>{
   const form='<section class="xy-search"><form role="search"><label for="xy-query">'+spec.hint+'</label>'+
    '<div><input id="xy-query" type="search" maxlength="100" autocomplete="off" enterkeyhint="search" placeholder="'+clean(spec.hint)+'" value="'+clean(state.term)+'"><button type="submit">搜索</button></div></form>'+
    '<div class="xy-search-samples" aria-label="示例搜索">'+spec.suggestions.map(q=>'<button type="button" data-example="'+clean(q)+'">'+clean(q)+'</button>').join('')+
-   '</div><p class="xy-search-count" aria-live="polite"></p><div class="xy-hits"></div></section>';
+   '</div><p class="xy-search-count" aria-live="polite" tabindex="-1"></p><div class="xy-hits"></div></section>';
   openSheet(title,form,sheet=>{
    const input=sheet.querySelector('input'),count=sheet.querySelector('.xy-search-count'),list=sheet.querySelector('.xy-hits');
    let results=[];
@@ -37,7 +37,7 @@ window.XYSearch=(()=>{
     list.innerHTML=results.map((item,i)=>'<button type="button" data-hit="'+i+'"><span><strong>'+clean(item.title)+'</strong><small>'+clean(item.subtitle)+'</small></span><i aria-hidden="true">›</i></button>').join('');
    }
    input.oninput=e=>{if(!e.isComposing)update()};input.oncompositionend=update;
-   sheet.querySelector('form').onsubmit=e=>{e.preventDefault();update();input.blur()};
+   sheet.querySelector('form').onsubmit=e=>{e.preventDefault();update();if(input.value.trim())count.focus({preventScroll:true});else input.focus({preventScroll:true})};
    sheet.querySelector('.xy-search').onclick=e=>{
     const b=e.target.closest('button');if(!b)return;
     if(b.dataset.example){input.value=b.dataset.example;input.blur();update()}

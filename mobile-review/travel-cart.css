@@ -16,10 +16,6 @@
 #liteApp #ltTabs .tc-tabs .xy-band{gap:12px;padding-inline:12px 8px}
 #liteApp #ltTabs .tc-tabs .xy-band button[data-axis]{font-size:16px}
 #liteApp #ltTabs .tc-tour-tabs>button[data-axis=primary]{padding-inline:9px;min-width:60px}
-.tc-add-detail{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:46px;margin-top:13px;padding:10px 12px;border:1px solid #9bab8d;border-radius:9px;background:#e7eddf;color:#36533d;font:600 14px/1.4 var(--serif);text-wrap:balance}
-.tc-add-detail>span{font:20px/1 sans-serif;font-weight:400}
-.tc-add-detail>small{font:11px/1.4 var(--serif);color:#52644e}
-.tc-add-detail:focus-visible{outline:2px solid #315a49;outline-offset:2px}
 #ltDialog[data-kind=travel-cart]{--tc-ink:#f4eddf;--tc-sub:#bccac0;--tc-line:#3b5248;--tc-paper:#182c25;--tc-card:#20382e;--tc-green:#e8c8a6;--tc-green-ink:#1d3328;--tc-warn:#f2c98d;color:var(--tc-ink);background:var(--tc-paper)}
 #ltDialog[data-kind=travel-cart]>header{background:var(--tc-paper);border-bottom:1px solid var(--tc-line)}
 #ltDialog[data-kind=travel-cart] #ltSheetBody{padding:16px 17px 0;background:var(--tc-paper);color:var(--tc-ink);color-scheme:dark;overflow-x:hidden}
@@ -101,7 +97,7 @@
 .tc-success{display:grid;place-items:center;margin:0 auto 5px;width:52px;height:52px;border:1px solid #b7c6a7;border-radius:50%;background:#dce8d0;color:#426341;font:26px/1 sans-serif}
 #ltDialog .tc-added p,#ltDialog .tc-receipt>p{margin:0}
 .tc-added>small{font:12px/1.6 var(--serif);color:var(--tc-sub)}
-.tc-added>strong{display:grid;gap:4px;margin:8px 0 12px;font:600 28px/1.3 var(--serif);color:#8b4b36}
+.tc-added>strong{display:grid;gap:4px;margin:8px 0 12px;font:600 28px/1.3 var(--serif);color:var(--tc-green)}
 .tc-added>strong small{font:11px/1.4 var(--serif);color:var(--tc-sub)}
 .tc-review{padding-bottom:20px}
 .tc-review>header{margin:0 0 19px;text-align:center}
@@ -140,25 +136,24 @@
 .tc-history b{font:600 14px/1.5 var(--serif)}
 .tc-history small{font:11px/1.5 var(--serif);color:var(--tc-sub)}
 .tc-history strong{font:14px/1.5 var(--serif);color:#8b4b36}
-@media(max-width:345px){#liteApp #ltTabs .tc-tabs .xy-band{gap:10px;padding-inline:10px 5px}#liteApp #ltTabs .tc-tabs .xy-band button[data-axis]{font-size:15px}.tc-add-detail{flex-wrap:wrap;font-size:13px;gap:5px}.tc-add-detail small{font-size:10px}.tc-heading{gap:5px}#ltDialog .tc-heading h2{font-size:18px}.tc-heading>button{font-size:11px}.tc-line{grid-template-columns:34px 55px minmax(0,1fr);gap:6px}.tc-line>img,.tc-line>.tc-image-fallback{width:55px;height:69px}.tc-check{width:44px}.tc-line-copy h3{font-size:13px}.tc-line-bottom{gap:4px}.tc-line-bottom button{padding-inline:2px}.tc-checkout>div>strong{font-size:21px}#ltDialog[data-kind=travel-cart] .tc-primary{font-size:13px;padding-inline:12px}.tc-field-pair{gap:8px}}
+@media(max-width:345px){#liteApp #ltTabs .tc-tabs .xy-band{gap:10px;padding-inline:10px 5px}#liteApp #ltTabs .tc-tabs .xy-band button[data-axis]{font-size:15px}.tc-heading{gap:5px}#ltDialog .tc-heading h2{font-size:18px}.tc-heading>button{font-size:11px}.tc-line{grid-template-columns:34px 55px minmax(0,1fr);gap:6px}.tc-line>img,.tc-line>.tc-image-fallback{width:55px;height:69px}.tc-check{width:44px}.tc-line-copy h3{font-size:13px}.tc-line-bottom{gap:4px}.tc-line-bottom button{padding-inline:2px}.tc-checkout>div>strong{font-size:21px}#ltDialog[data-kind=travel-cart] .tc-primary{font-size:13px;padding-inline:12px}.tc-field-pair{gap:8px}}
 @media(prefers-reduced-motion:reduce){.tc-common summary:after{transition:none}}
 
 /* Craft 4.0 — 人均分摊条 + 顺手拼在地服务 + 棉纸报价回执卡 */
-.tc-combo-shelf{margin:14px 0 4px;padding:11px 12px;border-radius:13px;border:1px dashed rgba(201,166,115,.36);background:rgba(32,56,46,.62)}
+.tc-combo-shelf{margin:24px 0 4px;padding:16px 0 0;border-top:1px solid var(--tc-line)}
 .tc-combo-shelf>header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:9px}
 .tc-combo-shelf>header strong{font:600 13px/1.35 var(--serif);color:#f3ddb6}
-.tc-combo-shelf>header small{font:11px/1.3 var(--serif);color:var(--tc-sub)}
 .tc-combo-list{display:grid;gap:8px}
-.tc-combo-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border-radius:10px;border:1px solid rgba(201,166,115,.22);background:rgba(20,38,31,.88)}
+.tc-combo-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--tc-line)}
 .tc-combo-info{min-width:0;display:grid;gap:2px}
 .tc-combo-info small{font:10.5px/1.3 var(--serif);color:var(--tc-sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tc-combo-info b{font:600 13px/1.35 var(--serif);color:var(--tc-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tc-combo-info span{font:600 11.5px/1.3 Georgia,var(--serif);color:#f2c59f}
-.tc-combo-add{flex:none;min-height:34px;padding:4px 11px;border-radius:999px;border:1px solid rgba(242,197,159,.46);background:rgba(242,197,159,.14);color:#f5deb6;font:600 12px/1.2 var(--serif);cursor:pointer}
-.tc-split-bar{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid rgba(201,166,115,.2)}
+.tc-combo-add{flex:none;min-height:44px;padding:4px 11px;border-radius:999px;border:1px solid rgba(242,197,159,.46);background:rgba(242,197,159,.14);color:#f5deb6;font:600 12px/1.2 var(--serif);cursor:pointer}
+.tc-split-bar{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid rgba(201,166,115,.2)}
 .tc-split-bar>span{font:600 11.5px/1.2 var(--serif);color:var(--tc-sub);white-space:nowrap}
-.tc-split-bar>div{display:flex;gap:5px}
-.tc-split-bar button{min-height:28px;padding:2px 9px;border-radius:999px;border:1px solid rgba(201,166,115,.3);background:rgba(255,245,222,.06);color:var(--tc-sub);font:600 11px/1.1 var(--sans,sans-serif);cursor:pointer}
+.tc-split-bar>div{display:flex;flex-wrap:wrap;gap:4px}
+.tc-split-bar button{min-width:44px;min-height:44px;padding:4px 7px;border-radius:999px;border:1px solid rgba(201,166,115,.3);background:rgba(255,245,222,.06);color:var(--tc-sub);font:600 11px/1.1 var(--sans,sans-serif);cursor:pointer}
 .tc-split-bar button[aria-pressed="true"]{background:#f2c59f;color:#1b3126;border-color:transparent}
 .tc-per-person{display:inline-block;width:max-content;margin-top:2px;padding:2px 8px;border-radius:999px;background:rgba(242,197,159,.14);color:#f6deb7;font:600 11px/1.35 var(--sans,sans-serif);font-style:normal}
 .tc-cotton-receipt{text-align:left;padding:16px 15px 18px;border-radius:14px;border:1px solid rgba(154,129,88,.48);background:linear-gradient(155deg,#faf3e3,#ede2ca);color:#20342b;box-shadow:0 12px 28px -14px rgba(3,10,7,.58),inset 0 0 0 3px rgba(255,251,241,.52)}

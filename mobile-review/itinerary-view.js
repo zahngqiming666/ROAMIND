@@ -7,7 +7,7 @@ window.ItineraryView=(()=>{
   calendar:'<rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M8 3v5m8-5v5M4 11h16"/>',
   pen:'<path d="m14.5 5.5 4 4M4 20l4.2-1 11-11a2.8 2.8 0 0 0-4-4l-11 11z"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',pin:'<path d="M19 9c0 5-7 11.5-7 11.5S5 14 5 9a7 7 0 1 1 14 0Z"/><circle cx="12" cy="9" r="2.2"/>',
-  next:'<path d="m9 6 6 6-6 6"/>'
+  next:'<path d="m9 6 6 6-6 6"/>',bell:'<path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5l-2 3ZM10 20h4"/>'
  };
  const icon=name=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+shapes[name]+'</svg>';
  const byDay=(plan,id)=>plan.entries.filter(entry=>entry.dayId===id);
@@ -24,24 +24,17 @@ window.ItineraryView=(()=>{
   let selected=original.days[0]?.id||'',pending=original.entries.length>0&&original.entries.every(e=>!e.dayId);
   let railPos=0,panePos=0,activeForm=null,renderedIndex=0;
   const getPlan=()=>ItineraryModel.read(getBook());
-  const productImage=()=>{
-   const refs=new Set((getBook().routes||[]).map(r=>r.id));
-   if(!refs.size||!window.CommerceTours)return '';
-   const base=CommerceTours.baseProducts(),product=(window.TourCatalog?.apply(base)||base).find(r=>refs.has(r.id));
-   return product&&typeof mediaArt!=='undefined'?mediaArt[product.image]||'':'';
-  };
-  const heroImage=window.PlanIndex?.cover(getBook())||productImage();
+  const heroImage=window.PlanIndex?.cover(getBook())||mediaArt['trip-map']||'/art/trip-map.webp';
   function sourceFor(book,entry){return (entry.kind==='route'?book.routes:entry.kind==='service'?book.services:[])?.find(r=>r.id===entry.refId)}
   function card(book,e){
    const source=sourceFor(book,e),detail=e.place&&e.place!==e.title?e.place:'';
-   const line=source&&source.title!==e.title?source.title:source?.provider;
    const role=e.kind==='service'?'service':window.TravelTransfer?.legRole(e)||(e.leg==='departure'||e.leg==='return'?e.leg:'plan');
-   const roleLabel=role==='service'?'在地服务':role==='departure'?'出发':role==='return'?'返程':e.kind==='route'?'线路':'行程安排';
+   const sourceLabel=source?.provider&&source.provider!==e.title?source.provider:'';
+   const secondary=detail||e.note||(role==='departure'?'出发':role==='return'?'返程':role==='service'?sourceLabel:'');
+   const clock=e.time?'<time>'+escape(e.time)+'</time>':'<span class="it-no-time">未定时</span>';
    return '<li class="it-stop" data-it-kind="'+escape(e.kind)+'" data-it-leg="'+escape(role)+'"><button type="button" class="it-item" data-it-entry="'+escape(e.id)+'" aria-label="编辑安排：'+escape(e.title)+'">'+
-    '<span class="it-item-head">'+(e.time?'<time>'+escape(e.time)+'</time>':'')+'<span>'+escape(roleLabel)+'</span>'+icon('next')+'</span>'+
-    '<strong>'+escape(e.title)+'</strong>'+(detail?'<span class="it-item-place">'+icon('pin')+escape(detail)+'</span>':'')+
-    (line?'<span class="it-source-name">'+escape(line)+'</span>':'')+
-    (e.note?'<span class="it-excerpt">'+escape(e.note)+'</span>':'')+'</button></li>';
+    '<span class="it-clock">'+clock+'</span><span class="it-track" aria-hidden="true"></span><span class="it-item-body"><strong>'+escape(e.title)+'</strong>'+
+    (secondary?'<span class="'+(detail?'it-item-place':'it-excerpt')+'">'+(detail?icon('pin'):'')+escape(secondary)+'</span>':'')+'</span>'+icon('next')+'</button></li>';
   }
   function buildGentleBridge(book,plan){
    try{if(sessionStorage.getItem('roamind.it.bridge.hide.'+book.id)==='1')return '';}catch{}
@@ -67,9 +60,9 @@ window.ItineraryView=(()=>{
    const routeMatch=routes.find(r=>(/沙溪/.test(text)&&r.trip==='shaxi')||(/喜洲|洱海|大理/.test(text)&&r.trip==='dianxi')||(/丽江|雪山|蓝月/.test(text)&&r.trip==='snow'))||routes[0];
    if(!picks.length&&!routeMatch)return '';
    const {cityLabel}=RoamindUI;
-   const svcHtml=picks.map(o=>'<div class="it-bridge-row"><div class="it-bridge-info"><small>'+escape(cityLabel(o.city))+' · '+escape(o.provider)+'</small><b>'+escape(o.title)+'</b><span>'+(o.price?'参考 ¥'+o.price+'/'+(o.unit||'次'):'按项目答复')+'</span></div><div class="it-bridge-btns"><button type="button" data-it-open-svc="'+escape(o.id)+'">看详情</button><button type="button" class="is-accent" data-it-cart-svc="'+escape(o.id)+'">＋ 配装</button></div></div>').join('');
-   const tourHtml=routeMatch?'<button type="button" class="it-bridge-tour" data-it-open-tour="'+escape(routeMatch.id)+'"><div><small>同目的地精选路线对照</small><b>'+escape(routeMatch.title)+' · ¥'+escape(routeMatch.yuan)+'起</b><span>'+escape(routeMatch.supplier?.name||'合作旅行社')+' · 纯玩小团省心比价</span></div><em>对比 ›</em></button>':'';
-   return '<section class="it-gentle-bridge" data-it-bridge aria-label="沿途行家与精选路线参考"><header><div><small>GENTLE NOTE · 沿途顺手参考</small><h3>需要顺手配一位在地行家吗？</h3></div><button type="button" class="it-bridge-close" data-it-bridge-dismiss aria-label="暂时收起推荐">收起 ×</button></header><div class="it-bridge-list">'+svcHtml+'</div>'+tourHtml+'</section>';
+   const svcHtml=picks.map(o=>'<div class="it-bridge-row"><div class="it-bridge-info"><small>'+escape(cityLabel(o.city))+' · '+escape(o.provider)+'</small><b>'+escape(o.title)+'</b><span>'+(o.price?'参考 ¥'+o.price+'/'+(o.unit||'次'):'按项目答复')+'</span></div><div class="it-bridge-btns"><button type="button" data-it-open-svc="'+escape(o.id)+'">看详情</button><button type="button" class="is-accent" data-it-cart-svc="'+escape(o.id)+'">加入配装袋</button></div></div>').join('');
+   const tourHtml=routeMatch?'<div class="it-bridge-tour"><div><small>同城路线</small><b>'+escape(routeMatch.title)+'</b><span>'+escape(routeMatch.supplier?.name||'合作旅行社')+' · ¥'+escape(routeMatch.yuan)+'起</span></div><button type="button" data-it-open-tour="'+escape(routeMatch.id)+'">查看路线</button></div>':'';
+   return '<section class="it-gentle-bridge" data-it-bridge aria-label="沿途行家与精选路线参考"><header><div><h3>同城行家与路线</h3></div><button type="button" class="it-bridge-close" data-it-bridge-dismiss aria-label="暂时收起推荐">收起</button></header><div class="it-bridge-list">'+svcHtml+'</div>'+tourHtml+'</section>';
   }
   function render(restore=false){
    if(!holder.contains(root))return;
@@ -77,27 +70,33 @@ window.ItineraryView=(()=>{
    if(!plan.days.some(d=>d.id===selected))selected=plan.days[0]?.id||'';
    const index=plan.days.findIndex(d=>d.id===selected),day=plan.days[index],list=byDay(plan,pending?'':selected);
    renderedIndex=index;
-   const date=ItineraryModel.dateFor(book.startDate,index),unscheduled=byDay(plan,'').length;
+   const unscheduled=byDay(plan,'').length;
    const rail=plan.days.map((d,i)=>{const exact=ItineraryModel.dateFor(book.startDate,i);
     return '<button type="button" data-it-day="'+escape(d.id)+'" aria-current="'+(selected===d.id)+'" aria-label="'+escape(dayNumber(i)+(d.title?' '+d.title:'')+(exact?' '+exact:''))+'"><b>'+dayNumber(i)+'</b>'+(exact?'<small>'+escape(exact.slice(5).replace('-','.'))+'</small>':'')+'</button>';
    }).join('');
    const label=pending?'待安排行程':day?.title||dayNumber(Math.max(0,index));
-   root.innerHTML='<header class="it-nav"><button type="button" data-it-back aria-label="返回">'+icon('back')+'<span>返回</span></button><strong>行程安排</strong><span class="it-nav-end">'+(actions.share?'<button type="button" data-it-share>'+icon('share')+'分享行程</button>':'')+'</span></header>'+
-    '<section class="it-hero">'+(heroImage?'<img class="it-landscape" alt="">':'')+'<div class="it-hero-type">'+(book.destinations?.length?'<p class="it-destinations">'+icon('pin')+'<span>'+escape(book.destinations.join(' → '))+'</span></p>':'')+'<h1><button type="button" class="it-title-open" data-it-title aria-label="查看和编辑行程：'+escape(book.title)+'"><span>'+escape(book.title)+'</span>'+icon('pen')+'</button></h1>'+
-    '<button type="button" data-it-meta aria-label="编辑行程名称和出发日期">'+icon('calendar')+'<span>'+escape(book.startDate?book.startDate.replaceAll('-','.')+' 出发':'设置出发日')+'</span>'+icon('pen')+'</button></div></section>'+
-    '<nav class="it-tabs" aria-label="安排行程"><button type="button" data-it-tab="days" aria-pressed="'+(!pending)+'">每日安排</button><button type="button" data-it-tab="pending" aria-pressed="'+pending+'">待安排'+(unscheduled?'<span>'+unscheduled+'</span>':'')+'</button>'+
-    '<button type="button" class="it-remind" data-it-reminders>提醒</button><button type="button" class="it-add" data-it-add>'+icon('plus')+'添加安排</button></nav>'+
-    '<div class="it-layout'+(pending?' it-pending':'')+'">'+(!pending?'<nav class="it-days" aria-label="按天选择">'+rail+'<button type="button" data-it-add-day aria-label="添加一天">'+icon('plus')+'<small>加一天</small></button></nav>':'')+
-    '<section class="it-pane" tabindex="-1"><header class="it-section-head"><div><p>'+escape(pending?'待分配日期':(day?.title?dayNumber(index)+' · ':'')+(date?date.replaceAll('-','.'):'日期待定'))+'</p><h2>'+escape(label)+'</h2></div>'+
-    ((!pending&&day)?'<button type="button" class="it-day-edit" data-it-edit-day aria-label="编辑当天">'+icon('pen')+'</button>':'')+'</header>'+
-    (list.length?'<ol class="it-timeline">'+list.map(e=>card(book,e)).join('')+'</ol>':'<div class="it-empty"><b>'+escape(pending?'没有待安排的项目':'这一天还没有安排')+'</b><button type="button" data-it-empty-action>'+escape(!pending&&unscheduled?'从待安排中选择':'添加安排')+icon('next')+'</button></div>')+
-    '<div class="it-inline-services" data-it-suggestions hidden></div>'+
-    buildGentleBridge(book,plan)+
-    (actions.journal?'<div class="it-footer-actions"><button type="button" class="it-journal it-journal--secondary" data-it-design>游心排版手账</button><button class="it-journal it-journal--primary" type="button" data-it-journal>'+ (actions.makeJournal?'整理成手账':'查看旅行手账') +icon('next')+'</button></div>':'')+'</section></div>';
-   if(heroImage)root.querySelector('.it-landscape').src=heroImage;
+   const firstDate=ItineraryModel.dateFor(book.startDate,0),endDate=ItineraryModel.dateFor(book.startDate,plan.days.length-1);
+   const monthDay=value=>Number(value.slice(5,7))+'月'+Number(value.slice(8,10))+'日';
+   const dateRange=firstDate?firstDate.slice(0,4)+'年'+monthDay(firstDate)+(endDate&&endDate!==firstDate?' – '+(endDate.slice(0,4)!==firstDate.slice(0,4)?endDate.slice(0,4)+'年':'')+monthDay(endDate):''):'设置出发日';
+   const placeText=(book.destinations||[]).filter(Boolean).join(' · ');
+   root.innerHTML='<header class="it-nav"><button type="button" data-it-back aria-label="返回">'+icon('back')+'</button><strong>行程安排</strong><span class="it-nav-end"><button type="button" data-it-reminders aria-label="行程提醒">'+icon('bell')+'</button>'+
+    (actions.share?'<button type="button" data-it-share aria-label="分享行程">'+icon('share')+'</button>':'')+'</span></header>'+
+    '<div class="it-layout'+(pending?' it-pending':'')+'"><section class="it-pane" tabindex="-1"><div class="it-content"><section class="it-hero"><img class="it-landscape" alt="" decoding="async"><div class="it-hero-type">'+
+    '<button type="button" data-it-meta aria-label="编辑行程名称和出发日期">'+icon('calendar')+'<span>'+escape(dateRange)+'</span></button>'+
+    '<h1><button type="button" class="it-title-open" data-it-title aria-label="查看和编辑行程：'+escape(book.title)+'"><span>'+escape(book.title)+'</span>'+icon('pen')+'</button></h1>'+
+    (placeText?'<p class="it-destinations">'+escape(placeText)+'</p>':'')+'</div></section>'+
+    '<nav class="it-tabs" aria-label="安排行程"><button type="button" data-it-tab="days" aria-pressed="'+(!pending)+'">每日安排</button><button type="button" data-it-tab="pending" aria-pressed="'+pending+'">待安排'+(unscheduled?'<span>'+unscheduled+'</span>':'')+'</button></nav>'+
+    (!pending?'<nav class="it-days" aria-label="按天选择">'+rail+'<button type="button" data-it-add-day aria-label="添加一天">'+icon('plus')+'<small>加一天</small></button></nav>':'')+
+    '<section class="it-agenda"><header class="it-section-head"><div><h2>'+escape(label)+'</h2>'+
+    ((!pending&&day)?'<button type="button" class="it-day-edit" data-it-edit-day aria-label="编辑当天">'+icon('pen')+'</button>':'')+'</div>'+
+    '<button type="button" class="it-add" data-it-add>'+icon('plus')+'添加安排</button></header>'+
+    (list.length?'<ol class="it-timeline">'+list.map(e=>card(book,e)).join('')+'</ol>':'<div class="it-empty"><p>'+escape(pending?'没有待安排的项目':'这一天还没有安排')+'</p>'+(!pending&&unscheduled?'<button type="button" data-it-empty-action>从待安排中选择'+icon('next')+'</button>':'')+'</div>')+'</section>'+
+    '<div class="it-inline-services" data-it-suggestions hidden></div>'+buildGentleBridge(book,plan)+
+    (actions.journal?'<div class="it-footer-actions"><button type="button" class="it-journal it-journal--secondary" data-it-design>编辑手账排版</button><button class="it-journal it-journal--primary" type="button" data-it-journal>'+(actions.makeJournal?'整理成手账':'查看旅行手账')+icon('next')+'</button></div>':'')+'</div></section></div>';
+   root.querySelector('.it-landscape').src=heroImage;
    const pane=root.querySelector('.it-pane'),strip=root.querySelector('.it-days');
    if(restore)pane.scrollTop=panePos;else panePos=0;
-   if(strip){strip.scrollTop=railPos;strip.onscroll=()=>{railPos=strip.scrollTop}}
+   if(strip){strip.scrollLeft=railPos;strip.onscroll=()=>{railPos=strip.scrollLeft}}
    pane.onscroll=()=>{panePos=pane.scrollTop};
    const suggestions=root.querySelector('[data-it-suggestions]');
    const beforeSuggestion=JourneyBooks.planVersion?.(id)||JSON.stringify(book);
@@ -108,7 +107,7 @@ window.ItineraryView=(()=>{
     let start=null;
     pane.addEventListener('touchstart',event=>{
      const touch=event.touches[0];
-     start=event.touches.length===1?{x:touch.clientX,y:touch.clientY}:null;
+     start=event.touches.length===1&&!event.target.closest('.it-days,.it-tabs,.it-hero')?{x:touch.clientX,y:touch.clientY}:null;
     },{passive:true});
     pane.addEventListener('touchcancel',()=>{start=null});
     pane.addEventListener('touchend',event=>{
@@ -119,14 +118,22 @@ window.ItineraryView=(()=>{
      const adjacent=plan.days[index+(dx<0?1:-1)];
      if(!adjacent)return;
      if(event.cancelable)event.preventDefault();
-     selected=adjacent.id;render();
-     root.querySelector('.it-days [aria-current=true]')?.scrollIntoView({block:'nearest'});
+     selected=adjacent.id;render(true);
+     showSelectedDay();
     },{passive:false});
    }
   }
+  function showSelectedDay(focus=false){
+   const strip=root.querySelector('.it-days'),button=strip?.querySelector('[aria-current=true]');
+   if(!button)return;
+   const row=strip.getBoundingClientRect(),choice=button.getBoundingClientRect();
+   if(choice.left<row.left)strip.scrollLeft+=choice.left-row.left;
+   else if(choice.right>row.right)strip.scrollLeft+=choice.right-row.right;
+   if(focus)button.focus({preventScroll:true});
+  }
   function modal(title,markup,ready,key){
    let guard=null,refreshPending=false;
-   const flush=()=>{if(refreshPending){refreshPending=false;render(true);root.querySelector('.it-days [aria-current=true]')?.scrollIntoView({block:'nearest'})}};
+   const flush=()=>{if(refreshPending){refreshPending=false;render(true);showSelectedDay()}};
    openSheet(title,markup,host=>{
     const f=host.querySelector('form'),hooks=ready(host),status=f.querySelector('[role=status]');
     const fields=()=>[...f.elements].filter(el=>el.name&&!el.disabled),read=()=>Object.fromEntries(fields().map(el=>[el.name,el.value]));
@@ -266,8 +273,12 @@ window.ItineraryView=(()=>{
    if(b.dataset.itOpenSvc){window.CommerceService?.openItem?.(b.dataset.itOpenSvc,()=>closeSheet());return}
    if(b.dataset.itCartSvc){const offer=window.CommerceService?.catalog?.().find(o=>o.id===b.dataset.itCartSvc);if(offer)window.TravelCart?.addService?.(offer,{back:()=>closeSheet()});return}
    if(b.dataset.itOpenTour){window.CommerceTours?.openItem?.(b.dataset.itOpenTour,()=>closeSheet());return}
-   if(b.hasAttribute('data-it-tab')){pending=b.dataset.itTab==='pending';render();return}
-   if(b.hasAttribute('data-it-day')){selected=b.dataset.itDay;pending=false;render()}
+   if(b.hasAttribute('data-it-tab')){
+    pending=b.dataset.itTab==='pending';render(true);
+    if(ev.detail===0)root.querySelector('[data-it-tab][aria-pressed=true]')?.focus({preventScroll:true});
+    return;
+   }
+   if(b.hasAttribute('data-it-day')){selected=b.dataset.itDay;pending=false;render(true);showSelectedDay(ev.detail===0)}
   };
   render();
  }

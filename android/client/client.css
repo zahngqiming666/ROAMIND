@@ -68,11 +68,11 @@
 .yx-chat .yx-message-note{margin:6px 0 0;color:var(--feedback-fg,var(--rm-clay,#e0b39d));font-size:12px;line-height:1.5}
 #ltDialog[data-kind=companion] .yx-message-note{font-size:12px;line-height:1.5}
 .yx-chat .yx-latest{position:static;box-shadow:none}
-.yx-topics{margin:16px 0 0 36px;border-top:1px solid var(--rm-line,#40574d)}
+.yx-topics{margin:16px 0 0;border-top:1px solid var(--rm-line,#40574d)}
 .yx-topics[hidden]{display:none!important}
-.yx-chat .yx-seeds{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 8px}.yx-chat .yx-seeds button{padding:9px 12px;min-height:44px;background:var(--rm-surface,#20382e);border:1px solid var(--rm-line,#40574d);border-radius:12px;color:var(--rm-ink,#f4eddf);font-size:13px;line-height:1.5;text-align:left;white-space:normal}
+.yx-chat .yx-seeds{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 8px}.yx-chat .yx-seeds button{min-width:0}
 .yx-chat .yx-primary-topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px 0 4px}.yx-chat .yx-primary-topics button{min-width:0;padding-inline:8px;text-align:center}
-.yx-more-topics{margin:0;border:0;padding:0}.yx-more-topics>summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;color:var(--rm-muted,#bdcbbf);font-size:13px}
+.yx-more-topics{margin:0;border:0;padding:0}.yx-more-topics>summary{min-height:48px;display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;color:var(--rm-muted,#bdcbbf);font-size:13px}
 .yx-more-topics>summary::-webkit-details-marker{display:none}.yx-more-topics>summary:after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin-left:auto;margin-right:6px}.yx-more-topics[open]>summary:after{transform:rotate(225deg)}
 .yx-chat .yx-origin{margin:12px 0 4px;font-size:11px;color:var(--feedback-fg,var(--rm-muted,#bdcbbf))}
 #ltDialog[data-kind=companion] .yx-origin{font-size:11px}
@@ -132,7 +132,7 @@
 .yx-chat .yx-answer{padding:13px 15px;border-radius:6px 18px 18px 18px;background:linear-gradient(180deg,#fcf8ee,#f4ecdc);color:#20342a;border:1px solid rgba(201,166,115,.48);box-shadow:0 6px 18px -10px rgba(4,12,8,.42),inset 0 1px 0 rgba(255,255,255,.85)}
 .yx-chat .yx-user{padding:12px 15px;border-radius:18px 6px 18px 18px;background:linear-gradient(135deg,#2e5846,#204033);color:#f9f3e6;border:1px solid rgba(242,197,159,.34);box-shadow:0 6px 18px -10px rgba(3,10,7,.5)}
 .yx-chat .yx-links button{min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid rgba(201,166,115,.3);background:rgba(26,48,39,.75);font:500 12px/1.25 var(--sans,sans-serif)}
-.yx-chat .yx-seeds button{min-height:40px;padding:8px 13px;border-radius:999px;border:1px solid rgba(201,166,115,.32);background:rgba(26,48,39,.7);font:500 12.5px/1.35 var(--sans,sans-serif);transition:transform 140ms ease,border-color 140ms ease}
+.yx-chat .yx-seeds button{min-width:0}
 .yx-chat .yx-seeds button:active{transform:scale(.97);border-color:var(--rc-action,#f2c59f)}
 .yx-chat form.yx-composer{padding:10px 14px max(10px,env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(22,42,34,.96),rgba(17,33,27,.98));border-top:1px solid rgba(201,166,115,.22)}
 .yx-chat .yx-composer textarea{border-radius:18px;border:1px solid rgba(201,166,115,.34);padding:11px 14px;background:rgba(13,27,21,.9)}

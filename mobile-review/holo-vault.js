@@ -230,7 +230,7 @@ window.RoamindVault=(()=>{
    ?'<ul class="promo-list">'+promo.highlights.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'';
   const promoContract=isPromo&&promo?.contract?'<p class="promo-contract">✓ '+esc(promo.contract)+'</p>':'';
   const copyPayload=isPromo?('【游心核验 · '+String(card.title||'')+'】'+String(promo?.price||'')+'｜'+String(card.advisor||promo?.advisor||promo?.provider||'游心顾问')+'｜想了解最近可订档期与人均报价'):'';
-  const promoCta=isPromo?'<button type="button" class="promo-cta" id="hvPromoCta" data-no-drag data-copy="'+esc(copyPayload)+'">'+esc(promo?.ctaLabel||'复制档期口令 · 联系顾问核位')+'</button>':'';
+  const promoCta=isPromo?'<button type="button" class="promo-cta" id="hvPromoCta" data-no-drag data-copy="'+esc(copyPayload)+'">'+esc(promo?.ctaLabel||'复制档期口令')+'</button>':'';
   const optInCorner=routeBadge?'<div class="optin-route" data-no-drag><span>同款灵感</span><b>'+esc(routeBadge.title)+'</b>'+(routeBadge.price?'<em>'+esc(routeBadge.price)+'</em>':'')+'</div>':'';
   const envSub=isPromo?(advisor||'游心合作机构 · 甄选路线'):(place+(date?' · '+date:''));
 
@@ -241,23 +241,22 @@ window.RoamindVault=(()=>{
    'body.is-sealed .main-wrap{opacity:.18;transform:translateY(26px) scale(.94);pointer-events:none}'+
    '.env-backdrop{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 32%,rgba(24,46,38,.92),rgba(8,18,14,.97));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:opacity 520ms ease,visibility 520ms ease}'+
    '.env-backdrop.is-opened{opacity:0;visibility:hidden;pointer-events:none}'+
-   '.env-shell{position:relative;width:min(88vw,346px);aspect-ratio:4/2.82;perspective:1100px;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform 540ms cubic-bezier(.22,.88,.32,1),opacity 480ms ease}'+
+   '.env-shell{--seal-y:clamp(77px,26vw,94px);position:relative;width:min(88vw,346px);perspective:1100px;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform 540ms cubic-bezier(.22,.88,.32,1),opacity 480ms ease}'+
    '.env-backdrop.is-opened .env-shell{transform:translateY(42px) scale(.92);opacity:0}'+
-   '.env-body{position:relative;width:100%;height:100%;border-radius:14px;background:linear-gradient(155deg,#254035,#162a22 72%,#11201a);border:1px solid rgba(226,193,144,.38);box-shadow:0 24px 48px rgba(2,9,6,.72),inset 0 1px 0 rgba(255,244,218,.14);overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:18px 20px}'+
+   '.env-body{position:relative;width:100%;min-height:208px;border-radius:14px;background:linear-gradient(155deg,#f1dfc1,#d9bd96);border:1px solid rgba(108,79,47,.38);box-shadow:0 24px 48px rgba(2,9,6,.72),inset 0 1px 0 rgba(255,244,218,.14);overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(var(--seal-y) + 44px) 18px 17px}'+
    '.env-shell[data-stock="kraft"] .env-body{background:linear-gradient(155deg,#dec59d,#c9aa7c);color:#332314;border-color:rgba(128,94,54,.44)}'+
-   '.env-flap{position:absolute;left:0;right:0;top:0;height:56%;transform-origin:top center;background:linear-gradient(180deg,#2d4c3f,#1b3228);clip-path:polygon(0 0,100% 0,50% 100%);border-top-left-radius:14px;border-top-right-radius:14px;box-shadow:0 8px 18px rgba(3,10,7,.45);transition:transform 460ms cubic-bezier(.22,.88,.32,1);z-index:3}'+
+   '.env-flap{position:absolute;left:0;right:0;top:0;height:calc(var(--seal-y) + 4px);transform-origin:top center;background:linear-gradient(180deg,#2d4c3f,#1b3228);clip-path:polygon(0 0,100% 0,50% 100%);border-top-left-radius:14px;border-top-right-radius:14px;box-shadow:0 8px 18px rgba(3,10,7,.45);transition:transform 460ms cubic-bezier(.22,.88,.32,1);z-index:3}'+
    '.env-shell[data-stock="kraft"] .env-flap{background:linear-gradient(180deg,#e7d2ae,#cfa974)}'+
    '.env-backdrop.is-opening .env-flap{transform:rotateX(-168deg)}'+
-   '.env-wax{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);z-index:5;width:62px;height:62px;border-radius:50%;border:2px solid rgba(255,222,196,.42);background:radial-gradient(circle at 34% 28%,#d86852,#a33928 62%,#6d2015 100%);color:#fbe5d5;font:700 25px/1 "Noto Serif CJK SC","Songti SC",serif;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 20px rgba(42,10,6,.62),inset 0 2px 5px rgba(255,228,205,.38);transition:transform 280ms ease,opacity 280ms ease;animation:waxPulse 2.4s ease-in-out infinite}'+
+   '.env-wax{position:absolute;left:50%;top:var(--seal-y);transform:translate(-50%,-50%);z-index:5;width:62px;height:62px;border-radius:50%;border:2px solid rgba(255,222,196,.42);background:radial-gradient(circle at 34% 28%,#d86852,#a33928 62%,#6d2015 100%);color:#fbe5d5;font:700 25px/1 "Noto Serif CJK SC","Songti SC",serif;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 20px rgba(42,10,6,.62),inset 0 2px 5px rgba(255,228,205,.38);transition:transform 280ms ease,opacity 280ms ease}'+
    '.env-backdrop.is-opening .env-wax{transform:translate(-50%,-66%) scale(1.16) rotate(-14deg);opacity:0;animation:none}'+
-   '@keyframes waxPulse{0%,100%{box-shadow:0 8px 20px rgba(42,10,6,.62),0 0 0 0 rgba(216,104,82,.38)}50%{box-shadow:0 8px 22px rgba(42,10,6,.62),0 0 0 11px rgba(216,104,82,0)}}'+
-   '.env-letter{text-align:center;position:relative;z-index:2;padding-top:34px}'+
-   '.env-letter small{display:block;font:600 10px/1.3 system-ui,sans-serif;letter-spacing:.16em;color:#e5c391;opacity:.9}'+
-   '.env-shell[data-stock="kraft"] .env-letter small{color:#6d4e2d}'+
+   '.env-letter{text-align:center;position:relative;z-index:2;color:#30271c}'+
+   '.env-letter small{display:block;font:600 10px/1.3 system-ui,sans-serif;letter-spacing:.12em;color:#51412d}'+
+   '.env-shell[data-stock="kraft"] .env-letter small{color:#523d25}'+
    '.env-letter strong{display:block;margin-top:5px;font-size:17px;line-height:1.35;letter-spacing:.04em}'+
-   '.env-letter span{display:block;margin-top:4px;font-size:11.5px;opacity:.78}'+
+   '.env-letter span{display:block;margin-top:4px;font-size:12px;color:#443626}'+
    '.env-hint{margin:16px 0 0;text-align:center;font-size:12px;color:#e4caa2;letter-spacing:.06em}'+
-   '.env-wax .rm-sign,.wax .rm-sign,.seal .rm-sign{width:58%;height:58%}.env-letter strong,.env-letter span,.front-meta b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.env-letter,.front-meta,.back,.main-wrap header{overflow-wrap:anywhere;min-width:0}.front-meta small{overflow-wrap:anywhere}.back>*{flex-shrink:0}.card[data-flipped="true"]{touch-action:pan-y}.env-shell{max-height:68dvh}.env-letter strong{line-height:1.25}.main-wrap header{max-width:100%}'+
+   '.env-wax .rm-sign,.wax .rm-sign,.seal .rm-sign{width:58%;height:58%}.env-letter strong,.env-letter span,.front-meta b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.env-letter,.front-meta,.back,.main-wrap header{overflow-wrap:anywhere;min-width:0}.front-meta small{overflow-wrap:anywhere}.back>*{flex-shrink:0}.card[data-flipped="true"]{touch-action:pan-y}.env-backdrop{overflow:auto}.env-letter strong{line-height:1.25}.main-wrap header{max-width:100%}'+
    'header{text-align:center}header small{display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid rgba(226,193,144,.32);background:rgba(226,193,144,.08);color:#e6c496;font:600 11px/1.3 system-ui,sans-serif;letter-spacing:.12em}'+
    'header h1{margin:8px 0 2px;font-size:20px;font-weight:600;letter-spacing:.04em}header p{margin:0;color:#b8c7bc;font-size:12px}'+
    '.stage{position:relative;perspective:1300px;width:min(92vw,420px);padding:14px 6px;user-select:none;-webkit-user-select:none}'+
@@ -277,7 +276,7 @@ window.RoamindVault=(()=>{
    '.stage[data-book="true"] .media-wrap{padding:10px;background:transparent}.stage[data-book="true"] .media-wrap img{object-fit:contain;border-radius:6px;box-shadow:0 4px 14px rgba(26,22,16,.18)}'+
    '.media-wrap.text-art{display:grid;place-items:center;padding:24px;text-align:center;background:transparent;color:inherit}'+
    '.media-wrap.text-art .seal{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#c8604c,#9b3828 70%,#6f2318);color:#fae0cf;font:700 20px serif;box-shadow:0 3px 8px rgba(72,24,16,.32)}'+
-   '.play-pill{position:absolute;right:12px;bottom:12px;z-index:12;min-height:34px;padding:6px 13px;border-radius:999px;border:1px solid rgba(255,244,218,.55);background:rgba(16,33,27,.84);color:#f8edd8;font:600 12px/1.2 system-ui,sans-serif;cursor:pointer;pointer-events:auto;touch-action:auto;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}'+
+   '.play-pill{position:absolute;right:12px;bottom:12px;z-index:12;min-width:48px;min-height:48px;padding:6px 13px;border-radius:999px;border:1px solid rgba(255,244,218,.55);background:rgba(16,33,27,.84);color:#f8edd8;font:600 12px/1.2 system-ui,sans-serif;cursor:pointer;pointer-events:auto;touch-action:auto;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}'+
    '.front-meta{padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;background:transparent}'+
    '.stage[data-book="true"][data-orient="portrait"] .front-meta{display:none}'+
    '.front-meta b{font-size:17px;line-height:1.35;color:inherit}.front-meta small{font-size:11.5px;color:#626b5e}.stage[data-stock="kraft"] .front-meta small{color:#6f5b44}'+
@@ -306,20 +305,20 @@ window.RoamindVault=(()=>{
    '.tip{font-size:11.5px;color:rgba(232,212,180,.74);text-align:center;margin:0}'+
    '.copy-toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);padding:8px 14px;border-radius:999px;background:rgba(16,33,27,.94);border:1px solid rgba(242,197,159,.48);color:#f7e2bc;font-size:12px;opacity:0;pointer-events:none;transition:opacity 200ms ease;z-index:80}'+
    '.copy-toast.show{opacity:1}'+
-   (window.RoamindFolioAssets?.paperCardCSS||'')+'</style></head><body class="is-sealed" style="'+esc(paperVariables(assets.cotton||'',assets.seal||''))+'">'+
+   (window.RoamindFolioAssets?.paperCardCSS||'')+(window.RoamindFolioAssets?.cardActionCSS||'')+'</style></head><body class="is-sealed" style="'+esc(paperVariables(assets.cotton||'',assets.seal||''))+'">'+
    '<div class="env-backdrop" id="hvEnvelope" role="dialog" aria-label="拆开游心火漆信封">'+
     '<div><div class="env-shell" id="hvEnvShell" data-stock="'+stock+'">'+
      '<div class="env-flap" aria-hidden="true"></div>'+
      '<button type="button" class="env-wax paper-seal" id="hvWaxBtn" aria-label="划开火漆拆封纸卡">'+mark+'</button>'+
-     '<div class="env-body paper-envelope"><div class="env-letter"><small>ROAMIND · 游心火漆邮笺</small><strong>'+title+'</strong><span>'+envSub+'</span></div></div>'+
-    '</div><p class="env-hint">轻点或向右轻划火漆印 · 拆封 3D 立体纸卡</p></div>'+
+     '<div class="env-body paper-envelope"><div class="env-letter"><small>游心纸卡</small><strong>'+title+'</strong><span>'+envSub+'</span></div></div>'+
+    '</div><p class="env-hint">点按或向右滑动火漆拆封</p></div>'+
    '</div>'+
-   '<main class="main-wrap" inert><header><small>'+(isPromo?'ROAMIND · 游心甄选 3D 推广卡':'ROAMIND · 游心 3D 珍藏纸卡')+'</small><h1>'+title+'</h1><p>'+envSub+'</p></header>'+
+   '<main class="main-wrap" inert><header><small>'+(isPromo?'合作推广卡':'珍藏纸卡')+'</small><h1>'+title+'</h1><p>'+envSub+'</p></header>'+
    '<div class="stage paper-postcard" id="stage" data-stock="'+stock+'" data-orient="'+orient+'" data-book="'+String(isPage)+'"><div class="card" id="card" data-flipped="false">'+
    '<section class="face front">'+mediaFront+'<div class="front-meta"><div><b>'+title+'</b><br><small>'+place+(date?' · '+date:'')+'</small></div><em id="stockTag">'+metaStock[2]+'</em></div><i class="paper-fibre" aria-hidden="true"></i><i class="light"></i><i class="frame"></i></section>'+
-   '<section class="face back"><div class="back-head"><span>'+(isPromo?(card.kind==='service-promo'?'LOCAL EXPERT · 在地行家':'CURATED ROUTE · 游心精选'):'POST CARD · 旅途寄语')+'</span><span>'+(promo?.price?esc(promo.price):date)+'</span></div><p class="back-msg">'+msg+'</p>'+promoPoints+promoContract+backMedia+promoCta+optInCorner+paperCutout(assets.cutout,positionFor(card))+'<div class="back-foot"><div><strong>'+(advisor||place)+'</strong><br><small style="opacity:.74">游心 ROAMIND · '+(isPromo?'核验合作推广纸卡':'离线珍藏纸卡')+'</small></div><span class="wax paper-seal">'+mark+'</span></div><i class="paper-fibre" aria-hidden="true"></i><i class="light"></i><i class="frame"></i></section>'+
-   '</div></div><p class="tip">指尖轻划或轻倾手机观察纸张微光 · 轻点翻转正反面</p>'+
-   '<div class="controls"><button type="button" id="flipBtn">翻转背面 ↻</button>'+STOCKS.map(([k,l,t])=>'<button type="button" data-s="'+k+'" data-tag="'+t+'" aria-pressed="'+(stock===k)+'">'+l+'</button>').join('')+'<button type="button" id="oriBtn">'+(orient==='portrait'?'切换横版':'切换竖版')+'</button><button type="button" id="sealReplayBtn">重看拆封</button></div></main>'+
+   '<section class="face back"><div class="back-head"><span>'+(isPromo?(card.kind==='service-promo'?'在地行家':'精选路线'):'寄语')+'</span><span>'+(promo?.price?esc(promo.price):date)+'</span></div><p class="back-msg">'+msg+'</p>'+promoPoints+promoContract+backMedia+promoCta+optInCorner+paperCutout(assets.cutout,positionFor(card))+'<div class="back-foot"><div><strong>'+(advisor||place)+'</strong><br><small style="opacity:.74">游心 ROAMIND · '+(isPromo?'核验合作推广纸卡':'离线珍藏纸卡')+'</small></div><span class="wax paper-seal">'+mark+'</span></div><i class="paper-fibre" aria-hidden="true"></i><i class="light"></i><i class="frame"></i></section>'+
+   '</div></div><p class="tip">拖动查看侧面</p>'+
+   '<div class="controls"><button type="button" id="flipBtn">看背面</button>'+STOCKS.map(([k,l,t])=>'<button type="button" data-s="'+k+'" data-tag="'+t+'" aria-pressed="'+(stock===k)+'">'+l+'</button>').join('')+'<button type="button" id="oriBtn">'+(orient==='portrait'?'切换横版':'切换竖版')+'</button><button type="button" id="sealReplayBtn">重看拆封</button></div></main>'+
    '<div class="copy-toast" id="hvCopyToast"></div>'+
    '<script>'+
    'const stage=document.getElementById("stage"),card=document.getElementById("card"),flipBtn=document.getElementById("flipBtn"),oriBtn=document.getElementById("oriBtn"),stockTag=document.getElementById("stockTag");'+
@@ -332,7 +331,7 @@ window.RoamindVault=(()=>{
    'window.openEnvelope=openEnvelope;waxBtn.onclick=openEnvelope;replayBtn.onclick=replayEnvelope;'+
    'let envStart=null;envShell.addEventListener("pointerdown",e=>{envStart={x:e.clientX,y:e.clientY};});envShell.addEventListener("pointermove",e=>{if(envStart&&Math.hypot(e.clientX-envStart.x,e.clientY-envStart.y)>28){envStart=null;openEnvelope();}});envShell.addEventListener("pointerup",()=>{envStart=null;});'+
    'function setH(rx,ry,px,py){const h=Math.min(1,Math.hypot(px-50,py-50)/52);card.style.setProperty("--rx",rx.toFixed(2)+"deg");card.style.setProperty("--ry",ry.toFixed(2)+"deg");card.style.setProperty("--px",px.toFixed(1)+"%");card.style.setProperty("--py",py.toFixed(1)+"%");card.style.setProperty("--hyp",h.toFixed(3));card.style.setProperty("--sx",(-ry*.65).toFixed(1)+"px");card.style.setProperty("--sy",(14+rx*.48).toFixed(1)+"px");}'+
-   'function stopMedia(){[vid,backVid,aud].forEach(m=>{if(m&&!m.paused)m.pause()})}document.addEventListener("play",e=>{[vid,backVid,aud].forEach(m=>{if(m&&m!==e.target&&!m.paused)m.pause()})},true);document.addEventListener("visibilitychange",()=>{if(document.hidden)stopMedia()});function flip(d=1){stopMedia();flipped=!flipped;spin+=180*d;card.dataset.flipped=String(flipped);card.classList.remove("is-dragging");if(flipped&&vid&&!vid.paused)vid.pause();if(!flipped&&backVid&&!backVid.paused)backVid.pause();setH(0,spin,flipped?38:62,36);flipBtn.textContent=flipped?"翻回正面 ↺":"翻转背面 ↻";}'+
+   'function stopMedia(){[vid,backVid,aud].forEach(m=>{if(m&&!m.paused)m.pause()})}document.addEventListener("play",e=>{[vid,backVid,aud].forEach(m=>{if(m&&m!==e.target&&!m.paused)m.pause()})},true);document.addEventListener("visibilitychange",()=>{if(document.hidden)stopMedia()});function flip(d=1){stopMedia();flipped=!flipped;spin+=180*d;card.dataset.flipped=String(flipped);card.classList.remove("is-dragging");if(flipped&&vid&&!vid.paused)vid.pause();if(!flipped&&backVid&&!backVid.paused)backVid.pause();setH(0,spin,flipped?38:62,36);flipBtn.textContent=flipped?"看正面":"看背面";}'+
    'function rest(){card.classList.remove("is-dragging");setH(0,spin,52,44);}'+
    'window.addEventListener("deviceorientation",e=>{if(drag||sealed||e.beta==null||e.gamma==null)return;const tx=Math.max(-6,Math.min(6,(e.beta-42)*-.16)),ty=Math.max(-6,Math.min(6,e.gamma*.18));gRx+=(tx-gRx)*.14;gRy+=(ty-gRy)*.14;setH(gRx,spin+gRy,50+gRy*4.2,48-gRx*4.2);},{passive:true});'+
    'document.querySelectorAll("[data-no-drag]").forEach(el=>{el.addEventListener("pointerdown",e=>e.stopPropagation());el.addEventListener("click",e=>e.stopPropagation());});'+
@@ -393,7 +392,7 @@ window.RoamindVault=(()=>{
    cardEl.setAttribute('aria-pressed',String(flipped));
    onFlip?.(flipped);
    setH(0,spin,flipped?38:62,38);
-   if(flipBtn)flipBtn.textContent=flipped?'翻回正面 ↺':'翻转看背面 ↻';
+   if(flipBtn)flipBtn.textContent=flipped?'看正面':'看背面';
   };
   const moveTilt=(e,start)=>{
    const r=cardEl.getBoundingClientRect();
@@ -480,7 +479,7 @@ window.RoamindVault=(()=>{
       '<i class="paper-fibre" aria-hidden="true"></i><i class="hv-light" aria-hidden="true"></i><i class="hv-frame" aria-hidden="true"></i>'+
      '</span>'+
      '<span class="hv-face hv-back">'+
-      '<span class="hv-back-head"><span>'+(isPromo?(card.kind==='service-promo'?'LOCAL EXPERT · 在地行家':'CURATED ROUTE · 游心精选'):'POST CARD · 旅途寄语')+'</span><span>'+esc(card.promo?.price||card.date)+'</span></span>'+
+      '<span class="hv-back-head"><span>'+(isPromo?(card.kind==='service-promo'?'在地行家':'精选路线'):'寄语')+'</span><span>'+esc(card.promo?.price||card.date)+'</span></span>'+
       '<p class="hv-back-msg" data-hv-back-msg>'+esc(card.message||'把沿途的风与光，印成一张手边纸卡寄给你。')+'</p>'+
       promoListHtml+promoContractHtml+
       '<div class="hv-back-media" data-hv-back-media></div>'+
@@ -489,21 +488,21 @@ window.RoamindVault=(()=>{
       '<i class="paper-fibre" aria-hidden="true"></i><i class="hv-light" aria-hidden="true"></i><i class="hv-frame" aria-hidden="true"></i>'+
      '</span>'+
     '</div>'+
-    '<div class="hv-preview-footer"><small class="hv-tip">轻拖纸卡，看纸面的光影</small><button type="button" class="hv-flip-btn" data-hv-flip>翻转看背面 ↻</button></div>'+
+    '<div class="hv-preview-footer"><small class="hv-tip">拖动查看侧面</small><button type="button" class="hv-flip-btn" data-hv-flip>看背面</button></div>'+
    '</div>'+
    '<div class="hv-controls-row">'+
     '<div><p class="hv-field-title">纸张材质</p><div class="hv-pills" role="group" aria-label="纸张材质">'+STOCKS.map(([k,l])=>'<button type="button" data-hv-stock="'+k+'" aria-pressed="'+(card.stock===k)+'"><i aria-hidden="true"></i>'+l+'</button>').join('')+'</div></div>'+
     '<div><p class="hv-field-title">卡片方向</p><div class="hv-pills hv-pills-2" role="group" aria-label="版式方向">'+ORIENTS.map(([k,l])=>'<button type="button" data-hv-orient="'+k+'" aria-pressed="'+(card.orientation===k)+'">'+l+'</button>').join('')+'</div></div>'+
    '</div>'+
    cutoutPicker(card)+
-   '<label class="hv-note-field"><span>'+(isPromo?'推荐语 / 档期亮点':'背面寄语')+'</span><input type="text" maxlength="80" data-hv-msg value="'+esc(card.message)+'" placeholder="写一句给远方或未来自己的话…"></label>'+
-   (isPromo?'<label class="hv-note-field"><span>合作顾问 / 旅行社署名（印在纸卡背面）</span><input type="text" maxlength="40" data-hv-advisor value="'+esc(card.advisor)+'" placeholder="如：苍洱慢行 · 顾问小周 / 微信联系"></label>':'')+
-   (!isPromo&&suggestedRoute?'<label class="hv-optin-toggle"><input type="checkbox" data-hv-optin '+(card.attachRoute?'checked':'')+'><span>背面附带同款角标「'+esc(suggestedRoute.title)+'」<small>默认关闭 · 勾选后朋友翻面可见同款路线灵感</small></span></label>':'')+
+   '<label class="hv-note-field"><span>'+(isPromo?'推荐语':'背面寄语')+'</span><input type="text" maxlength="80" data-hv-msg value="'+esc(card.message)+'" placeholder="填写寄语"></label>'+
+   (isPromo?'<label class="hv-note-field"><span>背面署名</span><input type="text" maxlength="40" data-hv-advisor value="'+esc(card.advisor)+'" placeholder="如：苍洱慢行 · 顾问小周 / 微信联系"></label>':'')+
+   (!isPromo&&suggestedRoute?'<label class="hv-optin-toggle"><input type="checkbox" data-hv-optin '+(card.attachRoute?'checked':'')+'><span>附上同款路线<small>'+esc(suggestedRoute.title)+'</small></span></label>':'')+
    '<div class="hv-primary-actions">'+
-    '<button type="button" class="hv-btn hv-btn-save" data-hv-save>'+(existing?'更新「珍藏」纸卡':'存入「珍藏」')+'</button>'+
-    '<button type="button" class="hv-btn hv-btn-html" data-hv-html>'+(isPromo?'导出 3D 火漆推广卡 HTML（发微信私域）':'导出离线 3D 火漆信封纸卡 HTML')+'</button>'+
+    '<button type="button" class="hv-btn hv-btn-save" data-hv-save>'+(existing?'保存修改':'存入珍藏')+'</button>'+
+    '<button type="button" class="hv-btn hv-btn-html" data-hv-html>导出纸卡文件</button>'+
    '</div>'+
-   (existing?'<button type="button" class="hv-btn hv-btn-danger" data-hv-delete>移出「珍藏」</button>':'')+
+   (existing?'<button type="button" class="hv-btn hv-btn-danger" data-hv-delete>移出珍藏</button>':'')+
    '<p class="hv-status" role="status" data-tone="info" aria-live="polite"></p>'+
    extraHtml+
    '</section>',
@@ -660,7 +659,7 @@ window.RoamindVault=(()=>{
     advisor:advisorSig,
     contract:'纯玩无购物 · '+(p.minimum>1?p.minimum+'人起成团':'精品小团')+' · 出发前'+(p.supplier?.policyHours||48)+'h可全退',
     highlights,
-    ctaLabel:'复制档期口令 · 联系顾问核位',
+    ctaLabel:'复制档期口令',
     refId:p.id,refKind:'tour'
    }
   },options);
@@ -693,7 +692,7 @@ window.RoamindVault=(()=>{
     advisor:svcAdvisorSig,
     contract:[o.duration,o.place].filter(Boolean).join(' · ')||'顾问 1 对 1 核档期',
     highlights:[o.includes?'包含：'+o.includes:'',o.audience?'适合：'+o.audience:''].filter(Boolean).slice(0,3),
-    ctaLabel:'复制预约口令 · 联系行家核档期',
+    ctaLabel:'复制预约口令',
     refId:o.id,refKind:'service'
    }
   },options);
@@ -728,7 +727,7 @@ window.RoamindVault=(()=>{
    const hasMoments=typeof store!=='undefined'&&Boolean(store.moments?.length);
    const shown=all.filter(c=>filter==='all'||(filter==='portrait'?c.orientation==='portrait':filter==='landscape'?c.orientation==='landscape':c.kind===filter));
    host.innerHTML='<section class="hv-vault">'+
-    '<header class="hv-vault-head"><div><h1>旅途珍藏</h1><p>'+(all.length?'已收藏 '+all.length+' 张纸卡':hasMoments?'从片刻中选一张，做成自己的纸卡。':'记下旅途片刻，就能把它做成纸卡。')+'</p><button type="button" class="hv-vault-new" data-hv-pick-moment>'+(hasMoments?'制作纸卡':'记录片刻')+'<i aria-hidden="true">›</i></button></div><img class="hv-envelope-art" src="'+esc(mediaArt['atelier-envelope'])+'" alt="" width="152" height="128" decoding="async"></header>'+
+    '<header class="hv-vault-head"><div><h1>旅途珍藏</h1><p>'+(all.length?all.length+' 张纸卡':hasMoments?'选择片刻后即可制作纸卡。':'先记录片刻，再制作纸卡。')+'</p><button type="button" class="hv-vault-new" data-hv-pick-moment>'+(hasMoments?'制作纸卡':'记录片刻')+'<i aria-hidden="true">›</i></button></div><img class="hv-envelope-art" src="'+esc(mediaArt['atelier-envelope'])+'" alt="" width="152" height="128" decoding="async"></header>'+
     (all.length?'<div class="hv-filter-row" role="group" aria-label="筛选珍藏纸卡">'+
      [['all','全部'],['portrait','竖版'],['landscape','横版'],['moment','片刻'],['book-page','手账页']].map(([k,l])=>'<button type="button" data-hv-filter="'+k+'" aria-pressed="'+(filter===k)+'">'+l+'</button>').join('')+
     '</div>':'')+
@@ -759,7 +758,7 @@ window.RoamindVault=(()=>{
    host.querySelectorAll('[data-hv-pick-moment]').forEach(b=>b.onclick=()=>{
     const moments=(typeof store!=='undefined'&&Array.isArray(store.moments)?store.moments:[]).slice(0,20);
     if(!moments.length){record();return}
-    openSheet('选择片刻制作 3D 纸卡','<div class="hv-picker-list">'+moments.map(m=>'<button type="button" data-hv-m="'+esc(m.id)+'"><b>'+esc(m.title||'未命名片刻')+'</b><small>'+esc([m.date,m.place].filter(Boolean).join(' · '))+'</small></button>').join('')+'</div>',sh=>{
+    openSheet('选择片刻','<div class="hv-picker-list">'+moments.map(m=>'<button type="button" data-hv-m="'+esc(m.id)+'"><b>'+esc(m.title||'未命名片刻')+'</b><small>'+esc([m.date,m.place].filter(Boolean).join(' · '))+'</small></button>').join('')+'</div>',sh=>{
      sh.querySelectorAll('[data-hv-m]').forEach(btn=>btn.onclick=()=>{
       const m=findMoment(btn.dataset.hvM);if(m)openForMoment(m);
      });

@@ -22,6 +22,7 @@ window.JournalPlayer=(()=>{
     if(!live)toggle.append(chip);
     toggle.setAttribute('aria-pressed','false');control.append(toggle);root.append(control);host.append(root);
     const sound=document.createElement('button');sound.type='button';sound.className='jr-film-sound';sound.dataset.noPageTurn='true';
+    const soundLabel=document.createElement('span');sound.append(soundLabel);
     const rail=document.createElement('div');rail.className='jr-film-rail';rail.dataset.noPageTurn='true';rail.setAttribute('role','slider');rail.setAttribute('aria-label','视频进度');rail.tabIndex=0;
     const fill=document.createElement('i');rail.append(fill);
     let video=null,overlay=null,resizeGuard=null,watch=null,token=0,displayed='',displayedChip='';
@@ -36,11 +37,13 @@ window.JournalPlayer=(()=>{
       const copy=live?'◉ LIVE':(loading?'…':paused?'▶':'▶');
       if(copy!==displayed){displayed=copy;badge.textContent=copy}
       if(!live){
+        const muted=Boolean(video?.muted);
+        soundLabel.textContent=muted?'静音':'有声';sound.setAttribute('aria-label',muted?'打开视频声音':'静音视频');sound.setAttribute('aria-pressed',String(muted));
+        sound.disabled=!(playing||paused);rail.tabIndex=sound.disabled?-1:0;
         const elapsed=video&&state!=='still'&&Number.isFinite(video.duration)?time(video.currentTime)+' / '+time(video.duration):(media.duration||'视频');
         if(elapsed!==displayedChip){displayedChip=elapsed;chip.textContent=elapsed}
       }
       if(!live&&video){
-        sound.textContent=video.muted?'静音':'有声';sound.setAttribute('aria-label',video.muted?'打开视频声音':'静音视频');
         if(Number.isFinite(video.duration)&&video.duration>0){
           const pct=Math.min(100,Math.max(0,(video.currentTime/video.duration)*100));
           fill.style.width=pct.toFixed(1)+'%';

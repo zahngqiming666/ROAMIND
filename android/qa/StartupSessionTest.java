@@ -96,7 +96,15 @@ public final class StartupSessionTest {
         run("cold cover needs both final web handshake and visual state and a short minimum",()->{
             StartupState state=new StartupState();state.begin(1,1000,true);require(!state.visual(1)&&!state.canReveal(1),"Visual before handshake revealed");require(state.handshake(1)&&!state.handshake(1)&&!state.canReveal(1),"Handshake revealed without paint");require(state.visual(1)&&state.delay(1,1400)==200,"Minimum cover timing changed");require(state.delay(1,1600)==0&&state.finish(1)&&!state.finish(1),"Finish was not one-use");
         });
-        run("failed loading never reveals on timeout or a late ready callback",()->{
+        run("late handshake and paint after advertised retry recover without remounting",()->{
+            StartupState state=new StartupState();state.begin(1,0,true);
+            require(state.markSlow(1)&&!state.markSlow(1)&&!state.canReveal(1),"Slow notification is pending once");
+            require(state.handshake(1)&&state.visual(1)&&state.delay(1,24000)==0&&state.finish(1),"Late page cannot recover");
+            state.begin(2,30000,false);state.handshake(2);state.markSlow(2);state.begin(3,47000,false);
+            require(!state.visual(2)&&!state.handshake(2)&&!state.markSlow(2),"Retried page accepted a stale callback");
+            require(state.handshake(3)&&state.visual(3)&&state.finish(3),"Replacement page did not recover");
+        });
+        run("confirmed page failure never reveals on a late ready callback",()->{
             StartupState state=new StartupState();state.begin(7,0,true);require(state.fail(7),"Failed state ignored");require(!state.handshake(7)&&!state.visual(7)&&state.delay(7,200000)==-1&&!state.finish(7),"Timeout exposed unfinished content");state.begin(8,200001,false);require(!state.handshake(7)&&!state.visual(7),"Old generation revived after retry");require(state.handshake(8)&&state.visual(8)&&state.finish(8),"Retry did not recover");
         });
         run("warm mounting and reduced motion do not impose an intro delay and destroy blocks paint",()->{

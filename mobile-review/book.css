@@ -51,9 +51,7 @@
 .jr-workproof{width:min(100%,260px,35dvh);margin:0 auto 9px;box-shadow:0 3px 10px #4b3d2826;border-radius:2px 4px 4px 2px}
 .jr-workproof.jr-marking canvas{touch-action:none;cursor:crosshair}
 .jr-panel h3,.jr-panel figure,.jr-panel p{margin:0}.jr-panel .jr-label{margin:16px 0 8px}.jr-panel .jr-hint{font:12px/1.6 var(--serif);color:#62644f;margin:6px 0}
-.jr-tooltabs,.jr-choices,.jr-inks,.jr-palette{display:flex;gap:4px;flex-wrap:wrap}
-.jr-tooltabs{border-block:1px solid #a99d7e85;margin:2px 0 8px}.jr-tooltabs button{flex:1;position:relative;background:none;color:#665f4c;border:0;min-height:43px;padding:4px;font:14px var(--serif)}
-.jr-tooltabs button[aria-pressed=true]{color:#284537;font-weight:700}.jr-tooltabs button[aria-pressed=true]:after{content:"";height:3px;background:#a85540;position:absolute;bottom:0;left:20%;right:20%}
+.jr-choices,.jr-inks,.jr-palette{display:flex;gap:4px;flex-wrap:wrap}
 .jr-panel .jr-choices button,.jr-panel .jr-inks button,.jr-panel .jr-palette button{border-radius:4px;border:1px solid transparent;color:#514f3f;background:none;min-height:44px;padding:7px;font:13px/1.3 var(--serif)}
 .jr-panel .jr-choices button[aria-pressed=true],.jr-panel .jr-palette button[aria-pressed=true],.jr-panel .jr-inks button[aria-pressed=true]{background:#e4dbc2;border-color:#b3a281;color:#354c3b}
 .jr-inks i{display:inline-block;background:var(--jr-ink);width:11px;height:11px;border-radius:50%;margin-right:5px}
@@ -97,8 +95,6 @@
 .jr-turning{position:absolute;inset:0;z-index:3;display:block;width:100%;height:100%;pointer-events:none;backface-visibility:hidden;will-change:transform;box-shadow:5px 0 16px #32251454}
 .jr-page-wrap{background:#e8ddbe;box-shadow:1px 1px #ddd3b9,2px 2px #9c8f74,3px 3px #e0d2b0,4px 4px #91836c,0 12px 22px -10px #020805bf;transform-style:preserve-3d}
 .jr-page-wrap:after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 2px 0 5px #5c493226,inset -1px 0 0 #4b3b201a}
-.jr-panel .jr-tooltabs{flex-wrap:nowrap;gap:0}
-.jr-panel .jr-tooltabs button{min-width:0;font-size:13px;white-space:nowrap}
 .jr-panel .jr-choices button,.jr-panel .jr-tapes button{min-height:43px}
 .jr-panel .jr-scrap,.jr-panel .jr-tapes{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
 .jr-panel .jr-scrap-pick,.jr-panel .jr-scrap>button{display:inline-flex;align-items:center;justify-content:center;padding:8px 9px;margin:1px 0;color:#2b4d3d;min-height:44px;border:1px solid #9f967c;border-radius:4px;cursor:pointer}
@@ -110,7 +106,6 @@
 .jr-panel .jr-tapes button[aria-pressed=true]{border-bottom-color:#844c3b}
 #liteApp[data-view=memory-books] #ltRail .jr-spine canvas{display:block;width:29px;height:37px;border-radius:1px 2px 2px 1px;box-shadow:1px 1px 0 #d3bd96,2px 2px 3px #080e0b}
 #liteApp[data-view=memory-books] #ltRail .jr-spine[aria-current=true] canvas{outline:1px solid #deb873;outline-offset:2px}
-@media(max-width:350px){.jr-panel .jr-tooltabs button{font-size:12px;padding-inline:2px}}
 @media(prefers-reduced-motion:reduce){.jr-turning{display:none}}
 #liteApp .jr-pager [data-jr=spread]{width:auto;min-height:40px;padding:0 9px;margin-left:0;color:#d5c8ab;font:12px var(--serif);white-space:nowrap}
 .jr-note-list{display:flex;align-items:center;gap:8px}
@@ -124,7 +119,7 @@
 .jr-motion-keys{pointer-events:none;container-type:inline-size}
 .jr-motion .jr-motion-keys>button,.jr-motion .jr-motion-keys>input{box-sizing:border-box;margin:0;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .jr-motion .jr-motion-keys>[data-jr-play]{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;min-height:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;touch-action:pan-y}
-.jr-film-badge,.jr-film-chip,.jr-motion .jr-motion-keys>.jr-film-sound{color:#f6efe2;font:600 10.5px/1.2 var(--sans,system-ui,sans-serif);letter-spacing:.05em;text-shadow:0 1px 2px rgba(6,14,10,.7);background:rgba(16,33,27,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(242,197,159,.42);border-radius:999px;box-shadow:0 3px 10px rgba(4,12,8,.38);transition:opacity 200ms ease,transform 160ms ease,background-color 180ms ease}
+.jr-film-badge,.jr-film-chip,.jr-film-sound>span{color:#f6efe2;font:600 10.5px/1.2 var(--sans,system-ui,sans-serif);letter-spacing:.05em;text-shadow:0 1px 2px rgba(6,14,10,.7);background:rgba(16,33,27,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(242,197,159,.42);border-radius:999px;box-shadow:0 3px 10px rgba(4,12,8,.38);transition:opacity 200ms ease,transform 160ms ease,background-color 180ms ease}
 .jr-film-badge{position:absolute;left:4%;bottom:6%;padding:4px 9px;white-space:nowrap}
 .jr-motion [data-jr-play=video] .jr-film-badge{left:50%;top:50%;bottom:auto;width:44px;height:44px;padding:0;display:grid;place-items:center;font-size:15px;padding-left:2px;transform:translate(-50%,-50%) scale(1)}
 .jr-motion [data-jr-play=video]:active .jr-film-badge{transform:translate(-50%,-50%) scale(.9)}
@@ -136,7 +131,8 @@
 @keyframes jr-live-pulse{0%,100%{box-shadow:0 0 0 0 rgba(242,197,159,.35)}50%{box-shadow:0 0 0 5px rgba(242,197,159,0)}}
 @media(prefers-reduced-motion:reduce){.jr-motion[data-state=playing] [data-jr-play=live] .jr-film-badge{animation:none}}
 .jr-motion .jr-motion-keys>.jr-film-sound,.jr-motion .jr-motion-keys>.jr-film-rail{position:absolute;opacity:0;pointer-events:none;transition:opacity 200ms ease}
-.jr-motion .jr-motion-keys>.jr-film-sound{right:4%;top:5%;min-height:26px;padding:3px 9px}
+.jr-motion .jr-motion-keys>.jr-film-sound{left:0;top:0;display:grid;place-items:center;width:48px;height:48px;min-width:48px;min-height:48px;padding:0;border:0;background:none;box-shadow:none}
+.jr-film-sound>span{padding:3px 7px;white-space:nowrap}
 .jr-motion .jr-motion-keys>.jr-film-rail{left:0;right:0;bottom:0;height:14px;display:flex;align-items:flex-end;cursor:pointer;touch-action:none}
 .jr-motion .jr-motion-keys>.jr-film-rail>i{display:block;height:3px;width:0%;background:var(--rc-action,#f2c59f);box-shadow:0 0 6px rgba(242,197,159,.55);transition:width 140ms linear,height 140ms ease}
 .jr-motion .jr-motion-keys>.jr-film-rail:active>i{height:5px}

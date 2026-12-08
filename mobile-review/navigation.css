@@ -1,7 +1,7 @@
 /* Navigation shelf with feature pictograms. */
 #liteApp #liteDock{display:flex;align-items:center;gap:9px;padding:5px 11px 8px;min-height:69px;box-sizing:border-box}
 #liteApp #liteDock .lt-tray{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:1 1 auto;min-width:0;height:56px;padding:2px 5px;align-items:stretch;border:1px solid #82958275;border-radius:32px;background:linear-gradient(166deg,#34483d,#283b31 58%,#26372f);box-shadow:inset 0 1px #a7bba327,0 2px 4px #0a171744;filter:none}
-#liteApp #liteDock .lt-tray button{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;min-width:0;height:100%;min-height:44px;margin:0;padding:0 1px 2px;border:0;border-radius:25px;background:transparent;color:#cbd6c8;font:500 11px/1.15 system-ui,"Microsoft YaHei",sans-serif;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#liteApp #liteDock .lt-tray button{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;min-width:0;height:100%;min-height:48px;margin:0;padding:0 1px 2px;border:0;border-radius:25px;background:transparent;color:#cbd6c8;font:500 11px/1.15 system-ui,"Microsoft YaHei",sans-serif;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #liteApp #liteDock .lt-tray{--dock-inset:3px;padding:var(--dock-inset);gap:0;border-radius:999px}
 #liteApp #liteDock .lt-tray:before{content:"";position:absolute;pointer-events:none;top:var(--dock-inset);bottom:var(--dock-inset);left:var(--dock-inset);width:calc((100% - 2 * var(--dock-inset))/3);box-sizing:border-box;border-radius:999px;transform:translateX(var(--dock-x,0%));background:linear-gradient(155deg,#687e68,#4e6856 58%,#425e4b);box-shadow:inset 0 1px 1px #f4f7d34a,inset 0 -1px 1px #223e3196,0 1px 4px #11221866}
 #liteApp #liteDock .lt-tray button::before,#liteApp #liteDock .lt-tray button[aria-current=true]::before{content:none}
@@ -55,7 +55,7 @@
   #liteApp #liteDock #liteAdd::before, #liteApp #liteDock #liteAdd span { transition:transform 100ms ease-out; }
 }
 @media (orientation:landscape) and (max-height:520px){#liteApp #liteDock #liteAdd::before{inset:4px}}
-@media (orientation:landscape) and (max-height:520px){#liteApp #liteDock .lt-tray{height:50px;--dock-inset:3px}#liteApp #liteDock .lt-tray button{padding:2px 5px;gap:3px;min-height:40px}}
+@media (orientation:landscape) and (max-height:520px){#liteApp #liteDock .lt-tray{height:56px;--dock-inset:3px}#liteApp #liteDock .lt-tray button{padding:2px 5px;gap:3px;min-height:48px}#liteApp .rm-feed .rm-key{min-height:48px}}
 
 @media (orientation:portrait){
  #liteApp:not(:has(.rr-room,.it-plan,.pi-index)) #liteDock{position:absolute;z-index:12;bottom:var(--device-bottom,0px);left:var(--device-left,0px);right:var(--device-right,0px)}
@@ -77,7 +77,7 @@
 }
 #liteApp[data-view^="memory-"] #ltTabs .rm-sections button {
   display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;
-  min-height:44px;box-sizing:border-box;padding:4px 2px;
+  min-height:48px;box-sizing:border-box;padding:4px 2px;
   border:1px solid transparent;border-radius:11px;background:transparent;
   color:#d7e2d3;font:600 15px/1.3 var(--sans,system-ui,sans-serif);letter-spacing:.01em;
 }
@@ -100,7 +100,7 @@
 }
 #liteApp[data-view^="memory-"] #ltTabs .rm-subband{padding:3px 12px 7px;gap:6px}
 #liteApp[data-view=memory-latest] #ltTabs .rm-subband button[data-rm-sub] {
-  min-height:44px;padding:4px 11px;font:500 13px/1.2 var(--sans,system-ui,sans-serif);
+  min-height:48px;padding:4px 11px;font:500 13px/1.2 var(--sans,system-ui,sans-serif);
   color:#d1ded0;background:transparent;border-color:#475b4e;
 }
 #liteApp[data-view=memory-latest] #ltTabs .rm-subband button[data-rm-sub][aria-pressed=true] {
@@ -108,7 +108,7 @@
 }
 #liteApp:not([data-rail-hidden=true]) .lt-work:has(>#ltRail [data-axis=rail]),
 #liteApp:not([data-rail-hidden=true]) .lt-work:has(>#ltRail [data-rm-day]) {
-  grid-template-columns:clamp(52px,14vw,60px) minmax(0,1fr);
+  grid-template-columns:clamp(56px,15vw,64px) minmax(0,1fr);
 }
 #liteApp[data-view] #ltRail.xy-rail:has([data-axis=rail]),
 #liteApp[data-view=memory-latest] #ltRail[data-rm-rail=time] {
@@ -117,7 +117,7 @@
 #liteApp[data-view] #ltRail.xy-rail button[data-axis=rail],
 #liteApp[data-view=memory-latest] #ltRail button[data-rm-day] {
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  width:100%;min-width:44px;min-height:48px;box-sizing:border-box;margin:0 0 5px;padding:4px 2px;
+  width:100%;min-width:48px;min-height:48px;box-sizing:border-box;margin:0 0 5px;padding:4px 2px;
   border:1px solid transparent;border-radius:9px;background:transparent;color:#c4d3c2;
   font:550 13px/1.26 var(--sans,system-ui,sans-serif);
 }
@@ -129,7 +129,7 @@
 #liteApp[data-view] #ltRail button:is([data-axis=rail],[data-rm-day])::before {content:none}
 #liteApp[data-view] #ltRail.xy-rail button[data-axis=rail] svg {flex:none}
 #liteApp[data-view=memory-latest] #ltRail .rm-time-filter {
-  display:grid;justify-items:center;align-content:center;gap:3px;min-width:44px;min-height:50px;
+  display:grid;justify-items:center;align-content:center;gap:3px;min-width:48px;min-height:50px;
   padding:2px;margin:0 0 9px;border-radius:9px;border:1px solid #6f8069;
   background:#284032;color:#efd6af;
 }
@@ -141,7 +141,7 @@
 #liteApp[data-view=memory-latest] #ltRail [data-rm-day] small{font:500 11px/1.2 var(--sans);opacity:1}
 #liteApp[data-view=memory-latest] .rm-feed-tools h1.rm-feed-count{font:500 13px/1.4 var(--sans,system-ui,sans-serif);text-wrap:balance}
 #liteApp #ltTabs button[data-restore-rail] {
-  flex:none;order:0;min-height:44px;margin:0;padding:4px 10px;border:1px solid #8f9d80;border-radius:9px;
+  flex:none;order:0;min-height:48px;margin:0;padding:4px 10px;border:1px solid #8f9d80;border-radius:9px;
   color:#ffe2b6;background:#304638;font:600 13px/1.2 var(--sans);white-space:nowrap;
 }
 #liteApp #ltTabs .rm-sections button:focus-visible,
@@ -151,3 +151,13 @@
   #liteApp[data-view^="memory-"] #ltTabs .rm-sections{width:calc(100% - 12px)}
   #liteApp[data-view^="memory-"] #ltTabs .rm-sections button{gap:4px;font-size:14px}
 }
+
+/* Keep the branded faces in the shell. Give every navigation destination
+   a full touch target, including the date rail and the compact landscape dock. */
+#liteApp[data-view] :is(.lt-head,#ltTabs,#ltRail,#liteDock) button {
+  min-height:48px !important;
+}
+#liteApp[data-view] :is(.lt-head,#ltTabs,#ltRail,#liteDock) button:not(.tc-entry) { min-width:48px !important; }
+#liteApp[data-view] #liteDock .lt-tray { min-height:58px; }
+#liteApp[data-view] .lt-headtools { flex-shrink:0; }
+#liteApp[data-view] #homePlace { min-inline-size:48px; }

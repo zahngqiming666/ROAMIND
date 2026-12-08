@@ -147,7 +147,7 @@ const Client=(()=>{
    const targets=kind==='tour'?['/me/tour-bookings','/me/tour-orders']:['/me/service-demands','/me/service-bookings','/me/trip-requests'];
    host.querySelector('.client-request-list[data-record-kind="'+kind+'"]')?.remove();
    const section=document.createElement('section');section.className='client-form client-request-list';section.dataset.recordKind=kind;section.innerHTML='<h3>'+(kind==='tour'?'账号预订与订单':'账号咨询与预约')+'</h3><p class="ui-status" role="status" aria-live="polite"></p><div data-request-items></div>';host.append(section);
-   if(!settings().signed){const b=document.createElement('button');b.innerHTML=(window.RoamindUI?.icon('user')||'')+'<span>连接服务账号查看</span>';b.onclick=()=>connectAccount(()=>closeSheet());section.append(b);return}
+   if(!settings().signed){const b=document.createElement('button');b.dataset.uiAction='secondary';b.innerHTML=(window.RoamindUI?.icon('user')||'')+'<span>连接服务账号</span>';b.onclick=()=>connectAccount(()=>closeSheet());section.append(b);return}
    const status=section.querySelector('[role=status]'),items=section.querySelector('[data-request-items]');let loading=false;
    const statusNames={submitted:'已提交，待核实',needs_info:'待补充信息',dispatching:'正在联系服务方',redispatching:'重新核对服务',awaiting_supplier:'待服务方答复',pending_phone_verification:'待人工核实',manual_required:'待工作人员跟进',awaiting_reschedule:'待协调时间',confirmed:'已确认',fulfilling:'服务中',completed:'已完成',customer_cancelled:'已取消',cancelled:'已取消',awaiting_contract:'待核对合同',awaiting_payment:'待付款',travelling:'出行中',cancelling:'取消申请处理中',refunding:'退款办理中',refunded:'已退款',declined:'未承接',expired:'已失效'};
    const typeNames={stay:'住宿',transfer:'接送',charter:'包车',photo:'旅拍',makeup:'妆造',guide:'向导',experience:'在地体验'};
