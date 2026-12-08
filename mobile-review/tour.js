@@ -527,16 +527,17 @@ window.CommerceTours=(()=>{
      const dVal=f.elements.date.value;
      try{
       window.RoamindTactile?.stamp?.();
+      const sig=window.RoamindAccount?.partnerSignature?.(p.supplier.name)||p.supplier.name;
       await window.RoamindShare?.exportQuotePNG?.({
        title:p.title,
-       subtitle:p.supplier.name+' · '+(p.length||'精选线')+' · 纯玩小团',
+       subtitle:sig+' · '+(p.length||'精选线')+' · 纯玩小团',
        seal:'游心报价',
        people,
        total:'¥'+amount(total),
        perPerson:'¥'+amount(per)+' / 人',
        dateNote:'意向班期：'+(dVal?dateRange(dVal,p.days?.length):'待旅行社核实'),
        items:[{title:p.title,meta:(dVal?dateRange(dVal,p.days?.length)+' · ':'')+people+' 人 · '+p.supplier.name,price:'¥'+amount(total)}],
-       note:'包含：'+(p.supplier.includes||'全程领队与在地讲解')+'。纯玩无购物，核位前不扣款。'
+       note:'包含：'+(p.supplier.includes||'全程领队与在地讲解')+'。顾问/承接：'+sig+' · 纯玩无购物，核位前不扣款。'
       });
       c.toast('棉纸报价单图片已生成，可直接发给同行朋友商量',undefined,'success');
      }catch(err){if(err?.name!=='AbortError')c.toast(err?.message||'生成报价图失败，请重试',undefined,'warning')}

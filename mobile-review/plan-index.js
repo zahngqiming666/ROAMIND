@@ -30,8 +30,18 @@ window.PlanIndex=(()=>{
     };
    },{kind:'itinerary'});
   });}
-  const cards=books.map(b=>{const plan=ItineraryModel.read(b),image=cover(b),places=(b.destinations||[]).join(' → '),date=b.startDate?b.startDate.replaceAll('-','.'):'出发日待定',recorded=store.moments.some(m=>m.bookId===b.id||m.trip===b.id)&&(!b.startDate||b.startDate<=new Date(Date.now()+28800000).toISOString().slice(0,10));
-   return '<article class="pi-card"><button type="button" class="pi-card-open" data-pi-plan="'+clean(b.id)+'"><div class="pi-photo'+(image?'':' pi-photo-empty')+'">'+(image?'<img src="'+clean(image)+'" alt="'+clean(b.title)+'的旅行素材" loading="lazy">':'<span>下一程<br><small>等你留下第一张风景</small></span>')+'<small class="pi-state">'+(recorded?'旅途回忆':'待出发')+'</small></div><div class="pi-card-copy"><span class="pi-dateline">'+clean(date)+'</span><strong>'+clean(b.title)+'</strong><span>'+clean(places||'目的地待定')+'</span><small>'+plan.days.length+' 天 · '+plan.entries.length+' 项安排</small></div></button><div class="pi-card-actions"><button type="button" data-pi-share="'+clean(b.id)+'">分享</button><button type="button" data-pi-remind="'+clean(b.id)+'">提醒</button>'+(sources(b).length>1?'<button type="button" data-pi-cover="'+clean(b.id)+'">首图</button>':'')+'<button type="button" class="pi-card-delete" data-pi-delete="'+clean(b.id)+'">删除</button></div></article>';
+  const todayIso=new Date(Date.now()+28800000).toISOString().slice(0,10);
+  const countdownFor=d=>{
+   if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d))return '';
+   const diff=Math.round((Date.parse(d+'T00:00:00Z')-Date.parse(todayIso+'T00:00:00Z'))/86400000);
+   if(diff===0)return '今天出发 ✦';
+   if(diff===1)return '明天出发';
+   if(diff>1&&diff<=365)return '还有 '+diff+' 天出发';
+   return '';
+  };
+  const cards=books.map(b=>{const plan=ItineraryModel.read(b),image=cover(b),places=(b.destinations||[]).join(' → '),date=b.startDate?b.startDate.replaceAll('-','.'):'出发日待定',recorded=store.moments.some(m=>m.bookId===b.id||m.trip===b.id)&&(!b.startDate||b.startDate<=todayIso);
+   const cd=countdownFor(b.startDate),paired=(b.routes?.length||0)+(b.services?.length||0);
+   return '<article class="pi-card"><button type="button" class="pi-card-open" data-pi-plan="'+clean(b.id)+'"><div class="pi-photo'+(image?'':' pi-photo-empty')+'">'+(image?'<img src="'+clean(image)+'" alt="'+clean(b.title)+'的旅行素材" loading="lazy">':'<span>下一程<br><small>等你留下第一张风景</small></span>')+'<small class="pi-state">'+(recorded?'旅途回忆':'待出发')+'</small>'+(cd?'<small class="pi-countdown">'+clean(cd)+'</small>':'')+'</div><div class="pi-card-copy"><span class="pi-dateline">'+clean(date)+'</span><strong>'+clean(b.title)+'</strong><span>'+clean(places||'目的地待定')+'</span><small>'+plan.days.length+' 天 · '+plan.entries.length+' 项安排'+(paired?' · 已配 '+paired+' 项行家/路线':' · 可顺手配在地行家')+'</small></div></button><div class="pi-card-actions"><button type="button" data-pi-share="'+clean(b.id)+'">分享</button><button type="button" data-pi-remind="'+clean(b.id)+'">提醒</button>'+(sources(b).length>1?'<button type="button" data-pi-cover="'+clean(b.id)+'">首图</button>':'')+'<button type="button" class="pi-card-delete" data-pi-delete="'+clean(b.id)+'">删除</button></div></article>';
   }).join('');
   host.innerHTML='<section class="pi-index"><header class="pi-heading"><div class="pi-top"><h1>我的行程</h1><button type="button" class="pi-new" data-pi-create>＋ 新建行程</button></div><small>用自己的风景，留住走过的每一程。</small></header>'+(missing?'<p role="status">当前设备没有这趟行程，可以从朋友分享中复制。</p>':'')+(cards||'<div class="pi-empty"><b>下一程，想去哪里？</b><p>新建一趟行程，或请游心陪你安排。</p><button type="button" class="pi-primary" data-pi-empty>免费行程 DIY</button></div>')+'</section>';
   host.querySelector('[data-pi-create]').onclick=create;host.querySelector('[data-pi-empty]')?.addEventListener('click',()=>AIJourney.openDIY());

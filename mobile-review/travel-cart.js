@@ -172,9 +172,10 @@ window.TravelCart=(()=>{
     const b=e.currentTarget;if(b.disabled)return;b.disabled=true;
     try{
      window.RoamindTactile?.stamp?.();
+     const sig=window.RoamindAccount?.partnerSignature?.('');
      await window.RoamindShare?.exportQuotePNG?.({
       title:order.items.length===1?order.items[0].title:('滇西 '+order.items.length+' 项行程配装报价'),
-      subtitle:'游心多项目协同档期回执 · 发群一键核人均',
+      subtitle:sig?(sig+' · 游心协同档期回执'):'游心多项目协同档期回执 · 发群一键核人均',
       seal:'游心核验',
       people,
       total:money(order.referenceCents),
@@ -182,7 +183,7 @@ window.TravelCart=(()=>{
       dateNote:'共 '+order.items.length+' 项安排 · 核位前不收款',
       code:order.id,
       items:order.items.map(i=>({title:i.title,meta:i.date+' · '+quantityText(i),price:price(i)})),
-      note:'本单由游心协同合作旅行社与在地行家核对档期，确认前不扣款、不占真实名额。'
+      note:(sig?('专属顾问：'+sig+'。'):'')+'本单由游心协同合作旅行社与在地行家核对档期，确认前不扣款、不占真实名额。'
      });
      toast('棉纸报价回执图已保存，发群商量超方便',undefined,'success');
     }catch(err){if(err?.name!=='AbortError')toast(err?.message||'保存失败，请重试',undefined,'warning')}

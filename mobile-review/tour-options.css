@@ -110,3 +110,8 @@
 .catalog-coming{box-sizing:border-box;min-width:0;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:13px;padding:22px 12px;border:1px dashed #c8bb8b50;border-radius:13px;background:linear-gradient(160deg,#c4bb8310,#18322660);text-align:center;color:#d5ceb3}.catalog-coming>span{font:200 38px var(--sans);color:#a8b69a}.catalog-coming b{font-size:12px;line-height:1.8;font-weight:500}.catalog-coming small{font-size:10px;line-height:1.8;color:#a8b4a3}.svc-project-wall .catalog-coming{min-height:200px}.to-rack .catalog-coming{height:100%;min-height:250px}.it-tabs .it-remind{margin-left:auto;min-width:44px;font-size:12px;white-space:nowrap}.it-tabs{flex-wrap:wrap}.it-tabs .it-add{flex-shrink:0}
 
 .to-preference-note{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:0 0 14px;padding:10px 12px;border:1px solid var(--rm-line);border-radius:11px;font:11px/1.6 var(--sans);color:var(--rm-muted);background:var(--rm-surface)}.to-preference-note button{border:0;background:none;min-height:38px;color:var(--rm-accent);font:12px var(--sans);padding:4px 0}
+
+/* Craft 5.0 — 精选路线信任微标 */
+.to-trust-pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.to-trust-pills i{font-style:normal;padding:2px 7px;border-radius:999px;border:1px solid rgba(228,195,148,.34);background:rgba(228,195,148,.1);color:#eed4a6;font:600 10px/1.3 var(--sans,sans-serif);letter-spacing:.03em}
+.to-imprint-tag{display:inline-block;margin-top:2px;font-style:normal;font:600 10px/1.3 var(--sans,sans-serif);color:#dfbe8d;letter-spacing:.02em}

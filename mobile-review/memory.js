@@ -96,7 +96,7 @@ window.RefMemory=(()=>{
  function timeline(moments,art,inBook=false,projection=null){
   return '<div class="rm-timeline">'+moments.map(m=>{
    const featured=projection?.[0]?.id===m.id;
-   const entry=featured?MemoryCinema.render(projection,art,tripTitle(m.trip)||m.place||'最近片刻'):'<button class="rm-time" data-detail="'+esc(m.id)+'" aria-label="查看片刻：'+esc(m.title)+'">'+esc(inBook?[m.date,m.place].filter(Boolean).join(' · '):meta(m))+'</button>'+element(m,art,inBook);
+   const entry=featured?MemoryCinema.render(projection,art,tripTitle(m.trip)||m.place||'最近片刻'):'<div class="rm-entry-bar"><button class="rm-time" data-detail="'+esc(m.id)+'" aria-label="查看片刻：'+esc(m.title)+'">'+esc(inBook?[m.date,m.place].filter(Boolean).join(' · '):meta(m))+'</button><button type="button" class="rm-quick-3d" data-rm-holo="'+esc(m.id)+'" aria-label="把「'+esc(m.title)+'」制成 3D 火漆纸卡">✦ 3D纸卡</button></div>'+element(m,art,inBook);
    return '<article class="rm-entry'+(featured?' cine-feature':'')+'" data-rm-id="'+esc(m.id)+'">'+entry+'</article>';
   }).join('')+'</div>';
  }
@@ -239,6 +239,12 @@ window.RefMemory=(()=>{
   host.querySelector('[data-rm-clear-place]')?.addEventListener('click',()=>{if(!PlacePicker.clear('memory'))toast('位置未能保存，请重试')});
   host.querySelector('[data-rm-show-all]')?.addEventListener('click',()=>{if(!clearFilters()){toast('筛选未能清除，请重试');return}host.scrollTop=0;if(feedSession===events)feed(host,o)});
   host.querySelector('[data-rm-create]').onclick=()=>o.createBook?.();
+  listen(host,'click',e=>{
+   const hBtn=e.target.closest('[data-rm-holo]');
+   if(!hBtn)return;
+   const item=o.moments.find(m=>m.id===hBtn.dataset.rmHolo);
+   if(item){window.RoamindTactile?.dialTick?.();window.RoamindVault?.openForMoment?.(item);}
+  });
   host.querySelector('[data-rm-plans]')?.addEventListener('click',()=>o.openPlans?.(id));
   host.querySelector('[data-rm-library]')?.addEventListener('click',()=>o.openBook?.(selectedBook.id));
   const groups=Array.from(host.querySelectorAll('[data-rm-group]'));

@@ -1,6 +1,9 @@
 /* Visitors browse an isolated example space. A demo session is never a server token. */
 window.RoamindAccount=(()=>{
- const key='roamind.demo-session.v1',introKey='roamind.visitor.intro.v1';let loginDialog=null,intro=null,busy=false,pending=null,readyOnce=false,loginEpoch=0;
+ const key='roamind.demo-session.v1',introKey='roamind.visitor.intro.v1',partnerKey='roamind.partner.profile.v1';let loginDialog=null,intro=null,busy=false,pending=null,readyOnce=false,loginEpoch=0;
+ function readPartner(){try{const v=JSON.parse(localStorage.getItem(partnerKey)||'{}');return {agency:String(v.agency||'').slice(0,28),advisor:String(v.advisor||'').slice(0,20),contact:String(v.contact||'').slice(0,32)}}catch{return {agency:'',advisor:'',contact:''}}}
+ function savePartner(next){const cleanVal={agency:String(next?.agency||'').trim().slice(0,28),advisor:String(next?.advisor||'').trim().slice(0,20),contact:String(next?.contact||'').trim().slice(0,32)};try{localStorage.setItem(partnerKey,JSON.stringify(cleanVal));return cleanVal}catch{return cleanVal}}
+ function partnerSignature(fallback=''){const p=readPartner(),parts=[p.agency,p.advisor,p.contact].filter(Boolean);return parts.length?parts.join(' · '):fallback}
  const handlers=new Map();
  const native=()=>typeof Client!=='undefined'&&!!window.AndroidClient;
  const profile=()=>native()?Client.profile():{demo:true,signed:false,demoSigned:window.RoamindVisitor?RoamindVisitor.signed:localStorage.getItem(key)==='active',name:'旅行体验官'};
@@ -9,8 +12,8 @@ window.RoamindAccount=(()=>{
  const icon=name=>window.RoamindUI?.icon(name)||'';
  const feedback=(node,text,tone='info')=>{node.textContent=text;node.dataset.tone=tone;};
  function decorateMenu(host){
-  const icons={recorder:'microphone',storage:'layers',ai:'spark',account:'user',logout:'logout',profile:'user',settings:'settings',rail:'grid',diy:'route'};
-  const accents={recorder:'pending',storage:'info',ai:'progress',account:'info',logout:'warning',profile:'info',settings:'neutral',rail:'neutral',diy:'success'};
+  const icons={recorder:'microphone',storage:'layers',ai:'spark',account:'user',logout:'logout',profile:'user',settings:'settings',rail:'grid',diy:'route',partner:'ticket'};
+  const accents={recorder:'pending',storage:'info',ai:'progress',account:'info',logout:'warning',profile:'info',settings:'neutral',rail:'neutral',diy:'success',partner:'pending'};
   for(const button of host.querySelectorAll('.ra-menu>button:not(.ra-profile):not(.ra-rail-control)')){
    const name=Object.keys(icons).find(key=>button.hasAttribute('data-ra-'+key)),copy=document.createElement('span');copy.className='ra-menu-copy';
    while(button.firstChild)copy.append(button.firstChild);
@@ -73,14 +76,101 @@ window.RoamindAccount=(()=>{
   },{back});
  },{v:1,action:'settings'});}
  function accountInfo(back){const p=profile();openSheet('我的账号','<section class="ra-account-info"><span class="ra-avatar">游</span><h2>'+clean(p.name||'旅行体验官')+'</h2><p>'+clean(p.signed?'已登录服务账号':'本机演示账号')+'</p><dl><dt>手机号</dt><dd>未在此版本核验绑定</dd><dt>当前模式</dt><dd>'+clean(p.demo?'演示体验':'连接服务')+'</dd></dl><p>正式账号使用微信、手机验证码或密码登录后，都需要完成手机号绑定。本次演示不收集你的手机号，也不会伪造绑定状态。</p>'+(native()?'<button class="ra-primary" data-connect>连接已有服务账号</button>':'')+'</section>',h=>{h.querySelector('[data-connect]')?.addEventListener('click',()=>Client.connectAccount(back))},{back});}
+ function partnerDesk(back){
+  let tab='tours',partySize=4;
+  const cityNames={dianxi:'大理 · 喜洲',shaxi:'沙溪',snow:'丽江'};
+  function renderDesk(){
+   const p=readPartner(),sig=partnerSignature('未设置（默认使用产品原承接方署名）');
+   const tours=window.CommerceTours?.baseProducts?.()||[];
+   const services=(window.CommerceService?.catalog?.()||[]).filter(o=>o&&o.type!=='custom');
+   const listHtml=tab==='tours'
+    ?tours.map(t=>'<article class="ra-desk-item"><div class="ra-desk-meta"><small>'+clean(t.area||t.place||'滇西')+' · '+clean(t.length||'精选线')+'</small><b>'+clean(t.title)+'</b><span>¥'+clean(t.yuan)+' 起/'+(t.priceUnit||'人')+' · '+clean(t.supplier?.name||'')+'</span></div><div class="ra-desk-acts"><button type="button" class="is-wax" data-desk-card-tour="'+clean(t.id)+'">3D 火漆卡</button><button type="button" data-desk-png-tour="'+clean(t.id)+'">棉纸报价图</button></div></article>').join('')
+    :services.map(o=>'<article class="ra-desk-item"><div class="ra-desk-meta"><small>'+clean(cityNames[o.city]||o.city||'滇西')+' · '+clean(o.provider)+'</small><b>'+clean(o.title)+'</b><span>'+(o.price?'参考 ¥'+clean(o.price)+'/'+(o.unit||'次'):'按项目答复')+'</span></div><div class="ra-desk-acts"><button type="button" class="is-wax" data-desk-card-svc="'+clean(o.id)+'">3D 名片卡</button><button type="button" data-desk-png-svc="'+clean(o.id)+'">棉纸报价图</button></div></article>').join('');
+   openSheet('合作顾问与旅行社发单台','<section class="ra-partner-desk">'+
+    '<form class="ra-partner-form" data-partner-form><header><div><small>ROAMIND · PARTNER DESK</small><h3>专属顾问署名 · 同步至 3D 卡与报价图</h3></div><span class="ra-partner-seal">发单助手</span></header>'+
+    '<div class="ra-partner-fields"><label>机构 / 旅行社<input name="agency" maxlength="28" value="'+clean(p.agency)+'" placeholder="如：苍洱慢行旅行社"></label><label>顾问 / 行家名<input name="advisor" maxlength="20" value="'+clean(p.advisor)+'" placeholder="如：顾问小周"></label><label class="is-wide">微信 / 联系口令<input name="contact" maxlength="32" value="'+clean(p.contact)+'" placeholder="如：微信 canger_zhou · 核档期直联"></label></div>'+
+    '<div class="ra-partner-foot"><small data-partner-sig>当前署名：'+clean(sig)+'</small><button type="submit" class="ra-partner-save">保存署名</button></div></form>'+
+    '<div class="ra-desk-bar"><div class="ra-desk-tabs" role="tablist"><button type="button" data-desk-tab="tours" aria-selected="'+(tab==='tours')+'">精选路线（'+tours.length+'）</button><button type="button" data-desk-tab="services" aria-selected="'+(tab==='services')+'">在地行家（'+services.length+'）</button></div>'+
+    '<div class="ra-desk-party" role="group" aria-label="报价图默认人数"><span>报价人数</span>'+[2,4,6].map(n=>'<button type="button" data-desk-party="'+n+'" aria-pressed="'+(partySize===n)+'">'+n+'人</button>').join('')+'</div></div>'+
+    '<div class="ra-desk-list">'+listHtml+'</div>'+
+    '<p class="ra-desk-status" role="status" data-tone="info" aria-live="polite"></p></section>',h=>{
+     const f=h.querySelector('[data-partner-form]'),status=h.querySelector('.ra-desk-status');
+     f.onsubmit=e=>{
+      e.preventDefault();
+      const saved=savePartner({agency:f.elements.agency.value,advisor:f.elements.advisor.value,contact:f.elements.contact.value});
+      const nextSig=partnerSignature('未设置（默认使用产品原承接方署名）');
+      h.querySelector('[data-partner-sig]').textContent='当前署名：'+nextSig;
+      window.RoamindTactile?.stamp?.();
+      feedback(status,saved.agency||saved.advisor||saved.contact?'专属署名已保存，导出 3D 火漆推广卡与棉纸报价图将自动带入。':'已清空自定义署名，恢复产品默认机构署名。','success');
+     };
+     h.onclick=async e=>{
+      const tBtn=e.target.closest('[data-desk-tab]');
+      if(tBtn){tab=tBtn.dataset.deskTab;window.RoamindTactile?.tick?.();renderDesk();return}
+      const pBtn=e.target.closest('[data-desk-party]');
+      if(pBtn){partySize=Number(pBtn.dataset.deskParty);window.RoamindTactile?.tick?.();renderDesk();return}
+      const ct=e.target.closest('[data-desk-card-tour]');
+      if(ct){const item=tours.find(x=>x.id===ct.dataset.deskCardTour);if(item)window.RoamindVault?.openForTour?.(item,{back:renderDesk});return}
+      const cs=e.target.closest('[data-desk-card-svc]');
+      if(cs){const item=services.find(x=>x.id===cs.dataset.deskCardSvc);if(item)window.RoamindVault?.openForService?.(item,{back:renderDesk});return}
+      const pt=e.target.closest('[data-desk-png-tour]');
+      if(pt){
+       const item=tours.find(x=>x.id===pt.dataset.deskPngTour);if(!item||pt.disabled)return;pt.disabled=true;
+       try{
+        const total=(item.priceUnit==='车'?item.yuan:item.yuan*partySize);
+        const per=Math.round(total/Math.max(1,partySize));
+        window.RoamindTactile?.stamp?.();
+        await window.RoamindShare?.exportQuotePNG?.({
+         title:item.title,
+         subtitle:partnerSignature(item.supplier?.name||'游心合作旅行社')+' · '+(item.length||'精选线'),
+         seal:'顾问报价',
+         people:partySize,
+         total:'¥'+total.toLocaleString('zh-CN'),
+         perPerson:'¥'+per.toLocaleString('zh-CN')+' / 人',
+         dateNote:(item.area||item.place||'滇西')+' · 按 '+partySize+' 人同行测算 · 核位前不扣款',
+         items:[{title:item.title,meta:(item.length||'精选线')+' · '+partySize+' 人 · '+(item.supplier?.name||'合作社'),price:'¥'+total.toLocaleString('zh-CN')}],
+         note:'顾问直联：'+partnerSignature(item.supplier?.name||'游心旅行顾问')+'。纯玩无购物，费用口径透明。'
+        });
+        feedback(status,'已为「'+item.title+'」生成 '+partySize+' 人棉纸报价图。','success');
+       }catch(err){if(err?.name!=='AbortError')feedback(status,err?.message||'生成报价图失败','error')}
+       finally{if(pt.isConnected)pt.disabled=false}
+       return;
+      }
+      const ps=e.target.closest('[data-desk-png-svc]');
+      if(ps){
+       const item=services.find(x=>x.id===ps.dataset.deskPngSvc);if(!item||ps.disabled)return;ps.disabled=true;
+       try{
+        const unitPrice=Number(item.price||0),total=item.unit==='人'?unitPrice*partySize:unitPrice;
+        const per=total?Math.round(total/Math.max(1,partySize)):0;
+        window.RoamindTactile?.stamp?.();
+        await window.RoamindShare?.exportQuotePNG?.({
+         title:item.title,
+         subtitle:partnerSignature(item.provider)+' · '+(cityNames[item.city]||item.city||'滇西'),
+         seal:'行家报价',
+         people:partySize,
+         total:total?('¥'+total.toLocaleString('zh-CN')):'按项目答复',
+         perPerson:per?('¥'+per.toLocaleString('zh-CN')+' / 人'):'定制报价',
+         dateNote:(item.duration||'在地服务')+' · '+(item.place||'滇西')+' · 核档期前不扣款',
+         items:[{title:item.title,meta:(item.duration||'')+' · '+item.provider,price:total?('¥'+total.toLocaleString('zh-CN')):'待报价'}],
+         note:'行家/顾问直联：'+partnerSignature(item.provider)+'。明码参考，无隐形消费。'
+        });
+        feedback(status,'已为「'+item.title+'」生成棉纸报价图。','success');
+       }catch(err){if(err?.name!=='AbortError')feedback(status,err?.message||'生成报价图失败','error')}
+       finally{if(ps.isConnected)ps.disabled=false}
+      }
+     };
+    },{back,kind:'partner-desk'});
+  }
+  renderDesk();
+ }
  function open(){
   const p=profile(),shown=document.getElementById('liteApp').dataset.railHidden!=='true';
   const icon=name=>window.RoamindUI?.icon(name,24)||'';
   const quick=(name,symbol,title,detail)=>'<button type="button" class="ra-shortcut ra-shortcut--'+name+'" data-ra-'+name+'><span class="ra-shortcut-icon">'+icon(symbol)+'</span><b>'+title+'</b><span>'+detail+'</span></button>';
   const signed=authenticated();
-  openSheet(signed?'账号与设置':'登录与设置','<section class="ra-menu ra-home"><button type="button" class="ra-profile" data-ra-profile aria-label="'+(signed?'查看我的账号':'登录，保存自己的旅程')+'"><span class="ra-avatar" aria-hidden="true">游</span><span class="ra-profile-copy"><strong>'+clean(signed?p.name||'旅行体验官':'先看看，再出发')+'</strong><span>'+clean(signed?(p.signed?'已登录':'演示账号已登录')+' · 查看账号':'示例浏览 · 登录保存自己的旅程')+'</span></span>'+icon('arrow')+'</button><section class="ra-quick-section" aria-labelledby="raQuickTitle"><h3 id="raQuickTitle">常用</h3><div class="ra-shortcuts">'+quick('diy','route','行程 DIY','功能免费')+quick('ai','spark','游心设置','模型与记忆')+quick('storage','layers','资料备份','保存与恢复')+'</div></section><button type="button" data-ra-settings><b>全部设置</b><span>录音机样式、账号与偏好</span></button><button type="button" class="ra-rail-control" data-ra-rail aria-label="'+clean(shown?'收起侧栏':'展开侧栏')+'"><span><b>'+clean(shown?'收起侧栏':'展开侧栏')+'</b><small>时间轴、分类与筛选</small></span><span class="ra-rail-state">'+clean(shown?'已展开':'已收起')+'</span></button></section>',h=>{
+  openSheet(signed?'账号与设置':'登录与设置','<section class="ra-menu ra-home"><button type="button" class="ra-profile" data-ra-profile aria-label="'+(signed?'查看我的账号':'登录，保存自己的旅程')+'"><span class="ra-avatar" aria-hidden="true">游</span><span class="ra-profile-copy"><strong>'+clean(signed?p.name||'旅行体验官':'先看看，再出发')+'</strong><span>'+clean(signed?(p.signed?'已登录':'演示账号已登录')+' · 查看账号':'示例浏览 · 登录保存自己的旅程')+'</span></span>'+icon('arrow')+'</button><section class="ra-quick-section" aria-labelledby="raQuickTitle"><h3 id="raQuickTitle">常用</h3><div class="ra-shortcuts">'+quick('diy','route','行程 DIY','功能免费')+quick('ai','spark','游心设置','模型与记忆')+quick('storage','layers','资料备份','保存与恢复')+'</div></section><button type="button" class="ra-partner-entry" data-ra-partner><b>合作顾问与旅行社发单台</b><span>一键出 3D 火漆卡与棉纸报价图 · 自定义署名</span></button><button type="button" data-ra-settings><b>全部设置</b><span>录音机样式、账号与偏好</span></button><button type="button" class="ra-rail-control" data-ra-rail aria-label="'+clean(shown?'收起侧栏':'展开侧栏')+'"><span><b>'+clean(shown?'收起侧栏':'展开侧栏')+'</b><small>时间轴、分类与筛选</small></span><span class="ra-rail-state">'+clean(shown?'已展开':'已收起')+'</span></button></section>',h=>{
    decorateMenu(h);
    h.querySelector('[data-ra-profile]').onclick=()=>signed?accountInfo(open):login({v:1,action:'account'});
+   h.querySelector('[data-ra-partner]').onclick=()=>partnerDesk(open);
    h.querySelector('[data-ra-settings]').onclick=()=>settings(open);
    h.querySelector('[data-ra-rail]').onclick=()=>{showRail(!shown);closeSheet()};
    h.querySelector('[data-ra-diy]').onclick=()=>requireSignedIn(()=>window.AIJourney?.openDIY({back:open}),{v:1,action:'ai-diy'});
@@ -96,6 +186,6 @@ window.RoamindAccount=(()=>{
   if(!authenticated()){let seen=false;try{seen=sessionStorage.getItem(introKey)==='seen'}catch{}if(!seen&&!profile().hasIncoming)introduction();return}
   Promise.resolve(native()&&typeof profile().preview==='boolean'?Client.takeLoginIntent():window.RoamindVisitor?.takeResume()).then(value=>value&&resume(value)).catch(e=>toast('已登录，刚才的操作暂未恢复。'+e.message,undefined,'warning'));
  }
- return {ready,login,open,settings,requireSignedIn,registerIntent,resume,cancelLogin,dismissIntro,back,get pendingIntent(){return normalize(pending)},get authenticated(){return authenticated()}};
+ return {ready,login,open,settings,partnerDesk,partnerProfile:readPartner,savePartnerProfile:savePartner,partnerSignature,requireSignedIn,registerIntent,resume,cancelLogin,dismissIntro,back,get pendingIntent(){return normalize(pending)},get authenticated(){return authenticated()}};
 })();
 window.requireSignedIn=(callback,intent)=>RoamindAccount.requireSignedIn(callback,intent);

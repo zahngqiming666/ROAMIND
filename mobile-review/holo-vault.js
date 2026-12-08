@@ -572,6 +572,8 @@ window.RoamindVault=(()=>{
   const highlights=p.days?.length
    ?p.days.map(([t,stop])=>t+' · '+stop).slice(0,3)
    :(p.times||[]).map(([tm,stop])=>tm+' '+stop).slice(0,3);
+  const defaultAdvisor=(p.supplier?.short||p.supplier?.name||'游心合作社')+' · 专属顾问';
+  const advisorSig=window.RoamindAccount?.partnerSignature?.(defaultAdvisor)||defaultAdvisor;
   openStudio({
    kind:'tour-promo',
    title:p.title||'游心精选路线',
@@ -583,12 +585,12 @@ window.RoamindVault=(()=>{
    orientation:'portrait',
    coverUrl,
    audioKey:isLake?'demo-shore':'demo-yunnan-birds',
-   advisor:(p.supplier?.short||p.supplier?.name||'游心合作社')+' · 专属顾问',
+   advisor:advisorSig,
    promo:{
     badge:p.length||p.kind||'精选路线',
     price:'¥'+(p.rate??p.yuan)+' 起/'+unitLabel,
     provider:p.supplier?.name||'游心合作旅行社',
-    advisor:(p.supplier?.short||p.supplier?.name||'游心合作社')+' · 专属顾问',
+    advisor:advisorSig,
     contract:'纯玩无购物 · '+(p.minimum>1?p.minimum+'人起成团':'精品小团')+' · 出发前'+(p.supplier?.policyHours||48)+'h可全退',
     highlights,
     ctaLabel:'复制档期口令 · 联系顾问核位',
@@ -603,6 +605,8 @@ window.RoamindVault=(()=>{
   const cityCn=cityNames[o.city]||o.city||'滇西';
   const coverUrl=mediaArt[o.image]||mediaArt['svc-portrait']||'';
   const isLake=/喜洲|洱海|大理/.test(cityCn+(o.place||''));
+  const defaultSvcAdvisor=(o.provider||'在地行家')+' · 游心核验';
+  const svcAdvisorSig=window.RoamindAccount?.partnerSignature?.(defaultSvcAdvisor)||defaultSvcAdvisor;
   openStudio({
    kind:'service-promo',
    title:o.title||'游心在地行家',
@@ -614,12 +618,12 @@ window.RoamindVault=(()=>{
    orientation:'portrait',
    coverUrl,
    audioKey:isLake?'demo-shore':'demo-yunnan-birds',
-   advisor:(o.provider||'在地行家')+' · 游心核验',
+   advisor:svcAdvisorSig,
    promo:{
     badge:cityCn+' · 在地行家',
     price:o.price?('参考 ¥'+o.price+'/'+(o.unit||'次')):'按项目答复',
     provider:o.provider||'在地行家',
-    advisor:(o.provider||'在地行家')+' · 游心核验',
+    advisor:svcAdvisorSig,
     contract:[o.duration,o.place].filter(Boolean).join(' · ')||'顾问 1 对 1 核档期',
     highlights:[o.includes?'包含：'+o.includes:'',o.audience?'适合：'+o.audience:''].filter(Boolean).slice(0,3),
     ctaLabel:'复制预约口令 · 联系行家核档期',
