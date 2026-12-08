@@ -134,7 +134,7 @@ function content(){
    XYBook.decorate(holder,{view:bookView,id:openBook||'dianxi',art:mediaArt,moments:store.moments,route:false});
    displayHeading(bookView==='detail'?RoamindBooks.get(openBook||'dianxi')?.title:bookView==='edit'?'编辑手账':bookView==='create'?'新建手账':undefined);
   }
-  bookControl=RoamindBooks.mount(holder,{view:bookView,id:openBook||'dianxi',assets:mediaArt,trip,moments:store.moments,onMoment:openMoment,onChange:({view,id,update=false})=>{bookView=view;openBook=id;bookMark(view);if(!update){main.scrollTop=0;enhanceBook();moving=animate(main,[{opacity:.94,transform:'translateY(6px)'},{opacity:1,transform:'none'}],180)}},onExit:()=>switchTo('memory','latest')});bookMark(bookView);enhanceBook();
+  bookControl=RoamindBooks.mount(holder,{view:bookView,id:openBook||'dianxi',assets:mediaArt,trip,moments:store.moments,onMoment:openMoment,onChange:({view,id,update=false})=>{bookView=view;openBook=id;bookMark(view);if(!update){main.scrollTop=0;enhanceBook();if(view!=='detail')moving=animate(main,[{opacity:.94,transform:'translateY(6px)'},{opacity:1,transform:'none'}],180)}},onExit:()=>switchTo('memory','latest')});bookMark(bookView);enhanceBook();
  }else{
   XYMarket.render(taskOptions(main));
   window.RefFlows?.decorate?.(main);

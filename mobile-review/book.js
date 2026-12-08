@@ -452,6 +452,9 @@ window.XYBook = (() => {
     const parent=inRoom?host:host;
     if(inRoom)host.parentElement?.querySelector(':scope > .jr-folio-media')?.remove();
     parent.querySelector(':scope > .jr-folio-media')?.remove();
+    // In ReadingRoom, keep the paper uncluttered: only mount in-page overlay when real audio exists.
+    // Credit attribution lives cleanly in the page footer (.rr-leaf-foot) without covering artwork.
+    if(inRoom&&!audio)return;
     if(!audio&&!credit)return;
     const bar=document.createElement('div');bar.className='jr-folio-media'+(inRoom?' jr-folio-media--inpage':'');
     bar.dataset.noPageTurn='true';
@@ -467,7 +470,7 @@ window.XYBook = (() => {
       else el.src=mediaArt[audio.clip]||'';bar.append(el);
       }
     }
-    if(credit){
+    if(credit&&!inRoom){
       const link=document.createElement('a');link.href='旅行影像来源.html#'+credit;link.target='_blank';link.rel='noopener';link.textContent='素材署名';bar.append(link);
     }
     parent.append(bar);
@@ -637,14 +640,16 @@ window.XYBook = (() => {
       swipe(h.querySelector('.jr-cover-tile'),delta=>{const books=journals(),i=books.findIndex(x=>x.id===b.id),to=books[i+delta];if(to){s.goto('shelf',to.id,true);}});
     }else{
       const n=b.pages.length;const i=Math.min(Math.max(0,pagePositions.get(b.id)||0),Math.max(0,n-1));const pg=b.pages[i];
-      h.innerHTML='<nav class="jr-toolbar rm-bookbar">'+action('shelf','‹ 书架')+action('cover','编辑封面')+(s.route?'<button data-jr="route" data-ref-route>路线手记</button>':'')+action('share-book','分享手账','jr-sharebook')+'</nav>'+
-        (pg?'<div class="jr-page-wrap" tabindex="0" aria-label="手账内页，可左右翻页">'+previewCanvas([pg.title,pg.text,pg.place].filter(Boolean).join('。'))+'</div><div class="jr-pager"><button data-jr="prev" aria-label="上一页" '+(!i?'disabled':'')+'>‹</button><span><b>'+String(i+1).padStart(2,'0')+'</b> / '+String(n).padStart(2,'0')+'</span><button data-jr="next" aria-label="下一页" '+(i>=n-1?'disabled':'')+'>›</button>'+action('spread','摊开两页')+'</div>':'<div class="jr-empty"><h2>第一张书页</h2><p>选一个回忆片刻，或写一页新的旅行短笺。</p></div>')+
-        '<div class="jr-actions">'+(pg?action('editpage',icon('edit')+' 编辑本页','jr-solid'):'')+action('add',icon('plus')+' 添加书页',pg?'':'jr-solid')+'</div>'+
-        '<div class="jr-tail">'+action('journey-plan','行程安排')+action('summary','纪念卡与成书 '+icon('eye'))+action('recorder','录音机外观')+(pg?.momentId?action('source','查看原片刻'):'')+'</div>'+
-        (undoAppend?.bookId===b.id?'<div class="jr-toastrow">已将片刻另起一页。'+action('undo','撤销入册')+'</div>':'');
-      if(pg&&!window.ReadingRoom){
-        const host=h.querySelector('.jr-page-wrap'),canvas=host.querySelector('canvas');
-        paint(canvas,b,pg,i).then(()=>JournalPlayer.mount(host,canvas));swipe(host,d=>turn(s,d));
+      if(!pg||!window.ReadingRoom){
+        h.innerHTML='<nav class="jr-toolbar rm-bookbar">'+action('shelf','‹ 书架')+action('cover','编辑封面')+(s.route?'<button data-jr="route" data-ref-route>路线手记</button>':'')+action('share-book','分享手账','jr-sharebook')+'</nav>'+
+          (pg?'<div class="jr-page-wrap" tabindex="0" aria-label="手账内页，可左右翻页">'+previewCanvas([pg.title,pg.text,pg.place].filter(Boolean).join('。'))+'</div><div class="jr-pager"><button data-jr="prev" aria-label="上一页" '+(!i?'disabled':'')+'>‹</button><span><b>'+String(i+1).padStart(2,'0')+'</b> / '+String(n).padStart(2,'0')+'</span><button data-jr="next" aria-label="下一页" '+(i>=n-1?'disabled':'')+'>›</button>'+action('spread','摊开两页')+'</div>':'<div class="jr-empty"><h2>第一张书页</h2><p>选一个回忆片刻，或写一页新的旅行短笺。</p></div>')+
+          '<div class="jr-actions">'+(pg?action('editpage',icon('edit')+' 编辑本页','jr-solid'):'')+action('add',icon('plus')+' 添加书页',pg?'':'jr-solid')+'</div>'+
+          '<div class="jr-tail">'+action('journey-plan','行程安排')+action('summary','纪念卡与成书 '+icon('eye'))+action('recorder','录音机外观')+(pg?.momentId?action('source','查看原片刻'):'')+'</div>'+
+          (undoAppend?.bookId===b.id?'<div class="jr-toastrow">已将片刻另起一页。'+action('undo','撤销入册')+'</div>':'');
+        if(pg){
+          const host=h.querySelector('.jr-page-wrap'),canvas=host.querySelector('canvas');
+          paint(canvas,b,pg,i).then(()=>JournalPlayer.mount(host,canvas));swipe(host,d=>turn(s,d));
+        }
       }
     }
     h.onclick=e=>{
@@ -654,7 +659,7 @@ window.XYBook = (() => {
       if(btn.dataset.jrPage!==undefined){pagePositions.set(b.id,+btn.dataset.jrPage);s.goto('detail',b.id);return;}
       if(a==='manage'){s.managing=!s.managing;render(s);return;}
       if(a==='cover-item'){s.managing=false;s.goto('edit',btn.dataset.jrOpenBook||b.id);return;}
-      if(a==='open'){const old=btn.querySelector('canvas')||h.querySelector('.jr-cover-tile canvas');s.goto('detail',btn.dataset.jrOpenBook||b.id);flip(h.querySelector('.jr-page-wrap canvas'),1,old);}
+      if(a==='open'){const old=btn.querySelector('canvas')||h.querySelector('.jr-cover-tile canvas');s.goto('detail',btn.dataset.jrOpenBook||b.id);if(!window.ReadingRoom)flip(h.querySelector('.jr-page-wrap canvas'),1,old);}
       if(a==='collab')window.ClientFolio?.open();if(a==='shelf'){s.managing=false;s.goto('shelf',b.id);}if(a==='new'){s.managing=false;s.goto('create',b.id);}if(a==='cover')s.goto('edit',b.id);
       if(a==='delete-book'){confirmRemove(b.id,{kind:'book',onRemoved:()=>{s.managing=false;s.goto('shelf',journals()[0]?.id||'')}});return;}
       if(a==='prev'||a==='next')turn(s,a==='prev'?-1:1);
@@ -669,7 +674,7 @@ window.XYBook = (() => {
       if(a==='undo')undo(b);
     };
     if(view==='detail'&&b.pages.length){
-      window.ReadingRoom?.mount({holder:h,book:b,index:Math.min(Math.max(0,pagePositions.get(b.id)||0),b.pages.length-1),setIndex:at=>pagePositions.set(b.id,at)});
+      window.ReadingRoom?.mount({holder:h,book:b,index:Math.min(Math.max(0,pagePositions.get(b.id)||0),b.pages.length-1),setIndex:at=>pagePositions.set(b.id,at),hasRoute:Boolean(s.route),hasUndo:undoAppend?.bookId===b.id});
       h.querySelector('.rr-menu')?.insertAdjacentHTML('beforeend',action('recorder','录音机外观'));
     }
   }
