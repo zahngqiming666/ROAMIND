@@ -88,6 +88,11 @@ window.FolioReceiver=(()=>{
   const isCurrent=el=>!disposed&&host.isConnected&&!reading.hidden&&Number(el.closest('[data-wxf-index]')?.dataset.wxfIndex)===current;
   const closeButton=$('[data-wxf-close]');if(closeButton)closeButton.onclick=()=>{cleanup();options.onClose()};
   const coverButton=$('[data-wxf-open]');
+  if(options.readOnly&&total&&window.RoamindTactile){
+   const sound=document.createElement('button');sound.type='button';sound.className='wxf-paper-sound';
+   const update=()=>{const on=RoamindTactile.isEnabled();sound.textContent=on?'纸声已开':'开启纸声';sound.setAttribute('aria-pressed',String(on))};
+   sound.onclick=()=>{if(RoamindTactile.toggle())RoamindTactile.preparePaper();update()};update();$('.wxf-reading-modes').append(sound);
+  }
   if(options.readOnly){
    const credit=$('.wxf-credit');credit.removeAttribute('href');credit.setAttribute('role','button');credit.tabIndex=0;
    const showCredits=()=>{
@@ -143,7 +148,7 @@ window.FolioReceiver=(()=>{
    if(selected)selected.scrollTop=pageScroll.get(mode+':'+current)||0;
   }
   if(window.RoamindPageTurn)turner=RoamindPageTurn.attach({
-   surface:track,getIndex:()=>Math.max(0,current),getCount:()=>total+1,getMaterial:index=>index===0?'cover':'paper',
+   surface:track,getIndex:()=>Math.max(0,current),getCount:()=>total+1,getMaterial:index=>index===0?'cover':'paper',getPaperWeight:i=>pages[i-1]?.paperWeight||'classic',
    getBounds:(index=Math.max(0,current))=>{
     const slide=track.children[index],leaf=slide?.querySelector('.wxf-paper');if(!leaf)return null;
     const rect=leaf.getBoundingClientRect(),shift=slide.offsetLeft-track.children[0].offsetLeft-track.scrollLeft;

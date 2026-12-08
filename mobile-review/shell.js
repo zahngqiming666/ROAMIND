@@ -55,16 +55,12 @@ function bars(){
  const searchTitle='搜索'+routes[area][0];
  lt('scopeSearch').setAttribute('aria-label',searchTitle);lt('scopeSearch').title=searchTitle;
  if(area==='memory'&&tab==='latest')return;
- if(area==='memory'&&tab==='itinerary'){
-  lt('ltTabs').className='xy-tabs';lt('ltTabs').innerHTML='<div class="xy-band rm-band"><button type="button" aria-current="true" data-view="itinerary">行程</button><button type="button" data-view="books">手账</button><button type="button" data-view="vault">珍藏</button><button type="button" data-view="latest">片刻</button></div>';lt('ltRail').replaceChildren();return;
- }
- if(area==='memory'&&tab==='vault'){
-  lt('ltTabs').className='xy-tabs';lt('ltTabs').innerHTML='<div class="xy-band rm-band"><button type="button" data-view="itinerary">行程</button><button type="button" data-view="books">手账</button><button type="button" aria-current="true" data-view="vault">珍藏</button><button type="button" data-view="latest">片刻</button></div>';lt('ltRail').replaceChildren();return;
- }
  lt('ltTabs').className='xy-tabs';lt('ltRail').className='xy-rail';
  if(area==='memory'){
+  lt('ltTabs').setAttribute('aria-label','回忆导航');
+  lt('ltTabs').innerHTML=RoamindUI.memoryTabs(tab);
+  if(tab==='itinerary'||tab==='vault'){lt('ltRail').replaceChildren();return}
   const samples={dianxi:'sunset',snow:'snowpeak',shaxi:'shaxi'};
-  lt('ltTabs').innerHTML='<div class="xy-band rm-band"><button type="button" data-view="itinerary">行程</button><button type="button" aria-current="true" data-view="books">手账</button><button type="button" data-view="vault">珍藏</button><button type="button" data-view="latest">片刻</button></div>';
   lt('ltRail').setAttribute('aria-label','按行程选择手账');
   lt('ltRail').innerHTML='<small class="lt-rail-caption">行程</small>'+Object.entries(tripNames).map(([id,name])=>'<button data-trip-key="'+id+'" aria-current="'+(trip===id)+'" aria-label="'+name+'行程">'+(id==='all'?'<i class="xy-rail-line"></i>':pic(samples[id],'','lt-stamp'))+'<span>'+name+'</span></button>').join('');
   return;
@@ -93,7 +89,11 @@ function bars(){
  }
  lastArea=area;
  lt('ltRail').setAttribute('aria-label',axes.railLabel);
- lt('ltRail').innerHTML='<small class="lt-rail-caption">'+clean(axes.railLabel)+'</small>'+axes.rail.map(x=>'<button type="button" data-axis="rail" data-key="'+clean(x.id)+'" aria-current="'+(x.id===axes.railId)+'"><i class="xy-rail-line" aria-hidden="true"></i><span>'+clean(x.label)+'</span></button>').join('');
+ const serviceIcons={all:'grid',stay:'bed',transport:'route',photo:'image',experience:'leaf',guide:'compass',custom:'book',project:'home'};
+ lt('ltRail').innerHTML='<small class="lt-rail-caption">'+clean(axes.railLabel)+'</small>'+axes.rail.map(x=>{
+  const symbol=area==='service'&&Object.hasOwn(serviceIcons,x.id)?RoamindUI.icon(serviceIcons[x.id],16):'';
+  return '<button type="button" data-axis="rail" data-key="'+clean(x.id)+'" aria-current="'+(x.id===axes.railId)+'">'+symbol+'<span>'+clean(x.label)+'</span></button>';
+ }).join('');
 }
 function displayHeading(label){
  const heading=lt('book-heading');if(heading)heading.textContent=label||'我的手账';
@@ -263,11 +263,24 @@ const railPreference='roamind.ui.railHidden';
 function syncRailControl(){
  const available=rail.childElementCount>0&&!main.querySelector('.rr-room,.it-plan,.pi-index');
  const visible=lt('liteApp').dataset.railHidden!=='true';
- const label=visible?'收起侧栏':'展开侧栏';
  railToggle.disabled=false;
  railToggle.title='游心 · 登录与设置';
  railToggle.setAttribute('aria-label',railToggle.title);
- if(available)railToggle.setAttribute('aria-expanded',String(visible));else railToggle.removeAttribute('aria-expanded');
+ if(window.RoamindAccount){
+  railToggle.setAttribute('aria-haspopup','dialog');
+  railToggle.removeAttribute('aria-controls');railToggle.removeAttribute('aria-expanded');
+ }else if(available)railToggle.setAttribute('aria-expanded',String(visible));else railToggle.removeAttribute('aria-expanded');
+ const scope=lt('ltTabs'),restore=scope.querySelector('[data-restore-rail]');
+ if(visible||!available){restore?.remove()}
+ else if(!restore){
+  const host=scope.querySelector('.xy-subband')||scope;
+  const button=document.createElement('button');
+  button.type='button';button.dataset.restoreRail='';button.setAttribute('aria-controls','ltRail');
+  button.setAttribute('aria-expanded','false');
+  button.textContent=area==='memory'?(tab==='latest'?'展开时间栏':'展开书架'):'展开'+(area==='service'?'分类':'筛选');
+  button.onclick=()=>{showRail(true);rail.querySelector('button[aria-current=true],button')?.focus({preventScroll:true})};
+  if(host===scope)host.append(button);else host.prepend(button);
+ }
  railToggle.querySelector('[data-rail-label]').textContent=window.RoamindAccount&&!RoamindAccount.authenticated?'登录 / 设置':'账号 / 设置';
 }
 function showRail(visible,remember=true){
@@ -300,7 +313,7 @@ rail.addEventListener('click',e=>{if(performance.now()<ignoreRailClick){e.preven
 let scrub=null;
 function railPick(b){if(b?.dataset.tripKey&&b.dataset.tripKey!==trip)switchTo(area,tab,b.dataset.tripKey);else if(b?.dataset.axis)selectMarket(b)}
 rail.addEventListener('click',e=>railPick(e.target.closest('[data-trip-key],[data-axis]')));
-rail.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-trip-key],[data-axis]');if(!b||e.button!==0)return;scrub=e.pointerId;rail.setPointerCapture(e.pointerId);b.focus({preventScroll:true})});
+rail.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-trip-key],[data-axis]');if(!b||e.button!==0||e.pointerType==='touch')return;scrub=e.pointerId;rail.setPointerCapture(e.pointerId);b.focus({preventScroll:true})});
 function underFinger(e){return document.elementFromPoint(e.clientX,e.clientY)?.closest('#ltRail button')}
 rail.addEventListener('pointermove',e=>{if(scrub===e.pointerId)railPick(underFinger(e))});
 rail.addEventListener('pointerup',e=>{if(scrub===e.pointerId){railPick(underFinger(e));scrub=null}});

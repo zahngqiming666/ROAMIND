@@ -709,11 +709,13 @@ window.CommerceTours=(()=>{
    const left=seats(p,d),groupSize=minimum(p,d),dates=p.published&&d.endDate&&d.endDate!==d.date?shortDate(d.date)+'–'+shortDate(d.endDate):dateRange(d.date,p.days?.length);return '<label class="ct-slot"><input type="radio" name="date" value="'+clean(d.date)+'" '+(d===start?'checked ':'')+(!left?'disabled':'')+'><span><b>'+dates+'</b><small>¥'+clean(d.unit)+'/'+unit(p)+' · '+(d.manual?'名额待核实':left?'余 '+left+' '+countUnit(p):'满团')+'</small>'+(groupSize>1?'<small>'+(p.published?'最低成团 '+groupSize+' 人':'已报 '+joined(p,d)+' / '+groupSize+' 人成团')+'</small>':'')+'</span></label>';
   }).join('');
   const previewOnly=typeof Client!=='undefined'&&!p.published;
-  const body='<header class="mf-hero">'+photo(c,p)+'<div><small>'+clean(p.supplier.name)+(p.published?' · 已发布线路':' · 示例承接方')+'</small><h3>'+clean(p.title)+'</h3><span data-mf-unit></span></div></header><form class="ct-form"><fieldset><legend>选择出发班期</legend><div class="ct-slots">'+fields+'</div></fieldset>'+
+  const body='<form class="ct-form mf-application"><div class="mf-fields"><header class="mf-hero">'+photo(c,p)+'<div><small>'+clean(p.supplier.name)+(p.published?' · 已发布线路':' · 示例承接方')+'</small><h3>'+clean(p.title)+'</h3><span data-mf-unit></span></div></header>'+
+   '<fieldset><legend>选择出发班期</legend><div class="ct-slots">'+fields+'</div></fieldset>'+
+   '<label class="ct-inputline">'+(unit(p)==='人'?'同行人数':'预订数量')+'<select name="count" required></select></label>'+
    (p.published?'<div class="ct-departure-facts" data-departure-facts></div>':'')+
-   '<label class="ct-inputline">'+(unit(p)==='人'?'同行人数':'预订数量')+'<select name="count" required></select></label><label class="ct-inputstack">给领队的备注 <small>选填</small><textarea name="notes" rows="2" maxlength="250" placeholder="例如同行长辈的步行需要">'+clean(draft.notes||'')+'</textarea></label>'+
-   '<div class="ct-total"><span>'+(p.published?'申请参考金额':'示例金额')+'</span><b data-total></b></div><p class="ct-disclosure">'+(previewOnly?'这是示例班期，可查看安排；实际申请请选择已发布线路。':p.published?'提交后由旅行社核实余位、成团条件与报价，不会自动确认出行或扣款。':'本机演示，提交不会占用真实名额或扣款。')+'</p>'+
-   '<button class="ct-primary" type="submit" '+(previewOnly?'disabled':'')+'>'+icon('ticket')+'<span>'+(previewOnly?'示例班期，仅供浏览':'提交预订申请')+'</span></button>'+feedback+'</form>';
+   '<label class="ct-inputstack"><span>给领队的备注 <small>选填</small></span><textarea name="notes" rows="2" maxlength="250" placeholder="例如同行长辈的步行需要">'+clean(draft.notes||'')+'</textarea></label>'+
+   '<p class="ct-disclosure">'+(previewOnly?'这是示例班期，可查看安排；实际申请请选择已发布线路。':p.published?'提交后由旅行社核实余位、成团条件与报价，不会自动确认出行或扣款。':'本机演示，提交不会占用真实名额或扣款。')+'</p></div>'+
+   '<footer class="mf-submit mf-priced"><div class="ct-total"><span>'+(p.published?'申请参考金额':'示例金额')+'</span><b data-total></b></div><button class="ct-primary" type="submit" '+(previewOnly?'disabled':'')+'>'+icon('ticket')+'<span>'+(previewOnly?'示例班期，仅供浏览':'提交预订申请')+'</span></button>'+feedback+'</footer></form>';
   sheet(c,'T03','班期与预订',body,h=>{
    const f=h.querySelector('form'),selectCount=f.elements.count;
    function current(){return slots.find(d=>d.date===f.elements.date.value)}

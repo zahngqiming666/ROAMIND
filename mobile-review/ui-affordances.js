@@ -77,10 +77,23 @@ const RoamindUI=(()=>{
  function sign(name,size=24){
   return '<svg class="rm-sign" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="'+signPaths[name]+'"/></svg>';
  }
+ const memorySections=[
+  ['itinerary','trip','行程','<path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3Z"/><path fill="#f4ddad" d="m2 6 7-3v15l-7 3Z"/><path fill="#618473" d="m9 3 6 3v15l-6-3Z"/><path fill="none" stroke="#354d3a" stroke-width="1.5" stroke-linecap="round" d="m4.5 12 2.1-1.4m9.5 3.8 3-2"/>'],
+  ['books','book','手账','<path fill="#668a73" d="M5 3.5 18.2 2a2 2 0 0 1 2.2 2v14.4a2 2 0 0 1-1.8 2L6 22a3 3 0 0 1-3-3V6.5a3 3 0 0 1 2-3Z"/><path d="M6 5.5 19.4 4v13.3L6 19.2q-1 .1-1.5.6V7q0-1.2 1.5-1.5Z"/><path fill="#ede1c3" d="m6 19.2 13.4-1.7v1.6L6 20.8q-1.7 0-1.5-.9.2-.6 1.5-.7Z"/><path fill="#436752" d="m8 5.3 1.8-.2v13.7L8 19Z"/><path fill="#765143" d="m14 4.6 2.5-.3v5.9l-1.3-.9-1.2 1.2Z"/>'],
+  ['vault','vault','珍藏','<path fill="#ba8163" d="m2.8 9 9.5-2.6 8.9 1.8v11l-9.5 2.5-8.9-2.4Z"/><path d="m2.8 9 8.9 2.1v10.6l-8.9-2.4Z"/><path fill="#f3d5b9" d="M1.8 6.6 12 3.4l10.2 2.4-10.3 3.4Z"/><path fill="#d39977" d="m1.8 6.6 10.1 2.6v3.2L1.8 9.8Z"/><path fill="#a46e50" d="m11.9 9.2 10.3-3.4V9l-10.3 3.4Z"/><path fill="#6a5040" d="m6 9.8 2.6.7V14L6 13.3Z"/><path fill="#f7d58f" d="m6.5 10.4 1.6.4v1.5l-1.6-.4Z"/>'],
+  ['latest','all','片刻','<path fill="#80999a" d="M5 6h2l1.3-2h6.2l1.4 2H19q3 0 3 3v9q0 2-2.5 2.4l-14.3.6Q2 21 2 18V9q0-3 3-3Z"/><rect x="2" y="7" width="18.5" height="12.2" rx="2.3"/><circle cx="11" cy="13" r="4.7" fill="#40595a"/><circle cx="11" cy="13" r="2.6" fill="#97b6b6"/><circle cx="10.1" cy="12.1" r=".9" fill="#f0e9cf"/><rect x="15.8" y="8.3" width="2.9" height="1.7" rx=".5" fill="#fae1b1"/>']
+ ];
+ function memoryTabs(active,feed=false){
+  const attribute=feed?'data-rm-scope':'data-view',state=feed?'aria-pressed':'aria-current';
+  const buttons=memorySections.map(([page,scope,label,pictogram])=>
+   '<button type="button" '+attribute+'="'+(feed?scope:page)+'" '+state+'="'+(active===page)+'">'+
+   '<span class="rm-tab-symbol rm-tab-'+page+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">'+pictogram+'</svg></span><span>'+label+'</span></button>');
+  return '<div class="xy-band rm-band rm-sections" role="group" aria-label="回忆栏目">'+buttons.join('')+'</div>';
+ }
  const cities=Object.freeze({dianxi:'大理 · 喜洲',shaxi:'沙溪',snow:'丽江'});
  const cityLabel=(value,fallback='滇西')=>Object.hasOwn(cities,value)?cities[value]:value||fallback;
  const whole=new Intl.NumberFormat('zh-CN'),fraction=new Intl.NumberFormat('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
  const money=yuan=>'¥'+(Number.isInteger(yuan)?whole:fraction).format(yuan);
- return Object.freeze({icon,sign,cityLabel,money});
+ return Object.freeze({icon,sign,cityLabel,money,memoryTabs});
 })();
 window.RoamindUI=RoamindUI;

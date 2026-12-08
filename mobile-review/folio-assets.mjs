@@ -4,15 +4,22 @@ import {createHash} from 'node:crypto';
 
 const read=path=>readFileSync(new URL(path,import.meta.url),'utf8').replace(/\r\n?/g,'\n');
 const quoted=value=>JSON.stringify(value).replaceAll('<','\\u003c');
-const engine=()=>read('vendor/page-flip-2.0.7.js')+'\n'+read('page-turn.js');
+const engine=()=>read('page-turn.js');
+
+export function embeddedBookBindingCSS(){
+ return read('book-binding.css').replace(/url\("(art\/binding-[a-z]+\.webp)"\)/g,(_,file)=>{
+  const image=readFileSync(new URL(file,import.meta.url)).toString('base64');
+  return 'url("data:image/webp;base64,'+image+'")';
+ });
+}
 
 export function folioAssetsScript(){
  const receiver=read('folio-receiver.js');
  if(!receiver.includes('return {openURL};'))throw Error('FolioReceiver export changed; update the standalone adapter.');
- const assets={version:1,
+ const assets={version:1,paperCardCSS:read('paper-card.css'),
   readerJS:read('itinerary-model.js')+'\n'+read('journey-share.js')+'\n'+receiver.replace('return {openURL};','return {openURL,reader,close(){cleanup();root?.remove();root=null;delete document.documentElement.dataset.wxFolio}};'),
-  readerCSS:read('journey-share.css')+'\n'+read('folio-receiver.css'),
-  pageTurnJS:engine(),pageTurnCSS:read('page-turn.css'),
+  readerCSS:read('journey-share.css')+'\n'+read('folio-receiver.css')+'\n'+embeddedBookBindingCSS(),
+  pageTurnJS:read('tactile-fx.js')+'\n'+engine(),pageTurnCSS:read('page-turn.css'),
   creditsText:read('art/旅行影像来源.html').replace(/<style\b[\s\S]*?<\/style>/gi,'').replace(/<script\b[\s\S]*?<\/script>/gi,'').replace(/<\/?(?:p|h[1-6]|li|section|article|br)\b[^>]*>/gi,'\n').replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&nbsp;/g,' ').replace(/\n\s*\n+/g,'\n\n').trim()};
  return 'window.RoamindFolioAssets='+quoted(assets)+';\n';
 }

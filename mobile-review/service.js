@@ -485,8 +485,9 @@ window.CommerceService=(()=>{
   const place=(mode==='place'?input(d,'start','所在地点','酒店、民宿或景区'):'');
   const details=(label,content,open=false)=>'<details class="mf-more" '+(open?'open':'')+'><summary>'+label+'</summary><div>'+content+'</div></details>';
   const foot='<p class="svc-help mf-demo">本机演示 · 提交后可预览顾问回执。</p>';
-  const simple=place+professional[0]+dates+sizes+details('补充偏好与备注',professional.slice(1).join('')+notes,Boolean(d.extra||d.more||d.notes))+foot+submit;
-  const html=formCover(c,o)+'<form class="svc-form">'+simple+'</form>';
+  const simple=place+professional[0]+dates+sizes+details('补充偏好与备注',professional.slice(1).join('')+notes,Boolean(d.extra||d.more||d.notes));
+  const html='<form class="svc-form mf-application"><div class="mf-fields">'+formCover(c,o)+simple+
+   '</div><footer class="mf-submit">'+foot+submit+'<p role="status" aria-live="polite"></p></footer></form>';
   panel(c,'S03',title,o.title,o.city,html,h=>{
    const f=h.querySelector('form');
    function reveal(el){

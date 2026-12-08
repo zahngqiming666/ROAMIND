@@ -127,3 +127,127 @@
 .svc-provider [data-svc-action="change-place"]{margin-left:auto;min-height:44px;color:var(--rm-jade);background:var(--rm-surface);border:1px solid var(--rm-line);border-radius:12px;padding:0 12px}
 #ltToast:has(button){z-index:20;display:flex;gap:15px;align-items:center;pointer-events:auto;padding:3px 6px 3px 14px;background:var(--feedback-bg,var(--rc-info-bg));color:var(--feedback-fg,var(--rc-info-fg));border:1px solid var(--feedback-border,var(--rc-info-border));border-radius:14px;box-shadow:0 4px 20px #07151165;white-space:normal}
 #ltToast button{min-height:44px;min-width:48px;border:0;border-radius:9px;background:transparent;color:inherit;font:inherit;font-weight:650}
+
+/* One scrolling set of fields and a separate, always reachable decision row. */
+#ltDialog[open]:has(.mf-application) #ltSheetBody,
+#ltDialog #ltSheetBody > :is(.svc-paper,.ct-sheet,.tc-config):has(.mf-application),
+#ltDialog .mf-application {
+ display:flex; flex-direction:column; min-height:0; margin:0; padding:0; gap:0; overflow:hidden;
+}
+#ltDialog .mf-application { --form-gutter:clamp(15px,4.6vw,22px); font-family:var(--sans,sans-serif); }
+/* A full-width footer should not slide past the viewport during sheet navigation. */
+#ltDialog[open]:has(.mf-application) #ltSheetBody { transform:none !important; }
+#ltDialog .mf-fields {
+ flex:1 1 auto; min-height:0; display:grid; grid-auto-rows:max-content; align-content:start; gap:19px;
+ overflow:auto; overscroll-behavior:contain; scroll-padding:15px;
+ padding:14px var(--form-gutter) 24px;
+}
+#ltDialog .mf-fields :is(.mf-hero,.tc-product) {
+ display:grid; grid-template-columns:54px minmax(0,1fr); align-items:center; gap:13px;
+ min-height:0; margin:0; padding:0 0 14px; border:0; border-bottom:1px solid var(--rc-line);
+ border-radius:0; background:transparent; box-shadow:none;
+}
+#ltDialog .mf-fields .mf-hero:after { content:none; }
+#ltDialog .mf-fields :is(.mf-hero,.tc-product) > :is(img,.ct-brand-placeholder,.svc-media-placeholder,.tc-image-fallback) {
+ position:static; z-index:auto; width:54px; height:65px; min-height:0;
+ margin:0; border-radius:10px; object-fit:cover; overflow:hidden;
+}
+#ltDialog .mf-fields .mf-hero>.ct-brand-placeholder { justify-content:center; padding:0; }
+#ltDialog .mf-fields .mf-hero>.ct-brand-placeholder .ru-icon { width:27px; height:27px; opacity:1; }
+#ltDialog .mf-fields :is(.mf-hero,.tc-product) :is(h3,h2) {
+ margin:1px 0; color:var(--rc-ink); font:600 19px/1.38 var(--serif); overflow-wrap:anywhere;
+}
+#ltDialog .mf-fields :is(.mf-hero,.tc-product) :is(small,p) { color:var(--rc-muted); font:12px/1.5 var(--sans); }
+#ltDialog .mf-fields .mf-hero [data-mf-unit],#ltDialog .mf-fields .mf-hero div > span { color:var(--rc-action); font-size:14px; }
+#ltDialog .mf-fields :is(label,legend,.ct-inputline,.ct-inputstack) { color:var(--rc-ink); font:600 14px/1.5 var(--sans); }
+#ltDialog .mf-fields .ct-inputstack small { display:inline; color:var(--rc-muted); font-size:12px; font-weight:400; }
+#ltDialog .mf-fields :is(input:not([type=radio]):not([type=checkbox]),textarea,select) {
+ width:100%; min-width:0; min-height:46px; padding:10px 12px; box-sizing:border-box;
+ border:1px solid var(--rc-control-line); border-radius:10px; background:var(--rc-surface);
+ color:var(--rc-ink); font:16px/1.45 var(--sans); color-scheme:dark;
+}
+#ltDialog .mf-fields .mf-native-time[data-empty=true]:not(:focus-within)>span { background:var(--rc-surface); }
+#ltDialog .mf-fields :is(input,textarea,select):focus-visible { outline:2px solid var(--rc-focus); outline-offset:2px; }
+#ltDialog .mf-fields :is(input,textarea,select):user-invalid { border-color:var(--rc-error-border); }
+#ltDialog .mf-fields :is(.ct-disclosure,.tc-note,.tc-departure-detail) { margin:0; color:var(--rc-muted); font:13px/1.65 var(--sans); }
+#ltDialog .mf-submit {
+ flex:none; display:grid; gap:8px; padding:12px var(--form-gutter) 14px;
+ border-top:1px solid var(--rc-line); background:var(--rc-surface); color:var(--rc-ink);
+}
+#ltDialog .mf-priced { grid-template-columns:minmax(0,1fr) minmax(138px,1.2fr); align-items:center; }
+#ltDialog .mf-priced [role=status] { grid-column:1 / -1; }
+#ltDialog .mf-submit .ct-total { display:grid; justify-content:start; gap:2px; margin:0; padding:0; border:0; }
+#ltDialog .mf-submit .ct-total span,#ltDialog .mf-submit .tc-config-total span { color:var(--rc-muted); font:12px/1.4 var(--sans); }
+#ltDialog .mf-submit .ct-total b,#ltDialog .mf-submit .tc-config-total strong { color:var(--rc-action); font:650 20px/1.25 var(--sans); overflow-wrap:anywhere; }
+#ltDialog .mf-submit .tc-config-total { padding:0; border:0; }
+#ltDialog .mf-submit .tc-config-total button { text-decoration:underline; text-underline-offset:3px; }
+#ltDialog .mf-submit .mf-demo { margin:0; color:var(--rc-muted); font:12px/1.5 var(--sans); }
+#ltDialog .mf-fields .tc-field-pair:has(>label:only-child) { grid-template-columns:minmax(0,1fr); }
+#ltDialog .mf-fields .tc-optional { margin-inline-start:5px; color:var(--rc-muted); font-size:12px; font-weight:400; }
+#ltDialog .mf-submit [role=status] { min-height:0; margin:0; font:13px/1.5 var(--sans); overflow-wrap:anywhere; }
+#ltDialog .mf-submit [role=status]:empty { display:none; }
+#ltDialog .mf-application .mf-submit button[type=submit],#ltDialog .pi-create .pi-primary,
+#ltDialog .cs-compose .cs-actions [data-cs-publish]:enabled {
+ min-height:48px; padding:10px 16px; border:1px solid transparent; border-radius:13px;
+ background:var(--rc-action); color:var(--rc-action-ink); font:650 16px/1.4 var(--sans);
+ box-shadow:inset 0 1px rgba(255,255,255,.24),0 2px 4px rgba(5,16,11,.2);
+}
+#ltDialog .mf-application .mf-submit button[type=submit]:disabled {
+ background:var(--rc-raised); color:var(--rc-muted); border-color:var(--rc-line); opacity:1; box-shadow:none;
+}
+#ltDialog .mf-application .mf-submit button[type=submit] { display:flex; align-items:center; justify-content:center; gap:8px; }
+#ltDialog .mf-application button:focus-visible,#ltDialog .ra-partner-desk button:focus-visible { outline:2px solid var(--rc-focus); outline-offset:2px; }
+#ltDialog :is(.ct-quote-form,.ra-partner-form) :is(button,select,input):focus-visible { outline:2px solid #614d9e; outline-offset:2px; }
+
+/* The cotton-paper quote uses dark ink for its primary action and an outline for export. */
+#ltDialog .ct-quote-form :is(select,[data-qp]) { min-height:44px; }
+#ltDialog .ct-sheet .ct-quote-actions [data-q-cart] { min-height:48px; background:#21392f; color:#fff5e2; font:650 15px/1.45 var(--sans); }
+#ltDialog .ct-sheet .ct-quote-actions [data-q-png] {
+ min-height:46px; background:transparent; border:1px solid #766e56; color:#283c30; border-radius:12px; box-shadow:none; font:600 14px/1.45 var(--sans);
+}
+#ltDialog .ct-sheet .ct-quote-actions [data-q-book] { min-height:44px; background:none; color:#314638; border:0; box-shadow:none; text-decoration:underline; text-underline-offset:4px; }
+
+#ltDialog .pi-create small { font:12px/1.5 var(--sans); }
+#ltDialog .pi-create [hidden] { display:none; }
+#ltDialog .pi-create :is([data-pi-ai],[data-pi-invite]),#ltDialog .cs-compose .cs-actions [data-cs-later]:enabled {
+ min-height:46px; border:1px solid var(--rc-control-line); border-radius:12px; background:transparent; color:var(--rc-ink); font:550 14px/1.45 var(--sans);
+}
+.ra-login .ra-signin-reason { font-size:15px; line-height:1.65; }
+.ra-login .ra-demo-note,.ra-login .ra-privacy { color:var(--rc-muted); font-size:12px; line-height:1.6; }
+.ra-login .ra-browse { border:1px solid var(--rc-line); border-radius:12px; margin-top:8px; font-size:14px; }
+#ltDialog .client-form:has([autocomplete="username"]) { gap:16px; padding-bottom:8px; color:var(--rc-ink); }
+#ltDialog .client-form:has([autocomplete="username"]) > p { margin:0; color:var(--rc-muted); font:13px/1.5 var(--sans); }
+#ltDialog .client-form:has([autocomplete="username"]) label { font:600 14px/1.5 var(--sans); }
+#ltDialog .client-form:has([autocomplete="username"]) input {
+ box-sizing:border-box; min-height:46px; background:var(--rc-surface); color:var(--rc-ink);
+ border:1px solid var(--rc-control-line); font:16px/1.4 var(--sans);
+}
+#ltDialog .client-form:has([autocomplete="username"]) input:focus-visible { outline:2px solid var(--rc-focus); outline-offset:2px; }
+#ltDialog .client-form:has([autocomplete="username"]) button { min-height:46px; border:1px solid var(--rc-control-line); background:transparent; color:var(--rc-ink); font:600 14px/1.4 var(--sans); }
+#ltDialog .client-form:has([autocomplete="username"]) button[type=submit]:not([value]) { min-height:48px; background:var(--rc-action); color:var(--rc-action-ink); border-color:transparent; font-size:16px; }
+#ltDialog .client-form:has([autocomplete="username"]) [data-logout] { justify-self:center; border-color:transparent; color:var(--rc-muted); text-decoration:underline; text-underline-offset:4px; }
+#ltDialog .client-form:has([autocomplete="username"]) button:disabled { opacity:.65; }
+#ltDialog .client-form:has([autocomplete="username"]) [role=status]:empty { display:none; }
+#ltDialog .ra-partner-form { padding:16px; gap:14px; }
+#ltDialog .ra-partner-form header h3 { font:650 19px/1.35 var(--serif); }
+#ltDialog .ra-partner-form header p { margin:4px 0 0; color:#4c5a4e; font:13px/1.55 var(--sans); }
+#ltDialog .ra-partner-fields { gap:12px; }
+#ltDialog .ra-partner-fields label { gap:6px; font:600 13px/1.45 var(--sans); }
+#ltDialog .ra-partner-fields input { min-height:46px; font:16px/1.4 var(--sans); }
+#ltDialog .ra-partner-foot small { font-size:12px; }
+#ltDialog .ra-partner-foot button { min-height:46px; padding:9px 15px; border-radius:12px; background:#21392f; color:#fff5e2; font:600 14px var(--sans); }
+#ltDialog .ra-partner-form .ra-signature-status { margin:0; color:var(--feedback-fg); font:13px/1.55 var(--sans); }
+#ltDialog .ra-signature-status:empty { display:none; }
+#ltDialog .ra-desk-tabs button,#ltDialog .ra-desk-party button,#ltDialog .ra-desk-acts button { min-height:44px; }
+#ltDialog .ra-desk-item { gap:11px; padding:14px; }
+#ltDialog .ra-desk-meta { gap:4px; }
+#ltDialog .ra-desk-meta b { font:600 16px/1.45 var(--serif); }
+#ltDialog .ra-desk-meta small,#ltDialog .ra-desk-party>span { font:12px/1.45 var(--sans); }
+@media (max-height:480px) {
+ #ltDialog .mf-fields { padding-block:10px 16px; gap:14px; }
+ #ltDialog .mf-submit { gap:5px; padding-block:7px; }
+}
+@media (max-height:330px) {
+ #ltDialog[open]:has(.mf-application) #ltSheetBody { display:block; overflow:auto; }
+ #ltDialog .mf-fields { overflow:visible; }
+}

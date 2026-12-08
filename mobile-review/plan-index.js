@@ -12,7 +12,11 @@ window.PlanIndex=(()=>{
   }
   return items.sort((a,b)=>Number(!!b.file)-Number(!!a.file));
  }
- function cover(b){const items=sources(b),preferred=prefs()[b.id],chosen=items.find(m=>m.id===preferred)||items.find(m=>m.momentId===preferred)||items.find(m=>m.poster)||items[0];return chosen?.src||'';}
+ function selectedCover(b,items){
+  const preferred=b&&prefs()[b.id];if(!preferred)return null;
+  const choices=items||sources(b);return choices.find(m=>m.id===preferred)||choices.find(m=>m.momentId===preferred)||null;
+ }
+ function cover(b){const items=sources(b),chosen=selectedCover(b,items)||items.find(m=>m.poster)||items[0];return chosen?.src||'';}
  function mount(host,{enter,back,missing}){
   const rank=b=>{const p=ItineraryModel.read(b);return (cover(b)?4:0)+(p.entries.length?2:0)+(b.fieldSample?-1:0);};
   const books=JourneyBooks.list().slice().sort((a,b)=>rank(b)-rank(a)||String(b.startDate||'').localeCompare(String(a.startDate||'')));
@@ -22,7 +26,7 @@ window.PlanIndex=(()=>{
     form.querySelector('[data-pi-ai]').onclick=()=>AIJourney.openDIY({prefill:form.elements.places.value?'帮我安排去'+form.elements.places.value+'的行程':''});
     form.onsubmit=e=>{e.preventDefault();if(created||working)return;working=true;const values=form.elements,b=form.querySelector('[type=submit]');b.disabled=true;
      try{created=JourneyBooks.create({kind:'plan',title:values.title.value.trim(),destinations:JourneyBooks.places(values.places.value),startDate:values.start.value});if(!created)throw Error('请填写有效的行程名称和日期，并检查本机剩余空间。');
-      form.querySelector('[role=status]').textContent='待出发行程已创建，可以继续查看和调整。';b.textContent='已创建';form.querySelector('.pi-created-actions').hidden=false;
+      form.querySelector('[role=status]').textContent='待出发行程已创建，可以继续查看和调整。';b.hidden=true;form.querySelector('[data-pi-ai]').hidden=true;form.querySelector('.pi-created-actions').hidden=false;
       const invitation=form.querySelector('[data-pi-invite]');invitation.hidden=!values.invite.checked;invitation.onclick=()=>window.ClientFolio?.inviteJourney?ClientFolio.inviteJourney(created):toast('同行邀请请在 App 中体验');
       form.querySelector('[data-pi-open]').onclick=async()=>{await closeSheet();enter(created.id)};
       for(const input of form.querySelectorAll('input'))input.disabled=true;mount(host,{enter,back,missing:false});
@@ -51,5 +55,5 @@ window.PlanIndex=(()=>{
   for(const b of host.querySelectorAll('[data-pi-cover]'))b.onclick=()=>{const book=JourneyBooks.get(b.dataset.piCover),items=sources(book);openSheet('选择行程首图','<div class="pi-cover-grid">'+items.map(m=>'<button type="button" data-cover-moment="'+clean(m.id)+'"><img alt="" src="'+clean(m.src)+'"><span>'+clean(m.title||'旅行素材')+'</span></button>').join('')+'</div>',h=>{h.onclick=e=>{const x=e.target.closest('[data-cover-moment]');if(!x)return;try{localStorage.setItem(prefsKey,JSON.stringify({...prefs(),[book.id]:x.dataset.coverMoment}));mount(host,{enter,back,missing});closeSheet()}catch{toast('首图未保存，请检查本机空间。')}}});};
   for(const b of host.querySelectorAll('[data-pi-delete]'))b.onclick=()=>{JourneyBooks.confirmRemove(b.dataset.piDelete,{kind:'trip',onRemoved:()=>mount(host,{enter,back,missing:false})});};
  }
- return {mount,cover};
+ return {mount,cover,selectedCover};
 })();

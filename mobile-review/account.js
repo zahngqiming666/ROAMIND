@@ -41,7 +41,7 @@ window.RoamindAccount=(()=>{
   if(loginDialog.open)return;
   const p=profile(),epoch=++loginEpoch;
   const reason=pending.action==='ai-chat'?'登录后会保留你刚写的话，由你确认再发送。':'登录后会回到刚才的操作，不会自动预约、付款或发送内容。';
-  loginDialog.innerHTML='<section class="ra-signin"><header><span class="ra-brand">游心 <small>ROAMIND</small></span><button type="button" data-login-cancel aria-label="取消登录，继续浏览">'+icon('close')+'</button></header><h1 id="raLoginTitle">把自己的旅程留下来</h1><p class="ra-signin-reason">'+reason+'</p><div class="ra-login-box">'+(p.demo?'<button type="button" class="ra-primary" data-demo-login>用演示账号继续 '+icon('arrow')+'</button><small class="ra-demo-note" data-tone="warning">演示账号 · 本机保存 · 无需填写手机号</small>':'<button type="button" class="ra-primary" data-account-connect>登录游心账号</button>')+'<details class="ra-login-methods"><summary>其他登录方式</summary><p>微信、手机号、账号密码登录将在正式服务中开放，最终均需验证并绑定手机号。当前演示账号不代表已完成手机号验证。</p><button type="button" data-account-connect>已有服务账号？连接服务</button></details><p role="status" data-tone="info" aria-live="polite"></p><small class="ra-privacy">定位和 AI 读取记忆会单独征求你的同意。<button type="button" data-ra-about>了解数据使用</button></small></div><button type="button" class="ra-browse" data-login-cancel>暂不登录，继续浏览</button></section>';
+  loginDialog.innerHTML='<section class="ra-signin"><header><span class="ra-brand">游心 <small>ROAMIND</small></span><button type="button" data-login-cancel aria-label="取消登录，继续浏览">'+icon('close')+'</button></header><h1 id="raLoginTitle">把自己的旅程留下来</h1><p class="ra-signin-reason">'+reason+'</p><div class="ra-login-box">'+(p.demo?'<button type="button" class="ra-primary" data-demo-login>用演示账号继续 '+icon('arrow')+'</button><small class="ra-demo-note">演示账号 · 本机保存 · 无需填写手机号</small>':'<button type="button" class="ra-primary" data-account-connect>登录游心账号</button>')+'<details class="ra-login-methods"><summary>其他登录方式</summary><p>微信、手机号、账号密码登录将在正式服务中开放，最终均需验证并绑定手机号。当前演示账号不代表已完成手机号验证。</p><button type="button" data-account-connect>已有服务账号？连接服务</button></details><p role="status" data-tone="info" aria-live="polite"></p><small class="ra-privacy">定位和 AI 读取记忆会单独征求你的同意。<button type="button" data-ra-about>了解数据使用</button></small></div><button type="button" class="ra-browse" data-login-cancel>暂不登录，继续浏览</button></section>';
   loginDialog.showModal();
   loginDialog.querySelectorAll('[data-login-cancel]').forEach(b=>b.onclick=cancelLogin);
   loginDialog.querySelector('[data-demo-login]')?.addEventListener('click',async e=>{
@@ -77,32 +77,35 @@ window.RoamindAccount=(()=>{
  function accountInfo(back){const p=profile();openSheet('我的账号','<section class="ra-account-info"><span class="ra-avatar">游</span><h2>'+clean(p.name||'旅行体验官')+'</h2><p>'+clean(p.signed?'已登录服务账号':'本机演示账号')+'</p><dl><dt>手机号</dt><dd>未在此版本核验绑定</dd><dt>当前模式</dt><dd>'+clean(p.demo?'演示体验':'连接服务')+'</dd></dl><p>正式账号使用微信、手机验证码或密码登录后，都需要完成手机号绑定。本次演示不收集你的手机号，也不会伪造绑定状态。</p>'+(native()?'<button class="ra-primary" data-connect>连接已有服务账号</button>':'')+'</section>',h=>{h.querySelector('[data-connect]')?.addEventListener('click',()=>Client.connectAccount(back))},{back});}
  function partnerDesk(back){
   if(!authenticated())return requireSignedIn(()=>partnerDesk(back),{v:1,action:'partner-desk'});
-  let tab='tours',partySize=4;
+  let tab='tours',partySize=4,draft=readPartner();
   const {cityLabel}=RoamindUI;
   function renderDesk(){
-   const p=readPartner(),sig=partnerSignature('未设置（默认使用产品原承接方署名）');
+   const p=draft,sig=partnerSignature('未设置（默认使用产品原承接方署名）');
    const tours=window.CommerceTours?.baseProducts?.()||[];
    const services=(window.CommerceService?.catalog?.()||[]).filter(o=>o&&o.type!=='custom');
    const listHtml=tab==='tours'
     ?tours.map(t=>'<article class="ra-desk-item"><div class="ra-desk-meta"><small>'+clean(t.area||t.place||'滇西')+' · '+clean(t.length||'精选线')+'</small><b>'+clean(t.title)+'</b><span>¥'+clean(t.yuan)+' 起/'+(t.priceUnit||'人')+' · '+clean(t.supplier?.name||'')+'</span></div><div class="ra-desk-acts"><button type="button" class="is-wax" data-desk-card-tour="'+clean(t.id)+'">3D 火漆卡</button><button type="button" data-desk-png-tour="'+clean(t.id)+'">棉纸报价图</button></div></article>').join('')
     :services.map(o=>'<article class="ra-desk-item"><div class="ra-desk-meta"><small>'+clean(cityLabel(o.city))+' · '+clean(o.provider)+'</small><b>'+clean(o.title)+'</b><span>'+(o.price?'参考 ¥'+clean(o.price)+'/'+(o.unit||'次'):'按项目答复')+'</span></div><div class="ra-desk-acts"><button type="button" class="is-wax" data-desk-card-svc="'+clean(o.id)+'">3D 名片卡</button><button type="button" data-desk-png-svc="'+clean(o.id)+'">棉纸报价图</button></div></article>').join('');
    openSheet('合作顾问与旅行社发单台','<section class="ra-partner-desk">'+
-    '<form class="ra-partner-form" data-partner-form><header><div><small>ROAMIND · PARTNER DESK</small><h3>专属顾问署名 · 同步至 3D 卡与报价图</h3></div><span class="ra-partner-seal">发单助手</span></header>'+
+    '<form class="ra-partner-form" data-partner-form><header><div><h3>专属顾问署名</h3><p>保存后，将同步到 3D 推广卡与棉纸报价图。</p></div></header>'+
     '<div class="ra-partner-fields"><label>机构 / 旅行社<input name="agency" maxlength="28" value="'+clean(p.agency)+'" placeholder="如：苍洱慢行旅行社"></label><label>顾问 / 行家名<input name="advisor" maxlength="20" value="'+clean(p.advisor)+'" placeholder="如：顾问小周"></label><label class="is-wide">微信 / 联系口令<input name="contact" maxlength="32" value="'+clean(p.contact)+'" placeholder="如：微信 canger_zhou · 核档期直联"></label></div>'+
-    '<div class="ra-partner-foot"><small data-partner-sig>当前署名：'+clean(sig)+'</small><button type="submit" class="ra-partner-save">保存署名</button></div></form>'+
+    '<div class="ra-partner-foot"><small data-partner-sig>当前署名：'+clean(sig)+'</small><button type="submit" class="ra-partner-save">保存署名</button></div><p class="ra-signature-status" role="status" aria-live="polite"></p></form>'+
     '<div class="ra-desk-bar"><div class="ra-desk-tabs" role="tablist"><button type="button" data-desk-tab="tours" aria-selected="'+(tab==='tours')+'">精选路线（'+tours.length+'）</button><button type="button" data-desk-tab="services" aria-selected="'+(tab==='services')+'">在地行家（'+services.length+'）</button></div>'+
     '<div class="ra-desk-party" role="group" aria-label="报价图默认人数"><span>报价人数</span>'+[2,4,6].map(n=>'<button type="button" data-desk-party="'+n+'" aria-pressed="'+(partySize===n)+'">'+n+'人</button>').join('')+'</div></div>'+
     '<div class="ra-desk-list">'+listHtml+'</div>'+
     '<p class="ra-desk-status" role="status" data-tone="info" aria-live="polite"></p></section>',h=>{
      const f=h.querySelector('[data-partner-form]'),status=h.querySelector('.ra-desk-status');
+     const signatureStatus=f.querySelector('.ra-signature-status');
+     f.oninput=()=>{draft=Object.fromEntries(new FormData(f));signatureStatus.textContent=''};
      f.onsubmit=e=>{
       e.preventDefault();
       const saved=savePartner({agency:f.elements.agency.value,advisor:f.elements.advisor.value,contact:f.elements.contact.value});
-      if(!saved){feedback(status,'署名保存失败，请检查本机空间后重试。','error');return}
+      if(!saved){feedback(signatureStatus,'署名保存失败，请检查本机空间后重试。','error');return}
+      draft=saved;
       const nextSig=partnerSignature('未设置（默认使用产品原承接方署名）');
       h.querySelector('[data-partner-sig]').textContent='当前署名：'+nextSig;
       window.RoamindTactile?.stamp?.();
-      feedback(status,saved.agency||saved.advisor||saved.contact?'专属署名已保存，导出 3D 火漆推广卡与棉纸报价图将自动带入。':'已清空自定义署名，恢复产品默认机构署名。','success');
+      feedback(signatureStatus,saved.agency||saved.advisor||saved.contact?'专属署名已保存，导出 3D 火漆推广卡与棉纸报价图将自动带入。':'已清空自定义署名，恢复产品默认机构署名。','success');
      };
      h.onclick=async e=>{
       const tBtn=e.target.closest('[data-desk-tab]');

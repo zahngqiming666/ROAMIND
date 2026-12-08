@@ -22,7 +22,16 @@ window.RoamindShare=(()=>{
  function htmlDocument(title,body,brand=''){
   return '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\';img-src data:;media-src data:;style-src \'unsafe-inline\';base-uri \'none\';form-action \'none\'"><title>'+clean(title)+' · 游心珍藏笺</title><style>body{margin:0;padding:22px 14px 40px;background:#f5efe3;color:#1c352b;font:16px/1.8 "Noto Serif CJK SC","Songti SC",Georgia,serif}main{max-width:740px;margin:auto;background:#fffdf7;padding:30px 24px 28px;border:1px solid rgba(28,53,43,.22);box-shadow:0 0 0 4px #fffdf7,0 0 0 5px rgba(201,166,115,.55),0 18px 42px rgba(16,33,27,.1)}header{border-bottom:1px solid rgba(201,166,115,.45);padding-bottom:18px;margin-bottom:20px}h1{font-size:30px;line-height:1.35;margin:8px 0 4px;color:#183026}h2{font-size:20px;line-height:1.45;margin:0 0 4px;color:#1c352b}header small,footer{color:#4d6257;font-family:system-ui,-apple-system,sans-serif}.brand{width:136px;height:auto;border-radius:10px;margin:0 0 14px;background:#182e26;padding:10px 14px}img{max-width:100%;height:auto;border-radius:10px}figure{margin:24px 0;padding:0}figcaption{font-size:14px;color:#4d6257}video,audio{max-width:100%;display:block;width:100%}section{border-top:1px dashed rgba(201,166,115,.55);margin-top:24px;padding-top:20px}ol{list-style:none;padding:0;margin:14px 0 0;border-left:1.5px solid rgba(201,166,115,.6)}li{position:relative;padding:10px 0 12px 18px}li::before{content:"";position:absolute;left:-5px;top:18px;width:8px;height:8px;border-radius:50%;background:#c8644e;box-shadow:0 0 0 3px #fffdf7}small,time{display:block;font-family:system-ui,-apple-system,sans-serif;font-size:13px;color:#4d6257}time{color:#9e4430;font-weight:600}li p{margin:5px 0 0}footer{border-top:1px solid rgba(201,166,115,.45);padding-top:18px;margin-top:32px;font-size:12px;line-height:1.7}</style><main><header>'+(brand?'<img class="brand" alt="游心 ROAMIND" src="'+clean(brand)+'">':'')+'<small>游心 ROAMIND · 旅途手作分享笺</small><h1>'+clean(title)+'</h1></header>'+body+'<footer>这是分享者主动导出的旅行珍藏副本，内容以分享时为准。服务与线路信息需向提供方核实。文件保存后，分享者无法远程撤回这份副本。</footer></main></html>';
  }
- async function bookFile(book,progress=()=>{},{signal}={}){const report=text=>{if(signal?.aborted)throw new DOMException('已取消分享','AbortError');progress(text)};const edition=await JourneyShare.edition(book,report);return FolioStandalone.blob(edition,{signal,report});}
+ async function bookFile(book,progress=()=>{},{signal}={}){const report=text=>{if(signal?.aborted)throw new DOMException('已取消分享','AbortError');progress(text)};const edition=await JourneyShare.edition(book,report);return FolioStandalone.blob(edition,{signal,report,paperWeights:book.pages.map(page=>window.RoamindTactile?.pageWeight(page)||'classic')});}
+ async function sharePageImage(book,index,signal){
+  const page=book.pages?.[index];if(!page)throw Error('找不到当前书页，请重新翻开手账。');
+  const canvas=document.createElement('canvas');
+  await XYBook.drawLeaf(canvas,book,page,index,1200);
+  const blob=await new Promise((resolve,reject)=>canvas.toBlob(image=>image?resolve(image):reject(Error('书页图片生成失败，请重试。')),'image/png'));
+  if(signal?.aborted)return;
+  const title=(book.title||'旅行手账')+' · 第 '+(index+1)+' 页';
+  return exportFiles([{blob,filename:filename(title)+'.png'}],{title});
+ }
  function planHtml(value,brand=''){const p=TravelTransfer.plan({...value,destinations:value.destinations||[],routes:value.routes||[],services:value.services||[],itinerary:ItineraryModel.read(value)});const group=(title,date,entries)=>'<section><h2>'+clean(title)+'</h2><small>'+clean(date)+'</small><ol>'+entries.map(e=>'<li><time>'+clean(e.time)+'</time><b>'+clean(e.title)+'</b><small>'+clean(e.place)+'</small><p>'+clean(e.note)+'</p></li>').join('')+'</ol></section>';const pending=p.itinerary.entries.filter(e=>!e.dayId);return htmlDocument(value.title,'<p>'+clean(p.destinations.join(' → '))+'</p>'+p.itinerary.days.map((d,i)=>group('第 '+(i+1)+' 天 · '+d.title,ItineraryModel.dateFor(p.startDate,i)||'出发日期待定',p.itinerary.entries.filter(e=>e.dayId===d.id))).join('')+(pending.length?group('待安排项目','尚未选择行程日',pending):''),brand);}
  function open({kind,id,back}={}){return requireSignedIn(()=>{
   if(kind==='moment'){MomentActions.open(id,{back});return}
@@ -294,5 +303,5 @@ window.RoamindShare=(()=>{
   return {blob,dataUrl};
  }
  window.addEventListener('roamind:incoming',e=>receive(e.detail.url));
- return {open,receive,presentIncoming,restoreIncoming,exportFiles,exportQuotePNG,renderQuotePNG,filename,poster,planHtml,bookFile};
+ return {open,receive,presentIncoming,restoreIncoming,exportFiles,exportQuotePNG,renderQuotePNG,filename,poster,planHtml,bookFile,sharePageImage};
 })();

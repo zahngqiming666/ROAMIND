@@ -1,0 +1,54 @@
+/* Pine-green cover joints and clean fore-edges from the same binding study.
+   The middle of every nine-slice is empty. The face of the canvas stays untouched. */
+:where(.jr-volume-image,.rr-room:is([data-mode=page],[data-mode=spread]) .rr-pages,
+    .jr-studio-binding,.wxf-leaf){
+  --binding-image:url("art/binding-open.webp");
+  --binding-slice:26 53 54 45;
+  --binding-top:4px;--binding-right:10px;--binding-foot:14px;--binding-spine:12px;
+  --binding-inset-top:0px;--binding-inset-right:0px;
+  --binding-inset-foot:0px;--binding-inset-spine:0px;
+  --binding-contact:0 3px 2px #07140ca6;
+  position:relative;isolation:isolate;
+}
+:where(.jr-volume-image,.rr-room:is([data-mode=page],[data-mode=spread]) .rr-pages,
+    .jr-studio-binding,.wxf-leaf)::before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;box-sizing:border-box;
+  top:calc(var(--binding-inset-top) - var(--binding-top));
+  right:calc(var(--binding-inset-right) - var(--binding-right));
+  bottom:calc(var(--binding-inset-foot) - var(--binding-foot));
+  left:calc(var(--binding-inset-spine) - var(--binding-spine));
+  border-style:solid;border-color:transparent;
+  border-width:var(--binding-top) var(--binding-right) var(--binding-foot) var(--binding-spine);
+  border-image-source:var(--binding-image);border-image-slice:var(--binding-slice);
+  border-image-repeat:stretch;
+  filter:drop-shadow(var(--binding-contact)) drop-shadow(3px 7px 5px #040d0866);
+}
+.jr-volume-image,.wxf-leaf.is-cover{
+  --binding-image:url("art/binding-closed.webp");
+  --binding-slice:12 35 73 65;
+  --binding-top:3px;--binding-right:7px;--binding-foot:13px;--binding-spine:9px;
+}
+.jr-volume-image,.jr-studio-binding,.wxf-leaf{border-radius:2px 5px 6px 2px}
+.jr-volume-image{transform:perspective(850px) rotateY(-7deg) rotateZ(-1deg);transform-origin:45% 85%}
+.jr-studio-binding{display:block;flex:none;--binding-spine:9px;--binding-foot:10px;--binding-right:7px}
+.rr-room[data-mode=page] .rr-pages{
+  --binding-inset-top:6px;--binding-inset-right:10px;
+  --binding-inset-foot:8px;--binding-inset-spine:10px;
+  --binding-spine:15px;--binding-foot:16px;--binding-right:13px;
+}
+.rr-room[data-mode=spread] .rr-pages{
+  --binding-image:url("art/binding-spread.webp");
+  --binding-slice:31 58 54 59;
+  --binding-inset-top:5px;--binding-inset-right:6px;
+  --binding-inset-foot:7px;--binding-inset-spine:6px;
+  --binding-spine:11px;--binding-foot:13px;--binding-right:11px;
+}
+/* The narrow hinge between the leaves occupies the grid gutter only. */
+.rr-room[data-mode=spread] .rr-pages{
+  --hinge:clamp(2px,.45vw,3px);
+  column-gap:calc(2 * var(--hinge));
+  background:linear-gradient(90deg,transparent calc(50% - var(--hinge)),#e8e1d4 calc(50% - var(--hinge)),#ab9e8c calc(50% - 1px),#827767 50%,#bcb1a0 calc(50% + 1px),#f3ede2 calc(50% + var(--hinge)),transparent calc(50% + var(--hinge))) center / 100% calc(100% - 12px) no-repeat;
+}
+@media(max-width:350px){
+  .jr-volume-image{--binding-spine:7px;--binding-right:5px;--binding-foot:11px}
+}

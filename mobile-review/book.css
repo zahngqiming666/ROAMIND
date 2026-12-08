@@ -168,21 +168,7 @@
 #liteApp .jr-host[data-view=shelf] .jr-cover-tile.jr-volume{display:flex;flex-direction:column;width:100%;min-width:0;height:auto;padding:0;margin:0;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible;text-align:left;color:inherit;transition:transform 180ms ease}
 #liteApp .jr-host[data-view=shelf] .jr-cover-tile.jr-volume:active{transform:translateY(1px) scale(.985)}
 #liteApp .jr-host[data-view=shelf] .jr-volume:after{display:none}
-.jr-volume-image{
- display:block;position:relative;width:100%;border-radius:3px 9px 9px 3px;
- background:#182e26;
- box-shadow:
-  2px 1px 0 #f6efe0,
-  3px 2px 0 #c6b99d,
-  5px 3px 0 #efe6d1,
-  6px 4px 0 #978b72,
-  7px 5px 0 #e6dbc4,
-  0 16px 26px -10px rgba(3,11,8,.86);
-}
-.jr-volume-image:before{
- content:"";position:absolute;inset:0 auto 0 0;width:10%;z-index:2;pointer-events:none;border-radius:3px 0 0 3px;
- background:linear-gradient(90deg,rgba(6,16,13,.42),rgba(255,248,232,.18) 38%,rgba(10,22,18,.28) 72%,transparent);
-}
+.jr-volume-image{display:block;position:relative;width:100%;background:#182e26}
 .jr-volume-image canvas{display:block;width:100%;border-radius:inherit}
 .jr-volume-ribbon{
  position:absolute;left:22%;bottom:-11px;width:12px;height:15px;z-index:0;pointer-events:none;
@@ -250,3 +236,31 @@
 .jr-place-chips:not(:empty){margin-bottom:7px}
 #liteApp .jr-place-chips button{min-height:30px;padding:4px 8px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 @media(min-width:640px){#liteApp .jr-library-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* A bookmaking desk above the library. The photograph on each cover stays inside the volume. */
+#liteApp .jr-library-head{display:block;padding:0;margin:8px 0 0;border:0}
+.jr-shelf-scene{
+ position:relative;isolation:isolate;display:flex;align-items:center;min-height:142px;overflow:hidden;
+ border:1px solid #527063;border-radius:22px;
+ background:radial-gradient(ellipse at 82% 32%,#496856 0%,#324f40 31%,#203b30 67%,#193227 100%);
+ box-shadow:inset 0 1px 0 #aec7a83c,inset 0 -3px 2px #0d241a55,0 5px 12px #071a1235;
+}
+.jr-shelf-scene:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.24;background-image:repeating-linear-gradient(35deg,transparent 0 3px,#bfd0b71c 3.5px 4px)}
+#liteApp .jr-shelf-scene .jr-shelf-title{position:relative;z-index:1;flex:0 1 61%;padding:16px 0 16px clamp(14px,4vw,21px);box-sizing:border-box;min-width:0}
+#liteApp .jr-shelf-scene h2{font:600 clamp(21px,5.9vw,29px)/1.19 var(--serif);color:#fbefdb;letter-spacing:.025em;text-wrap:balance}
+.jr-shelf-scene p{margin:5px 0 9px;color:#d9e2d2;font:13px/1.45 var(--sans,system-ui,sans-serif)}
+.jr-shelf-art{position:absolute;right:0;top:50%;width:clamp(104px,39%,184px);height:92%;transform:translateY(-50%);object-fit:contain;pointer-events:none}
+#liteApp .jr-shelf-scene .jr-solid{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:7px 15px;background:linear-gradient(#f6d4b5,#ebba93);color:#23382b;border:1px solid #f5d5b6;border-radius:13px;font:700 14px/1.25 var(--sans);box-shadow:inset 0 1px 0 #fff3df80,0 3px 0 #775e44,0 5px 8px #0b1d1642}
+#liteApp .jr-shelf-scene .jr-solid:active{transform:translateY(1px);box-shadow:inset 0 1px 0 #fff3df80,0 1px 0 #775e44}
+.jr-library-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 5px}
+#liteApp .jr-library-bar h3{margin:0;color:var(--rc-ink,#f6efe2);font:600 17px/1.3 var(--serif)}
+#liteApp .jr-library-bar .jr-shelf-actions{flex-wrap:nowrap;gap:3px}
+#liteApp .jr-library-bar .jr-ghost{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;min-width:44px;padding:5px 9px;background:transparent;color:#d3ddcb;border:0;font:600 13px/1.2 var(--sans);box-shadow:none}
+#liteApp .jr-library-bar .jr-ghost:active{background:#294637}
+#liteApp .jr-library-grid{padding:6px 7px 22px 2px;gap:22px clamp(14px,5vw,25px)}
+.jr-volume .jr-volume-caption{width:100%;padding:16px 1px 3px;border:0;box-shadow:none;box-sizing:border-box}
+.jr-volume .jr-volume-caption strong{font-size:16px;line-height:1.42}
+.jr-volume .jr-volume-caption small{font:12px/1.5 var(--sans);color:#c0cfc1}
+.jr-volume .jr-volume-pages{min-width:max-content;background:transparent;color:#d3c1a7;border:0;padding:0;font:12px/1.45 var(--sans)}
+#liteApp .jr-volume-manage button{min-height:44px}
+@media(max-width:350px){.jr-shelf-art{width:38%}#liteApp .jr-library-bar .jr-ghost{padding-inline:6px}}

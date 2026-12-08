@@ -146,7 +146,7 @@ window.XYBook = (() => {
     const destinations=places(book.destinations??book.place);
     return {...book,kind:book.kind==='plan'||book.sourcePlan?'plan':'journal',startDate:book.startDate||'',destinations,place:destinations.join(' · '),routes:book.routes||[],services:book.services||[]};
   }
-  function createJourney({title,startDate='',destinations=[],template='lake',routes=[],services=[],sourcePlan='',kind='journal',itinerary}){
+  function createJourney({title,startDate='',destinations=[],template='lake',coverDesign,routes=[],services=[],sourcePlan='',kind='journal',itinerary}){
     title=String(title||'').trim();if(!title||title.length>60||startDate&&!ItineraryModel.dateFor(startDate,0))return null;
     const shared=/^shared:([\w-]{6,128})$/.exec(sourcePlan);
     const ai=/^(ai|ai-demo):([a-f0-9]{64})$/.exec(sourcePlan);
@@ -157,6 +157,7 @@ window.XYBook = (() => {
       try{const key=prefix+id,raw=localStorage.getItem(key);if(raw){loadItem(key,raw);if(get(id)?.sourcePlan===sourcePlan)return get(id)}}catch{}
     }
     const book=journeyFields({id,trip:id,kind,title,startDate,destinations,template:Object.hasOwn(themes,template)?template:'lake',routes:clone(routes),services:clone(services),sourcePlan,summary:'',pages:[]});
+    if(coverDesign)book.coverDesign=coverDecoration(coverDesign);
     if(itinerary!=null){try{book.itinerary=ItineraryModel.validate(itinerary,book)}catch{return null}}
     return persist(book)?get(id):null;
   }
@@ -480,11 +481,17 @@ window.XYBook = (() => {
     const token={};paints.set(canvas,token);
     if(purpose==='cover')delete canvas.dataset.ready;
     const theme=themeFor(book);let leaf=purpose==='cover'?null:p;
+    let coverLayer=purpose==='cover'?(p||book.coverDesign):null;
     const subject=leaf?leafMedia(leaf):null;
+    const chosenCover=!leaf&&window.PlanIndex?.selectedCover?.(book);
+    const frontPage=chosenCover&&(book.pages||[]).find(page=>page.momentId===chosenCover.momentId);
     const materialSource=value=>value?.startsWith('asset:')?mediaArt[value.slice(6)]||'':value||'';
-    const [cover,paper,photo,accentPhoto,materialImages]=await Promise.all([
+    const scene=FieldPaint.paperScene(book,leaf);
+    const [cover,paper,photo,accentPhoto,materialImages,sceneImage,cotton,coverSnapshot]=await Promise.all([
       imageOf(leaf?'':asset(theme)),imageOf(leaf?mediaArt[stockFor[leaf.layout]||'field-plain']:''),
       shareImage(subject).then(imageOf),imageOf(materialSource(leaf?.scrap)),Promise.all((leaf?.materials||[]).map(m=>imageOf(materialSource(m.src)))),
+      imageOf(leaf&&scene!=='plain'?mediaArt[FieldPaint.paperScenes[scene].art]:''),imageOf(mediaArt['paper-cotton']),imageOf(chosenCover?.src),
+      (coverLayer||leaf)&&JournalStudio.loadPageKeepsakes(coverLayer||leaf),
       document.fonts.load('22px '+handFamily,[book.title,book.place,p?.title,p?.text,p?.place,p?.date,book.summary,...(p?.notes||[]).map(n=>n.text)].filter(Boolean).join('')).catch(()=>{})
     ]);
     if(paints.get(canvas)!==token)return;
@@ -493,21 +500,23 @@ window.XYBook = (() => {
     const original=leaf&&getMoment(leaf);
     const paperAge=leaf&&(!leaf.momentId||original?.type==='text')?MemoryStock.stock(original||leaf):null;
     const autoHeading=original?.type==='text'&&leaf.title===original.title&&original.title===original.body?.trim().split(/\r?\n/)[0]?.slice(0,46)&&leaf.text===original.body?.slice(0,160);
-    const pageArt={book,page:autoHeading?{...leaf,title:''}:leaf,index,theme,cover,paper,photo,accentPhoto:null,photoInset:null,paperAge,
+    const pageArt={book,page:autoHeading?{...leaf,title:''}:leaf,index,theme,cover,paper,photo,sceneImage,cotton,coverSnapshot,frontPage,accentPhoto:null,photoInset:null,paperAge,
       handFont:handFamily,width:384,height:480,sample:!!leaf&&leaf.id===book.id+'-page-'+index&&!!sampleMoments[book.id]};
     let geometry=null,objects=[];
     function draw(c,frame){
       const current={...pageArt,page:leaf&&autoHeading?{...leaf,title:''}:leaf,ctx:c,frame};let base=[];
       if(leaf&&window.JournalStudio&&(leaf.studioVersion>=2||leaf.colorTheme||!['scene','post','verse'].includes(leaf.layout)))base=JournalStudio.paint(current);
       else FieldPaint.paint(current);
+      if(coverLayer)return JournalStudio.annotate(c,coverLayer,JournalStudio.palette(coverLayer));
       if(leaf&&window.JournalStudio){
         if(!base.length&&geometry&&!leaf.hideMedia)base=[{x:geometry.cx,y:geometry.cy,w:geometry.width,h:geometry.height,rotation:geometry.angle||0,scale:1,key:'media',label:'本页影像'}];
         return [...base,...JournalStudio.annotate(c,leaf,JournalStudio.palette(leaf),{scrap:accentPhoto,materials:materialImages})];
       }
       if(leaf){const rect=pasteScrap(c,leaf,accentPhoto);annotations(c,leaf,theme,rect)}return base;
     }
-    function redraw(next=leaf,selection=''){
-      leaf=next;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.setTransform(resolution/384,0,0,resolution/384,0,0);ctx.textBaseline='alphabetic';
+    function redraw(next=coverLayer||leaf,selection=''){
+      if(purpose==='cover')coverLayer=next;else leaf=next;
+      ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.setTransform(resolution/384,0,0,resolution/384,0,0);ctx.textBaseline='alphabetic';
       geometry=null;objects=draw(ctx,(_,shape)=>{geometry=shape});if(selection&&window.JournalStudio)JournalStudio.selection(ctx,objects.find(f=>f.key===selection));ctx.restore();return objects;
     }
     redraw();proofStates.set(canvas,{redraw,get objects(){return objects}});
@@ -570,7 +579,8 @@ window.XYBook = (() => {
   }
   const coverDraftKey='roamind.new-book-cover.v1';
   const coverEditDraftPrefix='roamind.book-cover-draft.v1.';
-  function coverFields(book){return {template:book.template,title:String(book.title||''),startDate:String(book.startDate||''),destinations:places(book.destinations||[]),pendingDestination:String(book.pendingDestination||'')}}
+  function coverDecoration(design){return {stickers:clone(Array.isArray(design?.stickers)?design.stickers:[])}}
+  function coverFields(book){return {template:book.template,...(book.coverDesign?{coverDesign:coverDecoration(book.coverDesign)}:{}),title:String(book.title||''),startDate:String(book.startDate||''),destinations:places(book.destinations||[]),pendingDestination:String(book.pendingDestination||'')}}
   function coverDraftAt(key){
     try{const value=JSON.parse(localStorage.getItem(key)||'null');if(value&&Object.hasOwn(themes,value.template)&&typeof value.title==='string')return coverFields(value)}catch{}
     return null;
@@ -603,11 +613,21 @@ window.XYBook = (() => {
     const route=holder.querySelector('[data-ref-route]');if(route?.onclick)s.route=route.onclick;
     render(s);
   }
-  function shelfHead(s,b){
-    const count=journals().length;
-    const heading=s.focused?'<button type="button" class="jr-return-library" data-jr="shelf">‹ 全部手账</button><h2>'+esc(b.title)+'</h2>':'<h2>旅行手账架</h2><small>'+count+' 册线装手账 · '+(s.managing?'点击下方按钮可编辑或删除':'纸页与影音珍藏')+'</small>';
-    const manageBtn=!s.focused&&count?action('manage',s.managing?'完成':'管理',s.managing?'jr-solid':'jr-ghost'):'';
-    return '<header class="jr-shelf-head"><div class="jr-shelf-title">'+heading+'</div><div class="jr-shelf-actions">'+(window.ClientFolio&&!s.managing?action('collab','同行','jr-ghost'):'')+manageBtn+(!s.managing?action('new',icon('plus')+' 新建','jr-solid'):'')+'</div></header>';
+  function shelfHead(s,b,books){
+    if(s.focused)return '<header class="jr-shelf-head"><div class="jr-shelf-title"><button type="button" class="jr-return-library" data-jr="shelf">‹ 全部手账</button><h2>'+esc(b.title)+'</h2></div><div class="jr-shelf-actions">'+(window.ClientFolio?action('collab','同行','jr-ghost'):'')+action('new','新建手账','jr-solid')+'</div></header>';
+    const count=books.length,pages=books.reduce((total,book)=>total+(book.pages?.length||0),0);
+    const art=typeof mediaArt==='object'&&mediaArt['atelier-journal'];
+    const primary=action(s.managing?'manage':'new',RoamindUI.icon(s.managing?'check':'plus',17)+(s.managing?'完成管理':'新建手账'),'jr-solid');
+    const illustration=art?'<img class="jr-shelf-art" alt="" width="160" height="140" decoding="async" src="'+esc(art)+'">':'';
+    const tools=!s.managing?(window.ClientFolio?action('collab',RoamindUI.icon('people',16)+'同行','jr-ghost'):'')+(count?action('manage',RoamindUI.icon('settings',16)+'管理','jr-ghost'):''):'';
+    return '<header class="jr-shelf-head jr-library-head"><div class="jr-shelf-scene"><div class="jr-shelf-title"><h2>旅行手账架</h2><p>'+count+' 册手账 · '+pages+' 页旅途记录</p>'+primary+'</div>'+illustration+'</div>'+
+      (count||tools?'<div class="jr-library-bar"><h3>'+(s.managing?'管理手账':'全部手账')+'</h3><div class="jr-shelf-actions">'+tools+'</div></div>':'')+'</header>';
+  }
+  function emptyShelf(s){
+    const h=s.holder;s.managing=false;s.focused=false;shelfRail();
+    h.classList.add('jr-host');h.dataset.view='shelf';h.dataset.focused='false';h.dataset.managing='false';
+    h.innerHTML=shelfHead(s,null,[])+'<section class="jr-shelf-empty"><strong>还没有手账</strong><p>新建一本，再从片刻里选照片、声音和文字入册。</p></section>';
+    h.onclick=e=>{const id=e.target.closest('button')?.dataset.jr;if(id==='new')s.goto('create',s.id);if(id==='collab')window.ClientFolio?.open()};
   }
   function overviewTile(book,managing=false){
     const places=(book.destinations||[]).join(' · ')||book.place||'';
@@ -619,16 +639,16 @@ window.XYBook = (() => {
   }
   function render(s=active){
     if(!s?.holder.isConnected)return;
-    const {holder:h,view}=s;const b=get(s.id)||get(selected)||list()[0];if(!b)return;
+    const {holder:h,view}=s;const b=get(s.id)||get(selected)||list()[0];
+    if(!b&&view==='shelf'){emptyShelf(s);return}if(!b)return;
     shelfRail();h.classList.add('jr-host');h.dataset.view=view;h.dataset.focused=String(!!s.focused);h.dataset.managing=String(!!s.managing);
     if(view==='create'||view==='edit'){s.managing=false;renderCover(s);return;}
     if(view==='shelf'&&!s.focused){
       const shelfBooks=journals();
       if(!shelfBooks.length){
-        s.managing=false;
-        h.innerHTML=shelfHead(s,b)+'<section class="jr-shelf-empty"><strong>手账架还是空的</strong><p>把旅途中的照片、录音和只言片语装订成一本专属手账吧。</p>'+action('new',icon('plus')+' 新建第一本手账','jr-solid')+'</section>';
+        emptyShelf(s);return;
       }else{
-        h.innerHTML=shelfHead(s,b)+'<div class="jr-library-grid">'+shelfBooks.map(item=>overviewTile(item,!!s.managing)).join('')+'</div>';
+        h.innerHTML=shelfHead(s,b,shelfBooks)+'<div class="jr-library-grid">'+shelfBooks.map(item=>overviewTile(item,!!s.managing)).join('')+'</div>';
         h.querySelectorAll('[data-jr-open-book]').forEach(tile=>paint(tile.querySelector('canvas'),get(tile.dataset.jrOpenBook),null,0,'cover',440));
       }
     }else if(view==='shelf'){
@@ -686,12 +706,13 @@ window.XYBook = (() => {
     s.coverSession?.cleanup();
     const h=s.holder,b=s.draft||(s.view==='create'?blankBook(s.id):existingCoverDraft(s.id));s.draft=b;
     b.destinations=[...(b.destinations||[])];
-    const sourceAtOpen=get(s.id),sourceStamp=JSON.stringify(coverFields(sourceAtOpen||{})),initial=coverFields(s.view==='create'?{...b,title:'',destinations:[],pendingDestination:'',template:sourceAtOpen?.template||'lake'}:sourceAtOpen||b);
-    let baseline=JSON.stringify(initial),saving=false,exitGranted=false,pendingExit=null,focusFrame=0,disposed=false,detachObserver=null;
+    const sourceAtOpen=get(s.id),initial=coverFields(s.view==='create'?{...b,coverDesign:null,title:'',destinations:[],pendingDestination:'',template:sourceAtOpen?.template||'lake'}:sourceAtOpen||b);
+    let sourceStamp=JSON.stringify(coverFields(sourceAtOpen||{})),baseline=JSON.stringify(initial),saving=false,exitGranted=false,pendingExit=null,focusFrame=0,disposed=false,detachObserver=null;
     const ui=name=>window.RoamindUI?.icon(name,18)||'';
     h.innerHTML='<nav class="jr-toolbar">'+action('cancel',ui('arrow')+' 返回')+'</nav><form class="jr-coverform">'+
       '<label>手账名称<input name="name" maxlength="60" required value="'+esc(b.title)+'" placeholder="为这次旅行起个名字"></label>'+
       '<button type="button" class="jr-cover-picker-open" data-cover-picker aria-haspopup="dialog"><span class="jr-coverproof">'+previewCanvas('自定义封面预览')+'</span><span class="jr-choose-cover"></span>'+ui('arrow')+'</button>'+
+      '<button type="button" class="jr-button jr-cover-design" data-cover-design aria-haspopup="dialog">'+ui('layers')+' 装饰封面</button>'+
       '<label><span>旅行开始日期 <small>选填</small></span><input name="startDate" type="date" value="'+esc(b.startDate||'')+'"></label>'+
       '<div class="jr-places"><label for="jr-destinations">旅途地点</label><div class="jr-place-chips" aria-live="polite"></div><div class="jr-place-add"><input id="jr-destinations" name="destinations" maxlength="180" placeholder="城市、村镇或沿途地点"><button type="button" data-jr-add-place>添加</button></div></div>'+
       '<footer class="jr-cover-actions"><small class="ui-status" data-jr-save-status role="status" data-tone="neutral" aria-live="polite"></small><div><button class="jr-button jr-solid" type="submit">'+(s.view==='create'?'创建手账':'保存资料')+'</button><button type="button" class="jr-button" data-open-book'+(s.view==='create'?' disabled hidden':'')+'>翻开手账</button></div>'+(s.view==='edit'?'<button type="button" class="jr-cover-danger" data-jr-delete-current>删除这本手账</button>':'')+'</footer></form>';
@@ -767,21 +788,50 @@ window.XYBook = (() => {
       if(el.hasAttribute('data-jr-delete-current')){confirmRemove(s.id,{kind:'book',onRemoved:()=>{exitGranted=true;s.goto('shelf',journals()[0]?.id||'')}});return}
       if(el.hasAttribute('data-jr-add-place')){addPlaces();return}
       if(el.hasAttribute('data-jr-drop-place')){b.destinations.splice(Number(el.dataset.jrDropPlace),1);b.place=b.destinations.join(' · ');showPlaces();proof();changed();return}
+      if(el.hasAttribute('data-cover-design')){editCoverDesign();return}
       if(el.hasAttribute('data-cover-picker')){
         chooseCover(b,key=>{
             b.template=key;proof();changed();setFeedback(feedback,'封面已选，保存手账资料后一起生效。','pending');return true;
           },{trigger:el});
       }
     };
+    function editCoverDesign(){
+      const creating=s.view==='create';
+      const appearance=source=>JSON.stringify([source?.template,coverDecoration(source?.coverDesign)]);
+      let expected=appearance(get(s.id));
+      JournalEditor.open({
+        book:b,page:{id:'cover',template:b.template,...coverDecoration(b.coverDesign)},coverThemes:themes,
+        tool:'stamp',draftKey:'roamind.cover-art.v1.'+(creating?'new':s.id),coverAction:creating?'应用到新手账':'保存封面',
+        show:(title,html,ready,options)=>panelOf(title,html,ready,'J04',options.back,options),
+        draw:(canvas,book,design,index,size)=>paint(canvas,{...book,template:design.template,title:book.title||'我的旅行'},design,0,'cover',size),
+        repaint:(canvas,design,selected)=>proofStates.get(canvas)?.redraw(design,selected),objects:canvas=>proofStates.get(canvas)?.objects||[],
+        commit(design){
+          const next={template:design.template,coverDesign:coverDecoration(design)};
+          if(creating){
+            try{localStorage.setItem(draftKey(),JSON.stringify({...snapshot(),...next}))}catch{return {error:'封面未能存入新手账草稿，请检查本机空间后再试。'}}
+          }else{
+            const current=get(s.id);
+            if(!current||expected!==appearance(current))return {error:'封面刚有其他修改。当前设计已暂存，请重新打开后核对。'};
+            if(!persist({...current,...next}))return {error:'封面未能保存，请检查本机空间后再试。'};
+            expected=appearance(get(s.id));
+            sourceStamp=JSON.stringify(coverFields({...JSON.parse(sourceStamp),...next}));
+            baseline=JSON.stringify(coverFields({...JSON.parse(baseline),...next}));
+          }
+          Object.assign(b,next);proof();changed();if(!creating){if(hasChanges())writeDraft();else try{localStorage.removeItem(draftKey())}catch{}}
+          return {book:b,index:0};
+        },
+        close:()=>closeSheet(),onClose:()=>f.querySelector('[data-cover-design]')?.focus({preventScroll:true})
+      });
+    }
     function saveCover(){
       if(saving)return false;
       if(!f.reportValidity()){setFeedback(feedback,'请先填写手账名称，并检查日期。','warning');return false}
       addPlaces();b.title=f.elements.name.value.trim();b.startDate=f.elements.startDate.value;
       if(!b.title){setFeedback(feedback,'请填写手账名称。','warning');f.elements.name.focus();return false}
-      const input={title:b.title,template:b.template,startDate:b.startDate,destinations:b.destinations};
+      const input={title:b.title,template:b.template,...(b.coverDesign?{coverDesign:coverDecoration(b.coverDesign)}:{}),startDate:b.startDate,destinations:b.destinations};
       const source=get(s.id);
       if(s.view!=='create'&&JSON.stringify(coverFields(source||{}))!==sourceStamp&&JSON.stringify(coverFields(source||{}))!==baseline){setFeedback(feedback,'手账资料刚有新修改，当前输入仍保留。请存为草稿后重新打开。','warning');return false}
-      const unchanged=source&&source.title===input.title&&source.template===input.template&&source.startDate===input.startDate&&JSON.stringify(source.destinations)===JSON.stringify(input.destinations);
+      const unchanged=source&&source.title===input.title&&source.template===input.template&&source.startDate===input.startDate&&JSON.stringify(source.destinations)===JSON.stringify(input.destinations)&&JSON.stringify(source.coverDesign)===JSON.stringify(input.coverDesign);
       const previousDraftKey=draftKey();let saved=null;saving=true;sync();
       try{
         if(s.view==='create')saved=JourneyBooks.create(input);
@@ -792,7 +842,7 @@ window.XYBook = (() => {
           s.view='edit';s.id=saved.id;selected=saved.id;b.id=saved.id;b.trip=saved.trip;h.dataset.view='edit';
           s.o.onChange?.({view:'edit',id:saved.id,update:true});proof();
         }
-        f.elements.name.value=saved.title;b.title=saved.title;b.pendingDestination='';baseline=JSON.stringify(snapshot());exitGranted=false;
+        f.elements.name.value=saved.title;b.title=saved.title;b.pendingDestination='';baseline=JSON.stringify(snapshot());sourceStamp=JSON.stringify(coverFields(saved));exitGranted=false;
         view.disabled=false;setFeedback(feedback,'手账资料已保存，可继续编辑或翻开手账。','success');toast('手账资料已保存',undefined,'success');return true;
       }finally{saving=false;sync()}
     }
@@ -929,8 +979,8 @@ window.XYBook = (() => {
     await paint(sheet,b,page,Math.max(0,b.pages.findIndex(p=>p.id===page?.id)),page?'page':'cover',resolution);
     if(paints.get(canvas)!==token)return;
     canvas.width=resolution;canvas.height=Math.round(resolution*1.5);
-    const c=canvas.getContext('2d');c.scale(resolution/384,resolution/384);c.fillStyle='#f6efe2';c.fillRect(0,0,384,576);
-    if(stock){c.globalAlpha=.72;c.drawImage(stock,0,0,384,576);c.globalAlpha=1;}
+    const c=canvas.getContext('2d');c.scale(resolution/384,resolution/384);c.fillStyle='#fcfbf8';c.fillRect(0,0,384,576);
+    if(stock){c.globalAlpha=.08;c.drawImage(stock,0,0,384,576);c.globalAlpha=1;}
     c.strokeStyle='#1c352b36';c.lineWidth=1;c.strokeRect(10,10,364,556);
     c.strokeStyle='#c9a6736e';c.lineWidth=.75;c.strokeRect(13.5,13.5,357,549);
     c.fillStyle='#243b30';c.font='600 12.5px '+handFamily;c.fillText(b.title,22,29,brand?230:262);

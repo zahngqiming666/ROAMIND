@@ -1,15 +1,19 @@
 /* Authentic Web Audio mechanical micro-acoustics and tactile haptic feedback. */
 window.RoamindTactile=(()=>{
  'use strict';
- const KEY='roamind.tactile-sound.v1';
- let ctx=null,noiseBuffer=null;
+ const offline=document.body?.dataset.folioOffline==='true';
+ const KEY=offline?'roamind.folio-sound.v1':'roamind.tactile-sound.v1';
+ let ctx=null,noiseBuffer=null,localPreference=null,activePaper=null;
  const reduced=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
  function isEnabled(){
-  try{const v=localStorage.getItem(KEY);return v===null?true:v!=='0';}catch{return true;}
+  if(localPreference!==null)return localPreference;
+  try{const v=localStorage.getItem(KEY);return v===null?!offline:v!=='0'}catch{return !offline}
  }
  function setEnabled(on){
-  try{localStorage.setItem(KEY,on?'1':'0');}catch{}
-  return isEnabled();
+  localPreference=Boolean(on);
+  try{localStorage.setItem(KEY,on?'1':'0')}catch{}
+  if(!on)stopPaper();
+  return localPreference;
  }
  function toggle(){return setEnabled(!isEnabled())}
  function haptic(pattern=10){
@@ -21,7 +25,7 @@ window.RoamindTactile=(()=>{
   const Ctor=window.AudioContext||window.webkitAudioContext;
   if(!Ctor)return null;
   if(!ctx)try{ctx=new Ctor();}catch{return null;}
-  if(ctx.state==='suspended')try{ctx.resume();}catch{}
+  if(ctx.state==='suspended')try{ctx.resume().catch(()=>{})}catch{}
   return ctx;
  }
  function noise(ac){
@@ -96,25 +100,52 @@ window.RoamindTactile=(()=>{
    recoil.connect(gr).connect(ac.destination);recoil.start(now+0.022);recoil.stop(now+0.11);
   }catch{}
  }
- /* Paper-stock-aware rustle on page turn: heavy (cotton/kraft), crisp (coated/magazine), classic (default). */
- function paperTurn(direction=1,weight='classic'){
-  haptic(weight==='heavy'?9:weight==='crisp'?5:7);
-  const ac=audioCtx();if(!ac)return;
-  const now=ac.currentTime;
-  const profile=weight==='heavy'
-   ?{s:direction>0?660:920,m:direction>0?1480:1240,e:520,q:0.85,dur:0.175,peak:0.095}
-   :weight==='crisp'
-    ?{s:direction>0?1280:1760,m:direction>0?2780:2360,e:1020,q:1.35,dur:0.122,peak:0.072}
-    :{s:direction>0?960:1420,m:direction>0?2250:1920,e:780,q:1.05,dur:0.145,peak:0.082};
-  try{
-   const src=ac.createBufferSource();src.buffer=noise(ac);
-   const bp=ac.createBiquadFilter();bp.type='bandpass';
-   bp.frequency.setValueAtTime(profile.s,now);bp.frequency.exponentialRampToValueAtTime(profile.m,now+profile.dur*0.34);bp.frequency.exponentialRampToValueAtTime(profile.e,now+profile.dur*0.92);
-   bp.Q.value=profile.q;
-   const g=ac.createGain();g.gain.setValueAtTime(0.0001,now);g.gain.linearRampToValueAtTime(profile.peak,now+0.026);g.gain.exponentialRampToValueAtTime(0.0001,now+profile.dur);
-   src.connect(bp).connect(g).connect(ac.destination);src.start(now);src.stop(now+profile.dur+0.012);
-  }catch{}
+ // Three short friction envelopes follow the lift, flex and landing of the visible leaf.
+ const stocks={
+  heavy:{lift:760,flex:1300,fall:370,grain:.27,tail:.085},
+  classic:{lift:1260,flex:2040,fall:660,grain:.23,tail:.062},
+  crisp:{lift:1880,flex:3120,fall:1050,grain:.18,tail:.044},
+  cover:{lift:450,flex:820,fall:205,grain:.32,tail:.10}
+ };
+ function pageWeight(page={}){
+  const theme=page?.colorTheme,layout=page?.layout;
+  if(['kraft','oat','matcha','rose','warm'].includes(theme)||['polaroid','scrapbook','collage','diary'].includes(layout))return 'heavy';
+  if(['blueprint','slate','ink','mist'].includes(theme)||['editorial','magazine','newspaper','gallery','poster'].includes(layout))return 'crisp';
+  return 'classic';
  }
+ function stopPaper(){
+  if(!activePaper)return;
+  const nodes=activePaper;activePaper=null;
+  for(const src of nodes)try{src.stop()}catch{}
+ }
+ function paperTurn(direction=1,weight='classic',seconds=.35){
+  haptic(weight==='cover'||weight==='heavy'?8:5);
+  const ac=audioCtx();if(!ac||document.hidden)return;
+  stopPaper();
+  const paper=stocks[weight]||stocks.classic;
+  const span=Math.max(.12,Math.min(.49,seconds)),time=ac.currentTime;
+  const tilt=(direction<0?.92:1)*(1+Math.random()*.055);
+  const voices=new Set();activePaper=voices;
+  function rustle(offset,length,hz,end,peak,rate){
+   const src=ac.createBufferSource(),band=ac.createBiquadFilter(),amp=ac.createGain();
+   const at=time+offset,rise=Math.min(.033,length*.2);
+   src.buffer=noise(ac);src.loop=true;src.playbackRate.value=rate;
+   band.type='bandpass';band.Q.value=.72;
+   band.frequency.setValueAtTime(hz*tilt,at);band.frequency.exponentialRampToValueAtTime(end*tilt,at+length);
+   amp.gain.setValueAtTime(.0001,at);amp.gain.exponentialRampToValueAtTime(peak,at+rise);
+   amp.gain.exponentialRampToValueAtTime(.0001,at+length);
+   src.connect(band).connect(amp).connect(ac.destination);voices.add(src);
+   src.onended=()=>{src.disconnect();band.disconnect();amp.disconnect();voices.delete(src);if(!voices.size&&activePaper===voices)activePaper=null};
+   src.start(at,Math.random()*.09);src.stop(at+length+.003);
+  }
+  try{
+   rustle(0,span*.40,paper.flex,paper.lift,paper.grain*.46,1.1);
+   rustle(span*.19,span*.68,paper.lift*.78,paper.flex,paper.grain,.89);
+   rustle(span*.83,paper.tail,paper.fall*1.7,paper.fall,paper.grain*.78,.72);
+  }catch{stopPaper()}
+ }
+ window.addEventListener('pagehide',stopPaper);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPaper()});
  /* Soft woody hardcover bump when reaching first/last page boundary. */
  function edgeBump(){
   haptic(16);
@@ -151,5 +182,5 @@ window.RoamindTactile=(()=>{
    osc.connect(g).connect(ac.destination);osc.start(now);osc.stop(now+0.054);
   }catch{}
  }
- return {isEnabled,setEnabled,toggle,haptic,tapePress,tapeRelease,paperTurn,edgeBump,dialTick,tick:dialTick,stamp,sealStamp:stamp};
+ return {isEnabled,setEnabled,toggle,pageWeight,preparePaper:audioCtx,stopPaper,haptic,tapePress,tapeRelease,paperTurn,edgeBump,dialTick,tick:dialTick,stamp,sealStamp:stamp};
 })();

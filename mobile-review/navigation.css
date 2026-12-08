@@ -67,3 +67,87 @@
 #liteApp #liteDock [aria-current=true] .rm-sign{color:#f2c59f;stroke-width:1.9}
 .svc-verify-seal,.ct-contract-seal,.tc-receipt-seal{display:inline-flex;align-items:center;gap:4px}
 :is(.svc-verify-seal,.ct-contract-seal,.tc-receipt-seal,.rr-ribbon-pin) .rm-sign{display:inline-block;flex:none;vertical-align:middle}
+
+/* A separate, inset shelf keeps the four memory destinations distinct from filters. */
+#liteApp[data-view^="memory-"] #ltTabs .rm-sections {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;
+  box-sizing:border-box;margin:2px auto 4px;padding:3px;width:calc(100% - 20px);max-width:440px;
+  border:1px solid #40594a;border-radius:15px;background:#1a3027;
+  box-shadow:inset 0 2px 5px #09181186,0 1px #b7caac16;
+}
+#liteApp[data-view^="memory-"] #ltTabs .rm-sections button {
+  display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;
+  min-height:44px;box-sizing:border-box;padding:4px 2px;
+  border:1px solid transparent;border-radius:11px;background:transparent;
+  color:#d7e2d3;font:600 15px/1.3 var(--sans,system-ui,sans-serif);letter-spacing:.01em;
+}
+#liteApp[data-view^="memory-"] #ltTabs .rm-sections button:is([aria-current=true],[aria-pressed=true]) {
+  color:#fff3dd;border-color:#a1aa83;background:linear-gradient(160deg,#415a48,#334c3c);
+  box-shadow:inset 0 2px 3px #14281c99,inset 0 -1px #e0d6a624;
+}
+#liteApp[data-view^="memory-"] #ltTabs .rm-sections button:is([aria-current=true],[aria-pressed=true])::after{content:none}
+#liteApp #ltTabs .rm-tab-symbol {
+  display:grid;place-items:center;flex:0 0 20px;height:20px;
+  filter:drop-shadow(0 1px 1px #071810);pointer-events:none;
+}
+#ltTabs .rm-tab-itinerary{color:#e6bf88}
+#ltTabs .rm-tab-books{color:#abcbb2}
+#ltTabs .rm-tab-vault{color:#e6b2a0}
+#ltTabs .rm-tab-latest{color:#b9d2d8}
+#liteApp #ltTabs .rm-tab-symbol svg{width:20px;height:20px}
+#liteApp[data-view^="memory-"] #ltTabs .rm-sections button:active {
+  background:#284234;box-shadow:inset 0 2px 3px #0a1e16;
+}
+#liteApp[data-view^="memory-"] #ltTabs .rm-subband{padding:3px 12px 7px;gap:6px}
+#liteApp[data-view=memory-latest] #ltTabs .rm-subband button[data-rm-sub] {
+  min-height:44px;padding:4px 11px;font:500 13px/1.2 var(--sans,system-ui,sans-serif);
+  color:#d1ded0;background:transparent;border-color:#475b4e;
+}
+#liteApp[data-view=memory-latest] #ltTabs .rm-subband button[data-rm-sub][aria-pressed=true] {
+  color:#f3ddbb;background:#304637;border-color:#819372;font-weight:650;box-shadow:none;
+}
+#liteApp:not([data-rail-hidden=true]) .lt-work:has(>#ltRail [data-axis=rail]),
+#liteApp:not([data-rail-hidden=true]) .lt-work:has(>#ltRail [data-rm-day]) {
+  grid-template-columns:clamp(52px,14vw,60px) minmax(0,1fr);
+}
+#liteApp[data-view] #ltRail.xy-rail:has([data-axis=rail]),
+#liteApp[data-view=memory-latest] #ltRail[data-rm-rail=time] {
+  box-sizing:border-box;padding-inline:3px;touch-action:pan-y;overscroll-behavior-y:contain;
+}
+#liteApp[data-view] #ltRail.xy-rail button[data-axis=rail],
+#liteApp[data-view=memory-latest] #ltRail button[data-rm-day] {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  width:100%;min-width:44px;min-height:48px;box-sizing:border-box;margin:0 0 5px;padding:4px 2px;
+  border:1px solid transparent;border-radius:9px;background:transparent;color:#c4d3c2;
+  font:550 13px/1.26 var(--sans,system-ui,sans-serif);
+}
+#liteApp[data-view] #ltRail.xy-rail button[data-axis=rail][aria-current=true],
+#liteApp[data-view=memory-latest] #ltRail button[data-rm-day][aria-current=true] {
+  background:#2d4537;border-color:#667d65;color:#ffe4bc;font-weight:700;
+  box-shadow:inset 0 2px 3px #10261a80;
+}
+#liteApp[data-view] #ltRail button:is([data-axis=rail],[data-rm-day])::before {content:none}
+#liteApp[data-view] #ltRail.xy-rail button[data-axis=rail] svg {flex:none}
+#liteApp[data-view=memory-latest] #ltRail .rm-time-filter {
+  display:grid;justify-items:center;align-content:center;gap:3px;min-width:44px;min-height:50px;
+  padding:2px;margin:0 0 9px;border-radius:9px;border:1px solid #6f8069;
+  background:#284032;color:#efd6af;
+}
+#liteApp[data-view=memory-latest] #ltRail .rm-time-filter span {font:600 12px/1.2 var(--sans);color:inherit}
+#liteApp[data-view=memory-latest] #ltRail .rm-year-cell {
+  margin:6px 0 4px;padding:4px 0;color:#c5d3bd;background:transparent;border:0;
+  font:600 12px/1.35 var(--sans,system-ui,sans-serif);font-variant-numeric:tabular-nums;
+}
+#liteApp[data-view=memory-latest] #ltRail [data-rm-day] small{font:500 11px/1.2 var(--sans);opacity:1}
+#liteApp[data-view=memory-latest] .rm-feed-tools h1.rm-feed-count{font:500 13px/1.4 var(--sans,system-ui,sans-serif);text-wrap:balance}
+#liteApp #ltTabs button[data-restore-rail] {
+  flex:none;order:0;min-height:44px;margin:0;padding:4px 10px;border:1px solid #8f9d80;border-radius:9px;
+  color:#ffe2b6;background:#304638;font:600 13px/1.2 var(--sans);white-space:nowrap;
+}
+#liteApp #ltTabs .rm-sections button:focus-visible,
+#liteApp #ltTabs button[data-restore-rail]:focus-visible,
+#liteApp #ltRail button:focus-visible {outline:2px solid #f2c59f;outline-offset:-3px}
+@media(max-width:350px){
+  #liteApp[data-view^="memory-"] #ltTabs .rm-sections{width:calc(100% - 12px)}
+  #liteApp[data-view^="memory-"] #ltTabs .rm-sections button{gap:4px;font-size:14px}
+}

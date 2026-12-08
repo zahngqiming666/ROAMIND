@@ -469,7 +469,6 @@ window.RoamindPageTurn=(()=>{
    if(!s.ready)return;
    if(s.reduced){if(complete)commit(s);else clear(s);return;}
    state(s,complete?'settling':'returning');
-   if(complete)window.RoamindTactile?.paperTurn?.(s.direction,s.weight||'classic');
    const startDist=s.distance,startDy=s.dy,endDist=complete?s.span:0,start=performance.now();
    const remain=limit(Math.abs(endDist-startDist)/Math.max(1,s.span),0,1);
    const speedBoost=s.automatic?1:limit(1+Math.max(0,velocity)*0.45,1,1.75);
@@ -477,6 +476,7 @@ window.RoamindPageTurn=(()=>{
    const dragScale=s.weight==='heavy'?445:s.weight==='crisp'?365:410;
    const baseMs=s.automatic?(s.material==='cover'?460:weightMs):complete?Math.max(180,dragScale*remain/speedBoost):Math.max(165,260*(0.35+remain*0.65));
    const duration=Math.round(baseMs);
+   if(complete)window.RoamindTactile?.paperTurn?.(s.direction,s.material==='cover'?'cover':s.weight,duration/1000);
    function tick(now){
     if(!valid(s)){clear(s);return;}
     const t=limit((now-start)/duration,0,1);
@@ -528,6 +528,7 @@ window.RoamindPageTurn=(()=>{
    const span=s.span||getBounds(s.front)?.width||320;
    const velocity=g.velocity||0;
    const complete=s.distance>=span*0.24||(s.distance>=30&&velocity>0.32);
+   if(complete)window.RoamindTactile?.preparePaper?.();
    settle(s,complete,velocity);
   }
 
@@ -547,7 +548,7 @@ window.RoamindPageTurn=(()=>{
   state(null,'idle');
 
   return {
-   turn(direction){return begin(direction<0?-1:1,null,true);},
+   turn(direction){window.RoamindTactile?.preparePaper?.();return begin(direction<0?-1:1,null,true);},
    cancel,
    destroy(){if(disposed)return;cancel();disposed=true;events.abort();surface.classList.remove('rpt-surface');delete surface.dataset.pageTurn;},
    get busy(){return !!active;}

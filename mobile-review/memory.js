@@ -179,7 +179,7 @@ window.RefMemory=(()=>{
    return '<div class="'+classes+'" role="group" aria-label="'+label+'">'+items.map(([value,name])=>'<button type="button" data-rm-'+field+'="'+esc(value)+'" aria-pressed="'+(value===active)+'">'+esc(name)+'</button>').join('')+'</div>';
   }
   tabs.setAttribute('aria-label','最近片刻的范围与筛选');
-  tabs.innerHTML=band([['trip','行程'],['book','手账'],['vault','珍藏'],['all','片刻']],'scope',group,'按何种范围浏览回忆','xy-band rm-band')+
+  tabs.innerHTML=RoamindUI.memoryTabs('latest',true)+
    band(subs,'sub',id,'当前范围的筛选项','xy-subband rm-subband');
   function revealTab(row){
    const b=row?.querySelector('[aria-pressed=true]');if(!b)return;
@@ -203,7 +203,7 @@ window.RefMemory=(()=>{
    if(row.scrollWidth<=row.clientWidth+1)row.style.touchAction='pan-y';
   }
   listen(tabs,'click',e=>{
-   const b=e.target.closest('[data-rm-scope],[data-rm-sub]');if(!b||b.getAttribute('aria-pressed')==='true')return;
+   const b=e.target.closest('[data-rm-scope],[data-rm-sub]');if(!b||b.getAttribute('aria-pressed')==='true'&&!(b.dataset.rmScope==='all'&&group!=='all'))return;
    if(b.dataset.rmScope==='book'){o.openLibrary();return;}
    if(b.dataset.rmScope==='vault'){o.openVault?.();return;}
    if(b.dataset.rmScope==='trip'){o.openPlans();return;}
@@ -215,7 +215,7 @@ window.RefMemory=(()=>{
   });
   rail.setAttribute('aria-label','按时间节点定位回忆');rail.dataset.rmRail='time';
   let lastYear=null;
-  rail.innerHTML='<button type="button" class="rm-time-filter lt-rail-caption" data-rm-date-picker aria-label="选择日期或日期范围">时间<span>筛选</span></button>'+dayEntries.map(d=>{const year=d.year||'未知';const divider=lastYear!==year?'<div class="rm-year-cell" aria-label="'+esc(year)+'年">'+esc(year)+'</div>':'';lastYear=year;return divider+'<button type="button" data-rm-day="'+esc(d.key)+'" aria-label="'+esc(d.label)+'"><small>'+esc(d.short)+'</small><b>'+esc(d.day)+'</b></button>'}).join('');
+  rail.innerHTML='<button type="button" class="rm-time-filter lt-rail-caption" data-rm-date-picker aria-haspopup="dialog" aria-label="选择日期或日期范围">'+RoamindUI.icon('calendar',19)+'<span>选日期</span></button>'+dayEntries.map(d=>{const year=d.year||'未知';const divider=lastYear!==year?'<div class="rm-year-cell" aria-label="'+esc(year)+'年">'+esc(year)+'</div>':'';lastYear=year;return divider+'<button type="button" data-rm-day="'+esc(d.key)+'" aria-label="'+esc(d.label)+'"><small>'+esc(d.short)+'</small><b>'+esc(d.day)+'</b></button>'}).join('');
   function datePicker(){
    openSheet('按日期找回忆','<form class="rm-date-form"><p>选一天，或一段想重温的日子。</p><label>开始日期<input type="date" name="from" required></label><label>结束日期 <small>不填则只看当天</small><input type="date" name="to"></label><p role="status"></p><button type="submit" class="pi-primary">查看这段回忆</button><button type="button" data-rm-clear-date>显示全部时间</button></form>',h=>{const f=h.querySelector('form');f.elements.from.value=selection.range?.from||'';f.elements.to.value=selection.range?.to||'';
     f.onsubmit=e=>{e.preventDefault();const from=f.elements.from.value,to=f.elements.to.value||from;if(!from||to<from){f.querySelector('[role=status]').textContent='结束日期不能早于开始日期。';return}selection.range={from,to};selection.sub[group]='all';selection.day='';closeSheet();host.scrollTop=0;feed(host,o)};
@@ -286,7 +286,7 @@ window.RefMemory=(()=>{
    return document.elementFromPoint(x,y)?.closest('[data-rm-day]')?.dataset.rmDay;
   };
   listen(rail,'pointerdown',e=>{
-   const b=e.target.closest('[data-rm-day]');if(!b||e.button!==0)return;
+   const b=e.target.closest('[data-rm-day]');if(!b||e.button!==0||e.pointerType==='touch')return;
    e.preventDefault();pointer=e.pointerId;rail.setPointerCapture(pointer);window.RoamindTactile?.dialTick?.();jump(b.dataset.rmDay);b.focus({preventScroll:true});
   });
   listen(rail,'pointermove',e=>{if(e.pointerId===pointer){const key=pointKey(e);if(key&&key!==selection.day){window.RoamindTactile?.dialTick?.();jump(key)}}});

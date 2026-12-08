@@ -18,7 +18,7 @@ window.FolioStandalone=(()=>{
    reader.onabort=()=>signal?.removeEventListener('abort',abort);reader.readAsDataURL(blob);
   });
  }
- async function html(edition,{signal,report=()=>{},brand,fontURL}={}){
+ async function html(edition,{signal,report=()=>{},brand,fontURL,paperWeights=[]}={}){
   check(signal);const assets=window.RoamindFolioAssets;
   if(assets?.version!==1||!assets.readerJS||!assets.pageTurnJS)throw Error('离线阅读组件尚未准备好，请重新打开应用。');
   if(edition?.version!==1||!Array.isArray(edition.pages)||!edition.plan?.title)throw Error('请先整理这本手账，再导出完整文件。');
@@ -26,6 +26,7 @@ window.FolioStandalone=(()=>{
   for(const [index,page] of edition.pages.entries()){
    check(signal);report('正在打包第 '+(index+1)+' / '+edition.pages.length+' 页');
    const item={title:typeof page.title==='string'?page.title:'',image:await data(page.image,'image',signal)};
+   if(['classic','heavy','crisp'].includes(paperWeights[index]))item.paperWeight=paperWeights[index];
    if(page.credit)item.credit=String(page.credit);
    if(page.audio)item.audio=await data(page.audio,'audio',signal);
    if(page.motion){

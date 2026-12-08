@@ -21,12 +21,7 @@ html[data-wx-folio=open] #liteApp,html[data-wx-folio=open] .rv-launch,html[data-
 .wxf-track{position:relative;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;min-width:0;min-height:0;outline:0}
 .wxf-track::-webkit-scrollbar{display:none}
 .wxf-slide{position:relative;display:flex;flex:0 0 100%;min-width:0;min-height:0;align-items:center;justify-content:center;flex-direction:column;scroll-snap-align:start;scroll-snap-stop:always;container-type:size}
-.wxf-leaf{position:relative;flex:none;width:min(82%,calc((100dvh - 320px)*.80),465px);margin:0;border-radius:1px 3px 3px 1px;isolation:isolate;box-shadow:1px 1px #c9bfa8,2px 2px #e0d6bf,3px 3px #aa9f87,0 9px 15px -10px #07160db3;background:#e9e1cc}
-.wxf-leaf:before{content:'';position:absolute;inset:-3px;z-index:-1;pointer-events:none;background:var(--rpt-board);border:1px solid var(--rpt-board-edge);border-radius:2px 4px 4px 2px;box-shadow:0 2px #273a2a,0 8px 13px -8px #07160dab}
-.wxf-leaf:after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;background:linear-gradient(90deg,#443c2b2b,transparent 6%,transparent 98%,#443c2b10)}
-.wxf-leaf.is-cover{border-radius:2px 4px 4px 2px;background:var(--rpt-board);box-shadow:1px 1px #59624a,2px 3px #30402c,0 10px 17px -9px #07160db3}
-.wxf-leaf.is-cover:before{inset:-3px;background:var(--rpt-board);border-color:#4c5d40}
-.wxf-leaf.is-cover:after{border-left:2px solid #1c3025a3;background:linear-gradient(90deg,#1a2c224d,transparent 8%)}
+.wxf-leaf{position:relative;flex:none;width:min(82%,calc((100dvh - 320px)*.80),465px);margin:0;border-radius:1px 3px 3px 1px;isolation:isolate;background:#e9e1cc}
 @supports(width:1cqh){.wxf-leaf{width:min(calc(100cqw - 53px),calc((100cqh - 24px)*.8),465px)}.wxf-slide:has(audio) .wxf-leaf{width:min(calc(100cqw - 53px),calc((100cqh - 74px)*.8),465px)}}
 .wxf-paper{display:block;width:100%;height:auto;aspect-ratio:4/5;border-radius:inherit}
 .wxf-leaf.is-cover{overflow:visible}
@@ -134,3 +129,5 @@ html[data-wx-folio=open] #liteApp,html[data-wx-folio=open] .rv-launch,html[data-
 .wxf-offline-credits h2{font-size:20px;margin:0 50px 20px 0}.wxf-offline-credits p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
 @media(max-height:560px){.wxf-reading-modes{margin-block:4px 1px}.wxf-title p{font-size:10px}.wxf-title h1{-webkit-line-clamp:1}.wxf-head .wxf-context{font-size:10px}.wxf-pager b{font-size:12px}.wxf-foot{padding-block:6px}.wxf-reading[data-mode=book] .wxf-slide{padding-block:6px}.wxf-reading[data-mode=book] .wxf-leaf,.wxf-reading[data-mode=book] .wxf-slide .is-cover{width:min(calc(100cqw - 42px),calc((100cqh - 16px)*.8),465px)}}
 @media(prefers-reduced-motion:reduce){#wxfReader *{scroll-behavior:auto!important}}
+
+.wxf-reading-modes .wxf-paper-sound{min-height:44px;margin-inline-start:auto;font-size:13px}

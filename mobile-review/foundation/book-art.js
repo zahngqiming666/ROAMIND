@@ -53,7 +53,8 @@ const RoamindBooks = (() => {
     }else{
       art='<small class="bk-lakecode">'+t.imprint+'</small>'+label+'<span class="bk-lakeprint">'+photo(assets,t.image,'bk-printimage')+'</span><span class="bk-lakefoot"><i></i>'+safe(book.dates||'旅行手账')+'</span>';
     }
-    return '<span class="bk-book bk-'+safe(book.template)+'"><span class="bk-pageblock"></span><span class="bk-firstleaf"><small>扉页</small><strong>'+safe(book.title||'未命名手账')+'</strong><i></i></span><span class="bk-lid"><span class="bk-face">'+art+'</span><span class="bk-inside"></span></span></span>';
+    const relief=getAssets(assets)['paper-hills']?photo(assets,'paper-hills','bk-relief'):'';
+    return '<span class="bk-book bk-'+safe(book.template)+'"><span class="bk-pageblock"></span><span class="bk-firstleaf"><small>扉页</small><strong>'+safe(book.title||'未命名手账')+'</strong><i></i></span><span class="bk-lid"><span class="bk-face">'+art+relief+'</span><span class="bk-inside"></span></span></span>';
   }
   function cover(id, options={}) {
     const book=lookup(id);
