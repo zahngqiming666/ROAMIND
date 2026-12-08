@@ -1,4 +1,4 @@
-.rm-entry.cine-feature{margin:3px 0 3px -5px;padding:0 0 10px}
+.rm-entry.cine-feature{margin:4px 0 10px -6px;padding:0 0 16px}
 .rm-entry.cine-feature:before{display:none}
 .cine-reel{color:#f1ead7;background:#14211d;border-radius:7px;overflow:hidden;box-shadow:0 9px 18px -13px #020b08,0 0 0 1px #c0aa713d}
 .cine-track{position:relative;display:flex;gap:5px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;outline-offset:-3px}

@@ -212,8 +212,30 @@ window.RoamindVault=(()=>{
  }
  function cutoutPicker(card){
   const options=Object.values(JournalStudio.kits).map(group=>'<optgroup label="'+esc(group.name)+'">'+group.pieces.map(([id,name])=>'<option value="'+id+'"'+(id===card.cutout?' selected':'')+'>'+esc(name)+'</option>').join('')+'</optgroup>').join('');
-  return '<div class="hv-paper-picker"><label class="hv-field-title" for="hvPaperCutout">背面纸饰</label><div class="hv-paper-choice"><img alt="" data-hv-cutout-preview hidden><select id="hvPaperCutout" data-hv-cutout><option value="plain"'+(card.cutout==='plain'?' selected':'')+'>素纸</option>'+options+'</select></div>'+
+  const activeKit=JournalStudio.keepsakes[card.cutout]?.kit||'paper-keepsakes';
+  const kitTabs=Object.entries(JournalStudio.kits).map(([k,g])=>'<button type="button" data-hv-cutout-kit="'+k+'" aria-pressed="'+(k===activeKit)+'">'+esc(g.name)+'</button>').join('');
+  return '<div class="hv-paper-picker" data-hv-sec="cutout">'+
+   '<div class="hv-paper-head"><label class="hv-field-title" for="hvPaperCutout">背面纸饰</label><span class="hv-paper-current"><img alt="" data-hv-cutout-preview hidden><select id="hvPaperCutout" class="hv-cutout-select" data-hv-cutout><option value="plain"'+(card.cutout==='plain'?' selected':'')+'>素纸</option>'+options+'</select></span></div>'+
+   '<div class="hv-cutout-kits" role="group" aria-label="纸饰分类">'+kitTabs+'</div>'+
+   '<div class="hv-cutout-grid" data-hv-cutout-grid role="group" aria-label="可视化选择纸饰"></div>'+
    '<div class="hv-pills hv-paper-positions" role="group" aria-label="纸饰位置"'+(card.cutout==='plain'?' hidden':'')+'>'+Object.entries(cutoutPositions).map(([id,name])=>'<button type="button" data-hv-position="'+id+'" aria-pressed="'+(card.cutoutPosition===id)+'">'+name+'</button>').join('')+'</div></div>';
+ }
+ function momentThumbHtml(m){
+  const src=m.poster||(m.cover&&mediaArt[m.cover])||'';
+  if(src)return '<img src="'+esc(src)+'" alt="" loading="lazy" decoding="async">'+(m.type==='video'||m.type==='live'?'<em class="hv-pick-badge">'+(m.type==='live'?'LIVE':'视频')+'</em>':'');
+  if(m.type==='audio')return '<span class="hv-thumb-audio">'+(mediaArt['recorder-deck']?'<img src="'+esc(mediaArt['recorder-deck'])+'" alt="">':'')+'<b>录音</b></span>';
+  return '<span class="hv-thumb-text"><i>游</i><p>'+esc((m.body||m.title||'文字片刻').slice(0,26))+'</p></span>';
+ }
+ function openVisualMomentPicker(titleText,onChoose,{back}={}){
+  const moments=(typeof store!=='undefined'&&Array.isArray(store.moments)?store.moments:[]).slice(0,30);
+  if(!moments.length){record();return}
+  openSheet(titleText,'<div class="hv-visual-picker"><p class="hv-picker-sub">轻点任意一张素材卡片，立即生成可视化 3D 纸卡</p><div class="hv-picker-grid">'+
+   moments.map(m=>'<button type="button" class="hv-pick-card" data-hv-m="'+esc(m.id)+'"><span class="hv-pick-thumb">'+momentThumbHtml(m)+'</span><span class="hv-pick-meta"><b>'+esc(m.title||'未命名片刻')+'</b><small>'+esc([m.place,m.date].filter(Boolean).join(' · ')||'旅行片刻')+'</small></span></button>').join('')+
+  '</div></div>',sh=>{
+   sh.querySelectorAll('[data-hv-m]').forEach(btn=>btn.onclick=()=>{
+    const m=findMoment(btn.dataset.hvM);if(m)onChoose(m);
+   });
+  },{back,kind:'holo-picker'});
  }
  const petCorners='<span class="pet-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
  function formatClock(sec){const n=Math.max(0,Math.floor(Number(sec)||0));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}
@@ -600,16 +622,16 @@ window.RoamindVault=(()=>{
   const sheetTitle=isPromo?(card.kind==='service-promo'?'行家名片':'路线推广卡'):(existing?'珍藏纸卡':'制作 3D 纸卡');
   openSheet(sheetTitle,
    '<section class="hv-studio"><style>'+window.RoamindFolioAssets.paperCardCSS+'</style>'+
-   '<div class="hv-stage paper-postcard" data-hv-stage data-stock="'+esc(card.stock)+'" data-orient="'+esc(card.orientation)+'" data-book="'+String(isPage)+'">'+
+   '<div class="hv-studio-stage-wrap"><div class="hv-stage paper-postcard" data-hv-stage data-stock="'+esc(card.stock)+'" data-orient="'+esc(card.orientation)+'" data-book="'+String(isPage)+'">'+
     '<div class="hv-ambient" aria-hidden="true"></div>'+
     '<div class="hv-card" data-hv-card data-flipped="false" role="button" tabindex="0" aria-pressed="false" aria-label="划动倾斜纸卡，轻点翻面">'+
      '<span class="hv-face hv-front">'+
       '<span class="hv-media" data-hv-front-media><span class="hv-loading">正在生成纸卡…</span></span>'+
-      '<span class="hv-front-meta"><b>'+esc(card.title)+'</b><small>'+esc([card.place,card.date].filter(Boolean).join(' · '))+'</small><em data-hv-stock-tag>'+esc(metaStock[1])+'</em></span>'+
+      '<span class="hv-front-meta"><b data-hv-front-title>'+esc(card.title)+'</b><small data-hv-front-sub>'+esc([card.place,card.date].filter(Boolean).join(' · '))+'</small><em data-hv-stock-tag>'+esc(metaStock[1])+'</em></span>'+
       '<i class="paper-fibre" aria-hidden="true"></i><i class="hv-light" aria-hidden="true"></i><i class="hv-frame" aria-hidden="true"></i>'+
      '</span>'+
      '<span class="hv-face hv-back">'+
-      '<span class="hv-back-head"><span>'+(isPromo?(card.kind==='service-promo'?'在地行家':'精选路线'):'寄语')+'</span><span>'+(isPromo?cardPrice(card.promo?.price):esc(card.date))+'</span></span>'+
+      '<span class="hv-back-head"><span>'+(isPromo?(card.kind==='service-promo'?'在地行家':'精选路线'):'寄语')+'</span><span data-hv-back-date>'+(isPromo?cardPrice(card.promo?.price):esc(card.date))+'</span></span>'+
       '<p class="hv-back-msg" data-hv-back-msg>'+esc(card.message||'')+'</p>'+
       promoListHtml+promoContractHtml+
       '<div class="hv-back-media" data-hv-back-media></div>'+
@@ -618,23 +640,35 @@ window.RoamindVault=(()=>{
       '<i class="paper-fibre" aria-hidden="true"></i><i class="hv-light" aria-hidden="true"></i><i class="hv-frame" aria-hidden="true"></i>'+
      '</span>'+
     '</div>'+
-    '<div class="hv-preview-footer"><small class="hv-tip">拖动查看侧面</small><button type="button" class="hv-flip-btn" data-hv-flip>看背面</button></div>'+
+    '<div class="hv-preview-footer"><small class="hv-tip">拖动倾斜 · 轻点翻面</small><div class="hv-stage-btns">'+(!isPromo&&!isPage?'<button type="button" class="hv-swap-btn" data-hv-swap-moment>换素材</button>':'')+'<button type="button" class="hv-flip-btn" data-hv-flip>看背面</button></div></div>'+
    '</div>'+
-   '<div class="hv-controls-row">'+
+   '<nav class="hv-studio-tabs" role="tablist" aria-label="纸卡编辑分区"><button type="button" data-hv-jump="style" aria-selected="true">纸张与方向</button><button type="button" data-hv-jump="cutout" aria-selected="false">背面纸饰</button><button type="button" data-hv-jump="copy" aria-selected="false">编辑图文</button></nav></div>'+
+   '<div class="hv-studio-scroll">'+
+   '<div class="hv-controls-row" data-hv-sec="style">'+
     '<div><p class="hv-field-title">纸张材质</p><div class="hv-pills" role="group" aria-label="纸张材质">'+STOCKS.map(([k,l])=>'<button type="button" data-hv-stock="'+k+'" aria-pressed="'+(card.stock===k)+'"><i aria-hidden="true"></i>'+l+'</button>').join('')+'</div></div>'+
     '<div><p class="hv-field-title">卡片方向</p><div class="hv-pills hv-pills-2" role="group" aria-label="版式方向">'+ORIENTS.map(([k,l])=>'<button type="button" data-hv-orient="'+k+'" aria-pressed="'+(card.orientation===k)+'">'+l+'</button>').join('')+'</div></div>'+
    '</div>'+
    cutoutPicker(card)+
-   '<label class="hv-note-field"><span>'+(isPromo?'推荐语':'背面留言')+'</span><input type="text" maxlength="80" data-hv-msg value="'+esc(card.message)+'" placeholder="填写留言"></label>'+
-   (isPromo?'<label class="hv-note-field"><span>背面署名</span><input type="text" maxlength="40" data-hv-advisor value="'+esc(card.advisor)+'" placeholder="如：苍洱慢行 · 顾问小周 / 微信联系"></label>':'')+
-   (!isPromo&&suggestedRoute?'<label class="hv-optin-toggle"><input type="checkbox" data-hv-optin '+(card.attachRoute?'checked':'')+'><span>附上相关路线<small>'+esc(suggestedRoute.title)+'</small></span></label>':'')+
-   '<div class="hv-primary-actions">'+
-    '<button type="button" class="hv-btn hv-btn-save" data-hv-save>'+(existing?'保存修改':'存入珍藏')+'</button>'+
-    '<button type="button" class="hv-btn hv-btn-html" data-hv-html>导出纸卡文件</button>'+
+   '<div class="hv-copy-group" data-hv-sec="copy">'+
+    '<p class="hv-field-title">卡片图文（上方 3D 卡实时同步）</p>'+
+    '<div class="hv-copy-grid">'+
+     '<label class="hv-note-field"><span>正面标题</span><input type="text" maxlength="36" data-hv-title value="'+esc(card.title)+'" placeholder="输入标题"></label>'+
+     '<label class="hv-note-field"><span>地点署名</span><input type="text" maxlength="28" data-hv-place value="'+esc(card.place)+'" placeholder="如：大理 · 洱海"></label>'+
+    '</div>'+
+    '<label class="hv-note-field"><span>'+(isPromo?'推荐语':'背面留言')+'</span><input type="text" maxlength="80" data-hv-msg value="'+esc(card.message)+'" placeholder="写下想寄出的话，卡片背面立即显示"></label>'+
+    (isPromo?'<label class="hv-note-field"><span>背面署名</span><input type="text" maxlength="40" data-hv-advisor value="'+esc(card.advisor)+'" placeholder="如：苍洱慢行 · 顾问小周 / 微信联系"></label>':'')+
+    (!isPromo&&suggestedRoute?'<label class="hv-optin-toggle"><input type="checkbox" data-hv-optin '+(card.attachRoute?'checked':'')+'><span>附上相关路线<small>'+esc(suggestedRoute.title)+'</small></span></label>':'')+
    '</div>'+
    (existing?'<button type="button" class="hv-btn hv-btn-danger" data-hv-delete>移出珍藏</button>':'')+
-   '<p class="hv-status" role="status" data-tone="info" aria-live="polite"></p>'+
    extraHtml+
+   '</div>'+
+   '<div class="hv-studio-foot">'+
+    '<p class="hv-status" role="status" data-tone="info" aria-live="polite"></p>'+
+    '<div class="hv-primary-actions">'+
+     '<button type="button" class="hv-btn hv-btn-save" data-hv-save>'+(existing?'保存修改':'存入珍藏')+'</button>'+
+     '<button type="button" class="hv-btn hv-btn-html" data-hv-html>导出纸卡文件</button>'+
+    '</div>'+
+   '</div>'+
    '</section>',
   h=>{
    const root=h.querySelector('.hv-studio'),stage=root.querySelector('[data-hv-stage]'),cardEl=root.querySelector('[data-hv-card]'),flipBtn=root.querySelector('[data-hv-flip]');
@@ -709,9 +743,24 @@ window.RoamindVault=(()=>{
    }).catch(()=>{if(root.isConnected)frontMedia.innerHTML=textStationeryFront({title:card.title,message:card.message,place:card.place,date:card.date,mark:'游',badge:isPromo?'<span class="hv-promo-pill">'+cardPrice(card.promo?.price)+'</span>':''})});
 
    const art=stage.querySelector('.paper-cutout'),thumb=root.querySelector('[data-hv-cutout-preview]'),positions=root.querySelector('.hv-paper-positions');
+   const cutoutSelect=root.querySelector('[data-hv-cutout]'),cutoutGrid=root.querySelector('[data-hv-cutout-grid]');
+   let activeCutoutKit=JournalStudio.keepsakes[card.cutout]?.kit||'paper-keepsakes';
+   function renderCutoutGrid(){
+    if(!cutoutGrid)return;
+    const pieces=JournalStudio.kits[activeCutoutKit]?.pieces||[];
+    cutoutGrid.innerHTML='<button type="button" class="hv-cutout-tile" data-hv-cutout-tile="plain" aria-pressed="'+(card.cutout==='plain')+'"><span class="hv-cutout-plain-icon">素</span><span>素纸</span></button>'+
+     pieces.map(([id,name])=>'<button type="button" class="hv-cutout-tile" data-hv-cutout-tile="'+esc(id)+'" aria-pressed="'+(card.cutout===id)+'"><img data-hv-cutout-tile-img="'+esc(id)+'" alt=""><span>'+esc(name)+'</span></button>').join('');
+    cutoutGrid.querySelectorAll('[data-hv-cutout-tile-img]').forEach(img=>{
+     const id=img.dataset.hvCutoutTileImg;
+     cutoutImage(id).then(src=>{if(img.isConnected&&src)img.src=src}).catch(()=>{});
+    });
+    root.querySelectorAll('[data-hv-cutout-kit]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.hvCutoutKit===activeCutoutKit)));
+   }
    async function showCutout(){
     const id=card.cutout;
     positions.hidden=id==='plain';
+    if(cutoutSelect&&cutoutSelect.value!==id)cutoutSelect.value=id;
+    cutoutGrid?.querySelectorAll('[data-hv-cutout-tile]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.hvCutoutTile===id)));
     for(const img of [art,thumb]){img.hidden=true;img.removeAttribute('src')}
     if(id==='plain')return;
     try{
@@ -719,16 +768,47 @@ window.RoamindVault=(()=>{
      for(const img of [art,thumb]){img.src=src;img.hidden=false}
     }catch(error){if(root.isConnected&&id===card.cutout)setStatus(error.message,'error')}
    }
-   root.querySelector('[data-hv-cutout]').onchange=e=>{
-    card.cutout=e.target.value;showCutout();if(cardEl.dataset.flipped!=='true')flipBtn.click();
+   cutoutSelect.onchange=e=>{
+    card.cutout=e.target.value;
+    if(JournalStudio.keepsakes[card.cutout]?.kit&&JournalStudio.keepsakes[card.cutout].kit!==activeCutoutKit){
+     activeCutoutKit=JournalStudio.keepsakes[card.cutout].kit;renderCutoutGrid();
+    }
+    showCutout();if(cardEl.dataset.flipped!=='true')flipBtn.click();
    };
+   root.querySelectorAll('[data-hv-cutout-kit]').forEach(b=>b.onclick=()=>{
+    activeCutoutKit=b.dataset.hvCutoutKit;renderCutoutGrid();window.RoamindTactile?.dialTick?.();
+   });
+   cutoutGrid?.addEventListener('click',e=>{
+    const tile=e.target.closest('[data-hv-cutout-tile]');if(!tile)return;
+    card.cutout=tile.dataset.hvCutoutTile;
+    window.RoamindTactile?.dialTick?.();
+    showCutout();if(cardEl.dataset.flipped!=='true')flipBtn.click();
+   });
    positions.onclick=e=>{
     const b=e.target.closest('[data-hv-position]');if(!b)return;
     card.cutoutPosition=b.dataset.hvPosition;art.dataset.position=card.cutoutPosition;
     positions.querySelectorAll('button').forEach(item=>item.setAttribute('aria-pressed',String(item===b)));
     if(cardEl.dataset.flipped!=='true')flipBtn.click();
    };
+   renderCutoutGrid();
    showCutout();
+   // Sticky section jump tabs
+   const scrollArea=root.querySelector('.hv-studio-scroll');
+   root.querySelectorAll('[data-hv-jump]').forEach(b=>b.onclick=()=>{
+    const key=b.dataset.hvJump;
+    root.querySelectorAll('[data-hv-jump]').forEach(x=>x.setAttribute('aria-selected',String(x===b)));
+    const target=scrollArea?.querySelector('[data-hv-sec="'+key+'"]');
+    if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+    if(key==='cutout'&&cardEl.dataset.flipped!=='true')flipBtn.click();
+    if(key==='style'&&cardEl.dataset.flipped==='true')flipBtn.click();
+    window.RoamindTactile?.dialTick?.();
+   });
+   const swapBtn=root.querySelector('[data-hv-swap-moment]');
+   if(swapBtn)swapBtn.onclick=()=>{
+    openVisualMomentPicker('更换片刻素材',m=>{
+     openStudio({...card,momentId:m.id,title:m.title||card.title,place:m.place||card.place,date:m.date||card.date,message:m.body&&m.body!==m.title?m.body:card.message,mediaKind:m.type||'photo'},{existing,back,extraHtml,onExtraBind});
+    },{back:()=>openStudio(card,{existing,back,extraHtml,onExtraBind})});
+   };
    root.querySelectorAll('[data-hv-stock]').forEach(b=>b.onclick=()=>{
     card.stock=normalizeStock(b.dataset.hvStock);card.foil=card.stock;
     stage.dataset.stock=card.stock;
@@ -741,6 +821,21 @@ window.RoamindVault=(()=>{
     root.querySelectorAll('[data-hv-orient]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
     window.RoamindTactile?.dialTick?.();
    });
+   const titleInput=root.querySelector('[data-hv-title]'),placeInput=root.querySelector('[data-hv-place]');
+   const frontTitle=root.querySelector('[data-hv-front-title]'),frontSub=root.querySelector('[data-hv-front-sub]');
+   if(titleInput){
+    titleInput.onfocus=()=>{if(cardEl.dataset.flipped==='true')flipBtn.click()};
+    titleInput.oninput=()=>{card.title=titleInput.value.trim()||'未命名纸卡';if(frontTitle)frontTitle.textContent=card.title};
+   }
+   if(placeInput){
+    placeInput.onfocus=()=>{if(cardEl.dataset.flipped==='true')flipBtn.click()};
+    placeInput.oninput=()=>{
+     card.place=placeInput.value.trim();
+     if(frontSub)frontSub.textContent=[card.place,card.date].filter(Boolean).join(' · ');
+     if(!card.advisor&&footName)footName.textContent=card.place||'';
+    };
+   }
+   msgInput.onfocus=()=>{if(cardEl.dataset.flipped!=='true')flipBtn.click()};
    msgInput.oninput=()=>{card.message=msgInput.value;backMsg.textContent=card.message.trim()||'把沿途的风与光，印成一张手边纸卡寄给你。'};
    if(advisorInput)advisorInput.oninput=()=>{card.advisor=advisorInput.value.trim();if(footName)footName.textContent=card.advisor||card.place||''};
    if(optInBox&&suggestedRoute){
@@ -871,21 +966,22 @@ window.RoamindVault=(()=>{
    const all=list();
    const hasMoments=typeof store!=='undefined'&&Boolean(store.moments?.length);
    const shown=all.filter(c=>filter==='all'||(filter==='portrait'?c.orientation==='portrait':filter==='landscape'?c.orientation==='landscape':c.kind===filter));
-   host.innerHTML='<section class="hv-vault">'+
-    '<header class="hv-vault-head jr-shelf-head jr-library-head"><div class="jr-shelf-scene rm-atelier-hero"><div class="jr-shelf-title"><h1>珍藏</h1>'+(all.length?'<p>'+all.length+' 张纸卡</p>':hasMoments?'<p>将旅途光影印成实体纸卡</p>':'<p>先记录片刻，再制作纸卡。</p>')+'<button type="button" class="hv-vault-new" data-hv-pick-moment>'+(window.RoamindUI?.icon('plus',17)||'')+(hasMoments?'制作纸卡':'记录片刻')+'</button></div><img class="jr-shelf-art hv-envelope-art" src="'+esc(mediaArt['atelier-envelope'])+'" alt="" width="152" height="128" decoding="async"></div></header>'+
-    (all.length?'<div class="hv-filter-row" role="group" aria-label="筛选珍藏纸卡">'+
-     [['all','全部'],['portrait','竖版'],['landscape','横版'],['moment','片刻'],['book-page','手账页']].map(([k,l])=>'<button type="button" data-hv-filter="'+k+'" aria-pressed="'+(filter===k)+'">'+l+'</button>').join('')+
-    '</div>':'')+
-    (shown.length
-     ?'<div class="hv-grid">'+shown.map(c=>{
-       const st=stockMeta(c.stock||c.foil);
-       return '<button type="button" class="hv-tile hv-tile--'+esc(c.orientation||'portrait')+'" data-hv-open="'+esc(c.id)+'" data-stock="'+esc(st[0])+'">'+
-        '<span class="hv-tile-card"><span class="hv-tile-art" data-hv-thumb="'+esc(c.id)+'"></span><i class="hv-tile-paper" aria-hidden="true"></i><em class="hv-tile-tag">'+esc(c.kind==='tour-promo'?'路线推广':c.kind==='service-promo'?'行家名片':c.kind==='book-page'?'手账页':c.mediaKind==='video'||c.mediaKind==='live'?'影像':c.mediaKind==='audio'?'声音':'片刻')+'</em></span>'+
-        '<span class="hv-tile-info"><strong>'+esc(c.title)+'</strong><small>'+esc([c.place,st[1]].filter(Boolean).join(' · '))+'</small></span>'+
-       '</button>';
-      }).join('')+'</div>'
-     :all.length?'<div class="hv-empty"><h2>暂无这类纸卡</h2><button type="button" data-hv-filter="all">查看全部纸卡</button></div>':'')+
-    '</section>';
+     host.innerHTML='<section class="hv-vault">'+
+      '<header class="hv-vault-head jr-shelf-head jr-library-head"><div class="jr-shelf-scene rm-atelier-hero"><div class="jr-shelf-title"><h1>珍藏</h1>'+(all.length?'<p>'+all.length+' 张纸卡</p>':hasMoments?'<p>将旅途光影印成实体纸卡</p>':'<p>先记录片刻，再制作纸卡。</p>')+'<button type="button" class="hv-vault-new" data-hv-pick-moment>'+(window.RoamindUI?.icon('plus',17)||'')+(hasMoments?'制作纸卡':'记录片刻')+'</button></div><img class="jr-shelf-art hv-envelope-art" src="'+esc(mediaArt['atelier-envelope'])+'" alt="" width="152" height="128" decoding="async"></div></header>'+
+      (all.length?'<div class="hv-shelf-bar"><h2>纸卡陈列</h2><small>共 '+shown.length+' 张</small></div><div class="hv-filter-row" role="group" aria-label="筛选珍藏纸卡">'+
+       [['all','全部'],['portrait','竖版'],['landscape','横版'],['moment','片刻'],['book-page','手账页']].map(([k,l])=>'<button type="button" data-hv-filter="'+k+'" aria-pressed="'+(filter===k)+'">'+l+'</button>').join('')+
+      '</div>':'')+
+      (shown.length
+       ?'<div class="hv-grid">'+shown.map(c=>{
+         const st=stockMeta(c.stock||c.foil);
+         const orient=c.orientation==='landscape'?'landscape':'portrait';
+         return '<button type="button" class="hv-tile hv-tile--'+orient+'" data-hv-open="'+esc(c.id)+'" data-stock="'+esc(st[0])+'">'+
+          '<span class="hv-tile-mat"><em class="hv-tile-tag">'+esc(c.kind==='tour-promo'?'路线推广':c.kind==='service-promo'?'行家名片':c.kind==='book-page'?'手账页':c.mediaKind==='video'||c.mediaKind==='live'?'影像':c.mediaKind==='audio'?'声音':'片刻')+'</em><span class="hv-tile-card"><span class="hv-tile-art" data-hv-thumb="'+esc(c.id)+'"></span><i class="hv-tile-paper" aria-hidden="true"></i></span><span class="hv-tile-orient">'+(orient==='landscape'?'横版':'竖版')+'</span></span>'+
+          '<span class="hv-tile-info"><strong>'+esc(c.title)+'</strong><small>'+esc([c.place,st[1]].filter(Boolean).join(' · '))+'</small></span>'+
+         '</button>';
+        }).join('')+'</div>'
+       :all.length?'<div class="hv-empty"><h2>暂无这类纸卡</h2><button type="button" data-hv-filter="all">查看全部纸卡</button></div>':'')+
+      '</section>';
 
    host.querySelectorAll('[data-hv-thumb]').forEach(slot=>{
     const c=get(slot.dataset.hvThumb);if(!c)return;
@@ -902,13 +998,7 @@ window.RoamindVault=(()=>{
     if(c)openStudio(c,{existing:true});
    });
    host.querySelectorAll('[data-hv-pick-moment]').forEach(b=>b.onclick=()=>{
-    const moments=(typeof store!=='undefined'&&Array.isArray(store.moments)?store.moments:[]).slice(0,20);
-    if(!moments.length){record();return}
-    openSheet('选择片刻','<div class="hv-picker-list">'+moments.map(m=>'<button type="button" data-hv-m="'+esc(m.id)+'"><b>'+esc(m.title||'未命名片刻')+'</b><small>'+esc([m.date,m.place].filter(Boolean).join(' · '))+'</small></button>').join('')+'</div>',sh=>{
-     sh.querySelectorAll('[data-hv-m]').forEach(btn=>btn.onclick=()=>{
-      const m=findMoment(btn.dataset.hvM);if(m)openForMoment(m);
-     });
-    });
+    openVisualMomentPicker('选择片刻制作纸卡',m=>openForMoment(m));
    });
   }
   const onChange=()=>{if(host.isConnected)render();else window.removeEventListener('roamind:vault-changed',onChange)};

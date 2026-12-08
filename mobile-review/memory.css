@@ -12,8 +12,8 @@
  min-height:36px;padding:0 13px;border:1px solid rgba(242,197,159,.45);box-shadow:0 2px 8px rgba(4,12,8,.34);border-radius:999px;color:var(--rc-action-ink,#1a3126);background:var(--rc-action,#f2c59f);
  font:600 12px/1.2 var(--sans,system-ui,sans-serif);letter-spacing:.02em;text-shadow:none
 }
-.rm-timeline{position:relative;padding:0 0 2px 10px}.rm-timeline:before{content:"";position:absolute;left:0;top:18px;bottom:14px;width:1px;background:linear-gradient(rgba(201,166,115,.22),rgba(201,166,115,.44) 45%,rgba(201,166,115,.1))}
-.rm-entry{position:relative;padding:0 0 16px}.rm-entry:before{content:"";position:absolute;left:-12px;top:17px;width:5px;height:5px;border-radius:50%;background:var(--rc-action,#f2c59f);box-shadow:0 0 6px rgba(242,197,159,.35)}
+.rm-timeline{position:relative;padding:4px 0 6px 12px}.rm-timeline:before{content:"";position:absolute;left:0;top:18px;bottom:14px;width:1px;background:linear-gradient(rgba(201,166,115,.22),rgba(201,166,115,.44) 45%,rgba(201,166,115,.1))}
+.rm-entry{position:relative;padding:0 0 22px}.rm-entry:before{content:"";position:absolute;left:-14px;top:17px;width:5px;height:5px;border-radius:50%;background:var(--rc-action,#f2c59f);box-shadow:0 0 6px rgba(242,197,159,.35)}
 .rm-time{display:block;width:100%;text-align:left;color:var(--rc-muted,#c3cfc4);font:12px/1.45 var(--serif);letter-spacing:.025em;padding:6px 1px 7px;min-height:44px;overflow-wrap:anywhere}
 .rm-frame{position:relative;display:block;padding:1px;border-radius:13px;background:linear-gradient(145deg,rgba(242,197,159,.36),rgba(130,152,140,.2) 50%,rgba(201,166,115,.22));box-shadow:0 10px 22px -12px rgba(2,9,7,.78)}
 .rm-filmface{position:relative;aspect-ratio:2.08;min-height:0;overflow:hidden;border-radius:12px;background:#13241d;isolation:isolate}
@@ -92,7 +92,7 @@
 #liteApp[data-view=memory-latest] #ltRail [data-rm-day]{gap:1px;height:47px;margin:0 auto 3px;font:14px Georgia,var(--serif);font-variant-numeric:tabular-nums}
 #ltRail [data-rm-day] small{font:9px/1.2 var(--serif);opacity:.85}
 #ltRail [data-rm-day] b{font:500 18px/1.1 Georgia,var(--serif)}
-.rm-feed .rm-feed-tools{margin:2px 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:6px;border-bottom:1px solid rgba(201,166,115,.14)}
+.rm-feed .rm-feed-tools{margin:0 0 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:2px 0 11px;border-bottom:1px solid rgba(201,166,115,.16)}
 .rm-feed-tools h1{position:relative;margin:0;min-width:0;padding:0;font:500 12.5px/1.4 var(--sans,system-ui,sans-serif);letter-spacing:.03em;color:var(--rc-muted,#c3cfc4)}
 .rm-feed-tools h1:after{display:none}
 .rm-book-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
@@ -137,7 +137,7 @@
 @media(max-width:345px){.rm-saved-notice{padding:10px}.rm-saved-actions{gap:5px}.rm-saved-actions button{padding-inline:6px;font-size:11px}}
 
 /* Craft 5.0 — 片刻时间轴卡片直达 3D 火漆纸卡 + 统一 Hero 卡与极简时间筛选 */
-.rm-moments-hero{margin:4px 0 10px}
+#liteApp .rm-feed .rm-moments-hero.jr-library-head{margin:6px 0 14px;padding:0}
 .rm-moments-hero .jr-shelf-scene{min-height:136px}
 .rm-moments-hero h1.rm-feed-count{margin:0;color:#fbefdb;font:600 clamp(21px,5.9vw,29px)/1.19 var(--serif);letter-spacing:.025em}
 .rm-moments-hero p{margin:5px 0 9px;color:#d9e2d2;font:13px/1.45 var(--sans,system-ui,sans-serif)}
@@ -147,6 +147,6 @@
 .rm-date-presets{display:flex;flex-wrap:wrap;gap:7px}
 .rm-date-presets button{min-height:36px;padding:5px 12px;border-radius:999px;border:1px solid var(--rm-line);background:var(--rm-surface);color:var(--rm-ink);font:500 12.5px/1.2 var(--sans,system-ui,sans-serif)}
 .rm-date-presets button[aria-pressed=true]{background:var(--rc-action,#f2c59f);color:var(--rc-action-ink,#1a3126);border-color:transparent;font-weight:700}
-.rm-entry-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.rm-entry-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
 .rm-entry-bar .rm-time{min-width:0;margin:0}
 #liteApp .rm-quick-3d{flex:none}

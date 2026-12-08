@@ -126,36 +126,33 @@ window.FieldPaint=(()=>{
     }
     c.stroke();c.restore();
   }
-  function cuteDotSticker(c,x,y,color='rgba(244,185,168,0.76)',r=7.2){
+  function cuteDotSticker(c,x,y,color='rgba(204,142,110,0.72)',r=6.8){
     c.save();c.translate(x,y);
-    c.shadowColor='rgba(70,56,42,0.16)';c.shadowBlur=2;c.shadowOffsetY=1;
+    c.shadowColor='rgba(54,42,30,0.18)';c.shadowBlur=2.4;c.shadowOffsetY=1.2;
     c.fillStyle=color;c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.fill();
     c.shadowColor='transparent';
-    c.strokeStyle='rgba(255,255,255,0.55)';c.lineWidth=.8;c.beginPath();c.arc(-r*.22,-r*.22,r*.45,Math.PI*1.1,Math.PI*1.7);c.stroke();
+    c.strokeStyle='rgba(246,238,220,0.65)';c.lineWidth=.8;c.beginPath();c.arc(0,0,r-1.3,0,Math.PI*2);c.stroke();
     c.restore();
   }
   function moodSticker(c,x,y,seed=0,angle=5){
     const moods=[
-      ['☀ 好心情','#fff0c4','#c27c38'],
-      ['〰 吹吹风','#e2f0e6','#3f7556'],
-      ['✿ 慢半拍','#fce5e2','#bf5e52'],
-      ['☁ 云很软','#e6eff7','#496e8c']
+      ['✦ 晴朗微风','#f4ebd6','#7a5128'],
+      ['〰 沿途散步','#e4ede3','#2e5540'],
+      ['✿ 慢半拍','#f3e4da','#914433'],
+      ['☁ 云很轻','#e6edf0','#335266']
     ];
     const [label,bg,fg]=moods[Math.abs(seed)%moods.length];
     rotate(c,x,y,angle,()=>{
       c.save();
-      font(c,9.5,hand,700);
-      const w=Math.max(54,c.measureText(label).width+16),h=21;
-      c.shadowColor='rgba(66,52,36,0.18)';c.shadowBlur=3.5;c.shadowOffsetY=1.8;
-      /* Die-cut white sticker rim */
-      c.fillStyle='#ffffff';
-      if(c.roundRect){c.beginPath();c.roundRect(-2,-2,w+4,h+4,12);c.fill();}else c.fillRect(-2,-2,w+4,h+4);
-      c.shadowColor='transparent';
+      font(c,9.2,serif,600);
+      const w=Math.max(58,c.measureText(label).width+16),h=21;
+      c.shadowColor='rgba(52,40,26,0.2)';c.shadowBlur=3.5;c.shadowOffsetY=1.8;
       c.fillStyle=bg;
-      if(c.roundRect){c.beginPath();c.roundRect(0,0,w,h,10);c.fill();}else c.fillRect(0,0,w,h);
-      c.strokeStyle=fg+'55';c.lineWidth=.8;c.setLineDash([2,2]);
-      if(c.roundRect){c.beginPath();c.roundRect(2,2,w-4,h-4,8);c.stroke();}c.setLineDash([]);
-      c.fillStyle=fg;c.textAlign='center';c.fillText(label,w/2,14.2);
+      if(c.roundRect){c.beginPath();c.roundRect(0,0,w,h,4);c.fill();}else c.fillRect(0,0,w,h);
+      c.shadowColor='transparent';
+      c.strokeStyle=fg+'66';c.lineWidth=.85;
+      if(c.roundRect){c.beginPath();c.roundRect(2,2,w-4,h-4,2.5);c.stroke();}
+      c.fillStyle=fg;c.textAlign='center';c.fillText(label,w/2,14);
       c.restore();
     });
   }
@@ -163,36 +160,29 @@ window.FieldPaint=(()=>{
     const text=String(place||'');
     const isSnow=/雪|山|蓝月|玉龙|玉湖|丽江/.test(text);
     const isTown=/沙溪|古镇|喜洲|桥|巷/.test(text);
-    const bg=isSnow?'#e8f1f8':isTown?'#fdebe2':'#e4f2eb';
-    const fg=isSnow?'#3d6484':isTown?'#b45946':'#356c58';
+    const bg=isSnow?'#e8eef0':isTown?'#f2e6d6':'#e6ede3';
+    const fg=isSnow?'#2f4f66':isTown?'#954834':'#2b5442';
     rotate(c,x,y,angle,()=>{
       c.save();
-      c.shadowColor='rgba(64,52,38,0.22)';c.shadowBlur=4.5;c.shadowOffsetY=2;
-      /* Cute die-cut round vinyl sticker with white border */
-      c.fillStyle='#ffffff';c.beginPath();c.arc(0,0,26.5,0,Math.PI*2);c.fill();
+      c.shadowColor='rgba(50,38,24,0.22)';c.shadowBlur=4.5;c.shadowOffsetY=2;
+      c.fillStyle='#f6efe0';c.beginPath();c.arc(0,0,26,0,Math.PI*2);c.fill();
       c.shadowColor='transparent';
-      c.fillStyle=bg;c.beginPath();c.arc(0,0,23.5,0,Math.PI*2);c.fill();
-      c.strokeStyle=fg+'66';c.lineWidth=.9;c.setLineDash([2.2,2.2]);c.beginPath();c.arc(0,0,21,0,Math.PI*2);c.stroke();c.setLineDash([]);
+      c.strokeStyle='#b89f78';c.lineWidth=.85;c.stroke();
+      c.fillStyle=bg;c.beginPath();c.arc(0,0,22.5,0,Math.PI*2);c.fill();
+      c.strokeStyle=fg+'66';c.lineWidth=.75;c.setLineDash([2,2]);c.beginPath();c.arc(0,0,19.8,0,Math.PI*2);c.stroke();c.setLineDash([]);
       if(isSnow){
-        /* Smiling snow peak with rosy cheeks */
-        c.fillStyle='#89adc9';path(c,[[-13,7],[-1,-12],[13,7]],true);c.fill();
-        c.fillStyle='#ffffff';path(c,[[-5.5,-5],[-1,-12],[4,-5],[1.5,-3],[-1,-5],[-3.5,-3]],true);c.fill();
-        c.fillStyle='#f4a29b';c.beginPath();c.arc(-4.5,2,1.4,0,Math.PI*2);c.arc(4.5,2,1.4,0,Math.PI*2);c.fill();
-        c.fillStyle='#2f485e';c.beginPath();c.arc(-2.4,0,.85,0,Math.PI*2);c.arc(2.4,0,.85,0,Math.PI*2);c.fill();
-        c.strokeStyle='#2f485e';c.lineWidth=.85;c.beginPath();c.arc(0,1.4,1.9,.2,Math.PI-.2);c.stroke();
+        c.fillStyle='#6c8ca1';path(c,[[-14,8],[-3,-11],[6,8]],true);c.fill();
+        c.fillStyle='#46677d';path(c,[[-2,8],[7,-7],[15,8]],true);c.fill();
+        c.fillStyle='#f8f4ea';path(c,[[-6.5,-4.5],[-3,-11],[0.8,-4.5],[-1.5,-3],[-3,-4.5],[-4.8,-3]],true);c.fill();
       }else if(isTown){
-        /* Cozy lantern & little stone arch bridge */
         c.strokeStyle=fg;c.lineWidth=1.4;c.beginPath();c.arc(0,8,10,Math.PI,0,false);c.stroke();
-        line(c,-13,8,13,8,fg,1.3);
-        c.fillStyle='#f49974';c.beginPath();c.ellipse(0,-6.5,6,5,0,0,Math.PI*2);c.fill();
-        c.strokeStyle=fg;c.lineWidth=.85;c.stroke();
-        line(c,0,-13.5,0,-11.5,fg,1.1);line(c,0,-1.5,0,1.5,'#e5a255',1.1);
+        line(c,-13,8,13,8,fg,1.25);
+        c.fillStyle='#c4694a';c.beginPath();c.moveTo(-9,-5);c.quadraticCurveTo(0,-12,9,-5);c.lineTo(7,-2);c.lineTo(-7,-2);c.closePath();c.fill();
+        line(c,-10,11,10,11,'#6c8d9c',1);
       }else{
-        /* Cute little sailboat on soft mint waves */
-        c.fillStyle='#f7d996';path(c,[[-1,4],[-1,-10],[9,3]],true);c.fill();
-        c.strokeStyle=fg;c.lineWidth=1.05;c.stroke();
-        c.fillStyle='#e58e76';path(c,[[-9,4],[10,4],[6.5,8.5],[-6,8.5]],true);c.fill();
-        c.strokeStyle='#63a39b';c.lineWidth=1.1;c.beginPath();c.moveTo(-12,10.5);c.quadraticCurveTo(-6,8.5,0,10.5);c.quadraticCurveTo(6,12.5,12,10.5);c.stroke();
+        c.fillStyle='#e5c17d';path(c,[[-1,4],[-1,-11],[10,3]],true);c.fill();
+        c.fillStyle='#b85c44';path(c,[[-10,4],[11,4],[7,8.5],[-6.5,8.5]],true);c.fill();
+        c.strokeStyle='#5a808d';c.lineWidth=1.05;c.beginPath();c.moveTo(-12,10.5);c.quadraticCurveTo(-6,8.5,0,10.5);c.quadraticCurveTo(6,12.5,12,10.5);c.stroke();
       }
       c.fillStyle=fg;c.textAlign='center';font(c,6.8,hand,700);
       c.fillText((text||'游心打卡').slice(0,4),0,17.2);
@@ -498,9 +488,42 @@ window.FieldPaint=(()=>{
     c.fillText(String(index+1).padStart(2,'0'),W/2,465);
     c.restore();
   }
+  const paperSceneGroups=[
+    ['all','全部'],['mountain','山川'],['water','海湖'],['season','四季'],
+    ['village','村落'],['wild','旷野'],['road','行路']
+  ];
   const paperScenes={
-    plain:{label:'素棉纸',art:'paper-cotton'},hills:{label:'山野纸景',art:'paper-hills'},
-    coast:{label:'海岸纸景',art:'paper-coast'},lane:{label:'街角纸景',art:'paper-lane'}
+    plain:{label:'素棉纸',art:'paper-cotton',group:'all'},
+    hills:{label:'晨光山野',art:'paper-hills',group:'mountain'},
+    snowpeak:{label:'晴雪群峰',art:'paper-scene-snowpeak',group:'mountain'},
+    cloudsea:{label:'云海松崖',art:'paper-scene-cloudsea',group:'mountain'},
+    bamboo:{label:'翠竹深谷',art:'paper-scene-bamboo',group:'mountain'},
+    canyon:{label:'飞瀑幽峡',art:'paper-scene-canyon',group:'mountain'},
+    terrace:{label:'梯田叠翠',art:'paper-scene-terrace',group:'mountain'},
+    coast:{label:'白墙海湾',art:'paper-coast',group:'water'},
+    'sunrise-sea':{label:'拂晓海平',art:'paper-scene-sunrise-sea',group:'water'},
+    lighthouse:{label:'礁岸灯塔',art:'paper-scene-lighthouse',group:'water'},
+    lake:{label:'镜湖松影',art:'paper-scene-lake',group:'water'},
+    pier:{label:'暮色木栈',art:'paper-scene-pier',group:'water'},
+    island:{label:'椰影浅湾',art:'paper-scene-island',group:'water'},
+    sakura:{label:'落樱缓坡',art:'paper-scene-sakura',group:'season'},
+    maple:{label:'枫林秋径',art:'paper-scene-maple',group:'season'},
+    wheat:{label:'风吹麦浪',art:'paper-scene-wheat',group:'season'},
+    meadow:{label:'花海草原',art:'paper-scene-meadow',group:'season'},
+    lotus:{label:'荷风清塘',art:'paper-scene-lotus',group:'season'},
+    'pine-snow':{label:'雪落杉林',art:'paper-scene-pine-snow',group:'season'},
+    lane:{label:'花影石巷',art:'paper-lane',group:'village'},
+    bridge:{label:'小桥流水',art:'paper-scene-bridge',group:'village'},
+    courtyard:{label:'青瓦小院',art:'paper-scene-courtyard',group:'village'},
+    windmill:{label:'风车绿丘',art:'paper-scene-windmill',group:'village'},
+    cabin:{label:'林间木屋',art:'paper-scene-cabin',group:'village'},
+    desert:{label:'大漠沙丘',art:'paper-scene-desert',group:'wild'},
+    oasis:{label:'绿洲驼影',art:'paper-scene-oasis',group:'wild'},
+    fjord:{label:'峡湾峭壁',art:'paper-scene-fjord',group:'wild'},
+    hotspring:{label:'汤泉竹雾',art:'paper-scene-hotspring',group:'wild'},
+    'coastal-road':{label:'环海公路',art:'paper-scene-coastal-road',group:'road'},
+    train:{label:'山间铁道',art:'paper-scene-train',group:'road'},
+    'starry-camp':{label:'星空营地',art:'paper-scene-starry-camp',group:'road'}
   };
   const sampleScenes={'dianxi-page-1':'hills','dianxi-page-2':'lane','snow-page-1':'hills','shaxi-page-1':'lane'};
   function paperScene(book,page){
@@ -632,5 +655,5 @@ window.FieldPaint=(()=>{
     if(v.page)reliefLeaf(c,v);else if(v.coverSnapshot)personalCover(c,v);else coverFace(c,v);
     c.restore();
   }
-  return {paint,paperScenes,paperScene,paperTone,photoMounts,photoMountStyle,photoMount,cotton,mountedPaper,landscape,reliefLeaf,bindingEdge,brassClip,postageStamp,waxSeal,washi,tornKraft,watercolorWash,pressedLeaf,filmSprocketBar,cityMonumentStamp,cuteSun,cuteCloud,cuteSparkles,wavyUnderline,cuteDotSticker,moodSticker,cutePlaceSticker};
+  return {paint,paperScenes,paperSceneGroups,paperScene,paperTone,photoMounts,photoMountStyle,photoMount,cotton,mountedPaper,landscape,reliefLeaf,bindingEdge,brassClip,postageStamp,waxSeal,washi,tornKraft,watercolorWash,pressedLeaf,filmSprocketBar,cityMonumentStamp,cuteSun,cuteCloud,cuteSparkles,wavyUnderline,cuteDotSticker,moodSticker,cutePlaceSticker};
 })();

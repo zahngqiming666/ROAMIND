@@ -23,7 +23,7 @@
 .wxf-shell .wxf-pager{padding-block-start:4px}
 .wxf-shell .wxf-credit{justify-content:center}
 
-#ltDialog .jr-studio-editor .jr-toolbox{padding:0;margin:8px 0 12px;background:var(--rc-surface,#182e26);border:0;border-bottom:1px solid var(--journal-rule)}
+#ltDialog .jr-studio-editor .jr-toolbox{padding:0;margin:0;background:var(--rc-surface,#182e26);border:0;border-bottom:1px solid var(--journal-rule)}
 #ltDialog .jr-toolbox .jr-tooltabs,#ltDialog .jr-toolbox .jr-extra-tools{display:grid;grid-template-columns:repeat(5,minmax(48px,1fr));gap:0;padding:0;margin:0;min-width:0}
 #ltDialog .jr-toolbox .jr-extra-tools{grid-template-columns:repeat(4,minmax(48px,1fr));border-top:1px solid var(--journal-rule)}
 #ltDialog .jr-toolbox .jr-extra-tools[hidden]{display:none}
@@ -66,14 +66,14 @@
 
 .hv-vault .hv-vault-head{border-bottom:0;padding-block-end:0}
 .hv-vault .hv-filter-row{padding-block:0}
-.hv-studio{gap:20px}
-.hv-studio .hv-controls-row{gap:16px}
+.hv-studio{gap:0}
+.hv-studio .hv-controls-row{gap:14px}
 .hv-studio :is(.hv-field-title,.hv-note-field>span){
-  display:block;margin:0 0 6px;font:var(--md-sys-type-title-medium,500 16px/24px system-ui);
+  display:block;margin:0 0 6px;font:var(--md-sys-type-title-medium,500 15px/22px system-ui);
 }
-.hv-studio .hv-preview-footer{min-height:48px;align-items:center}
+.hv-studio .hv-preview-footer{min-height:42px;align-items:center}
 .hv-studio :is(.hv-tip,.hv-optin-toggle small){color:var(--journal-muted);line-height:1.45}
-.hv-studio .hv-primary-actions{padding-block-start:12px;border-block-start:1px solid var(--journal-rule)}
+.hv-studio .hv-studio-foot .hv-primary-actions{padding-block-start:0;border-block-start:0}
 .hv-studio .hv-status:empty{min-height:0;margin:0}
 .hv-picker-list [data-hv-m],.hv-studio .hv-optin-toggle{min-height:48px}
 .hv-studio .hv-optin-toggle{align-items:center;border-width:1px 0 0;border-radius:0;background:none;padding:10px 0}
@@ -95,7 +95,7 @@
     max-width:calc(100vw - 24px);
     inset-inline:0;margin-inline:auto;
   }
-  #ltDialog .jr-editor-main{grid-template-columns:minmax(0,1fr) minmax(248px,1.05fr);gap:8px 16px}
+  #ltDialog .jr-editor-main{grid-template-columns:minmax(0,1fr) minmax(248px,1.05fr);grid-template-rows:auto minmax(0,1fr) auto auto;gap:0 14px}
   #ltDialog .jr-studio-editor .jr-workfoot{grid-column:1/-1}
   #liteApp .rr-room[data-mode=spread] .rr-reading-modes{padding-inline:0}
 }

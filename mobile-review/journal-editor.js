@@ -131,7 +131,7 @@ var JournalEditor=(()=>{
   let host,canvas,stage,settings,status,saveButton,canvasTools,frame=0,focusFrame=0,closed=false,busy=false,saved=false,zoom=1,pendingExit=null,exitGranted=false,full=null,gesture=null,activeGuides={x:null,y:null},lastSnapKey='';
   let draftKey=o.draftKey||'roamind.page-edit.v1.'+book.id+'/'+(fresh?'new/'+(page.momentId||'blank'):page.id);
   const places=book.destinations||[];
-  let genKind='ticket',kit='paper-keepsakes',layerOptions='';
+  let genKind='ticket',kit='paper-keepsakes',layerOptions='',styleTab='layouts',sceneGroup='all';
   const genState={
    ticket:{type:'ticket',from:places[0]||page.place||'大理',to:places[1]||'丽江',meta:page.date?.slice(0,10)||'G218 · 06车'},
    stamp:{type:'badge',label:page.place||places[0]||'苍山洱海',sub:page.date?.slice(5,10)||'ROAMIND',preset:'you'},
@@ -289,16 +289,31 @@ var JournalEditor=(()=>{
      settings.querySelector('[data-jr-audio-track]').value=page.audioMomentId===null?'none':page.audioMomentId||'inherit';
     }   }
    else if(tool==='layout'){
-    const entries=Object.entries(JournalDesign.layouts);
-    const cuteLayouts=entries.filter(([,s])=>s.group==='cute');
-    const travelLayouts=entries.filter(([,s])=>s.group!=='cute');
-    const tile=([key,s])=>'<button type="button" data-jr-layout="'+key+'" aria-pressed="'+(page.layout===key)+'"><canvas width="96" height="120" data-jr-choice-proof="'+key+'" aria-hidden="true"></canvas><span>'+s.name+'</span></button>';
-    settings.innerHTML='<p class="jr-group-label">照片拼贴</p><div class="jr-choices jr-layout-choices" role="group" aria-label="照片拼贴版式">'+cuteLayouts.map(tile).join('')+'</div><p class="jr-group-label">图文排版</p><div class="jr-choices jr-layout-choices" role="group" aria-label="图文版式">'+travelLayouts.map(tile).join('')+'</div>';
-    const scene=FieldPaint.paperScene(book,page);
-    const sceneOptions=Object.entries(FieldPaint.paperScenes);
-    settings.insertAdjacentHTML('afterbegin','<p class="jr-group-label">本页纸景</p><div class="jr-paper-scenes" role="group" aria-label="本页纸景">'+sceneOptions.map(([key,item])=>'<button type="button" data-jr-paper-scene="'+key+'" aria-pressed="'+(scene===key)+'"><img src="'+esc(mediaArt[item.art])+'" alt=""><span>'+item.label+'</span></button>').join('')+'</div>');
-    const mount=FieldPaint.photoMountStyle(page);
-    settings.insertAdjacentHTML('afterbegin','<p class="jr-group-label">相片装裱</p><div class="jr-photo-mounts" role="group" aria-label="本页相片装裱">'+Object.entries(FieldPaint.photoMounts).map(([key,name])=>'<button type="button" data-jr-photo-mount="'+key+'" aria-pressed="'+(key===mount)+'">'+name+'</button>').join('')+'</div>');
+    const subTabs='<div class="jr-style-subtabs" role="tablist" aria-label="风格分类">'+
+     [['layouts','版式'],['scenes','纸景 · 30'],['color','纸色胶带'],['mount','装裱']].map(([k,l])=>'<button type="button" role="tab" data-jr-style-tab="'+k+'" aria-selected="'+(styleTab===k)+'">'+l+'</button>').join('')+
+     '</div>';
+    let body='';
+    if(styleTab==='scenes'){
+     const scene=FieldPaint.paperScene(book,page);
+     const groups=FieldPaint.paperSceneGroups||[['all','全部']];
+     const cats='<div class="jr-scene-cats" role="group" aria-label="纸景分类">'+groups.map(([gk,gl])=>'<button type="button" data-jr-scene-group="'+gk+'" aria-pressed="'+(sceneGroup===gk)+'">'+gl+'</button>').join('')+'</div>';
+     const sceneOptions=Object.entries(FieldPaint.paperScenes).filter(([k,item])=>sceneGroup==='all'||k==='plain'||item.group===sceneGroup);
+     body=cats+'<div class="jr-paper-scenes" role="group" aria-label="本页纸景">'+sceneOptions.map(([key,item])=>'<button type="button" data-jr-paper-scene="'+key+'" aria-pressed="'+(scene===key)+'"><span class="jr-scene-thumb"><img src="'+esc(mediaArt[item.art]||'')+'" alt="" loading="lazy" decoding="async"></span><span>'+item.label+'</span></button>').join('')+'</div>';
+    }else if(styleTab==='color'){
+     const activeTape=page.tape||JournalDesign.layouts[page.layout]?.tape||'cream';
+     body='<p class="jr-group-label">纸面底色</p><div class="jr-theme-choices" role="group" aria-label="九种页面颜色">'+Object.entries(JournalDesign.pageThemes).map(([key,t])=>'<button type="button" data-jr-theme="'+key+'" aria-pressed="'+(page.colorTheme===key)+'"><i style="background:'+t.paper+';color:'+t.ink+';border-color:'+t.accent+'">字</i><span>'+t.name+'</span></button>').join('')+'</div>'+
+      '<p class="jr-group-label">胶带花色</p><div class="jr-tape-row" role="group" aria-label="胶带花色">'+Object.entries(JournalDesign.tapes||{}).map(([key,tp])=>'<button type="button" data-jr-tape="'+key+'" aria-pressed="'+(activeTape===key)+'"><i style="background:'+tp.swatch+';border-color:'+tp.accent+'"></i><span>'+tp.name+'</span></button>').join('')+'</div>';
+    }else if(styleTab==='mount'){
+     const mount=FieldPaint.photoMountStyle(page);
+     body='<p class="jr-group-label">相片装裱方式</p><div class="jr-photo-mounts" role="group" aria-label="本页相片装裱">'+Object.entries(FieldPaint.photoMounts).map(([key,name])=>'<button type="button" data-jr-photo-mount="'+key+'" aria-pressed="'+(key===mount)+'">'+name+'</button>').join('')+'</div><p class="jr-hint">切换装裱或纸景时，上方画布会立即同步预览。</p>';
+    }else{
+     const entries=Object.entries(JournalDesign.layouts);
+     const cuteLayouts=entries.filter(([,s])=>s.group==='cute');
+     const travelLayouts=entries.filter(([,s])=>s.group!=='cute');
+     const tile=([key,s])=>'<button type="button" data-jr-layout="'+key+'" aria-pressed="'+(page.layout===key)+'"><canvas width="96" height="120" data-jr-choice-proof="'+key+'" aria-hidden="true"></canvas><span>'+s.name+'</span></button>';
+     body='<p class="jr-group-label">照片拼贴</p><div class="jr-choices jr-layout-choices" role="group" aria-label="照片拼贴版式">'+cuteLayouts.map(tile).join('')+'</div><p class="jr-group-label">图文排版</p><div class="jr-choices jr-layout-choices" role="group" aria-label="图文版式">'+travelLayouts.map(tile).join('')+'</div>';
+    }
+    settings.innerHTML=subTabs+body;
    }
    else if(tool==='theme'){
     const activeTape=page.tape||JournalDesign.layouts[page.layout]?.tape||'cream';
@@ -468,7 +483,7 @@ var JournalEditor=(()=>{
    cancelAnimationFrame(focusFrame);focusFrame=requestAnimationFrame(()=>{
     focusFrame=0;const field=document.activeElement,view=window.visualViewport;
     if(closed||full||pendingExit||!host?.isConnected||!settings?.contains(field)||!field.matches('input:not([type=file]):not([type=range]),textarea')||view&&Math.abs(view.scale-1)>.02)return;
-    const scroller=host.closest('#ltSheetBody');if(!scroller)return;
+    const scroller=host.querySelector('.jr-inspector-scroll')||host.closest('#ltSheetBody');if(!scroller)return;
     const bounds=scroller.getBoundingClientRect(),footer=host.querySelector('.jr-workfoot').getBoundingClientRect(),rect=field.getBoundingClientRect();
     const top=Math.max(bounds.top+8,view?.offsetTop||0),bottom=Math.min(bounds.bottom-8,footer.top-8,(view?.offsetTop||0)+(view?.height||innerHeight));
     if(bottom<=top)return;
@@ -481,7 +496,7 @@ var JournalEditor=(()=>{
   const resize=new ResizeObserver(()=>sizePage());
   current={leave,get active(){return !closed&&!exitGranted&&!!host?.isConnected}};
   const meta=cover?'<label class="jr-binding-choice">封面款式<select data-jr-cover-theme>'+Object.entries(o.coverThemes).map(([key,t])=>'<option value="'+key+'">'+esc(t.name)+'</option>').join('')+'</select></label>':'<span>第 '+(index+1)+' 页</span>';
-  o.show(cover?'装饰封面':fresh?'新书页预览':'编辑本页','<div class="jr-editor-main"><div class="jr-workmeta"><b>'+esc(book.title||'我的旅行')+'</b>'+meta+action('preview','全屏预览')+'</div><div class="jr-page-zoom"><button type="button" data-jr="zoomOut" aria-label="缩小页面">−</button><input type="range" min="50" max="250" step="10" value="100" data-jr-zoom aria-label="页面缩放"><output data-jr-zoom-label>100%</output>'+action('fit','适合页面')+'<button type="button" data-jr="zoomIn" aria-label="放大页面">＋</button></div><div class="jr-workproof jr-studio-stage" tabindex="0" aria-label="手账编辑画布，可拖动素材，双指缩放"><div class="jr-canvas-space"><span class="jr-studio-binding"><canvas class="jr-leaf" role="img" aria-label="可编辑的'+surface+'预览"></canvas></span></div></div><label class="jr-layer-picker">选择图层<select data-jr-layer-target aria-label="选择叠放图层"></select></label><div class="jr-transform" data-jr-transform hidden><b data-jr-selected></b><label>大小<input type="range" min="20" max="300" step="5" value="100" data-jr-scale><output data-jr-scale-label>100%</output></label><label>旋转<input type="range" min="-180" max="180" step="1" value="0" data-jr-rotation><output data-jr-rotation-label>0°</output></label><div class="jr-layer-bar" data-jr-layers role="group" aria-label="元素层级"><button type="button" data-jr-layer="top">置顶</button><button type="button" data-jr-layer="up">前移一层</button><button type="button" data-jr-layer="down">后移一层</button><button type="button" data-jr-layer="bottom">置底</button></div>'+action('removeSelected','取下选中素材')+'</div>'+(cover?'':toolPicker())+'<div class="jr-worksettings"></div><div class="jr-workfoot"><div class="jr-history-btns">'+action('revert','撤回')+action('redo','重做')+'</div><small class="ui-status" data-jr-draft role="status" data-tone="neutral"></small>'+action('savepage',fresh?'加入手账':'保存本页','jr-inkbutton')+'</div><div class="jr-saved-links" data-jr-saved hidden>'+action('viewSaved',cover?'返回手账资料':'查看书页')+(o.fromFeed?action('undoAdded','撤销入册'):'')+'</div></div>',h=>{
+  o.show(cover?'装饰封面':fresh?'新书页预览':'编辑本页','<div class="jr-editor-main"><div class="jr-studio-top"><div class="jr-workmeta"><b>'+esc(book.title||'我的旅行')+'</b>'+meta+action('preview','全屏预览')+'</div><div class="jr-page-zoom"><button type="button" data-jr="zoomOut" aria-label="缩小页面">−</button><input type="range" min="50" max="250" step="10" value="100" data-jr-zoom aria-label="页面缩放"><output data-jr-zoom-label>100%</output>'+action('fit','适合页面')+'<button type="button" data-jr="zoomIn" aria-label="放大页面">＋</button></div><div class="jr-workproof jr-studio-stage" tabindex="0" aria-label="手账编辑画布，可拖动素材，双指缩放"><div class="jr-canvas-space"><span class="jr-studio-binding"><canvas class="jr-leaf" role="img" aria-label="可编辑的'+surface+'预览"></canvas></span></div></div></div>'+(cover?'':toolPicker())+'<div class="jr-inspector-scroll"><label class="jr-layer-picker">选择图层<select data-jr-layer-target aria-label="选择叠放图层"></select></label><div class="jr-transform" data-jr-transform hidden><b data-jr-selected></b><label>大小<input type="range" min="20" max="300" step="5" value="100" data-jr-scale><output data-jr-scale-label>100%</output></label><label>旋转<input type="range" min="-180" max="180" step="1" value="0" data-jr-rotation><output data-jr-rotation-label>0°</output></label><div class="jr-layer-bar" data-jr-layers role="group" aria-label="元素层级"><button type="button" data-jr-layer="top">置顶</button><button type="button" data-jr-layer="up">前移一层</button><button type="button" data-jr-layer="down">后移一层</button><button type="button" data-jr-layer="bottom">置底</button></div>'+action('removeSelected','取下选中素材')+'</div><div class="jr-worksettings"></div></div><div class="jr-workfoot"><div class="jr-history-btns">'+action('revert','撤回')+action('redo','重做')+'</div><small class="ui-status" data-jr-draft role="status" data-tone="neutral"></small>'+action('savepage',fresh?'加入手账':'保存本页','jr-inkbutton')+'</div><div class="jr-saved-links" data-jr-saved hidden>'+action('viewSaved',cover?'返回手账资料':'查看书页')+(o.fromFeed?action('undoAdded','撤销入册'):'')+'</div></div>',h=>{
    host=h;host.classList.add('jr-studio-editor');canvas=h.querySelector('.jr-workproof canvas');stage=h.querySelector('.jr-studio-stage');settings=h.querySelector('.jr-worksettings');status=h.querySelector('[data-jr-draft]');saveButton=h.querySelector('[data-jr=savepage]');
    canvasTools=document.createElement('div');canvasTools.className='jr-canvas-tools';canvasTools.innerHTML='<span hidden role="status"></span><button type="button" data-jr="copyPaper" hidden>复制</button><button type="button" data-jr="liftPaper" hidden>取下纸贴</button>';stage.querySelector('.jr-canvas-space').append(canvasTools);
    renderSettings();draw();sync();if(changed())stash();
@@ -518,7 +533,9 @@ var JournalEditor=(()=>{
    h.onclick=async e=>{
     const b=e.target.closest('button');if(!b||b.closest('.jr-exit-confirm,.jr-full-preview')||busy)return;const a=b.dataset.jr;
     if(a==='moreTools'){setExtraTools(b.getAttribute('aria-expanded')!=='true');return}
-    if(b.dataset.jrTool){tool=b.dataset.jrTool;armed='';renderSettings();return}
+    if(b.dataset.jrTool){tool=b.dataset.jrTool;armed='';renderSettings();host.querySelector('.jr-inspector-scroll')?.scrollTo(0,0);return}
+    if(b.dataset.jrStyleTab){styleTab=b.dataset.jrStyleTab;window.RoamindTactile?.dialTick?.();renderSettings();host.querySelector('.jr-inspector-scroll')?.scrollTo(0,0);return}
+    if(b.dataset.jrSceneGroup){sceneGroup=b.dataset.jrSceneGroup;window.RoamindTactile?.dialTick?.();renderSettings();return}
     if(b.dataset.jrKit){kit=b.dataset.jrKit;armed='';renderSettings();settings.querySelector('[data-jr-kit="'+kit+'"]').focus({preventScroll:true});return}
     if(b.dataset.jrLayout){snapshot();page=JournalDesign.applyLayout(page,b.dataset.jrLayout,places);selected='';window.RoamindTactile?.dialTick?.();renderSettings();await draw();stash();return}
     if(b.dataset.jrPaperScene){

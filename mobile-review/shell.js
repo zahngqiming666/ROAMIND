@@ -218,6 +218,71 @@ function bindHorizontalBands(){
  bar.addEventListener('click',e=>{if(clock()<swallowedUntil){e.preventDefault();e.stopImmediatePropagation()}},true);
 }
 bindHorizontalBands();
+function bindGlobalSwipe(){
+ let start=null,swallowClickUntil=0;
+ const activeIds=new Set();
+ const blockedSel='.rr-room,.hv-stage,[data-hv-card],.jr-studio-stage,.jr-coverform,.it-plan,.cine-track,input,textarea,select,[contenteditable],[role=slider],audio,video,[data-no-global-swipe]';
+ main.style.touchAction='pan-y';
+ function hasHorizontalScroller(el){
+  for(let cur=el;cur&&cur!==main&&cur!==document.body;cur=cur.parentElement){
+   if(cur.scrollWidth>cur.clientWidth+6){
+    const ox=getComputedStyle(cur).overflowX;
+    if(ox==='auto'||ox==='scroll')return true;
+   }
+  }
+  return false;
+ }
+ function swipeStep(dir){
+  if(area==='memory'){
+   if(tab==='itinerary'&&trip!=='all')return false;
+   if(tab==='books'&&bookView!=='shelf')return false;
+   const order=['itinerary','books','vault','latest'];
+   const idx=order.indexOf(tab);
+   if(idx>=0&&idx+dir>=0&&idx+dir<order.length){switchTo('memory',order[idx+dir],'all');return true}
+   if(dir>0&&idx===order.length-1){selectSection('service');return true}
+   return false;
+  }
+  if(area==='service'||area==='tour'){
+   const primaries=[...lt('ltTabs').querySelectorAll('button[data-axis="primary"]')];
+   const idx=primaries.findIndex(b=>b.getAttribute('aria-current')==='true');
+   if(idx>=0&&idx+dir>=0&&idx+dir<primaries.length){selectMarket(primaries[idx+dir]);return true}
+   if(area==='service'){
+    if(dir<0&&idx<=0){selectSection('memory');return true}
+    if(dir>0&&idx===primaries.length-1){selectSection('tour');return true}
+   }else if(area==='tour'){
+    if(dir<0&&idx<=0){selectSection('service');return true}
+   }
+   return false;
+  }
+  return false;
+ }
+ main.addEventListener('pointerdown',e=>{
+  activeIds.add(e.pointerId);
+  if(activeIds.size>1||!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0)){start=null;return}
+  if(panel?.open||document.querySelector('dialog[open]')){start=null;return}
+  if(e.clientX<20||e.clientX>window.innerWidth-20){start=null;return}
+  if(e.target.closest(blockedSel)||hasHorizontalScroller(e.target)){start=null;return}
+  start={id:e.pointerId,x:e.clientX,y:e.clientY,t:clock()};
+ },{passive:true});
+ main.addEventListener('pointercancel',e=>{activeIds.delete(e.pointerId);start=null},{passive:true});
+ window.addEventListener('blur',()=>{activeIds.clear();start=null},{passive:true});
+ main.addEventListener('pointerup',e=>{
+  activeIds.delete(e.pointerId);
+  const s=start;start=null;
+  if(!s||s.id!==e.pointerId)return;
+  const dx=e.clientX-s.x,dy=e.clientY-s.y,dt=clock()-s.t;
+  if(dt>680||Math.abs(dx)<56||Math.abs(dx)<Math.abs(dy)*1.55)return;
+  const dir=dx<0?1:-1;
+  if(swipeStep(dir)){
+   swallowClickUntil=clock()+220;
+   window.RoamindTactile?.dialTick?.();
+  }else{
+   window.RoamindTactile?.edgeBump?.();
+  }
+ },{passive:true});
+ main.addEventListener('click',e=>{if(clock()<swallowClickUntil){e.preventDefault();e.stopImmediatePropagation()}},true);
+}
+bindGlobalSwipe();
 lt('ltTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.view)switchTo(area,b.dataset.view,'all');else if(b.dataset.axis)selectMarket(b)};
 function selectSection(destination,remember=true){
  if(guardEditor(()=>selectSection(destination,remember),'section'))return;
