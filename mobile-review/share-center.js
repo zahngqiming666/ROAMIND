@@ -285,7 +285,9 @@ window.RoamindShare=(()=>{
   ctx.fillStyle='#78684e';ctx.font='600 17px Georgia,"Source Han Serif SC",serif';
   ctx.fillText('游心 ROAMIND',lx,H-m-34);
   ctx.save();ctx.textAlign='right';
-  ctx.fillText(fitQuoteText(ctx,String(spec.code||new Date().toISOString().slice(0,10)),bw-350),W-m-48,H-m-34);
+  const now=new Date(),localDay=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+  const reference=spec.code==null||spec.code===''?localDay:String(spec.code);
+  ctx.fillText(fitQuoteText(ctx,reference,bw-350),W-m-48,H-m-34);
   ctx.restore();
 
   const blob=await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(Error('报价单生成失败')),'image/png'));

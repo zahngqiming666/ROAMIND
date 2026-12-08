@@ -328,6 +328,7 @@ async function run(browser,size){
  await test('long-quote',async(p,{dir})=>{
   const uri=await p.evaluate(async()=>{const {dataUrl}=await RoamindShare.renderQuotePNG({title:'沿途'.repeat(50),subtitle:'远方'.repeat(60),total:'¥123,456,789.98',perPerson:'¥61,728,394.99 / 人',code:'A'.repeat(80),items:Array.from({length:30},(_,i)=>({title:'第'+(i+1)+'项 喜洲慢行'.repeat(7),meta:'大理 · 沙溪 · '.repeat(8),price:'¥9,999,999.98'})),note:'顾问与旅行社核对档期。'.repeat(20)});return dataUrl});
   fs.writeFileSync(path.join(dir,'22-long-quote.png'),Buffer.from(uri.split(',')[1],'base64'));
+  await require('./quote-local-date.browser.cjs')(p,{dir});
  });
  await test('offline-book',async(p,{shot,dir})=>{
   const html=await p.evaluate(async()=>{const book=JourneyBooks.get('dianxi');return (await RoamindShare.bookFile(book)).text()});const file=path.join(dir,'journal.html');fs.writeFileSync(file,html);
