@@ -245,7 +245,7 @@ window.XYBook = (() => {
     const destinations=places(book.destinations??book.place);
     return {...book,kind:book.kind==='plan'||book.sourcePlan?'plan':'journal',startDate:book.startDate||'',destinations,place:destinations.join(' · '),routes:book.routes||[],services:book.services||[]};
   }
-  function createJourney({title,startDate='',destinations=[],template='lake',coverDesign,routes=[],services=[],sourcePlan='',kind='journal',itinerary}){
+  function createJourney({title,startDate='',destinations=[],template='lake',coverDesign,routes=[],services=[],sourcePlan='',kind='journal',itinerary,widgetPrompt=true}){
     title=String(title||'').trim();if(!title||title.length>60||startDate&&!ItineraryModel.dateFor(startDate,0))return null;
     const shared=/^shared:([\w-]{6,128})$/.exec(sourcePlan);
     const ai=/^(ai|ai-demo):([a-f0-9]{64})$/.exec(sourcePlan);
@@ -258,8 +258,10 @@ window.XYBook = (() => {
     const book=journeyFields({id,trip:id,kind,title,startDate,destinations,template:Object.hasOwn(themes,template)?template:'lake',routes:clone(routes),services:clone(services),sourcePlan,summary:'',pages:[]});
     if(coverDesign)book.coverDesign=coverDecoration(coverDesign);
     if(itinerary!=null){try{book.itinerary=ItineraryModel.validate(itinerary,book)}catch{return null}}
-    return persist(book)?get(id):null;
+    if(!persist(book))return null;
+    const created=get(id);if(widgetPrompt&&kind==='plan'&&!shared)announceJourney(created);return created;
   }
+  function announceJourney(book){try{if(book?.kind==='plan'&&!book.fieldSample)window.dispatchEvent(new CustomEvent('roamind:journey-created',{detail:{bookId:book.id}}));}catch{}}
   function saveItinerary(id,itinerary,startDate,title){
     const book=get(id);if(!book)return false;
     const name=String(title??book.title).trim(),date=startDate??book.startDate;
@@ -452,6 +454,7 @@ window.XYBook = (() => {
     writes.push({key:actionReceiptPrefix+receipt.id,value:JSON.stringify(receipt)});atomicActionWrites(writes);
     if(next)bookStore.set(targetId,next);else{bookStore.delete(targetId);deletedIds.add(targetId);pagePositions.delete(targetId);if(undoAppend?.bookId===targetId)undoAppend=null;if(selected===targetId)selected=journals()[0]?.id||list()[0]?.id||'';}
     if(typeof Client!=='undefined')try{Client.changed()}catch{}
+    if(receipt.type==='itinerary_patch'&&receipt.operation==='create'&&next)announceJourney(next);
     return {receipt:clone(receipt),alreadyApplied:false,book:next?clone(next):null};
   }
   window.JourneyBooks={list,get,places,journals,isPlanOnly,create:createJourney,createCompilation,remove:removeJourney,confirmRemove,makeJournal,designJournal,addMoment:addJourneyMoment,changeMoment,savePlanItem,saveItinerary,planVersion,revisePlan,hasTemplate:key=>Object.hasOwn(themes,key),

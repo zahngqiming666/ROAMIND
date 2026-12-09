@@ -21,6 +21,12 @@ public final class YouyouContextTest {
     private static YouyouContext.Projected project(JSONObject raw,boolean memory)throws JSONException{return YouyouContext.project(raw,null,memory);}
     private static boolean incomplete(JSONObject value){return value.optBoolean("context_incomplete");}
     private static String longId(String prefix,int index){String head=prefix+index+"_";return head+"x".repeat(160-head.length());}
+    private static JSONObject elasticContext()throws JSONException{
+        JSONObject raw=context();JSONArray rows=raw.getJSONObject("active_plan").getJSONObject("itinerary").getJSONArray("entries");
+        rows.getJSONObject(0).put("node_type","hard_anchor").put("exact_time","09:30").put("fuzzy_slot","anytime").put("status","done").put("updated_at",1234).put("postponed_from_day",JSONObject.NULL).put("location_name","洱海 🌿").put("address","环海路 8 号").put("trip_id","book-1").put("day_index",1);
+        rows.getJSONObject(1).put("node_type","flex_pool").put("exact_time",JSONObject.NULL).put("fuzzy_slot","afternoon").put("status","skipped").put("updated_at",5678L).put("postponed_from_day",1).put("location_name","").put("address","").put("trip_id","book-1").put("day_index",2);
+        return raw;
+    }
     public static void main(String[] args)throws Exception{
         run("empty requests still carry an explicit dismissed-tags list",()->{
             YouyouContext.Projected value=project(null,false);require(value.data.getInt("version")==2&&value.data.getJSONArray("dismissed_tags").length()==0&&!value.contextual&&!incomplete(value.data),"Empty context invented memory or omitted dismissals");
@@ -137,6 +143,32 @@ public final class YouyouContextTest {
             JSONObject raw=context();JSONObject tree=obj("secret","unknown-secret");for(int i=0;i<100;i++)tree=obj("nested",tree);raw.put("unexpected",tree);String before=raw.toString();
             YouyouContext.Projected out=project(raw,true);require(raw.toString().equals(before)&&!out.data.toString().contains("unknown-secret"),"Projection mutated the source or copied arbitrary trees");
             JSONObject wide=copy(context());for(int i=0;i<70;i++)wide.put("unknown"+i,"hidden");require(!project(wide,true).data.has("active_plan"),"Oversized object was not rejected at the boundary");
+        });
+        run("new hard and flexible itinerary fields survive without inventing state transitions",()->{
+            JSONObject raw=elasticContext();String before=raw.toString();JSONObject out=project(raw,true).data;
+            require(!incomplete(out)&&!out.optBoolean("active_plan_incomplete")&&out.getJSONObject("active_plan").getBoolean("complete"),"Valid elastic entries became incomplete");
+            JSONArray input=raw.getJSONObject("active_plan").getJSONObject("itinerary").getJSONArray("entries"),rows=out.getJSONObject("active_plan").getJSONObject("itinerary").getJSONArray("entries");
+            for(int i=0;i<2;i++)for(String key:new String[]{"node_type","exact_time","fuzzy_slot","status","updated_at","postponed_from_day","location_name","address","trip_id","day_index"})require(Objects.equals(input.getJSONObject(i).opt(key),rows.getJSONObject(i).opt(key)),"Native normalized a business field: "+key);
+            require(raw.toString().equals(before)&&rows.getJSONObject(0).getString("status").equals("done")&&rows.getJSONObject(1).getString("status").equals("skipped"),"Projection modified original state");
+        });
+        run("legacy entries remain complete without being upgraded to defaults",()->{
+            JSONObject out=project(context(),true).data;JSONArray rows=out.getJSONObject("active_plan").getJSONObject("itinerary").getJSONArray("entries");
+            require(out.getJSONObject("active_plan").getBoolean("complete")&&!incomplete(out),"Legacy plan became invalid");
+            for(int i=0;i<rows.length();i++)for(String key:new String[]{"node_type","exact_time","status","updated_at","trip_id","day_index"})require(!rows.getJSONObject(i).has(key),"Native invented a default "+key);
+        });
+        run("malformed new fields never preserve a complete replacement authority",()->{
+            Object[][] cases={{"node_type","appointment"},{"exact_time","25:00"},{"fuzzy_slot","midnight"},{"status","completed"},{"status",1},{"updated_at",-1},{"updated_at","1234"},{"updated_at",9007199254740992L},{"day_index",3661},{"day_index",1.5},{"postponed_from_day",0},{"postponed_from_day","1"},{"trip_id","other-book"},{"trip_id","__proto__"},{"location_name","地".repeat(161)},{"address"," ".repeat(241)},{"address","data:image/png;base64,SECRET"},{"location_name",obj("value","unexpected")}};
+            for(Object[] invalid:cases){JSONObject raw=elasticContext();raw.getJSONObject("active_plan").getJSONObject("itinerary").getJSONArray("entries").getJSONObject(0).put((String)invalid[0],invalid[1]);String before=raw.toString();JSONObject out=project(raw,true).data;
+                require(out.optBoolean("active_plan_incomplete")&&incomplete(out)&&!out.getJSONObject("active_plan").getBoolean("complete"),"Invalid field kept full-plan authority: "+invalid[0]);require(before.equals(raw.toString()),"Validation rewrote malformed source");}
+        });
+        run("hard times must mirror legacy time and flex nodes cannot acquire fixed times",()->{
+            for(int scenario=0;scenario<5;scenario++){
+                JSONObject raw=elasticContext();JSONArray rows=raw.getJSONObject("active_plan").getJSONObject("itinerary").getJSONArray("entries");
+                if(scenario==0)rows.getJSONObject(0).put("time","09:31");if(scenario==1)rows.getJSONObject(0).put("exact_time",JSONObject.NULL);
+                if(scenario==2)rows.getJSONObject(0).remove("exact_time");if(scenario==3)rows.getJSONObject(1).put("time","10:00");if(scenario==4)rows.getJSONObject(1).put("exact_time","10:00");
+                JSONObject out=project(raw,true).data;require(out.optBoolean("active_plan_incomplete")&&!out.getJSONObject("active_plan").getBoolean("complete"),"Inconsistent fixed time stayed complete: "+scenario);
+            }
+            JSONObject raw=elasticContext();raw.getJSONObject("active_plan").getJSONObject("itinerary").getJSONArray("entries").getJSONObject(1).remove("exact_time");require(!incomplete(project(raw,true).data),"Optional absent flex exact time was rejected");
         });
         System.out.println(obj("passed",results.length(),"failed",0,"results",results).toString());
     }

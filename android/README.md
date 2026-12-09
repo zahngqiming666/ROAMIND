@@ -1,6 +1,6 @@
 # 游心 Android 3.0
 
-`versionName=3.0`，`versionCode=30000`，最低 Android 10（API29），target/compile API36。App 唯一桌面入口为 `ClientActivity`；`android/stage-client.mjs` 组装共享 WebView 界面，原生桥接负责文件、媒体、模型、语音与系统分享。当前工程没有 iOS target。
+`versionName=3.0`，`versionCode=30000`，最低 Android 10（API29），target/compile API36。App 常规启动入口为 `ClientActivity`；`android/stage-client.mjs` 组装共享 WebView 界面，原生桥接负责文件、媒体、模型、语音与系统分享。桌面快记另由独立透明 `QuickCaptureActivity` 承接，不创建主 WebView。当前工程没有 iOS target。
 
 本轮功能见[项目 README](../README.md)，游游开发规则见 [YOUYOU_AI_DEV_SPEC](../YOUYOU_AI_DEV_SPEC.md)，具体阶段与验证范围见[逐阶段记录](../docs/YOUYOU-PHASES.md)和[3.0 交付记录](../docs/RELEASE-3.0.md)。
 
@@ -60,6 +60,16 @@ bash android/build-local.sh \
 语音只在系统可用的端侧引擎上识别，结果回填可编辑文字后发送。Android10/11 或缺少端侧识别/语言资源的设备将回到文本输入，可使用输入法自带语音。App 不把录音原文件或音频流发送给大模型。
 
 云备份与后台文字整理分别授权、默认关闭；原始素材先本地保存。同行共享池只包含明确给成员共享的内容。合并购物清单仍为演示交易流程，不实际扣款或占用商家名额。
+
+## 桌面与办了么联动
+
+新建行程保存成功后，可从轻提示进入两步添加：先「今日游心看板」，再「游游片刻快记」。每一步都需要点击并在系统界面确认；未收到可靠回调时只显示未确认，提供长按桌面手动添加的指引。设置里的入口可重新选择桌面行程、添加控件及重试收件。
+
+桌面状态与原生待同步队列同次持久提交，快记包含文字或照片本机引用，不包含上传给模型的音频。JS读取队列后先持久保存，再按ID确认清除；账号切换不会把旧账号记录写给新账号。问路卡使用今日快照，离开时恢复窗口亮度。控件、Provider authority、跨任务快记身份均跟随安装包名，因此独立安装包与普通包互不串用。
+
+「同步关键提醒到办了么」按JS三级规则生成预览，确认后才通过原生 `ACTION_VIEW` 打开 `banleme://import_tasks`。实际 scheme resolver 是支持依据，旧 `bangtask` 接收能力不等于支持本协议。系统日历后备逐条使用 `ACTION_INSERT`，不申请读写日历权限、不批量静默写入。请在接收应用或日历中核对并保存；原生日历提醒提前量仍需在其编辑页核对。
+
+完整字段与接收端幂等约定见 [联动协议](../docs/BANLEME-IMPORT-PROTOCOL.md)，模块验证见 [桌面模块记录](../docs/DESKTOP-MODULES.md)。
 
 ## 验证与分发边界
 

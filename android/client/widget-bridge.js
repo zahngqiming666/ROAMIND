@@ -36,20 +36,22 @@
   function empty(){const date=new Date(now());return {trip_id:'',trip_title:'',day_index:0,city:'',date:[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-'),items:[],next_hard_anchor:null,wayfinder_next:null};}
   async function once(){
    const current=owner();if(!current)return null;
+   if(root.widgetInbox)await root.widgetInbox.drain();
+   if(owner()!==current)return null;
    const selected=choose(),value=selected?model().snapshot(selected,{now:now()}):empty();
    const payload={...value,version:1,owner:current,generated_at:now()};
    if(owner()!==current)return null;
    const result=await send('sync',payload);
    if(owner()!==current)return null;
-   if(result?.ok===false)throw Error(result.message||'桌面行程暂未更新，稍后打开游心会再试。');
+   if(result?.ok===false)throw Object.assign(Error(result.message||'桌面行程暂未更新，稍后打开游心会再试。'),{code:result.code});
    lastSnapshot=payload;lastError='';return payload;
   }
   function syncTodaySnapshot(){
    if(timer!==null){cancel(timer);timer=null;}
    queued=true;if(running)return running;
    running=(async()=>{
-    let result=null;
-    while(queued){queued=false;try{result=await once();}catch(error){lastError=error?.message||'桌面行程暂未更新。';throw error;}}
+    let result=null,retries=0;
+    while(queued){queued=false;try{result=await once();}catch(error){lastError=error?.message||'桌面行程暂未更新。';if(error.code==='pending_deltas'&&retries++<3){queued=true;continue;}throw error;}}
     return result;
    })().finally(()=>{running=null;if(queued)requestSync();});
    return running;

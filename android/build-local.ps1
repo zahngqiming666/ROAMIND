@@ -34,6 +34,11 @@ $src=Join-Path $build 'src'
 function run($Program, [string[]]$Arguments) { & $Program @Arguments; if ($LASTEXITCODE -ne 0) { throw "$Program failed ($LASTEXITCODE)" } }
 # Standalone SDK build of the debug variant, identical package, version, resources and Java sources.
 [xml]$xml=Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $src 'AndroidManifest.xml')
+foreach ($element in $xml.SelectNodes('//*')) {
+  foreach ($attribute in @($element.Attributes)) {
+    $attribute.Value=$attribute.Value.Replace('${applicationId}',$ApplicationId)
+  }
+}
 $xml.manifest.SetAttribute('package',$ApplicationId)
 $namespace='http://schemas.android.com/apk/res/android'
 $xml.manifest.application.SetAttribute('label',$namespace,$Label) | Out-Null

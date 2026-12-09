@@ -29,6 +29,9 @@ public final class ClientActivity extends Activity {
     private final Handler startupHandler=new Handler(Looper.getMainLooper());
     private final Handler authExpiryHandler=new Handler(Looper.getMainLooper());
     private SpeechInput speechInput;
+    private WidgetSnapshotStore widgetSnapshots;
+    private boolean nativeResumePending;
+    private Intent pendingWidgetTrip;
     private static boolean nativeLaunchSeen;
     private StartupCover cover;
     private ClientAuthState.Identity mountedIdentity;
@@ -67,6 +70,7 @@ public final class ClientActivity extends Activity {
         prefs=getSharedPreferences("device",MODE_PRIVATE);
         archive=new Store(this);
         deviceCompanion=new DeviceCompanion(this);
+        widgetSnapshots=new WidgetSnapshotStore(this);
         speechInput=new SpeechInput(this,SPEECH_PERMS,()->speechEpoch,()->foreground&&ready,(generation,detail)->{
             if(generation==speechEpoch&&!isDestroyed()&&web!=null)web.evaluateJavascript("dispatchEvent(new CustomEvent('roamind:speech',{detail:"+detail.toString()+"}))",null);
         });
@@ -81,7 +85,7 @@ public final class ClientActivity extends Activity {
         });
         if(Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(false);
         if(Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0,this::back);
-        incoming=readIntent(getIntent());newIncomingSource=true;mount();
+        incoming=readIntent(getIntent());rememberWidgetTrip(getIntent());newIncomingSource=true;mount();
     }
     private String provisioned(){int id=getResources().getIdentifier("market_service_origin","string",getPackageName());return id==0?"":getString(id);}
     private ClientAuthState.Identity committedIdentity(){String configured=provisioned();return new ClientAuthState.Identity(configured.isEmpty()?prefs.getString("base",""):configured,prefs.getString("session",""),prefs.getString("owner","guest"),prefs.getBoolean("demo_signed",false));}
@@ -92,7 +96,7 @@ public final class ClientActivity extends Activity {
     private void mount(){
         setReaderSpread(false);
         speechEpoch++;if(speechInput!=null)speechInput.reset();
-        ready=false;incomingListening=false;epoch++;authState.mount();modelJobs.cancelAll("账号界面已更新，本次请求已停止");profileChangeRequest=null;String target=provisioned();fixed=!target.isEmpty();
+        ready=false;nativeResumePending=true;incomingListening=false;epoch++;authState.mount();modelJobs.cancelAll("账号界面已更新，本次请求已停止");profileChangeRequest=null;String target=provisioned();fixed=!target.isEmpty();
         startupHandler.removeCallbacksAndMessages(null);boolean intro=false;firstIntro=false;
         startup.begin(epoch,SystemClock.elapsedRealtime(),intro);showStartupCover();
         android.view.inputmethod.InputMethodManager keyboard=(android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE);if(keyboard!=null)keyboard.hideSoftInputFromWindow(frame.getWindowToken(),0);
@@ -106,6 +110,8 @@ public final class ClientActivity extends Activity {
         demoSigned=demo&&prefs.getBoolean("demo_signed",false);preview=token.isEmpty()&&!demoSigned;
         mountedIdentity=committedIdentity();
         host=ClientAuthState.origin(base,owner,demo,preview);
+        try{widgetSnapshots.activateOwner(WidgetSnapshotPayload.owner(base,owner,!preview&&!token.isEmpty(),demo,demoSigned,preview));}
+        catch(Exception ignored){/* The store stays closed to the new owner until a successful activation. */}
         if(incoming!=null&&!supportedIncoming(incoming))incoming=null;startupIncoming=incoming;
         if(incoming!=null&&newIncomingSource)authState.rememberSource(incoming.toString(),SystemClock.elapsedRealtime());newIncomingSource=false;scheduleAuthExpiry();
         if(web!=null){web.removeJavascriptInterface("AndroidClient");frame.removeView(web);web.destroy();}
@@ -182,9 +188,13 @@ public final class ClientActivity extends Activity {
         startupHandler.postDelayed(()->{
             if(gen!=epoch||page!=web||!foreground||!startup.finish(gen)||isDestroyed())return;
             if(startupTimeout!=null)startupHandler.removeCallbacks(startupTimeout);final StartupCover shown=cover;
-            Runnable done=()->{if(gen!=epoch||page!=web||isDestroyed())return;if(shown!=null){shown.dispose();frame.removeView(shown);}if(cover==shown)cover=null;page.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);ready=true;startupIncoming=null;dispatchIncoming();};
+            Runnable done=()->{if(gen!=epoch||page!=web||isDestroyed())return;if(shown!=null){shown.dispose();frame.removeView(shown);}if(cover==shown)cover=null;page.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);ready=true;startupIncoming=null;dispatchIncoming();dispatchNativeResume(gen,page);dispatchWidgetTrip();};
             if(shown==null)done.run();else shown.fadeOut(done);
         },delay);
+    }
+    private void dispatchNativeResume(int generation,WebView page){
+        if(!nativeResumePending||!ready||!foreground||generation!=epoch||page==null||page!=web||isDestroyed())return;
+        nativeResumePending=false;page.evaluateJavascript("dispatchEvent(new CustomEvent('roamind:native-resume'))",null);
     }
     private boolean local(Uri u){return local(u,host);}
     private boolean local(Uri u,String expected){return "https".equals(u.getScheme())&&expected.equals(u.getHost())&&u.getPort()==-1;}
@@ -262,7 +272,7 @@ public final class ClientActivity extends Activity {
         @JavascriptInterface public void startupFailed(){runOnUiThread(()->failStartup(generation));}
         @JavascriptInterface public void reloadProfile(){runOnUiThread(()->{
             if(generation!=epoch||isDestroyed())return;
-            try{ClientAuthState.Commit change=authState.commit(generation,SystemClock.elapsedRealtime(),target->{
+            try{ClientAuthState.Commit change=authState.commit(generation,SystemClock.elapsedRealtime(),target->{synchronized(NativeOwnerSession.LOCK){
                 Map<String,?> previous=prefs.getAll();
                 SharedPreferences.Editor edit=prefs.edit();
                 if(target.logout)edit.remove("session").remove("owner").remove("name").remove("demo_signed");
@@ -273,7 +283,7 @@ public final class ClientActivity extends Activity {
                     SharedPreferences.Editor restore=prefs.edit();for(String key:Arrays.asList("base","session","owner","name","demo_signed")){Object old=previous.get(key);if(old instanceof String)restore.putString(key,(String)old);else if(old instanceof Boolean)restore.putBoolean(key,(Boolean)old);else restore.remove(key);}restore.apply();
                     throw new IOException("登录状态未能保存，请重试");
                 }
-            });
+            }});
                 if(change==null)return;
                 if(change.target.logout&&!profileToken.isEmpty())io.execute(()->{try{new Gateway(profileBase,profileToken).call("/auth/logout","POST",obj(),null);}catch(Exception ignored){}});
                 if(change.incoming!=null)incoming=Uri.parse(change.incoming);else incoming=null;mount();
@@ -328,7 +338,18 @@ public final class ClientActivity extends Activity {
             final JSONArray a;final ClientAuthState.Attempt authAttempt;final boolean changing=action.equals("login")||action.equals("register")||action.equals("demo-login")||action.equals("logout");
             try{
                 if(args.length()>ModelRouter.MAX_VISION_REQUEST_CHARS)throw new IOException("本次图片与文字过大，请减少图片后重试");
+                if(action.equals("widgets")&&args.length()>WidgetSnapshotPayload.MAX_JSON_LENGTH+4096)throw new IOException("桌面行程快照过大，请减少本日条目后重试。");
+                if(action.equals("banleme")&&args.length()>BanlemePayload.MAX_REQUEST_CHARS)throw new IOException("这次提醒内容较多，请减少条目或缩短备注后再试。");
                 a=new JSONArray(args);
+                if(action.equals("widgets")&&a.optString(0).equals("pin")){
+                    if(args.length()>4096||a.length()!=2||a.optJSONObject(1)==null)throw new IOException("添加请求无效，请重新点击添加。");
+                    final String kind=WidgetQueuePayload.text(a.getJSONObject(1),"kind",8);
+                    runOnUiThread(()->{try{
+                        if(generation!=epoch||isDestroyed())return;if(!foreground||!ready||profilePreview||profileChangeRequest!=null)throw new IOException("请回到游心，再点击添加桌面控件。");
+                        String widgetOwner=WidgetSnapshotPayload.owner(profileBase,profileOwner,!profilePreview&&!profileToken.isEmpty(),profileDemo,profileDemoSigned,profilePreview);
+                        respond(generation,id,true,WidgetPinController.request(ClientActivity.this,widgetOwner,kind));
+                    }catch(Exception error){respond(generation,id,false,error.getMessage());}});return;
+                }
                 if(action.equals("speech-input")){
                     if(args.length()>4096||a.length()>2){respond(generation,id,true,obj("ok",false,"code","invalid_request","message","语音请求无效，请重新按住说话。"));return;}
                     final String operation=a.optString(0);final JSONObject payload=a.optJSONObject(1);final int page=speechEpoch;
@@ -365,7 +386,33 @@ public final class ClientActivity extends Activity {
                 boolean signedIn=!profilePreview;
                 boolean bootstrap=action.equals("login")||action.equals("register")||action.equals("demo-login")||action.equals("logout")||action.equals("credit-link")||action.equals("api")&&a.optJSONObject(1)==null;
                 if(!signedIn&&!bootstrap)throw new IOException("请先登录游心，已有资料仍保存在本机");
-                if(action.equals("device-model")){
+                if(action.equals("widgets")){
+                    if(a.length()<1||a.length()>2)throw new IOException("桌面快照请求无效。");
+                    String widgetOwner=WidgetSnapshotPayload.owner(profileBase,profileOwner,!profilePreview&&!profileToken.isEmpty(),profileDemo,profileDemoSigned,profilePreview);
+                    if(widgetOwner.isEmpty())throw new IOException("请先进入当前账号后更新桌面行程。");
+                    if(a.getString(0).equals("sync"))result=widgetSnapshots.sync(widgetOwner,a.optJSONObject(1));
+                    else if(a.getString(0).equals("read"))result=widgetSnapshots.read(widgetOwner);
+                    else if(a.getString(0).equals("read-deltas"))result=widgetSnapshots.readDeltas(widgetOwner);
+                    else if(a.getString(0).equals("read-inbox"))result=widgetSnapshots.readInbox(widgetOwner);
+                    else if(a.getString(0).equals("ack-deltas"))result=widgetSnapshots.ackDeltas(widgetOwner,a.getJSONObject(1).optJSONArray("ids"));
+                    else if(a.getString(0).equals("ack-inbox"))result=widgetSnapshots.ackInbox(widgetOwner,a.getJSONObject(1).optJSONArray("ids"));
+                    else if(a.getString(0).equals("read-media")){JSONObject payload=a.getJSONObject(1);result=widgetSnapshots.readMedia(widgetOwner,WidgetQueuePayload.uuid(payload,"id"),WidgetQueuePayload.number(payload,"offset",0,WidgetQueuePayload.MAX_PHOTO_BYTES));}
+                    else if(a.getString(0).equals("pin-status"))result=WidgetPinController.status(ClientActivity.this,widgetOwner,a.optJSONObject(1)==null?"":a.getJSONObject(1).optString("request_id"));
+                    else throw new IOException("未知的桌面快照操作。");
+                }else if(action.equals("banleme")){
+                    if(a.length()<1||a.length()>2)throw new IOException("提醒转交请求无效。");
+                    final String operation=a.getString(0),handoffOwner=WidgetSnapshotPayload.owner(profileBase,profileOwner,!profilePreview&&!profileToken.isEmpty(),profileDemo,profileDemoSigned,profilePreview);
+                    NativeOwnerSession.require(ClientActivity.this,handoffOwner);
+                    final BanlemeDispatch.Request transfer;
+                    if(operation.equals("status")){if(a.length()==2&&(a.optJSONObject(1)==null||a.getJSONObject(1).length()!=0))throw new IOException("状态查询不需要提醒资料。");transfer=null;}
+                    else if(operation.equals("send"))transfer=BanlemeDispatch.send(a.getJSONObject(1));
+                    else if(operation.equals("calendar"))transfer=BanlemeDispatch.calendar(a.getJSONObject(1));
+                    else throw new IOException("未知的提醒转交操作。");
+                    runOnUiThread(()->{try{synchronized(NativeOwnerSession.LOCK){
+                        BanlemeDispatch.Guard guard=()->{if(generation!=epoch||isDestroyed()||!foreground||!ready||profileChangeRequest!=null)throw new IOException("页面或账号已变化，请重新点击发送提醒。");NativeOwnerSession.require(ClientActivity.this,handoffOwner);};
+                        Object outcome=transfer==null?BanlemeIntent.status(ClientActivity.this,guard):BanlemeIntent.open(ClientActivity.this,transfer,guard);respond(generation,id,true,outcome);
+                    }}catch(Exception error){respond(generation,id,false,error.getMessage());}});return;
+                }else if(action.equals("device-model")){
                     String kind=a.getString(0);JSONObject data=a.optJSONObject(1);if(data==null)data=new JSONObject();
                     if(kind.equals("settings"))result=deviceCompanion.status(profileHost);
                     else if(kind.equals("save"))result=deviceCompanion.save(profileHost,data);
@@ -533,7 +580,18 @@ public final class ClientActivity extends Activity {
         if(base.isEmpty()||!u.toString().startsWith(base+"/"))return false;
         String rev=u.getQueryParameter("revision");return rev!=null&&rev.matches("[0-9]{1,10}")||u.getPath()!=null&&u.getPath().matches("/s/[a-zA-Z0-9_-]{6,200}/?");
     }
-    @Override protected void onNewIntent(Intent i){super.onNewIntent(i);setIntent(i);incoming=readIntent(i);if(!supportedIncoming(incoming))incoming=null;if(incoming!=null)authState.rememberSource(incoming.toString(),SystemClock.elapsedRealtime());scheduleAuthExpiry();dispatchIncoming();}
+    private void rememberWidgetTrip(Intent intent){
+        if(intent==null||!WidgetViews.action(this,"OPEN").equals(intent.getAction()))return;
+        String trip=intent.getStringExtra("trip_id");if(trip==null||!trip.matches("[A-Za-z0-9_-]{1,160}"))return;
+        try{String owner=intent.getStringExtra("owner");widgetSnapshots.authorize(owner,intent.getIntExtra("widget_id",-1),intent.getStringExtra("nonce"),"board");JSONObject snapshot=widgetSnapshots.read(owner).optJSONObject("snapshot");if(snapshot!=null&&trip.equals(snapshot.optString("trip_id")))pendingWidgetTrip=new Intent(intent);}catch(Exception ignored){}
+    }
+    private void dispatchWidgetTrip(){
+        if(!ready||!foreground||pendingWidgetTrip==null||web==null||isDestroyed())return;Intent intent=pendingWidgetTrip;pendingWidgetTrip=null;
+        try{String owner=intent.getStringExtra("owner"),trip=intent.getStringExtra("trip_id");widgetSnapshots.authorize(owner,intent.getIntExtra("widget_id",-1),intent.getStringExtra("nonce"),"board");JSONObject snapshot=widgetSnapshots.read(owner).optJSONObject("snapshot");if(snapshot==null||!trip.equals(snapshot.optString("trip_id")))return;
+            web.evaluateJavascript("dispatchEvent(new CustomEvent('roamind:widget-open-trip',{detail:{trip_id:"+JSONObject.quote(trip)+"}}))",null);
+        }catch(Exception ignored){}
+    }
+    @Override protected void onNewIntent(Intent i){super.onNewIntent(i);setIntent(i);rememberWidgetTrip(i);incoming=readIntent(i);if(!supportedIncoming(incoming))incoming=null;if(incoming!=null)authState.rememberSource(incoming.toString(),SystemClock.elapsedRealtime());scheduleAuthExpiry();dispatchIncoming();dispatchWidgetTrip();}
     private void dispatchIncoming(){if((!ready&&!incomingListening)||incoming==null||web==null)return;Uri u=incoming;incoming=null;
         if(speechInput!=null)speechInput.cancelAll("page_changed","已打开其他内容，本次语音已取消。");
         if("roamind".equals(u.getScheme())&&("share".equals(u.getHost())||"open".equals(u.getHost()))&&u.toString().length()<=64000){web.evaluateJavascript("dispatchEvent(new CustomEvent('roamind:incoming',{detail:{url:"+JSONObject.quote(u.toString())+"}}))",null);return;}
@@ -546,14 +604,14 @@ public final class ClientActivity extends Activity {
     @Override protected void onPause(){foreground=false;if(speechInput!=null)speechInput.pause();if(startupTimeout!=null)startupHandler.removeCallbacks(startupTimeout);if(web!=null){web.evaluateJavascript("document.querySelectorAll('video,audio').forEach(m=>m.pause())",null);web.onPause();}super.onPause();}
     @Override protected void onStop(){if(speechInput!=null)speechInput.cancelAll("background","已离开前台，本次语音已取消。");super.onStop();}
     @Override protected void onResume(){
-        super.onResume();foreground=true;
+        super.onResume();foreground=true;nativeResumePending=true;
         if(mountedIdentity!=null&&!mountedIdentity.matches(committedIdentity())){
             // A second Activity (for example an incoming share) may have signed out or
             // changed account. Hide the stale owner before resuming any WebView frame.
             if(web!=null){web.setVisibility(View.INVISIBLE);web.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);web.stopLoading();}
             authState.close();mount();
         }
-        if(web!=null)web.onResume();armStartupTimeout();if(web!=null)revealStartup(epoch,web);
+        if(web!=null)web.onResume();armStartupTimeout();if(web!=null){revealStartup(epoch,web);dispatchNativeResume(epoch,web);dispatchWidgetTrip();}
     }
     @Override protected void onDestroy(){if(speechInput!=null)speechInput.close();epoch++;authState.close();startup.close();startupHandler.removeCallbacksAndMessages(null);authExpiryHandler.removeCallbacksAndMessages(null);if(cover!=null){cover.dispose();frame.removeView(cover);cover=null;}modelJobs.close();io.shutdownNow();final String keep=isChangingConfigurations()&&pendingMomentExport!=null?pendingMomentKey:null;mediaIo.execute(()->{for(String key:new ArrayList<>(momentExports.keySet()))if(!key.equals(keep))discardMomentExport(key);});mediaIo.shutdown();if(web!=null){frame.removeView(web);web.removeJavascriptInterface("AndroidClient");web.destroy();web=null;}super.onDestroy();}
 }

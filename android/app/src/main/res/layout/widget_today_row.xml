@@ -1,0 +1,6 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_row" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="37dp" android:orientation="horizontal" android:gravity="center_vertical">
+<TextView android:id="@+id/widget_done" android:layout_width="36dp" android:layout_height="36dp" android:gravity="center" android:text="○" android:contentDescription="去了" android:textColor="#315943" android:textSize="23sp"/>
+<TextView android:id="@+id/widget_row_time" android:layout_width="48dp" android:layout_height="wrap_content" android:textColor="#6B7B68" android:textSize="11sp" android:maxLines="1"/>
+<TextView android:id="@+id/widget_row_title" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textColor="#284B3B" android:textSize="13sp" android:maxLines="2" android:ellipsize="end"/>
+<TextView android:id="@+id/widget_skip" android:layout_width="38dp" android:layout_height="36dp" android:gravity="center" android:text="跳过" android:contentDescription="随缘跳过" android:textColor="#7B8875" android:textSize="10sp"/>
+</LinearLayout>

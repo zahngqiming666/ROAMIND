@@ -1,84 +1,138 @@
+/* Reviewed reminder preview. The pure service owns all three-tier filtering;
+   this UI never writes an itinerary or opens another app without a button. */
 window.RoamindReminders=(()=>{
- const icon=name=>window.RoamindUI?.icon(name)||'';
- const feedback=(el,text,tone='info')=>{el.textContent=text;el.dataset.tone=tone;};
+ const drafts=new Map(),tiers={preflight:'行前准备',morning_brief:'每天一条简报',hard_anchor:'固定预约提醒'};
+ const currentOwner=()=>{try{if(!window.RoamindAccount?.authenticated)return '';if(window.YouyouDrafts?.currentOwner)return YouyouDrafts.currentOwner();if(window.YouyouContext?.currentOwner)return YouyouContext.currentOwner();const p=client()?.profile?.();if(p){if(p.preview||!p.signed&&!(p.demo&&p.demoSigned)||p.signed&&!p.owner)return '';return JSON.stringify([client().origin||p.base||'',p.signed?p.owner:'local-demo',!!p.signed,!!p.demo,!!p.demoSigned]);}return !window.AndroidClient?'browser-demo:'+location.origin:'';}catch{return '';}};
+ const service=()=>window.banlemeSyncService;
+ const client=()=>typeof Client==='undefined'?null:Client;
+ const element=(tag,className,text)=>{const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=text;return node;};
+ const feedback=(node,text,tone='info')=>{node.textContent=text;node.dataset.tone=tone;};
+ const fingerprint=id=>JSON.stringify([JourneyBooks.planVersion(id),JourneyBooks.get(id)?.aiSummaries?.pre??null]);
+ function ownBook(book,owner){
+  if(!book||book.fieldSample||!owner)return false;
+  const profile=client()?.profile?.()||{},ids=[book.owner,book.owner_id,book.author_id,book.customer_id,book.author?.id].filter(v=>v!==undefined&&v!==null&&v!=='');
+  if(ids.some(id=>id!==owner&&id!==profile.owner))return false;
+  if(!ids.length&&(book.shared===true||book.journey_id))return false;
+  return true;
+ }
  function open({journeyId,back}={}){
   if(!window.RoamindAccount?.authenticated)return requireSignedIn(()=>open({journeyId,back}),{v:1,action:'reminders',id:journeyId});
-  const book=JourneyBooks.get(journeyId);if(!book)return toast('这趟行程已不在本机。',undefined,'warning');
-  const plan=ItineraryModel.read(book);let live=true,packages=[],detecting=true;
-  const role=entry=>TravelTransfer.legRole(entry);
-  const indexed=plan.entries.map((entry,i)=>({entry,i}));
-  const services=indexed.filter(row=>role(row.entry)==='service');
-  const legs=indexed.filter(row=>role(row.entry)==='departure'||role(row.entry)==='return');
-  const arrangements=indexed.filter(row=>role(row.entry)==='plan');
-  const groups=plan.days.map((day,index)=>({id:day.id,index,title:'第 '+(index+1)+' 天',items:arrangements.filter(row=>row.entry.dayId===day.id)}));
-  const pending=arrangements.filter(row=>!plan.days.some(day=>day.id===row.entry.dayId));
-  if(pending.length)groups.push({id:'',index:-1,title:'尚未安排日期',items:pending});
-  const rows=group=>group.items.map(({entry:e,i})=>'<article data-reminder-entry="'+i+'" data-entry-id="'+clean(e.id)+'"><label class="rt-select"><input type="checkbox" '+(group.index>=0?'checked':'disabled')+'><span><b>'+clean(e.title)+'</b>'+(e.place?'<span>'+clean(e.place)+'</span>':'')+'</span></label><div class="rt-time-actions"><input type="time" value="'+clean(e.time||'09:00')+'" aria-label="'+clean(e.title)+'的提醒时间" '+(group.index<0?'disabled':'')+'><button type="button" data-send disabled>'+icon('bell')+'<span>正在检查…</span></button></div><small class="rt-send-status" role="status" data-tone="info"></small></article>').join('');
-  const legRows=legs.map(({entry:e,i})=>{const kind=role(e);return '<article data-entry-id="'+clean(e.id)+'" data-leg="'+kind+'"><p class="rt-leg-line"><b>'+(kind==='departure'?'出发':'返程')+'</b><span>'+clean(e.title)+(e.place?' · '+clean(e.place):'')+'</span></p><div class="rt-time-actions"><input type="time" value="'+clean(e.time||'')+'" aria-label="'+clean(e.title)+'的时间"><span class="rt-leg-note">'+(kind==='departure'?'要早于行程时间':'要晚于行程时间')+'</span></div></article>';}).join('');
-  const serviceBlock=services.length?'<section class="rt-services" aria-label="付费服务"><h4>未纳入提醒的付费服务</h4><p>以下服务需单独预约，不计入提醒。</p><ul>'+services.map(({entry:e})=>'<li data-service-entry="'+clean(e.id)+'"><b>'+clean(e.title)+'</b>'+(e.place?'<span>'+clean(e.place)+'</span>':'')+'</li>').join('')+'</ul></section>':'';
-  openSheet('行程提醒 · 办了么','<section class="rt-reminders"><div class="rt-scroll"><h3 class="rt-journey-name">'+clean(book.title)+'</h3><details class="rt-settings" '+(book.startDate?'':'open')+'><summary>日期与提醒<span data-settings-summary></span></summary><div class="rt-reminder-settings"><label class="rt-field">出发日<input type="date" data-reminder-start value="'+clean(book.startDate||'')+'"></label><label>提前提醒<select data-lead><option value="0">准时</option><option value="10">提前 10 分钟</option><option value="30" selected>提前 30 分钟</option><option value="60">提前 1 小时</option></select></label><label class="rt-field">默认时长<select data-duration><option value="30">30 分钟</option><option value="60" selected>1 小时</option><option value="120">2 小时</option></select></label></div><p class="rt-note">提醒使用北京时间（UTC+8）。发送后请在办了么核对并保存。</p></details><div class="rt-target" aria-busy="true"><p class="ui-status ui-busy" data-target-status role="status" data-tone="progress">正在检查可用的提醒应用…</p><label class="rt-field" data-package-field hidden>发送到<select data-package></select></label></div><section class="rt-leg-ask" data-leg-ask hidden><p data-leg-copy></p><div class="rt-leg-actions"><button type="button" data-open-leg="departure">填写出发安排</button><button type="button" data-open-leg="return">填写返程安排</button></div></section>'+(legRows?'<div class="rt-leg-list" aria-label="出发与返程">'+legRows+'</div>':'')+'<div class="rt-selection-tools"><span data-selection-count></span><button type="button" data-select-all>全选行程</button><button type="button" data-select-none>取消全选</button></div><div class="rt-reminder-list">'+groups.map((g,index)=>'<details class="rt-day-group" data-day-index="'+g.index+'" '+(index===0?'open':'')+'><summary><span><b>'+clean(g.title)+'</b><small data-day-date>'+clean(g.index<0?'请先在行程中安排日期':ItineraryModel.dateFor(book.startDate,g.index)||'出发日待定')+'</small></span><small data-day-count></small></summary>'+(g.index>=0&&g.items.length?'<div class="rt-day-tools"><button type="button" data-select-day>选中这天</button><button type="button" data-clear-day>取消这天</button></div>':'')+rows(g)+(g.items.length?'':'<p class="rt-note">这一天还没有行程安排。</p>')+'</details>').join('')+'</div>'+serviceBlock+(!plan.entries.length?'<p class="rt-note">暂无可提醒的行程。请先添加每日安排。</p>':'')+'</div><footer class="rt-export"><button type="button" class="ra-primary" data-send-batch disabled>'+icon('bell')+'<span>发送行程安排 · 已选 0 项</span></button><button type="button" class="rt-calendar-export" data-export-calendar disabled>'+icon('calendar')+'<span>导出日历 · 已选 0 项</span></button><p class="rt-status" role="status" data-tone="info">选择需要提醒的安排</p></footer></section>',h=>{
-   const section=h.querySelector('.rt-reminders'),start=section.querySelector('[data-reminder-start]'),status=section.querySelector('.rt-status'),exporter=section.querySelector('[data-export-calendar]'),targetStatus=section.querySelector('[data-target-status]'),batch=section.querySelector('[data-send-batch]'),ask=section.querySelector('[data-leg-ask]');let working=false;
-   const alive=()=>live&&section.isConnected&&section.closest('dialog')?.open&&!section.closest('dialog').dataset.closing&&RoamindAccount.authenticated;
-   const available=()=>[...section.querySelectorAll('[data-reminder-entry] input[type=checkbox]:not(:disabled)')];
-   const selectedIds=()=>[...section.querySelectorAll('[data-reminder-entry]')].filter(row=>row.querySelector('[type=checkbox]')?.checked).map(row=>plan.entries[Number(row.dataset.reminderEntry)].id);
-   function spec(){
-    const entries=plan.entries.map(entry=>{const row=section.querySelector('[data-entry-id="'+CSS.escape(entry.id)+'"]'),input=row?.querySelector('[type=time]');return input?{...entry,time:input.value}:entry;});
-    return {id:journeyId,title:book.title,destinations:book.destinations||[],startDate:start.value,days:plan.days,entries,lead:Number(section.querySelector('[data-lead]').value),duration:Number(section.querySelector('[data-duration]').value)};
+  if(typeof guardEditor==='function'&&guardEditor(()=>open({journeyId,back}),'navigate'))return;
+  const owner=currentOwner(),book=JourneyBooks.get(journeyId);
+  if(!ownBook(book,owner))return toast(book?.fieldSample?'请先把样例复制为自己的行程，再选择提醒。':'这趟行程已不可用，请打开自己的行程后重试。',undefined,'warning');
+  if(!service())return toast('提醒工具还未准备好，请重新打开。',undefined,'warning');
+  let initialPreparation='';try{initialPreparation=service().preparationText?.(book)||service().DEFAULTS?.preparationText||'';}catch(error){return toast(error.message||'已保存的行前提示暂时无法读取，请先核对内容。',undefined,'warning');}
+  const key=owner+'\n'+journeyId;let sourceVersion=fingerprint(journeyId),live=true,guard=null;
+  const dispose=()=>{live=false;guard?.dispose();};
+  openSheet('同步关键提醒到办了么','<section class="rt-reminders bl-reminders"><div class="rt-scroll bl-scroll"><h3 class="rt-journey-name"></h3><p class="bl-intro">一份行前准备、每天一条简报，再加固定预约。随缘地点留在简报里。</p><form class="bl-options"><details class="rt-settings" '+(book.startDate?'':'open')+'><summary>调整日期与提醒<span data-settings-summary></span></summary><div class="bl-option-grid"><label>出发日<input name="startDate" data-reminder-start type="date" required></label><label>晨间简报<input name="wakeTime" data-bl-wake type="time" required></label><label>预约提前量（分钟）<input name="leadMinutes" data-bl-lead type="number" min="0" max="1440" step="1" required inputmode="numeric"></label></div><p class="bl-hint">日期仅用于本次预览，不会改动行程。时间按手机当前时区生成。</p><label class="bl-preparation">行前准备清单<textarea name="preparationText" data-bl-preparation rows="3" maxlength="2000" placeholder="每行写一项要带或要核对的事情"></textarea></label><button class="bl-button bl-secondary" type="button" data-bl-save-preview>保留本次调整</button></details></form><div class="rt-target" aria-busy="true"><p data-target-status role="status" data-tone="progress">正在检查办了么联动…</p><button type="button" class="bl-button bl-secondary" data-bl-detect hidden>重新检查</button></div><div class="bl-selection-tools"><span data-selection-count></span><button type="button" class="bl-button bl-secondary" data-select-all>全选</button><button type="button" class="bl-button bl-secondary" data-select-none>全不选</button></div><div class="bl-notices" data-bl-notices></div><button type="button" class="bl-button bl-secondary" data-bl-rebuild hidden>重新生成预览</button><div class="bl-task-list" data-bl-tasks></div><p class="bl-calendar-help" data-bl-calendar-help hidden>逐条点击“编辑日历提醒”。每次打开一条日历编辑页面，请核对提醒时间后保存。</p></div><footer class="bl-footer"><button type="button" class="bl-button bl-primary" data-send-batch disabled>同步关键提醒到办了么</button><div class="bl-fallback"><button type="button" class="bl-button bl-secondary" data-bl-copy>复制纯文本日程</button><button type="button" class="bl-button bl-secondary" data-bl-calendar-toggle>写入系统日历</button></div><p class="bl-status" role="status" aria-live="polite">先核对并勾选需要的提醒。</p></footer></section>',host=>{
+   const section=host.querySelector('.bl-reminders'),form=section.querySelector('form'),fields=form.elements,status=section.querySelector('.bl-status'),target=section.querySelector('[data-target-status]'),tasksHost=section.querySelector('[data-bl-tasks]'),rebuildButton=section.querySelector('[data-bl-rebuild]');
+   section.querySelector('.rt-journey-name').textContent=book.title;
+   const choices=new Map(),rowStatuses=new Map();let preview=null,working=false,detecting=false,supported=null,calendarAvailable=true,calendarMode=false,stale=false,buildError='',detectEpoch=0,automaticPreparation=initialPreparation;
+   const alive=()=>live&&section.isConnected&&section.closest('dialog')?.open&&!section.closest('dialog').dataset.closing&&currentOwner()===owner;
+   const nowBook=()=>{const value=JourneyBooks.get(journeyId);if(!ownBook(value,owner))throw Error('行程或账号已变化，请重新打开自己的行程。');return value;};
+   const readOptions=()=>({startDate:fields.startDate.value,wakeTime:fields.wakeTime.value,leadMinutes:Number(fields.leadMinutes.value),preparationText:fields.preparationText.value});
+   const selectedIds=()=>preview?.tasks.filter(task=>choices.get(task.external_id)===true&&!disabled().has(task.external_id)).map(task=>task.external_id)||[];
+   const disabled=()=>new Map((preview?.disabled||[]).map(item=>[item.external_id,item.reason]));
+   const read=()=>({options:readOptions(),selected:[...choices.entries()]});
+   function write(value){
+    const options=value?.options||{};for(const name of ['startDate','wakeTime','leadMinutes','preparationText'])if(Object.hasOwn(options,name))fields[name].value=String(options[name]??'');
+    choices.clear();if(Array.isArray(value?.selected))for(const pair of value.selected)if(Array.isArray(pair)&&typeof pair[0]==='string'&&typeof pair[1]==='boolean')choices.set(pair[0],pair[1]);build();
    }
-   function guide(){return TravelTransfer.itineraryGuidance(spec(),selectedIds());}
-   function paintAsk(missing,message){
-    const show=!!missing?.length;ask.hidden=!show;if(!show)return;
-    ask.querySelector('[data-leg-copy]').textContent=message;
-    for(const leg of ['departure','return'])ask.querySelector('[data-open-leg="'+leg+'"]').hidden=!missing.includes(leg);
-   }
-   function sync(){
-    const boxes=available(),count=boxes.filter(box=>box.checked).length,lead=Number(section.querySelector('[data-lead]').value);
-    section.querySelector('[data-settings-summary]').textContent=(start.value?start.value.replaceAll('-','.')+' 起':'请选择出发日')+' · '+(lead?'提前 '+lead+' 分钟':'准时提醒');
-    section.querySelector('[data-selection-count]').textContent='已选 '+count+' 项行程';exporter.querySelector('span').textContent='导出日历 · 已选 '+count+' 项';exporter.disabled=working||!count;batch.disabled=working||detecting||!count;batch.querySelector('span').textContent=(packages.length?'发送行程安排到办了么':'复制行程安排')+' · 已选 '+count+' 项';
-    section.querySelector('[data-select-all]').disabled=working||!boxes.length||count===boxes.length;section.querySelector('[data-select-none]').disabled=working||!count;
-    for(const group of section.querySelectorAll('.rt-day-group')){const entries=[...group.querySelectorAll('input[type=checkbox]:not(:disabled)')],chosen=entries.filter(box=>box.checked).length;group.querySelector('[data-day-count]').textContent=chosen+' / '+entries.length+' 项';const index=Number(group.dataset.dayIndex);if(index>=0)group.querySelector('[data-day-date]').textContent=ItineraryModel.dateFor(start.value,index)||'出发日待定';
-     group.querySelector('[data-select-day]')?.toggleAttribute('disabled',working||!entries.length||chosen===entries.length);group.querySelector('[data-clear-day]')?.toggleAttribute('disabled',working||!chosen);
+   function remember(){if(!alive())return false;drafts.set(key,{sourceVersion,value:read()});if(drafts.size>20)drafts.delete(drafts.keys().next().value);feedback(status,'本次调整已保留在当前会话，尚未发送。','neutral');return true;}
+   function invalidate(message){stale=true;rebuildButton.hidden=false;feedback(status,message||'行程已变化，请重新生成并核对预览。','warning');paint();}
+   function taskTime(task){const iso=task.trigger_time_iso||'',clock=iso.slice(0,16).replace('T',' '),zone=iso.match(/(?:Z|[+-]\d\d:\d\d)$/)?.[0]||'';return clock+(zone?' · UTC'+(zone==='Z'?'+00:00':zone):'')+(task.tier==='hard_anchor'?' · '+(task.remind_before_minutes?'提前 '+task.remind_before_minutes+' 分钟':'准时提醒'):'');}
+   function render(){
+    tasksHost.replaceChildren();const unavailable=disabled(),groups=new Map();
+    for(const task of preview?.tasks||[]){if(!groups.has(task.tier))groups.set(task.tier,[]);groups.get(task.tier).push(task);}
+    for(const [tier,tasks] of groups){
+     const group=element('section','bl-tier');group.dataset.blTier=tier;group.append(element('h4','',(tiers[tier]||'行前准备')+' · '+tasks.length+' 条'));
+     for(const task of tasks){
+      const row=element('article','bl-task');row.dataset.blTask=task.external_id;row.dataset.tier=tier;
+      const label=element('label','bl-task-select'),check=element('input');check.type='checkbox';check.value=task.external_id;check.dataset.blSelect='';check.checked=choices.get(task.external_id)===true&&!unavailable.has(task.external_id);check.disabled=unavailable.has(task.external_id);check.setAttribute('aria-label','选择提醒：'+task.title);
+      const copy=element('span','bl-task-copy');copy.append(element('strong','',task.title),element('small','',taskTime(task)));label.append(check,copy);row.append(label);
+      if(task.notes)row.append(element('p','bl-task-notes',task.notes));
+      if(unavailable.has(task.external_id))row.append(element('p','bl-task-disabled',unavailable.get(task.external_id)));
+      const calendar=element('button','bl-button bl-secondary','编辑日历提醒');calendar.type='button';calendar.dataset.blCalendar=task.external_id;calendar.onclick=()=>deliver('calendar',task.external_id);row.append(calendar);
+      const rowStatus=element('p','bl-row-status',rowStatuses.get(task.external_id)||'');rowStatus.dataset.blRowStatus='';rowStatus.setAttribute('role','status');row.append(rowStatus);group.append(row);
+     }
+     tasksHost.append(group);
     }
-    for(const row of section.querySelectorAll('[data-reminder-entry]')){const assigned=!row.querySelector('[type=checkbox]').disabled,button=row.querySelector('[data-send]');button.disabled=working||detecting||!assigned;button.querySelector('span').textContent=assigned?(detecting?'正在检查…':packages.length?'添加到办了么':'复制行程'):'先安排日期';}
-    try{const current=guide();paintAsk(current.missing,current.message);}catch(error){paintAsk([],'');if(alive())feedback(status,error.message,'error');}
+    if(!groups.size)tasksHost.append(element('p','bl-empty',buildError||'当前还没有可提醒的安排，请先核对出发日。'));
+    const notices=section.querySelector('[data-bl-notices]');notices.replaceChildren();for(const notice of preview?.notices||[]){const text=typeof notice==='string'?notice:notice.message;if(text)notices.append(element('p','',text));}
+    paint();
    }
-   function select(group,checked){for(const input of group.querySelectorAll('[data-reminder-entry] [type=checkbox]:not(:disabled)'))input.checked=checked;sync();}
-   async function deliver(prepared,statusEl){
-    const times=[...prepared.payload.items.map(item=>item.due),prepared.payload.departure?.due,prepared.payload.return?.due].filter(Number.isFinite);
-    if(Math.min(...times)<Date.now())throw Error('部分提醒时间已过。请修改出发日期，或取消选择对应安排。');
-    const target=packages.find(item=>item.package===section.querySelector('[data-package]').value);
-    const count=prepared.payload.items.length+(prepared.payload.departure?1:0)+(prepared.payload.return?1:0);
-    if(target){if(!(Number(target.batchVersion)>=2))throw Error('当前办了么版本不支持批量行程。请更新应用，或导出日历。');await Client.sendReminder(prepared.text,target.package);if(alive())feedback(statusEl,'已打开办了么，请核对 '+count+' 项安排后保存。','pending');}
-    else{if(window.AndroidClient)await Client.copyText(prepared.text);else await navigator.clipboard.writeText(prepared.text);if(alive())feedback(statusEl,'已复制 '+count+' 项安排。请在支持批量行程的办了么中粘贴并核对。','success');}
+   function paint(){
+    if(!alive())return;const selected=selectedIds(),can=!!selected.length&&!stale&&!buildError;
+    section.querySelector('[data-selection-count]').textContent='已选 '+selected.length+' 条提醒';
+    section.querySelector('[data-send-batch]').disabled=working||detecting||supported!==true||!can;
+    section.querySelector('[data-bl-copy]').disabled=working||!can;
+    section.querySelector('[data-bl-calendar-toggle]').disabled=working||!can||!calendarAvailable;
+    section.querySelector('[data-bl-calendar-toggle]').textContent=calendarMode?'收起日历入口':'写入系统日历';
+    section.querySelector('[data-bl-calendar-help]').hidden=!calendarMode;
+    for(const input of form.querySelectorAll('input,textarea,button'))input.disabled=working;
+    for(const node of section.querySelectorAll('[data-bl-select]'))node.disabled=working||stale||disabled().has(node.value);
+    for(const node of section.querySelectorAll('[data-bl-calendar]')){node.hidden=!calendarMode||!selected.includes(node.dataset.blCalendar);node.disabled=working||!can||!calendarAvailable;}
+    section.querySelector('[data-select-all]').disabled=working||stale||!preview?.tasks.length;section.querySelector('[data-select-none]').disabled=working||!selected.length;
+    rebuildButton.disabled=working;section.querySelector('[data-bl-detect]').disabled=working||detecting;
+    section.querySelector('[data-settings-summary]').textContent=(fields.startDate.value||'出发日待定')+' · 简报 '+fields.wakeTime.value+' · 预约提前 '+fields.leadMinutes.value+' 分钟';
    }
-   async function openLeg(leg){
-    const intent=guide().pages[leg];if(!intent||working)return;working=true;
-    try{live=false;if(typeof closeSheet==='function')await closeSheet('navigate');if(window.RoamindAccount?.resume)await RoamindAccount.resume(intent);}
-    catch(error){live=true;if(alive())feedback(status,error.message,'error');}finally{working=false;}
+   function build({renew=false}={}){
+    if(!alive())return;
+    try{
+     const latest=nowBook(),version=fingerprint(journeyId);if(!renew&&version!==sourceVersion){invalidate();return;}
+     if(renew){sourceVersion=version;stale=false;rebuildButton.hidden=true;section.querySelector('.rt-journey-name').textContent=latest.title;const next=service().preparationText?.(latest)||service().DEFAULTS?.preparationText||'';if(fields.preparationText.value===automaticPreparation)fields.preparationText.value=next;automaticPreparation=next;}
+     if(!fields.startDate.value||!fields.wakeTime.value||fields.leadMinutes.value===''||!fields.leadMinutes.validity.valid)throw Error('请填写有效的出发日、晨间简报时间和提前分钟数。');
+     preview=service().build(latest,{...readOptions(),now:Date.now()});buildError='';
+     for(const task of preview.tasks||[])if(!choices.has(task.external_id))choices.set(task.external_id,!disabled().has(task.external_id));
+     render();if(renew)feedback(status,'预览已更新，请再次核对所选提醒。','neutral');
+    }catch(error){preview=null;buildError=error.message||'暂时无法生成提醒预览。';feedback(status,buildError,'warning');render();}
    }
-   section.querySelector('[data-select-all]').onclick=()=>select(section,true);section.querySelector('[data-select-none]').onclick=()=>select(section,false);
-   for(const group of section.querySelectorAll('.rt-day-group')){group.querySelector('[data-select-day]')?.addEventListener('click',()=>select(group,true));group.querySelector('[data-clear-day]')?.addEventListener('click',()=>select(group,false));}
-   ask.addEventListener('click',event=>{const button=event.target.closest('[data-open-leg]');if(button&&!button.hidden)openLeg(button.dataset.openLeg);});
-   section.addEventListener('change',sync);
-   for(const row of section.querySelectorAll('[data-reminder-entry]'))row.querySelector('[data-send]').onclick=async event=>{
-    const button=event.currentTarget,out=row.querySelector('[role=status]');if(button.disabled||working||!alive())return;working=true;button.classList.add('ui-busy');feedback(out,'正在准备行程提醒…','progress');sync();
-    try{const prepared=TravelTransfer.prepareItineraryHandoff(spec(),[plan.entries[Number(row.dataset.reminderEntry)].id]);await deliver(prepared,out);}
-    catch(err){if(err.name==='ItineraryGap'&&alive())paintAsk(err.missing,err.message);if(alive())feedback(out,err.message,err.name==='AbortError'?'neutral':'error');}finally{working=false;button.classList.remove('ui-busy');if(alive())sync();}
-   };
-   batch.onclick=async()=>{if(working||batch.disabled||!alive())return;working=true;batch.classList.add('ui-busy');feedback(status,'正在整理行程安排…','progress');sync();
-    try{await deliver(TravelTransfer.prepareItineraryHandoff(spec(),selectedIds()),status);}
-    catch(err){if(err.name==='ItineraryGap'&&alive())paintAsk(err.missing,err.message);if(alive())feedback(status,err.message,err.name==='AbortError'?'neutral':'error');}finally{working=false;batch.classList.remove('ui-busy');if(alive())sync();}
-   };
-   exporter.onclick=async()=>{if(working||exporter.disabled||!alive())return;working=true;exporter.classList.add('ui-busy');feedback(status,'正在整理日历…','progress');sync();
-    try{const current=guide(),tasks=[...current.departureTasks,...current.planTasks,...current.returnTasks];if(!tasks.length)throw Error('请先选择要导出的免费行程安排。');const blob=new Blob([TravelTransfer.calendar(tasks,book.title)],{type:'text/calendar'});await RoamindShare.exportFiles([{blob,filename:RoamindShare.filename(book.title)+'.ics'}],{mode:'save',title:book.title});if(alive())feedback(status,'已打开系统保存窗口。日历仅含所选行程安排。','pending');}
-    catch(err){if(err.name==='ItineraryGap'&&alive())paintAsk(err.missing,err.message);if(alive())feedback(status,err.message,err.name==='AbortError'?'neutral':'error');}finally{working=false;exporter.classList.remove('ui-busy');if(alive())sync();}
-   };
-   sync();
-   (async()=>{let failed=false;try{packages=window.AndroidClient?await Client.reminderApps():[];}catch{failed=true;packages=[];}if(!alive())return;packages=Array.isArray(packages)?packages:[];detecting=false;section.querySelector('.rt-target').setAttribute('aria-busy','false');targetStatus.classList.remove('ui-busy');
-    feedback(targetStatus,packages.length?(packages.some(item=>Number(item.batchVersion)>=2)?'可将所选行程发送到办了么。':'请更新办了么以接收行程，或导出日历。'):failed?'暂时无法检查应用。仍可复制行程安排或导出日历。':'未检测到办了么，可复制行程安排或导出日历。',packages.length?'info':failed?'error':'warning');
-    const field=section.querySelector('[data-package-field]'),picker=field.querySelector('select');picker.innerHTML=packages.map(item=>'<option value="'+clean(item.package)+'">'+clean(item.name)+'</option>').join('');field.hidden=packages.length<2;sync();
-   })();
-  },{kind:'reminders',beforeClose:()=>{live=false;},onClose:()=>{live=false;},...(back?{back:()=>{live=false;back();}}:{})});
+   function verifiedPayload(ids){
+    if(!alive())throw Error('页面或账号已变化，请重新打开。');const latest=nowBook();
+    if(stale||fingerprint(journeyId)!==sourceVersion){invalidate();throw Error('行程已变化，请重新生成并核对预览。');}
+    if(!preview||buildError)throw Error(buildError||'请先生成提醒预览。');
+    let checked;try{const fresh=service().build(latest,{...readOptions(),now:Date.now()});checked=service().payload(fresh,ids||selectedIds(),{now:Date.now()});}catch(error){invalidate((error.message||'提醒时间已变化。')+' 请重新生成并核对预览。');throw error;}
+    const shown=service().payload(preview,ids||selectedIds());if(JSON.stringify(checked)!==JSON.stringify(shown)){invalidate('提醒内容已变化，请重新生成并核对预览。');throw Error('提醒内容已变化，请重新生成并核对预览。');}
+    if(!checked.tasks.length)throw Error('请至少选择一条提醒。');return checked;
+   }
+   async function detect(){
+    if(!alive()||detecting)return;detecting=true;const epoch=++detectEpoch;section.querySelector('.rt-target').setAttribute('aria-busy','true');feedback(target,'正在检查办了么联动…','progress');paint();
+    try{
+     const result=await client()?.banleme('status',{});if(!alive()||epoch!==detectEpoch)return;
+     if(typeof result?.supported!=='boolean')throw Error('暂时无法检查应用，仍可使用文本或日历入口。');
+     supported=result.supported;calendarAvailable=result.calendar_available!==false;feedback(target,supported?'可以打开办了么接收所选提醒，请在接收端核对并保存。':'未检测到支持联动的办了么 App',supported?'info':'warning');section.querySelector('[data-bl-detect]').hidden=supported;
+    }catch(error){if(alive()&&epoch===detectEpoch){supported=null;feedback(target,error.message||'暂时无法检查应用，仍可复制纯文本日程。','warning');section.querySelector('[data-bl-detect]').hidden=false;}}
+    finally{detecting=false;if(alive()){section.querySelector('.rt-target').setAttribute('aria-busy','false');paint();}}
+   }
+   async function deliver(kind,id){
+    if(working||!alive())return;if(kind==='send'&&supported!==true)return;
+    let payload;try{payload=verifiedPayload(id?[id]:undefined);}catch(error){feedback(status,error.message,'warning');return;}
+    working=true;feedback(status,kind==='copy'?'正在复制所选日程…':kind==='calendar'?'正在打开这一条日历编辑…':'正在打开办了么…','progress');paint();
+    try{
+     if(kind==='copy'){const text=service().plainText(payload);if(client())await client().copyText(text);else await navigator.clipboard.writeText(text);if(!alive())return;feedback(status,'已复制所选纯文本日程，可粘贴后核对。','success');}
+     else{
+      const result=await client()?.banleme(kind==='send'?'send':'calendar',kind==='calendar'?payload.tasks[0]:payload);if(!alive())return;
+      if(result?.opened!==true){if(kind==='send'&&result?.supported===false){supported=false;feedback(target,'未检测到支持联动的办了么 App','warning');section.querySelector('[data-bl-detect]').hidden=false;}throw Error(result?.message||(kind==='calendar'?'未找到可用的日历编辑器，可先复制纯文本日程。':'暂时未能打开办了么，可使用下方的文本或日历入口。'));}
+      const message=kind==='calendar'?'已打开日历编辑，请核对提醒时间并保存。':'已打开办了么，请核对所选提醒并保存。';feedback(status,message,'pending');if(id){rowStatuses.set(id,message);const row=[...tasksHost.querySelectorAll('[data-bl-task]')].find(row=>row.dataset.blTask===id);if(row)row.querySelector('[data-bl-row-status]').textContent=message;}
+     }
+     guard?.saved();
+    }catch(error){if(alive())feedback(status,error.message||'这次没有打开，请重试。','warning');}
+    finally{working=false;paint();}
+   }
+   fields.startDate.value=book.startDate||'';fields.wakeTime.value='08:30';fields.leadMinutes.value='45';fields.preparationText.value=automaticPreparation;
+   form.onsubmit=event=>event.preventDefault();
+   section.querySelector('[data-send-batch]').onclick=()=>deliver('send');section.querySelector('[data-bl-copy]').onclick=()=>deliver('copy');
+   section.querySelector('[data-bl-calendar-toggle]').onclick=()=>{if(working||!alive())return;try{verifiedPayload();}catch(error){feedback(status,error.message,'warning');return;}calendarMode=!calendarMode;paint();if(calendarMode){feedback(status,'逐条点击日历入口，每次只打开一条编辑页面。','neutral');tasksHost.querySelector('[data-bl-calendar]:not([hidden])')?.scrollIntoView({block:'nearest'});}};
+   section.querySelector('[data-select-all]').onclick=()=>{for(const task of preview?.tasks||[])choices.set(task.external_id,!disabled().has(task.external_id));render();};
+   section.querySelector('[data-select-none]').onclick=()=>{for(const task of preview?.tasks||[])choices.set(task.external_id,false);render();};
+   section.addEventListener('change',event=>{if(event.target.matches('[data-bl-select]')){choices.set(event.target.value,event.target.checked);paint();}else if(form.contains(event.target))build();});
+   fields.preparationText.addEventListener('input',()=>build());
+   section.querySelector('[data-bl-detect]').onclick=detect;rebuildButton.onclick=()=>build({renew:true});
+   section.querySelector('[data-bl-save-preview]').onclick=()=>{if(remember())guard?.saved();};
+   build();const saved=drafts.get(key);if(saved?.sourceVersion===sourceVersion)write(saved.value);else drafts.delete(key);
+   guard=JournalEditor.protectForm(form,{draft:false,read,write,status,title:'这份提醒预览还在调整',message:'保留本次调整后再离开。此操作不会发送提醒，也不会改动行程。',save:remember});
+   detect();
+  },{kind:'reminders',beforeClose:reason=>currentOwner()===owner?guard?.requestLeave(reason):true,onClose:dispose,onDispose:dispose,...(back?{back:()=>guard?guard.run(back,'back'):back()}:{})});
  }
  return {open};
 })();

@@ -47,7 +47,7 @@ const Client=(()=>{
    if(localStorage.getItem('roamind.client.legacy-v1'))return;
    const old=await request('legacy');if(!old.books?.length&&!old.moments?.length){localStorage.setItem('roamind.client.legacy-v1','1');return}
    const map=JSON.parse(localStorage.getItem('roamind.client.old-books')||'{}');
-   for(const b of old.books){if(JourneyBooks.get(map[b.id]))continue;const p=b.plan||{};const copy=JourneyBooks.create({...p,title:b.title,kind:b.plan?'plan':'journal',template:'lake'});if(!copy)throw Error('旧手账资料未能载入');map[b.id]=copy.id;localStorage.setItem('roamind.client.old-books',JSON.stringify(map))}
+   for(const b of old.books){if(JourneyBooks.get(map[b.id]))continue;const p=b.plan||{};const copy=JourneyBooks.create({...p,title:b.title,kind:b.plan?'plan':'journal',template:'lake',widgetPrompt:false});if(!copy)throw Error('旧手账资料未能载入');map[b.id]=copy.id;localStorage.setItem('roamind.client.old-books',JSON.stringify(map))}
    for(const row of old.moments){const id='native-'+row._id;if(store.moments.some(x=>x.id===id))continue;
      const m={id,title:row.text?.split('\n')[0]?.slice(0,50)||row.emotion||'旅行片刻',body:row.text||'',type:'text',date:row.local_date||'',place:row.place?.name||'',trip:map[row.book_id]||'all',bookId:map[row.book_id]||'',createdAt:row.occurred_at||row.local_date||''};
      if(row.file){const pieces=[];let pos=0;do{const part=await request('legacy-media',row._id,pos);const bytes=Uint8Array.from(atob(part.data),c=>c.charCodeAt(0));pieces.push(bytes);pos+=bytes.length;if(pos>=part.length||!bytes.length)break}while(true);
@@ -87,6 +87,7 @@ const Client=(()=>{
  }
  async function storage(d){
    window.ClientMomentSync?.settings(d);
+   window.WidgetGuide?.settings(d);
    const btn=d.querySelector('[data-js-sync]'),desc=d.querySelector('#jsSyncDesc'),quota=d.querySelector('.js-quota'),badge=d.querySelector('.js-cloud-title small');
    const paint=()=>{const on=localStorage.getItem(syncPref)==='on';btn.setAttribute('aria-checked',String(on));desc.textContent=on?'手账更改后自动更新你选择的文件。上次保存 '+(localStorage.getItem('roamind.backup-at')||'').slice(0,16).replace('T',' '):'选择手机或云盘上的备份文件。修改手账后会自动更新这个文件。';};
    paint();btn.onclick=async()=>{if(localStorage.getItem(syncPref)==='on'){localStorage.removeItem(syncPref);localStorage.removeItem(dirty);clearTimeout(timer);paint();return}
@@ -164,7 +165,16 @@ const Client=(()=>{
    await load();
  }
  function ready(){
+   window.WidgetGuide?.start();
    window.widgetBridge?.start();
+   window.addEventListener('roamind:widget-open-trip',async event=>{
+    const id=event.detail?.trip_id,owner=window.YouyouDrafts?.currentOwner?.();
+    if(!owner||typeof id!=='string'||! /^[\w-]{1,160}$/.test(id))return;
+    const book=window.JourneyBooks?.get(id);if(!book||book.fieldSample)return;
+    if(panel.open&&await closeSheet('navigate')===false)return;
+    if(window.YouyouDrafts?.currentOwner?.()!==owner||!window.JourneyBooks?.get(id))return;
+    enterPlan(id);
+   });
    window.ClientMomentSync?.start();
    document.addEventListener('click',async event=>{
      const link=event.target.closest('a[href]');if(!link)return;
@@ -209,7 +219,7 @@ const Client=(()=>{
  }
  async function openLink(id){try{await ClientPublication.receive(id)}finally{window.dispatchEvent(new Event('roamind:incoming-ready'))}}
  async function resumePublic(id){if(settings().hasIncoming)return;if(String(id).startsWith('featured-')){if(!featured)await refresh();showEdition(featured,id)}else if(String(id).startsWith('snapshot:'))toast('请重新打开朋友发来的分享，再确认保存。尚未保存任何行程。',undefined,'warning');else await openLink(id)}
- return {profile:settings,connectAccount,demoLogin:intent=>request('demo-login',intent||null),cancelLogin:()=>request('auth-cancel'),takeLoginIntent:()=>request('auth-resume'),reloadAccount:()=>bridge.reloadProfile(),signOut:()=>request('logout'),resumePublic,shareText:text=>request('share-text',text),copyText:text=>request('copy-text',text),reminderApps:()=>request('reminder-apps'),sendReminder:(text,pkg)=>request('reminder-send',text,pkg||''),openExternal:url=>request('open-external',url),get demo(){return settings().demo},get signed(){return settings().signed},widgets:(...args)=>request('widgets',...args),deviceModel:(...args)=>request('device-model',...args),speech:(...args)=>request('speech-input',...args),aiRequest:(...args)=>request('companion-api',...args),aiStream:(body,turn)=>request('companion-stream',body,turn),stopAI:()=>bridge.stopAdvice(),stopModel:task=>typeof bridge.stopModel==='function'?bridge.stopModel(task):bridge.stopAdvice(),askTravel,get origin(){return settings().base},api,media,account,backup,storage,changed,ask,inquire,bookTour,readCopy,commercialList,ready,showEdition,shareBook,registerOffers,upload,exportMoment,openLink,prepareForms,shareInvite:id=>request('share-invite',id),share:link=>request('share',link)};
+ return {profile:settings,connectAccount,demoLogin:intent=>request('demo-login',intent||null),cancelLogin:()=>request('auth-cancel'),takeLoginIntent:()=>request('auth-resume'),reloadAccount:()=>bridge.reloadProfile(),signOut:()=>request('logout'),resumePublic,shareText:text=>request('share-text',text),copyText:text=>request('copy-text',text),reminderApps:()=>request('reminder-apps'),sendReminder:(text,pkg)=>request('reminder-send',text,pkg||''),openExternal:url=>request('open-external',url),get demo(){return settings().demo},get signed(){return settings().signed},banleme:(...args)=>request('banleme',...args),widgets:(...args)=>request('widgets',...args),deviceModel:(...args)=>request('device-model',...args),speech:(...args)=>request('speech-input',...args),aiRequest:(...args)=>request('companion-api',...args),aiStream:(body,turn)=>request('companion-stream',body,turn),stopAI:()=>bridge.stopAdvice(),stopModel:task=>typeof bridge.stopModel==='function'?bridge.stopModel(task):bridge.stopAdvice(),askTravel,get origin(){return settings().base},api,media,account,backup,storage,changed,ask,inquire,bookTour,readCopy,commercialList,ready,showEdition,shareBook,registerOffers,upload,exportMoment,openLink,prepareForms,shareInvite:id=>request('share-invite',id),share:link=>request('share',link)};
 })();
 
 

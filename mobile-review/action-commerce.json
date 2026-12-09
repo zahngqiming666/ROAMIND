@@ -30,7 +30,6 @@
     "[data-route-action='quote']",
     "[data-route-pair-cart]",
     "[data-tc-combo]",
-    "[data-it-cart-svc]",
     "[data-service-accept]"
   ],
   "secondary": [
@@ -86,7 +85,6 @@
     "[data-cs-import]"
   ],
   "tertiary": [
-    "[data-it-open-tour]",
     "[data-svc-pair-tour]",
     "[data-svc-about]",
     "[data-svc-action='mine']:not(.solid)",
@@ -103,8 +101,6 @@
     "[data-tc-refresh]",
     "[data-tc-undo]",
     "[data-tc-back]",
-    "[data-it-open-svc]",
-    "[data-it-bridge-dismiss]",
     "[data-it-browse-service]",
     "[data-it-browse-route]",
     "[data-it-remove-no]",
@@ -186,9 +182,6 @@
     "[data-pi-more]",
     ".it-tabs button",
     ".it-nav button",
-    ".it-bridge-close",
-    "[data-it-open-svc]",
-    "[data-it-cart-svc]",
     "[data-it-browse-service]",
     "[data-it-browse-route]",
     ".tf-fields button",

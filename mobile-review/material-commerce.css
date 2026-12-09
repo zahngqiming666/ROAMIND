@@ -181,7 +181,7 @@
 }
 :is(#liteApp,#ltDialog) :is(.to-lead,.to-full) .to-price { max-inline-size:calc(100% - 16px); --rm-amount-size:20px; }
 #ltDialog .ct-fare,#ltDialog .svc-offer-price { --rm-amount-size:18px; }
-#ltDialog :is(.ra-desk-meta,.ct-pair-info,.tc-combo-info,.svc-pair-tour,.aj-price),.it-gentle-bridge { --rm-amount-size:14px; }
+#ltDialog :is(.ra-desk-meta,.ct-pair-info,.tc-combo-info,.svc-pair-tour,.aj-price) { --rm-amount-size:14px; }
 #ltDialog :is(.svc-pricing b,.tc-line-bottom strong,.tc-review-lines em,.tc-receipt-items b,[data-q-unit],[data-mf-unit]) { --rm-amount-size:16px; }
 #ltDialog :is(.svc-total strong,.tc-checkout strong,.tc-totals>div:first-child dd,[data-total],[data-tc-price],[data-q-total]) { --rm-amount-size:22px; }
 #ltDialog .tc-added>strong { --rm-amount-size:26px; }

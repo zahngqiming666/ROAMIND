@@ -83,6 +83,9 @@ try:
     namespace = 'http://schemas.android.com/apk/res/android'
     ET.register_namespace('android', namespace)
     manifest = ET.parse(source / 'AndroidManifest.xml')
+    for element in manifest.iter():
+        for attribute, value in list(element.attrib.items()):
+            element.set(attribute, value.replace('${applicationId}', args.application_id))
     manifest.getroot().set('package', args.application_id)
     app = manifest.getroot().find('application')
     app.set('{' + namespace + '}label', args.label)

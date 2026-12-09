@@ -11,19 +11,30 @@ window.ItineraryView=(()=>{
  };
  const icon=name=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+shapes[name]+'</svg>';
  const byDay=(plan,id)=>plan.entries.filter(entry=>entry.dayId===id);
+ const fuzzySlots={morning:'上午',afternoon:'下午',evening:'晚上',anytime:'随时'};
  const dayNumber=n=>'第 '+(n+1)+' 天';
  const option=(value,label)=>'<option value="'+escape(value)+'">'+escape(label)+'</option>';
  const feedback='<p class="it-form-status" role="status" data-tone="neutral" aria-live="polite"></p>';
  const tell=(element,message,tone='error')=>{if(element){element.textContent=message;element.dataset.tone=tone;element.dataset.error=String(tone==='error')}};
+ function currentOwner(){
+  try{
+   if(window.RoamindAccount&&!RoamindAccount.authenticated)return '';
+   if(window.YouyouDrafts?.currentOwner)return YouyouDrafts.currentOwner();
+   if(typeof Client!=='undefined'){const p=Client.profile();return JSON.stringify([Client.origin||p.base||'',p.owner||'local-demo',!!p.signed,!!p.demo,!!p.demoSigned]);}
+   return window.RoamindAccount?.authenticated?'browser-demo:'+location.origin:'';
+  }catch{return '';}
+ }
  let active=null;
  function mount(holder,id,actions={}){
+  const mountedOwner=currentOwner();
   const getBook=()=>JourneyBooks.get(id);
   if(!getBook()){holder.textContent='当前设备找不到这趟行程。';return}
+  try{Promise.resolve(window.widgetBridge?.selectTrip(id)).catch(()=>{});}catch{}
   const root=document.createElement('section');root.className='it-plan';root.dataset.itineraryView=id;root.setAttribute('aria-label','我的行程安排');holder.replaceChildren(root);
-  const original=ItineraryModel.read(getBook());
+  const original=ItineraryState.read(getBook());
   let selected=original.days[0]?.id||'',pending=original.entries.length>0&&original.entries.every(e=>!e.dayId);
-  let railPos=0,panePos=0,activeForm=null,renderedIndex=0;
-  const getPlan=()=>ItineraryModel.read(getBook());
+  let railPos=0,panePos=0,activeForm=null,renderedIndex=0,changing=false;
+  const getPlan=()=>ItineraryState.read(getBook());
   const heroImage=window.PlanIndex?.cover(getBook())||mediaArt['trip-map']||'/art/trip-map.webp';
   function sourceFor(book,entry){return (entry.kind==='route'?book.routes:entry.kind==='service'?book.services:[])?.find(r=>r.id===entry.refId)}
   function card(book,e){
@@ -31,44 +42,20 @@ window.ItineraryView=(()=>{
    const role=e.kind==='service'?'service':window.TravelTransfer?.legRole(e)||(e.leg==='departure'||e.leg==='return'?e.leg:'plan');
    const sourceLabel=source?.provider&&source.provider!==e.title?source.provider:'';
    const secondary=detail||e.note||(role==='departure'?'出发':role==='return'?'返程':role==='service'?sourceLabel:'');
-   const clock=e.time?'<time>'+escape(e.time)+'</time>':'<span class="it-no-time">未定时</span>';
-   return '<li class="it-stop" data-it-kind="'+escape(e.kind)+'" data-it-leg="'+escape(role)+'"><button type="button" class="it-item" data-it-entry="'+escape(e.id)+'" aria-label="编辑安排：'+escape(e.title)+'">'+
+   const fixed=e.node_type==='hard_anchor',state=e.status,clock=fixed?'<time>'+escape(e.exact_time)+'</time>':'<span class="it-no-time">'+escape(fuzzySlots[e.fuzzy_slot]||fuzzySlots.anytime)+'</span>';
+   const control=(action,label,description,extra='')=>'<button type="button" data-it-set-state="'+action+'" data-it-state-entry="'+escape(e.id)+'" aria-label="'+escape(description+'：'+e.title)+'"'+extra+'>'+label+'</button>';
+   const done=state==='done',skipped=state==='skipped';
+   const controls=skipped?control('pending','恢复安排','恢复安排'):control(done?'pending':'done',done?'✓ 去了':'去了',done?'恢复为待去':'标记去了',' aria-pressed="'+done+'"')+control('skipped','随缘跳过','随缘跳过');
+   return '<li class="it-stop" data-it-kind="'+escape(e.kind)+'" data-it-leg="'+escape(role)+'" data-it-state="'+escape(state)+'" data-it-node-type="'+escape(e.node_type)+'"><button type="button" class="it-item" data-it-entry="'+escape(e.id)+'" aria-label="编辑安排：'+escape(e.title)+'">'+
     '<span class="it-clock">'+clock+'</span><span class="it-track" aria-hidden="true"></span><span class="it-item-body"><strong>'+escape(e.title)+'</strong>'+
-    (secondary?'<span class="'+(detail?'it-item-place':'it-excerpt')+'">'+(detail?icon('pin'):'')+escape(secondary)+'</span>':'')+'</span>'+icon('next')+'</button></li>';
-  }
-  function buildGentleBridge(book,plan){
-   try{if(sessionStorage.getItem('roamind.it.bridge.hide.'+book.id)==='1')return '';}catch{}
-   const text=[book.title,book.place,...(book.destinations||[]),...plan.entries.map(e=>e.title+' '+e.place)].join(' ');
-   const savedSvc=new Set((book.services||[]).map(s=>s.id));
-   const savedRoute=new Set((book.routes||[]).map(r=>r.id));
-   const catalog=window.CommerceService?.catalog?.().filter(o=>o&&o.type!=='custom'&&!savedSvc.has(o.id))||[];
-   const cityScore=o=>{
-    const c=String(o.city||'').slice(0,2);
-    if(c&&text.includes(c))return 0;
-    if(/喜洲|洱海|大理/.test(text)&&/大理|喜洲/.test(o.city+o.place))return 0;
-    if(/沙溪/.test(text)&&/沙溪/.test(o.city+o.place))return 0;
-    if(/丽江|雪山|蓝月/.test(text)&&/丽江/.test(o.city+o.place))return 0;
-    return 1;
-   };
-   const roleOrder=['transfer','photo','guide','charter','experience','stay'];
-   const picks=catalog.slice().sort((a,b)=>{
-    const ca=cityScore(a),cb=cityScore(b);if(ca!==cb)return ca-cb;
-    const ra=roleOrder.indexOf(a.type),rb=roleOrder.indexOf(b.type);
-    return (ra<0?99:ra)-(rb<0?99:rb);
-   }).slice(0,2);
-   const routes=(window.CommerceTours?.baseProducts?.()||[]).filter(r=>!savedRoute.has(r.id));
-   const routeMatch=routes.find(r=>(/沙溪/.test(text)&&r.trip==='shaxi')||(/喜洲|洱海|大理/.test(text)&&r.trip==='dianxi')||(/丽江|雪山|蓝月/.test(text)&&r.trip==='snow'))||routes[0];
-   if(!picks.length&&!routeMatch)return '';
-   const {cityLabel}=RoamindUI;
-   const svcHtml=picks.map(o=>'<div class="it-bridge-row"><div class="it-bridge-info"><small>'+escape(cityLabel(o.city))+' · '+escape(o.provider)+'</small><b>'+escape(o.title)+'</b><span>'+RoamindUI.serviceMoneyHtml(o)+'</span></div><div class="it-bridge-btns"><button type="button" data-it-open-svc="'+escape(o.id)+'">查看详情</button><button type="button" class="is-accent" data-it-cart-svc="'+escape(o.id)+'">加入清单</button></div></div>').join('');
-   const tourHtml=routeMatch?'<div class="it-bridge-tour"><div><small>同城路线</small><b>'+escape(routeMatch.title)+'</b><span>'+escape(routeMatch.supplier?.name||'合作旅行社')+' · '+RoamindUI.moneyHtml(routeMatch.yuan,'起')+'</span></div><button type="button" data-it-open-tour="'+escape(routeMatch.id)+'">查看路线</button></div>':'';
-   return '<section class="it-gentle-bridge" data-it-bridge aria-label="同城行家与路线"><header><div><h3>同城行家与路线</h3></div><button type="button" class="it-bridge-close" data-it-bridge-dismiss aria-label="收起同城推荐">收起</button></header><div class="it-bridge-list">'+svcHtml+'</div>'+tourHtml+'</section>';
+    '<small class="it-node-label">'+(skipped?'随缘跳过':fixed?'固定时间':'随缘安排')+'</small>'+
+    (secondary?'<span class="'+(detail?'it-item-place':'it-excerpt')+'">'+(detail?icon('pin'):'')+escape(secondary)+'</span>':'')+'</span>'+icon('next')+'</button><div class="it-state-actions" role="group" aria-label="'+escape(e.title+'的状态')+'">'+controls+control('postpone','挪到明天','挪到明天',e.dayId?'':' disabled title="先为这项安排选择日期"')+'</div></li>';
   }
   function render(restore=false){
    if(!holder.contains(root))return;
    const book=getBook(),plan=getPlan();
    if(!plan.days.some(d=>d.id===selected))selected=plan.days[0]?.id||'';
-   const index=plan.days.findIndex(d=>d.id===selected),day=plan.days[index],list=byDay(plan,pending?'':selected);
+   const index=plan.days.findIndex(d=>d.id===selected),day=plan.days[index],list=ItineraryState.sortEntries(byDay(plan,pending?'':selected));
    renderedIndex=index;
    const unscheduled=byDay(plan,'').length;
    const rail=plan.days.map((d,i)=>{const exact=ItineraryModel.dateFor(book.startDate,i);
@@ -79,28 +66,25 @@ window.ItineraryView=(()=>{
    const monthDay=value=>Number(value.slice(5,7))+'月'+Number(value.slice(8,10))+'日';
    const dateRange=firstDate?firstDate.slice(0,4)+'年'+monthDay(firstDate)+(endDate&&endDate!==firstDate?' – '+(endDate.slice(0,4)!==firstDate.slice(0,4)?endDate.slice(0,4)+'年':'')+monthDay(endDate):''):'设置出发日';
    const placeText=(book.destinations||[]).filter(Boolean).join(' · ');
-   root.innerHTML='<header class="it-nav"><button type="button" data-it-back aria-label="返回">'+icon('back')+'</button><strong>行程安排</strong><span class="it-nav-end"><button type="button" data-it-reminders aria-label="行程提醒">'+icon('bell')+'</button>'+
+   root.innerHTML='<header class="it-nav"><button type="button" data-it-back aria-label="返回">'+icon('back')+'</button><strong>行程安排</strong><span class="it-nav-end">'+
     (actions.share?'<button type="button" data-it-share aria-label="分享行程">'+icon('share')+'</button>':'')+'</span></header>'+
     '<div class="it-layout'+(pending?' it-pending':'')+'"><section class="it-pane" tabindex="-1"><div class="it-content"><section class="it-hero"><img class="it-landscape" alt="" decoding="async"><div class="it-hero-type">'+
     '<button type="button" data-it-meta aria-label="编辑行程名称和出发日期">'+icon('calendar')+'<span>'+escape(dateRange)+'</span></button>'+
     '<h1><button type="button" class="it-title-open" data-it-title aria-label="查看和编辑行程：'+escape(book.title)+'"><span>'+escape(book.title)+'</span>'+icon('pen')+'</button></h1>'+
     (placeText?'<p class="it-destinations">'+escape(placeText)+'</p>':'')+'</div></section>'+
+    '<button type="button" class="it-reminder-link" data-it-reminders>'+icon('bell')+'<span>同步关键提醒到办了么</span>'+icon('next')+'</button>'+
     '<nav class="it-tabs" aria-label="安排行程"><button type="button" data-it-tab="days" aria-pressed="'+(!pending)+'">每日安排</button><button type="button" data-it-tab="pending" aria-pressed="'+pending+'">待安排'+(unscheduled?'<span>'+unscheduled+'</span>':'')+'</button></nav>'+
     (!pending?'<nav class="it-days" aria-label="按天选择">'+rail+'<button type="button" data-it-add-day aria-label="添加一天">'+icon('plus')+'<small>添加一天</small></button></nav>':'')+
     '<section class="it-agenda"><header class="it-section-head"><div><h2>'+escape(label)+'</h2>'+
     ((!pending&&day)?'<button type="button" class="it-day-edit" data-it-edit-day aria-label="编辑当天">'+icon('pen')+'</button>':'')+'</div>'+
     '<button type="button" class="it-add" data-it-add>'+icon('plus')+'添加安排</button></header>'+
     (list.length?'<ol class="it-timeline">'+list.map(e=>card(book,e)).join('')+'</ol>':'<div class="it-empty"><p>'+escape(pending?'没有待安排的项目':'当天暂无安排')+'</p>'+(!pending&&unscheduled?'<button type="button" data-it-empty-action>从待安排中选择'+icon('next')+'</button>':'')+'</div>')+'</section>'+
-    '<div class="it-inline-services" data-it-suggestions hidden></div>'+buildGentleBridge(book,plan)+
     (actions.journal?'<div class="it-footer-actions"><button type="button" class="it-journal it-journal--secondary" data-it-design>编辑手账排版</button><button class="it-journal it-journal--primary" type="button" data-it-journal>'+(actions.makeJournal?'整理成手账':'查看手账')+icon('next')+'</button></div>':'')+'</div></section></div>';
    root.querySelector('.it-landscape').src=heroImage;
    const pane=root.querySelector('.it-pane'),strip=root.querySelector('.it-days');
    if(restore)pane.scrollTop=panePos;else panePos=0;
    if(strip){strip.scrollLeft=railPos;strip.onscroll=()=>{railPos=strip.scrollLeft}}
    pane.onscroll=()=>{panePos=pane.scrollTop};
-   const suggestions=root.querySelector('[data-it-suggestions]');
-   const beforeSuggestion=JourneyBooks.planVersion?.(id)||JSON.stringify(book);
-   window.AIJourney?.suggestForItinerary(suggestions,book,{dayIndex:pending?null:index,alive:()=>holder.contains(root)&&root.contains(suggestions),back:async()=>{await closeSheet();if(!holder.contains(root))return;const current=JourneyBooks.planVersion?.(id)||JSON.stringify(getBook());if(current!==beforeSuggestion){const latest=getPlan();if(!latest.days.some(d=>d.id===selected))selected=latest.days[index]?.id||latest.days[0]?.id||'';render(true);}}});
    // A horizontal swipe changes day. Vertical scrolling stays native, including
    // when the gesture starts on the card that opens the entry editor.
    if(!pending && plan.days.length>1){
@@ -136,9 +120,11 @@ window.ItineraryView=(()=>{
    const flush=()=>{if(refreshPending){refreshPending=false;render(true);showSelectedDay()}};
    openSheet(title,markup,host=>{
     const f=host.querySelector('form'),hooks=ready(host),status=f.querySelector('[role=status]');
-    const fields=()=>[...f.elements].filter(el=>el.name&&!el.disabled),read=()=>Object.fromEntries(fields().map(el=>[el.name,el.value]));
+    const fields=()=>[...f.elements].filter(el=>el.name),read=()=>Object.fromEntries(fields().filter(el=>!el.disabled).map(el=>[el.name,el.type==='checkbox'?el.checked:el.value]));
     const write=value=>{
-     for(const el of fields()){if(Object.hasOwn(value,el.name)){if(el.tagName==='SELECT'&&value[el.name]&&![...el.options].some(option=>option.value===String(value[el.name])))el.add(new Option('原选择已不可用',String(value[el.name])));el.value=String(value[el.name]??'');if(el.name==='dayId')el.dispatchEvent(new Event('change'));}}
+     for(const el of fields()){if(Object.hasOwn(value,el.name)){if(el.type==='checkbox')el.checked=value[el.name]===true;else{if(el.tagName==='SELECT'&&value[el.name]&&![...el.options].some(option=>option.value===String(value[el.name])))el.add(new Option('原选择已不可用',String(value[el.name])));el.value=String(value[el.name]??'');}}}
+     if(f.elements.fixed&&!Object.hasOwn(value,'fixed')&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value.time||''))f.elements.fixed.checked=true;
+     f.elements.dayId?.dispatchEvent(new Event('change'));if(f.elements.position&&Object.hasOwn(value,'position'))f.elements.position.value=String(value.position);f.elements.fixed?.dispatchEvent(new Event('change'));
      if(f.elements.note?.value)f.elements.note.closest('details').open=true;
     };
     guard=JournalEditor.protectForm(f,{key:'roamind.itinerary-edit.v1.'+id+'/'+key,read,write,status,title:title+'还没保存',message:'离开前可保存安排或保留草稿。',save:()=>{
@@ -201,22 +187,26 @@ window.ItineraryView=(()=>{
    const plan=getPlan(),book=getBook(),existing=plan.entries.find(e=>e.id===entryId);
    if(entryId&&!existing)return;
    const preset=presetLeg==='departure'||presetLeg==='return'?presetLeg:'';
-   const e=existing||{title:preset==='departure'?'出发':preset==='return'?'返程':'',dayId:fromDay||'',time:'',place:'',note:'',kind:'activity',refId:'',leg:preset};
+   const e=existing||{title:preset==='departure'?'出发':preset==='return'?'返程':'',dayId:fromDay||'',time:'',place:'',address:'',note:'',kind:'activity',refId:'',leg:preset,node_type:'flex_pool',status:'pending',exact_time:null,fuzzy_slot:'anytime',updated_at:0};
    const source=sourceFor(book,e),dayOptions=plan.days.map((d,i)=>option(d.id,dayNumber(i)+(d.title?' · '+d.title:''))).join('');
    const facts=source?[source.title!==e.title?source.title:'',source.provider,source.duration,source.includes,source.priceHint].filter(Boolean):[];
    const legValue=e.kind==='service'?'':(e.leg==='departure'||e.leg==='return'||e.leg==='plan'?e.leg:(window.TravelTransfer?.legRole(e)==='departure'?'departure':window.TravelTransfer?.legRole(e)==='return'?'return':'plan'));
    const legField=e.kind==='service'?'<p class="it-hint">付费服务单独预约，不计入行程提醒。</p>':'<label>在行程中的位置<select name="leg">'+option('plan','行程进行中')+option('departure','出发，早于行程时间')+option('return','返程，晚于行程时间')+'</select></label><p class="it-hint">付费服务需单独预约，不计入行程提醒。</p>';
    modal(existing?'编辑安排':'添加安排','<form class="it-form" data-it-entry-form><label>安排名称<input name="title" required maxlength="1000" value="'+escape(e.title)+'" placeholder="例如：在古镇吃午饭"></label>'+
-    '<div class="it-field-pair"><label>安排在哪天<select name="dayId">'+option('','待安排')+dayOptions+'</select></label><label>时间<input type="time" name="time" value="'+escape(e.time)+'"></label></div>'+
+    '<label class="it-fixed"><input type="checkbox" name="fixed"'+(e.node_type==='hard_anchor'?' checked':'')+'><span>有预约/赶车等固定时间</span></label>'+
+    '<div class="it-field-pair"><label>安排在哪天<select name="dayId">'+option('','待安排')+dayOptions+'</select></label><div class="it-time-choice"><label data-it-time-field>固定时间<input type="time" name="time" value="'+escape(e.exact_time||'')+'"></label><label data-it-fuzzy-field>大概时段<select name="fuzzySlot">'+Object.entries(fuzzySlots).map(([value,label])=>option(value,label)).join('')+'</select></label></div></div>'+
     legField+
     '<label>地点<input name="place" maxlength="500" value="'+escape(e.place)+'" placeholder="可选"></label>'+
-    '<details class="it-extra"><summary>备注与顺序</summary><label>备注<textarea name="note" rows="3" maxlength="2000">'+escape(e.note)+'</textarea></label><label>当天顺序<select name="position"></select></label></details>'+
+    '<details class="it-extra"><summary>地址、备注与顺序</summary><label>详细地址<input name="address" maxlength="1000" value="'+escape(e.address||'')+'" placeholder="可选，例如集合入口或门牌号"></label><label>备注<textarea name="note" rows="3" maxlength="2000">'+escape(e.note)+'</textarea></label><label>当天顺序<select name="position"></select></label></details>'+
     (facts.length?'<details class="it-extra"><summary>原'+escape(kinds[e.kind])+'资料</summary><div class="it-facts">'+facts.map(t=>'<p>'+escape(t)+'</p>').join('')+'</div></details>':'')+
     feedback+'<button type="submit" class="it-submit">保存安排</button>'+
     (existing?'<button type="button" class="it-remove" data-it-delete>移除这项安排</button>'+removeBox:'')+
     (!existing&&(actions.browseRoutes||actions.browseServices)?'<div class="it-browse">'+(actions.browseRoutes?'<button type="button" data-it-browse-route>选择精选路线</button>':'')+(actions.browseServices?'<button type="button" data-it-browse-service>选择在地服务</button>':'')+'</div>':'')+'</form>',host=>{
     const f=host.querySelector('form'),fields=f.elements;
     fields.dayId.value=e.dayId;if(fields.leg)fields.leg.value=legValue==='service'?'plan':legValue||'plan';
+    fields.fuzzySlot.value=Object.hasOwn(fuzzySlots,e.fuzzy_slot)?e.fuzzy_slot:'anytime';
+    const timing=()=>{const fixed=fields.fixed.checked;f.querySelector('[data-it-time-field]').hidden=!fixed;f.querySelector('[data-it-fuzzy-field]').hidden=fixed;fields.time.disabled=!fixed;fields.time.required=fixed;fields.fuzzySlot.disabled=fixed;};
+    fields.fixed.onchange=timing;timing();
     function positions(original=false){
      const siblings=byDay(getPlan(),fields.dayId.value),options=siblings.filter(x=>x.id!==entryId);
      fields.position.innerHTML=option('auto','按时间安排')+option('first','排在最前')+options.map(s=>option(s.id,'在「'+s.title+'」之后')).join('');
@@ -228,8 +218,9 @@ window.ItineraryView=(()=>{
      if(!title){tell(status,'请填写安排名称。','warning');return false}
      if(target&&!latest.days.some(d=>d.id===target)){tell(status,'所选日期已被移除，请重新打开编辑。','warning');return false}
      if(entryId&&!latest.entries.some(item=>item.id===entryId)){tell(status,'这项安排已被移除。','warning');return false}
-     const leg=e.kind==='service'?'':(fields.leg?.value||'plan');
-     const value={id:entryId||ItineraryModel.newId(),kind:e.kind,refId:e.refId,dayId:target,title,time:fields.time.value,place:fields.place.value.trim(),note:fields.note.value.trim(),leg};
+     const current=latest.entries.find(item=>item.id===entryId)||e,fixed=fields.fixed.checked;
+     const leg=current.kind==='service'?'':(fields.leg?.value||'plan'),place=fields.place.value.trim();
+     const value={...current,id:entryId||ItineraryModel.newId(),kind:current.kind,refId:current.refId,dayId:target,title,time:fixed?fields.time.value:'',place,location_name:place,address:fields.address.value.trim(),note:fields.note.value.trim(),leg,node_type:fixed?'hard_anchor':'flex_pool',exact_time:fixed?fields.time.value:null,fuzzy_slot:fixed?'anytime':fields.fuzzySlot.value,status:current.status||'pending',updated_at:Math.max(Date.now(),(current.updated_at||0)+1)};
      latest.entries=latest.entries.filter(item=>item.id!==value.id);const siblings=byDay(latest,target),pos=fields.position.value;
      const after=siblings.find(item=>item.id===pos);
      const before=pos==='first'?siblings[0]:pos==='auto'&&value.time?siblings.find(item=>!item.time||item.time>value.time):null;
@@ -255,9 +246,36 @@ window.ItineraryView=(()=>{
    else if(control==='add-entry')editEntry(null,plan.days.some(day=>day.id===itemId)?itemId:'',leg);
    return true;
   }
+  function openMomentPrompt(owner){
+   if(!owner||currentOwner()!==owner){toast('账号已变化，请重新打开行程。',undefined,'warning');return;}
+   const book=getBook();if(!book){toast('这趟行程已不在本机，请重新选择。',undefined,'warning');return;}
+   const context=typeof captureContext==='function'?captureContext():null;if(!context)return;
+   PhoneCapture.open({...context,bookId:book.id,trip:book.trip||book.id},'new');
+  }
+  function changeEntry(entryId,action,focus=false){
+   if(changing)return;
+   if(window.RoamindAccount&&!RoamindAccount.authenticated){requireSignedIn(()=>changeEntry(entryId,action,focus),{v:1,action:'edit-journey',id,control:'edit-entry',itemId:entryId});return;}
+   const owner=currentOwner();if(!owner||owner!==mountedOwner){toast('账号已变化，请重新打开行程。',undefined,'warning');return;}
+   const book=getBook();if(!book){toast('这趟行程已不在本机。',undefined,'warning');return;}
+   changing=true;
+   try{
+    const result=ItineraryState.change(book,entryId,action,{now:Date.now()});
+    if(!JourneyBooks.saveItinerary(id,result.itinerary))throw Error('本机未能保存这次变更，请检查剩余空间后重试。');
+    render(true);
+    if(focus)root.querySelector('[data-it-state-entry="'+CSS.escape(entryId)+'"]')?.focus({preventScroll:true});
+    if(action==='done')toast('顺手记个片刻？',{label:'记一下',run:()=>openMomentPrompt(owner)},'success');
+    else if(action==='postpone')toast('已放到明天，随缘再去',{label:'撤销',run:()=>{
+     try{if(currentOwner()!==owner)throw Error('账号已变化，请重新打开行程。');const latest=getBook();if(!latest)throw Error('这趟行程已不在本机。');const schedule=ItineraryState.undo(latest,result.undo,{now:Date.now()});if(!JourneyBooks.saveItinerary(id,schedule))throw Error('撤销未能保存，请检查本机空间。');render(true);toast('已放回原来的安排',undefined,'neutral');}
+     catch(error){toast(error.message||'安排已经变化，请重新查看。',undefined,'warning');}
+    }},'neutral');
+    else toast(action==='skipped'?'随缘跳过，想去时再恢复':'已恢复为待去',undefined,'neutral');
+   }catch(error){toast(error.message||'这次变更未能保存，请重试。',undefined,'warning');}
+   finally{changing=false;}
+  }
   active={id,root,beginEdit,refresh:()=>{const latest=getPlan();if(!latest.days.some(d=>d.id===selected))selected=latest.days[renderedIndex]?.id||latest.days[0]?.id||'';render(true);}};
   root.onclick=ev=>{
    const b=ev.target.closest('button');if(!b||!root.contains(b))return;
+   if(b.hasAttribute('data-it-set-state')){if(!b.disabled)changeEntry(b.dataset.itStateEntry,b.dataset.itSetState,ev.detail===0);return;}
    if(b.hasAttribute('data-it-back')){actions.back?.();return}
    if(b.hasAttribute('data-it-reminders')){requireSignedIn(()=>RoamindReminders.open({journeyId:id}),{v:1,action:'reminders',id});return}
    if(b.hasAttribute('data-it-share')){if(window.RoamindShare)RoamindShare.open({kind:'journey',id,back:()=>closeSheet()});else actions.share?.(id);return}
@@ -269,10 +287,6 @@ window.ItineraryView=(()=>{
    if(b.hasAttribute('data-it-entry')){beginEdit('edit-entry',b.dataset.itEntry);return}
    if(b.hasAttribute('data-it-add')){beginEdit('add-entry',pending?'':selected);return}
    if(b.hasAttribute('data-it-empty-action')){if(!pending&&byDay(getPlan(),'').length){pending=true;render()}else beginEdit('add-entry',pending?'':selected);return}
-   if(b.hasAttribute('data-it-bridge-dismiss')){try{sessionStorage.setItem('roamind.it.bridge.hide.'+id,'1')}catch{}root.querySelector('[data-it-bridge]')?.remove();return}
-   if(b.dataset.itOpenSvc){window.CommerceService?.openItem?.(b.dataset.itOpenSvc,()=>closeSheet());return}
-   if(b.dataset.itCartSvc){const offer=window.CommerceService?.catalog?.().find(o=>o.id===b.dataset.itCartSvc);if(offer)window.TravelCart?.addService?.(offer,{back:()=>closeSheet()});return}
-   if(b.dataset.itOpenTour){window.CommerceTours?.openItem?.(b.dataset.itOpenTour,()=>closeSheet());return}
    if(b.hasAttribute('data-it-tab')){
     pending=b.dataset.itTab==='pending';render(true);
     if(ev.detail===0)root.querySelector('[data-it-tab][aria-pressed=true]')?.focus({preventScroll:true});
