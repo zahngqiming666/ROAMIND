@@ -172,7 +172,7 @@ window.ReadingRoom=(()=>{
   try{const raw=JSON.parse(localStorage.getItem(pinKey)||'[]');if(Array.isArray(raw))pinnedIds=new Set(raw)}catch{}
   function savePins(){try{localStorage.setItem(pinKey,JSON.stringify([...pinnedIds]))}catch{}}
   const saved=book.pages.findIndex(page=>page.id===bookmark);
-  let mode=modes.get(book.id)||'page',current=opened.has(book.id)||saved<0?index:saved,io,indexObserver,monitoring=false,frame,marker,turner=null,paintVersion=0,directory=false,coverTurn=null,coverEpoch=0,warmTimer=0,zen=false,ambientAudio=null,capsuleAudio=null,capsuleActiveIdx=-1;
+  let mode=modes.get(book.id)||'page',current=opened.has(book.id)||saved<0?index:saved,io,indexObserver,monitoring=false,frame,marker,turner=null,paintVersion=0,directory=false,coverTurn=null,coverEpoch=0,warmTimer=0,zen=true,ambientAudio=null,capsuleAudio=null,capsuleActiveIdx=-1;
   const firstVisit=!opened.has(book.id);
   opened.add(book.id);
   const real=i=>Math.max(0,Math.min(n-1,i));
@@ -231,7 +231,7 @@ window.ReadingRoom=(()=>{
   }
   const selectable=hasRoute!==undefined?Boolean(hasRoute):holder.querySelector('[data-jr=route]')!==null;
   const hasUndo=undoOpt!==undefined?Boolean(undoOpt):holder.querySelector('[data-jr=undo]')!==null;
-  const room=document.createElement('section');room.className='rr-room';room.dataset.rrBook=book.id;room.dataset.hasAudio=String(audioEntries.length>0);room.setAttribute('aria-label','手账阅读与编辑');
+  const room=document.createElement('section');room.className='rr-room';room.dataset.rrBook=book.id;room.dataset.zen='true';room.dataset.hasAudio=String(audioEntries.length>0);room.setAttribute('aria-label','手账阅读与编辑');
   const coverArt=mediaArt['field-'+book.template]||mediaArt['field-lake'];
   if(coverArt)room.style.setProperty('--rr-cover','url("'+coverArt+'")');
   if(mediaArt['field-plain'])room.style.setProperty('--rr-paper','url("'+mediaArt['field-plain']+'")');
@@ -242,8 +242,8 @@ window.ReadingRoom=(()=>{
    '<button class="rr-zen-pill" type="button" data-rr-zen aria-pressed="false" aria-label="切换沉浸阅读">沉浸</button><button class="rr-share-book" type="button" data-jr="share-book">分享</button><button class="rr-more" type="button" data-rr-menu aria-label="手账选项" aria-expanded="false"><i aria-hidden="true"></i></button>'+
    '<div class="rr-menu" hidden><button type="button" data-rr-spread-toggle>双页摊读</button><button type="button" data-rr-share-image>分享本页</button><button data-rr-zen>专注阅读</button>'+(ambientTrack?'<button data-rr-ambient>连续播放录音：关闭</button>':'')+'<button data-rr-sound>翻页音效：'+(soundOn?'开':'关')+'</button><button data-rr-design>整册排版</button><button data-rr-itinerary>行程安排</button><button data-jr="cover">编辑封面</button>'+(selectable?'<button data-jr="route">路线手记</button>':'')+'<button data-jr="summary">导出与打印</button><button data-rr-storage>本机备份</button><button data-rr-review>给这屏意见</button><button class="rr-menu-danger" data-jr="delete-book">删除手账</button></div></header>'+
    '<nav class="rr-reading-modes" aria-label="阅读方式"><button type="button" data-rr-mode="page">翻页手账</button><button type="button" data-rr-mode="flat">长卷浏览</button><button type="button" data-rr-directory>全册总览</button></nav><div class="rr-viewport" tabindex="0" aria-label="当前书页，轻点左右翻页，轻点中间切换沉浸阅读"><div class="rr-ambient-bar" data-rr-ambient-bar hidden><span>♪ 正在播放： '+clean(ambientTrack?.title||'书页录音')+'</span><button type="button" data-rr-ambient>暂停</button></div><div class="rr-sheet-slot"><div class="rr-pages"><button type="button" class="rr-ribbon-pin" data-rr-pin aria-pressed="false" aria-label="夹上红绸书签" title="夹上红绸书签"><span>'+RoamindUI.sign('bookmark',15)+'</span></button><div class="rr-leaf-host"></div></div></div><div class="rr-audio-bank"></div><nav class="rr-index" aria-label="本册书页" hidden><h3><span>全册总览 · '+n+' 页</span><button type="button" data-rr-directory-close>返回阅读</button></h3>'+statsStrip+soundWall+'<div class="rr-palette-strip" data-rr-palette hidden aria-label="手账配色"></div><div class="rr-index-grid">'+book.pages.map((p,i)=>'<button type="button" data-rr-jump="'+i+'" data-rr-page-id="'+clean(p.id)+'"><span class="rr-index-thumb"><canvas aria-hidden="true"></canvas><em>'+label(i)+'</em><i class="rr-index-pin" aria-label="已夹红绸书签"'+(pinnedIds.has(p.id)?'':' hidden')+'></i></span><span class="rr-index-meta"><b>'+clean(p.title||'空白书页')+'</b>'+(p.place||p.date?'<small>'+clean([p.place,p.date].filter(Boolean).join(' · '))+'</small>':'<small>手账内页</small>')+'</span></button>').join('')+'</div></nav>'+
-   (hasUndo?'<button class="rr-undo" data-jr="undo">撤销加页</button>':'')+'<div class="rr-zen-hud" data-rr-zen-hud hidden><small data-rr-zen-page>01 / '+String(n).padStart(2,'0')+'</small><button type="button" class="rr-zen-exit" data-rr-zen-exit>退出沉浸</button></div><div class="rr-progress rr-zen-progress" aria-hidden="true"><i data-rr-progress></i></div></div>'+
-   '<footer class="rr-foot"><div class="rr-progress" aria-hidden="true"><i data-rr-progress></i></div><button class="rr-add" type="button" data-jr="add"><i aria-hidden="true">＋</i>添一页</button><button class="rr-spread-shortcut" type="button" data-rr-spread-shortcut aria-pressed="false">'+RoamindUI.icon('book',17)+'<span>双页摊读</span></button><div class="rr-pagekeys"><button aria-label="上一页" data-rr-step="-1"><i aria-hidden="true"></i></button><output aria-label="页码" aria-live="polite"></output><button aria-label="下一页" data-rr-step="1"><i aria-hidden="true"></i></button></div></footer>';
+   (hasUndo?'<button class="rr-undo" data-jr="undo">撤销加页</button>':'')+'<button type="button" class="rr-zen-hud" data-rr-zen-exit aria-label="轻点呼出阅读菜单"><small data-rr-zen-page>01 / '+String(n).padStart(2,'0')+'</small><span>菜单</span></button><div class="rr-progress rr-zen-progress" aria-hidden="true"><i data-rr-progress></i></div></div>'+
+   '<footer class="rr-foot"><div class="rr-progress" aria-hidden="true"><i data-rr-progress></i></div><button class="rr-add" type="button" data-jr="add"><i aria-hidden="true">＋</i>添页</button><button class="rr-foot-edit" type="button" data-rr-edit-current>编辑本页</button><button class="rr-spread-shortcut" type="button" data-rr-spread-shortcut aria-pressed="false">'+RoamindUI.icon('book',16)+'<span>双页</span></button><div class="rr-pagekeys"><button aria-label="上一页" data-rr-step="-1"><i aria-hidden="true"></i></button><output aria-label="页码" aria-live="polite"></output><button aria-label="下一页" data-rr-step="1"><i aria-hidden="true"></i></button></div></footer>';
   holder.replaceChildren(room);
   const head=room.querySelector('.rr-head'),scroller=room.querySelector('.rr-viewport'),stage=room.querySelector('.rr-pages'),leafHost=room.querySelector('.rr-leaf-host'),menu=room.querySelector('.rr-menu'),menuButton=room.querySelector('[data-rr-menu]');
   if(window.XYBook?.palette){
@@ -272,7 +272,7 @@ window.ReadingRoom=(()=>{
    if(spBtn)spBtn.textContent=mode==='spread'?'回到单页':'双页摊读';
    const shortcut=room.querySelector('[data-rr-spread-shortcut]');
    shortcut.setAttribute('aria-pressed',String(mode==='spread'));
-   shortcut.querySelector('span').textContent=mode==='spread'?'单页阅读':'双页摊读';
+   shortcut.querySelector('span').textContent=mode==='spread'?'单页':'双页';
    syncRibbon();
   }
   function syncRibbon(){
@@ -450,20 +450,21 @@ window.ReadingRoom=(()=>{
    if(!b&&!menu.hidden){closeMenu();return}if(b)closeMenu();
    if(b?.hasAttribute('data-rr-mode')){const m=b.dataset.rrMode;if(m!==mode||directory)setMode(m);return}
    if(b?.matches('[data-rr-spread-toggle],[data-rr-spread-shortcut]')){setMode(mode==='spread'?'page':'spread');return}
-   if(b?.hasAttribute('data-rr-directory')){if(mode==='spread')setMode('page');stop();turner?.cancel();directory=true;room.dataset.directory='true';stage.hidden=true;room.querySelector('.rr-index').hidden=false;room.querySelectorAll('[data-rr-mode]').forEach(x=>x.setAttribute('aria-pressed','false'));room.querySelectorAll('.rr-reading-modes [data-rr-directory]').forEach(x=>x.setAttribute('aria-pressed','true'));scroller.scrollTop=0;return}
+   if(b?.hasAttribute('data-rr-directory')){if(mode==='spread')setMode('page');zen=false;room.dataset.zen='false';const hud=room.querySelector('[data-rr-zen-exit]');if(hud)hud.hidden=true;stop();turner?.cancel();directory=true;room.dataset.directory='true';stage.hidden=true;room.querySelector('.rr-index').hidden=false;room.querySelectorAll('[data-rr-mode]').forEach(x=>x.setAttribute('aria-pressed','false'));room.querySelectorAll('.rr-reading-modes [data-rr-directory]').forEach(x=>x.setAttribute('aria-pressed','true'));scroller.scrollTop=0;return}
    if(b?.hasAttribute('data-rr-directory-close')){directory=false;paintPages();return}
    if(b?.hasAttribute('data-rr-step')){flip(+b.dataset.rrStep);return}
    if(b?.hasAttribute('data-rr-jump')){mark(+b.dataset.rrJump);directory=false;paintPages();return}
    function setZen(next,announce=false){
     zen=Boolean(next);
     room.dataset.zen=String(zen);
-    const hud=room.querySelector('[data-rr-zen-hud]');
+    const hud=room.querySelector('[data-rr-zen-exit]');
     if(hud)hud.hidden=!zen;
     room.querySelectorAll('[data-rr-zen]').forEach(btn=>btn.setAttribute('aria-pressed',String(zen)));
-    if(zen){directory=false;room.dataset.directory='false';stage.hidden=false;room.querySelector('.rr-index').hidden=true;if(announce)toast('已进入沉浸阅读 · 轻点页边翻页，轻点页中返回',undefined,'info');}
+    if(zen){directory=false;room.dataset.directory='false';stage.hidden=false;room.querySelector('.rr-index').hidden=true;if(announce)toast('全屏阅读 · 轻点页中呼出菜单',undefined,'info');}
    }
-   if(b?.hasAttribute('data-rr-zen')){setZen(!zen,!zen);return}
+   if(b?.hasAttribute('data-rr-zen')){setZen(!zen,false);return}
    if(b?.hasAttribute('data-rr-zen-exit')){setZen(false);return}
+   if(b?.hasAttribute('data-rr-edit-current')&&!turner?.busy&&!coverTurn){stop();XYBook.editAt(book.id,current,undefined,'layout');return}
    if(b?.hasAttribute('data-rr-pin')){
     const pid=book.pages[current]?.id;if(!pid)return;
     if(pinnedIds.has(pid)){pinnedIds.delete(pid);toast('已取下本页红绸书签',undefined,'neutral');}

@@ -19,7 +19,8 @@
  #liteApp #liteDock .lt-tray button{flex-direction:row;gap:6px;padding:0 1px}
 }
 #liteApp[data-view] #liteDock{
- background:transparent;border:0;box-shadow:none;pointer-events:none
+ background:linear-gradient(180deg,rgba(16,33,27,0) 0%,rgba(16,33,27,.82) 42%,rgba(16,33,27,.98) 100%);
+ border:0;box-shadow:none;pointer-events:none;padding-top:16px
 }
 #liteApp #liteDock .lt-tray,#liteApp #liteDock #liteAdd{pointer-events:auto}
 #liteApp #liteDock .lt-tray{height:62px;--dock-inset:4px;box-sizing:border-box}
@@ -59,8 +60,8 @@
 
 @media (orientation:portrait){
  #liteApp:not(:has(.rr-room,.it-plan,.pi-index)) #liteDock{position:absolute;z-index:12;bottom:var(--device-bottom,0px);left:var(--device-left,0px);right:var(--device-right,0px)}
- #liteApp:not(:has(.rr-room,.it-plan,.pi-index)) #ltMain{padding-bottom:68px;scroll-padding-bottom:68px}
- #liteApp:not(:has(.rr-room,.it-plan,.pi-index)) #ltRail{padding-bottom:68px}
+ #liteApp:not(:has(.rr-room,.it-plan,.pi-index)) #ltMain{padding-bottom:96px;scroll-padding-bottom:96px}
+ #liteApp:not(:has(.rr-room,.it-plan,.pi-index)) #ltRail{padding-bottom:96px}
 }
 
 #liteApp #liteDock .rm-sign{width:24px;height:24px;flex:none;color:#c5cab9}
@@ -181,9 +182,9 @@
 /* Keep the branded faces in the shell. Give every navigation destination
    a full touch target, including the date rail and the compact landscape dock. */
 #liteApp[data-view] :is(.lt-head,#ltTabs,#ltRail,#liteDock) button {
-  min-height:48px !important;
+  min-height:44px !important;
 }
-#liteApp[data-view] :is(.lt-head,#ltTabs,#ltRail,#liteDock) button:not(.tc-entry) { min-width:48px !important; }
+#liteApp[data-view] :is(.lt-head,#ltTabs,#ltRail,#liteDock) button:not(.tc-entry):not(#audit):not(.lt-headtools button) { min-width:44px !important; }
 #liteApp[data-view] #liteDock .lt-tray { min-height:58px; }
 #liteApp[data-view] .lt-headtools { flex-shrink:0; }
 #liteApp[data-view] #homePlace { min-inline-size:48px; }

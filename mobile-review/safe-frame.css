@@ -87,12 +87,13 @@
 #liteApp .lt-head #homePlace{grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:center;justify-self:stretch;min-width:0;min-height:44px;max-width:100%;padding:0;gap:5px;font:600 13px/1.4 var(--serif);text-align:center}
 #liteApp .lt-head #homePlace[hidden]{display:none}
 #liteApp .lt-head #homePlace span{flex:0 1 auto;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#liteApp .lt-head .lt-headtools{grid-column:3;grid-row:1;justify-self:end;gap:0;flex:none}
-#liteApp .lt-head .lt-headtools button{width:44px;height:44px;min-width:44px;min-height:44px;padding:0}
-/* The review-only action keeps its own row in the standalone review build. */
-#liteApp .lt-head:has(#audit){grid-template-columns:minmax(88px,1fr) minmax(0,1.45fr) minmax(88px,1fr)}
-#liteApp .lt-head:has(#audit) .lt-headtools{display:grid;grid-template-columns:repeat(2,44px)}
-#liteApp .lt-head:has(#audit) #audit{grid-column:2}
+#liteApp .lt-head .lt-headtools{grid-column:3;grid-row:1;display:flex;align-items:center;justify-content:flex-end;justify-self:end;gap:2px;flex:none}
+#liteApp .lt-head .lt-headtools button{width:42px;height:42px;min-width:42px;min-height:42px;padding:0}
+/* Keep the review-only action inline on the single header row so the top bar stays compact. */
+#liteApp .lt-head:has(#audit){grid-template-columns:auto minmax(0,1fr) auto}
+#liteApp .lt-head:has(#audit) .lt-headtools{display:flex;align-items:center;gap:2px}
+#liteApp .lt-head:has(#audit) #audit{width:38px;min-width:38px}
+#liteApp .lt-head:has(#audit) #audit span{width:28px;height:28px;font-size:13px}
 #liteApp[data-rail-hidden=true] .lt-work:has(>#ltRail){grid-template-columns:minmax(0,1fr)}
 #liteApp[data-rail-hidden=true] #ltRail{display:none}
 #liteApp[data-rail-hidden=true] #ltMain{padding-left:12px}

@@ -147,18 +147,21 @@ window.PhoneCapture = (() => {
     const beforeClose=()=>{cancelLocation?.();cancelLocation=null;return allowClose||leave()};
     function markup(){
       return '<form class="cs-compose" autocomplete="off"><div class="cs-scroll"><div class="cs-top">'+datebar(d.eventAt||d.created)+'<button type="button" class="cs-draft-btn" data-cs-drafts>'+icon('draft')+'草稿箱<span data-cs-count></span></button></div><section id="csClock" class="cs-clock" aria-label="修改片刻时间" hidden></section>'+
-        '<label class="cs-writing"><span class="cs-reader">这一刻的文字</span><textarea name="body" id="pcBody" placeholder="写下这一刻…" aria-label="这一刻的文字" rows="4">'+esc(d.body)+'</textarea><span class="cs-entry-caret" aria-hidden="true"></span></label>'+
-        '<div class="cs-proof"></div><div class="cs-media-tools" role="group" aria-label="添加素材">'+Object.entries(names).map(([k,n])=>instrument(k,n)).join('')+'</div>'+
-        '<div class="cs-picker" id="csMediaPicker"></div><input hidden type="file" data-cs-file><section class="cs-location" aria-label="这条片刻的地点"><div class="cs-location-row"><button type="button" data-cs-location aria-haspopup="dialog">'+icon('pin')+'<span></span><svg class="cs-chevron" aria-hidden="true" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></button><button type="button" data-cs-locate aria-label="定位这条片刻的地点"><span aria-hidden="true">◎</span> 定位</button><button type="button" data-cs-clear-location aria-label="清除这条片刻的全部地点信息" hidden>清除位置</button></div><label class="cs-location-detail"><span class="cs-reader">补充具体位置</span><input type="text" name="placeDetail" maxlength="100" placeholder="补充具体位置，如街道、店名（选填）" value="'+esc(d.placeDetail)+'"></label><small class="cs-location-note" hidden></small></section><section class="cs-journey" aria-label="归入行程"><div class="cs-journey-line"><button type="button" class="cs-trip-btn" data-cs-trip-toggle aria-haspopup="listbox" aria-expanded="false" aria-controls="csTripPicker">'+icon('draft')+'<span data-cs-trip-label>归入行程（选填）</span><svg class="cs-chevron" aria-hidden="true" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></button><button type="button" data-cs-new-book aria-controls="csBookFields">＋ 新建行程</button></div><div id="csTripPicker" class="cs-trip-picker" role="listbox" aria-label="选择所属行程" hidden></div><div id="csBookFields" class="cs-journey-fields" hidden></div></section></div>'+
-        '<footer class="cs-foot"><div aria-live="polite" class="cs-notice"></div><div class="cs-actions"><button type="button" data-cs-later>存草稿</button><button type="submit" data-cs-publish>存入回忆<span aria-hidden="true">✓</span></button></div><small class="cs-status ui-status" role="status"></small></footer></form>';
+        '<div class="cs-proof"></div><div class="cs-media-tools" role="group" aria-label="添加照片、视频或录音">'+Object.entries(names).map(([k,n])=>instrument(k,n)).join('')+'</div>'+
+        '<div class="cs-picker" id="csMediaPicker"></div><input hidden type="file" data-cs-file>'+
+        '<label class="cs-writing"><span class="cs-reader">这一刻的文字</span><textarea name="body" id="pcBody" placeholder="写下此刻的画面、心情或标题…" aria-label="这一刻的文字" rows="5">'+esc(d.body)+'</textarea></label>'+
+        '<div class="cs-meta-stack"><section class="cs-location" aria-label="这条片刻的地点"><div class="cs-location-row"><button type="button" data-cs-location aria-haspopup="dialog">'+icon('pin')+'<span></span><svg class="cs-chevron" aria-hidden="true" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></button><button type="button" data-cs-locate aria-label="定位这条片刻的地点"><span aria-hidden="true">◎</span> 定位</button><button type="button" data-cs-clear-location aria-label="清除这条片刻的全部地点信息" hidden>清除</button></div><label class="cs-location-detail" hidden><span class="cs-reader">补充具体位置</span><input type="text" name="placeDetail" maxlength="100" placeholder="补充具体位置，如街道、店名（选填）" value="'+esc(d.placeDetail)+'"></label><small class="cs-location-note" hidden></small></section><section class="cs-journey" aria-label="归入行程"><div class="cs-journey-line"><button type="button" class="cs-trip-btn" data-cs-trip-toggle aria-haspopup="listbox" aria-expanded="false" aria-controls="csTripPicker">'+icon('draft')+'<span data-cs-trip-label>归入行程</span><svg class="cs-chevron" aria-hidden="true" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></button><button type="button" data-cs-new-book aria-controls="csBookFields">＋ 新建行程</button></div><div id="csTripPicker" class="cs-trip-picker" role="listbox" aria-label="选择所属行程" hidden></div><div id="csBookFields" class="cs-journey-fields" hidden></div></section></div></div>'+
+        '<footer class="cs-foot"><div aria-live="polite" class="cs-notice"></div><div class="cs-actions"><button type="button" data-cs-later>存草稿</button><button type="submit" data-cs-publish>保存片刻<span aria-hidden="true">✓</span></button></div><small class="cs-status ui-status" role="status"></small></footer></form>';
     }
     function renderLocation(){
       if(!form?.isConnected)return;
       const selected=form.querySelector('[data-cs-location]');
-      selected.querySelector('span:not(.cs-icon)').textContent=d.location?(d.location.source==='geo'&&d.location.name!=='当前位置'?d.location.name+'附近':d.location.name):'选择地点（选填）';
+      selected.querySelector('span:not(.cs-icon)').textContent=d.location?(d.location.source==='geo'&&d.location.name!=='当前位置'?d.location.name+'附近':d.location.name):'添加地点';
       selected.dataset.selected=String(Boolean(d.location));
       selected.setAttribute('aria-label',d.location?'片刻地点：'+d.location.name+'，点击更换':'选择这条片刻的地点');
       form.querySelector('[data-cs-clear-location]').hidden=!d.location&&!d.placeDetail;
+      const detailField=form.querySelector('.cs-location-detail');
+      if(detailField)detailField.hidden=!d.location&&!d.placeDetail;
       const note=form.querySelector('.cs-location-note');
       note.hidden=d.location?.source!=='geo';note.textContent=note.hidden?'':'已记录当前位置。';
     }
@@ -181,7 +184,7 @@ window.PhoneCapture = (() => {
       const books=bookList(c);
       const current=books.find(b=>b.id===d.bookId);
       const missing=Boolean(d.bookId&&!current);
-      const label=current?current.title:missing?(d.bookTitle||'所选手账')+'（不可用）':'归入行程（选填）';
+      const label=current?current.title:missing?(d.bookTitle||'所选手账')+'（不可用）':'归入行程';
       const labelEl=tripToggle.querySelector('[data-cs-trip-label]');
       if(labelEl)labelEl.textContent=label;
       tripToggle.dataset.selected=String(Boolean(current||missing));

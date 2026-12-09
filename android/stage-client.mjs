@@ -106,7 +106,7 @@ export async function stageClient(dir){
   for(const file of ['LaunchSerifSC.ttf','LaunchSerif-OFL.txt'])await copyFile(path.join(source,'fonts',file),path.join(dest,'fonts',file));
   const sheets=await Promise.all(css.map(name=>read(name+'.css')));
   sheets.push(await readFile(path.join(adapters,'client.css'),'utf8'));
-  sheets.push(await read('ui-feedback.css'), layoutStyles(), actionStyles());
+  sheets.push(await read('ui-feedback.css'), layoutStyles(), actionStyles(), await read('ui-polish.css'));
   await writeFile(path.join(dest,'client.css'),sheets.join('\n'));
   const {persona}=await import('../server/travel-advice.js');
   await writeFile(path.join(dest,'ai-persona.txt'),persona,'utf8');

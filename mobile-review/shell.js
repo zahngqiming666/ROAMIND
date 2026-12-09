@@ -82,7 +82,9 @@ function bars(){
  }else{
   primary=band('primary',axes.primary,axes.primaryId,'服务目录和我的服务');
  }
- scope.innerHTML=primary+(axes.secondary.length?band('secondary',axes.secondary,axes.secondaryId,axes.secondaryLabel):'');
+ const inlineTourRail=area==='tour'&&axes.rail.length>0;
+ const tourThemes=inlineTourRail?'<div data-band="rail" class="xy-tour-themes" role="group" aria-label="'+clean(axes.railLabel)+'">'+axes.rail.map(x=>'<button type="button" data-axis="rail" data-key="'+clean(x.id)+'" aria-current="'+(x.id===axes.railId)+'">'+clean(x.label)+'</button>').join('')+'</div>':'';
+ scope.innerHTML=primary+(axes.secondary.length?band('secondary',axes.secondary,axes.secondaryId,axes.secondaryLabel):'')+tourThemes;
  window.TravelCart?.mountEntry(scope,area);
  for(const b of scope.querySelectorAll('[data-band]')){
   b.style.touchAction=b.scrollWidth<=b.clientWidth+2?'pan-y':'pan-x';
@@ -92,6 +94,11 @@ function bars(){
   if(r.left<row.left||r.right>row.right)b.scrollLeft+=r.left-row.left-(row.width-r.width)/2;
  }
  lastArea=area;
+ if(inlineTourRail){
+  lt('ltRail').replaceChildren();
+  lt('ltRail').removeAttribute('aria-label');
+  return;
+ }
  lt('ltRail').setAttribute('aria-label',axes.railLabel);
  const serviceIcons={all:'grid',stay:'bed',transport:'route',photo:'image',experience:'leaf',guide:'compass',custom:'book',project:'home'};
  lt('ltRail').innerHTML='<small class="lt-rail-caption">'+clean(axes.railLabel)+'</small>'+axes.rail.map(x=>{

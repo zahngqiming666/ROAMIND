@@ -19,12 +19,12 @@ window.MomentActions=(()=>{
  }
  function failure(host){setFeedback(host.querySelector('[role=status]'),'保存失败，原内容已保留。请检查设备空间。','error')}
  function open(id,options={}){
-  if(window.RoamindAccount&&!RoamindAccount.authenticated)return requireSignedIn(()=>open(id,options),{v:1,action:'manage-moment',id});
   const m=find(id);if(!m){toast('这条片刻已经不存在',undefined,'warning');return}
   document.querySelectorAll('#ltMain audio,#ltMain video,#ltSheetBody audio,#ltSheetBody video').forEach(v=>v.pause());
   const media=mediaItems(m),kind=media[0]?.kind||m.type,download=media.length>1?'保存原始附件':kind==='audio'?'保存录音文件':['video','live'].includes(kind)?'保存原视频':'保存原照片';
+  const needAuth=fn=>window.RoamindAccount&&!RoamindAccount.authenticated?requireSignedIn(fn,{v:1,action:'manage-moment',id}):fn();
   sheet('管理片刻','<header class="ma-subject"><small>'+clean(types[m.type]||'片刻')+'</small><h2>'+clean(title(m))+'</h2><p>'+clean([m.date,m.place].filter(Boolean).join(' · '))+'</p></header><div class="ma-actions">'+
-   '<button type="button" class="ma-primary" data-ma="holo">制作 3D 纸卡</button>'+
+   '<button type="button" class="ma-primary" data-ma="holo">制作旅行明信片</button>'+
    '<button type="button" data-ma="edit">编辑标题与文字</button>'+
    '<button type="button" data-ma="notes">批注与备注</button>'+
    (window.RoamindRecorder&&(m.type==='audio'||m.soundClip||(m.attachments||[]).some(a=>a.kind==='audio'))?'<button type="button" data-ma="recorder">设置录音机外观</button>':'')+
@@ -34,12 +34,12 @@ window.MomentActions=(()=>{
    '<button type="button" class="ma-danger" data-tone="error" data-ma="delete">删除片刻</button></div><small role="status" data-tone="neutral" aria-live="polite"></small>',h=>{
    h.onclick=e=>{const action=e.target.closest('[data-ma]')?.dataset.ma;if(!action)return;
     if(action==='holo'){window.RoamindVault?.openForMoment(m,{back:()=>open(id,options)});return}
-    if(action==='edit')edit(id);
-    if(action==='recorder')RoamindRecorder.openSettings({scope:'moment',momentId:id,bookId:m.bookId||m.trip||'',back:()=>open(id,options)});
-    if(action==='move')move(id);
-    if(action==='delete')remove(id);
-    if(action==='share')share(id);
-    if(action==='download')downloadPicker(id);
+    if(action==='edit'){needAuth(()=>edit(id));return}
+    if(action==='recorder'){needAuth(()=>RoamindRecorder.openSettings({scope:'moment',momentId:id,bookId:m.bookId||m.trip||'',back:()=>open(id,options)}));return}
+    if(action==='move'){needAuth(()=>move(id));return}
+    if(action==='delete'){needAuth(()=>remove(id));return}
+    if(action==='share'){share(id);return}
+    if(action==='download'){downloadPicker(id);return}
     if(action==='notes'){openMoment(id,()=>open(id));const details=document.querySelector('.moment-notes details');if(details){details.open=true;details.scrollIntoView({block:'nearest'})}}
    };
   },options.back);
@@ -217,16 +217,19 @@ window.MomentActions=(()=>{
  }
  function bind(host){
   if(!host||bound.has(host))return;bound.add(host);
-  let hold=null,timer=0,swallow=false;
+  let hold=null,timer=0,swallowUntil=0;
   const clear=()=>{clearTimeout(timer);hold=null};
   const item=e=>e.target.closest('[data-cine-id]')?.dataset.cineId||e.target.closest('[data-rm-id]')?.dataset.rmId||e.target.closest('[data-audio-id]')?.dataset.audioId||e.target.closest('[data-detail]')?.dataset.detail;
-  function choose(id){clear();if(find(id)){swallow=true;open(id)}}
-  document.addEventListener('pointerdown',()=>{swallow=false},{capture:true,passive:true});
-  host.addEventListener('pointerdown',e=>{clear();if(e.button!==0||!e.isPrimary||e.target.closest('video,audio,input,textarea,select,.cine-nav'))return;const id=item(e);if(!id)return;hold={id,x:e.clientX,y:e.clientY};timer=setTimeout(()=>choose(id),550)},{passive:true});
-  host.addEventListener('pointermove',e=>{if(hold&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>9)clear()},{passive:true});
+  function choose(id){clear();if(find(id)){swallowUntil=Date.now()+420;window.RoamindTactile?.dialTick?.();open(id)}}
+  host.addEventListener('pointerdown',e=>{clear();if(e.button!==0||!e.isPrimary||e.target.closest('video,audio,input,textarea,select,.cine-nav'))return;const id=item(e);if(!id)return;hold={id,x:e.clientX,y:e.clientY};timer=setTimeout(()=>choose(id),460)},{passive:true});
+  host.addEventListener('pointermove',e=>{if(hold&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>18)clear()},{passive:true});
   for(const event of ['pointerup','pointercancel','pointerleave','scroll'])host.addEventListener(event,clear,{passive:true,capture:true});
   host.addEventListener('contextmenu',e=>{const id=item(e);if(id&&!e.target.closest('video,audio,input,textarea')){e.preventDefault();choose(id)}});
-  document.addEventListener('click',e=>{if(swallow){swallow=false;e.preventDefault();e.stopImmediatePropagation()}},true);
+  document.addEventListener('click',e=>{
+   if(!swallowUntil)return;
+   if(e.target.closest('#ltDialog')||Date.now()>swallowUntil){swallowUntil=0;return}
+   swallowUntil=0;e.preventDefault();e.stopImmediatePropagation();
+  },true);
  }
  bind(document.getElementById('ltMain'));
  const editGuard={get active(){return !!editing?.active},requestLeave:reason=>editing?.leave(reason)||Promise.resolve(true)};

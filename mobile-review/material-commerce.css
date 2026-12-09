@@ -35,8 +35,8 @@
 #ltDialog .ct-day-block figure img { display:block; max-inline-size:100%; object-fit:contain; }
 
 #ltDialog :is(.ct-booking-panel,.svc-booking-panel) {
-  display:grid; min-inline-size:0; gap:var(--md-space-2);
-  padding-block:var(--md-space-4); color:var(--rc-ink);
+  display:grid; min-inline-size:0; gap:10px;
+  padding-block:12px 10px; color:var(--rc-ink);
 }
 #ltDialog .ct-booking-panel .ct-buyline,
 #ltDialog .svc-booking-panel .svc-detail-spec {
@@ -50,18 +50,28 @@
 #ltDialog .ct-booking-panel .ct-buyline :is(.ct-fare,.ct-next-date),
 #ltDialog .svc-detail-spec strong { color:var(--rc-ink); font:var(--md-sys-type-title-medium); overflow-wrap:anywhere; }
 #ltDialog .ct-booking-panel .ct-fare { font-variant-numeric:tabular-nums; }
-#ltDialog .ct-booking-panel>[data-route-action=book] { width:100%; display:flex; justify-content:center; align-items:center; gap:8px; }
+#ltDialog .ct-booking-panel .ct-cta-row,
+#ltDialog .svc-booking-panel .svc-cta-row {
+  display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); align-items:stretch; gap:8px;
+}
+#ltDialog .ct-booking-panel .ct-cta-row > [data-route-action=book],
+#ltDialog .svc-booking-panel .svc-cta-row > .solid {
+  width:100%; display:flex; justify-content:center; align-items:center; gap:6px; margin:0;
+}
 #ltDialog .ct-pass .ct-soft-ctas { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; gap:8px; padding:0; }
 #ltDialog .ct-soft-ctas :is(.ct-quote-btn,.tc-add-detail),
+#ltDialog .ct-cta-row .tc-add-detail,
 #ltDialog .svc-booking-panel .tc-add-detail {
   display:flex; align-items:center; justify-content:center;
   width:100%; min-inline-size:0; margin:0; text-align:center; white-space:normal; overflow-wrap:break-word;
 }
 #ltDialog .ct-route-actions {
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,88px),1fr)); gap:var(--md-space-2);
-  padding:var(--md-space-2) 0 0; border-top:1px solid var(--md-layout-divider);
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px;
+  padding:8px 0 4px; border-top:1px solid var(--md-layout-divider);
 }
-#ltDialog .ct-route-actions button { gap:4px; }
+#ltDialog .ct-route-actions button {
+  gap:4px; min-height:40px; padding:4px 4px; font-size:12.5px; border-radius:999px;
+}
 #ltDialog .ct-journey .ct-manual { padding:0 var(--md-space-4) var(--md-space-6); background:none; }
 #ltDialog .ct-manual .ct-provider { padding:var(--md-space-2) 0; border:0; }
 #ltDialog .ct-manual :is(.ct-folio-box,.ct-contract-card,.ct-pair-experts,.ct-plan) { margin:var(--md-space-4) 0 0; }

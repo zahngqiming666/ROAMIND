@@ -90,20 +90,19 @@
 #ltDialog[data-kind=journal]:has(.jr-studio-editor) #ltSheetBody{display:flex;flex-direction:column;overflow:hidden;padding:0!important}
 #ltDialog .jr-studio-editor{position:relative;min-width:0;height:100%;min-height:0;display:flex!important;flex-direction:column;flex:1 1 auto}
 .jr-editor-main{display:flex;flex-direction:column;flex:1 1 auto;height:100%;min-height:0;min-width:0}
-.jr-studio-top{flex:0 0 auto;padding:6px 14px 4px;background:radial-gradient(ellipse at 50% 24%,#244035,#152820 84%);border-bottom:1px solid rgba(201,166,115,.22)}
-.jr-inspector-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 14px 14px;-webkit-overflow-scrolling:touch}
-#ltDialog .jr-studio-editor .jr-workmeta{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 0 2px}
-.jr-studio-editor .jr-workmeta>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
-.jr-workmeta .jr-binding-choice{display:flex;align-items:center;gap:6px;flex:none;color:#d6d8c6;font-size:12px}
-#ltDialog .jr-binding-choice select{min-height:38px;max-width:8em;border:1px solid #677560;border-radius:7px;padding:4px;color:#f3e7d2;background:#233c32;font-size:13px}
-#liteApp .jr-coverform>.jr-cover-design{width:100%;display:flex;justify-content:center;align-items:center;gap:8px;min-height:44px;background:#243d32;color:#f4dfc0;border:1px solid #6f7963}
-.jr-studio-editor .jr-workmeta>span{flex:none;white-space:nowrap;font-size:11px}
-#ltDialog .jr-studio-editor .jr-workmeta>button{min-height:38px;padding:4px 9px;flex:none;color:#ead7ad;border:1px solid #677560;border-radius:999px;font-size:12px}
-.jr-page-zoom{display:flex;align-items:center;gap:5px;min-height:34px;color:#e7e5d2}
-#ltDialog .jr-page-zoom button{min-width:36px;min-height:36px;border:0;background:transparent;color:#eee3c7;padding:2px 4px;font:12.5px var(--serif)}
-.jr-page-zoom input{flex:1;width:40px;min-width:32px;accent-color:#bcccaa;touch-action:pan-y}
-.jr-page-zoom output{min-width:34px;font:11px var(--serif);text-align:center}
-#ltDialog .jr-studio-editor .jr-workproof.jr-studio-stage{display:block;float:none;width:100%;height:clamp(190px,34dvh,296px);min-height:190px;margin:2px 0 4px;overflow:auto;border-radius:14px;border:1px solid rgba(201,166,115,.34);box-shadow:inset 0 2px 14px #06120d82,0 0 0 1px rgba(16,33,27,.6);background-color:#13261f;background-image:linear-gradient(rgba(201,166,115,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(201,166,115,.06) 1px,transparent 1px),radial-gradient(rgba(242,197,159,.18) 1px,transparent 1px),radial-gradient(ellipse at 48% 24%,#264438,#12241d 84%);background-size:32px 32px,32px 32px,16px 16px,100% 100%;touch-action:none;overscroll-behavior:contain;scrollbar-width:thin;contain:layout paint}
+.jr-studio-top{flex:0 0 auto;padding:6px 12px 4px;background:radial-gradient(ellipse at 50% 24%,#244035,#152820 84%);border-bottom:1px solid rgba(201,166,115,.18);transition:flex 220ms ease}
+.jr-inspector-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 14px 16px;-webkit-overflow-scrolling:touch}
+.jr-editor-main[data-drawer="collapsed"] .jr-studio-top{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;border-bottom:0}
+.jr-editor-main[data-drawer="collapsed"] .jr-workproof.jr-studio-stage{flex:1 1 auto;height:auto!important;min-height:0}
+.jr-editor-main[data-drawer="collapsed"] .jr-inspector-scroll{display:none}
+.jr-stage-hud{position:sticky;bottom:6px;left:0;right:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 8px;margin-top:-36px;pointer-events:none}
+.jr-stage-hud>*{pointer-events:auto}
+#ltDialog .jr-hud-pill,#ltDialog .jr-hud-zoom{display:inline-flex;align-items:center;gap:2px;min-height:28px;padding:1px 9px;border-radius:999px;background:rgba(14,29,23,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(242,197,159,.3);color:#f3e5c9;font:600 11px/1.2 var(--sans);box-shadow:0 4px 12px rgba(2,9,6,.42)}
+#ltDialog .jr-hud-zoom{padding:1px 5px}
+#ltDialog .jr-hud-zoom button{min-width:24px;min-height:26px;padding:0 4px;border:0;background:transparent;color:#f3e5c9;font:600 11.5px/1 var(--sans)}
+#ltDialog .jr-hud-zoom output{min-width:30px;text-align:center;font:600 10.5px/1 var(--sans);color:var(--rc-action,#f2c59f);font-variant-numeric:tabular-nums}
+#ltDialog .jr-studio-editor .jr-canvas-space{padding:10px 14px 40px}
+#ltDialog .jr-studio-editor .jr-workproof.jr-studio-stage{position:relative;display:block;float:none;width:100%;height:clamp(180px,31dvh,252px);min-height:176px;margin:0;overflow:auto;border-radius:14px;border:1px solid rgba(201,166,115,.28);box-shadow:inset 0 2px 14px #06120d82;background-color:#13261f;background-image:radial-gradient(rgba(242,197,159,.14) 1px,transparent 1px),radial-gradient(ellipse at 48% 24%,#264438,#12241d 84%);background-size:18px 18px,100% 100%;touch-action:none;overscroll-behavior:contain;scrollbar-width:thin;contain:layout paint}
 .jr-canvas-space{display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;min-width:100%;min-height:100%}
 .jr-canvas-space canvas{flex:none;display:block;max-width:none!important;border-radius:2px 6px 6px 2px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .jr-canvas-space canvas:active{cursor:grabbing}
