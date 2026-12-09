@@ -44,7 +44,8 @@ function runtime({hidden=false,authenticated=true,defer=false}={}){
  const books=[],calls=[],waiters=[];let creates=0;
  const item={id:'service-real',title:'真实目录手作',destination:'喜洲',description:'测试目录',min_price_cents:12800,status:'bookable',details:{}};
  const ctx={window:null,AIJourneyModel:M,ItineraryModel:Itinerary,crypto:webcrypto,TextEncoder,Date,Map,Set,Promise,console,RoamindAccount:{authenticated},requireSignedIn(fn){if(ctx.RoamindAccount.authenticated)return fn();calls.push('login');return false;},Client:{signed:authenticated,demo:true,origin:'https://fixture.invalid',media:x=>x||'',changed(){},async api(path){calls.push(path);if(defer)await new Promise(r=>waiters.push(r));return {items:path==='/catalog/search'&&!hidden?[item]:[]};}},JourneyBooks:{list:()=>books,create(value){creates++;const b={...value,id:'local-'+creates,pages:[]};books.push(b);return b;}}};ctx.window=ctx;
- vm.runInNewContext(readFileSync(new URL('../mobile-review/ai-journey.js',import.meta.url),'utf8'),ctx);
+ vm.createContext(ctx);
+ for(const file of ['ui-affordances','ai-journey'])vm.runInContext(readFileSync(new URL('../mobile-review/'+file+'.js',import.meta.url),'utf8'),ctx);
  return {api:ctx.AIJourney,ctx,books,calls,waiters,get creates(){return creates;}};
 }
 const proposal=()=>({...M.validate(data,catalogue),catalogue,mode:'model'});
@@ -66,7 +67,7 @@ function diyForm(r){
  let current;const chats=[];
  r.ctx.YouXin={open:options=>chats.push(options)};
  r.ctx.openSheet=(title,html,ready,options)=>{
-  const brief={value:''},demo={},form={elements:{brief},querySelector:selector=>selector==='[data-example]'?demo:null};
+  const brief={value:''},demo={},form={elements:{brief},querySelector:selector=>selector==='[data-example]'?demo:null,querySelectorAll:()=>[]};
   current={title,html,options,brief,demo,form};ready({querySelector:selector=>selector==='form'?form:null});
  };
  return {get current(){return current;},chats};
@@ -75,7 +76,7 @@ test('ordinary and day/full DIY entries open an empty input with guidance outsid
  const r=runtime(),ui=diyForm(r);
  for(const mode of [undefined,'day','full']){
   r.api.openDIY(mode?{mode}:{});assert.equal(ui.current.brief.value,'');
-  assert.match(ui.current.html,/行程 DIY 功能免费/);assert.match(ui.current.html,/实际服务按所选项目另行付费/);
+  assert.match(ui.current.html,/规划免费/);assert.match(ui.current.html,/住宿、用车等服务另行计费/);
   assert.doesNotMatch(ui.current.html,/定制文案|不收取定制费用/);
   ui.current.form.onsubmit({preventDefault(){}});assert.equal(ui.chats.length,0);
  }
@@ -130,5 +131,5 @@ test('leaving a preview during catalogue recheck cannot save a late journey',asy
 });
 test('explicit offline examples are visibly marked and do not request a live catalogue',async()=>{
  const r=runtime(),p={...proposal(),mode:'preset',catalogue:catalogue.map(x=>({...x,sample:true}))};
- const saved=await r.api.save(p);assert.match(saved.sourcePlan,/^ai-demo:/);assert.ok(saved.itinerary.entries.every(x=>x.note.includes('预置演示')));assert.equal(r.calls.length,0);
+ const saved=await r.api.save(p);assert.match(saved.sourcePlan,/^ai-demo:/);assert.ok(saved.itinerary.entries.every(x=>x.note.includes('示例安排，可以修改。')));assert.equal(r.calls.length,0);
 });

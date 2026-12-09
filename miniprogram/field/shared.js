@@ -2,7 +2,7 @@ const session=require('./folio-session');
 const api=require('../utils/api');
 const library=require('../utils/edition-library');
 require('../utils/appearance').registerPage({
- data:{dir:null,view:null,ids:[],compose:'',target:'',title:'',error:'',busy:false,layouts:['ruled','grid','slip'],labels:['横线纸','方格纸','票根纸']},
+ data:{dir:null,view:null,ids:[],compose:'',privateMoment:true,target:'',title:'',error:'',busy:false,layouts:['ruled','grid','slip'],labels:['横线纸','方格纸','票根纸']},
  onLoad(q){this.initial=q;this.scope=library.scope();
   if(q.invitation&&!getApp().globalData.token){this.setData({loginNeeded:true});return}
   const storage='roamind:shared-demo:v1:'+this.scope,app=getApp();
@@ -33,14 +33,15 @@ require('../utils/appearance').registerPage({
  directory(){return this.run(async()=>{const dir=await this.session.list();this.loaded=true;this.setData({dir,view:null,editing:null,inviteMode:false,creating:false,incoming:null});const id=this.initial?.id,inv=this.initial?.invitation;this.initial=null;
   if(inv){const received=dir.invitations.find(i=>i.id===inv);if(received)this.setData({incoming:received});else this.setData({error:'此账号没有这份待接受的邀请，请使用收到邀请的账号查看。'});}
   else if(id)await this.load(id);});},
- async load(id,owner){const view=await this.session.open(id,owner);this.setData({view,ids:[],selected:{},compose:'',hasCompose:false,hasTarget:false,editing:null,inviteMode:false,sentInvite:null,target:'',journeyTitle:this.data.dir?.journeys.find(j=>j.id===id)?.title||'共同行程'});},
+ async load(id,owner){const view=await this.session.open(id,owner);this.setData({view,ids:[],selected:{},compose:'',privateMoment:true,hasCompose:false,hasTarget:false,editing:null,inviteMode:false,sentInvite:null,target:'',journeyTitle:this.data.dir?.journeys.find(j=>j.id===id)?.title||'共同行程'});},
  select(e){this.run(()=>this.load(e.currentTarget.dataset.id));},refresh(){return this.data.view?this.refreshRoom():this.directory();},
  text(e){const field=e.currentTarget.dataset.field,value=e.detail.value,flag={title:'hasTitle',compose:'hasCompose',target:'hasTarget'}[field];this.setData({[field]:value,...(flag?{[flag]:!!value.trim()}:{})});},
  choose(e){const ids=e.detail.value;this.setData({ids,selected:Object.fromEntries(ids.map(id=>[id,true]))});},
  create(){this.run(async()=>{const id=await this.session.create(this.data.title);this.setData({dir:await this.session.list(),title:'',hasTitle:false});await this.load(id);this.showInvite();});},
  async change(fn){const v=this.data.view,draft=this.data.compose;await fn();await this.load(v.id,v.owner);if(draft)this.setData({compose:draft,hasCompose:!!draft.trim()});},
  confirm(){this.run(()=>this.change(()=>this.session.accept(this.data.ids)));},
- post(){this.run(async()=>{await this.change(()=>this.session.post(this.data.compose));this.setData({compose:'',hasCompose:false});});},
+ visibility(e){this.setData({privateMoment:!!e.detail.value});},
+ post(){this.run(async()=>{const visibility=this.data.privateMoment?'private':'members';await this.change(()=>this.session.post(this.data.compose,{visibility}));this.setData({compose:'',privateMoment:true,hasCompose:false});wx.showToast({title:visibility==='private'?'已存为私密片刻':'已加入共享池',icon:'none'});});},
  showCreate(){this.setData({creating:!this.data.creating})},
  forTrip(e){this.run(async()=>{await this.load(e.currentTarget.dataset.id);this.showInvite()})},
  showInvite(){if(!this.data.view?.canInvite)return;const previous=this.data.dir.sent.find(i=>i.journey_id===this.data.view.id&&i.status==='pending');

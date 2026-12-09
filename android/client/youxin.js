@@ -1,22 +1,39 @@
 const YouXin = (() => {
-  const modelNames = {qwen:'qwen-plus',deepseek:'deepseek-flash'};
   const api = (method,path,data) => Client.aiRequest(method,path,data??null);
   let conversation='',consent=false,messages=[],draft='',turn='',retry=null,localSearch=null;
-  let applyTravel=null,travelRevision=0,diyMode=false,diyScope='',selectedBookId='';
-  let active=null,localMode=null,returnTo=null;
+  let applyTravel=null,travelRevision=0,diyMode=false,diyScope='',selectedBookId='',includeMoments=false,selectedImages=[];
+  let active=null,returnTo=null;
   let roomEpoch=0,disposeRoom=null,consentTask=Promise.resolve();
   const deviceChats=new Map(),roomStates=new Map(),consentStates=new Map();let refreshConsent=null;
-  const direct=()=>Client.demo&&(localMode??!Client.signed);
+  let chatOwner='',historyLoadedOwner='',historyTask=null,historyNotice=null;
+  const direct=()=>!Client.profile().preview;
   const visitor=()=>!!window.RoamindAccount&&!RoamindAccount.authenticated;
   const stateKey=()=>String(direct())+':'+(conversation||'new');
-  function resetChat(){conversation='';consent=false;messages=[];draft='';retry=null;selectedBookId='';for(const key of ['true:new','false:new']){roomStates.delete(key);consentStates.delete(key);}}
-  function persistDevice(){
-    if(!direct()||!conversation)return;
-    deviceChats.set(conversation,messages.map(m=>({...m})));
-    if(deviceChats.size>20){const key=deviceChats.keys().next().value;deviceChats.delete(key);roomStates.delete('true:'+key);}
+  function resetChat(){conversation='';consent=false;messages=[];draft='';retry=null;selectedBookId='';includeMoments=false;selectedImages=[];for(const key of ['true:new','false:new']){roomStates.delete(key);consentStates.delete(key);}}
+  function bindOwner(){
+    const owner=window.YouyouContext?.currentOwner()||'';
+    if(owner!==chatOwner){resetChat();deviceChats.clear();roomStates.clear();consentStates.clear();historyLoadedOwner='';historyTask=null;chatOwner=owner;}
+    return owner;
   }
-  function selectMode(on,back){if(direct()!==on){stop();resetChat();window.AIJourney?.setMemoryConsent(false);}localMode=on;settings(back);}
-  const fields = host => host.querySelector('form').elements;
+  async function loadDeviceChats(owner=chatOwner){
+    if(!owner||owner!==YouyouContext.currentOwner())return;
+    if(historyLoadedOwner===owner)return;
+    if(historyTask?.owner===owner)return historyTask.work;
+    const work=YouyouContext.loadConversations({owner}).then(rows=>{
+      if(owner!==chatOwner||owner!==YouyouContext.currentOwner())return;
+      for(const row of rows)if(!deviceChats.has(row.id))deviceChats.set(row.id,row);
+      historyLoadedOwner=owner;
+    }).finally(()=>{if(historyTask?.work===work)historyTask=null;});
+    historyTask={owner,work};return work;
+  }
+  async function persistDevice(){
+    if(!direct()||!conversation||!chatOwner)return true;
+    const owner=chatOwner,snapshot={id:conversation,messages:messages.map(m=>({...m})),bookId:selectedBookId,includeMoments,updatedAt:Date.now()};
+    if(owner!==YouyouContext.currentOwner())return false;
+    deviceChats.set(snapshot.id,snapshot);
+    try{await loadDeviceChats(owner);const saved=await YouyouContext.saveConversation(snapshot,{owner});if(owner!==chatOwner)return false;deviceChats.set(saved.id,saved);return true;}
+    catch(error){if(owner===chatOwner)historyNotice?.('本机对话暂未保存：'+error.message);return false;}
+  }
   const feedback=(node,text,tone='info')=>{node.textContent=text;node.dataset.tone=tone;node.dataset.error=String(tone==='error');};
   const button = (label,action) => {const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=action;return b;};
   function line(host,text,kind,tone){const p=document.createElement('p');p.className=kind||'';p.textContent=text;if(tone)p.dataset.tone=tone;host.append(p);return p;}
@@ -47,29 +64,41 @@ const YouXin = (() => {
     const running=active;active=null;turn='';
     if(running){try{Client.stopAI();}catch{}finally{running.cancel?.(silent);}}
   }
-  function leaveRoom(){stop(true);roomEpoch++;disposeRoom?.();disposeRoom=null;refreshConsent=null;}
+  function leaveRoom(){stop(true);roomEpoch++;disposeRoom?.();disposeRoom=null;refreshConsent=null;historyNotice=null;window.YouyouDrafts?.setContext({});}
   window.youXinDelta=(id,chunk)=>{if(active?.id===id&&active.node?.isConnected)active.append(chunk);};
   function open(options={}){
     leaveRoom();
+    const owner=bindOwner();if(owner&&conversation)YouyouDrafts.setContext({owner,session:conversation});
+    // An external brief is a new request. Attachments and selected sources from
+    // an unfinished question must never hitch a ride on an automatic submit.
+    const newBrief=!!(options.prefill||options.example||options.localSearch||options.diy===true);
+    if(newBrief||options.submit===true||Object.hasOwn(options,'bookId'))selectedImages=[];
+    if(newBrief&&!Object.hasOwn(options,'bookId')){selectedBookId='';includeMoments=false;}
     if(Object.hasOwn(options,'apply')){applyTravel=options.apply;travelRevision++;}
     if(Object.hasOwn(options,'diy')){diyMode=options.diy===true;diyScope=diyMode&&['day','full'].includes(options.diyScope)?options.diyScope:'';}
     if(options.localSearch){applyTravel=null;localSearch=options.localSearch;returnTo=null;diyMode=false;diyScope='';selectedBookId='';}
-    if(Object.hasOwn(options,'bookId'))selectedBookId=String(options.bookId||'');
+    if(Object.hasOwn(options,'bookId')){selectedBookId=String(options.bookId||'');includeMoments=options.includeMoments===true;}
     if('back' in options){returnTo=options.back;messages=messages.map(m=>({...m,forTravel:false}));}
     if(options.prefill&&options.submit!==true)draft=options.prefill;
     if(options.example&&window.AIJourney){const proposal=AIJourney.example();messages.push({role:'assistant',text:proposal.text,proposal,demo:true,status:'complete'});}
     const epoch=roomEpoch,remembered=roomStates.get(stateKey());
-    openSheet(diyMode?'行程 DIY':'和游心聊聊','<section class="client-form yx-room yx-chat">'+
-      '<header class="yx-tools"><div class="yx-presence"><img src="/art/ai.webp" width="40" height="40" alt=""><div><strong>游心AI</strong><small>'+(diyMode?'行程 DIY 功能免费'+(diyScope==='day'?' · 一天':diyScope==='full'?' · 多日':''):'旅行助手')+'</small></div></div><nav aria-label="对话管理"><button type="button" data-topics aria-controls="yxTopics" aria-expanded="false">话题</button><button type="button" data-history>历史</button><button type="button" data-settings aria-label="模型与记忆设置">设置</button></nav></header>'+
+    openSheet(diyMode?'行程 DIY':'和游游聊聊','<section class="client-form yx-room yx-chat">'+
+      '<header class="yx-tools"><div class="yx-presence"><span class="yx-portrait" role="img" aria-label="游心 AI 水獭头像"><img src="/art/youxin-avatar.png" width="360" height="360" alt=""></span><div><strong>游游 <em>AI</em></strong><small data-avatar-status aria-live="polite">陪你记住这一程</small><small class="yx-presence-context">'+(diyMode?'行程 DIY 功能免费'+(diyScope==='day'?' · 一天':diyScope==='full'?' · 多日':''):'旅行助手')+'</small></div></div><nav aria-label="对话管理"><button type="button" data-topics aria-controls="yxTopics" aria-expanded="false">话题</button><button type="button" data-history>历史</button><button type="button" data-settings aria-label="模型与记忆设置">设置</button></nav></header>'+
+      '<details class="yx-source-selection"><summary data-youyou-source-label>本次参考 · 未选择资料</summary><label>行程或手账<select data-youyou-book aria-label="本次参考的行程或手账"></select></label><label class="yx-source-check"><input type="checkbox" data-youyou-moments>参考这趟行程的片刻</label><small data-youyou-source-note>选中后，仅发送精简摘要和最近最多 8 条本人片刻。</small></details>'+
       '<div class="yx-conversation"><div class="yx-scroll" tabindex="0" aria-label="聊天记录"><div class="yx-thread" role="log" aria-label="与游心的对话" aria-live="polite" aria-relevant="additions"></div><section class="yx-topics" id="yxTopics" aria-label="聊点什么"><div class="yx-seeds yx-primary-topics"></div><details class="yx-more-topics"><summary>更多话题'+(Client.demo?' / 离线示例':'')+'</summary><div class="yx-seeds yx-extra-topics"></div><div class="yx-stories"></div></details></section></div><button type="button" class="yx-latest" hidden>回到最新</button></div>'+
-      '<form class="yx-composer"><div class="yx-voice-feedback" hidden aria-live="polite"><div><strong data-voice-title></strong><span data-voice-time aria-hidden="true"></span><small data-voice-hint></small></div><button type="button" data-voice-cancel>取消</button></div><div class="yx-compose-line"><button type="button" class="yx-voice-toggle" aria-label="切换到语音输入" aria-pressed="false"><span class="yx-voice-toggle-icon" aria-hidden="true"></span></button><label class="yx-input-label"><span class="yx-sr">消息</span><textarea rows="1" maxlength="1800" required placeholder="输入消息" enterkeyhint="enter"></textarea></label><button type="button" class="yx-hold-to-talk" hidden aria-label="按住说话，松开转文字，上滑取消。键盘可按住空格或回车；读屏可点按开始，再点按结束。"><strong>按住说话</strong><small>松开转文字 · 上滑取消</small></button><button class="yx-send" type="submit" disabled>发送</button><button class="yx-stop" data-stop type="button" hidden>停止</button></div><small class="yx-voice-privacy" hidden>手机识别服务可能联网；文字仅回填草稿，确认后再发送。</small><div class="yx-compose-meta"><label class="yx-check"><input name="consent" type="checkbox">允许模型处理本次提问</label><small class="yx-status" role="status" data-tone="info" data-feedback-size="compact"></small></div></form></section>',h=>{
+      '<form class="yx-composer"><div class="yx-image-tray" data-youyou-image-tray hidden></div><div class="yx-voice-feedback" hidden aria-live="polite"><div><strong data-voice-title></strong><span data-voice-time aria-hidden="true"></span><small data-voice-hint></small></div><button type="button" data-voice-cancel>取消</button></div><div class="yx-compose-line"><button type="button" class="yx-voice-toggle" aria-label="切换到语音输入" aria-pressed="false"><span class="yx-voice-toggle-icon" aria-hidden="true"></span></button><label class="yx-input-label"><span class="yx-sr">消息</span><textarea rows="1" maxlength="2000" placeholder="输入消息" enterkeyhint="enter"></textarea></label><button type="button" class="yx-hold-to-talk" hidden aria-label="按住说话，松开转文字，上滑取消。键盘可按住空格或回车；读屏可点按开始，再点按结束。"><strong>按住说话</strong><small>松开转文字 · 上滑取消</small></button><button class="yx-send" type="submit" disabled>发送</button><button class="yx-stop" data-stop type="button" hidden>停止</button></div><small class="yx-voice-privacy" hidden>只用手机端侧识别；文字先回填草稿，确认后再发送。</small><div class="yx-compose-meta"><button type="button" class="yx-image-button" data-youyou-add-image aria-label="添加图片，最多四张">图片</button><input type="file" data-youyou-images accept="image/jpeg,image/png,image/webp" multiple hidden><label class="yx-check"><input name="consent" type="checkbox">允许模型处理本次提问</label><small class="yx-status" role="status" data-tone="info" data-feedback-size="compact"></small></div></form></section>',h=>{
       const room=h.querySelector('.yx-chat'),scroll=h.querySelector('.yx-scroll'),thread=h.querySelector('.yx-thread'),topics=h.querySelector('.yx-topics'),seeds=h.querySelector('.yx-primary-topics'),more=h.querySelector('.yx-more-topics'),extras=h.querySelector('.yx-extra-topics'),stories=h.querySelector('.yx-stories');
       const f=h.querySelector('form'),input=f.querySelector('textarea'),send=f.querySelector('[type=submit]'),halt=f.querySelector('[data-stop]'),status=h.querySelector('.yx-status'),latest=h.querySelector('.yx-latest'),topicToggle=h.querySelector('[data-topics]');
       h.querySelector('.yx-tools nav').prepend(latest);latest.hidden=false;latest.textContent='最新';latest.setAttribute('aria-label','回到最新');
-      let busy=false,consentBusy=consentStates.get(stateKey())?.pending===true,following=remembered?.following??true,frame=0,topicFrame=0,topicReturn=null,statusRevision=0,lastScrollTop=0,heldInputHeight=0,voice=null;
-      const alive=()=>epoch===roomEpoch&&room.isConnected;
+      let busy=false,imageBusy=false,imageController=null,imageRevision=0,consentBusy=consentStates.get(stateKey())?.pending===true,following=remembered?.following??true,frame=0,topicFrame=0,topicReturn=null,statusRevision=0,lastScrollTop=0,heldInputHeight=0,voice=null;
+      const alive=()=>epoch===roomEpoch&&room.isConnected&&owner===YouyouContext.currentOwner();
+      const cardViews=new Map(),sourceSelect=h.querySelector('[data-youyou-book]'),momentToggle=h.querySelector('[data-youyou-moments]'),sourceLabel=h.querySelector('[data-youyou-source-label]'),sourceNote=h.querySelector('[data-youyou-source-note]'),imageInput=h.querySelector('[data-youyou-images]'),imageButton=h.querySelector('[data-youyou-add-image]'),imageTray=h.querySelector('[data-youyou-image-tray]');
+      const portrait=typeof YouXinAvatar==='undefined'?null:YouXinAvatar.mount(h.querySelector('.yx-portrait'),{status:h.querySelector('[data-avatar-status]'),alive});
+      const inputFocus=()=>{const focused=document.activeElement===input;portrait?.input(focused&&voice?.mode!=='voice');if(focused)h.querySelector('.yx-source-selection').open=false;};
+      input.addEventListener('focus',inputFocus);input.addEventListener('blur',inputFocus);
       const nearBottom=()=>scroll.scrollHeight-scroll.clientHeight-scroll.scrollTop<64;
       const notice=(text,tone='info')=>{feedback(status,text,tone);statusRevision++;};
+      historyNotice=text=>{if(alive())notice(text,'warning');};
       function remember(){roomStates.set(stateKey(),{draft,consent,inputMode:voice?.mode||'text',top:topicReturn?.top??scroll.scrollTop,following:topicReturn?.following??following});}
       function follow(force=false){
         if(topicReturn&&!force)return;
@@ -97,10 +126,10 @@ const YouXin = (() => {
       latest.onclick=()=>{showTopics(false,{restore:false});follow(true);};
       const resize=typeof ResizeObserver==='function'?new ResizeObserver(()=>{if(following&&(messages.length||busy))follow();}):null;
       resize?.observe(scroll);
-      disposeRoom=()=>{remember();voice?.dispose();resize?.disconnect();cancelAnimationFrame(frame);cancelAnimationFrame(topicFrame);};
+      disposeRoom=()=>{remember();imageRevision++;imageController?.abort();for(const card of cardViews.values())card.dispose?.();cardViews.clear();portrait?.dispose();voice?.dispose();input.removeEventListener('focus',inputFocus);input.removeEventListener('blur',inputFocus);resize?.disconnect();cancelAnimationFrame(frame);cancelAnimationFrame(topicFrame);};
       function fitInput(){input.style.height='auto';input.style.height=Math.max(heldInputHeight,input.value?Math.min(input.scrollHeight,120):48,48)+'px';}
       function syncInput(){
-        send.disabled=busy||consentBusy||voice?.busy||!input.value.trim();send.hidden=busy||voice?.mode==='voice';halt.hidden=!busy;
+        send.disabled=busy||imageBusy||consentBusy||voice?.busy||(!input.value.trim()&&!selectedImages.length);imageButton.disabled=busy||imageBusy||selectedImages.length>=4;imageInput.disabled=busy||imageBusy;sourceSelect.disabled=busy;momentToggle.disabled=busy||!selectedBookId;send.hidden=busy||voice?.mode==='voice';halt.hidden=!busy;
         send.textContent=visitor()?'登录':retry?.message===input.value.trim()?'重试':'发送';send.setAttribute('aria-label',visitor()?'登录后保留输入，由你确认发送':send.textContent);
         input.placeholder=visitor()?'先写下来，登录后再确认发送…':busy?'输入消息…':diyMode?'目的地、天数和想做的事…':'输入消息';
         f.elements.consent.disabled=busy||consentBusy;
@@ -118,22 +147,65 @@ const YouXin = (() => {
         else if(show)notice(consent?'已允许模型处理本次提问。':'已关闭模型授权。',consent?'success':'neutral');
       }
       refreshConsent={key:stateKey(),apply:()=>{if(alive())applyConsentState(true);}};
+      function sourceSummary(){
+        sourceSelect.value=selectedBookId;momentToggle.checked=includeMoments;
+        const book=selectedBookId?JourneyBooks.get(selectedBookId):null;
+        sourceLabel.textContent='本次参考 · '+(book?.title|| (selectedBookId?'请重新选择资料':'未选择资料'));
+        try{
+          const scope=YouyouContext.selection({owner,bookId:selectedBookId,includeMoments,explicitSelection:!!selectedBookId});
+          sourceNote.textContent=selectedBookId?'发送精简摘要'+(includeMoments?'与 '+scope.momentIds.length+' 条本人片刻'+(scope.truncated?'（最近 8 条）':''):'')+'；修改和保存仍需你确认。':'可直接聊天或规划新行程；修改旧行程前请先选择。';
+        }catch(error){sourceNote.textContent=error.message;}
+        momentToggle.disabled=busy||!selectedBookId;
+      }
+      sourceSelect.add(new Option('不参考本机资料',''));
+      for(const book of JourneyBooks.list().filter(b=>!b.fieldSample))sourceSelect.add(new Option((book.kind==='plan'?'行程 · ':'手账 · ')+book.title,book.id));
+      if(selectedBookId&&![...sourceSelect.options].some(o=>o.value===selectedBookId)){const unavailable=new Option('所选资料不可用，请重新选择',selectedBookId);unavailable.disabled=true;sourceSelect.add(unavailable);}
+      sourceSelect.onchange=()=>{selectedBookId=sourceSelect.value;includeMoments=false;sourceSummary();persistDevice();};
+      momentToggle.onchange=()=>{includeMoments=momentToggle.checked;sourceSummary();persistDevice();};
+      sourceSummary();
+      function paintImages(){
+        imageTray.replaceChildren();imageTray.hidden=!selectedImages.length;f.classList.toggle('yx-has-images',selectedImages.length>0);
+        selectedImages.forEach((item,index)=>{
+          const figure=document.createElement('figure'),img=document.createElement('img'),remove=button('移除',()=>{if(busy)return;selectedImages=selectedImages.filter(value=>value.id!==item.id);paintImages();syncInput();});
+          img.src=item.dataUrl;img.alt=item.name||'本次选择的图片 '+(index+1);remove.setAttribute('aria-label','移除图片 '+(index+1));remove.disabled=busy;figure.append(img,remove);imageTray.append(figure);
+        });
+      }
+      imageButton.onclick=()=>{if(!busy&&!imageBusy)imageInput.click();};
+      imageInput.onchange=async()=>{
+        const files=[...imageInput.files];imageInput.value='';if(!files.length||busy||imageBusy)return;
+        if(files.length+selectedImages.length>4){notice('每次最多选择 4 张图片。','warning');return;}
+        const revision=++imageRevision;imageController=new AbortController();imageBusy=true;syncInput();notice('正在整理选中的图片…','progress');
+        try{
+          const additions=await YouyouImages.prepare(files,{signal:imageController.signal});
+          if(!alive()||revision!==imageRevision)return;
+          if([...selectedImages,...additions].reduce((n,item)=>n+item.bytes,0)>6*1024*1024)throw Error('图片合计超过 6 MB，请减少图片后重试。');
+          selectedImages.push(...additions);paintImages();notice('图片仅用于本次提问，发送前可以移除。','neutral');
+        }catch(error){if(alive()&&revision===imageRevision&&error.name!=='AbortError')notice(error.message,'warning');}
+        finally{if(revision===imageRevision){imageBusy=false;imageController=null;if(alive())syncInput();}}
+      };
+      paintImages();
+      const structured=m=>m.protocol==='youyou-v1'||!!(m.payload||m.draftRecord||m.draftError);
+      function requestEvidence(m){
+        const at=messages.indexOf(m),prior=messages.slice(0,Math.max(0,at));
+        const user=prior.findLast(row=>row.role==='user'&&row.turnId===m.turnId),index=user?prior.indexOf(user):prior.length;
+        return YouyouRequest.evidence(prior.slice(0,index),user?.text||m.prompt||'');
+      }
       function messageRow(m,pending=false){
         thread.querySelector('.yx-empty')?.remove();
         m.id??=crypto.randomUUID();const row=document.createElement('article');row.className='yx-message yx-message--'+(m.role==='user'?'user':'assistant');row.dataset.messageId=m.id;
-        row.setAttribute('aria-label',m.role==='user'?'你说':'游心AI的回复');
+        row.setAttribute('aria-label',m.role==='user'?'你说':'游游的回复');
         if(m.role!=='user'){
-          const avatar=document.createElement('img');avatar.className='yx-avatar';avatar.src='/art/ai.webp';avatar.alt='';avatar.width=28;avatar.height=28;row.append(avatar);
+          const avatar=document.createElement('img');avatar.className='yx-avatar';avatar.src='/art/youxin-avatar.png';avatar.alt='';avatar.width=32;avatar.height=32;avatar.decoding='async';row.append(avatar);
         }
         const body=document.createElement('div');body.className='yx-message-body';
-        const name=document.createElement('span');name.className='yx-speaker';name.textContent=m.role==='user'?'你':'游心AI';body.append(name);
-        const node=document.createElement(m.role==='user'?'p':'div');node.className=m.role==='user'?'yx-user':'yx-answer';node.textContent=pending?'正在思考…':m.role==='user'?m.text:window.AIJourney?AIJourney.visible(m.raw||m.text,m.partial===true):m.text;body.append(node);
+        const name=document.createElement('span');name.className='yx-speaker';name.textContent=m.role==='user'?'你':'游游';body.append(name);
+        const node=document.createElement(m.role==='user'?'p':'div');node.className=m.role==='user'?'yx-user':'yx-answer';node.textContent=pending?'正在思考…':m.role==='user'||structured(m)?m.text:window.AIJourney?AIJourney.visible(m.raw||m.text,m.partial===true):m.text;body.append(node);
         if(pending)node.classList.add('yx-thinking');row.append(body);thread.append(row);return {row,body,node};
       }
       function viewFor(m){const row=thread.querySelector('[data-message-id="'+m.id+'"]');return row?{row,body:row.querySelector('.yx-message-body'),node:row.querySelector('.yx-answer,.yx-user')}:messageRow(m);}
-      function cleanActions(view){for(const n of view.body.querySelectorAll(':scope>.aj-proposal,:scope>.yx-links,:scope>.yx-message-note'))n.remove();}
+      function cleanActions(view){const id=view.row.dataset.messageId;cardViews.get(id)?.dispose?.();cardViews.delete(id);for(const n of view.body.querySelectorAll(':scope>.aj-proposal,:scope>.yx-structured,:scope>.yx-links,:scope>.yx-message-note'))n.remove();}
       function revealProposal(view){
-        const region=view.body.querySelector('.aj-proposal:not([hidden])');if(!following||!region?.childElementCount)return false;
+        const region=view.body.querySelector('.yx-structured,.aj-proposal:not([hidden])');if(!following||!region?.childElementCount)return false;
         cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{frame=0;if(!alive())return;const box=region.getBoundingClientRect(),area=scroll.getBoundingClientRect();scroll.scrollTop+=box.top-area.top-12;lastScrollTop=scroll.scrollTop;following=nearBottom();latest.textContent='最新';latest.setAttribute('aria-label','回到最新');latest.hidden=false;remember();});return true;
       }
       function suggest(text){
@@ -141,16 +213,22 @@ const YouXin = (() => {
       }
       function finishMessage(view,m){
         cleanActions(view);view.node.classList.remove('yx-thinking');view.node.hidden=false;
-        if(m.role==='user'){view.node.textContent=m.text||'';return;}
-        const visible=window.AIJourney?AIJourney.visible(m.raw||m.text,m.partial===true):m.text;
+        if(m.role==='user'){view.node.textContent=m.text||'';if(m.imageCount)line(view.body,'本次附 '+m.imageCount+' 张图片 · 图片不保存到对话历史','yx-message-note');return;}
+        const modern=structured(m),visible=modern?m.text:window.AIJourney?AIJourney.visible(m.raw||m.text,m.partial===true):m.text;
         paintAnswer(view.node,visible);view.node.hidden=!visible;
-        if(!m.partial&&!visible&&!m.proposal&&!window.AIJourneyModel?.hasProtocol(m.raw||m.text))line(view.body,'未收到回复，请重试。','yx-message-note','warning');
-        if(!m.partial&&window.AIJourney)AIJourney.decorate(view.body,m,{alive,exit:leaveRoom,back:()=>open(),reply:suggest,request:requestService,changed:()=>{if(following)follow();}});
+        if(!m.partial&&!visible&&!m.proposal&&!m.draftRecord&&!m.payload?.card_slots?.length&&!m.draftError&&!window.AIJourneyModel?.hasProtocol(m.raw||m.text))line(view.body,'未收到回复，请重试。','yx-message-note','warning');
+        if(!m.partial&&modern){
+          const region=document.createElement('section');region.className='yx-structured';view.body.append(region);
+          const card=YouyouCards.mount(region,m,{alive,owner,requestText:()=>requestEvidence(m),changed:()=>{if(following)follow();},notice,persist:async()=>{if(!await persistDevice())throw Error('对话状态暂未保存，请保持当前页面后重试。');},openTarget:async receipt=>{
+            if(!alive()||!receipt?.targetId)return;const book=JourneyBooks.get(receipt.targetId);if(!book){notice('这本资料已不在本机。','warning');return;}leaveRoom();await closeSheet('navigate');if(book.kind==='plan')enterPlan(book.id);else enterBook(book.id);
+          }});cardViews.set(m.id,card);
+        }else if(!m.partial&&window.AIJourney)AIJourney.decorate(view.body,m,{alive,exit:leaveRoom,back:()=>open(),reply:suggest,request:requestService,changed:()=>{if(following)follow();}});
+        if(m.demo&&!m.proposal)line(view.body,'离线示例，仅供参考。','yx-message-note','neutral');
         if(m.partial)line(view.body,m.status==='stopped'?(visible?'已停止，部分回复已保留。':'已停止，可以修改问题后再试。'):visible?'连接中断，以上是已收到的部分。':'未收到回复，请重试。','yx-message-note',m.status==='stopped'?'neutral':'error');
         const actions=document.createElement('div');actions.className='yx-links';
-        if(applyTravel&&m.forTravel===travelRevision&&!m.partial&&visible)actions.append(button('采用到 DIY 草稿',()=>{const apply=applyTravel;applyTravel=null;returnTo=null;leaveRoom();apply(visible);}));
+        if(!modern&&applyTravel&&m.forTravel===travelRevision&&!m.partial&&visible)actions.append(button('采用到 DIY 草稿',()=>{const apply=applyTravel;applyTravel=null;returnTo=null;leaveRoom();apply(visible);}));
         if(m.partial&&m.prompt){const again=button('重新回答',()=>m.turnId===messages.at(-1)?.turnId?requestTurn(m.prompt,{again:m.turnId,keepDraft:true}):suggest(m.prompt));again.dataset.retryTurn=m.turnId;actions.append(again);}
-        if(visible)actions.append(button('复制',async()=>{try{const text=window.AIJourney?.copyText?AIJourney.copyText(m):m.text;await navigator.clipboard.writeText(text);notice('已复制回复。','success');}catch{notice('长按回复文字即可复制。');}}));
+        if(visible)actions.append(button('复制',async()=>{try{const text=!modern&&window.AIJourney?.copyText?AIJourney.copyText(m):m.text;if(Client.copyText)await Client.copyText(text);else await navigator.clipboard.writeText(text);notice('已复制回复。','success');}catch{notice('长按回复文字即可复制。');}}));
         for(const source of m.sources||[])if(source.type==='moment')actions.append(button('打开原始片刻',async()=>{
           try{const r=await api('GET','/moments/'+encodeURIComponent(source.id));if(!alive())return;const rec=r.item||r;leaveRoom();openSheet('原始片刻','<article class="client-form"></article>',p=>{const a=p.querySelector('article');line(a,[rec.local_date,rec.place?.name].filter(Boolean).join(' · '));line(a,rec.text||'这是一条媒体片刻');},{back:()=>open()});}
           catch(e){if(alive())notice(e.message,'error');}
@@ -172,8 +250,8 @@ const YouXin = (() => {
       topics.hidden=messages.length>0||!!draft;topicToggle.setAttribute('aria-expanded',String(!topics.hidden));
       topicToggle.onclick=()=>showTopics(topics.hidden);
       input.value=draft;fitInput();f.elements.consent.checked=consent;
-      input.oninput=()=>{heldInputHeight=0;draft=input.value;fitInput();syncInput();remember();};
-      if(typeof YouXinVoice!=='undefined')voice=YouXinVoice.attach({root:f,request:(...args)=>Client.speech(...args),alive,getDraft:()=>input.value,setDraft:value=>{heldInputHeight=0;input.value=value;draft=value;fitInput();syncInput();remember();},notice,changed:()=>{fitInput();syncInput();remember();},initialMode:remembered?.inputMode});
+      input.oninput=()=>{inputFocus();heldInputHeight=0;draft=input.value;fitInput();syncInput();remember();};
+      if(typeof YouXinVoice!=='undefined')voice=YouXinVoice.attach({root:f,request:(...args)=>Client.speech(...args),alive,getDraft:()=>input.value,setDraft:value=>{heldInputHeight=0;input.value=value;draft=value;fitInput();syncInput();remember();},notice,changed:({phase,mode})=>{portrait?.voice(phase);portrait?.input(mode==='text'&&document.activeElement===input);fitInput();syncInput();remember();},initialMode:remembered?.inputMode});
       input.addEventListener('keydown',event=>{if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)&&!event.isComposing){event.preventDefault();f.requestSubmit();}});
       f.elements.consent.onchange=async()=>{
         const now=f.elements.consent.checked,at=conversation,key=stateKey(),remote=at&&!direct(),previous=consentStates.get(key),version=(previous?.version||0)+1;
@@ -191,7 +269,7 @@ const YouXin = (() => {
         }
       };
       h.querySelector('[data-settings]').onclick=()=>{if(direct()||Client.signed)settings();else{leaveRoom();Client.account();}};
-      h.querySelector('[data-history]').onclick=()=>{selectedBookId='';if(direct())localHistory();else if(Client.signed)history();else{leaveRoom();Client.account();}};
+      h.querySelector('[data-history]').onclick=()=>{if(!visitor())localHistory();else{leaveRoom();Client.account();}};
       notice(!visitor()&&!direct()&&!Client.signed?'登录后可继续对话。':'',!Client.signed?'warning':'info');
       applyConsentState();
       if(direct()&&!visitor()){
@@ -201,65 +279,68 @@ const YouXin = (() => {
       if(remembered&&!options.prefill&&!options.example&&!remembered.following){following=false;requestAnimationFrame(()=>{if(alive()){scroll.scrollTop=remembered.top;lastScrollTop=scroll.scrollTop;latest.hidden=false;}});}
       else if(messages.length)follow(true);
       async function requestTurn(message,{again=null,keepDraft=false}={}){
-        if(busy||consentBusy||voice?.busy||voice?.mode==='voice'||!message.trim())return;message=message.trim();
+        if(busy||imageBusy||consentBusy||voice?.busy||voice?.mode==='voice')return;
+        message=String(message||'').trim();if(!message&&selectedImages.length)message='帮我看看这些图片，提取适合记进手账的旅行信息。';if(!message)return;
         if(visitor()){draft=input.value;remember();window.requireSignedIn(()=>open({prefill:draft}),{v:1,action:'ai-chat',draft});return;}
-        if(JournalDesign.asksForJournal(message)){draft=message;chooseJournal();return;}
-        if(!direct()&&!Client.signed){leaveRoom();Client.account();return;}
-        if(direct()&&!consent){notice('请先勾选允许模型处理本次提问。','pending');f.elements.consent.focus();return;}
+        if(!direct()){leaveRoom();Client.account();return;}
+        if(!consent){notice('请先勾选允许模型处理本次提问。','pending');f.elements.consent.focus();return;}
         if(!again&&retry?.message===message&&retry.conversation===conversation)again=retry.turnId;
         const prior=again?messages.find(m=>m.role==='assistant'&&m.turnId===again):null;
+        if(prior?.hadImages&&!selectedImages.length){notice('这轮原来带有图片，请重新选择图片后再试。','warning');imageButton.focus();return;}
         const turnId=prior?.turnId||crypto.randomUUID(),before=messages.filter(m=>m.turnId!==turnId).map(m=>({...m}));
-        const user=prior?messages.find(m=>m.role==='user'&&m.turnId===turnId):{role:'user',text:message,turnId,...(diyScope?{diyScope}:{})};
-        const requestMessage=user.diyScope?('本次选择'+(user.diyScope==='day'?'安排一天':'安排整段旅行')+'；如这条需求另有时长，以需求为准。\n'+message):message;
-        const assistant=prior||{role:'assistant',text:'',turnId,prompt:message};
-        const oldRaw=assistant.raw||assistant.text||'';
-        if(!prior)messages.push(user,assistant);
-        Object.assign(user,{status:'pending',partial:true});Object.assign(assistant,{status:'pending',partial:true,prompt:message});
-        const up=viewFor(user),out=viewFor(assistant);cleanActions(out);out.node.hidden=false;
-        if(oldRaw){const previous=window.AIJourney?AIJourney.visible(oldRaw,true):oldRaw;paintAnswer(out.node,previous||'正在思考…');out.node.classList.toggle('yx-thinking',!previous);line(out.body,'正在重新回答，先为你保留上一段。','yx-message-note','progress');}
-        else{out.node.textContent='正在思考…';out.node.classList.add('yx-thinking');}
-        showTopics(false,{restore:false});
-        const preserveDraft=keepDraft&&input.value.trim()!==message;
-        heldInputHeight=!preserveDraft?Math.max(48,Math.min(120,input.getBoundingClientRect().height||48)):0;
-        if(!preserveDraft){input.value='';draft='';}busy=true;fitInput();syncInput();
-        const requestId=turn=crypto.randomUUID(),device=direct(),current=()=>alive()&&turn===requestId;
-        let received='';
+        const attached=selectedImages.slice(),session=conversation||'device-'+crypto.randomUUID();
+        const requestMessage=diyScope&&message.length<=1900?('本次选择'+(diyScope==='day'?'安排一天':'安排整段旅行')+'；如这条需求另有时长，以需求为准。\n'+message):message;
+        const requestId=turn=crypto.randomUUID(),current=()=>alive()&&turn===requestId;
+        const preserveDraft=keepDraft&&input.value.trim()!==message,oldText=prior?.text||'';
+        let user=null,assistant=null,out=null,received='',stream=YouyouProtocol.createStream();
+        busy=true;syncInput();portrait?.begin(requestId);notice('正在准备本次提问…','progress');
         function interrupted(state,error,silent=false){
-          const raw=received||oldRaw;Object.assign(assistant,{raw,text:window.AIJourney?AIJourney.visible(raw,true):raw,status:state,partial:true,error});Object.assign(user,{status:state,partial:true});
-          retry={message,conversation,error,turnId};persistDevice();
+          portrait?.cancel(requestId);
+          if(assistant){
+            const parsed=stream.finish({cancelled:true});
+            Object.assign(assistant,{protocol:'youyou-v1',text:parsed.text||oldText,status:state,partial:true,error,draftRecord:null,payload:null,draftError:''});
+            delete assistant.raw;Object.assign(user,{status:state,partial:true});retry={message,conversation,error,turnId};persistDevice();
+          }
           if(!alive())return;
-          finishMessage(out,assistant);busy=false;heldInputHeight=0;
-          if(!input.value.trim()&&!preserveDraft&&!voice?.busy){input.value=message;draft=message;}
-          fitInput();syncInput();remember();
-          if(!silent)notice(state==='stopped'?'已停止，已收到的内容留在对话里。':error+(assistant.text.trim()?'。部分回答已保留，可点重新回答。':'。可以改好文字再重试。'),state==='stopped'?'neutral':'error');
+          if(out)finishMessage(out,assistant);busy=false;heldInputHeight=0;
+          if(assistant&&!input.value.trim()&&!preserveDraft&&!voice?.busy){input.value=message;draft=message;}
+          fitInput();syncInput();paintImages();remember();
+          if(!silent)notice(state==='stopped'?'已停止，已收到的文字留在对话里。':error+(assistant?.text?.trim()?'。部分回答已保留，可以重新提问。':''),state==='stopped'?'neutral':'error');
         }
-        active={id:requestId,node:out.node,append:chunk=>{if(!current())return;received+=chunk;cleanActions(out);const visible=window.AIJourney?AIJourney.visible(received,true):received;out.node.classList.toggle('yx-thinking',!visible);paintAnswer(out.node,visible||'正在思考…');follow();},cancel:silent=>interrupted('stopped','已停止',silent)};
-        notice(consent?'正在思考…':'正在查看已有资料…','progress');follow(true);
+        active={id:requestId,node:null,append:chunk=>{
+          if(!current()||!out)return;received+=chunk;const visible=stream.push(chunk);portrait?.chunk(requestId,!!visible.trim());out.node.classList.toggle('yx-thinking',!visible);paintAnswer(out.node,visible||'正在思考…');follow();
+        },cancel:silent=>interrupted('stopped','已停止',silent)};
         try{
           await consentTask.catch(()=>{});if(!current())return;
-          let selectedConversation=conversation;
-          if(!selectedConversation&&device)selectedConversation='device-'+crypto.randomUUID();
-          if(!selectedConversation){const r=await api('POST','/ai/conversations',{model_consent:consent});if(!current())return;selectedConversation=r.item.id;}
-          else if(!device){const key=stateKey(),value=consent,version=consentStates.get(key)?.version;await api('PATCH','/ai/conversations/'+selectedConversation+'/consent',{model_consent:value});const state=consentStates.get(key);if(state?.version===version&&state?.intent===value){state.confirmed=value;state.error='';}if(!current())return;}
-          if(!current())return;const oldKey=stateKey(),permission=consentStates.get(oldKey);conversation=selectedConversation;
+          const prepared=await YouyouRequest.prepare({message:requestMessage,images:attached.map(v=>v.dataUrl),messages:before,session,turnId,bookId:selectedBookId,includeMoments,explicitSelection:!!selectedBookId,consent:true});
+          if(!current())return;
+          const oldKey=stateKey(),permission=consentStates.get(oldKey);conversation=session;
           if(permission&&!consentStates.has(stateKey())){consentStates.set(stateKey(),{...permission});if(oldKey.endsWith(':new'))consentStates.delete(oldKey);}if(refreshConsent)refreshConsent.key=stateKey();
-          const lookup=/帮我找|找回|我以前录|找上次|退款|订单状态/.test(message),stream=consent&&(!lookup||device);let resultMessage;
-          if(stream){
-            const prepared=window.AIJourney?await AIJourney.prepare(message,{device,force:diyMode,messages:before,session:stateKey(),turnId,bookId:selectedBookId}):null;if(!current())return;
-            if(prepared)notice(prepared.dialogue?.active_plan_incomplete?prepared.notice:'正在思考…',prepared.dialogue?.active_plan_incomplete?'warning':'progress');
-            const history=prepared?.history||before.filter(m=>!m.partial&&!m.contextual&&!m.demo).slice(-12).map(m=>({role:m.role,text:m.text}));
-            const result=device?await Client.deviceModel('generate',{message:requestMessage,consent,history,...(prepared?.request||{})},requestId):await Client.aiStream({conversation_id:conversation,message:requestMessage,...(prepared?.request||{})},requestId);
-            if(!current())return;
-            if(result.finish_reason&&result.finish_reason!=='stop')throw Error('这次答复没有完整生成，可以缩小范围再试');
-            resultMessage={raw:received,text:window.AIJourney?AIJourney.visible(received):received,contextual:result.used_journey_context,proposal:window.AIJourney?AIJourney.complete(received,prepared,result):null};
-            const proposal=resultMessage.proposal,hasCard=proposal&&(proposal.journey||proposal.cards?.length||proposal.serviceSuggestion||proposal.question||proposal.followups?.length||proposal.invalid||proposal.omitted);
-            if(!resultMessage.text.trim()&&!hasCard)throw Error('未收到回复');
-            notice(proposal?.invalid?'未能生成完整行程，请重试。':'游心AI 已回复'+(result.used_journey_context?' · 已参考授权行程':''),proposal?.invalid?'warning':'success');
-          }else{notice('正在查找你授权的资料…','progress');const r=await api('POST','/ai/dialogue',{conversation_id:conversation,message});if(!current())return;resultMessage={text:r.answer,sources:r.sources};notice(r.model_used?'由在线模型生成。':'根据本机资料生成。','success');}
-          Object.assign(user,{status:'complete',partial:false});Object.assign(assistant,resultMessage,{status:'complete',partial:false,error:''});if(applyTravel)assistant.forTravel=travelRevision;
-          finishMessage(out,assistant);persistDevice();retry=null;heldInputHeight=0;fitInput();if(!revealProposal(out))follow();remember();
-        }catch(e){if(current())interrupted('failed',e.message);}
-        finally{if(current()){active=null;busy=false;heldInputHeight=0;fitInput();syncInput();remember();}}
+          user=prior?messages.find(m=>m.role==='user'&&m.turnId===turnId):null;
+          if(!user){user={role:'user',text:message,turnId};messages.push(user);}
+          assistant=prior||{role:'assistant',text:'',turnId};if(!prior)messages.push(assistant);
+          Object.assign(user,{status:'pending',partial:true,contextual:prepared.contextual,imageCount:attached.length});
+          Object.assign(assistant,{protocol:'youyou-v1',status:'streaming',partial:true,prompt:message,hadImages:attached.length>0,draftRecord:null,payload:null,draftError:''});delete assistant.raw;delete assistant.proposal;
+          finishMessage(viewFor(user),user);out=viewFor(assistant);cleanActions(out);out.node.hidden=false;active.node=out.node;
+          paintAnswer(out.node,oldText||'正在思考…');out.node.classList.toggle('yx-thinking',!oldText);showTopics(false,{restore:false});
+          heldInputHeight=!preserveDraft?Math.max(48,Math.min(120,input.getBoundingClientRect().height||48)):0;
+          if(!preserveDraft){input.value='';draft='';}selectedImages=[];paintImages();fitInput();syncInput();remember();
+          notice(prepared.body.conversation_context.active_plan_incomplete?'行程较长，本次只作参考，不会覆盖原行程。':'正在思考…',prepared.body.conversation_context.active_plan_incomplete?'warning':'progress');follow(true);
+          const result=await aiRouter.generate(prepared.body,requestId);if(!current())return;
+          if(!received&&typeof result.text==='string'){received=result.text;stream.push(received);}
+          if(result.finish_reason&&result.finish_reason!=='stop')throw Error('这次答复没有完整生成，请缩小范围后再试');
+          const parsed=stream.finish(),reply=await YouyouRequest.complete(parsed,prepared,result);if(!current())return;
+          if(!reply.text.trim()&&!reply.draftRecord&&!reply.payload?.card_slots?.length&&!reply.draftError)throw Error('未收到回复');
+          Object.assign(user,{status:'complete',partial:false});Object.assign(assistant,reply,{status:'complete',partial:false,error:''});
+          finishMessage(out,assistant);const saved=await persistDevice();if(!current())return;
+          retry=null;heldInputHeight=0;fitInput();if(!revealProposal(out))follow();remember();
+          if(saved)notice(reply.draftError?'回复已保留，请核对下方提示。':reply.draftRecord?'草稿已准备好，确认后才会保存。':'游游已回复'+(reply.contextual?' · 已参考本次选择的资料':''),reply.draftError?'warning':'success');
+          portrait?.complete(requestId,{insight:!!(reply.draftRecord||reply.payload?.card_slots?.length)});
+        }catch(error){
+          if(current()){
+            if(assistant)interrupted('failed',error.message);else{portrait?.cancel(requestId);notice(error.message,'warning');if(error.openSettings||['NO_KEY','QWEN_REQUIRED'].includes(error.code)){h.querySelector('[data-settings]').textContent='配置 Key';h.querySelector('[data-settings]').focus();}}
+          }
+        }finally{if(current()){active=null;busy=false;heldInputHeight=0;fitInput();syncInput();paintImages();remember();}}
       }
       async function requestService(message){
         if(!alive()||busy||consentBusy||voice?.busy)return;
@@ -277,8 +358,8 @@ const YouXin = (() => {
     leaveRoom();
     openSheet('选择行程','<section class="client-form yx-room"><div class="yx-seeds"></div></section>',h=>{
       const host=h.querySelector('.yx-seeds'),books=JourneyBooks.list();
-      for(const b of books){const entry=button(b.title,()=>JourneyBooks.designJournal(b.id,()=>enterBook(b.id)));entry.dataset.designBook=b.id;host.append(entry);}
-      if(!books.length)line(host,'先在「回忆 → 行程」建一趟行程，就能用它做手账。');
+      for(const b of books.filter(book=>!book.fieldSample)){const entry=button(b.title,()=>open({bookId:b.id,includeMoments:true,prefill:'请根据这趟行程和我选中的片刻，整理成 2–4 页手账草稿。保留原始记录，先让我核对。'}));entry.dataset.designBook=b.id;host.append(entry);}
+      if(!host.childElementCount)line(host,'先在「回忆 → 行程」建一趟行程，就能用它做手账。');
     },{back:()=>open()});
   }
   function showStory(story){
@@ -287,31 +368,7 @@ const YouXin = (() => {
   }
   function settings(back=()=>open()){
     if(visitor())return window.requireSignedIn(()=>settings(back),{v:1,action:'model-settings'});
-    leaveRoom();const epoch=roomEpoch;let guard;
-    openSheet('模型与记忆','<form class="client-form yx-config"><div class="yx-load-row"><small class="ui-status" role="status" data-tone="info" data-feedback-size="compact" aria-live="polite"></small><button type="button" data-reload hidden>重试读取</button></div><label>模型服务<select name="provider"><option value="deepseek">DeepSeek</option><option value="qwen">通义千问 · 北京</option></select></label><label>API Key<input name="secret" type="password" maxlength="512" autocomplete="new-password"></label><details class="yx-model-options"><summary>模型名称与连接方式</summary><label>模型名称<input name="model" maxlength="100"></label><div data-modes></div><p data-location data-tone="info"></p><div class="yx-remove-slot"><button type="button" data-remove hidden>移除密钥</button></div></details><label class="yx-check"><input type="checkbox" name="memory">允许参考自己的行程、记录偏好与行程参考城市</label><button type="button" data-reference-city aria-haspopup="dialog" aria-controls="placePicker">行程参考城市 · 未选择</button><details class="yx-privacy-details"><summary>参考资料的使用范围</summary><p>只发送记录摘要与参考城市名称，不含原始记录或坐标。参考城市帮助规划，不代表你实际所在位置；关闭对话后将清除本次选择。</p></details><div class="yx-config-actions"><button type="submit" data-save disabled>保存设置</button><button type="button" data-test disabled>测试连接</button></div></form>',h=>{
-      const f=h.querySelector('form'),inputs=fields(h),notice=h.querySelector('[role=status]'),test=h.querySelector('[data-test]'),remove=h.querySelector('[data-remove]'),reload=h.querySelector('[data-reload]');
-      const alive=()=>epoch===roomEpoch&&f.isConnected,device=direct(),location=h.querySelector('[data-location]');
-      location.textContent=device?'本机直连 · 无需另外连接服务账号。密钥由 Android Keystore 加密，模型请求从手机直接发往所选供应商。':'账号网关 · 密钥加密保存在已连接的游心服务器。';
-      const reference=h.querySelector('[data-reference-city]');
-      const paintReference=()=>{if(alive())reference.textContent='行程参考城市 · '+(window.PlacePicker?.currentLocation?.()?.name||'未选择');};
-      reference.onclick=()=>{if(alive())window.PlacePicker?.open({scope:'companion',mode:'context',onPick:paintReference});};paintReference();
-      if(Client.demo)h.querySelector('[data-modes]').append(button(device?'使用服务账号连接':'改用本机直连',()=>guard.run(()=>{if(device&&!Client.signed){leaveRoom();Client.connectAccount(()=>settings(back));return;}selectMode(!device,back);},'mode')));
-      const get=()=>device?Client.deviceModel('settings'):api('GET','/companion/settings');
-      const save=v=>device?Client.deviceModel('save',v):api('PUT','/companion/settings',v);
-      const submit=f.querySelector('[data-save]');let stored,changed=false,busy=false,loading=false;
-      function sync(){const locked=busy||loading;for(const key of ['provider','secret','model','memory'])inputs[key].disabled=locked||!stored;submit.disabled=locked||!stored;test.disabled=locked||!stored||changed||(device&&!stored.has_key);reference.disabled=locked||!window.PlacePicker?.open;remove.disabled=locked;remove.hidden=!stored?.has_key;reload.disabled=locked;h.querySelectorAll('[data-modes] button').forEach(b=>b.disabled=locked||!stored);f.setAttribute('aria-busy',String(locked));notice.classList.toggle('ui-busy',locked);}
-      const set=v=>{stored=v;window.AIJourney?.setMemoryConsent(v.memory_consent);inputs.provider.value=v.provider||'deepseek';inputs.model.value=v.model||modelNames[inputs.provider.value];inputs.memory.checked=v.memory_consent;inputs.secret.value='';inputs.secret.placeholder=v.has_key?'已保存 · 留空保留密钥':'粘贴供应商的 API Key';changed=false;};
-      function protect(){guard?.dispose();guard=JournalEditor.protectForm(f,{draft:false,read:()=>({provider:inputs.provider.value,secret:inputs.secret.value,model:inputs.model.value,memory:inputs.memory.checked}),save:saveSettings,status:notice,title:'模型设置还没保存',message:'保存后才会使用新的模型与授权。密钥不会保存为未加密的草稿。'});}
-      async function read(){if(loading||!alive())return;loading=true;reload.hidden=true;feedback(notice,'正在读取模型设置…','progress');sync();try{const value=await get();if(!alive())return;set(value);protect();feedback(notice,value.has_key?'设置已就绪。':'尚未连接模型，请填写供应商的 API Key。',value.has_key?'info':'warning');}catch(e){if(alive()){feedback(notice,e.message,'error');reload.hidden=false;}}finally{if(alive()){loading=false;sync();}}}
-      f.oninput=()=>{changed=true;feedback(notice,'保存修改后可测试新设置','pending');sync();};f.onchange=f.oninput;
-      inputs.provider.onchange=()=>{inputs.model.value=modelNames[inputs.provider.value];inputs.secret.value='';};
-      async function saveSettings(){if(busy||loading||!stored||!alive())return false;busy=true;feedback(notice,'正在保存设置…','progress');sync();
-        try{const secret=inputs.secret.value.trim();if(stored.has_key&&stored.provider!==inputs.provider.value&&!secret)throw Error('切换供应商时请填写新密钥。');const body={provider:inputs.provider.value,model:inputs.model.value.trim()||modelNames[inputs.provider.value],memory_consent:inputs.memory.checked};if(secret)body.api_key=secret;const value=await save(body);if(!alive())return false;set(value);feedback(notice,'设置已保存。','success');return true;}catch(e){if(alive())feedback(notice,e.message,'error');return e.message;}finally{if(alive()){busy=false;sync();}}}
-      f.onsubmit=e=>{e.preventDefault();guard?.save();};
-      test.onclick=async()=>{if(busy||loading||changed||!stored||!alive())return;busy=true;feedback(notice,'正在测试连接…','progress');sync();try{const value=device?await Client.deviceModel('test'):await api('POST','/companion/connection',{});if(alive())feedback(notice,'已连接 '+value.model,'success');}catch(e){if(alive())feedback(notice,e.message,'error');}finally{if(alive()){busy=false;sync();}}};
-      remove.onclick=async()=>{if(busy||loading||!stored?.has_key||!alive()||!confirm('移除本账号保存的模型密钥？'))return;busy=true;feedback(notice,'正在移除密钥…','progress');sync();try{const value=await save({remove_key:true});if(!alive())return;set(value);guard?.saved();feedback(notice,'密钥已移除。','success');}catch(e){if(alive())feedback(notice,e.message,'error');}finally{if(alive()){busy=false;sync();}}};
-      reload.onclick=read;read();
-    },{back:()=>guard?guard.run(()=>{leaveRoom();back();},'back'):(leaveRoom(),back()),beforeClose:async reason=>{if(guard&&!await guard.requestLeave(reason))return false;leaveRoom();return true;},onClose:()=>guard?.dispose()});
+    leaveRoom();YouyouSettings.open({back:()=>{leaveRoom();back();}});
   }
   function historyLabel(entry,title,detail){
     entry.className='yx-history-entry';entry.replaceChildren();const name=document.createElement('strong');name.textContent=title;entry.append(name);entry.title=title;
@@ -322,50 +379,40 @@ const YouXin = (() => {
     return {back,beforeClose:()=>{if(epoch!==roomEpoch)return true;back();return false;},kind:'companion-history'};
   }
   function localHistory(){
-    leaveRoom();const epoch=roomEpoch;
-    openSheet('本机对话','<section class="client-form yx-history yx-history--local"><div class="yx-history-search"><input type="search" aria-label="搜索本机对话" placeholder="搜索本机对话"></div><div class="yx-history-actions"><span data-history-count></span><button type="button" data-new-chat>新对话</button></div><div data-history data-rows></div></section>',h=>{
-      const list=h.querySelector('[data-history]'),search=h.querySelector('input'),count=h.querySelector('[data-history-count]');
+    leaveRoom();const epoch=roomEpoch,owner=bindOwner();
+    openSheet('本机对话','<section class="client-form yx-history yx-history--local"><div class="yx-history-search"><input type="search" aria-label="搜索本机对话" placeholder="搜索本机对话"></div><div class="yx-history-actions"><span data-history-count></span><button type="button" data-new-chat data-youyou-new>新对话</button></div><p data-youyou-history-status role="status"></p><div data-history data-rows></div></section>',h=>{
+      const list=h.querySelector('[data-history]'),search=h.querySelector('input'),count=h.querySelector('[data-history-count]'),status=h.querySelector('[data-youyou-history-status]');
+      const alive=()=>epoch===roomEpoch&&list.isConnected&&owner===YouyouContext.currentOwner();
+      const removing=new Set();
       h.querySelector('[data-new-chat]').onclick=()=>{resetChat();draft='';open();};
       const render=()=>{
-        list.replaceChildren();let matches=0;const query=search.value.trim().toLocaleLowerCase();
-        for(const [id,chat] of Array.from(deviceChats.entries()).reverse()){
-          if(query&&!chat.some(m=>String(m.text||'').toLocaleLowerCase().includes(query)))continue;
+        if(!alive())return;list.replaceChildren();let matches=0;const query=search.value.trim().toLocaleLowerCase();
+        const rows=Array.from(deviceChats.values()).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+        for(const chat of rows){
+          const id=chat.id,items=chat.messages||[];if(query&&!items.some(m=>String(m.text||'').toLocaleLowerCase().includes(query)))continue;
           const row=document.createElement('div');row.dataset.historyItem='';row.setAttribute('aria-current',String(id===conversation));
-          const title=chat.find(m=>m.role==='user')?.text||'旅行对话',entry=button('',()=>{conversation=id;messages=chat.map(m=>({...m}));const state=roomStates.get(stateKey());draft=state?.draft||'';consent=state?.consent===true;retry=null;open();});
-          historyLabel(entry,title,(id===conversation?'当前对话 · ':'')+chat.length+' 条消息');
-          const remove=button('删除',()=>{deviceChats.delete(id);roomStates.delete('true:'+id);if(conversation===id)resetChat();render();});remove.className='yx-history-remove';remove.setAttribute('aria-label','删除对话：'+title.slice(0,32));
+          const title=chat.title||items.find(m=>m.role==='user')?.text||'和游游聊聊',entry=button('',()=>{
+            if(!alive())return;conversation=id;messages=items.map(m=>({...m}));selectedBookId=chat.bookId||'';includeMoments=chat.includeMoments===true;selectedImages=[];
+            const state=roomStates.get(stateKey());draft=state?.draft||'';consent=state?.consent===true;retry=null;open();
+          });entry.dataset.youyouConversation=id;
+          historyLabel(entry,title,(id===conversation?'当前对话 · ':'')+items.length+' 条消息'+(chat.truncated?' · 保留近期记录':''));
+          const remove=button('删除',async()=>{
+            if(!alive()||removing.has(id))return;removing.add(id);remove.disabled=true;
+            try{await YouyouContext.deleteConversation(id,{owner});if(!alive())return;deviceChats.delete(id);roomStates.delete('true:'+id);consentStates.delete('true:'+id);if(conversation===id)resetChat();feedback(status,'已删除这段本机对话。','neutral');render();}
+            catch(error){if(alive())feedback(status,error.message,'error');}
+            finally{removing.delete(id);if(alive())remove.disabled=false;}
+          });remove.className='yx-history-remove';remove.setAttribute('aria-label','删除对话：'+title.slice(0,32));
           row.append(entry,remove);list.append(row);matches++;
         }
         count.textContent=query?matches+' 条结果':deviceChats.size+' 段对话';
-        if(!matches)line(list,query?'没有找到，换个词试试。':'还没有对话，和游心聊聊吧。','yx-history-empty');
+        if(!matches)line(list,query?'没有找到，换个词试试。':'还没有对话，和游游聊聊吧。','yx-history-empty');
       };
-      search.oninput=render;render();
-    },historyOptions(epoch));
-  }
-  function history(){
-    leaveRoom();const epoch=roomEpoch;
-    openSheet('我的对话','<section class="client-form yx-history"><div class="yx-history-search"><input type="search" aria-label="搜索对话历史" placeholder="搜索对话历史"><button type="button" data-search>搜索</button></div><div class="yx-history-actions"><span>我的对话</span><button type="button" data-new-chat>新对话</button></div><small class="ui-status" role="status" data-tone="info" data-feedback-size="compact"></small><div data-rows></div></section>',h=>{
-      const list=h.querySelector('[data-rows]'),status=h.querySelector('[role=status]'),search=h.querySelector('input'),searchButton=h.querySelector('[data-search]');
-      // The sheet body is reused; only this history list identifies the live screen.
-      const alive=()=>epoch===roomEpoch&&list.isConnected;
-      let searchRevision=0,choiceRevision=0,loadingQuery=null,loadingChoice=null;
-      const deleting=new Set();
-      function sync(){const pending=loadingQuery!==null||loadingChoice!==null||deleting.size>0;status.classList.toggle('ui-busy',pending);list.setAttribute('aria-busy',String(pending));}
-      h.querySelector('[data-new-chat]').onclick=()=>{resetChat();open();};
-      async function choose(id,entry){if(loadingChoice===id||!alive())return;const revision=++choiceRevision;loadingChoice=id;entry.disabled=true;feedback(status,'正在打开这段对话…','progress');sync();try{const r=await api('GET','/ai/conversations/'+encodeURIComponent(id));if(!alive()||revision!==choiceRevision)return;conversation=id;consent=r.item.model_consent;messages=r.messages.map(m=>({role:m.role,raw:m.content,text:m.role==='assistant'&&window.AIJourney?AIJourney.visible(m.content):m.content,sources:m.sources,contextual:m.contextual===true||m.mode==='contextual_advice'}));draft=roomStates.get(stateKey())?.draft||'';retry=null;open();}catch(e){if(alive()&&revision===choiceRevision)feedback(status,e.message,'error');}finally{if(alive()){entry.disabled=false;if(revision===choiceRevision)loadingChoice=null;sync();}}}
-      async function load(q,force=false){if((loadingQuery===q&&!force)||!alive())return;const revision=++searchRevision;choiceRevision++;loadingChoice=null;loadingQuery=q;feedback(status,q?'正在查找历史消息…':'正在读取对话历史…','progress');sync();
-        try{const r=await api('GET',q?'/companion/history?q='+encodeURIComponent(q):'/ai/conversations');if(!alive()||revision!==searchRevision)return;
-          const rows=document.createDocumentFragment();
-          for(const item of r.items||[]){const id=q?item.conversation_id:item.id,row=document.createElement('div');row.dataset.historyItem='';row.setAttribute('aria-current',String(id===conversation));const snippet=q?(item.role==='user'?String(item.content||''):window.AIJourney?.visible(item.content)||'行程方案'):item.journey_title||item.slots?.destination||'旅行对话',entry=button('',()=>choose(id,entry));historyLabel(entry,snippet.slice(0,120),(id===conversation?'当前对话 · ':'')+(item.created_at?.slice(0,10)||'打开查看'));row.append(entry);
-            const remove=button('删除',async()=>{if(deleting.has(id)||!alive()||!confirm('删除这次对话？'))return;deleting.add(id);remove.disabled=true;feedback(status,'正在删除对话…','progress');sync();try{await api('DELETE','/ai/conversations/'+encodeURIComponent(id),{});if(!alive())return;if(id===conversation){conversation='';messages=[];draft='';consent=false;retry=null;}await load(search.value.trim().slice(0,120),true);}catch(e){if(alive())feedback(status,e.message,'error');}finally{deleting.delete(id);if(alive()){remove.disabled=false;sync();}}});remove.className='yx-history-remove';remove.setAttribute('aria-label','删除对话：'+snippet.slice(0,32));row.append(remove);rows.append(row);
-          }
-          list.querySelectorAll('[data-history-item]').forEach(n=>n.remove());list.append(rows);feedback(status,r.items?.length?'已读取 '+r.items.length+' 条结果。':q?'没有找到这句话，可以换个词。':'这里还没有对话，可以从新对话开始。','neutral');
-        }catch(e){if(alive()&&revision===searchRevision)feedback(status,e.message,'error');}finally{if(alive()&&revision===searchRevision){loadingQuery=null;sync();}}}
-      const searchNow=()=>load(search.value.trim().slice(0,120));searchButton.onclick=searchNow;search.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();searchNow();}};load('');
+      search.oninput=render;render();feedback(status,'正在读取本机对话…','progress');
+      loadDeviceChats(owner).then(()=>{if(alive()){feedback(status,'对话仅保存在这台设备。','neutral');render();}}).catch(error=>{if(alive())feedback(status,error.message,'error');});
     },historyOptions(epoch));
   }
   async function journalLayout(brief){
-    if(direct()){const v=await Client.deviceModel('journal-layout',{message:JournalDesign.prompt(brief),consent:true});return JournalDesign.parse(v.text);}
+    if(direct()){const v=await Client.deviceModel('journal-layout',{message:JournalDesign.prompt(brief),task:'journal_digest',background:false,consent:true});return JournalDesign.parse(v.text);}
     const r=await api('POST','/companion/journal-layout',{...brief,consent:true});return JournalDesign.validate(r.design);
   }
   return {open,settings,chooseJournal,journalLayout};

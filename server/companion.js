@@ -104,6 +104,15 @@ export function installCompanion(add){
   if(!design)fail(502,'MODEL_PROTOCOL','模型未返回可用的排版，可重试或使用本机排版');
   return {design,provider:cfg.provider};
  });
+ add('POST','/companion/journal-digest','consent!:boolean clusters!:array','从本次明确选择的文字摘要中提炼手账原句与事实词',async(c,b)=>{
+  if(b.consent!==true)fail(403,'CONSENT','请先允许 AI 处理这次选择的文字摘要');
+  if(!Array.isArray(b.clusters)||!b.clusters.length||b.clusters.length>4||new Set(b.clusters.map(x=>x?.id)).size!==b.clusters.length||b.clusters.some(x=>!x||typeof x.id!=='string'||!/^[\w-]{1,80}$/.test(x.id)||Object.keys(x).some(k=>!['id','text','place','weather'].includes(k))||['text','place','weather'].some(k=>typeof x[k]!=='string'||x[k].length>({text:3000,place:90,weather:20})[k])))fail(422,'VALIDATION','请提供 1–4 组有效的片刻文字摘要');
+  const env=await providerEnv(c),cfg=domesticReadiness(env);
+  if(!cfg.ready)fail(503,'MODEL_UNCONFIGURED','请先配置模型连接，或使用本机整理');
+  const digest=await domesticJSON({...env,MODEL_METER:modelMeter(c,'dialogue',cfg.provider)},'journal_digest',b);
+  if(!digest)fail(502,'MODEL_PROTOCOL','AI 提炼没有通过原文核对，请重试或使用本机整理');
+  return {digest,provider:cfg.provider};
+ });
  add('POST','/companion/connection','','向所选供应商发送一条无私人内容的测试请求',async c=>{
   const env=await providerEnv(c),cfg=domesticReadiness(env);
   if(!cfg.ready)fail(503,'MODEL_UNCONFIGURED','尚未配置模型凭据');

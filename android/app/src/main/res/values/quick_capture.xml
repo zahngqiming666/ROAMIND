@@ -1,0 +1,22 @@
+<resources>
+  <color name="quick_capture_paper">#FFF9EE</color>
+  <color name="quick_capture_card">#F7FFF9EE</color>
+  <color name="quick_capture_ink">#273B2A</color>
+  <color name="quick_capture_olive">#647442</color>
+  <color name="quick_capture_muted">#64705C</color>
+  <color name="quick_capture_line">#D8DECA</color>
+  <style name="QuickCaptureTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:windowIsTranslucent">true</item>
+    <item name="android:windowIsFloating">false</item>
+    <item name="android:windowBackground">@android:color/transparent</item>
+    <item name="android:windowNoTitle">true</item>
+    <item name="android:windowDisablePreview">true</item>
+    <item name="android:backgroundDimEnabled">true</item>
+    <item name="android:backgroundDimAmount">0.18</item>
+    <item name="android:colorAccent">@color/quick_capture_olive</item>
+    <item name="android:windowLightStatusBar">true</item>
+    <item name="android:windowLightNavigationBar">true</item>
+    <item name="android:forceDarkAllowed">false</item>
+    <item name="android:fontFamily">sans</item>
+  </style>
+</resources>

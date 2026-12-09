@@ -20,7 +20,7 @@ def prepareArt = tasks.register('syncVisualAssets', Exec) {
     inputs.files(rootProject.file('stage-client.mjs'),rootProject.fileTree('client'),rootProject.fileTree('../mobile-review') { exclude 'build/**','deck/**' })
     inputs.files(rootProject.file('../design/ui-tokens.json'),rootProject.file('../scripts/generate-ui-colors.mjs'),rootProject.file('../web/icons.js'),rootProject.file('../public/icons/phosphor/LICENSE.txt'))
     // stage-client imports the persona and reads shared model/session utilities.
-    inputs.files(rootProject.fileTree('../server') { include '*.js' },rootProject.file('../web/journey-model.js'),rootProject.file('../miniprogram/utils/journal-design.js'),rootProject.file('../miniprogram/utils/travel-discovery.js'),rootProject.file('../miniprogram/utils/youxin-start.js'),rootProject.file('../miniprogram/utils/assistant-reply.js'),rootProject.file('../miniprogram/field/folio-session.js'))
+    inputs.files(rootProject.fileTree('../server') { include '*.js' },rootProject.file('../web/journey-model.js'),rootProject.file('../web/journey-offline-engine.js'),rootProject.file('../miniprogram/utils/journal-design.js'),rootProject.file('../miniprogram/utils/travel-discovery.js'),rootProject.file('../miniprogram/utils/youxin-start.js'),rootProject.file('../miniprogram/utils/assistant-reply.js'),rootProject.file('../miniprogram/field/folio-session.js'))
     outputs.dir(assetDir)
     commandLine 'node',rootProject.file('sync-visual-assets.mjs'), '--output',assetDir.get().asFile,'--include-example','false'
 }
@@ -44,8 +44,8 @@ android {
         applicationId 'cn.roamind.journal'
         minSdk 29
         targetSdk 36
-        versionCode 20109
-        versionName '2.1.9'
+        versionCode 30000
+        versionName '3.0'
     }
     if (wantsSigning) {
         signingConfigs {
@@ -58,7 +58,7 @@ android {
         }
     }
     buildTypes {
-        debug { versionNameSuffix demoByVariant.debug == 'true' ? '-demo' : '-dev'; resValue 'bool','show_demo_content', demoByVariant.debug; resValue 'string','market_service_origin',serviceOrigin }
+        debug { resValue 'bool','show_demo_content', demoByVariant.debug; resValue 'string','market_service_origin',serviceOrigin }
         release {
             resValue 'bool','show_demo_content', demoByVariant.release
             resValue 'string', 'market_service_origin', serviceOrigin

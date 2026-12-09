@@ -148,16 +148,6 @@ window.AIJourney=(()=>{
    const decline=button('暂不需要',()=>{serviceSuggestions.dismiss(suggestion);paint();});decline.dataset.serviceDecline='';actions.append(request,decline);section.append(actions);options.changed?.();
   };paint();return section;
  }
- async function suggestForItinerary(host,book,{dayIndex=null,alive=()=>host.isConnected,back=()=>closeSheet()}={}){
-  if(!serviceSuggestions||window.RoamindAccount&&!RoamindAccount.authenticated)return;
-  try{
-   const loaded=await loadCatalogue({passive:true});if(!alive()||!host.isConnected)return;
-   const catalogue=loaded.items.length?loaded.items:client()?.demo&&!client()?.origin?sampleCatalogue().filter(x=>x.kind==='service'):[];
-   const plan=activePlan(book),context=serviceSuggestions.begin({session:'itinerary:'+book.id,owner:owner(),turnId:JSON.stringify([book.startDate,dayIndex,plan]),message:'',plan,bookId:book.id,currentDay:dayIndex,selectedServices:book.services||[],today:chinaToday()});
-   const suggestion=serviceSuggestions.choose(context,{items:catalogue});if(!suggestion)return;
-   renderServiceSuggestion(host,suggestion,catalogue,{back,exit:()=>{},request:prompt=>YouXin.open({prefill:prompt,submit:true,bookId:book.id,diy:true,back})});host.hidden=false;
-  }catch{/* A background directory read never opens an error sheet or blocks the itinerary. */}
- }
  function appendPlan(host,proposal,options){
   const plan=proposal.journey,state=proposalState.get(proposal)||{},box=node('section','aj-plan');box.append(node('small','aj-origin',state.revisionTarget?'行程修改':proposal.mode==='preset'?'示例行程':'行程 DIY 功能免费'),node('h3','',plan.title),node('p','aj-place',plan.destinations.join(' → ')),node('p','aj-plan-meta',plan.days.length+' 天 · '+plan.days.reduce((n,d)=>n+d.items.length,0)+' 项安排'+(plan.startDate?' · '+plan.startDate+' 出发':' · 日期待定')));
   const details=node('details','aj-plan-outline'),summary=node('summary','', '展开每日安排');details.append(summary);
@@ -341,5 +331,5 @@ window.AIJourney=(()=>{
    const demo=form.querySelector('[data-example]');demo.hidden=!client()?.demo;demo.onclick=()=>YouXin.open({example:true,diy:true,diyScope:mode,back:()=>openDIY({prefill:form.elements.brief.value,mode,back})});
   },{kind:'ai-journey',...(back?{back}:{})});
  }
- return {prepare,complete,decorate,render,preview,openDIY,example,save,toBook,copyText,loadCatalogue,sampleCatalogue,suggestForItinerary,setMemoryConsent,getRecommendationContext,filterRecommendedTours,visible:M.visible};
+ return {prepare,complete,decorate,render,preview,openDIY,example,save,toBook,copyText,loadCatalogue,sampleCatalogue,setMemoryConsent,getRecommendationContext,filterRecommendedTours,visible:M.visible};
 })();

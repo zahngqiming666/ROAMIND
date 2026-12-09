@@ -42,7 +42,9 @@
     ".rs-single-save",
     ".rs-actions > button:not(.ra-primary)",
     ".wxf-back-read",
-    "[data-cs-pause]"
+    "[data-cs-pause]",
+    "[data-hv-drawer-toggle]",
+    "#immerseBtn"
   ],
   "tertiary": [
     "[data-cover-cancel]",

@@ -21,9 +21,15 @@ parser.add_argument('--sdk', default=os.environ.get('ANDROID_HOME') or os.enviro
 parser.add_argument('--jdk', default=os.environ.get('JAVA_HOME'))
 parser.add_argument('--build-root', default=os.environ.get('ROAMIND_ANDROID_BUILD', str(Path(tempfile.gettempdir()) / 'roamind-android')))
 parser.add_argument('--show-demo-content', choices=('true', 'false'), default=os.environ.get('SHOW_DEMO_CONTENT', 'true'))
-parser.add_argument('--output', help='Output APK path; defaults to deliverables/ROAMIND-<version>-demo.apk.')
+parser.add_argument('--output', help='Output APK path; defaults to deliverables/ROAMIND-<version>.apk.')
+parser.add_argument('--application-id', default='cn.roamind.journal', help='Use a distinct package for a side-by-side installation.')
+parser.add_argument('--label', default='游心', help='Launcher name for this installation.')
 parser.add_argument('--keep-build', action='store_true', help='Keep the staging directory for inspection.')
 args = parser.parse_args()
+if not re.fullmatch(r'[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*){2,}', args.application_id):
+    parser.error('--application-id must be a valid lower-case Android package name.')
+if not args.label.strip() or len(args.label) > 32:
+    parser.error('--label must contain 1–32 characters.')
 if not args.sdk:
     parser.error('Set ANDROID_HOME/ANDROID_SDK_ROOT or pass --sdk.')
 if not args.jdk:
@@ -47,8 +53,6 @@ minimum_sdk = setting(r'\bminSdk\s+(\d+)', 'minSdk')
 target_sdk = setting(r'\btargetSdk\s+(\d+)', 'targetSdk')
 version_code = setting(r'\bversionCode\s+(\d+)', 'versionCode')
 version_name = setting(r"\bversionName\s+['\"]([^'\"]+)['\"]", 'versionName')
-if args.show_demo_content == 'true' and not version_name.endswith('-demo'):
-    version_name += '-demo'
 output = Path(args.output).expanduser().resolve() if args.output else project / 'deliverables' / ('ROAMIND-' + version_name + '.apk')
 tools = sdk / 'build-tools' / build_tools
 platform = sdk / 'platforms' / ('android-' + compile_sdk) / 'android.jar'
@@ -79,7 +83,19 @@ try:
     namespace = 'http://schemas.android.com/apk/res/android'
     ET.register_namespace('android', namespace)
     manifest = ET.parse(source / 'AndroidManifest.xml')
-    manifest.getroot().set('package', 'cn.roamind.journal')
+    for element in manifest.iter():
+        for attribute, value in list(element.attrib.items()):
+            element.set(attribute, value.replace('${applicationId}', args.application_id))
+    manifest.getroot().set('package', args.application_id)
+    app = manifest.getroot().find('application')
+    app.set('{' + namespace + '}label', args.label)
+    # Java/R stay in the source namespace; only installation identity changes.
+    for component in app:
+        name = component.get('{' + namespace + '}name', '')
+        if name.startswith('.'):
+            component.set('{' + namespace + '}name', 'cn.roamind.journal' + name)
+        if component.tag == 'provider':
+            component.set('{' + namespace + '}authorities', args.application_id + '.media')
     # Matches the existing local debug build; production signing is separate.
     manifest.getroot().find('application').set('{' + namespace + '}usesCleartextTraffic', 'true')
     manifest.getroot().find('application').set('{' + namespace + '}debuggable', 'true')
@@ -93,7 +109,7 @@ try:
     resource_zip, resource_apk = build / 'resources.zip', build / 'resources.apk'
     run(tools / 'aapt2', 'compile', '--dir', source / 'res', '-o', resource_zip)
     run(tools / 'aapt2', 'link', '-o', resource_apk, '--manifest', manifest_path, '-I', platform,
-        '--java', generated, '--min-sdk-version', minimum_sdk, '--target-sdk-version', target_sdk,
+        '--java', generated, '--custom-package', 'cn.roamind.journal', '--min-sdk-version', minimum_sdk, '--target-sdk-version', target_sdk,
         '--version-code', version_code, '--version-name', version_name, resource_zip)
     sources = sorted((source / 'java').rglob('*.java')) + sorted(generated.rglob('*.java'))
     if not sources:
@@ -115,17 +131,25 @@ try:
     aligned = build / 'aligned.apk'
     run(tools / 'zipalign', '-f', '4', resource_apk, aligned)
     # Keep test signing material outside the repository and all deliverables.
-    keystore = build_root / 'roamind-test.p12'
-    if not keystore.is_file():
+    signing_names = ('ROAMIND_STORE_FILE', 'ROAMIND_STORE_PASSWORD', 'ROAMIND_KEY_ALIAS', 'ROAMIND_KEY_PASSWORD')
+    custom_signing = any(env.get(key) for key in signing_names)
+    if custom_signing and not all(env.get(key) for key in signing_names):
+        raise RuntimeError('Existing signing requires all four ROAMIND_STORE/KEY environment variables.')
+    keystore = Path(env['ROAMIND_STORE_FILE']).expanduser().resolve() if custom_signing else build_root / 'roamind-test.p12'
+    if custom_signing and not keystore.is_file():
+        raise RuntimeError('Configured signing file was not found.')
+    if not custom_signing and not keystore.is_file():
         run(jdk / 'bin/keytool', '-genkeypair', '-keystore', keystore, '-storepass', 'android', '-keypass', 'android',
             '-alias', 'roamind-test', '-keyalg', 'RSA', '-keysize', '3072', '-validity', '3650', '-dname', 'CN=ROAMIND Local Test')
         keystore.chmod(0o600)
+    sign_options = ['--ks-key-alias', env['ROAMIND_KEY_ALIAS'], '--ks-pass', 'env:ROAMIND_STORE_PASSWORD', '--key-pass', 'env:ROAMIND_KEY_PASSWORD'] if custom_signing else ['--ks-key-alias', 'roamind-test', '--ks-pass', 'pass:android', '--key-pass', 'pass:android']
     run(jdk / 'bin/java', '-jar', tools / 'lib/apksigner.jar', 'sign', '--v4-signing-enabled', 'false',
-        '--ks', keystore, '--ks-pass', 'pass:android', '--key-pass', 'pass:android', '--out', output, aligned)
+        '--ks', keystore, *sign_options, '--out', output, aligned)
     run(jdk / 'bin/java', '-jar', tools / 'lib/apksigner.jar', 'verify', '--verbose', '--print-certs', output)
     run(tools / 'zipalign', '-c', '4', output)
     print('APK: ' + str(output))
     print('Version: ' + version_name + ' (' + version_code + ')')
+    print('Application ID: ' + args.application_id)
     print('SHA256: ' + hashlib.sha256(output.read_bytes()).hexdigest())
 finally:
     if args.keep_build:

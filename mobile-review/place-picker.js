@@ -1,4 +1,5 @@
-/* Page filters are independent. The companion reference city is explicit and session-only. */
+/* Memory and commercial destinations remain separate. Services and routes share
+   one commercial destination; the companion reference city is session-only. */
 window.PlacePicker=(()=>{
  const catalog=[
   ['dali','大理','大理白族自治州','dali dl 云南 大理市 大理州',25.607,100.266,'dali'],
@@ -60,6 +61,8 @@ window.PlacePicker=(()=>{
  function matchLocation(selected,value){if(!selected)return true;const text=fold(locationText(value));if(!text)return false;return [selected.name,...(aliases[selected.id]||[])].some(name=>name&&text.includes(fold(name)))}
  function matchesMoment(moment){return matchLocation(current('memory'),[moment.place,moment.city,moment.location])}
  function matchesService(offer){return matchLocation(current('service'),[places.get(offer.city)?.name||offer.city,offer.place])}
+ function matchesTour(route){return matchLocation(current('service'),[places.get(route.trip)?.name||route.trip,route.area,route.place,route.destinations])}
+ function openCommercial(options={}){return open({scope:'service',mode:'catalog',available:[...(window.CommerceService?.catalog?.()||[]).map(o=>o.city),...(window.CommerceTours?.destinationIds?.()||[])],...options})}
  function scopeSites(scope='memory'){const h=current(scope);return h?[...places.values()].filter(p=>p.id===h.id||matchLocation(h,[p.name,p.subtitle])).map(p=>p.id):[]}
  function resolve(item){return places.get(item?.id)||item}
  function commit(scope,p,source){
@@ -122,14 +125,14 @@ window.PlacePicker=(()=>{
   if(scope==='memory')options=[...recorded,...options];
   options=[...new Map(options.map(p=>[p.id,p])).values()];
   const s={scope,recording,request:0};session=s;dialog.dataset.placeMode=mode;dialog.dataset.placeScope=recording?'moment':scope;
-  const label=recording?'记录地点':scope==='memory'?'片刻位置':scope==='service'?'服务位置':'AI 参考城市';
-  const title=recording?'选择记录地点':scope==='memory'?'筛选片刻位置':scope==='service'?'筛选服务位置':'AI 参考城市';
-  const hint=recording?'仅用于这条片刻。选定后可补充街道或店名。':scope==='memory'?'按地点筛选片刻。':scope==='service'?'按服务地点筛选在地行家。':'仅用于本次 AI 行程建议。';
-  const placeholder=recording?'输入城市、古镇或街道名称':scope==='service'?'输入服务城市或古镇':scope==='companion'?'输入城市名称':'输入城市、古镇或片刻地点';
+  const label=recording?'记录地点':scope==='memory'?'片刻位置':scope==='service'?'目的地':'AI 参考城市';
+  const title=recording?'选择记录地点':scope==='memory'?'筛选片刻位置':scope==='service'?'选择目的地':'AI 参考城市';
+  const hint=recording?'仅用于这条片刻。选定后可补充街道或店名。':scope==='memory'?'按地点筛选片刻。':scope==='service'?'在地行家与精选路线共用此目的地，片刻和回忆地点保持独立。':'仅用于本次 AI 行程建议。';
+  const placeholder=recording?'输入城市、古镇或街道名称':scope==='service'?'输入目的地城市或古镇':scope==='companion'?'输入城市名称':'输入城市、古镇或片刻地点';
   dialog.innerHTML='<div class="pp-head"><div>'+(project&&project!==title?'<p>'+esc(project)+'</p>':'')+'<h2 id="placeTitle">'+title+'</h2></div><button type="button" data-place-close aria-label="关闭地点选择">'+icon('close')+'</button></div>'+
    '<p class="pp-scope-note">'+esc(hint)+'</p><label class="pp-search">'+icon('search')+'<input type="search" id="placeQuery" aria-label="搜索地点" autocomplete="off" maxlength="40" placeholder="'+placeholder+'"></label>'+
    '<div class="pp-scroll"><button type="button" class="pp-locate" data-place-locate data-svc-locate>'+icon('aim')+'<span><b>使用当前位置</b><small>'+(recording?'记录本机定位，可补充具体位置':scope==='companion'?'只提供匹配的城市名，不发送坐标':'按附近已收录地点筛选本栏')+'</small></span>'+icon('next')+'</button><p class="pp-status" role="status" aria-live="polite"></p><div class="pp-content"></div></div>'+
-   '<footer class="pp-footer"><div class="pp-current"><span>'+esc(label)+'</span><strong>'+esc(city?.name||'未选择位置')+'</strong></div><button type="button" class="pp-clear-position" data-place-reset'+(city?'':' disabled')+'>'+icon('close')+'<span>清除位置</span></button><small>'+(recording?'清除这条片刻的地点和具体位置。':scope==='companion'?'移除本次对话的参考城市。':'清除当前栏目的地点筛选。')+'</small></footer>';
+   '<footer class="pp-footer"><div class="pp-current"><span>'+esc(label)+'</span><strong>'+esc(city?.name||'未选择位置')+'</strong></div><button type="button" class="pp-clear-position" data-place-reset'+(city?'':' disabled')+'>'+icon('close')+'<span>'+(scope==='service'&&!recording?'全部目的地':'清除位置')+'</span></button><small>'+(recording?'清除这条片刻的地点和具体位置。':scope==='companion'?'移除本次对话的参考城市。':scope==='service'?'同时显示全部行家服务与精选路线。':'清除当前栏目的地点筛选。')+'</small></footer>';
   const input=dialog.querySelector('#placeQuery'),content=dialog.querySelector('.pp-content'),status=dialog.querySelector('.pp-status'),locate=dialog.querySelector('[data-place-locate]');
   const active=recording?city?.id:value||city?.id,shown=new Map();
   function chip(p){shown.set(p.id,p);return '<button type="button" class="pp-chip" data-place-id="'+esc(p.id)+'" aria-pressed="'+(p.id===active)+'">'+esc(p.name)+'</button>'}
@@ -144,8 +147,8 @@ window.PlacePicker=(()=>{
    let html='';
    if(catalogOnly){
     const preferred=city?options.filter(p=>scopeSites(scope).includes(p.id)):[],other=options.filter(p=>!preferred.includes(p));
-    if(preferred.length)html+=heading('本栏已选 · '+city.name)+preferred.map(row).join('');
-    html+=heading(preferred.length?'其他服务位置':'已收录服务位置')+(other.map(row).join('')||(!preferred.length?'<p class="pp-empty">暂无已发布的服务地点。</p>':''));
+    if(preferred.length)html+=heading('已选目的地 · '+city.name)+preferred.map(row).join('');
+    html+=heading(preferred.length?'其他目的地':'已收录目的地')+(other.map(row).join('')||(!preferred.length?'<p class="pp-empty">暂无已发布的服务地点。</p>':''));
    }else{
     if(recent.length)html+=heading('最近选择','<button type="button" data-place-history-clear>清除记录</button>')+'<div class="pp-chips">'+recent.map(resolve).map(chip).join('')+'</div>';
     if(recorded.length)html+=heading('片刻中记录的位置')+recorded.slice(0,24).map(row).join('');
@@ -173,5 +176,5 @@ window.PlacePicker=(()=>{
   return ()=>{if(session===s)close()};
  }
 
- return {open,close,isOpen:()=>!!dialog?.open,current,subscribe,sites:scopeSites,clear,matchesMoment,matchesService,currentLocation:()=>current('companion')};
+ return {open,openCommercial,close,isOpen:()=>!!dialog?.open,current,subscribe,sites:scopeSites,clear,matchesMoment,matchesService,matchesTour,currentLocation:()=>current('companion')};
 })();

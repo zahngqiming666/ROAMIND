@@ -1,0 +1,15 @@
+.ms-settings,.ms-moment{color:#254b40;background:#faf6ed;border:1px solid #dedfd2;border-radius:18px;padding:18px;margin:18px 0;font-family:var(--font-ui,sans-serif)}
+.ms-settings h3{font-family:var(--font-title,serif);font-size:20px;margin:0 0 8px}
+.ms-caption,.ms-toggle p{font-size:13px;line-height:1.65;color:#67766b;margin:6px 0 12px}
+.ms-toggle{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid #e4e4d8}
+.ms-toggle>div{flex:1;min-width:0}.ms-toggle b{font-size:15px}.ms-toggle p{margin:5px 0 0}
+.ms-toggle button[role=switch]{flex:0 0 48px;width:48px;min-height:44px;padding:8px 0;border:0;background:transparent;border-radius:24px;display:grid;place-items:center;position:relative}
+.ms-toggle button[role=switch]::before{content:'';position:absolute;inset:9px 0;border-radius:24px;background:#d3d9ce}
+.ms-toggle button[role=switch] i{display:block;position:absolute;width:20px;height:20px;left:4px;top:12px;right:auto;bottom:auto;border-radius:50%;background:#fffdf8;transform:none;transition:left .15s}
+.ms-toggle button[role=switch][aria-checked=true]::before{background:#315e4d}.ms-toggle button[role=switch][aria-checked=true] i{left:24px;transform:none}
+.ms-status,.ms-ai-status,.ms-error{font-size:13px;line-height:1.65;margin:8px 0;overflow-wrap:anywhere}.ms-error{color:#8c4f34}.ms-error:empty{display:none}
+.ms-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.ms-actions button{min-height:44px;max-width:100%;padding:9px 13px;border:1px solid #c8d2c4;border-radius:12px;background:#fffdf7;color:#315e4d;font-size:13px;line-height:1.4}
+.ms-actions button:disabled{opacity:.55}.ms-moment-title{display:flex;align-items:center;justify-content:space-between;gap:10px}.ms-moment-title b{font-size:15px}.ms-moment-title span{font-size:11px;line-height:1.5;color:#6d786b}
+.ms-moment blockquote{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.75;margin:12px 0;padding:12px 14px;border-left:3px solid #d79d56;background:#fffdf7;border-radius:0 10px 10px 0}
+.ms-settings button:focus-visible,.ms-moment button:focus-visible{outline:2px solid #ca8647;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.ms-toggle button[role=switch] i{transition:none}}

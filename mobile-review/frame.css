@@ -6,8 +6,8 @@ body{background:#10211b}
 #liteApp .lt-brand img{width:94px;height:36px;display:block;object-fit:contain;mix-blend-mode:normal}
 #liteApp .lt-headtools{display:flex;gap:5px}
 #liteApp .lt-headtools button{display:grid;place-items:center;position:relative;width:44px;height:44px;min-width:44px;min-height:44px;padding:0}
-#ask{background:none}
-#ask .ai-entry-icon{display:block;position:relative;box-sizing:border-box;width:36px;height:36px;border:0;border-radius:11px;background:none;pointer-events:none;box-shadow:0 2px 5px #07150e38}#ask .ai-entry-icon img{display:block;width:36px;height:36px;object-fit:contain;border-radius:11px}
+#liteApp .lt-head #ask{width:44px;height:44px;min-width:44px;min-height:44px;background:none}
+#ask .ai-entry-icon{display:block;position:relative;box-sizing:border-box;width:38px;height:38px;border:1px solid #f2c59f77;border-radius:12px;background:#faf2ed;pointer-events:none;box-shadow:0 2px 5px #07150e38}#ask .ai-entry-icon img{display:block;width:100%;height:100%;object-fit:contain;border-radius:11px}#ask .ai-entry-icon:after{content:"AI";position:absolute;right:-3px;bottom:-2px;padding:1px 3px;border:1px solid #10211b;border-radius:5px;background:#e88935;color:#172b22;font:750 9px/1.2 var(--sans,sans-serif);letter-spacing:0}
 #audit span{display:grid;place-items:center;width:31px;height:31px;color:#eedeb8;font:15px var(--serif);border-radius:50%;background:radial-gradient(ellipse at 40% 20%,#364039,#101710 68%,#070b08 85%);box-shadow:inset 0 1px 1px #ddcda3,0 0 0 1px #6a6654,0 2px 4px #030604}
 #liteApp #ltTabs{display:flex;align-items:center;justify-content:space-between;padding:1px 17px 3px 19px;gap:8px;min-height:53px}
 #liteApp #ltTabs button{position:relative;min-height:44px;max-width:69%;min-width:0;padding:4px 1px 6px;font:14px/1.25 var(--serif);color:#d7ded4;letter-spacing:.03em;overflow-wrap:anywhere}

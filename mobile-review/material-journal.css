@@ -100,8 +100,7 @@
   #liteApp .rr-room[data-mode=spread] .rr-reading-modes{padding-inline:0}
 }
 @media (max-width:350px){
-  .hv-studio{gap:16px}
-  .hv-studio .hv-pills:has(>[data-hv-stock]){grid-template-columns:minmax(60px,.78fr) minmax(72px,.95fr) minmax(110px,1.27fr)}
+  .hv-studio .hv-pills:has(>[data-hv-stock]){grid-template-columns:repeat(2,minmax(0,1fr))}
   .hv-studio .hv-pills [data-hv-stock]{--md-padding:4px;gap:4px;white-space:nowrap}
   #ltDialog .jr-studio-editor .jr-theme-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
   #ltDialog .jr-studio-editor .jr-tape-row button{--md-padding:2px;white-space:nowrap}

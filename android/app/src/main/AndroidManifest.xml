@@ -8,7 +8,12 @@
   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
   <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
   <uses-feature android:name="android.hardware.microphone" android:required="false"/>
-  <queries><package android:name="com.banleme.app"/><package android:name="com.banleme.personal.circles"/><package android:name="com.banleme.app.preview"/><intent><action android:name="android.speech.RecognitionService"/></intent></queries>
+  <queries>
+    <package android:name="com.banleme.app"/><package android:name="com.banleme.personal.circles"/><package android:name="com.banleme.app.preview"/>
+    <intent><action android:name="android.speech.RecognitionService"/></intent>
+    <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="banleme" android:host="import_tasks"/></intent>
+    <intent><action android:name="android.intent.action.INSERT"/><data android:mimeType="vnd.android.cursor.dir/event"/></intent>
+  </queries>
   <application android:allowBackup="false" android:enableOnBackInvokedCallback="true" android:label="游心" android:icon="@mipmap/roamind_launcher" android:roundIcon="@mipmap/roamind_launcher" android:theme="@style/AppTheme" android:usesCleartextTraffic="false">
     <activity android:name=".ClientActivity" android:exported="true" android:windowSoftInputMode="adjustResize"
         android:screenOrientation="portrait" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout">
@@ -17,7 +22,18 @@
       <intent-filter><action android:name="android.intent.action.SEND"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="text/plain"/></intent-filter>
     </activity>
     <activity android:name=".PrivateVideoCapture" android:exported="false" android:screenOrientation="locked"/>
-    <provider android:name=".PrivateFileProvider" android:authorities="cn.roamind.journal.media" android:grantUriPermissions="true" android:exported="false"/>
+    <activity android:name=".QuickCaptureActivity" android:exported="false" android:excludeFromRecents="true" android:taskAffinity="${applicationId}.quickcapture" android:theme="@style/QuickCaptureTheme" android:windowSoftInputMode="adjustResize"/>
+    <receiver android:name=".TodayWidgetProvider" android:exported="false" android:label="@string/widget_today_name">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/><action android:name="android.intent.action.DATE_CHANGED"/><action android:name="android.intent.action.TIME_SET"/><action android:name="android.intent.action.TIMEZONE_CHANGED"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_today_info"/>
+    </receiver>
+    <receiver android:name=".QuickWidgetProvider" android:exported="false" android:label="@string/widget_quick_name">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_quick_info"/>
+    </receiver>
+    <receiver android:name=".WidgetActionReceiver" android:exported="false"/>
+    <service android:name=".TodayRemoteViewsService" android:permission="android.permission.BIND_REMOTEVIEWS" android:exported="false"/>
+    <provider android:name=".PrivateFileProvider" android:authorities="${applicationId}.media" android:grantUriPermissions="true" android:exported="false"/>
   </application>
 </manifest>
 

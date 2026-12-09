@@ -1,5 +1,5 @@
 /* Navigation shelf with feature pictograms. */
-#liteApp #liteDock{display:flex;align-items:center;gap:9px;padding:5px 11px 8px;min-height:69px;box-sizing:border-box}
+#liteApp #liteDock{display:flex;align-items:center;gap:9px;padding:5px 11px 14px;min-height:75px;box-sizing:border-box}
 #liteApp #liteDock .lt-tray{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:1 1 auto;min-width:0;height:56px;padding:2px 5px;align-items:stretch;border:1px solid #82958275;border-radius:32px;background:linear-gradient(166deg,#34483d,#283b31 58%,#26372f);box-shadow:inset 0 1px #a7bba327,0 2px 4px #0a171744;filter:none}
 #liteApp #liteDock .lt-tray button{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;min-width:0;height:100%;min-height:48px;margin:0;padding:0 1px 2px;border:0;border-radius:25px;background:transparent;color:#cbd6c8;font:500 11px/1.15 system-ui,"Microsoft YaHei",sans-serif;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #liteApp #liteDock .lt-tray{--dock-inset:3px;padding:var(--dock-inset);gap:0;border-radius:999px}
@@ -51,25 +51,25 @@
 #liteApp #liteDock .dk-object{flex:0 0 27px;height:27px;scale:.88;transform-origin:center}
 #liteApp #liteDock #liteAdd {
   position:relative; isolation:isolate; display:grid; place-items:center;
-  width:62px; height:62px; min-width:62px; min-height:62px; flex:0 0 62px;
+  width:54px; height:54px; min-width:54px; min-height:54px; flex:0 0 54px;
   margin:0; padding:0; border:0; border-radius:999px; background:transparent;
   box-shadow:none; transform:none; touch-action:manipulation; -webkit-tap-highlight-color:transparent;
 }
 #liteApp #liteDock #liteAdd::before {
   content:""; position:absolute; inset:0; box-sizing:border-box; border-radius:999px;
-  background:radial-gradient(ellipse at 34% 22%, #fce2c1 0%, #f1c18e 44%, #d5955d 84%, #b27240 100%);
-  border:1px solid #f7dcba8a;
-  box-shadow:inset 0 1.5px 1.5px rgba(255,252,240,.72), inset 0 -2px 4px rgba(114,62,28,.45), 0 4px 12px rgba(6,16,12,.52);
+  background:radial-gradient(ellipse at 34% 22%, #d6c7a8 0%, #bbad8e 44%, #9c9577 84%, #838268 100%);
+  border:1px solid #d8d5ad70;
+  box-shadow:inset 0 1.5px 1.5px rgba(255,252,240,.42), inset 0 -2px 4px rgba(114,62,28,.28), 0 5px 14px rgba(6,16,12,.4);
 }
 #liteApp #liteDock #liteAdd span {
-  position:relative; z-index:1; display:block; width:22px; height:22px;
+  position:relative; z-index:1; display:block; width:20px; height:20px;
   filter:drop-shadow(0 1px 0 rgba(255,244,220,.5));
 }
 #liteApp #liteDock #liteAdd span::before, #liteApp #liteDock #liteAdd span::after {
   content:""; position:absolute; border-radius:999px; background:#1c352a; box-shadow:none;
 }
-#liteApp #liteDock #liteAdd span::before { inset:9.5px 0; }
-#liteApp #liteDock #liteAdd span::after { inset:0 9.5px; }
+#liteApp #liteDock #liteAdd span::before { inset:8.5px 0; }
+#liteApp #liteDock #liteAdd span::after { inset:0 8.5px; }
 #liteApp #liteDock #liteAdd:active::before {
   transform:scale(.91) translateY(1.5px); filter:brightness(.94);
   box-shadow:inset 0 2px 4px rgba(96,52,22,.55), 0 2px 6px rgba(4,12,8,.42);
@@ -83,8 +83,8 @@
 
 @media (orientation:portrait){
  #liteApp:not(:has(.rr-room,.it-plan,.pi-index)) #liteDock{position:absolute;z-index:12;bottom:var(--device-bottom,0px);left:var(--device-left,0px);right:var(--device-right,0px)}
- #liteApp:not(:has(.rr-room,.it-plan,.pi-index)) #ltMain{padding-bottom:96px;scroll-padding-bottom:96px}
- #liteApp:not(:has(.rr-room,.it-plan,.pi-index)) #ltRail{padding-bottom:96px}
+ #liteApp:not(:has(.rr-room,.it-plan,.pi-index)) #ltMain{padding-bottom:112px;scroll-padding-bottom:112px}
+ #liteApp:not(:has(.rr-room,.it-plan,.pi-index)) #ltRail{padding-bottom:112px}
 }
 
 #liteApp #liteDock .rm-sign{width:24px;height:24px;flex:none;color:#c5cab9}
@@ -158,11 +158,13 @@
 }
 #liteApp:not([data-rail-hidden=true]) .lt-work:has(>#ltRail [data-axis=rail]),
 #liteApp:not([data-rail-hidden=true]) .lt-work:has(>#ltRail [data-rm-day]) {
-  grid-template-columns:clamp(56px,15vw,64px) minmax(0,1fr);
+  grid-template-columns:clamp(66px,17vw,74px) minmax(0,1fr);
 }
-#liteApp[data-view] #ltRail.xy-rail:has([data-axis=rail]),
-#liteApp[data-view=memory-latest] #ltRail[data-rm-rail=time] {
+#liteApp[data-view] #ltRail.xy-rail:has([data-axis=rail]) {
   box-sizing:border-box;padding-inline:3px;touch-action:pan-y;overscroll-behavior-y:contain;
+}
+#liteApp[data-view=memory-latest] #ltRail[data-rm-rail=time] {
+  box-sizing:border-box;padding-inline:10px 4px;touch-action:pan-y;overscroll-behavior-y:contain;
 }
 #liteApp[data-view] #ltRail.xy-rail button[data-axis=rail],
 #liteApp[data-view=memory-latest] #ltRail button[data-rm-day] {
@@ -208,6 +210,6 @@
   min-height:44px !important;
 }
 #liteApp[data-view] :is(.lt-head,#ltTabs,#ltRail,#liteDock) button:not(.tc-entry):not(#audit):not(.lt-headtools button) { min-width:44px !important; }
-#liteApp[data-view] #liteDock .lt-tray { min-height:58px; }
+#liteApp[data-view] #liteDock .lt-tray { min-height:54px; }
 #liteApp[data-view] .lt-headtools { flex-shrink:0; }
 #liteApp[data-view] #homePlace { min-inline-size:48px; }

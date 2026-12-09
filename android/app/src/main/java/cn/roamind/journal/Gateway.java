@@ -112,7 +112,14 @@ final class Gateway {
     }
 
     String upload(Store db, String owner, JSONObject doc, File f) throws Exception {
-        String k = "media:" + f.getName(), done = db.get(owner, k, "");
+        // A caller-owned durable ID survives temporary-file recreation after restart.
+        String stableId = val(doc, "client_id");
+        if (!stableId.isEmpty() && !stableId.matches("[a-zA-Z0-9_-]{1,140}"))
+            throw new IOException("媒体标识无效");
+        String uploadName = stableId.isEmpty() ? f.getName() : "capture-" + stableId;
+        String contentHash = digest(f);
+        String k = stableId.isEmpty() ? "media:" + f.getName() : "media-ref:" + stableId + ":" + contentHash + ":" + val(doc, "mime");
+        String done = db.get(owner, k, "");
         if (!done.isEmpty()) return done;
         String op = db.get(owner, k + "-op", "");
         if (op.isEmpty()) {
@@ -125,13 +132,13 @@ final class Gateway {
                         "POST",
                         obj(
                                 "name",
-                                f.getName(),
+                                uploadName,
                                 "mime",
                                 val(doc, "mime"),
                                 "size",
                                 f.length(),
                                 "sha256",
-                                digest(f),
+                                contentHash,
                                 "client_id",
                                 op),
                         op);

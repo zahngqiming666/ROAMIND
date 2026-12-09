@@ -74,7 +74,7 @@ test('missing return asks for the itinerary page instead of sending a partial ba
   assert.equal(guide.remote,true);
   assert.deepEqual(Array.from(guide.missing),['return']);
   assert.match(guide.message,/返程/);
-  assert.match(guide.message,/免费/);
+  assert.match(guide.message,/返程要晚于行程结束/);
   assert.equal(guide.pages.return.action,'edit-journey');
   assert.equal(guide.pages.return.control,'add-entry');
   assert.equal(guide.pages.return.leg,'return');

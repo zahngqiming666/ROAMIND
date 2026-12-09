@@ -12,9 +12,11 @@ const raw=value=>'这份安排可以继续聊着调整。\n```roamind-journey\n'
 function runtime({now,timeZone}={}){
  const books=[],calls=[];let available=true,creates=0,memory=false;
  const TestDate=now===undefined?Date:class extends Date{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}};
- const TestIntl=timeZone?{DateTimeFormat:(...args)=>{const formatter=new Intl.DateTimeFormat(...args);return {resolvedOptions:()=>({...formatter.resolvedOptions(),timeZone})};}}:Intl;
+ const TestIntl=timeZone?{NumberFormat:Intl.NumberFormat,DateTimeFormat:(...args)=>{const formatter=new Intl.DateTimeFormat(...args);return {resolvedOptions:()=>({...formatter.resolvedOptions(),timeZone})};}}:Intl;
  const ctx={window:null,AIJourneyModel:M,AIServiceSuggestions:Services,ItineraryModel:Itinerary,crypto:webcrypto,TextEncoder,Intl:TestIntl,Date:TestDate,Map,WeakMap,Set,Promise,console,RoamindAccount:{authenticated:true},requireSignedIn(fn){return ctx.RoamindAccount.authenticated?fn():false},Client:{signed:false,demo:true,origin:'https://fixture.invalid',profile:()=>({id:'fixture-owner'}),media:x=>x||'',changed(){},async deviceModel(action){calls.push('model:'+action);return {memory_consent:memory}},async aiRequest(){return {memory_consent:memory}},async api(path){calls.push(path);return {items:path==='/catalog/search'&&available?[{id:'real-service',title:'目录茶席',destination:'喜洲',description:'测试目录',min_price_cents:9800,status:'bookable',details:{}}]:[]}}},JourneyBooks:{list:()=>books,get:id=>books.find(b=>b.id===id),planVersion:id=>JSON.stringify(books.find(b=>b.id===id)),create(data){creates++;const b={...data,id:'local-'+creates,pages:[]};books.push(b);return b},revisePlan(){throw Error('unexpected revision target')}}};ctx.window=ctx;
- vm.runInNewContext(readFileSync(new URL('../mobile-review/ai-journey.js',import.meta.url),'utf8'),ctx);
+ vm.createContext(ctx);
+ vm.runInContext(readFileSync(new URL('../mobile-review/ui-affordances.js',import.meta.url),'utf8'),ctx);
+ vm.runInContext(readFileSync(new URL('../mobile-review/ai-journey.js',import.meta.url),'utf8'),ctx);
  return {api:ctx.AIJourney,ctx,books,calls,get creates(){return creates},setAvailable:value=>{available=value},setMemory:value=>{memory=value}};
 }
 const proposal=r=>r.api.complete(raw(fixture),{catalogue:[]},{});
@@ -75,7 +77,7 @@ test('revising an already-started journey can retain its original date but canno
 test('copying a proposal keeps the confirmed departure date and constraints',()=>{
  const r=runtime(),data={...fixture,journey:{...fixture.journey,startDate:'2031-05-10',brief:['每人预算800元'],assumptions:['交通单独核实']}};
  const p=r.api.complete(raw(data),{catalogue:[]},{}),copy=r.api.copyText({text:'这是一份建议',proposal:p});
- assert.match(copy,/出发日：2031-05-10/);assert.match(copy,/已确认条件：每人预算800元/);assert.match(copy,/规划前提：交通单独核实/);assert.match(copy,/田野慢走/);
+ assert.match(copy,/出发日：2031-05-10/);assert.match(copy,/出行要求：每人预算800元/);assert.match(copy,/其他条件：交通单独核实/);assert.match(copy,/田野慢走/);
 });
 
 test('a destination in ordinary travel chat can receive an actual-directory service card without a protocol block',async()=>{

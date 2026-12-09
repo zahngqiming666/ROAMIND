@@ -3,11 +3,11 @@ window.ClientPublication=(()=>{
  const checksum=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),b=>b.toString(16).padStart(2,'0')).join('');
  const op=async (fingerprint,step)=>(await checksum(fingerprint+'|'+step)).slice(0,40);
  function scheduleOf(book){
-   const s=ItineraryModel.read(book),ord=new Map(s.days.map((day,i)=>[day.id,i+1]));
+   const s=window.ItineraryState?ItineraryState.read(book):ItineraryModel.read(book),ord=new Map(s.days.map((day,i)=>[day.id,i+1]));
    const stops=s.entries.map((e,i)=>{
      const ref=(e.kind==='route'?book.routes:book.services)?.find(r=>r.id===e.refId);
      return {key:'stop-'+(i+1),day:ord.get(e.dayId)||1,title:e.title||ref?.title||'待安排',place:e.place?{name:e.place}:null,
-       note:[e.dayId?'':'待安排',e.time,e.kind==='service'?'在地服务':e.kind==='route'?'线路':'',ref?.title,e.note].filter(Boolean).join(' · ').slice(0,500),
+       note:[e.dayId?'':'待安排',e.node_type==='flex_pool'?'随缘':e.time,e.status==='done'?'去了':e.status==='skipped'?'随缘跳过':'',e.kind==='service'?'在地服务':e.kind==='route'?'线路':'',ref?.title,e.note].filter(Boolean).join(' · ').slice(0,500),
        service_refs:ref?.published===true?[{kind:e.kind==='route'?'tour_product':'sku',id:ref.id}]:[]};
    });
    return {title:book.title,destination:(book.destinations||[]).join(' · ').slice(0,200),timezone:'Asia/Shanghai',duration_days:Math.max(1,s.days.length),stops};

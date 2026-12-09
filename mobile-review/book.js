@@ -1,6 +1,36 @@
 /* A book keeps its own page order, annotations and cover independently of its source moments. */
 window.XYBook = (() => {
   const prefix = 'roamind.journal-studio.v1.';
+  const actionReceiptPrefix='roamind.youyou.receipt.v1.',actionTransaction='roamind.youyou.book-transaction.v1';
+  let actionRecoveryBlocked=false;
+  const actionError=(code,message)=>Object.assign(new Error(message),{code});
+  const actionId=value=>typeof value==='string'&&/^[\w-]{1,160}$/.test(value)&&!['__proto__','constructor','prototype','deleted'].includes(value);
+  const actionStorageKey=key=>key===prefix+'deleted'||typeof key==='string'&&(key.startsWith(prefix)&&actionId(key.slice(prefix.length))||key.startsWith(actionReceiptPrefix)&&/^[a-f0-9]{64}$/.test(key.slice(actionReceiptPrefix.length)));
+  // Recover before either deleted IDs or books are read. A journal entry and
+  // its adoption receipt have the same commit point: removal of this journal.
+  try{
+    const raw=localStorage.getItem(actionTransaction);
+    if(raw!==null){
+      const pending=JSON.parse(raw);
+      if(pending?.version!==1||!Array.isArray(pending.before)||!pending.before.length||pending.before.length>3||new Set(pending.before.map(v=>v?.key)).size!==pending.before.length||pending.before.some(v=>!v||!actionStorageKey(v.key)||v.value!==null&&typeof v.value!=='string'))throw Error('Invalid action transaction');
+      for(const item of pending.before){if(item.value===null)localStorage.removeItem(item.key);else localStorage.setItem(item.key,item.value)}
+      localStorage.removeItem(actionTransaction);
+    }
+  }catch{actionRecoveryBlocked=true}
+  function atomicActionWrites(writes){
+    if(actionRecoveryBlocked||momentRecoveryBlocked)throw actionError('RECOVERY_REQUIRED','上次保存尚未恢复，请重新打开应用后再确认。');
+    let before=[],staged=false;
+    try{
+      if(localStorage.getItem(actionTransaction)!==null){actionRecoveryBlocked=true;throw Error('Action transaction already pending')}
+      before=writes.map(item=>({key:item.key,value:localStorage.getItem(item.key)}));
+      localStorage.setItem(actionTransaction,JSON.stringify({version:1,before}));staged=true;
+      for(const item of writes){if(item.value===null)localStorage.removeItem(item.key);else localStorage.setItem(item.key,item.value)}
+      localStorage.removeItem(actionTransaction);
+    }catch{
+      if(staged)try{for(const item of before){if(item.value===null)localStorage.removeItem(item.key);else localStorage.setItem(item.key,item.value)}localStorage.removeItem(actionTransaction)}catch{actionRecoveryBlocked=true}
+      throw actionError('STORAGE_FAILED',actionRecoveryBlocked?'保存未完成，原资料需要恢复；请重新打开应用后再试。':'本机保存未完成，原资料未改动，请稍后重试。');
+    }
+  }
   const themes = {
     lake:{name:'湖上余晖',art:'edition-lake',fallback:'field-lake',paper:'#f3eacb',ink:'#174b44',accent:'#c75031',en:'LAKE LETTERS',place:'洱海'},
     snow:{name:'群青山脊',art:'edition-snow',fallback:'field-snow',paper:'#e5e9e2',ink:'#273d57',accent:'#bf4d45',en:'ALPINE NOTES',place:'雪山'},
@@ -59,6 +89,7 @@ window.XYBook = (() => {
     return {id:uid(),momentId:m?.id||'',title:m?.title||'',text:(m?.body||'').slice(0,160),place:m?.place||'',date:m?.date||'',authorName:m?.authorName||'',createdAt:m?(m.createdAt||m.capturedAt||null):Date.now(),layout,stickers:[],strokes:[],notes:[],tape:'cream'};
   }
   function initial(base){
+    const bundled=bundledSample(base);if(bundled)return bundled;
     const ids=sampleMoments[base.id]||[];
     const pages=ids.map((id,i)=>{
       const m=store.moments.find(x=>x.id===id);
@@ -83,6 +114,73 @@ window.XYBook = (() => {
     const samplePlan=base.id==='dianxi'&&window.TripDemo?TripDemo.plan():{};
     return journeyFields({...base,...samplePlan,startDate:sampleDates[base.id]||'',fieldSample:!!sampleMoments[base.id],summary:farewells[base.id]||'',pages});
   }
+  function bundledSample(base){
+    const defaults={dianxi:'滇西慢行',snow:'雪山周末',shaxi:'沙溪古镇'};
+    if(base.title!==defaults[base.id])return null;
+    // Source snapshots belong to the bundled examples, never to a user's
+    // mutable moments. Persisted journals still replace these defaults below.
+    const media={
+      lake:{type:'video',cover:'demo-erhai-film-first',clip:'demo-erhai-film',place:'洱海 · 才村',credit:'demo-erhai',duration:'0:07'},
+      boat:{type:'photo',cover:'demo-erhai-boat',place:'洱海',credit:'demo-erhai'},
+      shore:{type:'photo',cover:'demo-erhai-shore',place:'洱海湖畔',credit:'demo-erhai'},
+      bridge:{type:'live',cover:'demo-bridge-live-first',clip:'demo-bridge-live',place:'喜洲古镇',credit:'demo-xizhou',duration:'0:03'},
+      valley:{type:'photo',cover:'bluevalley',place:'蓝月谷',credit:'demo-valley'},
+      valleyFilm:{type:'video',cover:'xy-valley-poster',clip:'xy-valley-film',place:'蓝月谷',credit:'demo-valley',duration:'0:03'},
+      town:{type:'photo',cover:'shaxi',place:'沙溪古镇',credit:'demo-shaxi'},
+      townPortrait:{type:'photo',cover:'xy-shaxi-photo',place:'沙溪古镇',credit:'demo-shaxi'},
+      birds:{type:'audio',title:'云南村边 · 鸟鸣实录',clip:'demo-yunnan-birds',place:'云南 · 村边',credit:'demo-yunnan-birds',duration:'0:09'}
+    };
+    const editions={
+      dianxi:{title:'湖岸来信',destinations:['洱海','喜洲'],pages:[
+        ['lake','scene','湖面留一页','山色渐淡，湖面还在动。\n这是一本排版样书。','七秒实拍，点按播放'],
+        ['boat','gallery','一艘船的留白','远山和水之间，只有一点船影。\n留白，也能把远方留住。','摄影 Cuvii'],
+        ['birds','verse','把声音也收好','闭上眼，听九秒云南村边的鸟鸣。\nKevin Luce 于 2008 年 9 月实录，原作者未注明具体村名。','录音随页珍藏'],
+        ['bridge','film','桥下还有一座桥','柳枝垂向水面，桥在倒影里。\n喜洲摄影的三秒缓动版本。','摄影 Zhijian Wu'],
+        ['shore','post','一张靠岸的票','照片、纸票、短句，贴在同一页。\n这是一张可以改字的装饰票根。','票根可以改字','ticket'],
+        ['boat','atlas','喜欢可以有路线','喜洲、洱海。\n给喜欢的地方，留个名字。','喜洲与洱海 · 地点标签'],
+        ['shore','blossom','把喜欢写在旁边','照片留下水色。\n旁注留给后来翻到这一页的自己。','这一页，慢一点'],
+        ['lake','airmail','下次翻开见','一段影像，几句短话。\n它们在书里相遇，还能长成新的页。','这是一封可以再打开的信']
+      ]},
+      snow:{title:'山色有声',destinations:['蓝月谷','云南村边'],pages:[
+        ['valley','magazine','山色从这里展开','真实摄影与演示文字，\n把水色、山林和留白收成一册。','摄影 Liuxingy'],
+        ['valleyFilm','film','让照片缓缓移动','蓝月谷摄影裁切，加入三秒运镜。\n一张可以播放的照片。','轻点画面播放'],
+        ['valley','botanic','一页青绿标本','浅绿纸页，衬一片青绿湖水。\n压叶贴纸，落在相框旁。','贴纸与照片可以各自调整'],
+        ['birds','verse','另一个地方的声音','这段鸟鸣来自云南一处村庄附近。\nKevin Luce 实录；它并非在蓝月谷录制，放在这里演示声音书页。','来源清楚，回忆才清楚'],
+        ['valley','diary','把小事写进格子','短短一行，也有自己的位置。\n不必把一页写满。','演示文字，不是个人日记'],
+        ['valley','atlas','地名是一枚坐标','把蓝月谷写在纸页上。\n罗盘与网格，陪着一片青绿。','示例地图排版','mark'],
+        ['valleyFilm','ledger','收进旅途手簿','影像、短句、书签。\n在分栏里，各自找到位置。','动态照片 · 三秒'],
+        ['valley','gallery','留一整页给远山','一张照片，一行展签。\n下一页，留给新的故事。','示例素材可在署名页查看']
+      ]},
+      shaxi:{title:'街角慢慢读',destinations:['沙溪','喜洲'],pages:[
+        ['town','magazine','从屋檐下开始','沙溪的屋脊、土墙与蓝空。\n真实素材与演示文字，组成这本样书。','摄影 Matthieu Lelievre'],
+        ['townPortrait','post','把街巷贴进口袋','换个裁切，也能变成另一页。\n相纸、胶带与文字，各有位置。','竖幅裁切示例','ticket'],
+        ['bridge','film','再翻到喜洲','从沙溪翻到喜洲。\n把桥影与地名，一起收好。','摄影 Zhijian Wu'],
+        ['townPortrait','cafe','给空白留个座位','在照片外，留一个小角落。\n给杯印，也给一句旁注。','杯印与旁注，各留一点空'],
+        ['birds','verse','街巷之外的鸟鸣','云南村边的九秒实地录音。\n原作者未注明村名；这一页只演示如何把声音留在手账里。','Kevin Luce · CC BY 4.0'],
+        ['town','cute','把喜欢随手一贴','小纸签，胶带，一张风景照。\n一两枚贴纸，就有自己的语气。','演示便签，可自由修改','memo'],
+        ['bridge','airmail','寄一张有倒影的信','在邮戳旁，记一个地名。\n想在后来某一天，再看一眼。','喜洲影像 · 缓动演示'],
+        ['townPortrait','ledger','故事还可以往后写','不同排版，清楚来源。\n把喜欢的一页，做成明信片。','样书到这里，下一页留给你']
+      ]}
+    };
+    const edition=editions[base.id];if(!edition)return null;
+    const pages=edition.pages.map(([key,layout,title,text,note],i)=>{
+      const source={...media[key],id:'bundled-v3-'+base.id+'-'+i,title:media[key].title||title,body:text,date:'排版样书',visibility:'private'};
+      let page=momentPage(source,layout);page.id=base.id+'-sample-v3-'+i;page.title=title;page.sourceMoment=source;page.createdAt=null;page.date='排版样书 · '+String(i+1).padStart(2,'0');page.sampleSource=true;
+      page=JournalDesign.applyLayout(page,layout,edition.destinations);
+      page.stickers=page.stickers.map(s=>({...s,fields:s.type==='ticket'?{from:edition.destinations[0],to:edition.destinations.at(-1),meta:'装饰票根'}:s.type==='boarding'?{from:edition.destinations[0],to:edition.destinations.at(-1),meta:'版式示例'}:s.fields}));
+      if((key==='valley'&&['botanic','gallery'].includes(layout))||key==='valleyFilm')page.mediaPlacement={x:.5,y:.4,baseWidth:168,baseHeight:250,scale:1,rotation:0};
+      if(layout==='atlas')page.stickers=page.stickers.map(s=>({...s,x:.6,y:.12,scale:.6}));
+      if(key==='valleyFilm'&&layout==='ledger')page.mediaPlacement={x:.62,y:.36,baseWidth:168,baseHeight:250,scale:1,rotation:0};
+      if(key==='birds')page.stickers=page.stickers.map(s=>({...s,y:.64}));
+      if(key==='birds')page.notes=[{x:.08,y:.74,text:note,color:'#526854',scale:.72}];
+      else if(note&&['gallery','blossom','diary','cafe'].includes(layout))page.notes=[{x:.08,y:layout==='gallery'?.16:.92,text:note,color:'#526854',scale:.68}];
+      if(key==='birds')page.audioMomentId=source.id;
+      if(key==='birds')page.audioSource=source;
+      return page;
+    });
+    const samplePlan=base.id==='dianxi'&&window.TripDemo?TripDemo.plan():{};
+    return journeyFields({...base,...samplePlan,title:edition.title,startDate:'',destinations:edition.destinations,fieldSample:true,bundledEdition:3,summary:'排版样书 · 实景素材与演示文字，不是你的个人旅行记录。',pages});
+  }
   const deletedKey = 'roamind.journal-studio.v1.deleted';
   const deletedIds = new Set((() => { try { const v = JSON.parse(localStorage.getItem(deletedKey) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } })());
   function saveDeleted() { try { localStorage.setItem(deletedKey, JSON.stringify([...deletedIds])); } catch {} }
@@ -96,11 +194,12 @@ window.XYBook = (() => {
   try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key?.startsWith(prefix)&&key!==deletedKey)loadItem(key,localStorage.getItem(key));}}catch{}
   window.addEventListener('storage',e=>{if(e.key?.startsWith(prefix)&&e.key!==deletedKey&&e.newValue)loadItem(e.key,e.newValue)});
   function persist(book){
-    if(momentRecoveryBlocked){toast('记录尚未恢复，请重新打开应用后保存。',undefined,'warning');return false}
+    if(momentRecoveryBlocked||actionRecoveryBlocked){toast('记录尚未恢复，请重新打开应用后保存。',undefined,'warning');return false}
     try{book=journeyFields(book);deletedIds.delete(book.id);saveDeleted();localStorage.setItem(prefix+book.id,JSON.stringify(book));bookStore.set(book.id,book);return true;}
     catch{toast('本机空间不足，暂时无法保存。可先导出纪念卡。',undefined,'error');return false;}
   }
   function removeJourney(id){
+    if(momentRecoveryBlocked||actionRecoveryBlocked){toast('记录尚未恢复，请重新打开应用后删除。',undefined,'warning');return false}
     const target=bookStore.get(id);if(!target)return false;
     try{
       localStorage.removeItem(prefix+id);
@@ -146,7 +245,7 @@ window.XYBook = (() => {
     const destinations=places(book.destinations??book.place);
     return {...book,kind:book.kind==='plan'||book.sourcePlan?'plan':'journal',startDate:book.startDate||'',destinations,place:destinations.join(' · '),routes:book.routes||[],services:book.services||[]};
   }
-  function createJourney({title,startDate='',destinations=[],template='lake',coverDesign,routes=[],services=[],sourcePlan='',kind='journal',itinerary}){
+  function createJourney({title,startDate='',destinations=[],template='lake',coverDesign,routes=[],services=[],sourcePlan='',kind='journal',itinerary,widgetPrompt=true}){
     title=String(title||'').trim();if(!title||title.length>60||startDate&&!ItineraryModel.dateFor(startDate,0))return null;
     const shared=/^shared:([\w-]{6,128})$/.exec(sourcePlan);
     const ai=/^(ai|ai-demo):([a-f0-9]{64})$/.exec(sourcePlan);
@@ -159,8 +258,10 @@ window.XYBook = (() => {
     const book=journeyFields({id,trip:id,kind,title,startDate,destinations,template:Object.hasOwn(themes,template)?template:'lake',routes:clone(routes),services:clone(services),sourcePlan,summary:'',pages:[]});
     if(coverDesign)book.coverDesign=coverDecoration(coverDesign);
     if(itinerary!=null){try{book.itinerary=ItineraryModel.validate(itinerary,book)}catch{return null}}
-    return persist(book)?get(id):null;
+    if(!persist(book))return null;
+    const created=get(id);if(widgetPrompt&&kind==='plan'&&!shared)announceJourney(created);return created;
   }
+  function announceJourney(book){try{if(book?.kind==='plan'&&!book.fieldSample)window.dispatchEvent(new CustomEvent('roamind:journey-created',{detail:{bookId:book.id}}));}catch{}}
   function saveItinerary(id,itinerary,startDate,title){
     const book=get(id);if(!book)return false;
     const name=String(title??book.title).trim(),date=startDate??book.startDate;
@@ -239,7 +340,7 @@ window.XYBook = (() => {
   }
   function changeMoment(id,change){
     const original=store.moments.find(m=>m.id===id);
-    if(!original||momentRecoveryBlocked)return false;
+    if(!original||momentRecoveryBlocked||actionRecoveryBlocked)return false;
     let replacement={...original},updates=[];
     if(change.kind==='edit'){
       const title=String(change.title||'').trim(),body=String(change.body||'').trim();
@@ -301,11 +402,66 @@ window.XYBook = (() => {
     CoverPicker.open({themes,selected:book.template||'lake',book:{...book,title:book.title||'我的旅行'},
       draw:(canvas,preview,size)=>paint(canvas,preview,null,0,'cover',size),commit,...options});
   }
-  window.JourneyBooks={list,get,places,journals,isPlanOnly,create:createJourney,remove:removeJourney,confirmRemove,makeJournal,designJournal,addMoment:addJourneyMoment,changeMoment,savePlanItem,saveItinerary,planVersion,revisePlan,hasTemplate:key=>Object.hasOwn(themes,key),
-    chooseCover,coverName:key=>(themes[key]||themes.lake).name};
+  function createCompilation(input){
+    if(!input||!Array.isArray(input.pages)||input.pages.length<2||input.pages.length>4)return null;
+    const title=String(input.title||'旅行手记').trim().slice(0,80),id='journal-'+uid();
+    const book=journeyFields({...clone(input),id,trip:id,kind:'journal',title,summary:'',routes:[],services:[],template:Object.hasOwn(themes,input.template)?input.template:'lake',folioReady:true});
+    return persist(book)?clone(book):null;
+  }
+  function actionDeleted(){
+    const value=JSON.parse(localStorage.getItem(deletedKey)||'[]');
+    if(!Array.isArray(value)||value.some(id=>typeof id!=='string'))throw actionError('STORAGE_INVALID','本机书架状态不完整，请先恢复资料。');
+    return new Set(value);
+  }
+  function actionSnapshot(id){
+    if(!actionId(id))throw actionError('INVALID_TARGET','目标行程编号无效。');
+    if(actionRecoveryBlocked||momentRecoveryBlocked)throw actionError('RECOVERY_REQUIRED','资料尚未恢复，暂不能确认写入。');
+    if(actionDeleted().has(id))return null;
+    const raw=localStorage.getItem(prefix+id);
+    if(raw!==null){
+      let book;try{book=JSON.parse(raw)}catch{throw actionError('STORAGE_INVALID','目标手账资料不完整，请先恢复资料。')}
+      if(book?.id!==id||typeof book.title!=='string'||!Object.hasOwn(themes,book.template)||!Array.isArray(book.pages))throw actionError('STORAGE_INVALID','目标手账资料不完整，请先恢复资料。');
+      return {book:clone(journeyFields(book)),version:raw};
+    }
+    const seeded=earlyBooks.some(b=>b.id===id)&&bookStore.get(id);
+    return seeded?{book:clone(seeded),version:'seed:'+JSON.stringify(seeded)}:null;
+  }
+  function actionReceipt(id){
+    if(!/^[a-f0-9]{64}$/.test(id||''))throw actionError('INVALID_RECEIPT','采纳回执编号无效。');
+    if(actionRecoveryBlocked||momentRecoveryBlocked)throw actionError('RECOVERY_REQUIRED','资料尚未恢复，暂不能读取采纳状态。');
+    const raw=localStorage.getItem(actionReceiptPrefix+id);if(raw===null)return null;
+    let receipt;try{receipt=JSON.parse(raw)}catch{throw actionError('STORAGE_INVALID','采纳回执不完整，暂不能重复写入。')}
+    if(receipt?.version!==1||receipt.id!==id||receipt.status!=='applied'||!actionId(receipt.targetId)||!/^[a-f0-9]{64}$/.test(receipt.payloadHash||'')||typeof receipt.owner!=='string'||!receipt.owner||!actionId(receipt.session)||!actionId(receipt.turnId)||!actionId(receipt.draftId)||!['itinerary_patch','journal_entry','pre_trip_summary','post_trip_summary'].includes(receipt.type)||!['create','update','delete','append','replace_page','save'].includes(receipt.operation)||!Number.isSafeInteger(receipt.appliedAt)||receipt.appliedAt<0)throw actionError('STORAGE_INVALID','采纳回执不完整，暂不能重复写入。');
+    return clone(receipt);
+  }
+  // Only the local confirmed-draft adapter calls this boundary. Models never
+  // supply storage keys. No memory map or success receipt changes before commit.
+  function commitAction({targetId,expectedVersion,book,receipt}){
+    if(!actionId(targetId)||receipt?.targetId!==targetId||receipt?.version!==1||receipt?.status!=='applied'||!/^[a-f0-9]{64}$/.test(receipt?.id||'')||!/^[a-f0-9]{64}$/.test(receipt?.payloadHash||''))throw actionError('INVALID_ACTION','确认内容不完整，未写入任何资料。');
+    const previous=actionReceipt(receipt.id);
+    if(previous){if(previous.payloadHash!==receipt.payloadHash||previous.owner!==receipt.owner||previous.session!==receipt.session||previous.targetId!==targetId)throw actionError('RECEIPT_CONFLICT','这个草稿编号已用于其他内容，请重新生成。');return {receipt:previous,alreadyApplied:true,book:actionSnapshot(targetId)?.book||null}}
+    const current=actionSnapshot(targetId);
+    if((current?.version??null)!==expectedVersion)throw actionError('STALE_TARGET','目标资料刚有变化，请重新核对草稿。');
+    const removed=actionDeleted(),writes=[];let next=null;
+    if(book===null){
+      if(!current)throw actionError('MISSING_TARGET','要删除的行程已不存在。');
+      removed.add(targetId);writes.push({key:prefix+targetId,value:null},{key:deletedKey,value:JSON.stringify([...removed])});
+    }else{
+      if(removed.has(targetId)&&!current)throw actionError('TARGET_DELETED','这份资料已删除，不能用旧草稿重新创建。');
+      if(book?.id!==targetId||typeof book.title!=='string'||!book.title.trim()||book.title.length>80||!Object.hasOwn(themes,book.template)||!Array.isArray(book.pages))throw actionError('INVALID_ACTION','新的手账资料不完整，未写入。');
+      next=journeyFields(clone(book));writes.push({key:prefix+targetId,value:JSON.stringify(next)});
+    }
+    writes.push({key:actionReceiptPrefix+receipt.id,value:JSON.stringify(receipt)});atomicActionWrites(writes);
+    if(next)bookStore.set(targetId,next);else{bookStore.delete(targetId);deletedIds.add(targetId);pagePositions.delete(targetId);if(undoAppend?.bookId===targetId)undoAppend=null;if(selected===targetId)selected=journals()[0]?.id||list()[0]?.id||'';}
+    if(typeof Client!=='undefined')try{Client.changed()}catch{}
+    if(receipt.type==='itinerary_patch'&&receipt.operation==='create'&&next)announceJourney(next);
+    return {receipt:clone(receipt),alreadyApplied:false,book:next?clone(next):null};
+  }
+  window.JourneyBooks={list,get,places,journals,isPlanOnly,create:createJourney,createCompilation,remove:removeJourney,confirmRemove,makeJournal,designJournal,addMoment:addJourneyMoment,changeMoment,savePlanItem,saveItinerary,planVersion,revisePlan,hasTemplate:key=>Object.hasOwn(themes,key),
+    actionSnapshot,actionReceipt,commitAction,chooseCover,coverName:key=>(themes[key]||themes.lake).name};
   const themeFor = b => themes[b.template]||themes.lake;
   const asset = (theme) => mediaArt[theme.art]||mediaArt[theme.fallback];
-  const getMoment = p => store.moments.find(m=>m.id===p?.momentId);
+  const getMoment = p => store.moments.find(m=>m.id===p?.momentId)||p?.sourceMoment||null;
   const handFamily='"Roamind Source Han", "Source Han Sans CN", sans-serif';
   const imageOf = async src => {
     if(!src)return null;
@@ -430,7 +586,7 @@ window.XYBook = (() => {
   }
   function leafAudio(leaf){
     if(leaf?.audioMomentId===null)return null;
-    const moment=leaf?.audioMomentId?getMoment({momentId:leaf.audioMomentId}):getMoment(leaf);
+    const moment=leaf?.audioMomentId?(getMoment({momentId:leaf.audioMomentId})||leaf.audioSource):getMoment(leaf);
     if(moment?.type==='audio')return moment;
     const attached=moment?.attachments?.find(a=>a.kind==='audio'&&a.file);
     if(attached)return {...moment,...attached,type:'audio',id:moment.id,title:attached.name||moment.title};
@@ -443,6 +599,8 @@ window.XYBook = (() => {
     if(!moment||media?.file||moment.file)return '';
     if(media?.clip==='demo-erhai-film'||['demo-erhai-boat','demo-erhai-shore'].includes(media?.cover))return 'demo-erhai';
     if(media?.clip==='demo-bridge-live')return 'demo-xizhou';
+    if(['bluevalley','xy-valley-poster'].includes(media?.cover)||media?.clip==='xy-valley-film')return 'demo-valley';
+    if(['shaxi','xy-shaxi-photo'].includes(media?.cover))return 'demo-shaxi';
     const clip=leafAudio(leaf)?.clip;
     return clip==='demo-yunnan-birds'?'demo-yunnan-birds':clip==='demo-shore'?'demo-sound':'';
   }
@@ -460,7 +618,7 @@ window.XYBook = (() => {
     bar.dataset.noPageTurn='true';
     if(audio){
       if(window.RoamindRecorder){
-        RoamindRecorder.mount(bar,{...audio,id:audio.id||leaf.momentId||leaf.id,title:audio.title||leaf.title||'本页录音'},{bookId:book.id,showMemo:false});
+        RoamindRecorder.mount(bar,{...audio,id:audio.id||leaf.momentId||leaf.id,title:audio.title||leaf.title||'本页录音'},{bookId:book.id,showMemo:false,inline:inRoom});
       }else{
       const title=document.createElement('b');title.textContent=credit==='demo-yunnan-birds'?'云南村边 · 鸟鸣实录':credit==='demo-sound'?'湖岸风声 · 原创合成':'本页录音';bar.append(title);
       const el=document.createElement('audio');el.setAttribute('aria-label',title.textContent);el.controls=true;el.preload='none';
@@ -716,7 +874,7 @@ window.XYBook = (() => {
     };
     if(view==='detail'&&b.pages.length){
       window.ReadingRoom?.mount({holder:h,book:b,index:Math.min(Math.max(0,pagePositions.get(b.id)||0),b.pages.length-1),setIndex:at=>pagePositions.set(b.id,at),hasRoute:Boolean(s.route),hasUndo:undoAppend?.bookId===b.id});
-      h.querySelector('.rr-menu')?.insertAdjacentHTML('beforeend',action('recorder','录音机外观'));
+      h.querySelector('.rr-menu-manage .rr-menu-group')?.insertAdjacentHTML('beforeend',action('recorder','录音机外观'));
     }
   }
   function turn(s,delta){

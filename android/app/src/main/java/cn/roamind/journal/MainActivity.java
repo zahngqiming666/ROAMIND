@@ -872,7 +872,7 @@ public final class MainActivity extends Activity {
                 if(w!=1){
                     startActivityForResult(new Intent(this,PrivateVideoCapture.class).putExtra("file",captureFile),13);return;
                 }
-                Uri u = PrivateFileProvider.uri(captureFile);
+                Uri u = PrivateFileProvider.uri(this,captureFile);
                 Intent i =
                         new Intent(
                                         w == 1

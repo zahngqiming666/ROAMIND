@@ -45,6 +45,8 @@ window.CommerceService=(()=>{
  const groupBy=id=>groups.find(g=>g[0]===id);
  const inquiryOnly=o=>o.type==='project'||o.type==='site';
  const supplyRole=o=>o.type==='custom'?'游心顾问提供行程建议':inquiryOnly(o)?'项目方提供信息，游心协助咨询':'合作方提供服务，游心协助预约';
+ const declared=value=>typeof value==='string'?value.trim():Array.isArray(value)?value.filter(v=>typeof v==='string').join('；'):'';
+ const delivery=o=>declared(o.includes)||declared(o.deliverables)||'交付内容待服务方确认';
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const money=RoamindUI.money;
  const statuses={new:'咨询中',quoted:'已报价',booked:'已预订 · 待付款',paid:'已支付',active:'履约中',done:'已完成',cancelled:'已取消',after:'售后处理中',refundOffer:'待确认退款方案',refunding:'退款处理中',refunded:'已退款',replied:'已答复'};
@@ -69,12 +71,12 @@ window.CommerceService=(()=>{
   const mine=tab==='mine',groupKey=mine?'mineGroup':'group';
   if(mine&&ctx&&nav.filter!=='all'&&!activeRecords(ctx).some(v=>v.key===nav.filter))nav.filter='all';
   const contents=mine?(ctx?activeRecords(ctx).filter(v=>nav.filter==='all'||v.key===nav.filter):[]):scopedOffers();
-  const groupsNow=groups.filter(g=>contents.some(e=>e.group===g[0]));
+  const groupsNow=mine?groups.filter(g=>contents.some(e=>e.group===g[0])):groups.filter(([id])=>['stay','transport','photo','experience','guide'].includes(id));
   if(nav[groupKey]!=='all'&&!groupsNow.some(g=>g[0]===nav[groupKey]))nav[groupKey]='all';
   return {primary:[axis('browse','找行家'),axis('plan','行程 DIY'),axis('mine','我的服务')],primaryId:mine?'mine':nav.mode==='plan'?'plan':'browse',
    secondary:mine?Object.entries(filters).filter(([k])=>k==='all'||ctx&&activeRecords(ctx).some(v=>v.key===k)).map(([k,v])=>axis(k,v)):nav.mode==='plan'?[]:[axis('catalog','选项目'),axis('nearby','附近推荐')],
    secondaryId:mine?nav.filter:nav.mode,secondaryLabel:mine?'办理状态':'查找方式',railId:nav[groupKey],railLabel:mine?'类型':'分类',
-   rail:[axis('all',mine?'全部':'总览'),...groupsNow.map(([id,label])=>axis(id,label))]};
+   rail:[axis('all','全部'),...groupsNow.map(([id,label])=>axis(id,label))]};
  }
  function select(level,id){
   const tab=ctx?.tab||'browse';
@@ -105,7 +107,7 @@ window.CommerceService=(()=>{
   c.store.serviceCommerce=JSON.parse(prior);c.toast('本机未能保存，请重试');return false;
  }
  function productRow(c,o){
-  return '<button data-svc-offer="'+o.id+'" type="button" class="svc-row">'+offerImage(c,o)+'<span><small>'+esc((cities[o.city]||o.city)+' · '+typeNames[o.type])+'</small><b>'+esc(o.title)+'</b><em>'+esc(o.provider+' · '+o.duration)+'</em></span><strong>'+RoamindUI.moneyTextHtml(refPrice(o))+'</strong></button>';
+  return '<button data-svc-offer="'+o.id+'" type="button" class="svc-row">'+offerImage(c,o)+'<span><small>'+esc((cities[o.city]||o.city)+' · '+typeNames[o.type])+'</small><b>'+esc(o.title)+'</b><em>'+esc(o.provider+' · '+o.duration)+'</em><span class="svc-delivery">'+esc(delivery(o))+'</span>'+(o.cancellationPolicy?'<small class="svc-delivery-policy">'+esc(o.cancellationPolicy)+'</small>':'')+'</span><strong>'+RoamindUI.moneyTextHtml(refPrice(o))+'</strong></button>';
  }
  const matching=(type,city)=>offers.filter(o=>(!type||o.type===type)&&(!city||o.city===city));
  const scopedOffers=()=>offers.filter(o=>o.type==='custom'||PlacePicker.matchesService(o));
@@ -180,14 +182,15 @@ window.CommerceService=(()=>{
   const picture=o.image;
   return '<button type="button" data-svc-offer="'+o.id+'" class="svc-local-offer">'+
    offerImage(c,o,'svc-offer-cover')+'<span class="svc-local-copy"><small>'+esc(o.provider)+'</small><b>'+esc(o.title)+'</b>'+
-   '<span>'+esc(o.includes)+'</span><span class="svc-local-spec"><span>'+esc(o.duration)+'</span><strong>'+RoamindUI.moneyTextHtml(refPrice(o))+'</strong></span></span></button>';
+   '<strong class="svc-delivery">'+esc(delivery(o))+'</strong>'+(o.cancellationPolicy?'<small class="svc-delivery-policy">'+esc(o.cancellationPolicy)+'</small>':'')+'<span class="svc-local-spec"><span>'+esc(o.duration)+'</span><strong>'+RoamindUI.moneyTextHtml(refPrice(o))+'</strong></span></span></button>';
  }
- function benefits(c){
-  panel(c,'S22','服务说明','在地行家','all','<div class="svc-benefits">'+[
-   ['作品与交付','可查看作品、服务时长和交付内容。'],
-   ['档期与报价','提交询价后，由服务方确认档期、包含项目、另计费用和报价有效期。'],
-   ['预约与售后','确认报价后可预约。询价、预约与售后记录可在“我的服务”查看。']
-  ].map(([t,b])=>'<div><b>'+t+'</b><p>'+b+'</p></div>').join('')+'</div>');
+ function benefits(c,o=null,back){
+  const sections=[
+   ['服务方与资质',o?[[o.published?'服务方':'示例服务方',o.provider],['资质资料',declared(o.qualifications)||'尚未展示资质文件，请在确认前核对服务方主体及适用许可。']]:[['资质资料','各项服务的主体与资质资料分别核对，请从具体服务查看已提供的信息。']]],
+   ['合同与退改',o?[['交付内容',delivery(o)],['另计项目',declared(o.excludes)||'待服务方列明'],['合同细则',declared(o.contractTerms)||'尚未提供具体合同细则，签约前核对报价、档期和履约范围。'],['取消与改期',declared(o.cancellationPolicy)||'尚未提供退改标准，以本项服务确认的条款为准。']]:[['合同细则','交付、费用、档期及退改以具体服务的报价和合同为准，不同服务不共用一套承诺。']]],
+   ['免责声明与适用范围',o?[['适合人群',o.audience],['适用说明',declared(o.disclaimer)||'服务方尚未提供专项免责声明；活动适用条件与责任范围需在确认前核对。']]:[['责任与适用条件','服务方负责约定范围内的履约，具体适用条件与免责说明见该项服务资料。']]]
+  ];
+  panel(c,'S22','服务说明',o?.title||'在地行家',o?.city||'all','<div class="svc-benefits">'+(o?'<p>'+esc(o.title)+'</p>':'')+sections.map(([title,rows])=>'<details class="svc-terms-fold"><summary>'+esc(title)+'</summary>'+facts(rows)+'</details>').join('')+'</div>',null,back);
  }
  function home(c){
   if(nav.mode==='nearby'){nearbyHome(c);return}
@@ -196,7 +199,7 @@ window.CommerceService=(()=>{
   const intro='<header class="svc-sign"><h1>'+esc(title)+'</h1>'+
    (overview&&!planning?'<button type="button" data-svc-about>服务说明</button>':'')+'</header>';
   const here=PlacePicker.current('service');
-  const locationBar=here?'<div class="svc-filter-summary"><span>服务位置 · '+esc(here.name)+'</span><button type="button" data-svc-clear-place>显示全部</button></div>':'';
+  const locationBar=here?'<div class="svc-filter-summary"><span>目的地 · '+esc(here.name)+'</span><button type="button" data-svc-clear-place>显示全部</button></div>':'';
   const noServices=here&&!offers.some(o=>o.type!=='custom'&&PlacePicker.matchesService(o));
   const catalog=locationBar+(noServices?'<p class="svc-introline">这个位置暂未收录在地服务，可切换顶部位置，或先免费安排一段行程。</p>':'')+projectDirectory(c,list,overview);
   const plan='<p class="svc-introline">行程 DIY 功能免费。已有车票和酒店可以保留；住宿、用车等服务按所选项目另行付费。</p><div class="svc-plans">'+
@@ -245,7 +248,7 @@ window.CommerceService=(()=>{
   const local=pref?offers.filter(o=>o.type!=='custom'&&PlacePicker.matchesService(o)):[];
   const chosen=pref?.name;
   const welcome='<div class="svc-map-well"><img src="'+art(c,'terrain')+'" alt=""><span class="svc-compass" aria-hidden="true">✥</span></div>';
-  const caption=pref?(pref.source==='geo'?'定位所选 · ':'服务位置 · ')+pref.name:'';
+  const caption=pref?(pref.source==='geo'?'定位所选 · ':'目的地 · ')+pref.name:'';
   c.host.innerHTML='<section class="svc-index svc-studio"><header class="svc-sign"><h1>附近推荐</h1></header>'+
    (chosen?'<p class="svc-introline">'+esc(caption)+'</p>':welcome+'<p class="svc-introline">看看当前位置附近，有哪些行家可以预约。</p>')+
    '<div class="svc-near-actions">'+btn('data-svc-locate',pref?.source==='geo'?'重新定位':'使用当前位置','solid')+btn('data-svc-manual',chosen?'换地点':'手动选地点')+'</div>'+
@@ -361,8 +364,7 @@ window.CommerceService=(()=>{
   const booking=inquiryOnly(o)?'咨询项目':o.type==='custom'?'免费安排行程':stay?'询问房价':transport?'询问车费':'询问档期和报价';
   const changePlace=fromProject&&new Set(matching(o.type).map(row=>row.city)).size>1?act('change-place','换地点'):'';
   const greet=expertGreeting(o),voiceSrc=o.published?'':c.art[greet.audio];
-  const cancelBrief=o.cancellationPolicy?String(o.cancellationPolicy).slice(0,22):o.published?'以确认的退改条款为准':'示例 · 出发前 24 小时可协商改期';
-  const verifyCard='<section class="svc-verify-card" aria-label="行家档案"><header><div><h4>行家档案</h4></div><span class="svc-verify-seal">'+RoamindUI.sign('dossier',16)+''+(o.published?'已发布':'示例档案')+'</span></header><div class="svc-verify-grid"><div><small>预计回复</small><b>'+ (o.published?'待服务方回复':'示例 · 约 20 分钟') +'</b></div><div><small>服务费用</small><b>预约前确认报价</b></div><div><small>退改说明</small><b>'+esc(cancelBrief)+'</b></div></div></section>';
+  const verifyCard='<section class="svc-verify-card" aria-label="本项服务交付"><header><div><h4>本项交付</h4></div><span class="svc-verify-seal">'+RoamindUI.sign('dossier',16)+(o.published?'服务方资料':'示例内容')+'</span></header><p class="svc-delivery">'+esc(delivery(o))+'</p>'+(o.cancellationPolicy?'<p class="svc-delivery-policy">退改：'+esc(o.cancellationPolicy)+'</p>':'')+act('notes','服务说明')+'</section>';
   const voiceBar=voiceSrc?'<div class="svc-voice-bar" data-svc-voice><button type="button" class="svc-voice-play" data-svc-voice-btn aria-pressed="false" aria-label="播放环境音"><i aria-hidden="true"></i></button><div class="svc-voice-copy"><div><strong>'+esc(greet.label)+'</strong><span>环境音 · '+esc(greet.duration)+'</span></div><p>'+esc(greet.quote)+'</p></div><audio preload="none" src="'+esc(voiceSrc)+'"></audio></div>':'';
   const routes=window.CommerceTours?.baseProducts?.()||[];
   const pairRoute=routes.find(r=>r.trip===o.city);
@@ -372,7 +374,7 @@ window.CommerceService=(()=>{
    '<div class="svc-price svc-offer-price"><span><strong>'+RoamindUI.moneyTextHtml(price)+'</strong></span></div><div class="svc-cta-row">'+act('inquire',booking,'solid')+'<button type="button" class="tc-add-detail" data-svc-action="cart">加入清单</button></div></section>'+
    verifyCard+voiceBar+
    '<p class="svc-summary">'+esc(o.summary)+'</p><section class="svc-detail-includes"><h3>费用说明</h3>'+facts([['包含',o.includes||(o.published?'由服务方在报价中列明':'')],['另计',o.excludes||(o.published?'另行收费项目需事先核对':'')],['适合人群',o.audience],['退改说明',o.cancellationPolicy]])+'</section>'+
-   '<div class="svc-actions">'+act('fav',fav?'已收藏':'收藏')+act('plan',plan?'管理行程安排':'加入行程安排')+act('promo-card','视频明信片')+act('share','分享服务')+'</div>'+pairTourHtml+'<p class="svc-help">'+esc(supplyRole(o))+(o.published?'。':'。本页为示例，部分图片和短片由 AI 生成。')+'档期和最终费用由服务方确认。</p></article>';
+   '<div class="svc-actions">'+act('fav',fav?'已收藏':'收藏')+act('plan',plan?'管理行程安排':'加入行程安排')+act('promo-card','旅行明信片')+act('share','分享服务')+'</div>'+pairTourHtml+'<p class="svc-help">'+esc(supplyRole(o))+(o.published?'。':'。本页为示例，部分图片和短片由 AI 生成。')+'档期和最终费用由服务方确认。</p></article>';
   panel(c,'S02',o.title,o.title,o.city,html,h=>{
    wireGallery(h,c,o,restore,mediaIndex,false,i=>{mediaIndex=i});
    const vBox=h.querySelector('[data-svc-voice]');
@@ -396,6 +398,7 @@ window.CommerceService=(()=>{
     const key=e.target.closest('[data-svc-action]')?.dataset.svcAction;
     if(key==='change-place')destination(c,o.type,false,false,o.city);
     if(key==='cart')return window.TravelCart?.addService(o,{back:restore});
+    if(key==='notes')return benefits(c,o,restore);
     if(key==='promo-card')return window.RoamindVault?.openForService?.(o,{back:restore});
     if(key==='inquire')requestForm(c,o,o.id==='custom-day'?'day':o.id==='custom-trip'?'full':fromPlace?'place':'single',restore);
     if(key==='plan')planForm(c,o,restore);
@@ -652,6 +655,6 @@ window.CommerceService=(()=>{
   const o=itemBy(id);if(!o)return false;
   const c={...taskOptions(main),area:'service',tab:'browse',setTab:t=>switchTo('service',t,'all')};ctx=c;detail(c,o,back);return true;
  }
- return {axes,select,render,search,openItem,openPlaceFilter:(options={})=>PlacePicker.open({scope:'service',mode:'catalog',available:offers.map(o=>o.city),...options}),catalog(){return offers.map(o=>({...o}))},resetBrowse(){Object.assign(nav,{group:'all',mode:'catalog',mineGroup:'all',filter:'all'})}};
+ return {axes,select,render,search,openItem,openPlaceFilter:(options={})=>PlacePicker.openCommercial(options),catalog(){return offers.map(o=>({...o}))},resetBrowse(){Object.assign(nav,{group:'all',mode:'catalog',mineGroup:'all',filter:'all'})}};
 })();
 

@@ -5,6 +5,7 @@ import {readFile} from 'node:fs/promises';
 
 const designSource=await readFile(new URL('../miniprogram/utils/journal-design.js',import.meta.url),'utf8');
 const studioSource=await readFile(new URL('../mobile-review/journal-studio.js',import.meta.url),'utf8');
+const recorderFaceSource=await readFile(new URL('../mobile-review/recorder-face.js',import.meta.url),'utf8');
 const recorderSource=await readFile(new URL('../mobile-review/recorder.js',import.meta.url),'utf8');
 const context=vm.createContext({console,Intl});vm.runInContext(designSource,context);vm.runInContext(studioSource,context);
 const design=context.JournalDesign,studio=context.JournalStudio;
@@ -21,12 +22,21 @@ test('nine paper themes keep both body and secondary text readable',()=>{
   for(const color of ['#365c45','#9f463b','#425e80'])assert.ok(contrast(t.paper,studio.inkColor(color,t))>=4.5,name+' annotation contrast');
  }
 });
-test('nine templates use nine distinct decorations and retain all user materials and writing',()=>{
- assert.equal(Object.keys(design.layouts).length,9);assert.equal(Object.keys(design.widgets).length,9);
- assert.equal(new Set(Object.values(design.layouts).map(s=>s.decoration)).size,9);
- const page={title:'原文',text:'不能丢失的长段文字',notes:[{text:'批注',x:.2,y:.3}],materials:[{id:'own',src:'data:image/png;base64,AAA',x:.34,y:.45,rotation:17}],stickers:[{type:'heart',fields:{label:'自己写的字'},x:.1,y:.2},{type:'mark',designed:true,fields:{label:'旧模板'},x:.8,y:.8}],mediaPlacement:{x:.7,y:.4}};
+test('every advertised layout has a unique name, valid materials and retains original writing and media',()=>{
+ const entries=Object.entries(design.layouts),required=['cute','diary','polco','blossom','post','cafe','scene','magazine','verse','film','botanic','atlas','ledger','airmail','gallery'];
+ for(const key of required)assert.ok(Object.hasOwn(design.layouts,key),'supported layout '+key);
+ assert.equal(new Set(entries.map(([,s])=>s.name)).size,entries.length,'layout labels stay distinguishable');
+ for(const [key,spec] of entries){
+  assert.ok(spec.name.trim()&&spec.note.trim(),key+' has a usable label and description');
+  assert.ok(Object.hasOwn(design.widgets,spec.decoration),key+' uses an existing decoration');
+  assert.ok(Object.hasOwn(design.pageThemes,spec.theme),key+' uses an existing paper theme');
+  assert.ok(Object.hasOwn(design.tapes,spec.tape),key+' uses an existing tape');
+  assert.equal(design.widget(spec.decoration).type,spec.decoration);
+  const f=studio.mediaFrame({layout:key});assert.ok([f.x,f.y,f.w,f.h,f.rotation].every(Number.isFinite)&&f.w>0&&f.h>0,key+' has a usable media frame');
+ }
+ const page={title:'原文',text:'不能丢失的长段文字',momentId:'original-photo',sourceMoment:{id:'original-photo',file:'original-bytes'},audioMomentId:'voice',audioSource:{id:'voice',file:'original-audio'},notes:[{text:'批注',x:.2,y:.3}],materials:[{id:'own',src:'data:image/png;base64,AAA',x:.34,y:.45,rotation:17}],stickers:[{type:'heart',fields:{label:'自己写的字'},x:.1,y:.2},{type:'mark',designed:true,fields:{label:'旧模板'},x:.8,y:.8}],mediaPlacement:{x:.7,y:.4}};
  const before=JSON.stringify(page);
- for(const key of Object.keys(design.layouts)){const out=design.applyLayout(page,key,['大理']);assert.equal(out.text,page.text);assert.deepEqual(json(out.materials),page.materials);assert.deepEqual(json(out.notes),page.notes);assert.equal(out.stickers.length,2);assert.equal(out.stickers[0].fields.label,'自己写的字');assert.equal(out.stickers[1].type,design.layouts[key].decoration);assert.equal(out.studioVersion,2);assert.equal(JSON.stringify(page),before)}
+ for(const key of Object.keys(design.layouts)){const out=design.applyLayout(page,key,['大理']);assert.equal(out.layout,key);assert.equal(out.title,page.title);assert.equal(out.text,page.text);assert.equal(out.momentId,page.momentId);assert.equal(out.audioMomentId,page.audioMomentId);assert.deepEqual(json(out.sourceMoment),page.sourceMoment);assert.deepEqual(json(out.audioSource),page.audioSource);assert.deepEqual(json(out.materials),page.materials);assert.deepEqual(json(out.notes),page.notes);assert.equal(out.stickers.length,2);assert.equal(out.stickers[0].fields.label,'自己写的字');assert.equal(out.stickers[1].type,design.layouts[key].decoration);assert.equal(out.studioVersion,2);assert.equal(JSON.stringify(page),before)}
 });
 test('rotated hit testing and transforms use page coordinates without drifting or changing source media',()=>{
  const page={layout:'post',momentId:'source',materials:[{id:'one',src:'source-bytes',x:.3,y:.4,scale:1,rotation:90}],stickers:[],notes:[]};
@@ -40,12 +50,20 @@ test('layout validation accepts the new vocabulary and rejects unknown generated
  const spec={theme:'town',opening:'flower',rhythm:['cute','atlas','film']};assert.deepEqual(json(design.validate(spec)),spec);
  assert.throws(()=>design.validate({...spec,rhythm:['untrusted-widget']}));assert.throws(()=>design.widget('__proto__'));
 });
-function recorder(){const values=new Map();let fail=false;const storage={getItem:k=>values.get(k)||null,setItem(k,v){if(fail)throw Error('quota');values.set(k,v)}};const c=vm.createContext({localStorage:storage,window:{dispatchEvent(){}},CustomEvent:class{constructor(name,options){this.type=name;this.detail=options.detail}},console});vm.runInContext(recorderSource,c);return {r:c.RoamindRecorder,values,fail:()=>{fail=true}}}
+function recorder(){const values=new Map(),events=[];let fail=false;const storage={getItem:k=>values.get(k)||null,setItem(k,v){if(fail)throw Error('quota');values.set(k,v)}};const c=vm.createContext({localStorage:storage,window:{dispatchEvent(e){events.push(e)}},CustomEvent:class{constructor(name,options){this.type=name;this.detail=options.detail}},console});vm.runInContext(recorderFaceSource,c);vm.runInContext(recorderSource,c);return {r:c.RoamindRecorder,face:c.RoamindRecorderFace,values,events,fail:()=>{fail=true}}}
 test('recorder preferences inherit each dimension across global, book and moment',()=>{
- const {r}=recorder();assert.equal(r.setPreference({scope:'global'},{style:'cassette',width:'wide'}),true);assert.equal(r.setPreference({scope:'book',bookId:'book'},{style:'reel',width:'narrow'}),true);assert.equal(r.setPreference({scope:'moment',momentId:'moment'},{style:'classic'}),true);
+ const {r}=recorder();assert.equal(r.setPreference({scope:'global'},{style:'classic',width:'wide'}),true);assert.equal(r.setPreference({scope:'book',bookId:'book'},{style:'deck',width:'narrow'}),true);assert.equal(r.setPreference({scope:'moment',momentId:'moment'},{style:'classic'}),true);
  assert.deepEqual(json(r.resolve({bookId:'book',momentId:'moment'})),{style:'classic',width:'narrow',source:'moment'});
- r.setPreference({scope:'moment',momentId:'moment'},{});assert.equal(r.resolve({bookId:'book',momentId:'moment'}).style,'reel');r.setPreference({scope:'book',bookId:'book'},{});assert.equal(r.resolve({bookId:'book',momentId:'moment'}).style,'cassette');assert.equal(r.resolve({bookId:'other',momentId:'other'}).width,'wide');
+ r.setPreference({scope:'moment',momentId:'moment'},{});assert.deepEqual(json(r.resolve({bookId:'book',momentId:'moment'})),{style:'deck',width:'narrow',source:'book'});r.setPreference({scope:'book',bookId:'book'},{});assert.deepEqual(json(r.resolve({bookId:'book',momentId:'moment'})),{style:'classic',width:'wide',source:'global'});assert.equal(r.resolve({bookId:'other',momentId:'other'}).width,'wide');
 });
 test('failed preference writes leave saved preferences intact and prototype keys are rejected',()=>{
- const {r,fail}=recorder();r.setPreference({scope:'global'},{style:'reel',width:'wide'});fail();assert.equal(r.setPreference({scope:'global'},{style:'cassette',width:'narrow'}),false);assert.equal(r.resolve().style,'reel');assert.equal(r.resolve().width,'wide');assert.equal(r.setPreference({scope:'book',bookId:'__proto__'},{style:'reel'}),false);
+ const {r,fail,events}=recorder();assert.equal(r.setPreference({scope:'global'},{style:'classic',width:'wide'}),true);assert.equal(events.length,1);fail();assert.equal(r.setPreference({scope:'global'},{style:'deck',width:'narrow'}),false);assert.equal(r.resolve().style,'classic');assert.equal(r.resolve().width,'wide');assert.equal(events.length,1,'a failed save does not announce a preference change');
+ const clean=recorder();for(const id of ['__proto__','constructor','prototype']){assert.equal(clean.r.setPreference({scope:'book',bookId:id},{style:'deck'}),false);assert.equal(clean.r.setPreference({scope:'moment',momentId:id},{style:'deck'}),false)}assert.equal(clean.values.size,0);
+});
+test('recorder legacy styles migrate to a supported face and inline controls retain accessible progress',()=>{
+ const {r,face,values}=recorder();
+ for(const style of Object.keys(face.styles)){assert.equal(r.setPreference({scope:'global'},{style}),true);assert.equal(r.resolve().style,style)}
+ values.set(r.key,JSON.stringify({version:1,global:{style:'cassette',width:'wide'},books:{book:{style:'reel'}},moments:{}}));assert.deepEqual(json(r.resolve({bookId:'book'})),{style:'deck',width:'wide',source:'book'});
+ const html=r.markup({id:'voice',title:'原声 <湖边>',body:'完整原话',duration:'0:09'},{inline:true,showMemo:false});
+ assert.match(html,/data-recorder-inline="true"/);assert.match(html,/data-recorder-play/);assert.match(html,/data-rec-seek/);assert.match(html,/aria-label="播放录音：原声 &lt;湖边&gt;"/);assert.doesNotMatch(html,/<p class="rec-memo">/);
 });

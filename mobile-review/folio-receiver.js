@@ -48,7 +48,7 @@ window.FolioReceiver=(()=>{
    '<a class="wxc-card" data-wx-open-card href="/s/'+encodeURIComponent(id)+'"><strong>'+clean(plan.title)+'</strong><span class="wxc-body"><em>'+clean(plan.destinations.join(' → '))+'<br>'+summary+'</em>'+media+'</span>'+
    '<span class="wxc-channel">'+mark()+'<span>游心 · '+(arrangement?'行程安排':'旅行手账')+'</span></span></a></div></div></section>';
  }
- function mediaMarkup(page){
+ function mediaMarkup(page,audio=''){
   let motion='';
   if(page.motion){
    const m=page.motion,r=m.frame||{},kind=m.kind==='live'?'live':'video',valid=[r.cx,r.cy,r.width,r.height,r.angle].every(Number.isFinite);
@@ -59,10 +59,11 @@ window.FolioReceiver=(()=>{
      '<button class="wxf-play" style="'+rect+'" data-wxf-play="'+kind+'" aria-label="播放本页'+(kind==='live'?'动态照片':'视频')+'"><span>▶ '+(kind==='live'?'LIVE':'播放')+'</span></button>';
    }
   }
-  return '<figure class="wxf-leaf" data-material="paper"><img class="wxf-paper" alt="'+clean(page.title||'旅行手账书页')+'" loading="lazy" src="'+clean(source(page.image,'image'))+'">'+motion+'</figure>';
+  return '<figure class="wxf-leaf" data-material="paper"><img class="wxf-paper" alt="'+clean(page.title||'旅行手账书页')+'" loading="lazy" src="'+clean(source(page.image,'image'))+'">'+motion+audio+'</figure>';
  }
  function reader(id,edition,initial=0,tab='book',options={}){
   const host=surface(),{plan,pages}=edition,total=pages.length;
+  host.dataset.readOnly=String(!!options.readOnly);host.dataset.zen='false';
   const prev=options.readOnly?null:copied(id),schedule=ItineraryModel.read(plan),available=hasArrangement(schedule),planOnly=!total&&available;
   const bookmark='roamind.folio-position.'+id;
   let lastRead=0;
@@ -72,9 +73,9 @@ window.FolioReceiver=(()=>{
   const slides=['<article class="wxf-slide" data-wxf-index="0"><figure class="wxf-leaf is-cover" data-material="cover">'+cover+(total?'<button class="wxf-unseal" data-wxf-open><span>'+openLabel()+'</span><i aria-hidden="true">›</i></button>':'')+'</figure></article>'];
   for(const [i,p] of pages.entries()){
    const soundTitle=p.audioTitle||audioCredits[p.credit]||p.title||'本页录音';
-   const audio=p.audio?'<div class="wxf-sound" data-no-page-turn="true"><div class="rec-device" data-recorder-style="'+(RoamindRecorderFace.style(p.recorderStyle)||'deck')+'">'+
+   const audio=p.audio?'<div class="wxf-sound" data-no-page-turn="true"><div class="rec-device" data-recorder-inline="true" data-recorder-style="'+(RoamindRecorderFace.style(p.recorderStyle)||'deck')+'">'+
     RoamindRecorderFace.markup({title:soundTitle,offline:true})+'<audio aria-label="'+clean(soundTitle)+'" preload="metadata" src="'+clean(source(p.audio,'audio'))+'"></audio></div></div>':'';
-   slides.push('<article class="wxf-slide" data-wxf-index="'+(i+1)+'">'+mediaMarkup(p)+audio+'</article>');
+   slides.push('<article class="wxf-slide" data-wxf-index="'+(i+1)+'">'+mediaMarkup(p,audio)+'</article>');
   }
   host.innerHTML='<div class="wxf-shell"><header class="wxf-head">'+readerBack(options)+mark()+'<span class="wxf-context">'+(planOnly?'朋友分享的行程安排':'朋友分享的手账')+'</span></header>'+
    '<section class="wxf-title"><p>'+clean([plan.startDate&&plan.startDate.replaceAll('-','.')+' 出发',planOnly?schedule.entries.length+' 项安排':total+' 页'].filter(Boolean).join(' · '))+'</p><h1>'+clean(plan.title)+'</h1></section>'+
@@ -90,6 +91,14 @@ window.FolioReceiver=(()=>{
   const isCurrent=el=>!disposed&&host.isConnected&&!reading.hidden&&Number(el.closest('[data-wxf-index]')?.dataset.wxfIndex)===current;
   const closeButton=$('[data-wxf-close]');if(closeButton)closeButton.onclick=()=>{cleanup();options.onClose()};
   const coverButton=$('[data-wxf-open]');
+  function setZen(on){if(reading.hidden)return;host.dataset.zen=String(on);cancelOpening();requestAnimationFrame(()=>{if(!disposed)go(Math.max(0,current),true)})}
+  const zen=document.createElement('button');zen.type='button';zen.textContent='关灯阅读';zen.dataset.wxfZen='';zen.onclick=()=>setZen(true);$('.wxf-reading-modes').append(zen);
+  const hint=document.createElement('small');hint.className='wxf-zen-hint';hint.textContent='轻点空白处显示菜单';reading.append(hint);
+  let tap=null;
+  track.addEventListener('pointerdown',e=>{tap={id:e.pointerId,x:e.clientX,y:e.clientY}});
+  track.addEventListener('pointerup',e=>{const start=tap;tap=null;if(!start||e.pointerId!==start.id||Math.hypot(e.clientX-start.x,e.clientY-start.y)>8||track.classList.contains('rpt-turning')||e.target.closest('button,a,audio,video,input,[data-no-page-turn]'))return;setZen(host.dataset.zen!=='true')});
+  track.addEventListener('pointercancel',()=>{tap=null});
+  host.onfocusin=event=>{if(event.target.closest('button,a,input'))setZen(false)};
   if(options.readOnly&&total&&window.RoamindTactile){
    const sound=document.createElement('button');sound.type='button';sound.className='wxf-paper-sound';
    const update=()=>{const on=RoamindTactile.isEnabled();sound.textContent=on?'关闭翻页音效':'开启翻页音效';sound.setAttribute('aria-pressed',String(on))};
@@ -171,7 +180,7 @@ window.FolioReceiver=(()=>{
   track.onscroll=()=>{if(readingMode==='pages'&&!scheduled)scheduled=requestAnimationFrame(()=>{scheduled=0;sync()})};
   track.onkeydown=e=>{if(e.target!==track)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();turnPage(current+(e.key==='ArrowRight'?1:-1))}};
   $('[data-wxf-prev]').onclick=()=>turnPage(current-1);$('[data-wxf-next]').onclick=()=>turnPage(current+1);
-  if(coverButton)coverButton.onclick=()=>turnPage(lastRead||1);
+  if(coverButton)coverButton.onclick=()=>{setZen(true);requestAnimationFrame(()=>{if(!disposed)turnPage(lastRead||1)})};
   function switchTab(mode){
    cancelOpening();quiet();reading.hidden=mode!=='book';itinerary.hidden=mode==='book';
    host.querySelectorAll('[data-wxf-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.wxfTab===mode)));

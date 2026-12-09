@@ -54,6 +54,7 @@ function bars(){
    tour:'<i class="dk-handle"></i><i class="dk-case"></i><i class="dk-tag"></i>'
   };
   lt('liteDock').innerHTML='<div class="lt-tray">'+Object.entries(routes).map(([key,[label]])=>'<button type="button" data-area="'+key+'"><i class="dk-object dk-'+key+'" aria-hidden="true">'+dockShapes[key]+'</i><span>'+label+'</span></button>').join('')+'</div><button type="button" id="liteAdd" aria-label="记录片刻" title="记录片刻"><span aria-hidden="true"></span></button>';
+  PhoneCapture.bindQuickCapture(lt('liteAdd'),{context:()=>captureContext(true),openComposer:record});
  }
  const tray=lt('liteDock').querySelector('.lt-tray');
  tray.style.setProperty('--dock-x',Object.keys(routes).indexOf(area)*100+'%');
@@ -87,8 +88,8 @@ function bars(){
  }else{
   primary=band('primary',axes.primary,axes.primaryId,'服务目录和我的服务');
  }
- const inlineTourRail=area==='tour'&&axes.rail.length>0;
- const tourThemes=inlineTourRail?'<div data-band="rail" class="xy-tour-themes" role="group" aria-label="'+clean(axes.railLabel)+'">'+axes.rail.map(x=>'<button type="button" data-axis="rail" data-key="'+clean(x.id)+'" aria-current="'+(x.id===axes.railId)+'">'+clean(x.label)+'</button>').join('')+'</div>':'';
+ const inlineTourRail=['service','tour'].includes(area)&&axes.rail.length>0;
+ const tourThemes=inlineTourRail?'<div data-band="rail" class="xy-tour-themes xy-market-categories" role="group" aria-label="'+clean(axes.railLabel)+'">'+axes.rail.map(x=>'<button type="button" data-axis="rail" data-key="'+clean(x.id)+'" aria-current="'+(x.id===axes.railId)+'">'+clean(x.label)+'</button>').join('')+'</div>':'';
  scope.innerHTML=primary+(axes.secondary.length?band('secondary',axes.secondary,axes.secondaryId,axes.secondaryLabel):'')+tourThemes;
  window.TravelCart?.mountEntry(scope,area);
  for(const b of scope.querySelectorAll('[data-band]')){
@@ -350,7 +351,7 @@ function syncRailControl(){
  const available=rail.childElementCount>0&&!main.querySelector('.rr-room,.it-plan,.pi-index');
  const visible=lt('liteApp').dataset.railHidden!=='true';
  railToggle.disabled=false;
- railToggle.title='游心 · 登录与设置';
+ railToggle.title=window.RoamindAccount&&!RoamindAccount.authenticated?'登录与设置':'账号与设置';
  railToggle.setAttribute('aria-label',railToggle.title);
  if(window.RoamindAccount){
   railToggle.setAttribute('aria-haspopup','dialog');
@@ -367,7 +368,6 @@ function syncRailControl(){
   button.onclick=()=>{showRail(true);rail.querySelector('button[aria-current=true],button')?.focus({preventScroll:true})};
   if(host===scope)host.append(button);else host.prepend(button);
  }
- railToggle.querySelector('[data-rail-label]').textContent=window.RoamindAccount&&!RoamindAccount.authenticated?'登录 / 设置':'账号 / 设置';
 }
 function showRail(visible,remember=true){
  const app=lt('liteApp');
@@ -540,6 +540,7 @@ function openMoment(id,back){
   const el=host.querySelector('audio,video');
   if(el){if(m.file)fileURL(m.file).then(url=>{if(el.isConnected)el.src=url}).catch(()=>toast('找不到本机媒体文件'));else el.src=mediaArt[m.clip]}
   PhoneCapture.mountExtras?.(host,m,{fileURL});
+  window.ClientMomentSync?.attach(host,m.id);
   const notes=document.createElement('section');notes.className='moment-notes';
   if(window.RoamindAccount&&!RoamindAccount.authenticated){
    notes.innerHTML='<p class="ra-example-note">登录后可编辑或批注这条示例片刻。</p><button type="button" class="ma-detail-manage">管理片刻</button>';
@@ -566,15 +567,22 @@ function openMoment(id,back){
   manage.onclick=()=>notesGuard.run(()=>MomentActions.open(id,{back:()=>openMoment(id,back)}),'manage-moment');host.querySelector('article').append(manage);
   },{beforeClose:reason=>notesGuard?.requestLeave(reason),onClose:()=>notesGuard?.dispose(),back:back?()=>notesGuard?notesGuard.run(back,'back'):back():undefined});if(m.credit){const credit=document.createElement('small');credit.className='rm-photo-credit';credit.textContent=m.credit;paper.querySelector('article')?.append(credit)}markScreen('M02','片刻详情','panel');
 }
-function record(){
- if(window.RoamindAccount&&!RoamindAccount.authenticated)return requireSignedIn(record,{v:1,action:'record'});
+function captureContext(quick=false){
+ if(window.RoamindAccount&&!RoamindAccount.authenticated){requireSignedIn(record,{v:1,action:'record'});return null}
  async function deleteFile(key){const conn=await db();await new Promise((ok,fail)=>{const tx=conn.transaction('clips','readwrite');tx.objectStore('clips').delete(key);tx.oncomplete=ok;tx.onabort=()=>fail(tx.error);tx.onerror=()=>fail(tx.error)});const url=mediaCache.get(key);if(url)URL.revokeObjectURL(url);mediaCache.delete(key)}
  const activeTrip=area==='memory'?(tab==='latest'?RefMemory.scopeTrip():bookView==='detail'?RoamindBooks.get(openBook)?.trip:trip):catalogTrip();
  const scoped={trip:activeTrip};if(area==='memory'&&tab==='latest')RefMemory.assignBook?.(scoped);
- const bookId=area==='memory'&&tab==='itinerary'&&trip!=='all'?trip:area==='memory'&&tab!=='latest'&&bookView==='detail'?openBook:scoped.bookId;
- PhoneCapture.open({store,save,art:mediaArt,trip:activeTrip||'all',bookId,journeys:window.JourneyBooks,openSheet,closeSheet,toast,fileURL,writeFile,deleteFile,mediaPoster,openMoment,markScreen,
-  onSaved:moment=>{RefMemory.noteSaved?.(moment);if(area==='memory'){content();main.scrollTop=0}}});
+ let bookId=area==='memory'&&tab==='itinerary'&&trip!=='all'?trip:area==='memory'&&tab!=='latest'&&bookView==='detail'?openBook:scoped.bookId;
+ if(quick){
+  const now=new Date(),today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+  const current=JourneyBooks.list().filter(book=>{const first=ItineraryModel.dateFor(book.startDate,0),last=ItineraryModel.dateFor(first,Math.max(0,ItineraryModel.read(book).days.length-1));return first&&first<=today&&last>=today});
+  const selected=current.find(book=>book.id===bookId)||(current.length===1?current[0]:null);
+  if(selected)bookId=selected.id;
+ }
+ return {store,save,art:mediaArt,trip:activeTrip||'all',bookId,journeys:window.JourneyBooks,openSheet,closeSheet,toast,fileURL,writeFile,deleteFile,mediaPoster,openMoment,markScreen,
+  onSaved:moment=>{RefMemory.noteSaved?.(moment);if(area==='memory'){content();main.scrollTop=0}}};
 }
+function record(){const context=captureContext();if(context)PhoneCapture.open(context)}
 function catalogTrip(){
  const axes=XYMarket.axes(area,tab),value=area==='tour'&&tab!=='mine'?axes.primaryId:axes.secondaryId;
  return Object.hasOwn(tripNames,value)?value:'all';
@@ -614,10 +622,10 @@ lt('rvExport').onclick=()=>{
  const blob=new Blob([json],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='游心-旅行手账审稿意见.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
 };
 function paintHomePlace(){
- const scope=area==='service'?'service':'memory',label=area==='tour'?'路线位置':area==='service'?'服务位置':'片刻位置';
- const chosen=area==='tour'?window.CommerceTours?.placeLabel():window.PlacePicker?.current(scope)?.name;
+ const commercial=['service','tour'].includes(area),scope=commercial?'service':'memory',label=commercial?'全部目的地':'片刻位置';
+ const chosen=window.PlacePicker?.current(scope)?.name;
  const btn=lt('homePlace');btn.querySelector('span').textContent=chosen||label;btn.dataset.placeScope=area;
- btn.setAttribute('aria-controls',area==='tour'?'ltDialog':'placePicker');
+ btn.setAttribute('aria-controls','placePicker');
  btn.setAttribute('aria-label','筛选'+label+(chosen?'，当前'+chosen:'，当前全部'));btn.title='筛选'+label+(chosen?' · '+chosen:'');
 }
 lt('homePlace').onclick=()=>{

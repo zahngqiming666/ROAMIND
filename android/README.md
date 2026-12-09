@@ -1,70 +1,78 @@
-# 游心 Android
+# 游心 Android 3.0
 
-## 当前演示版 2.1.7
+`versionName=3.0`，`versionCode=30000`，最低 Android 10（API29），target/compile API36。App 常规启动入口为 `ClientActivity`；`android/stage-client.mjs` 组装共享 WebView 界面，原生桥接负责文件、媒体、模型、语音与系统分享。桌面快记另由独立透明 `QuickCaptureActivity` 承接，不创建主 WebView。当前工程没有 iOS target。
 
-版本为 `2.1.7-demo`，`versionCode 20107`，包名 `cn.roamind.journal`，最低 Android 10（API 29），目标 API 36。桌面唯一启动入口是 `ClientActivity`，页面由 `android/stage-client.mjs` 组装共享手机界面，Android 桥接负责系统文件、媒体、分享和离线提醒的外部入口。
+本轮功能见[项目 README](../README.md)，游游开发规则见 [YOUYOU_AI_DEV_SPEC](../YOUYOU_AI_DEV_SPEC.md)，具体阶段与验证范围见[逐阶段记录](../docs/YOUYOU-PHASES.md)和[3.0 交付记录](../docs/RELEASE-3.0.md)。
 
-底部导航为「回忆 / 在地行家 / 精选路线」，回忆顶部为「行程 / 手账 / 片刻」。点击游心 LOGO 打开「我的游心」，其中有账号、免费行程 DIY、游心设置、资料备份、全部设置和侧栏开关。冷启动先显示同色品牌画面，初次可浏览介绍和公开示例；开始保存、编辑或发送时再登录，可取消并继续浏览。游客与已登录资料使用独立 origin，退出不会删除原账号资料。演示身份与真实服务账号分开显示。
+## 本地构建 APK
 
-顶部游心图标内部直接显示“AI”，点击区域保持 44×44 CSS px；对话标题及回复署名统一为“游心AI”。游心AI可以持续对话、推荐服务与路线卡、生成免费的行程 DIY，预览后保存为待出发行程。已保存方案的后续修改会先显示具体差异，再更新同一行程；生成中可继续输入，停止或断网保留部分回复。实时回答需要有效模型连接，预置演示明确标识。模型与记忆设置有直接入口，读取本人记录和参考城市需要授权。回忆、在地行家和精选路线各自选择位置，只筛选对应栏目。
-
-片刻支持管理、编辑标题与文字、备注、移动、删除、保存原文件和单独分享。录音只由播放键启动。手账支持素材拖动、缩放旋转、页面缩放与预览、九套版式配色装饰，以及保存、存草稿和退出保护。封面表单的名称、日期、地点、封面作为一次修改保存，离开前处理未保存内容。
-
-功能及真实连接边界见 [2.1.0 功能记录](../docs/DEMO-2.1.0.md)、[2.1.1 位置与备份验收](../docs/DEMO-2.1.1.md)、[2.1.2 易用性复查](../docs/DEMO-2.1.2.md)、[2.1.3 对话与全流程复查](../docs/DEMO-2.1.3.md)、[2.1.4 视觉与快捷入口](../docs/DEMO-2.1.4.md) 和 [2.1.5 启动、阅读与行程清单](../docs/DEMO-2.1.5.md)。2.1.6 记录见 [界面与游心回复修正](../docs/DEMO-2.1.6.md)。本轮变更及验证见 [2.1.7 语音输入、返回与品牌图标](../docs/DEMO-2.1.7.md)。这些记录逐版说明实际验证范围；浏览器桥接测试不能代替真机安装、外部应用和真实模型验证。2.1.5 最终 AI 标识包重新执行入口 15 项与游心可用性 10 项，并完成 9 项标识视觉/DOM 核对；此前候选包的 92 项完整页面回归单独保留，没有记为对最终包全部重跑。
-
-手账默认逐页阅读，提供纸页转场、目录与页码，也可从阅读菜单切回连续阅读。记录片刻的定位、手选地点和补充地址属于该片刻，回忆页筛选独立；筛选外的新片刻提供明确的保存提示和恢复入口。
-
-在地行家、精选路线的标签行右侧共用“清单”入口。日期、数量、间夜、待报价与已知参考金额分开核对；同日多班期按独立 ID 保存，已更新或到期的报价须重新确认。当前合并结账只生成本机演示订单，实际收款为 0，不调用支付、不占用名额；正式多商户合并支付仍需对应业务服务与商户配置。
-
-## 构建 Android APK
-
-标准工具链：Node.js 24.22 或更新版本、JDK 17 或更新版本、Android SDK Platform 36、Build Tools 36.0.0、Gradle 8.11.1。模块使用 Android Gradle Plugin 8.9.2。先配置 `JAVA_HOME` 与 `ANDROID_HOME`，再从仓库根目录运行：
-
-```bash
-gradle -p android :app:assembleDebug -ProamindShowDemoContent=true
-```
-
-产物为 `android/app/build/outputs/apk/debug/app-debug.apk`，版本后缀为 `-demo`。设置 `-ProamindShowDemoContent=false` 则关闭演示内容并使用 `-dev` 后缀。系统 WebView 应保持更新；最低 Android 版本不等于支持所有多年未更新的浏览器内核。当前安装包使用 Gradle debug 构建；实际文件哈希、签名和资源核对写入对应版本验收记录。
-
-### 独立 SDK 构建
-
-Linux 也可运行 SDK 构建脚本。API、Build Tools 和版本从 `app/build.gradle` 读取：
+本轮使用独立 Android SDK 构建，**不在 GitHub 上构建**。需要 Node.js、完整 JDK17、Android SDK Platform36、Build Tools36.0.0；不需要 Gradle 下载依赖。
 
 ```bash
 bash android/build-local.sh \
   --sdk /path/to/android-sdk \
-  --jdk /path/to/jdk-21 \
-  --build-root /path/to/roamind-build
+  --jdk /path/to/jdk-17 \
+  --build-root /path/to/private-roamind-build \
+  --show-demo-content true \
+  --output /path/to/ROAMIND-3.0.apk
 ```
 
-默认输出 `deliverables/ROAMIND-2.1.7-demo.apk`。脚本完成资源编译、Java 编译、D8、zipalign、签名和验签；签名文件保存在指定构建目录。
+版本及 SDK 要求均读取 `app/build.gradle`。脚本完成资源编译、Java17 编译、D8、素材打包、zipalign、签名与验签，并输出 SHA-256。示例开关控制附带内容，**不再改变用户看到的版本名 3.0**。
 
-Windows 使用对应 PowerShell 脚本，路径换为本机 SDK、JDK 和独立构建目录：
+本轮 Linux 构建已实际执行；Windows 对应脚本同步读取相同版本与工具链要求，但未在 Windows 主机执行：
 
 ```powershell
-.\android\build-local.ps1 -Sdk 'C:\devtools\android-sdk' -Jdk 'C:\devtools\jdk-21' -BuildRoot 'E:\ROAMIND\android-local\build-cache'
+.\android\build-local.ps1 -Sdk 'C:\devtools\android-sdk' -Jdk 'C:\devtools\jdk-17' -BuildRoot 'E:\private-roamind-build' -Output 'E:\ROAMIND-3.0.apk'
 ```
 
-两套独立脚本保留为构建方式，不把历史成功构建算作当前版本已执行；本版执行情况以验收记录为准。当前仓库没有配置 GitHub Actions APK 工作流，本地构建不依赖 GitHub Actions。
+仍保留 Gradle 入口 `gradle -p android :app:assembleDebug -ProamindShowDemoContent=true`。本轮交付不依赖这个入口，也不把旧版本 Gradle 记录当作本轮已执行。
 
-## 本机资料、升级与外部服务
+### 与旧版共存
 
-共享手机界面的记录与素材存于本机 WebView 的 localStorage / IndexedDB。设置中的「本机资料与备份」可导出完整 `.roamind` 文件，包含书页、关联片刻、原始媒体和录音机偏好。旧原生资料迁移及旧备份格式兼容继续保留；源码里的旧 `MainActivity` 未注册为桌面入口。
+找不到旧私钥时，同包名新签名不能覆盖安装。为保留旧版及其本机资料，可构建独立包：
 
-同包名、同签名且版本号更高的 APK 可覆盖安装。签名在构建机器上生成，换机器后必须复用既有签名才能覆盖升级。卸载会删除尚未导出的本机资料。
+```bash
+bash android/build-local.sh \
+  --sdk /path/to/android-sdk \
+  --jdk /path/to/jdk-17 \
+  --build-root /path/to/private-roamind-build \
+  --application-id cn.roamind.journal.v3 \
+  --label '游心 3.0' \
+  --output /path/to/ROAMIND-3.0-coexist.apk
+```
 
-演示登录不需要伪造短信、微信或手机号验证。真正的微信、短信、账号密码登录与手机号绑定需要认证服务；跨设备同行需要服务账号。办了么使用已核验的离线协议并由用户在接收应用确认，也可导出整趟行程的日历文件。服务／路线的小程序链接与公开分享落地页需要部署后台并配置真实地址。具体连接及维护见 [离线提醒说明](../docs/BANLEME-OFFLINE-INTEGRATION.md) 和 [后台维护说明](../docs/OPERATIONS-MAINTENANCE-2.1.0.md)。
+两个安装身份使用同一份功能代码。普通包为 `cn.roamind.journal`；共存包为 `cn.roamind.journal.v3`，桌面名称“游心 3.0”，数据空间独立，没有到期锁定。组件 Java 命名空间保持一致，安装包名、媒体 Provider authority 和系统资源查询按实际包身份处理。
 
-## 正式分发
+已有资料可在旧版「本机资料与备份」导出 `.roamind`，再到共存版导入。此操作由用户主动完成；新包不会删除旧安装或读取其私有目录。卸载前应先导出尚未备份的资料。
 
-市场构建使用 API 36 release，默认关闭演示样例。正式源站与签名从环境或本机密钥配置提供，参见 [Android 分发说明](../docs/ANDROID-DISTRIBUTION.md)。`android/build-market.ps1` 接受 `-ProductionOrigin` 或 `ROAMIND_PRODUCTION_ORIGIN`；市场签名变量为 `ROAMIND_STORE_FILE`、`ROAMIND_STORE_PASSWORD`、`ROAMIND_KEY_ALIAS`、`ROAMIND_KEY_PASSWORD`。本次交付为内部演示 APK，没有执行生产发布。
+### 复用签名
 
-## 历史说明
+默认本地测试签名保存于指定构建目录的 `roamind-test.p12`，不会进入仓库或 APK。后续版本必须复用同一文件才能覆盖本轮同包名安装。默认别名 `roamind-test`，测试密码 `android`；此配置仅用于内部测试分发。
 
-[2.0.11 / 2.0.4 原入口与验收说明](../docs/archive/ANDROID-2.0.11.md) 单独归档，保留旧资料迁移及历史验收依据。当前操作、版本和构建方式以上文为准。
+如有已有签名，可设置 `ROAMIND_STORE_FILE`、`ROAMIND_STORE_PASSWORD`、`ROAMIND_KEY_ALIAS`、`ROAMIND_KEY_PASSWORD` 四个环境变量；脚本以环境变量方式交给签名工具，不把密码写进源码。缺项或文件缺失会失败，不会悄悄生成替代签名。
 
-## 语音输入与品牌资源（2.1.7）
+## 本地资料与游游
 
-当前 `ClientActivity` 通过 `SpeechInput` / `SpeechInputSession` 接入系统 `SpeechRecognizer`。按住说话，松开只转成草稿；上滑或点“取消转写”会丢弃本次识别，保留原输入。首次麦克风授权完成后需重新按住，不自动开始。离开前台、关闭、换账号和页面重载会取消当前识别，迟到结果不能写回新页面。支持设备优先使用本机识别；其他系统服务可能联网，应用已提示。没有可用识别服务时说明原因并保留键盘输入。此能力不是微信小程序录音附件的转写能力。
+书籍、行程、草稿、屏蔽标签与精简对话保存在本机资料域；原始照片/音视频使用 IndexedDB。账号与游客使用不同 WebView origin；退出不删除原账号资料。完整 `.roamind` 备份包含书页、相关片刻与原始媒体，**不包含 Android Keystore 中的 API Key**。
 
-图标源位于 `design/brand-icons.json` 与 `design/brand-lettering.json`；`scripts/generate-brand-icons.mjs` 输出 SVG、Android VectorDrawable 及 PNG/WebP。已有导出文件随源码保存，正常构建不依赖图标生成器。重生成需安装 `sharp`，或通过 `ROAMIND_SHARP` 指向其包；`--vectors-only` 只生成矢量资源。文字轮廓来自仓库已许可的 Source Han Sans 字体。
+游游的本地调试配置支持 DeepSeek 与 Qwen 两套独立 Key。模型选择与 base URL 可编辑，分别测试与删除。Key 不回传 JS，不保存为表单草稿。当前模型默认值与配置依据见阶段记录；实际可用性仍取决于用户的供应商账号、余额及所选模型。
+
+语音只在系统可用的端侧引擎上识别，结果回填可编辑文字后发送。Android10/11 或缺少端侧识别/语言资源的设备将回到文本输入，可使用输入法自带语音。App 不把录音原文件或音频流发送给大模型。
+
+云备份与后台文字整理分别授权、默认关闭；原始素材先本地保存。同行共享池只包含明确给成员共享的内容。合并购物清单仍为演示交易流程，不实际扣款或占用商家名额。
+
+## 桌面与办了么联动
+
+新建行程保存成功后，可从轻提示进入两步添加：先「今日游心看板」，再「游游片刻快记」。每一步都需要点击并在系统界面确认；未收到可靠回调时只显示未确认，提供长按桌面手动添加的指引。设置里的入口可重新选择桌面行程、添加控件及重试收件。
+
+桌面状态与原生待同步队列同次持久提交，快记包含文字或照片本机引用，不包含上传给模型的音频。JS读取队列后先持久保存，再按ID确认清除；账号切换不会把旧账号记录写给新账号。问路卡使用今日快照，离开时恢复窗口亮度。控件、Provider authority、跨任务快记身份均跟随安装包名，因此独立安装包与普通包互不串用。
+
+「同步关键提醒到办了么」按JS三级规则生成预览，确认后才通过原生 `ACTION_VIEW` 打开 `banleme://import_tasks`。实际 scheme resolver 是支持依据，旧 `bangtask` 接收能力不等于支持本协议。系统日历后备逐条使用 `ACTION_INSERT`，不申请读写日历权限、不批量静默写入。请在接收应用或日历中核对并保存；原生日历提醒提前量仍需在其编辑页核对。
+
+完整字段与接收端幂等约定见 [联动协议](../docs/BANLEME-IMPORT-PROTOCOL.md)，模块验证见 [桌面模块记录](../docs/DESKTOP-MODULES.md)。
+
+## 验证与分发边界
+
+Browser 测试实际执行打包 JS、Canvas、IndexedDB、媒体播放和离线 HTML；原生回调与模型响应使用合成夹具。纯 Java 测试验证生产解析器、任务取消与语音状态机。它们不能代替实体手机麦克风、国产 ROM 内核、微信文件接收器或真实付费模型联调。
+
+正式市场分发仍需正式签名、HTTPS 源站与相应业务配置，参见 [Android 分发说明](../docs/ANDROID-DISTRIBUTION.md)。本轮为本地签名的内部测试 APK，没有执行生产部署。旧记录见 [Android 历史说明](../docs/archive/ANDROID-2.0.11.md)。

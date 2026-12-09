@@ -8,8 +8,8 @@ import {folioAssetsScript} from '../mobile-review/folio-assets.mjs';
 const source = fileURLToPath(new URL('../mobile-review/', import.meta.url));
 const adapters = fileURLToPath(new URL('client/', import.meta.url));
 const read = async name => (await readFile(path.join(source,name),'utf8')).replace(/\r\n/g,'\n');
-const css = 'foundation/lite ui-affordances foundation/book-art foundation/shell foundation/tasks foundation/compose frame flows xy memory market book service tour navigation cinema capture spread home-place memory-stock page-turn reading-room book-workbench place-picker storage-settings journey-share tour-options safe-frame service-entry folio-receiver book-binding cover-picker ui-colors theme itinerary-view plan-index modern-forms moment-actions account travel-cart share-center holo-vault recorder ai-journey date-time-picker fonts/typography'.split(' ');
-const components = 'ui-affordances tactile-fx foundation/book-art tasks compose trip-demo app memory-stock portrait-note cinema recorder-face recorder memory field-paint journal-player itinerary-model travel-transfer journal-studio journal-editor book ../miniprogram/utils/assistant-reply ai-journey-model ai-service-suggestions ai-journey moment-actions spread place-picker service tour-catalog tour-options tour market search storage-settings cover-picker page-turn reading-room journey-share folio-receiver folio-standalone itinerary-view plan-index account travel-cart-model travel-cart share-cards share-center holo-vault reminders shell date-time-picker'.split(' ');
+const css = 'foundation/lite ui-affordances foundation/book-art foundation/shell foundation/tasks foundation/compose frame flows xy memory market book service tour navigation cinema capture spread home-place memory-stock page-turn reading-room book-workbench place-picker storage-settings journey-share tour-options safe-frame service-entry folio-receiver book-binding cover-picker ui-colors theme itinerary-view plan-index modern-forms moment-actions account travel-cart share-center banleme-sync holo-vault recorder ai-journey moment-journal date-time-picker fonts/typography'.split(' ');
+const components = 'ui-affordances tactile-fx foundation/book-art tasks compose trip-demo app memory-stock portrait-note cinema recorder-face recorder memory field-paint journal-player itinerary-model itinerary-state travel-transfer journal-studio journal-editor book moment-journal ../miniprogram/utils/assistant-reply ai-journey-model ai-service-suggestions ai-journey moment-actions spread place-picker service tour-catalog tour-options tour market search storage-settings cover-picker page-turn reading-room journey-share folio-receiver folio-standalone itinerary-view plan-index account travel-cart-model travel-cart share-cards share-center holo-vault banleme-sync-service reminders shell date-time-picker'.split(' ');
 
 function replace(text,start,end,value){
   const a=text.indexOf(start),b=text.indexOf(end,a+start.length);
@@ -66,7 +66,7 @@ function appComponent(name,text){
       .replace('id="jsSyncLabel">自动同步','id="jsSyncLabel">自动更新备份')
       .replace("a.href=url;a.download=", "if(window.AndroidClient){await Client.backup(result);return}a.href=url;a.download=");
     case 'folio-receiver': {
-      text=replace(text,' function chat(id,edition){',' function mediaMarkup(page){','');
+      text=replace(text,' function chat(id,edition){',' function mediaMarkup(page,audio=\'\'){','');
       return checked(text).replace("if(url.searchParams.get('scene')==='chat')chat(id,edition);else reader(id,edition);","reader(id,edition);")
         .replace("return {openURL};","return {openURL,reader,close(){cleanup();root?.remove();root=null;delete document.documentElement.dataset.wxFolio;document.getElementById('liteApp').inert=false}};")
         .replace("url.pathname.startsWith('/api/shares/')","(url.pathname.startsWith('/api/shares/')||url.pathname.startsWith('/journal/')||url.pathname.startsWith('/art/')||url.pathname.startsWith('/remote-media/'))");
@@ -75,7 +75,7 @@ function appComponent(name,text){
       text=replace(text,"const reviewKey=","function paintHomePlace()","");
       return checked(text).replace(",review=lt('rvDialog')","")
         .replace(/^.*if\((lt\('(?:sourceDialog|deckDialog)'\)|review)\.open\).*$/gm,'')
-        .replace('window.phoneReviewBack=stepBack','window.clientBack=()=>{if(window.RoamindDateTimePicker?.back())return true;if(window.RoamindAccount?.back())return true;if(panel.open&&paper.querySelector("[data-client-credits]"))return stepBack();if(document.documentElement.dataset.wxFolio){FolioReceiver.close();return true}return stepBack()}')
+        .replace('window.phoneReviewBack=stepBack','window.clientBack=()=>{if(window.WidgetGuide?.back())return true;if(window.RoamindDateTimePicker?.back())return true;if(window.RoamindAccount?.back())return true;if(panel.open&&paper.querySelector("[data-client-credits]"))return stepBack();if(document.documentElement.dataset.wxFolio){FolioReceiver.close();return true}return stepBack()}')
         .replace("lt('ask').onclick=ask","lt('ask').onclick=()=>Client.ask(ask)");
     }
     default:return text;
@@ -97,6 +97,10 @@ export async function stageClient(dir){
     if(path.basename(filename)!==filename)throw Error('Invalid artwork filename');
     await copyFile(path.join(source,'art',filename),path.join(dest,'art',filename));
   }
+  await mkdir(path.join(dest,'art','youxin-avatar'),{recursive:true});
+  for(const state of ['idle','listening','thinking','aha','responding'])for(const format of ['mp4','webp']){
+    await copyFile(path.join(adapters,'avatars',state+'.'+format),path.join(dest,'art','youxin-avatar',state+'.'+format));
+  }
   await copyFile(path.join(source,'art','launch-poster.webp'),path.join(dest,'art','launch-poster.webp'));
   await mkdir(path.join(dest,'fonts'),{recursive:true});
   for(const face of ['Regular','Bold']){
@@ -105,15 +109,25 @@ export async function stageClient(dir){
   }
   for(const file of ['LaunchSerifSC.ttf','LaunchSerif-OFL.txt'])await copyFile(path.join(source,'fonts',file),path.join(dest,'fonts',file));
   const sheets=await Promise.all(css.map(name=>read(name+'.css')));
-  sheets.push(await readFile(path.join(adapters,'client.css'),'utf8'));
+  sheets.push(await readFile(path.join(adapters,'client.css'),'utf8'),await readFile(path.join(adapters,'moment-sync.css'),'utf8'),await readFile(path.join(adapters,'youyou-settings.css'),'utf8'),await readFile(path.join(adapters,'youyou-voice.css'),'utf8'));
   sheets.push(await read('ui-feedback.css'), layoutStyles(), actionStyles(), await read('ui-polish.css'));
+  sheets.push(await readFile(path.join(adapters,'youyou-chat.css'),'utf8'),await readFile(path.join(adapters,'youyou-cards.css'),'utf8'),await readFile(path.join(adapters,'widget-guide.css'),'utf8'));
   await writeFile(path.join(dest,'client.css'),sheets.join('\n'));
   const {persona}=await import('../server/travel-advice.js');
   await writeFile(path.join(dest,'ai-persona.txt'),persona,'utf8');
+  for(const file of ['youyou-persona.txt','youyou-journal-tool.txt'])await copyFile(path.join(adapters,file),path.join(dest,file));
   const prompts=await read('../miniprogram/utils/youxin-start.js');
-  const js=[await read('../miniprogram/utils/journal-design.js'),await read('../miniprogram/utils/travel-discovery.js'),'const YouXinData=(()=>{const module={exports:{}};'+prompts+';return module.exports})();',await readFile(path.join(adapters,'youxin-voice.js'),'utf8'),await readFile(path.join(adapters,'youxin.js'),'utf8'),await readFile(path.join(adapters,'client.js'),'utf8')];
+  const classic=text=>text.replace(/^import .+;\n/gm,'').replace(/^export /gm,'');
+  const offlineCore='const JourneyOfflineCore=(()=>{'+classic(await read('../web/journey-model.js'))+'\n'+classic(await read('../web/journey-offline-engine.js'))+';return {createOfflineStore,createOfflineEngine};})();';
+  const momentSyncModel='const ClientMomentSyncModel=(()=>{'+classic(await readFile(path.join(adapters,'moment-sync-model.js'),'utf8'))+';return {createMomentSync};})();';
+  const js=[offlineCore,momentSyncModel,await read('../miniprogram/utils/journal-design.js'),await read('../miniprogram/utils/travel-discovery.js'),'const YouXinData=(()=>{const module={exports:{}};'+prompts+';return module.exports})();',await readFile(path.join(adapters,'youxin-avatar.js'),'utf8'),await readFile(path.join(adapters,'ai-router.js'),'utf8'),await readFile(path.join(adapters,'youyou-protocol.js'),'utf8'),await readFile(path.join(adapters,'youyou-drafts.js'),'utf8'),await readFile(path.join(adapters,'youyou-settings.js'),'utf8'),await readFile(path.join(adapters,'voice-input-provider.js'),'utf8'),await readFile(path.join(adapters,'youxin-voice.js'),'utf8'),await readFile(path.join(adapters,'youxin.js'),'utf8'),await readFile(path.join(adapters,'client.js'),'utf8')];
   for(const name of components){if(name==='folio-standalone')js.push(folioAssetsScript());js.push(await appComponent(name,await read(name+'.js')));}
-  js.push(await read('../miniprogram/field/folio-session.js'),await readFile(path.join(adapters,'folio-room.js'),'utf8'),await readFile(path.join(adapters,'publication.js'),'utf8'),'Client.ready();');
+  js.push(await read('../miniprogram/field/folio-session.js'),await readFile(path.join(adapters,'folio-room.js'),'utf8'),await readFile(path.join(adapters,'publication.js'),'utf8'),await readFile(path.join(adapters,'moment-sync.js'),'utf8'),await readFile(path.join(adapters,'widget-inbox.js'),'utf8'),await readFile(path.join(adapters,'widget-bridge.js'),'utf8'),await readFile(path.join(adapters,'widget-guide.js'),'utf8'),'Client.ready();');
+  // Context stays local and request snapshots are read-only; load before the chat
+  // entry invokes them, without changing the existing component framework.
+  const youxinIndex=js.findIndex(text=>text.startsWith('const YouXin ='));
+  if(youxinIndex<0)throw Error('Missing companion entry for local context');
+  js.splice(youxinIndex,0,await readFile(path.join(adapters,'youyou-context.js'),'utf8'),await readFile(path.join(adapters,'youyou-request.js'),'utf8'),await readFile(path.join(adapters,'youyou-cards.js'),'utf8'),await readFile(path.join(adapters,'youyou-images.js'),'utf8'));
   const code=js.join('\n');
   new Function(code);
   await writeFile(path.join(dest,'client.js'),code);

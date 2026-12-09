@@ -106,7 +106,11 @@ window.CommerceTours=(()=>{
  }
  let choice;try{choice=readChoice(localStorage.getItem(choiceKey))}catch{choice=TD.fresh()}
  function rememberChoice(next){try{localStorage.setItem(choiceKey,JSON.stringify(next));choice=next;return true}catch{ctx?.toast('线路筛选未能保存，请检查本机空间后重试。');return false}}
- function placeLabel(){return [choice.region,...choice.include].filter(Boolean).join('、')||(choice.exclude.length?'避开 '+choice.exclude.join('、'):'')}
+ function placeLabel(){return PlacePicker.current('service')?.name||''}
+ // Geographic choices now live in the shared commercial bucket. Legacy route
+ // location filters cannot invisibly narrow the newly selected destination.
+ const sharedChoice=value=>({...value,region:'',include:[],exclude:[]});
+ PlacePicker.subscribe('service',()=>{if(ctx?.tab==='browse'&&ctx.host.querySelector('.to-options'))ctx.refresh()});
  window.addEventListener('storage',e=>{if(e.key!==choiceKey&&e.key!==null)return;choice=readChoice(e.newValue);if(ctx?.host.querySelector('.to-options'))ctx.refresh()});
  const themes=rows=>[...new Set(rows.map(p=>p.kind||'综合线路'))];
  function axes(tab){
@@ -138,7 +142,7 @@ window.CommerceTours=(()=>{
   c.openSheet(title,'<form class="tr-filter">'+(geo?'<p class="tf-scope-note">可选择想去或想避开的地点，只筛选精选路线。</p>':'')+'<div class="tf-fields"></div><footer class="tf-actions"><button type="button" data-tr-clear>'+(geo?'清除位置':'重置本项')+'</button><button type="submit"></button></footer></form>',h=>{
    const f=h.querySelector('form'),fields=f.querySelector('.tf-fields');
    function count(){
-    const total=rows.filter(row=>TD.matches(row,draft,calendar.get(row.id))).length;
+    const total=rows.filter(row=>PlacePicker.matchesTour(row)&&TD.matches(row,sharedChoice(draft),calendar.get(row.id))).length;
     f.querySelector('[type=submit]').textContent='查看 '+total+' 条线路';
     const hint=f.querySelector('.tf-match');if(hint)hint.textContent=total?'':'当前条件没有匹配线路，可减少人数或调整班期。';
    }
@@ -223,7 +227,7 @@ window.CommerceTours=(()=>{
  function decorate(p){return {...p,area:p.area||places[p.trip]||p.place,...availability(p)}}
  function visible(){
   const slots=p=>departures(p).map(d=>({...d,remaining:d.manual?null:seats(p,d)}));
-  const matches=products().filter(p=>TD.matches(p,choice,slots(p)));
+  const matches=products().filter(p=>PlacePicker.matchesTour(p)&&TD.matches(p,sharedChoice(choice),slots(p)));
   if(choice.sort!=='editorial')return TD.sorted(matches,choice,slots);
   const featured=matches.find(p=>p.featured);
   return featured?[featured,...matches.filter(p=>p.id!==featured.id)]:matches;
@@ -233,7 +237,7 @@ window.CommerceTours=(()=>{
   if(c.tab==='mine'){showMine(c,axes(c.tab));return}
   const items=visible();
   TourPosters.render({host:c.host,art:c.art,routes:items.map(decorate),
-   open:id=>detail(c,product(id),null,choice.date||availability(product(id)).first?.date),reset:()=>{if(rememberChoice(TD.fresh()))c.refresh()},summary:[choice.region,choice.maxPrice!==''?'¥'+choice.maxPrice+'以内':'',...choice.include.map(v=>'经过'+v),...choice.exclude.map(v=>'避开'+v),choice.date,choice.people?choice.people+'人':''].filter(Boolean).join(' · '),
+   open:id=>detail(c,product(id),null,choice.date||availability(product(id)).first?.date),reset:()=>{if(rememberChoice(TD.fresh())&&PlacePicker.clear('service'))c.refresh()},summary:[placeLabel(),choice.maxPrice!==''?'¥'+choice.maxPrice+'以内':'',choice.date,choice.people?choice.people+'人':''].filter(Boolean).join(' · '),
    compare:()=>compare(c,items)
   });
   if(selectedId)markSelection(c,selectedId);
@@ -264,24 +268,13 @@ window.CommerceTours=(()=>{
   },c.closeSheet);
  }
  const guideVoices={
-  'lake-story':{guide:'领队阿松 · 蓝月谷',audio:'demo-shore',duration:'0:09',quote:'“早九点风还没起，蓝月谷像一块静下来的玉，我们绕开大巴团，走林边那段安静水岸。”'},
-  'town-story':{guide:'向导阿禾 · 沙溪古镇',audio:'demo-yunnan-birds',duration:'0:09',quote:'“四点半后的西斜光照在戏台屋檐上最温柔，我带你从东门小巷慢慢走进去。”'},
-  'ridge-story':{guide:'领队老周 · 白水河',audio:'demo-yunnan-birds',duration:'0:09',quote:'“清晨云还没遮住雪线，先在碎石岸找好前景，不用赶路，等光线落下来再按快门。”'}
+  'lake-story':{light:'09:00 前后（示例建议）',guide:'领队阿松 · 蓝月谷',audio:'demo-shore',duration:'0:09',quote:'“早九点风还没起，蓝月谷像一块静下来的玉，我们绕开大巴团，走林边那段安静水岸。”'},
+  'town-story':{light:'16:30 后（示例建议）',guide:'向导阿禾 · 沙溪古镇',audio:'demo-yunnan-birds',duration:'0:09',quote:'“四点半后的西斜光照在戏台屋檐上最温柔，我带你从东门小巷慢慢走进去。”'},
+  'ridge-story':{light:'清晨（示例建议）',guide:'领队老周 · 白水河',audio:'demo-yunnan-birds',duration:'0:09',quote:'“清晨云还没遮住雪线，先在碎石岸找好前景，不用赶路，等光线落下来再按快门。”'}
  };
- function guideVoiceFor(p){
-  if(guideVoices[p.id])return guideVoices[p.id];
-  const isLake=p.trip==='dianxi'||/湖|洱海|喜洲/.test((p.title||'')+(p.area||''));
-  return {
-   guide:(p.supplier?.short||'在地领队')+' · 向导介绍',
-   audio:isLake?'demo-shore':'demo-yunnan-birds',
-   duration:'0:09',
-   quote:'“沿途会留出休息和拍照的时间。”'
-  };
- }
+ function guideVoiceFor(p){return p.published?null:guideVoices[p.id]||null}
  function sampleFolioSpecs(c,p){
-  const heroSrc=TourPosters.source(c,p)||c.art[p.image]||c.art['tour-poster-lake']||'';
-  const fallbackArts={snow:['bluevalley','snowpeak','tour-poster-lake'],shaxi:['shaxi','tour-poster-town','street'],dianxi:['tour-poster-xizhou','demo-erhai-shore','demo-xizhou']};
-  const pool=(fallbackArts[p.trip]||['bluevalley','shaxi','demo-erhai-shore']).map(k=>c.art[k]).filter(Boolean);
+  const heroSrc=TourPosters.source(c,p)||c.art[p.image]||'';
   const pages=[];
   pages.push({
    kind:'cover',
@@ -290,7 +283,7 @@ window.CommerceTours=(()=>{
    subtitle:p.supplier.name+' 提供',
    note:p.summary,
    stamp:'探路样书',
-   image:heroSrc||pool[0]||''
+   image:heroSrc
   });
   const blockMap=new Map();
   (p.blocks||[]).forEach(b=>{const k=Number(b.day||1);if(!blockMap.has(k))blockMap.set(k,b)});
@@ -298,7 +291,7 @@ window.CommerceTours=(()=>{
    p.days.forEach(([title,stop,desc],i)=>{
     const blk=blockMap.get(i+1);
     const key=String(blk?.image||'');
-    const img=(/^data:image\/(?:webp|jpeg|png);base64,/i.test(key)?key:c.art[key])||pool[i%Math.max(1,pool.length)]||heroSrc;
+    const img=(/^data:image\/(?:webp|jpeg|png);base64,/i.test(key)?key:c.art[key])||'';
     pages.push({
      kind:'day',
      tag:'第 '+(i+1)+' 天 · '+(stop||p.place),
@@ -310,26 +303,26 @@ window.CommerceTours=(()=>{
     });
    });
   }else{
-   (p.times||[]).slice(0,3).forEach(([time,stop],i)=>{
+   (p.times||[]).filter(([time,stop])=>time||stop).forEach(([time,stop],i)=>{
     pages.push({
      kind:'day',
      tag:time+' · 沿途经停',
      title:stop,
      subtitle:p.place+' · '+p.length,
-     note:i===0?p.summary:(p.supplier.strength||'慢节奏带队，留足停步记录与取景的余地。'),
+     note:i===0?p.summary:(p.supplier.strength||''),
      stamp:'手记 0'+(i+1),
-     image:pool[i%Math.max(1,pool.length)]||heroSrc
+     image:''
     });
    });
   }
-  pages.push({
+  if(p.supplier.includes||p.supplier.prep)pages.push({
    kind:'note',
    tag:'出发前',
    title:'费用和行前准备',
    subtitle:p.supplier.name,
-   note:'费用包含：'+(p.supplier.includes||'全程领队与在地讲解')+'。'+((p.supplier.prep||'')?'行前建议：'+p.supplier.prep:''),
+   note:'费用包含：'+(p.supplier.includes||'待服务方补充')+'。'+((p.supplier.prep||'')?'行前建议：'+p.supplier.prep:''),
    stamp:'行前须知',
-   image:pool[pages.length%Math.max(1,pool.length)]||heroSrc
+   image:''
   });
   return pages;
  }
@@ -436,7 +429,7 @@ window.CommerceTours=(()=>{
   return cv;
  }
  function pairedLocalExperts(p){
-  const catalog=window.CommerceService?.catalog?.().filter(o=>o&&o.type!=='custom')||[];
+  const catalog=window.CommerceService?.catalog?.().filter(o=>o&&o.type!=='custom'&&(o.city===p.trip||RoamindUI.cityLabel(o.city)===RoamindUI.cityLabel(p.trip)))||[];
   if(!catalog.length)return [];
   const roleOrder=['transfer','photo','guide','charter','experience','stay'];
   return catalog.slice().sort((a,b)=>{
@@ -446,6 +439,35 @@ window.CommerceTours=(()=>{
    return (ra<0?99:ra)-(rb<0?99:rb);
   }).slice(0,2);
  }
+ function serviceReference(o){return {id:o.id,title:o.title,provider:o.provider||'',place:o.place||'',duration:o.duration||'',includes:typeof o.includes==='string'?o.includes:'',priceHint:Number.isFinite(o.price)?'保存时参考 '+o.price+' 元':'报价待确认'}}
+ function routePlan(p){
+  const daily=Array.isArray(p.days)?p.days:[],times=(p.times||[]).filter(([time,place])=>time||place);
+  const segments=daily.length?daily.map(([name,where,note],i)=>({when:'第'+(i+1)+'天 · '+name,where:where||'',note:note||''})):times.map(([when,where])=>({when,where,note:''}));
+  const route={id:p.id,title:p.title,provider:p.supplier?.name||'',place:p.place||'',stops:routeStops(p),segments};
+  const days=daily.length?daily.map(([title],i)=>({id:'day-'+(i+1),title:title||''})):[{id:'day-1',title:''}];
+  const entries=daily.length?daily.map(([title,place,note],i)=>({id:ItineraryModel.newId(),dayId:days[i].id,kind:'route',refId:p.id,title:title||place||p.title,place:place||'',time:'',note:note||''})):ItineraryModel.fromSource('route',route).map(e=>({...e,dayId:days[0].id}));
+  // A multi-day route's undated clock entries stay unscheduled rather than
+  // assigning an invented date or moving a meeting time onto a photo stop.
+  if(daily.length)for(const [time,place] of times)if(time)entries.push({id:ItineraryModel.newId(),dayId:'',kind:'route',refId:p.id,title:place||p.title,place:place||'',time:/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)?time:'',note:'原路线提供的时刻，日期待安排'});
+  const catalog=window.CommerceService?.catalog?.()||[],services=(p.services||[]).map(v=>typeof v==='string'?catalog.find(o=>o.id===v):v).filter(v=>v?.id&&v.title).map(serviceReference);
+  for(const service of services)entries.push(...ItineraryModel.fromSource('service',service));
+  return {kind:'plan',title:p.title.slice(0,60),destinations:JourneyBooks.places([p.area||p.place||places[p.trip]||'']),template:p.trip==='snow'?'snow':p.trip==='shaxi'?'town':'lake',routes:[route],services,itinerary:{days,entries}};
+ }
+ function clonedRoute(c,p,id,back){
+  const book=JourneyBooks.get(id);if(!book)return;
+  const catalog=window.CommerceService?.catalog?.().filter(o=>o.type!=='custom'&&(o.city===p.trip||RoamindUI.cityLabel(o.city)===RoamindUI.cityLabel(p.trip)))||[];
+  const choices=[...new Map([...book.services,...catalog].map(o=>[o.id,o])).values()];
+  sheet(c,'T11','已复刻到我的行程','<section class="ct-clone-plan" data-cloned-book="'+clean(id)+'"><h3>'+clean(book.title)+'</h3><p class="ct-clone-summary" data-clone-summary role="status" aria-live="polite"></p><label>出发日期（选填）<input type="date" name="cloneDate" value="'+clean(book.startDate)+'"></label><h4>按需选择或替换关联服务</h4><p>勾选后加入这趟行程，取消勾选即可移除。档期与费用需另行确认。</p><div class="ct-clone-services">'+(choices.length?choices.map(o=>'<label><input type="checkbox" data-clone-service="'+clean(o.id)+'" '+(book.services.some(s=>s.id===o.id)?'checked':'')+'><span><b>'+clean(o.title)+'</b><small>'+clean([o.provider,o.includes].filter(Boolean).join(' · '))+'</small></span></label>').join(''):'<p>当前没有这条路线的关联服务，可稍后在行程安排里添加。</p>')+'</div><button type="button" class="ct-primary" data-clone-open>查看我的行程</button><div data-clone-itinerary></div></section>',h=>{
+   function reflect(){const current=JourneyBooks.get(id),schedule=ItineraryModel.read(current);h.querySelector('[data-clone-summary]').textContent=schedule.days.length+' 天 · '+schedule.entries.length+' 项安排 · 已选 '+current.services.length+' 项服务';h.querySelector('[data-clone-itinerary]').innerHTML=JourneyShare.listMarkup(current);}
+   for(const box of h.querySelectorAll('[data-clone-service]'))box.onchange=()=>{const offer=choices.find(o=>o.id===box.dataset.cloneService);if(!JourneyBooks.savePlanItem(id,'services',serviceReference(offer),!box.checked)){box.checked=!box.checked;c.toast('服务安排未能保存，请重试');return}reflect()};
+   h.querySelector('[name=cloneDate]').onchange=e=>{const current=JourneyBooks.get(id);if(!JourneyBooks.saveItinerary(id,ItineraryModel.read(current),e.target.value)){e.target.value=current.startDate;c.toast('出发日期未能保存，请重试')}reflect()};
+   h.querySelector('[data-clone-open]').onclick=async()=>{await c.closeSheet();window.switchTo('memory','itinerary',id)};
+   reflect();
+  },back,p.title,p.trip);
+ }
+ function cloneRoute(c,p,back,date){return requireSignedIn(()=>{
+  try{const book=JourneyBooks.create({...routePlan(p),startDate:date||''});if(!book)throw Error('未能保存行程副本，请检查本机空间后重试');clonedRoute(c,p,book.id,back)}catch(error){c.toast(error.message||'行程未能复刻，请重试')}
+ })}
  function routeBody(c,p,preferredDate){
   const s=p.supplier,slots=departures(p),leading=slots.find(d=>d.date===preferredDate&&seats(p,d)>0)||p.first;
   const published=p.published,meeting=leading?.meetingPoint||'集合安排待旅行社核实',groupSize=minimum(p,leading);
@@ -460,9 +482,14 @@ window.CommerceTours=(()=>{
   }).join('');
   const itinerary=p.days?.length?'<ol class="ct-days ct-thread">'+p.days.map(([title,stop,description],i)=>'<li><span>第'+(i+1)+'天</span><div><small>'+clean(stop)+'</small><strong>'+clean(title)+'</strong><p>'+clean(description)+'</p>'+blocks(i+1)+'</div></li>').join('')+'</ol>':published?'<p class="ct-muted">每日行程待旅行社补充。</p>':'<ol class="ct-stops ct-thread">'+p.times.map(([time,stop])=>'<li><time>'+clean(time)+'</time><b>'+clean(stop)+'</b></li>').join('')+'</ol>'+blocks(1);
   const section=(title,inner)=>'<details class="ct-fold"><summary>'+title+'</summary>'+inner+'</details>';
-  const voice=guideVoiceFor(p),voiceSrc=published?'':c.art[voice.audio]||'';
+  const voice=guideVoiceFor(p),voiceSrc=voice?c.art[voice.audio]||'':'';
+  const points=[...new Set([p.place,...(p.days||[]).map(d=>d[1])].filter(Boolean))];
+  const declaredTimes=(p.times||[]).filter(([time])=>time).map(([time,stop])=>time+' '+stop).join('；');
+  const scoutFacts='<dl class="ct-scout-facts"><div><dt>路线地点</dt><dd>'+clean(points.join(' · ')||'地点待补充')+'</dd></div><div><dt>光线建议</dt><dd>'+clean(voice?.light||'光线时段待补充')+'</dd></div><div><dt>已载时刻</dt><dd>'+clean(declaredTimes||'具体时刻待补充')+'</dd></div><div><dt>样书来源</dt><dd>'+(published?'按已发布路线资料编排':'预置路线示例，非现场踩点证明')+'</dd></div></dl>';
   const sampleCount=sampleFolioSpecs(c,p).length;
-  const groupRule=groupSize>1?groupSize+' 人成团，最多 '+(leading?.capacity||8)+' 人':'最多 '+(leading?.capacity||8)+' '+countUnit(p);
+  const postcardSaved=Boolean(window.RoamindVault?.list?.().some(card=>card.kind==='tour-promo'&&card.promo?.refId===p.id));
+  const capacity=Number.isInteger(leading?.capacity)&&leading.capacity>0?leading.capacity:null;
+  const groupRule=(groupSize>1?groupSize+' 人成团，':'')+(capacity?'最多 '+capacity+' '+countUnit(p):'容量待旅行社确认');
   const refundShort=published?(s.cancellationPolicy?'见合同退改条款':'确认前核对退改条款'):('出发前 '+s.policyHours+'h 全额退');
   const contractCard='<section class="ct-contract-card" aria-label="参团须知">'+
    '<header class="ct-contract-head"><div><h4>参团须知</h4></div><span class="ct-contract-seal">'+RoamindUI.sign('contract',16)+(published?'旅行社提供':'示例条款')+'</span></header>'+
@@ -472,24 +499,24 @@ window.CommerceTours=(()=>{
    '<div><small>购物安排</small><b>'+(published?'以机构合同明细为准':'无购物安排')+'</b></div>'+
    '<div><small>退改条件</small><b>'+clean(refundShort)+'</b></div>'+
    '</div>'+
-   '<p class="ct-contract-foot">含：'+clean((s.includes||'全程带队讲解与行程资料').slice(0,48))+'</p>'+
+   '<p class="ct-contract-foot">含：'+clean((s.includes||'费用包含项目待旅行社补充').slice(0,48))+'</p>'+
    '</section>';
-  const folioWidget='<section class="ct-folio-box" data-ct-folio aria-label="探路样书预览">'+
-   '<header class="ct-folio-head"><div><h3>探路样书</h3></div><span class="ct-folio-count" data-folio-count>01 / '+String(sampleCount).padStart(2,'0')+'</span></header>'+
+  const folioWidget='<section class="ct-folio-box ct-scout-first" data-ct-folio aria-label="探路样书预览">'+
+   '<header class="ct-folio-head"><div><h3>探路样书</h3><p class="ct-scout-title">'+clean(p.title)+'</p></div><span class="ct-folio-count" data-folio-count>01 / '+String(sampleCount).padStart(2,'0')+'</span></header>'+scoutFacts+
    '<div class="ct-folio-stage" data-folio-stage><canvas class="ct-folio-canvas" data-folio-canvas width="720" height="500" aria-label="路线探路样书页面"></canvas></div>'+
    '<div class="ct-folio-bar"><button type="button" class="ct-folio-nav" data-folio-dir="-1" disabled>‹ 上一页</button><span class="ct-folio-hint">左右滑动翻页</span><button type="button" class="ct-folio-nav" data-folio-dir="1">下一页 ›</button></div>'+
-   (voiceSrc?'<div class="ct-voice-bar" data-ct-voice><button type="button" class="ct-voice-play" data-voice-toggle aria-pressed="false" aria-label="播放环境音"><i aria-hidden="true"></i></button><div class="ct-voice-meta"><div class="ct-voice-top"><strong>'+clean(voice.guide)+'</strong><span data-voice-time>环境音 · '+clean(voice.duration)+'</span></div><p>'+clean(voice.quote)+'</p><div class="ct-voice-waves" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div><audio preload="none" src="'+clean(voiceSrc)+'"></audio></div>':'')+
-   '</section>';
+   (voiceSrc?'<div class="ct-voice-bar" data-ct-voice><button type="button" class="ct-voice-play" data-voice-toggle aria-pressed="false" aria-label="播放环境音"><i aria-hidden="true"></i></button><div class="ct-voice-meta"><div class="ct-voice-top"><strong>样书音频示例</strong><span data-voice-time>原声 · '+clean(voice.duration)+'</span></div><p>'+clean(voice.quote)+'</p><div class="ct-voice-waves" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div><audio preload="none" src="'+clean(voiceSrc)+'"></audio></div>':'<p class="ct-scout-missing">尚未提供这条路线的现场环境音。</p>')+
+   '<button type="button" class="ct-primary ct-clone" data-route-action="clone">一键复刻到我的行程</button></section>';
   const experts=pairedLocalExperts(p);
   const {cityLabel}=RoamindUI;
   const pairShelf=experts.length?'<section class="ct-pair-experts" aria-label="同城行家"><header><div><h4>同城行家</h4></div></header><div class="ct-pair-list">'+experts.map(o=>'<div class="ct-pair-row"><div class="ct-pair-info"><small>'+clean(cityLabel(o.city))+' · '+clean(o.provider)+'</small><b>'+clean(o.title)+'</b><span>'+RoamindUI.serviceMoneyHtml(o)+'</span></div><div class="ct-pair-btns"><button type="button" data-route-pair-open="'+clean(o.id)+'">看作品</button><button type="button" class="is-gold" data-route-pair-cart="'+clean(o.id)+'">加入清单</button></div></div>').join('')+'</div></section>':'';
-  return '<div class="ct-journey"><div class="ct-pass">'+TourPosters.detailPoster(c,p,false)+
+  return '<div class="ct-journey">'+folioWidget+'<div class="ct-pass">'+TourPosters.detailPoster(c,p,false)+
    '<section class="ct-booking-panel" aria-label="班期与报价"><div class="ct-buyline"><span><small>最近班期</small><strong class="ct-next-date">'+(leading?[shortDate(leading.date),published?'':p.times[0][0]].filter(Boolean).join(' '):'暂无可订班期')+'</strong></span><span><small>参考单价</small><strong class="ct-fare">'+(RoamindUI.moneyHtml(leading?.unit,'/ '+unit(p),'待核对'))+'</strong></span></div>'+
    '<div class="ct-cta-row"><button type="button" class="ct-primary" data-route-action="book" '+(!leading?'disabled':'')+'>'+icon('calendar')+'<span>'+(unit(p)==='人'?'选班期与人数':'选班期与数量')+'</span></button>'+
    '<button type="button" class="tc-add-detail" data-route-action="cart">加入清单</button></div></section>'+
-   '<div class="ct-route-actions" aria-label="路线操作"><button type="button" class="ct-link" data-route-action="quote"><span>报价单</span></button><button type="button" class="ct-link" data-route-action="keep" aria-label="加入行程安排"><span>加入行程</span></button><button type="button" class="ct-link" data-route-action="share" aria-label="分享这条路线"><span>分享</span></button><button type="button" class="ct-link" data-route-action="promo-card"><span>视频明信片</span></button></div></div>'+
+   '<div class="ct-route-actions" aria-label="路线操作"><button type="button" class="ct-link" data-route-action="quote"><span>报价单</span></button><button type="button" class="ct-link" data-route-action="keep" aria-label="加入行程安排"><span>加入行程</span></button><button type="button" class="ct-link" data-route-action="share" aria-label="分享这条路线"><span>分享</span></button><button type="button" class="ct-link" data-route-action="promo-card" aria-pressed="'+postcardSaved+'" aria-label="旅途影笺'+(postcardSaved?'，已存入珍藏':'，制作旅行明信片')+'"><span>旅途影笺</span></button></div></div>'+
    '<div class="ct-manual"><p class="ct-provider"><b>'+clean(s.name)+' 承办</b><small>第三方旅行社 · '+(published?'已发布':'演示')+'</small></p>'+
-   folioWidget+contractCard+
+   contractCard+
    '<section class="ct-plan"><p>'+clean(p.summary)+'</p><h3>行程安排</h3>'+itinerary+'</section>'+
    (departureNote?'<p class="ct-slotnote">'+clean(departureNote)+'</p>':'')+
    section('行前与活动安排',facts(preparation))+
@@ -504,7 +531,7 @@ window.CommerceTours=(()=>{
    '<form class="ct-quote-form"><div class="ct-quote-inputs"><label>出发班期<select name="date">'+dateOpts+'</select></label>'+
    '<label>同行人数<div class="ct-quote-party" role="group" aria-label="选择同行人数">'+[1,2,3,4,6].map(n=>'<button type="button" data-qp="'+n+'" aria-pressed="'+(n===2)+'">'+n+' 人</button>').join('')+'</div></label>'+
    '<div class="ct-quote-summary"><div><small>参考单价</small><b data-q-unit>'+RoamindUI.moneyHtml(baseUnit,'/ '+unit(p))+'</b></div><div><small data-q-label>2 人参考合计</small><strong data-q-total>'+RoamindUI.moneyHtml(Number.isFinite(baseUnit)?baseUnit*2:null)+'</strong></div></div>'+
-   '<p class="ct-quote-note">履约方：'+clean(p.supplier.name)+' · '+clean(p.supplier.includes||'全程领队与在地讲解')+'。最终费用由旅行社确认。</p>'+
+   '<p class="ct-quote-note">履约方：'+clean(p.supplier.name)+' · '+clean(p.supplier.includes||'待服务方补充')+'。最终费用由旅行社确认。</p>'+
    '<div class="ct-quote-actions"><button type="button" class="ct-quote-save-png" data-q-png>保存报价单</button><button type="button" class="ct-link" data-q-book>选择班期</button></div></div><footer class="ct-quote-submit"><button type="button" class="ct-primary" data-q-cart>加入清单</button></footer>'+
    '</form></div></section>';
   sheet(c,'T07','报价单',body,h=>{
@@ -537,7 +564,7 @@ window.CommerceTours=(()=>{
        perPerson:per===null?'待报价':RoamindUI.money(per)+' / 人',
        dateNote:'意向班期：'+(dVal?dateRange(dVal,p.days?.length):'待旅行社核实'),
        items:[{title:p.title,meta:(dVal?dateRange(dVal,p.days?.length)+' · ':'')+people+' 人 · '+p.supplier.name,price:RoamindUI.money(total)}],
-       note:'包含：'+(p.supplier.includes||'全程领队与在地讲解')+'。联系人：'+sig+'。最终费用由旅行社确认。'
+       note:'包含：'+(p.supplier.includes||'待服务方补充')+'。联系人：'+sig+'。最终费用由旅行社确认。'
       });
       c.toast('报价单已生成',undefined,'success');
      }catch(err){if(err?.name!=='AbortError')c.toast(err?.message||'未能生成报价单，请重试',undefined,'warning')}
@@ -676,6 +703,7 @@ window.CommerceTours=(()=>{
     if(action.dataset.routeAction==='share')return RoamindShare.open({kind:'tour',id:p.id,back:restore});
     if(action.dataset.routeAction==='promo-card')return window.RoamindVault?.openForTour?.(p,{back:restore});
     if(action.dataset.routeAction==='quote')return quickQuote(c,p,restore,date);
+    if(action.dataset.routeAction==='clone')return cloneRoute(c,p,restore,date);
     if(action.dataset.routeAction==='cart')return window.TravelCart?.addTour(p,{back:restore});
     if(action.dataset.routeAction==='book')return checkout(c,p,back,date);
     if(action.dataset.routeAction==='enlarge'){
@@ -864,6 +892,6 @@ window.CommerceTours=(()=>{
   }else panel.addEventListener('close',()=>{if(document.querySelector('[data-area=tour][aria-current=true]'))ctx.refresh()},{once:true});
  });
  const baseDepartures=id=>{const p=baseProducts().find(item=>item.id===id);return p?departures(p):[]};
- return {cartProduct(id){const p=product(id);return p?{...p,priceUnit:unit(p),departures:departures(p).map(d=>({...d,remaining:seats(p,d)}))}:null},baseProducts,baseDepartures,axes,select,render,search,openItem,openPlaceFilter:()=>openFilters('location'),placeLabel,resetBrowse(){Object.assign(filter,{primary:'all',secondary:'all',rail:'all',minePlace:'all',mineGroup:'all'})}};
+ return {cartProduct(id){const p=product(id);return p?{...p,priceUnit:unit(p),departures:departures(p).map(d=>({...d,remaining:seats(p,d)}))}:null},baseProducts,baseDepartures,axes,select,render,search,openItem,openPlaceFilter:()=>PlacePicker.openCommercial(),placeLabel,destinationIds:()=>products().map(p=>p.trip||p.area).filter(Boolean),resetBrowse(){Object.assign(filter,{primary:'all',secondary:'all',rail:'all',minePlace:'all',mineGroup:'all'})}};
 })();
 

@@ -6,12 +6,13 @@ import vm from 'node:vm';
 const prefix='roamind.journal-studio.v1.',recorderKey='roamind.recorder.v1',localKey='test.moments';
 const source=readFileSync(new URL('../mobile-review/storage-settings.js',import.meta.url),'utf8');
 const design=readFileSync(new URL('../miniprogram/utils/journal-design.js',import.meta.url),'utf8');
+const recorderFace=readFileSync(new URL('../mobile-review/recorder-face.js',import.meta.url),'utf8');
 const recorder=readFileSync(new URL('../mobile-review/recorder.js',import.meta.url),'utf8');
 const json=value=>JSON.parse(JSON.stringify(value));
 const page=()=>({id:'page-one',momentId:'moment-one',title:'保存过的书页',text:'一段原文',layout:'botanic',colorTheme:'forest',studioVersion:2,mediaPlacement:{x:.31,y:.47,rotation:-17,scale:1.4,baseWidth:266,baseHeight:240},materials:[{id:'material-one',name:'自己的票根',src:'data:image/webp;base64,AQID',x:.67,y:.72,rotation:21,scale:.8},{id:'material-two',src:'asset:field-sprig',x:.2,y:.2,rotation:0,scale:1}],notes:[],stickers:[],strokes:[]});
 const book=()=>({id:'book-one',title:'我的手账',template:'lake',pages:[page()]});
 const moment=()=>({id:'moment-one',type:'text',title:'原始片刻',body:'原始文字'});
-const preferences=()=>({version:1,global:{style:'cassette',width:'wide'},books:{'book-one':{style:'reel'}},moments:{'moment-one':{style:'classic',width:'narrow'}}});
+const preferences=()=>({version:1,global:{style:'deck',width:'wide'},books:{'book-one':{style:'deck'}},moments:{'moment-one':{style:'classic',width:'narrow'}}});
 
 // A transactional clips store: added blobs stay isolated until oncomplete, and
 // abort discards them. This lets the real restore code exercise its rollback.
@@ -40,7 +41,7 @@ function runtime({books=[],moments=[],prefs,files=[],failKey='',abortAfterPublis
  const storage={getItem:key=>values.get(key)??null,setItem(key,value){if(armed&&key===failKey)throw Error('quota rejected write');values.set(key,String(value));},removeItem:key=>values.delete(key),key:index=>[...values.keys()][index]??null,get length(){return values.size;}};
  const ctx={console,Blob,TextEncoder,TextDecoder,Uint8Array,DataView,Map,Set,Date,Intl,Promise,queueMicrotask,localStorage:storage,localKey,mediaArt:media,fetch:fetchMedia,navigator:{},db:async()=>database,store:{moments:json(moments)},JourneyBooks:{list:()=>books,hasTemplate:key=>key==='lake'},Client:{changed(){changes++;}},StorageEvent:class{constructor(type,detail){this.type=type;Object.assign(this,detail);}},CustomEvent:class{constructor(type,detail){this.type=type;Object.assign(this,detail);}},FileReader:class{readAsDataURL(blob){blob.arrayBuffer().then(bytes=>{this.result='data:'+blob.type+';base64,'+Buffer.from(bytes).toString('base64');this.onload?.();},error=>{this.error=error;this.onerror?.();});}}};
  ctx.window=ctx;ctx.addEventListener=(type,fn)=>{const list=listeners.get(type)||[];list.push(fn);listeners.set(type,list);};ctx.dispatchEvent=event=>{events.push(event);for(const fn of listeners.get(event.type)||[])fn(event);};
- vm.createContext(ctx);vm.runInContext(design,ctx);vm.runInContext(recorder,ctx);
+ vm.createContext(ctx);vm.runInContext(design,ctx);vm.runInContext(recorderFace,ctx);vm.runInContext(recorder,ctx);
  // Expose the existing functions only inside this isolated test realm; the app's
  // public API and the implementation under test are otherwise unchanged.
  assert.ok(source.includes('return {settings,close,isOpen:'));
@@ -59,14 +60,21 @@ test('archive round-trip preserves material bytes, geometry, color and all recor
  assert.deepEqual(json(target.ctx.RoamindRecorder.resolve({bookId:'book-one',momentId:'moment-one'})),{style:'classic',width:'narrow',source:'moment'});assert.equal(target.changes,1);
 });
 
+test('legacy recorder names migrate on archive restore without changing widths, ownership or original storage',async()=>{
+ const legacy=preferences();legacy.global.style='cassette';legacy.books['book-one'].style='reel';
+ const source=runtime({books:[book()],moments:[moment()],prefs:legacy}),before=source.values.get(recorderKey),archive=await source.api.archive(()=>{}),target=runtime(),manifest=await target.api.unpack(archive,()=>{});
+ assert.equal(source.values.get(recorderKey),before);assert.deepEqual(json(manifest.recorder),preferences());await target.api.commit(manifest);
+ assert.deepEqual(JSON.parse(target.values.get(recorderKey)),preferences());assert.deepEqual(json(target.ctx.RoamindRecorder.resolve({bookId:'book-one'})),{style:'deck',width:'wide',source:'book'});assert.deepEqual(json(target.ctx.RoamindRecorder.resolve({bookId:'book-one',momentId:'moment-one'})),{style:'classic',width:'narrow',source:'moment'});
+});
+
 test('conflicting book and moment IDs remap imported preferences while preserving current choices',async()=>{
  const incoming=await archiveOf({books:[book()],moments:[moment()],prefs:preferences()});
- const currentBook={...book(),title:'本机另一个版本'},currentMoment={...moment(),body:'本机另一个片刻版本'},currentPrefs={version:1,global:{style:'reel',width:'auto'},books:{'book-one':{style:'classic',width:'wide'}},moments:{'moment-one':{width:'wide'}}};
+ const currentBook={...book(),title:'本机另一个版本'},currentMoment={...moment(),body:'本机另一个片刻版本'},currentPrefs={version:1,global:{style:'deck',width:'auto'},books:{'book-one':{style:'classic',width:'wide'}},moments:{'moment-one':{width:'wide'}}};
  const target=runtime({books:[currentBook],moments:[currentMoment],prefs:currentPrefs}),manifest=await target.api.unpack(incoming,()=>{}),restored=await target.api.commit(manifest);
  assert.equal(restored.newBooks.length,1);assert.equal(restored.newMoments.length,1);const b=restored.newBooks[0],m=restored.newMoments[0];assert.notEqual(b.id,'book-one');assert.notEqual(m.id,'moment-one');assert.equal(b.pages[0].momentId,m.id);
- const prefs=JSON.parse(target.values.get(recorderKey));assert.deepEqual(prefs.global,currentPrefs.global);assert.deepEqual(prefs.books['book-one'],currentPrefs.books['book-one']);assert.deepEqual(prefs.moments['moment-one'],currentPrefs.moments['moment-one']);assert.deepEqual(prefs.books[b.id],{style:'reel'});assert.deepEqual(prefs.moments[m.id],{style:'classic',width:'narrow'});
- target.ctx.RoamindRecorder.setPreference({scope:'book',bookId:b.id},{style:'cassette',width:'wide'});
- const again=await target.api.commit(manifest);assert.equal(again.newBooks.length,0);assert.equal(again.newMoments.length,0);assert.deepEqual(JSON.parse(target.values.get(recorderKey)).books[b.id],{style:'cassette',width:'wide'});
+ const prefs=JSON.parse(target.values.get(recorderKey));assert.deepEqual(prefs.global,currentPrefs.global);assert.deepEqual(prefs.books['book-one'],currentPrefs.books['book-one']);assert.deepEqual(prefs.moments['moment-one'],currentPrefs.moments['moment-one']);assert.deepEqual(prefs.books[b.id],{style:'deck'});assert.deepEqual(prefs.moments[m.id],{style:'classic',width:'narrow'});
+ target.ctx.RoamindRecorder.setPreference({scope:'book',bookId:b.id},{style:'classic',width:'wide'});
+ const again=await target.api.commit(manifest);assert.equal(again.newBooks.length,0);assert.equal(again.newMoments.length,0);assert.deepEqual(JSON.parse(target.values.get(recorderKey)).books[b.id],{style:'classic',width:'wide'});
 });
 
 test('old archives without studio fields or preferences restore without changing existing recorder settings',async()=>{
