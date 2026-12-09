@@ -8,7 +8,7 @@ var JournalEditor=(()=>{
  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const action=(key,label,cls='')=>'<button type="button" class="jr-button '+cls+'" data-jr="'+key+'">'+label+'</button>';
  const mainTools=[['words','文字'],['layout','风格'],['stamp','贴纸'],['material','素材']];
- const extraTools=[['move','移动'],['theme','纸胶带'],['draw','涂鸦'],['gen','自制贴纸']];
+ const extraTools=[['move','调图层'],['draw','涂鸦'],['gen','自制贴纸']];
  const toolMarks={
   words:'<path d="M4 8V5h16v3M12 5v14m-4 0h8"/>',
   layout:'<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5"/>',

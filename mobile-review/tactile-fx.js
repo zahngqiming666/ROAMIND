@@ -30,12 +30,19 @@ window.RoamindTactile=(()=>{
  }
  function noise(ac){
   if(noiseBuffer&&noiseBuffer.sampleRate===ac.sampleRate)return noiseBuffer;
-  const len=Math.floor(ac.sampleRate*0.32),buf=ac.createBuffer(1,len,ac.sampleRate),data=buf.getChannelData(0);
-  let last=0;
+  /* 0.9s smooth organic pink-noise buffer (no repeating loop seam, natural paper fiber spectrum). */
+  const len=Math.floor(ac.sampleRate*0.9),buf=ac.createBuffer(1,len,ac.sampleRate),data=buf.getChannelData(0);
+  let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
   for(let i=0;i<len;i++){
-   const white=Math.random()*2-1;
-   last=(last+0.07*white)/1.07;
-   data[i]=white*0.58+last*1.45;
+   const w=Math.random()*2-1;
+   b0=0.99886*b0+w*0.0555179;
+   b1=0.99332*b1+w*0.0750759;
+   b2=0.96900*b2+w*0.1538520;
+   b3=0.86650*b3+w*0.3104856;
+   b4=0.55000*b4+w*0.5329522;
+   b5=-0.7616*b5-w*0.0168980;
+   data[i]=(b0+b1+b2+b3+b4+b5+b6+w*0.5362)*0.11;
+   b6=w*0.115926;
   }
   noiseBuffer=buf;
   return buf;
@@ -100,12 +107,12 @@ window.RoamindTactile=(()=>{
    recoil.connect(gr).connect(ac.destination);recoil.start(now+0.022);recoil.stop(now+0.11);
   }catch{}
  }
- // Three short friction envelopes follow the lift, flex and landing of the visible leaf.
+ // Natural, realistic cotton-paper flip & cloth-cover open (warm pink noise + gentle air-brush + soft page settle, no synth sweeps).
  const stocks={
-  heavy:{lift:760,flex:1300,fall:370,grain:.27,tail:.085},
-  classic:{lift:1260,flex:2040,fall:660,grain:.23,tail:.062},
-  crisp:{lift:1880,flex:3120,fall:1050,grain:.18,tail:.044},
-  cover:{lift:450,flex:820,fall:205,grain:.32,tail:.10}
+  heavy:{hp:320,lp:2200,peak:.22,settleLp:720,settleGain:.14,dur:.21},
+  classic:{hp:420,lp:2800,peak:.19,settleLp:920,settleGain:.11,dur:.18},
+  crisp:{hp:580,lp:3600,peak:.16,settleLp:1200,settleGain:.09,dur:.15},
+  cover:{hp:180,lp:1350,peak:.24,settleLp:460,settleGain:.17,dur:.24}
  };
  function pageWeight(page={}){
   const theme=page?.colorTheme,layout=page?.layout;
@@ -118,30 +125,42 @@ window.RoamindTactile=(()=>{
   const nodes=activePaper;activePaper=null;
   for(const src of nodes)try{src.stop()}catch{}
  }
- function paperTurn(direction=1,weight='classic',seconds=.35){
-  haptic(weight==='cover'||weight==='heavy'?8:5);
+ function paperTurn(direction=1,weight='classic',seconds=.26){
+  haptic(weight==='cover'||weight==='heavy'?7:4);
   const ac=audioCtx();if(!ac||document.hidden)return;
   stopPaper();
   const paper=stocks[weight]||stocks.classic;
-  const span=Math.max(.12,Math.min(.49,seconds)),time=ac.currentTime;
-  const tilt=(direction<0?.92:1)*(1+Math.random()*.055);
+  const dur=Math.max(.12,Math.min(.28,Math.min(seconds*.75,paper.dur))),time=ac.currentTime;
+  const varPitch=direction<0?0.95:1.0 + (Math.random()-0.5)*0.05;
   const voices=new Set();activePaper=voices;
-  function rustle(offset,length,hz,end,peak,rate){
-   const src=ac.createBufferSource(),band=ac.createBiquadFilter(),amp=ac.createGain();
-   const at=time+offset,rise=Math.min(.033,length*.2);
-   src.buffer=noise(ac);src.loop=true;src.playbackRate.value=rate;
-   band.type='bandpass';band.Q.value=.72;
-   band.frequency.setValueAtTime(hz*tilt,at);band.frequency.exponentialRampToValueAtTime(end*tilt,at+length);
-   amp.gain.setValueAtTime(.0001,at);amp.gain.exponentialRampToValueAtTime(peak,at+rise);
-   amp.gain.exponentialRampToValueAtTime(.0001,at+length);
-   src.connect(band).connect(amp).connect(ac.destination);voices.add(src);
-   src.onended=()=>{src.disconnect();band.disconnect();amp.disconnect();voices.delete(src);if(!voices.size&&activePaper===voices)activePaper=null};
-   src.start(at,Math.random()*.09);src.stop(at+length+.003);
+  function brush(offset,length,hpHz,lpHz,peak){
+   const src=ac.createBufferSource();
+   const hp=ac.createBiquadFilter(),lp=ac.createBiquadFilter(),amp=ac.createGain();
+   const at=time+offset,attack=Math.min(.028,length*.22);
+   src.buffer=noise(ac);
+   src.playbackRate.value=varPitch;
+   hp.type='highpass';hp.frequency.setValueAtTime(hpHz,at);
+   lp.type='lowpass';lp.frequency.setValueAtTime(lpHz,at);
+   lp.frequency.exponentialRampToValueAtTime(Math.max(260,lpHz*0.58),at+length);
+   amp.gain.setValueAtTime(0.0001,at);
+   amp.gain.linearRampToValueAtTime(peak,at+attack);
+   amp.gain.exponentialRampToValueAtTime(0.0001,at+length);
+   src.connect(hp).connect(lp).connect(amp).connect(ac.destination);
+   voices.add(src);
+   src.onended=()=>{src.disconnect();hp.disconnect();lp.disconnect();amp.disconnect();voices.delete(src);if(!voices.size&&activePaper===voices)activePaper=null};
+   src.start(at,Math.random()*0.35);src.stop(at+length+0.01);
   }
   try{
-   rustle(0,span*.40,paper.flex,paper.lift,paper.grain*.46,1.1);
-   rustle(span*.19,span*.68,paper.lift*.78,paper.flex,paper.grain,.89);
-   rustle(span*.83,paper.tail,paper.fall*1.7,paper.fall,paper.grain*.78,.72);
+   if(weight==='cover'){
+    /* Soft cloth spine flex + gentle initial paper breath when opening a journal. */
+    brush(0,dur*0.65,120,paper.lp,paper.peak*0.85);
+    brush(dur*0.32,dur*0.68,360,2100,paper.peak*0.6);
+   }else{
+    /* Phase 1: Brief, dry paper slide as page lifts & flips. */
+    brush(0,dur*0.72,paper.hp,paper.lp,paper.peak);
+    /* Phase 2: Soft low-mid settle as the corner rests on the opposite sheet. */
+    brush(dur*0.58,0.068,140,paper.settleLp,paper.settleGain);
+   }
   }catch{stopPaper()}
  }
  window.addEventListener('pagehide',stopPaper);
@@ -158,16 +177,17 @@ window.RoamindTactile=(()=>{
    osc.connect(g).connect(ac.destination);osc.start(now);osc.stop(now+0.07);
   }catch{}
  }
- /* Crisp Leica-style mechanical dial tick for date/book rail scrubbing. */
+ /* Subtle, dry tactile tap for UI controls. */
  function dialTick(){
   haptic(5);
   const ac=audioCtx();if(!ac)return;
   const now=ac.currentTime;
   try{
-   const osc=ac.createOscillator(),g=ac.createGain();
-   osc.type='triangle';osc.frequency.setValueAtTime(2400,now);osc.frequency.exponentialRampToValueAtTime(980,now+0.01);
-   g.gain.setValueAtTime(0.0001,now);g.gain.linearRampToValueAtTime(0.08,now+0.002);g.gain.exponentialRampToValueAtTime(0.0001,now+0.013);
-   osc.connect(g).connect(ac.destination);osc.start(now);osc.stop(now+0.016);
+   const src=ac.createBufferSource(),bp=ac.createBiquadFilter(),g=ac.createGain();
+   src.buffer=noise(ac);
+   bp.type='bandpass';bp.frequency.setValueAtTime(1450,now);bp.Q.value=1.8;
+   g.gain.setValueAtTime(0.0001,now);g.gain.linearRampToValueAtTime(0.075,now+0.002);g.gain.exponentialRampToValueAtTime(0.0001,now+0.016);
+   src.connect(bp).connect(g).connect(ac.destination);src.start(now,Math.random()*0.4);src.stop(now+0.02);
   }catch{}
  }
  /* Crisp rubber-stamp / card flip tap. */

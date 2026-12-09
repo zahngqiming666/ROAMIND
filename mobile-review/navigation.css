@@ -12,7 +12,30 @@
 #liteApp #liteDock #liteAdd:focus-visible{outline:none}
 #liteApp #liteDock #liteAdd:focus-visible::before{outline:2px solid #f3dcb1;outline-offset:-4px}
 #liteApp #liteDock button:active{transform:translateY(1px)}
-@media(prefers-reduced-motion:no-preference){.dk-object{transition:filter .16s,translate .16s}#liteDock [aria-current=true] .dk-object{translate:0 -1px}#liteDock button:active .dk-object{translate:0 1px}}
+.dk-object,.dk-object i{display:block;pointer-events:none}
+.dk-object{position:relative;width:34px;height:30px;filter:drop-shadow(0 1.8px 1.6px #0a171470)}
+.dk-object i,.dk-object i:after,.dk-object i:before{position:absolute;box-sizing:border-box}
+.dk-memory{transform:rotate(-8deg)}
+.dk-pages{left:6px;top:5px;width:23px;height:22px;border-radius:3px 3px 4px 3px;background:linear-gradient(155deg,#f6e9c2 16%,#dacb9f 69%,#b1a076 100%);box-shadow:0 1px #283f34}
+.dk-pages:after{content:"";left:2px;right:3px;bottom:2px;height:1px;background:#8e856a94}
+.dk-cover{left:4px;top:2px;width:23px;height:22px;border-radius:4px 3px 3px 4px;background:linear-gradient(140deg,#a8c8a6,#77a389 61%,#628b77);border-left:3px solid #4f7967;box-shadow:inset 0 1px #d9e8c3,inset -1px -1px #5f836d}
+.dk-cover:after{content:"";left:4px;top:6px;width:10px;height:5px;background:linear-gradient(130deg,#fbf1d5,#e0d6b2);border-radius:1px;box-shadow:0 1px #668d75}
+.dk-ribbon{width:4px;height:7px;right:10px;bottom:1px;background:#d68358;clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)}
+.dk-ground{left:5px;bottom:1px;width:25px;height:7px;border-radius:50%;background:linear-gradient(170deg,#a8b9a3,#6f9084);box-shadow:0 1px #446054}
+.dk-pin{left:7px;top:1px;width:21px;height:21px;transform:rotate(-45deg);background:linear-gradient(150deg,#f5b28e,#df8c6f 55%,#b86a53);border-radius:50% 50% 50% 3px;box-shadow:inset -1px -1px #a6624c,inset 1px 1px #f8c6a8}
+.dk-inset{width:9px;height:9px;left:13px;top:7px;border-radius:50%;background:#354d43;box-shadow:inset 0 1.4px #735041,0 1px #ffc7a3}
+.dk-tour{transform:rotate(6deg)}
+.dk-handle{top:2px;left:13px;width:11px;height:8px;border:2.5px solid #dcc290;border-bottom:0;border-radius:4px 4px 0 0;box-shadow:inset 0 1px #6a6c59}
+.dk-case{left:3px;top:8px;width:27px;height:18px;border-radius:4px;background:linear-gradient(145deg,#b9cfd8,#82a0ac 60%,#60808e);box-shadow:inset 0 1px #deeeeb,2px 1.5px #4e6a78}
+.dk-case:before{content:"";top:1px;bottom:1px;left:5px;width:2px;border-radius:1px;background:#d8e6e4a8;box-shadow:13px 0 #d4e1dea8}
+.dk-tag{top:8px;right:2px;width:7px;height:10px;border-radius:2px;transform:rotate(-21deg);background:linear-gradient(139deg,#f6d9a4,#dfa973);box-shadow:.5px 1px #87775d}
+.dk-tag:after{content:"";width:2px;height:2px;top:1px;left:2px;border-radius:50%;background:#766951}
+@keyframes dkBounce{0%{translate:0 0;scale:.88}38%{translate:0 -5px;scale:1.02}72%{translate:0 1px;scale:.89}100%{translate:0 -2px;scale:.94}}
+@media(prefers-reduced-motion:no-preference){
+ .dk-object{transition:filter .18s,translate .24s cubic-bezier(.34,1.56,.64,1),scale .24s cubic-bezier(.34,1.56,.64,1)}
+ #liteDock [aria-current=true] .dk-object{translate:0 -2px;scale:.94;filter:drop-shadow(0 3px 3px #09171285) brightness(1.06);animation:dkBounce .38s cubic-bezier(.34,1.56,.64,1)}
+ #liteDock button:active .dk-object{translate:0 2px;scale:.80;animation:none}
+}
 @media(orientation:landscape) and (max-height:520px){
  #liteApp #liteDock{min-height:49px;padding-block:1px 2px;gap:8px}
  #liteApp #liteDock .lt-tray{height:48px;--dock-inset:2px}
@@ -28,32 +51,32 @@
 #liteApp #liteDock .dk-object{flex:0 0 27px;height:27px;scale:.88;transform-origin:center}
 #liteApp #liteDock #liteAdd {
   position:relative; isolation:isolate; display:grid; place-items:center;
-  width:52px; height:52px; min-width:52px; min-height:52px; flex:0 0 52px;
+  width:58px; height:58px; min-width:58px; min-height:58px; flex:0 0 58px;
   margin:0; padding:0; border:0; border-radius:50%; background:transparent;
   box-shadow:none; transform:none; touch-action:manipulation; -webkit-tap-highlight-color:transparent;
 }
 #liteApp #liteDock #liteAdd::before {
-  content:""; position:absolute; inset:3px; box-sizing:border-box; border-radius:50%;
-  background:radial-gradient(ellipse at 30% 12%, #4c7164, #32584b 54%, #203e35 100%);
-  border:1px solid #29483c; border-top-color:#789388; border-left-color:#54776a;
-  box-shadow:inset 0 1px 1px #e1ecce24, 0 1px 2px #0b211d42;
+  content:""; position:absolute; inset:2px; box-sizing:border-box; border-radius:50%;
+  background:radial-gradient(ellipse at 32% 20%, #fde6c8 0%, #f4c694 42%, #da9d66 84%, #b57746 100%);
+  border:1.5px solid rgba(255,241,216,.68); border-bottom-color:rgba(128,74,38,.75);
+  box-shadow:inset 0 2px 2px rgba(255,252,240,.78), inset 0 -3px 4px rgba(124,68,32,.42), 0 6px 16px rgba(4,12,8,.56);
 }
 #liteApp #liteDock #liteAdd span {
-  position:relative; z-index:1; display:block; width:19px; height:19px;
-  filter:drop-shadow(0 1px .4px #162e2799);
+  position:relative; z-index:1; display:block; width:21px; height:21px;
+  filter:drop-shadow(0 1px 0 rgba(255,243,218,.55));
 }
 #liteApp #liteDock #liteAdd span::before, #liteApp #liteDock #liteAdd span::after {
-  content:""; position:absolute; border-radius:999px; background:#f6edd9; box-shadow:none;
+  content:""; position:absolute; border-radius:999px; background:#1c352a; box-shadow:none;
 }
-#liteApp #liteDock #liteAdd span::before { inset:8.25px 0; }
-#liteApp #liteDock #liteAdd span::after { inset:0 8.25px; }
+#liteApp #liteDock #liteAdd span::before { inset:9px 0; }
+#liteApp #liteDock #liteAdd span::after { inset:0 9px; }
 #liteApp #liteDock #liteAdd:active::before {
-  transform:translateY(1px); filter:brightness(.9);
-  box-shadow:inset 0 1px 2px #152e2780;
+  transform:scale(.91) translateY(1.5px); filter:brightness(.94);
+  box-shadow:inset 0 2px 4px rgba(96,52,22,.55), 0 2px 6px rgba(4,12,8,.42);
 }
-#liteApp #liteDock #liteAdd:active span { transform:translateY(1px); }
+#liteApp #liteDock #liteAdd:active span { transform:scale(.91) translateY(1.5px); }
 @media(prefers-reduced-motion:no-preference) {
-  #liteApp #liteDock #liteAdd::before, #liteApp #liteDock #liteAdd span { transition:transform 100ms ease-out; }
+  #liteApp #liteDock #liteAdd::before, #liteApp #liteDock #liteAdd span { transition:transform 180ms cubic-bezier(.34,1.56,.64,1), filter 120ms ease; }
 }
 @media (orientation:landscape) and (max-height:520px){#liteApp #liteDock #liteAdd::before{inset:4px}}
 @media (orientation:landscape) and (max-height:520px){#liteApp #liteDock .lt-tray{height:56px;--dock-inset:3px}#liteApp #liteDock .lt-tray button{padding:2px 5px;gap:3px;min-height:48px}#liteApp .rm-feed .rm-key{min-height:48px}}

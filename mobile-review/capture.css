@@ -41,10 +41,11 @@
 .cs-reader{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
 .cs-compose .cs-writing{display:block;position:relative;min-height:0;margin:clamp(22px,5dvh,44px) 0 12px}
 #ltDialog[data-kind="capture"] textarea{
-  display:block;border:0;box-shadow:none;outline:0;border-radius:0;background:transparent;resize:none;width:100%;padding:0 2px 0 10px;
-  min-height:108px;height:clamp(108px,20dvh,180px);font:400 18px/36px var(--serif);letter-spacing:.02em;color:var(--cs-ink);caret-color:#e2c799;
+  box-sizing:border-box;display:block;border:0;box-shadow:none;outline:0;border-radius:0;background:transparent;resize:none;width:100%;padding:0;
+  min-height:112px;height:clamp(112px,18dvh,164px);font:400 16px/1.65 var(--sans,system-ui,sans-serif);letter-spacing:.01em;color:var(--cs-ink);caret-color:#f2c59f;
 }
-#ltDialog[data-kind="capture"] textarea::placeholder{font-size:18px;line-height:36px;color:var(--cs-ink);opacity:.56}
+#ltDialog[data-kind="capture"] textarea::placeholder{font-size:16px;line-height:1.65;color:var(--cs-ink);opacity:.48}
+#ltDialog[data-kind="capture"] textarea:focus,#ltDialog[data-kind="capture"] textarea:focus-visible{outline:none!important;box-shadow:none!important}
 .cs-entry-caret{display:none;position:absolute;left:1px;top:7px;width:1.5px;height:22px;border-radius:1px;background:var(--cs-focus,#e1c093);pointer-events:none}
 #ltDialog[data-kind="capture"] textarea:placeholder-shown:not(:focus)+.cs-entry-caret{display:block;animation:cs-entry-blink 1200ms steps(1,end) infinite}
 @keyframes cs-entry-blink{0%,48%,100%{opacity:.9}49%,85%{opacity:0}}
@@ -172,9 +173,9 @@
 .cs-compose .cs-actions button:disabled{background:#23362c;color:#8a9b8e;border:1px solid #35493e;box-shadow:none;opacity:.82}
 @media(max-width:345px){.cs-media-tools{gap:8px}.cs-media-tools .cs-instrument{min-height:82px}}
 @media(max-height:600px){.cs-media-tools .cs-instrument{min-height:74px;padding-block:5px;gap:0}#ltDialog[data-kind=capture] textarea{height:66px;min-height:66px}.cs-compose .cs-writing{margin-top:12px}}
-.cs-compose .cs-writing{padding:0;border-bottom:1px solid #6c7c5e82}
-#ltDialog[data-kind=capture] .cs-writing textarea{background:repeating-linear-gradient(to bottom,transparent 0 35px,rgba(168,184,148,.16) 35px 36px);background-attachment:local;scroll-margin:8px 0;color-scheme:dark}
-#ltDialog[data-kind=capture] .cs-writing:focus-within{border-bottom-color:var(--cs-focus)}
+#ltDialog[data-kind=capture] .cs-writing{margin:0;padding:12px 14px;border-radius:14px;border:1.5px solid rgba(201,166,115,.24);background:rgba(14,29,23,.76);transition:border-color 160ms ease,box-shadow 160ms ease,background-color 160ms ease}
+#ltDialog[data-kind=capture] .cs-writing textarea{background:transparent!important;background-image:none!important;scroll-margin:10px 0;color-scheme:dark}
+#ltDialog[data-kind=capture] .cs-writing:focus-within{border-color:rgba(242,197,159,.72);background:rgba(12,26,20,.92);box-shadow:0 0 0 2px rgba(242,197,159,.14)}
 #ltDialog[data-kind=capture] .cs-trip option{background:#273d30;color:#e3ead9}
 .cs-record:after{background:#e38c71}
 .cs-compose .cs-attachment p{padding:5px 12px;color:var(--cs-sub)}

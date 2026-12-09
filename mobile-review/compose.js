@@ -284,7 +284,74 @@ window.PhoneCapture = (() => {
           if(!persist(true)){d.attachments.splice(i,0,a);fail('未能移除，请检查本机空间。');return}
           removeAttachment(c,a);renderProof();refreshActions();
         };
-        row.append(text,remove);block.append(row);proof.append(block);
+        row.append(text,remove);block.append(row);
+        if(a.kind==='audio'&&!a.parts&&!a.keepAudio){
+          const vBox=document.createElement('div');vBox.className='cs-voice-convert';
+          const draftText=String(a.transcript||'').trim();
+          vBox.innerHTML='<div class="cs-vc-head"><b>选择保存方式</b><small>可保留录音，或转为文字片刻存储</small></div>'+
+            (draftText?'<p class="cs-vc-preview">'+esc(draftText)+'</p>':'')+
+            '<div class="cs-vc-actions"><button type="button" class="cs-vc-keep" data-vc-keep>保留为录音</button><button type="button" class="cs-vc-text" data-vc-text>语音转文字（存为文字）</button></div>'+
+            '<div class="cs-vc-editor" hidden><textarea rows="2" placeholder="点击下方听写，或直接核对/补充转写文字…" data-vc-input>'+esc(draftText)+'</textarea><div class="cs-vc-editor-bar"><button type="button" data-vc-dictate>语音听写</button><button type="button" class="cs-vc-apply" data-vc-apply>确认存为文字片刻</button></div><small class="cs-vc-note" role="status"></small></div>';
+          const applyAsText=converted=>{
+            const cleanText=String(converted||'').trim();
+            if(!cleanText){const note=vBox.querySelector('[role=status]');if(note)note.textContent='请先听写或输入要保存的文字内容。';return}
+            d.body=d.body.trim()?(d.body.trim()+'\n'+cleanText):cleanText;
+            const bodyEl=form.elements.body;
+            if(bodyEl){bodyEl.value=d.body;d.cursor=d.body.length;}
+            d.attachments.splice(i,1);
+            removeAttachment(c,a);
+            persist(true);renderProof();refreshActions();
+            status('已转为文字片刻 · 保存后以文字类型存储');
+            c.toast?.('已转为文字片刻，可继续编辑并保存');
+            bodyEl?.focus();
+          };
+          vBox.querySelector('[data-vc-keep]').onclick=()=>{
+            a.keepAudio=true;persist(true);renderProof();status('已选择保留为录音片刻');
+          };
+          vBox.querySelector('[data-vc-text]').onclick=()=>{
+            if(draftText){applyAsText(draftText);return}
+            const ed=vBox.querySelector('.cs-vc-editor');
+            if(ed){ed.hidden=false;ed.querySelector('[data-vc-input]')?.focus();}
+          };
+          const dictBtn=vBox.querySelector('[data-vc-dictate]');
+          let dictRec=null;
+          dictBtn.onclick=async()=>{
+            const inp=vBox.querySelector('[data-vc-input]'),note=vBox.querySelector('[role=status]');
+            if(dictRec){try{dictRec.stop()}catch{}dictRec=null;dictBtn.textContent='语音听写';return}
+            const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+            if(SR){
+              try{
+                const sr=new SR();sr.lang='zh-CN';sr.continuous=false;sr.interimResults=true;dictRec=sr;
+                dictBtn.textContent='停止听写';note.textContent='正在聆听，请直接说话…';
+                sr.onresult=ev=>{
+                  const txt=Array.from(ev.results).map(res=>res[0]?.transcript||'').join('');
+                  if(txt)inp.value=txt;
+                };
+                sr.onerror=()=>{note.textContent='未识别到语音，可重试或直接输入文字。';dictRec=null;dictBtn.textContent='语音听写'};
+                sr.onend=()=>{dictRec=null;dictBtn.textContent='语音听写';if(inp.value.trim())note.textContent='识别完成，核对后点「确认存为文字片刻」。'};
+                sr.start();return;
+              }catch{}
+            }
+            if(typeof Client!=='undefined'&&Client.speech){
+              try{
+                dictBtn.disabled=true;note.textContent='正在调用系统语音识别…';
+                const res=await Client.speech('start',{lang:'zh-CN'});
+                if(res?.text)inp.value=(inp.value.trim()?inp.value.trim()+' ':'')+res.text;
+                note.textContent=res?.text?'识别完成，可核对后保存为文字片刻。':'未收到语音结果，可直接编辑文字。';
+              }catch{note.textContent='当前设备不支持离线转写，请直接输入或粘贴文字。'}
+              finally{dictBtn.disabled=false}
+              return;
+            }
+            note.textContent='当前浏览器未开放实时语音识别，可直接在此核对输入文字。';
+            inp?.focus();
+          };
+          vBox.querySelector('[data-vc-apply]').onclick=()=>{
+            if(dictRec){try{dictRec.stop()}catch{}dictRec=null}
+            applyAsText(vBox.querySelector('[data-vc-input]')?.value);
+          };
+          block.append(vBox);
+        }
+        proof.append(block);
       });
       mark();
     }
@@ -383,8 +450,17 @@ window.PhoneCapture = (() => {
         if(token!==permission||!form.isConnected){stream.getTracks().forEach(t=>t.stop());return}
         const engine=new MediaRecorder(stream);
         const number=d.attachments.filter(a=>a.kind==='audio').length+1;
-        const key='pc-media-'+uid(),asset={kind:'audio',file:key,name:(number===1?'现场录音':'续录 '+number)+' · '+time(new Date()),poster:'',mime:engine.mimeType,parts:0};
-        const r=record={engine,stream,key,asset,chunks:[],writes:Promise.resolve(),error:false,saved:0,since:Date.now(),offset:0,ending:null};
+        const key='pc-media-'+uid(),asset={kind:'audio',file:key,name:(number===1?'现场录音':'续录 '+number)+' · '+time(new Date()),poster:'',mime:engine.mimeType,parts:0,transcript:''};
+        const r=record={engine,stream,key,asset,chunks:[],writes:Promise.resolve(),error:false,saved:0,since:Date.now(),offset:0,ending:null,transcript:'',sr:null};
+        const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+        if(SR){
+          try{
+            const sr=new SR();sr.lang='zh-CN';sr.continuous=true;sr.interimResults=true;
+            sr.onresult=ev=>{r.transcript=Array.from(ev.results).map(res=>res[0]?.transcript||'').join('').trim();r.asset.transcript=r.transcript};
+            sr.onerror=()=>{};
+            sr.start();r.sr=sr;
+          }catch{}
+        }
         r.stopped=new Promise(resolve=>{engine.onstop=resolve});
         engine.ondataavailable=e=>{if(e.data.size){r.asset.mime=engine.mimeType||e.data.type;r.chunks.push(e.data);snapshot(r)}};
         engine.onerror=()=>{fail('麦克风录音中断，正在保留已录下的片段。');if(record===r)finishRecording()};
@@ -398,6 +474,8 @@ window.PhoneCapture = (() => {
       const r=record;if(!r)return true;
       if(r.ending)return r.ending;
       r.ending=(async()=>{
+        if(r.sr){try{r.sr.stop()}catch{}r.sr=null}
+        if(r.transcript)r.asset.transcript=r.transcript.trim();
         if(r.engine.state!=='inactive'){try{r.engine.stop()}catch{}}
         await r.stopped;r.stream.getTracks().forEach(t=>t.stop());clearInterval(timer);
         await snapshot(r);

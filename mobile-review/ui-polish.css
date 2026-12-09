@@ -215,33 +215,138 @@
 #ltDialog .cs-compose .cs-media-tools {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 2px 0;
+}
+#ltDialog .cs-compose .cs-media-tools .cs-instrument {
+  --md-face-radius: 16px;
+  --md-face-inset: 0px;
+  --md-padding: 6px;
+  --md-face: linear-gradient(158deg, #223b31, #172b23);
+  --md-edge: rgba(201, 166, 115, .32);
+  min-height: 78px;
+  padding: 10px 6px 8px;
+  border-radius: 16px;
+  border: 1px solid rgba(201, 166, 115, .3);
+  background: linear-gradient(158deg, #223b31, #172b23);
+  box-shadow: inset 0 1px 0 rgba(255, 246, 224, .08), 0 4px 10px -6px rgba(2, 9, 6, .65);
+  gap: 5px;
+}
+#ltDialog .cs-compose .cs-media-tools .cs-glyph {
+  width: 54px;
+  height: 40px;
+  transform: scale(1.1);
+  transform-origin: center;
+}
+#ltDialog .jr-hud-pill,
+#ltDialog .jr-hud-zoom button {
+  --md-sys-minimum-touch-target: 28px;
+  --md-face-inset: 0px;
+  --md-padding: 6px;
+}
+#ltDialog .jr-worksettings .jr-layout-choices button {
+  --md-face-radius: 12px;
+  --md-face-inset: 0px;
+  --md-padding: 6px;
+  min-height: 0;
+  padding: 9px 4px 8px;
+}
+#ltDialog .cs-compose .cs-media-tools .cs-instrument-label {
+  font: 600 13px/1.25 var(--sans, system-ui, sans-serif);
+  color: #f2e7d2;
+  letter-spacing: .03em;
+}
+/* Post-recording Voice-to-Text conversion prompt inside compose sheet */
+.cs-voice-convert {
+  display: grid;
   gap: 8px;
+  padding: 10px 12px 11px;
+  border-top: 1px dashed rgba(201, 166, 115, .28);
+  background: rgba(16, 33, 27, .78);
+}
+.cs-vc-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cs-vc-head b {
+  font: 600 12.5px/1.3 var(--sans, system-ui, sans-serif);
+  color: #f5dfb8;
+}
+.cs-vc-head small {
+  font: 11px/1.3 var(--sans, system-ui, sans-serif);
+  color: var(--rc-muted, #c3cfc4);
+}
+.cs-vc-preview {
   margin: 0;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: rgba(246, 239, 226, .06);
+  color: #f6efe2;
+  font: 13px/1.55 var(--sans, system-ui, sans-serif);
 }
-#ltDialog .cs-compose .cs-media-tools button {
-  min-height: 68px;
-  padding: 8px 6px;
-  border-radius: 14px;
-  border: 1px solid rgba(201, 166, 115, .26);
-  background: linear-gradient(155deg, #21392f, #172b23);
-  gap: 4px;
+.cs-vc-actions {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
 }
-#ltDialog .cs-compose .cs-writing {
-  display: block;
-  margin: 0;
-  padding: 12px 14px;
-  border-radius: 14px;
-  border: 1px solid rgba(201, 166, 115, .24);
-  background: rgba(15, 31, 25, .72);
+#ltDialog .cs-vc-keep {
+  min-height: 40px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 166, 115, .3);
+  background: rgba(34, 58, 48, .75);
+  color: #e6dcc6;
+  font: 600 12.5px/1.2 var(--sans, system-ui, sans-serif);
 }
-#ltDialog .cs-compose .cs-writing textarea {
-  min-height: 112px;
-  padding: 0;
-  background: transparent !important;
-  background-image: none !important;
-  border: 0 !important;
-  font: 15.5px/1.65 var(--sans, system-ui, sans-serif);
-  color: var(--rc-ink, #f6efe2);
+#ltDialog .cs-vc-text,
+#ltDialog .cs-vc-apply {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--rc-action, #f2c59f);
+  color: var(--rc-action-ink, #1a3126);
+  font: 700 12.5px/1.2 var(--sans, system-ui, sans-serif);
+}
+.cs-vc-editor {
+  display: grid;
+  gap: 8px;
+  padding-top: 4px;
+}
+#ltDialog .cs-vc-editor textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 64px !important;
+  height: auto !important;
+  padding: 8px 10px !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(201, 166, 115, .32) !important;
+  background: rgba(12, 25, 20, .88) !important;
+  font: 14px/1.5 var(--sans, system-ui, sans-serif) !important;
+}
+.cs-vc-editor-bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+}
+#ltDialog .cs-vc-editor-bar [data-vc-dictate] {
+  min-height: 40px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 197, 159, .4);
+  background: rgba(242, 197, 159, .12);
+  color: #f2c59f;
+  font: 600 12.5px/1.2 var(--sans, system-ui, sans-serif);
+}
+.cs-vc-note:empty {
+  display: none;
+}
+.cs-vc-note {
+  font: 11.5px/1.4 var(--sans, system-ui, sans-serif);
+  color: #e7c99d;
 }
 #ltDialog .cs-compose .cs-meta-stack {
   display: grid;

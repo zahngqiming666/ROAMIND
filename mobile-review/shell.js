@@ -48,7 +48,12 @@ function markScreen(id,name,layer=panel.open?'panel':'base'){
 function bars(){
  lt('homePlace').hidden=area==='memory'?tab!=='latest':tab!=='browse';paintHomePlace();
  if(!lt('liteDock').children.length){
-  lt('liteDock').innerHTML='<div class="lt-tray">'+Object.entries(routes).map(([key,[label]])=>'<button type="button" data-area="'+key+'">'+RoamindUI.sign(key)+'<span>'+label+'</span></button>').join('')+'</div><button type="button" id="liteAdd" aria-label="记录片刻" title="记录片刻"><span aria-hidden="true"></span></button>';
+  const dockShapes={
+   memory:'<i class="dk-pages"></i><i class="dk-cover"></i><i class="dk-ribbon"></i>',
+   service:'<i class="dk-ground"></i><i class="dk-pin"></i><i class="dk-inset"></i>',
+   tour:'<i class="dk-handle"></i><i class="dk-case"></i><i class="dk-tag"></i>'
+  };
+  lt('liteDock').innerHTML='<div class="lt-tray">'+Object.entries(routes).map(([key,[label]])=>'<button type="button" data-area="'+key+'"><i class="dk-object dk-'+key+'" aria-hidden="true">'+dockShapes[key]+'</i><span>'+label+'</span></button>').join('')+'</div><button type="button" id="liteAdd" aria-label="记录片刻" title="记录片刻"><span aria-hidden="true"></span></button>';
  }
  const tray=lt('liteDock').querySelector('.lt-tray');
  tray.style.setProperty('--dock-x',Object.keys(routes).indexOf(area)*100+'%');
