@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtempSync,readdirSync,unlinkSync,rmdirSync} from 'node:fs';
-import {fileURLToPath} from 'node:url';
 import path from 'node:path';
+import {tmpdir} from 'node:os';
 import {SQLiteD1} from '../server/sqlite.js';
 import {handleApi} from '../server/api.js';
 import {Context,uid} from '../server/core.js';
@@ -98,7 +98,7 @@ test('unauthenticated and disabled accounts cannot consume or apply a queued ope
 });
 
 test('a restart preserves operation receipts, stable mappings and tombstones without another schema',async()=>{
- const directory=mkdtempSync(path.join(fileURLToPath(new URL('../work/',import.meta.url)),'batch4-sync-')),filename=path.join(directory,'test.sqlite');let f=fixture(filename);
+ const directory=mkdtempSync(path.join(tmpdir(),'roamind-batch4-sync-')),filename=path.join(directory,'test.sqlite');let f=fixture(filename);
  try{const operation=op('journey.create',{client_id:'restart-local'}),j=(await f.sync(operation)).item;f.close();f=fixture(filename);assert.equal((await f.sync(operation)).item.id,j.id);assert.equal(f.db.raw.prepare('SELECT count(*) n FROM _youxin_migrations').get().n,readdirSync(new URL('../drizzle/',import.meta.url)).filter(name=>name.endsWith('.sql')).length);
   const remove=op('journey.delete',{version:j.version},{entity_id:j.id});await f.sync(remove);f.close();f=fixture(filename);await f.sync(operation,'traveler',404);assert.equal((await f.sync(remove)).deleted,true);assert.equal(f.db.raw.prepare('SELECT count(*) n FROM journeys').get().n,1);
  }finally{f.close();for(const name of readdirSync(directory))unlinkSync(path.join(directory,name));rmdirSync(directory);}

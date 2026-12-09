@@ -251,3 +251,19 @@
 .ct-pair-btns button{min-height:44px;padding:4px 9px;border-radius:999px;border:1px solid rgba(132,108,72,.4);background:#f3ead7;color:#2c4034;font:600 11.5px/1.1 var(--serif);cursor:pointer}
 .ct-pair-btns button.is-gold{border-color:#264135;background:#21392f;color:#f7e2bc}
 .ct-quote-save-png{width:100%;min-height:44px;border-radius:10px;border:1px solid rgba(33,57,47,.34);background:#fff9eb;color:#20352b;font:600 13.5px/1.3 var(--serif);cursor:pointer;box-shadow:0 2px 6px rgba(24,38,31,.08)}
+
+/* Put the evidence-backed sample before the booking panel. */
+.ct-scout-first{margin:0;border-radius:0;border-width:0 0 1px;padding:14px 18px;background:linear-gradient(130deg,#f7f0df,#e9dfc9)}
+.ct-scout-title{margin:4px 0 0;font:600 14px/1.4 var(--serif);color:#304237}
+.ct-scout-facts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0 12px;color:#304237}
+.ct-scout-facts div{min-width:0}.ct-scout-facts dt{font-size:10px;color:#77684f}.ct-scout-facts dd{margin:3px 0 0;font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+.ct-scout-missing{font-size:12px;color:#77684f;line-height:1.5}.ct-scout-first .ct-clone{width:100%;min-height:44px;margin-top:10px}
+.ct-clone-plan{display:grid;gap:12px}.ct-clone-plan h3,.ct-clone-plan h4,.ct-clone-plan p{margin:0}.ct-clone-plan>p{font-size:13px;line-height:1.5}
+.ct-clone-plan>label{display:grid;gap:6px}.ct-clone-plan input[type=date]{width:100%;box-sizing:border-box;min-height:44px}
+.ct-clone-summary{font-weight:650;color:var(--rm-jade)}
+.ct-clone-services{display:grid;gap:8px}.ct-clone-services label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:center;min-height:52px;padding:10px;border:1px solid var(--rm-line);border-radius:12px}
+.ct-clone-services input{width:20px;height:20px;margin:0;accent-color:var(--rm-jade)}.ct-clone-services b,.ct-clone-services small{display:block;overflow-wrap:anywhere}.ct-clone-services small{margin-top:4px;font-size:12px;line-height:1.5;color:var(--rm-muted)}
+
+.ct-route-actions [data-route-action="promo-card"]{position:relative;white-space:nowrap}
+.ct-route-actions [data-route-action="promo-card"] span{white-space:nowrap}
+.ct-route-actions [data-route-action="promo-card"][aria-pressed="true"] span::after{content:"\2713";position:absolute;right:4px;top:4px;color:var(--rc-action,#f2c59f);font-size:9px}

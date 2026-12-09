@@ -18,7 +18,7 @@ var RoamindRecorder=(()=>{
   const id=String(moment?.id||''),bookId=String(options.bookId||moment?.bookId||''),setting={...resolve({momentId:id,bookId}),...(options.style&&Object.hasOwn(styles,options.style)?{style:options.style}:{}),...(options.width&&Object.hasOwn(widths,options.width)?{width:options.width}:{})};
   const token='rec-'+(++serial),title=moment?.title||'录音',duration=moment?.duration||'';
   if(!options.preview)records.set(token,{moment:{...moment},bookId,options});
-  return '<div class="rec-wrap"><div class="rec-device" data-no-page-turn="true" data-recorder-key="'+token+'" data-recorder-style="'+setting.style+'" data-recorder-width="'+setting.width+'"'+(options.preview?' data-preview="true"':'')+'>'+
+  return '<div class="rec-wrap"><div class="rec-device" data-no-page-turn="true" data-recorder-key="'+token+'" data-recorder-style="'+setting.style+'" data-recorder-width="'+setting.width+'"'+(options.inline?' data-recorder-inline="true"':'')+(options.preview?' data-preview="true"':'')+'>'+
    RoamindRecorderFace.markup({title,duration,preview:options.preview})+'</div>'+
    (options.showMemo!==false&&moment?.body?'<p class="rec-memo">'+esc(moment.body)+'</p>':'')+'</div>';
  }

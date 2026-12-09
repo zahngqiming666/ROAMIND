@@ -14,23 +14,23 @@ public final class SpeechInputSessionTest {
     private static void ok(Map<String,Object> result){check(Boolean.TRUE.equals(result.get("ok")),"Expected success: "+result);}
     private static void error(Map<String,Object> result,String code){check(Boolean.FALSE.equals(result.get("ok"))&&code.equals(result.get("code")),"Expected "+code+": "+result);}
     private static final class Task {final long due;final Runnable work;boolean active=true;Task(long due,Runnable work){this.due=due;this.work=work;}}
-    private static final class Engine implements SpeechInputSession.Engine {
-        SpeechInputSession.Listener listener;int starts,stops,cancels,destroys;String language;RuntimeException startFailure,stopFailure;boolean errorWhileCancel;
-        public void start(String language,SpeechInputSession.Listener listener){this.listener=listener;this.language=language;starts++;if(startFailure!=null)throw startFailure;}
+    private static final class Engine implements VoiceInputProvider.Engine {
+        VoiceInputProvider.Listener listener;int starts,stops,cancels,destroys;String language;RuntimeException startFailure,stopFailure;boolean errorWhileCancel;
+        public void start(String language,VoiceInputProvider.Listener listener){this.listener=listener;this.language=language;starts++;if(startFailure!=null)throw startFailure;}
         public void stop(){stops++;if(stopFailure!=null)throw stopFailure;}
         public void cancel(){cancels++;if(errorWhileCancel&&listener!=null)listener.error("client","synthetic cancellation callback");}
         public void destroy(){destroys++;}
     }
     private static final class Platform implements SpeechInputSession.Platform {
         final List<Engine> engines=new ArrayList<>();final List<Map<String,Object>> events=new ArrayList<>();final List<Task> tasks=new ArrayList<>();
-        int page=1,permissionCalls;long now;boolean foreground=true,available=true,onDevice=true,permissionPending;String permission="granted";
-        Consumer<Boolean> permissionReply;RuntimeException factoryFailure,nextStartFailure;
+        int page=1,api=36,permissionCalls,engineRequests;long now;boolean foreground=true,systemAvailable=true,onDevice=true,checkFailed,permissionPending;String permission="granted";
+        Consumer<Boolean> permissionReply;RuntimeException factoryFailure,nextStartFailure;VoiceInputProvider.Unavailable factoryUnavailable;
         public boolean current(int generation){return page==generation;}
         public boolean foreground(){return foreground;}
-        public SpeechInputSession.Availability availability(){return new SpeechInputSession.Availability(available,onDevice,permission,permissionPending);}
+        public SpeechInputSession.Availability availability(){return new SpeechInputSession.Availability(VoiceInputProvider.Capability.android(api,systemAvailable,onDevice,checkFailed),permission,permissionPending);}
         public void permission(Consumer<Boolean> result){permissionCalls++;permissionPending=true;permissionReply=result;}
         void grant(boolean allowed){Consumer<Boolean> callback=permissionReply;permissionReply=null;permissionPending=false;permission=allowed?"granted":"denied";if(callback!=null)callback.accept(allowed);}
-        public SpeechInputSession.Engine engine(boolean local){if(factoryFailure!=null)throw factoryFailure;Engine engine=new Engine();engine.startFailure=nextStartFailure;nextStartFailure=null;engines.add(engine);return engine;}
+        public VoiceInputProvider.Engine engine()throws Exception{engineRequests++;if(factoryUnavailable!=null)throw factoryUnavailable;if(factoryFailure!=null)throw factoryFailure;Engine engine=new Engine();engine.startFailure=nextStartFailure;nextStartFailure=null;engines.add(engine);return engine;}
         public SpeechInputSession.Ticket after(long delay,Runnable work){Task task=new Task(now+delay,work);tasks.add(task);return ()->task.active=false;}
         public void emit(int generation,Map<String,Object> event){if(current(generation))events.add(new LinkedHashMap<>(event));}
         void advance(long millis){long end=now+millis;for(int guard=0;guard<1000;guard++){Task next=null;for(Task task:tasks)if(task.active&&task.due<=end&&(next==null||task.due<next.due))next=task;if(next==null){now=end;return;}now=next.due;next.active=false;next.work.run();}throw new AssertionError("Timer loop");}
@@ -42,10 +42,43 @@ public final class SpeechInputSessionTest {
     private static final String A="speech_session_A",B="speech_session_B",P="permission_session";
     public static void main(String[] args)throws Exception{
         run("status checks availability without requesting permission or starting an engine",()->{
-            Platform p=new Platform();p.permission="prompt";SpeechInputSession s=new SpeechInputSession(p);Map<String,Object> status=s.status();ok(status);check(status.get("permission").equals("prompt")&&p.permissionCalls==0&&p.engines.isEmpty(),"Status requested recording");p.available=false;check(Boolean.FALSE.equals(s.status().get("available")),"Unavailable service hidden");
+            Platform p=new Platform();p.permission="prompt";SpeechInputSession s=new SpeechInputSession(p);Map<String,Object> status=s.status();ok(status);check(status.get("permission").equals("prompt")&&p.permissionCalls==0&&p.engines.isEmpty(),"Status requested recording");p.onDevice=false;check(Boolean.FALSE.equals(s.status().get("available")),"Unavailable service hidden");
+        });
+        run("API 29 and 30 never create a recognizer even when a generic system service exists",()->{
+            for(int api:new int[]{29,30}){
+                Platform p=new Platform();p.api=api;p.permission="prompt";SpeechInputSession s=new SpeechInputSession(p);Map<String,Object> status=s.status();ok(status);
+                check(Boolean.FALSE.equals(status.get("available"))&&Boolean.FALSE.equals(status.get("onDevice"))&&Boolean.TRUE.equals(status.get("systemRecognitionAvailable")),"Legacy API advertised a local engine");
+                check("on_device_unsupported".equals(status.get("code"))&&"text".equals(status.get("fallback")),"Legacy API did not explain text fallback");
+                List<Map<String,Object>> replies=new ArrayList<>();s.prepare(1,P,replies::add);error(replies.get(0),"on_device_unsupported");error(s.start(1,A,"zh-CN"),"on_device_unsupported");
+                check(p.permissionCalls==0&&p.engineRequests==0&&p.timers()==0&&!s.active(),"Legacy API requested permission or opened a recognizer");
+            }
+        });
+        run("generic service availability cannot substitute for missing on-device capability",()->{
+            for(boolean system:new boolean[]{false,true}){
+                Platform p=new Platform();p.api=31;p.systemAvailable=system;p.onDevice=false;p.permission="prompt";SpeechInputSession s=new SpeechInputSession(p);
+                Map<String,Object> status=s.status();check(Boolean.FALSE.equals(status.get("available"))&&Boolean.valueOf(system).equals(status.get("systemRecognitionAvailable")),"System diagnostic changed capability decision");
+                List<Map<String,Object>> replies=new ArrayList<>();s.prepare(1,P,replies::add);error(replies.get(0),"on_device_unavailable");Map<String,Object> start=s.start(1,A,"zh-CN");error(start,"on_device_unavailable");
+                check(Boolean.FALSE.equals(start.get("onDevice"))&&"text".equals(start.get("fallback"))&&p.engineRequests==0&&p.permissionCalls==0,"Missing local engine fell back to a generic recognizer");
+            }
+            Platform p=new Platform();p.systemAvailable=false;SpeechInputSession s=new SpeechInputSession(p);ok(s.start(1,A,"zh-CN"));check(p.engineRequests==1,"Independent local capability was disabled by the generic diagnostic");s.close();
+        });
+        run("an unverifiable on-device probe fails closed before permission and capture",()->{
+            Platform p=new Platform();p.checkFailed=true;p.permission="prompt";SpeechInputSession s=new SpeechInputSession(p);Map<String,Object> status=s.status();check(Boolean.FALSE.equals(status.get("onDevice"))&&"on_device_check_failed".equals(status.get("code")),"Probe exception advertised local availability");
+            List<Map<String,Object>> replies=new ArrayList<>();s.prepare(1,P,replies::add);error(replies.get(0),"on_device_check_failed");error(s.start(1,A,"zh-CN"),"on_device_check_failed");check(p.permissionCalls==0&&p.engineRequests==0,"Unverified provider recorded");
+        });
+        run("capability is checked again after status and after microphone permission resolves",()->{
+            Platform p=new Platform();p.permission="prompt";SpeechInputSession s=new SpeechInputSession(p);ok(s.status());List<Map<String,Object>> replies=new ArrayList<>();s.prepare(1,P,replies::add);p.onDevice=false;p.grant(true);
+            error(replies.get(0),"on_device_unavailable");check(Boolean.FALSE.equals(replies.get(0).get("onDevice"))&&p.engineRequests==0&&p.timers()==0&&!s.active(),"Permission grant reused stale capability");
+            error(s.start(1,A,"zh-CN"),"on_device_unavailable");p.onDevice=true;ok(s.start(1,B,"zh-CN"));check(p.engineRequests==1,"Restored provider could not be retried explicitly");s.close();
+        });
+        run("provider disappearance at creation returns explicit local failure and releases every timer",()->{
+            Platform p=new Platform();p.factoryUnavailable=new VoiceInputProvider.Unavailable(VoiceInputProvider.Capability.android(36,true,false,false));SpeechInputSession s=new SpeechInputSession(p);
+            Map<String,Object> reply=s.start(1,A,"zh-CN");error(reply,"on_device_unavailable");check(Boolean.FALSE.equals(reply.get("available"))&&Boolean.FALSE.equals(reply.get("onDevice"))&&"text".equals(reply.get("fallback")),"Factory race kept stale success fields");
+            check("error".equals(p.last().get("status"))&&Boolean.FALSE.equals(p.last().get("onDevice"))&&p.engines.isEmpty()&&p.engineRequests==1&&p.timers()==0&&!s.active(),"Factory race retried or leaked resources");
+            p.factoryUnavailable=null;ok(s.start(1,B,"zh-CN"));s.close();
         });
         run("permission preparation never records and a new explicit hold is required",()->{
-            Platform p=new Platform();p.permission="prompt";SpeechInputSession s=new SpeechInputSession(p);List<Map<String,Object>> replies=new ArrayList<>();s.prepare(1,P,replies::add);check(replies.isEmpty()&&p.permissionCalls==1&&p.engines.isEmpty(),"Preparation started recording");p.grant(true);check(replies.size()==1,"Permission reply missing");ok(replies.get(0));check(p.engines.isEmpty()&&!s.active()&&p.timers()==0,"Permission grant auto-started microphone");error(s.start(1,P,"zh-CN"),"session_expired");ok(s.start(1,A,"zh-CN"));check(p.engines.size()==1,"Explicit new hold failed");s.close();
+            Platform p=new Platform();p.permission="prompt";SpeechInputSession s=new SpeechInputSession(p);List<Map<String,Object>> replies=new ArrayList<>();s.prepare(1,P,replies::add);check(replies.isEmpty()&&p.permissionCalls==1&&p.engines.isEmpty(),"Preparation started recording");p.grant(true);check(replies.size()==1,"Permission reply missing");ok(replies.get(0));check(Boolean.TRUE.equals(replies.get(0).get("available"))&&Boolean.TRUE.equals(replies.get(0).get("onDevice")),"Prepared result omitted local capability");check(p.engines.isEmpty()&&!s.active()&&p.timers()==0,"Permission grant auto-started microphone");error(s.start(1,P,"zh-CN"),"session_expired");Map<String,Object> started=s.start(1,A,"zh-CN");ok(started);check(Boolean.TRUE.equals(started.get("available"))&&Boolean.TRUE.equals(started.get("onDevice"))&&p.engines.size()==1,"Explicit new hold failed local contract");s.close();
         });
         run("cancelled preparation rejects late permission success without recording",()->{
             Platform p=new Platform();p.permission="prompt";SpeechInputSession s=new SpeechInputSession(p);List<Map<String,Object>> replies=new ArrayList<>();s.prepare(1,P,replies::add);ok(s.cancel(1,P));error(replies.get(0),"cancelled");p.grant(true);check(replies.size()==1&&p.engines.isEmpty()&&!s.active()&&p.count("final")==0,"Late grant restarted cancelled speech");ok(s.start(1,A,"zh-CN"));s.close();
@@ -55,7 +88,7 @@ public final class SpeechInputSessionTest {
             p.permission="prompt";replies.clear();s.prepare(2,A,replies::add);p.advance(SpeechInputSession.PERMISSION_TIMEOUT_MS);error(replies.get(0),"permission_timeout");p.grant(true);check(replies.size()==1&&p.engines.isEmpty(),"Timed out permission was revived");
         });
         run("denied permissions unavailable services and pending dialogs return bounded failures",()->{
-            Platform p=new Platform();p.permission="denied";SpeechInputSession s=new SpeechInputSession(p);List<Map<String,Object>> replies=new ArrayList<>();s.prepare(1,P,replies::add);error(replies.get(0),"permission_denied");check(p.permissionCalls==0,"Permanent denial re-prompted");p.permission="prompt";p.available=false;replies.clear();s.prepare(1,A,replies::add);error(replies.get(0),"unavailable");check(p.permissionCalls==0,"Missing service still requested microphone");p.available=true;replies.clear();s.prepare(1,B,replies::add);s.prepare(1,"another_permission",replies::add);error(replies.get(0),"busy");p.grant(false);error(replies.get(1),"permission_denied");check(p.engines.isEmpty(),"Denied or pending permission recorded");
+            Platform p=new Platform();p.permission="denied";SpeechInputSession s=new SpeechInputSession(p);List<Map<String,Object>> replies=new ArrayList<>();s.prepare(1,P,replies::add);error(replies.get(0),"permission_denied");check(p.permissionCalls==0,"Permanent denial re-prompted");p.permission="prompt";p.onDevice=false;replies.clear();s.prepare(1,A,replies::add);error(replies.get(0),"on_device_unavailable");check(p.permissionCalls==0,"Missing service still requested microphone");p.onDevice=true;replies.clear();s.prepare(1,B,replies::add);s.prepare(1,"another_permission",replies::add);error(replies.get(0),"busy");p.grant(false);error(replies.get(1),"permission_denied");check(p.engines.isEmpty(),"Denied or pending permission recorded");
         });
         run("start never prompts for missing permission and respects foreground and scope",()->{
             Platform p=new Platform();p.permission="prompt";SpeechInputSession s=new SpeechInputSession(p);error(s.start(1,A,"zh-CN"),"permission_required");check(p.permissionCalls==0&&p.engines.isEmpty(),"Start bypassed separate preparation");p.permission="granted";p.foreground=false;error(s.start(1,A,"zh-CN"),"inactive");p.foreground=true;error(s.start(2,A,"zh-CN"),"inactive");error(s.start(1,"bad","zh-CN"),"invalid_session");check(p.engines.isEmpty(),"Invalid context recorded");
@@ -91,7 +124,16 @@ public final class SpeechInputSessionTest {
             Platform p=new Platform();p.permission="prompt";SpeechInputSession s=new SpeechInputSession(p);List<Map<String,Object>> replies=new ArrayList<>();s.prepare(1,P,replies::add);s.pause();check(replies.isEmpty()&&p.engines.isEmpty(),"Permission overlay was treated as recording");s.cancelAll("background","background");p.grant(true);error(replies.get(0),"background");check(p.engines.isEmpty(),"Late permission recorded after stop");ok(s.start(1,A,"zh-CN"));Engine e=p.latest();s.close();e.listener.result("destroyed");error(s.start(1,B,"zh-CN"),"inactive");check(e.destroys==1&&p.count("final")==0&&p.timers()==0,"Destroy retained native work");
         });
         run("ready timeout releases a recognizer that never becomes usable",()->{
-            Platform p=new Platform();SpeechInputSession s=new SpeechInputSession(p);ok(s.start(1,A,"zh-CN"));Engine e=p.latest();p.advance(SpeechInputSession.READY_TIMEOUT_MS);check(p.last().get("code").equals("start_timeout")&&!s.active()&&e.destroys==1,"Startup timeout left recorder alive");e.listener.ready();e.listener.result("late");check(p.count("final")==0&&p.timers()==0,"Timed-out start revived");
+            Platform p=new Platform();SpeechInputSession s=new SpeechInputSession(p);ok(s.start(1,A,"zh-CN"));Engine e=p.latest();p.advance(SpeechInputSession.READY_TIMEOUT_MS);check(p.last().get("code").equals("start_timeout")&&"text".equals(p.last().get("fallback"))&&!s.active()&&e.destroys==1,"Startup timeout left recorder alive");e.listener.ready();e.listener.result("late");check(p.count("final")==0&&p.timers()==0&&p.engineRequests==1,"Timed-out start revived or selected another engine");
+        });
+        run("missing language resources return to text without promoting partial text or trying another engine",()->{
+            Platform p=new Platform();SpeechInputSession s=new SpeechInputSession(p);ok(s.start(1,A,"zh-CN"));Engine e=p.latest();e.listener.ready();e.listener.partial("尚未确认的候选");e.listener.error("language_unavailable","当前语言端侧资源不可用，可以继续打字。");
+            check("language_unavailable".equals(p.last().get("code"))&&"text".equals(p.last().get("fallback"))&&Boolean.TRUE.equals(p.last().get("onDevice")),"Language failure did not preserve accurate local-engine metadata");
+            e.listener.result("late result");p.advance(SpeechInputSession.MAX_DURATION_MS+SpeechInputSession.FINAL_TIMEOUT_MS);check(p.count("final")==0&&p.engineRequests==1&&e.destroys==1&&p.timers()==0&&!s.active(),"Language failure retried, committed partial text or retained microphone");
+        });
+        run("a ready provider with no further callbacks stops at the duration limit and then falls back to text",()->{
+            Platform p=new Platform();SpeechInputSession s=new SpeechInputSession(p);ok(s.start(1,A,"zh-CN"));Engine e=p.latest();e.listener.ready();p.advance(SpeechInputSession.MAX_DURATION_MS+SpeechInputSession.FINAL_TIMEOUT_MS);
+            check(e.stops==1&&e.destroys==1&&p.count("final")==0&&"result_timeout".equals(p.last().get("code"))&&"text".equals(p.last().get("fallback"))&&!s.active()&&p.timers()==0&&p.engineRequests==1,"Silent provider did not terminate without another engine");
         });
         run("sixty-second limit stops capture and final timeout remains cancelable",()->{
             Platform p=new Platform();SpeechInputSession s=new SpeechInputSession(p);ok(s.start(1,A,"zh-CN"));Engine e=p.latest();e.listener.ready();p.advance(SpeechInputSession.MAX_DURATION_MS);check(e.stops==1&&Boolean.TRUE.equals(p.last().get("autoStop"))&&p.last().get("status").equals("processing"),"Capture limit did not stop");e.listener.result("一分钟以内的草稿");check(p.count("final")==1&&Boolean.TRUE.equals(p.last().get("autoStop")),"Limit did not retain bounded final result");

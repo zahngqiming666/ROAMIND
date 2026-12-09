@@ -1,6 +1,6 @@
 {
   "name": "roamind-platform",
-  "version": "2.0.4-rc.1",
+  "version": "3.0.0",
   "private": true,
   "engines": {
     "node": ">=24.22.0"

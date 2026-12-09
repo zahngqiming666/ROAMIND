@@ -255,3 +255,12 @@
 .svc-pair-tour b{font:var(--md-sys-type-title-medium);color:var(--rc-ink);overflow-wrap:anywhere}
 .svc-pair-tour span{font:11px/1.35 var(--serif);color:#c5d1c2}
 @media(max-width:349px){.svc-verify-grid{grid-template-columns:1fr}}
+
+/* Present only declared deliverables; keep detailed terms in one disclosure. */
+.svc-delivery{display:block;font-weight:650;line-height:1.5;white-space:normal;overflow-wrap:anywhere}
+.svc-row .svc-delivery,.svc-local-copy .svc-delivery{font-size:13px;margin-top:5px;color:var(--svc-ink,var(--rm-ink))}
+.svc-delivery-policy{display:block;font-size:12px;line-height:1.5;color:var(--rm-muted);white-space:normal;overflow-wrap:anywhere}
+.svc-terms-fold{padding:12px 0;border-bottom:1px solid var(--svc-rule)}
+.svc-terms-fold summary{min-height:44px;display:flex;align-items:center;font-weight:650;cursor:pointer}
+.svc-terms-fold summary:after{content:"＋";margin-left:auto}
+.svc-terms-fold[open] summary:after{content:"−"}

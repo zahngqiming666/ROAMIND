@@ -571,7 +571,7 @@ window.FieldPaint=(()=>{
       if(hasCopy)textBox(c,p.text,margin,start,measure,Math.max(45,(v.sceneImage?landscapeTop-17:442)-start),{size:17,leading:1.53,color:inkColor});
       if(v.sceneImage)landscape(c,v.sceneImage,margin,landscapeTop,measure,439-landscapeTop,{seed:hashText(p.id),anchor:.59});
     }
-    bindingEdge(c);folio(c,v.index||0);
+    if(!p.postcard)bindingEdge(c);folio(c,v.index||0);
   }
   function coverFace(c,v){
     const {book,cover,theme}=v;
@@ -580,6 +580,15 @@ window.FieldPaint=(()=>{
     c.fillStyle=theme.ground||(mountain?'#f1e2bf':alley?'#782e21':'#053d40');
     c.fillRect(0,0,W,H);
     if(cover)c.drawImage(cover,0,0,W,H);
+
+    // Protect small cover metadata on bright sky, water and snow without a
+    // permanent dark panel: both edge gradients stop at 22% black.
+    if(cover){
+      const edge=c.createLinearGradient(0,0,0,H);
+      edge.addColorStop(0,'rgba(0,0,0,.22)');edge.addColorStop(.26,'rgba(0,0,0,0)');
+      edge.addColorStop(.72,'rgba(0,0,0,0)');edge.addColorStop(1,'rgba(0,0,0,.22)');
+      c.fillStyle=edge;c.fillRect(0,0,W,H);
+    }
 
     // Subtle atmospheric readability gradient at title zone.
     c.save();

@@ -11,6 +11,50 @@
     return value;
   };
   const timePattern=/^(?:[01]\d|2[0-3]):[0-5]\d$/;
+  const owns=(value,key)=>Object.prototype.hasOwnProperty.call(value,key);
+  function stateFields(entry,result,plan,days){
+    // Optional on the stored v1 shape. ItineraryState provides the complete
+    // derived view without rewriting legacy data merely because it was read.
+    if(owns(entry,'node_type')){
+      if(!['hard_anchor','flex_pool'].includes(entry.node_type))fail('安排的硬锚点或弹性池类型无效');
+      result.node_type=entry.node_type;
+    }
+    if(owns(entry,'exact_time')){
+      if(entry.exact_time!==null&&(typeof entry.exact_time!=='string'||!timePattern.test(entry.exact_time)))fail('固定时间应为有效的 24 小时时间');
+      result.exact_time=entry.exact_time;
+    }
+    if(result.node_type==='hard_anchor'){
+      if(!timePattern.test(result.exact_time||''))fail('硬锚点需要填写固定时间');
+      if(result.time&&result.time!==result.exact_time)fail('固定时间与原时间不一致');
+      result.time=result.exact_time;
+    }else if(result.node_type==='flex_pool'&&(result.time||result.exact_time!=null))fail('弹性池不能包含固定时间，请先清空时间');
+    if(owns(entry,'fuzzy_slot')){
+      if(!['morning','afternoon','evening','anytime'].includes(entry.fuzzy_slot))fail('弹性时段无效');
+      result.fuzzy_slot=entry.fuzzy_slot;
+    }
+    if(owns(entry,'status')){
+      if(!['pending','done','skipped'].includes(entry.status))fail('安排状态无效');
+      result.status=entry.status;
+    }
+    if(owns(entry,'postponed_from_day')){
+      if(entry.postponed_from_day!==null&&(!Number.isSafeInteger(entry.postponed_from_day)||entry.postponed_from_day<1||entry.postponed_from_day>3660))fail('原行程日无效');
+      result.postponed_from_day=entry.postponed_from_day;
+    }
+    if(owns(entry,'updated_at')){
+      if(!Number.isSafeInteger(entry.updated_at)||entry.updated_at<0)fail('安排更新时间无效');
+      result.updated_at=entry.updated_at;
+    }
+    for(const key of ['location_name','address'])if(owns(entry,key))result[key]=text(entry[key],1000,key==='address'?'地址':'地点名称');
+    if(owns(entry,'trip_id')){
+      if(entry.trip_id!=='')id(entry.trip_id,'所属行程');
+      result.trip_id=plan.id?id(plan.id,'所属行程'):entry.trip_id;
+    }
+    if(owns(entry,'day_index')){
+      if(!Number.isSafeInteger(entry.day_index)||entry.day_index<0||entry.day_index>3660)fail('安排日序无效');
+      result.day_index=result.dayId?days.findIndex(day=>day.id===result.dayId)+1:0;
+    }
+    return result;
+  }
   const clipped=(value,max)=>typeof value==='string'?value.trim().slice(0,max):'';
   const newId=()=>globalThis.crypto?.randomUUID?.()||'item-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
   function dateFor(startDate,index){
@@ -39,7 +83,7 @@
       const leg=e.leg==null||e.leg===''?'':e.leg;
       if(!['','plan','departure','return'].includes(leg))fail('行程安排的出发或返程标记无效');
       if(kind==='service'&&(leg==='departure'||leg==='return'))fail('付费服务不能当作免费行程的出发或返程');
-      return {id:key,dayId,kind,refId,title,time,place:text(e.place??'',1000,'地点'),note:text(e.note??'',2000,'安排说明'),leg:kind==='service'?'':leg};
+      return stateFields(e,{id:key,dayId,kind,refId,title,time,place:text(e.place??'',1000,'地点'),note:text(e.note??'',2000,'安排说明'),leg:kind==='service'?'':leg},plan,days);
     });
     return {days,entries};
   }

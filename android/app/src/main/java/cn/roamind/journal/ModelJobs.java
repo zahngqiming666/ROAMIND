@@ -9,10 +9,12 @@ import java.util.concurrent.atomic.*;
 
 /** Bounded model work, independent of ordinary account/storage requests. */
 final class ModelJobs implements AutoCloseable {
-    enum Lane { GENERATION, CONNECTION_TEST }
+    enum Lane { GENERATION, SUMMARY, BACKGROUND, CONNECTION_TEST }
     interface Work { Object run(Job job) throws Exception; }
     interface Result { void success(Job job,Object value); void failure(Job job,Exception error); }
     private final ThreadPoolExecutor generation=pool(2,"roamind-model");
+    private final ThreadPoolExecutor summary=pool(2,"roamind-model-summary");
+    private final ThreadPoolExecutor background=pool(2,"roamind-model-background");
     private final ThreadPoolExecutor tests=pool(1,"roamind-model-test");
     private final ScheduledThreadPoolExecutor deadlines=deadlinePool();
     private final Set<Job> live=ConcurrentHashMap.newKeySet();
@@ -28,8 +30,11 @@ final class ModelJobs implements AutoCloseable {
     private static ThreadPoolExecutor pool(int threads,String name){return new ThreadPoolExecutor(threads,threads,0,TimeUnit.MILLISECONDS,new ArrayBlockingQueue<>(1),factory(name),new ThreadPoolExecutor.AbortPolicy());}
     private static ScheduledThreadPoolExecutor deadlinePool(){ScheduledThreadPoolExecutor pool=new ScheduledThreadPoolExecutor(1,factory("roamind-model-deadline"));pool.setRemoveOnCancelPolicy(true);return pool;}
     Job submit(Lane lane,String scope,long timeoutMs,Work work,Result result){
+        return submit(lane,scope,"",timeoutMs,work,result);
+    }
+    Job submit(Lane lane,String scope,String taskName,long timeoutMs,Work work,Result result){
         if(timeoutMs<1||timeoutMs>300000)throw new IllegalArgumentException("Invalid model deadline");
-        final Job job=new Job(lane,scope,timeoutMs,result);final Job previous;
+        final Job job=new Job(lane,scope,taskName,timeoutMs,result);final Job previous;
         synchronized(latest){previous=latest.put(lane,job);live.add(job);}
         if(previous!=null)previous.cancel("已开始新请求，上一轮已停止",false);
         if(closed){job.cancel("界面已关闭，本次请求已停止",false);return job;}
@@ -53,18 +58,23 @@ final class ModelJobs implements AutoCloseable {
         synchronized(latest){snapshot.addAll(latest.values());latest.clear();}
         for(Job job:snapshot)job.cancel(message,false);
     }
-    @Override public void close(){closed=true;cancelAll("界面已关闭，本次请求已停止");generation.shutdownNow();tests.shutdownNow();deadlines.shutdownNow();}
+    void cancel(Lane lane,String task,String message){
+        Set<Job> snapshot=new HashSet<>(live);
+        synchronized(latest){Job current=latest.get(lane);if(current!=null&&(task==null||task.equals(current.task))){snapshot.add(current);latest.remove(lane);}}
+        for(Job job:snapshot)if(job.lane==lane&&(task==null||task.equals(job.task)))job.cancel(message,false);
+    }
+    @Override public void close(){closed=true;cancelAll("界面已关闭，本次请求已停止");generation.shutdownNow();summary.shutdownNow();background.shutdownNow();tests.shutdownNow();deadlines.shutdownNow();}
 
     final class Job {
-        final Lane lane;final String scope;final long deadline;
+        final Lane lane;final String scope,task;final long deadline;
         private final Result result;
         private final AtomicReference<Stop> reason=new AtomicReference<>();
         private final AtomicReference<HttpURLConnection> connection=new AtomicReference<>();
         private final AtomicBoolean responded=new AtomicBoolean();
         private volatile FutureTask<Void> future;
         private volatile ScheduledFuture<?> timer;
-        private Job(Lane lane,String scope,long timeoutMs,Result result){this.lane=lane;this.scope=scope;this.result=result;deadline=System.nanoTime()+TimeUnit.MILLISECONDS.toNanos(timeoutMs);}
-        private ThreadPoolExecutor executor(){return lane==Lane.CONNECTION_TEST?tests:generation;}
+        private Job(Lane lane,String scope,String task,long timeoutMs,Result result){this.lane=lane;this.scope=scope;this.task=task;this.result=result;deadline=System.nanoTime()+TimeUnit.MILLISECONDS.toNanos(timeoutMs);}
+        private ThreadPoolExecutor executor(){return lane==Lane.CONNECTION_TEST?tests:lane==Lane.BACKGROUND?background:lane==Lane.SUMMARY?summary:generation;}
         boolean canDeliver(){synchronized(latest){return !closed&&reason.get()==null&&latest.get(lane)==this&&System.nanoTime()<deadline;}}
         void check() throws InterruptedIOException {
             if(reason.get()==null&&System.nanoTime()>=deadline)cancel("模型响应超时，已停止等待。可以稍后重试",true);

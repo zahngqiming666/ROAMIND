@@ -58,7 +58,9 @@ window.JourneyShare=(()=>{
   for(const [i,leaf] of book.pages.entries()){
    report('正在整理书页 '+(i+1)+' / '+book.pages.length);
    await XYBook.drawLeaf(cv,book,leaf,i,920);
-   const page={title:text(leaf.title),image:cv.toDataURL('image/jpeg',.9)},motion=JournalPlayer.sourceFor(cv);
+   // Include only text the sender placed on this page, never the private source
+   // Moment. A selectable transcript keeps long captions readable off canvas.
+   const page={title:text(leaf.title),text:[text(leaf.text),...(leaf.notes||[]).map(n=>text(n.text))].filter(Boolean).join('\n\n'),image:cv.toDataURL('image/jpeg',.9)},motion=JournalPlayer.sourceFor(cv);
    if(motion){
     const {frame,media}=motion;
     page.motion={kind:media.type==='live'?'live':'video',src:await sourceOf(media),overlay:motion.makeOverlay().toDataURL('image/png'),

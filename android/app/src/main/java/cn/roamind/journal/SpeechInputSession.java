@@ -2,35 +2,30 @@ package cn.roamind.journal;
 
 import java.util.*;
 import java.util.function.Consumer;
+import cn.roamind.journal.VoiceInputProvider.Engine;
+import cn.roamind.journal.VoiceInputProvider.Listener;
 
 /** Main-thread, one-shot speech input. An engine result never sends a chat message. */
 final class SpeechInputSession {
     static final long MAX_DURATION_MS=60000, READY_TIMEOUT_MS=10000, FINAL_TIMEOUT_MS=15000, PERMISSION_TIMEOUT_MS=60000;
     static final int MAX_TEXT_CHARS=8192;
     interface Ticket {void cancel();}
-    interface Listener {
-        void ready();void partial(String text);void ended();void result(String text);void error(String code,String message);
-    }
-    interface Engine {
-        void start(String language,Listener listener)throws Exception;
-        void stop()throws Exception;void cancel();void destroy();
-    }
     static final class Availability {
-        final boolean available,onDevice,permissionPending;final String permission;
-        Availability(boolean available,boolean onDevice,String permission,boolean pending){this.available=available;this.onDevice=onDevice;this.permission=permission;this.permissionPending=pending;}
+        final VoiceInputProvider.Capability capability;final boolean available,onDevice,permissionPending;final String permission;
+        Availability(VoiceInputProvider.Capability capability,String permission,boolean pending){this.capability=capability;this.available=capability.available;this.onDevice=capability.onDevice;this.permission=permission;this.permissionPending=pending;}
     }
     interface Platform {
         boolean current(int page);boolean foreground();Availability availability();
         void permission(Consumer<Boolean> result)throws Exception;
-        Engine engine(boolean onDevice)throws Exception;
+        Engine engine()throws Exception;
         Ticket after(long delay,Runnable action);
         void emit(int page,Map<String,Object> event);
     }
     private static final class Capture {
-        final int page;final String id,language;final boolean onDevice;
+        final int page;final String id,language;VoiceInputProvider.Capability capability;
         String phase="starting",finalText,terminalCode,terminalMessage;boolean released,autoStop,engineEnded;Engine engine;
         Ticket readyTimer,limitTimer,finalTimer;
-        Capture(int page,String id,String language,boolean onDevice){this.page=page;this.id=id;this.language=language;this.onDevice=onDevice;}
+        Capture(int page,String id,String language,VoiceInputProvider.Capability capability){this.page=page;this.id=id;this.language=language;this.capability=capability;}
     }
     private static final class Preparation {
         final int page;final String id;final Consumer<Map<String,Object>> reply;Ticket timer;
@@ -43,11 +38,12 @@ final class SpeechInputSession {
     private boolean closed;
     SpeechInputSession(Platform platform){this.platform=platform;}
     static Map<String,Object> data(Object... pairs){Map<String,Object> value=new LinkedHashMap<>();for(int i=0;i<pairs.length;i+=2)value.put(String.valueOf(pairs[i]),pairs[i+1]);return value;}
-    static Map<String,Object> failure(String id,String code,String message){Map<String,Object> result=data("ok",false,"code",code,"message",message);if(id!=null&&!id.isEmpty())result.put("sessionId",id);return result;}
+    static Map<String,Object> failure(String id,String code,String message){Map<String,Object> result=data("ok",false,"code",code,"message",message,"fallback","text");if(id!=null&&!id.isEmpty())result.put("sessionId",id);return result;}
+    private static Map<String,Object> unavailable(String id,VoiceInputProvider.Capability capability){Map<String,Object> result=failure(id,capability.code,capability.message);result.putAll(capability.fields());return result;}
     private static boolean validId(String id){return id!=null&&id.matches("[a-zA-Z0-9_-]{8,128}");}
     private static String key(int page,String id){return page+":"+id;}
     private void remember(int page,String id){retired.add(key(page,id));while(retired.size()>256)retired.remove(retired.iterator().next());}
-    private Map<String,Object> status(Availability a){return data("ok",true,"available",a.available,"onDevice",a.onDevice,"permission",a.permission,"permissionPending",a.permissionPending,"maxDurationMs",MAX_DURATION_MS,"finalTimeoutMs",FINAL_TIMEOUT_MS);}
+    private Map<String,Object> status(Availability a){Map<String,Object> result=data("ok",true,"permission",a.permission,"permissionPending",a.permissionPending,"maxDurationMs",MAX_DURATION_MS,"finalTimeoutMs",FINAL_TIMEOUT_MS);result.putAll(a.capability.fields());return result;}
     Map<String,Object> status(){return closed?failure(null,"closed","语音输入已关闭，请重新打开聊天。"):status(platform.availability());}
     private Map<String,Object> gate(int page,String id){
         if(!validId(id))return failure(id,"invalid_session","语音会话标识无效，请重新按住说话。");
@@ -58,7 +54,7 @@ final class SpeechInputSession {
     void prepare(int page,String id,Consumer<Map<String,Object>> reply){
         Map<String,Object> error=gate(page,id);if(error!=null){reply.accept(error);return;}
         Availability a=platform.availability();
-        if(!a.available){remember(page,id);reply.accept(failure(id,"unavailable","手机没有可用的系统语音识别服务，可以继续打字。"));return;}
+        if(!a.available||!a.onDevice){remember(page,id);reply.accept(unavailable(id,a.capability));return;}
         if(capture!=null||preparation!=null||a.permissionPending){reply.accept(failure(id,"busy","上一项语音操作还没结束，请稍后重试。"));return;}
         if("granted".equals(a.permission)){remember(page,id);Map<String,Object> ready=status(a);ready.put("status","prepared");ready.put("sessionId",id);reply.accept(ready);return;}
         if("denied".equals(a.permission)){remember(page,id);reply.accept(failure(id,"permission_denied","麦克风权限未获允许，请在系统设置中允许游心使用麦克风，或继续打字。"));return;}
@@ -68,7 +64,8 @@ final class SpeechInputSession {
             if(preparation!=p)return;
             if(!platform.current(page)||closed){cancelPreparation("page_closed","页面已关闭，本次语音已取消。");return;}
             if(!granted){finishPreparation(p,failure(id,"permission_denied","麦克风权限未获允许，可以在系统设置中开启，或继续打字。"));return;}
-            Map<String,Object> ready=status(platform.availability());ready.put("status","prepared");ready.put("sessionId",id);finishPreparation(p,ready);
+            Availability current=platform.availability();if(!current.available||!current.onDevice){finishPreparation(p,unavailable(id,current.capability));return;}
+            Map<String,Object> ready=status(current);ready.put("status","prepared");ready.put("sessionId",id);finishPreparation(p,ready);
         });}catch(Exception errorIgnored){finishPreparation(p,failure(id,"permission_error","暂时无法请求麦克风权限，请重新打开聊天后重试。"));}
     }
     private void finishPreparation(Preparation p,Map<String,Object> result){if(preparation!=p)return;preparation=null;if(p.timer!=null)p.timer.cancel();remember(p.page,p.id);p.reply.accept(result);}
@@ -78,14 +75,14 @@ final class SpeechInputSession {
         if(capture!=null&&capture.page==page&&capture.id.equals(id))return acknowledgement(capture);
         cancelCapture("replaced","已取消上一段语音。");
         Availability a=platform.availability();
-        if(!a.available){remember(page,id);return failure(id,"unavailable","手机没有可用的系统语音识别服务，可以继续打字。");}
+        if(!a.available||!a.onDevice){remember(page,id);return unavailable(id,a.capability);}
         if(preparation!=null||a.permissionPending||!"granted".equals(a.permission))return failure(id,"permission_required","请先允许麦克风权限，然后重新按住说话。");
         String locale=language!=null&&language.length()<=35&&language.matches("[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8}){0,3}")?language:"zh-CN";
-        final Capture s=new Capture(page,id,locale,a.onDevice);capture=s;event(s,"starting",null,null,null);
-        s.readyTimer=platform.after(READY_TIMEOUT_MS,()->fail(s,"start_timeout","系统语音服务启动较慢，请松开后重试。"));
+        final Capture s=new Capture(page,id,locale,a.capability);capture=s;event(s,"starting",null,null,null);
+        s.readyTimer=platform.after(READY_TIMEOUT_MS,()->fail(s,"start_timeout","端侧语音服务暂时没有响应，可以继续打字，或使用输入法自带的语音输入。"));
         s.limitTimer=platform.after(MAX_DURATION_MS,()->stop(s,true));
         try{
-            s.engine=platform.engine(a.onDevice);
+            s.engine=platform.engine();
             s.engine.start(locale,new Listener(){
                 public void ready(){if(!callback(s)||s.released||!"starting".equals(s.phase))return;cancelReady(s);s.phase="listening";event(s,"listening",null,null,null);}
                 public void partial(String text){if(!callback(s))return;String value=clean(text);if(value.length()>MAX_TEXT_CHARS){fail(s,"text_too_long","识别文字太长，请缩短这一段后重试。");return;}if(!value.isEmpty())event(s,"partial",value,null,null);}
@@ -100,15 +97,17 @@ final class SpeechInputSession {
                 }
                 public void error(String code,String message){if(callback(s))fail(s,code,message);}
             });
-        }catch(SecurityException ignored){fail(s,"permission_denied","麦克风权限不可用，请允许权限后重新按住说话。");}
-        catch(Exception ignored){fail(s,"start_failed","系统语音识别未能启动，请检查麦克风或稍后重试。");}
-        return capture==s?acknowledgement(s):failure(id,s.terminalCode==null?"start_failed":s.terminalCode,s.terminalMessage==null?"系统语音识别未能启动，请稍后重试。":s.terminalMessage);
+        }catch(VoiceInputProvider.Unavailable unavailable){s.capability=unavailable.capability;fail(s,s.capability.code,s.capability.message);}
+        catch(SecurityException ignored){fail(s,"permission_denied","麦克风权限不可用，可以继续打字，或允许权限后重试。");}
+        catch(Exception ignored){fail(s,"start_failed","端侧语音识别未能启动，可以继续打字，或使用输入法自带的语音输入。");}
+        if(capture==s)return acknowledgement(s);
+        Map<String,Object> failed=failure(id,s.terminalCode==null?"start_failed":s.terminalCode,s.terminalMessage==null?"端侧语音识别未能启动，可以继续打字。":s.terminalMessage);failed.putAll(s.capability.fields());return failed;
     }
     private static String clean(String text){if(text==null)return "";return text.replaceAll("[\\p{Cntrl}&&[^\\n\\t]]","").trim();}
-    private Map<String,Object> acknowledgement(Capture s){return data("ok",true,"sessionId",s.id,"status",s.phase,"onDevice",s.onDevice,"maxDurationMs",MAX_DURATION_MS);}
+    private Map<String,Object> acknowledgement(Capture s){Map<String,Object> result=data("ok",true,"sessionId",s.id,"status",s.phase,"maxDurationMs",MAX_DURATION_MS);result.putAll(s.capability.fields());return result;}
     private boolean current(Capture s){return capture==s&&!closed&&platform.current(s.page);}
     private boolean callback(Capture s){return current(s)&&s.engine!=null;}
-    private void event(Capture s,String status,String text,String code,String message){Map<String,Object> e=data("sessionId",s.id,"status",status,"onDevice",s.onDevice,"released",s.released);if("processing".equals(status))e.put("waitingForRelease",!s.released);if(text!=null)e.put("text",text);if(code!=null)e.put("code",code);if(message!=null)e.put("message",message);if(s.autoStop)e.put("autoStop",true);platform.emit(s.page,e);}
+    private void event(Capture s,String status,String text,String code,String message){Map<String,Object> e=data("sessionId",s.id,"status",status,"released",s.released);e.putAll(s.capability.fields());if("processing".equals(status))e.put("waitingForRelease",!s.released);if(text!=null)e.put("text",text);if(code!=null)e.put("code",code);if(message!=null)e.put("message",message);if("error".equals(status))e.put("fallback","text");if(s.autoStop)e.put("autoStop",true);platform.emit(s.page,e);}
     private void cancelReady(Capture s){if(s.readyTimer!=null){s.readyTimer.cancel();s.readyTimer=null;}}
     private void processing(Capture s){if(!current(s))return;s.phase="processing";event(s,"processing",null,null,null);}
     private void awaitFinal(Capture s){if(s.finalTimer==null&&s.finalText==null)s.finalTimer=platform.after(FINAL_TIMEOUT_MS,()->fail(s,"result_timeout","转写等待较久，已结束本次语音，请重新说一段或继续打字。"));}

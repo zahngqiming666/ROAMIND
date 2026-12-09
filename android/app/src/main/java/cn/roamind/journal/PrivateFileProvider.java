@@ -13,12 +13,13 @@ public final class PrivateFileProvider extends ContentProvider {
         return true;
     }
 
-    static Uri uri(String name) {
-        return Uri.parse("content://cn.roamind.journal.media/" + name);
+    static Uri uri(Context context, String name) {
+        return new Uri.Builder().scheme("content").authority(context.getPackageName() + ".media")
+                .appendPath(name).build();
     }
 
-    static Uri shared(String key, String name) {
-        return new Uri.Builder().scheme("content").authority("cn.roamind.journal.media")
+    static Uri shared(Context context, String key, String name) {
+        return new Uri.Builder().scheme("content").authority(context.getPackageName() + ".media")
                 .appendPath("share").appendPath(key).appendPath(name).build();
     }
 

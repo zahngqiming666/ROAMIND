@@ -32,7 +32,8 @@ window.TravelCart=(()=>{
   catch{feedback(host,'清单未保存。请检查设备剩余空间后重试。');return false}
   // A later backup marker or visual counter is not the durable cart transaction.
   try{if(typeof Client!=='undefined')Client.changed?.()}catch{try{toast('清单已保存，但自动备份暂未更新，可稍后在设置里重试。',undefined,'warning')}catch{}}
-  try{updateEntries()}catch{}
+  updateEntries();
+  window.dispatchEvent(new CustomEvent('roamind:travel-cart-changed',{detail:{count:next.items.length,revision:next.revision}}));
   return true;
  }
  const count=()=>{if(!authenticated())return 0;try{return read().items.length}catch{return 0}};
@@ -40,7 +41,7 @@ window.TravelCart=(()=>{
  function updateEntries(){
   const n=count();
   for(const button of document.querySelectorAll('[data-travel-cart]')){
-   const badge=button.querySelector('em');
+   const badge=button.querySelector('em');if(!badge)continue;
    badge.textContent=n>99?'99+':n?String(n):'';badge.hidden=!n;
    button.setAttribute('aria-label','预订清单'+(n?'，'+n+'项':''));
   }
@@ -207,6 +208,8 @@ window.TravelCart=(()=>{
   const orders=read().orders;openSheet('报价记录','<section class="tc-history"><p class="tc-note">这里只保存本机的参考报价。正式订单请到「我的订单」或「我的服务」查看。</p>'+(orders.length?orders.map((o,index)=>'<button type="button" data-tc-order="'+index+'"><span><b>'+o.items.length+' 项旅行安排</b><small>'+esc(new Date(o.createdAt).toLocaleString('zh-CN',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}))+' · 本机报价</small></span><strong>'+amountHtml(o.unquoted===o.items.length?null:o.referenceCents)+' ›</strong></button>').join(''):'<div class="tc-empty"><h3>暂无报价记录</h3><p>在预订清单中生成报价单后，可在这里查看。</p></div>')+'</section>',h=>{h.onclick=e=>{const b=e.target.closest('[data-tc-order]');if(b)receipt(orders[Number(b.dataset.tcOrder)],()=>history(back))}},{kind:'travel-cart',back});
  }
  window.addEventListener('storage',event=>{if(event.key===key||event.key===null)updateEntries()});
+ window.addEventListener('roamind:travel-cart-changed',updateEntries);
+ window.addEventListener('roamind:ready',updateEntries);
  RoamindAccount.registerIntent('cart',()=>open());
  RoamindAccount.registerIntent('cart-add-service',value=>add('service',value.id));
  RoamindAccount.registerIntent('cart-add-tour',value=>add('tour',value.id));

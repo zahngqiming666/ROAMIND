@@ -227,7 +227,7 @@ public final class ClientActivity extends Activity {
     private String permission(String item){return item.equals(PermissionRequest.RESOURCE_AUDIO_CAPTURE)?Manifest.permission.RECORD_AUDIO:item.equals(PermissionRequest.RESOURCE_VIDEO_CAPTURE)?Manifest.permission.CAMERA:null;}
     private void capture(){
         boolean movie=captureKind!=null&&captureKind.startsWith("video/");
-        captureName=UUID.randomUUID().toString()+(movie?".mp4":".jpg");Uri output=PrivateFileProvider.uri(captureName);
+        captureName=UUID.randomUUID().toString()+(movie?".mp4":".jpg");Uri output=PrivateFileProvider.uri(ClientActivity.this,captureName);
         Intent intent=new Intent(movie?android.provider.MediaStore.ACTION_VIDEO_CAPTURE:android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
         intent.putExtra(android.provider.MediaStore.EXTRA_OUTPUT,output).setClipData(ClipData.newRawUri("游心",output));
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
@@ -241,10 +241,11 @@ public final class ClientActivity extends Activity {
         @JavascriptInterface public void readerSpread(boolean open){
             runOnUiThread(()->{if(generation==epoch&&!isDestroyed())setReaderSpread(open);});
         }
-        @JavascriptInterface public void stopAdvice(){if(generation==epoch)modelJobs.cancelAll("已停止本次请求");}
+        @JavascriptInterface public void stopAdvice(){if(generation==epoch)modelJobs.cancel(ModelJobs.Lane.GENERATION,null,"已停止本次请求");}
+        @JavascriptInterface public void stopModel(String task){if(generation!=epoch)return;try{ModelRouter.Task.valueOf(task);modelJobs.cancel(ModelJobs.Lane.SUMMARY,task,"已停止这项后台整理");}catch(RuntimeException ignored){}}
         final int generation;final String profileHost,profileBase,profileToken,profileOwner,profileJSON;final boolean profileDemo,profileDemoSigned,profilePreview,profileFixed;
         Bridge(int n){generation=n;profileHost=host;profileBase=base;profileToken=token;profileOwner=owner;profileDemo=demo;profileDemoSigned=demoSigned;profilePreview=preview;profileFixed=fixed;
-            profileJSON=obj("base",preview?"":base,"name",preview?"":name,"signed",!preview&&!token.isEmpty(),"demo",demo,"demoSigned",!preview&&demoSigned,"preview",preview,"fixed",fixed,"hasIncoming",incoming!=null).toString();}
+            profileJSON=obj("base",preview?"":base,"owner",!preview&&!token.isEmpty()?owner:"","name",preview?"":name,"signed",!preview&&!token.isEmpty(),"demo",demo,"demoSigned",!preview&&demoSigned,"preview",preview,"fixed",fixed,"hasIncoming",incoming!=null).toString();}
         @JavascriptInterface public String profile(){return profileJSON;}
         @JavascriptInterface public void launchScenePainted(){runOnUiThread(()->{
             final WebView page=web;final StartupCover shown=cover;
@@ -282,18 +283,27 @@ public final class ClientActivity extends Activity {
             }
         });}
         private ModelJobs.Lane modelLane(String action,JSONArray a)throws Exception{
-            if(action.equals("companion-stream"))return ModelJobs.Lane.GENERATION;
+            if(action.equals("companion-stream"))return background(a.optJSONObject(0));
             if(action.equals("device-model")){
                 String kind=a.optString(0);if(kind.equals("test"))return ModelJobs.Lane.CONNECTION_TEST;
-                if(kind.equals("generate")||kind.equals("journal-layout"))return ModelJobs.Lane.GENERATION;
+                if(kind.equals("journal-layout"))return a.optJSONObject(1)!=null&&a.optJSONObject(1).optBoolean("background")?ModelJobs.Lane.BACKGROUND:ModelJobs.Lane.SUMMARY;
+                if(kind.equals("generate"))return background(a.optJSONObject(1));
             }
             if(action.equals("companion-api")&&a.optString(0).equals("POST")){
                 String path=new URI(a.getString(1)).getPath();
                 if("/companion/connection".equals(path))return ModelJobs.Lane.CONNECTION_TEST;
-                if("/companion/journal-layout".equals(path)||"/ai/dialogue".equals(path))return ModelJobs.Lane.GENERATION;
+                if("/companion/journal-layout".equals(path)||"/companion/journal-digest".equals(path))return a.optJSONObject(2)!=null&&a.optJSONObject(2).optBoolean("background")?ModelJobs.Lane.BACKGROUND:ModelJobs.Lane.SUMMARY;
+                if("/ai/dialogue".equals(path))return background(a.optJSONObject(2));
             }
-            if(action.equals("api")&&a.optString(0).equals("/ai/dialogue")&&a.optJSONObject(1)!=null)return ModelJobs.Lane.GENERATION;
+            if(action.equals("api")&&a.optString(0).equals("/ai/dialogue")&&a.optJSONObject(1)!=null)return background(a.optJSONObject(1));
             return null;
+        }
+        private ModelJobs.Lane background(JSONObject input){return input!=null&&input.optBoolean("background")?ModelJobs.Lane.BACKGROUND:ModelJobs.Lane.GENERATION;}
+        private String modelTask(String action,JSONArray a)throws Exception{
+            JSONObject input=action.equals("companion-stream")?a.optJSONObject(0):action.equals("companion-api")?a.optJSONObject(2):a.optJSONObject(1);
+            if(input==null)input=new JSONObject();
+            boolean layout=action.equals("device-model")&&a.optString(0).equals("journal-layout")||action.equals("companion-api")&&a.optString(1).matches("/companion/journal-(?:layout|digest)");
+            return ModelRouter.task(input,layout).name();
         }
         private void emitModelDelta(ModelJobs.Job job,String turn,String chunk){runOnUiThread(()->{
             if(generation==epoch&&!isDestroyed()&&job.canDeliver())web.evaluateJavascript("window.youXinDelta("+JSONObject.quote(turn)+","+JSONObject.quote(chunk)+")",null);
@@ -302,10 +312,9 @@ public final class ClientActivity extends Activity {
             job.check();if(generation!=epoch||profileChangeRequest!=null)throw new IOException("账号界面已更新，请重新打开游心");
             if(profilePreview||profileToken.isEmpty()&&!profileDemoSigned)throw new IOException("请先登录游心，已有资料仍保存在本机");
             if(action.equals("device-model")){
-                if(!profileDemo)throw new IOException("本机直连只在个人演示版提供");
                 String kind=a.getString(0);JSONObject data=a.optJSONObject(1);if(data==null)data=new JSONObject();
                 if(kind.equals("test"))return deviceCompanion.generate(profileHost,data,true,false,job,chunk->{});
-                if(kind.equals("journal-layout")){StringBuilder reply=new StringBuilder();deviceCompanion.generate(profileHost,data,false,true,job,reply::append);return obj("text",reply.toString());}
+                if(kind.equals("journal-layout")){StringBuilder reply=new StringBuilder();JSONObject result=deviceCompanion.generate(profileHost,data,false,true,job,reply::append);result.put("text",reply.toString());return result;}
                 String turn=a.getString(2);if(!turn.matches("[a-zA-Z0-9_-]{8,128}"))throw new IOException("发言标识无效");
                 return deviceCompanion.generate(profileHost,data,false,false,job,chunk->emitModelDelta(job,turn,chunk));
             }
@@ -318,6 +327,7 @@ public final class ClientActivity extends Activity {
             if(!id.matches("[0-9]{1,12}")||generation!=epoch)return;
             final JSONArray a;final ClientAuthState.Attempt authAttempt;final boolean changing=action.equals("login")||action.equals("register")||action.equals("demo-login")||action.equals("logout");
             try{
+                if(args.length()>ModelRouter.MAX_VISION_REQUEST_CHARS)throw new IOException("本次图片与文字过大，请减少图片后重试");
                 a=new JSONArray(args);
                 if(action.equals("speech-input")){
                     if(args.length()>4096||a.length()>2){respond(generation,id,true,obj("ok",false,"code","invalid_request","message","语音请求无效，请重新按住说话。"));return;}
@@ -335,9 +345,11 @@ public final class ClientActivity extends Activity {
                 if(changing&&args.length()>32000)throw new IOException("登录资料过长，请重新填写");
                 ModelJobs.Lane lane=modelLane(action,a);
                 if(lane!=null){
-                    if(args.length()>131072)throw new IOException("这轮对话内容过多，请分段提问");
+                    String task=modelTask(action,a);
+                    boolean vision=action.equals("device-model")&&a.optString(0).equals("generate")&&task.equals("vision");
+                    if(args.length()>(vision?ModelRouter.MAX_VISION_REQUEST_CHARS:131072))throw new IOException("这轮对话内容过多，请分段提问");
                     if(profileChangeRequest!=null)throw new IOException("账号正在切换，请稍后重新打开游心");
-                    modelJobs.submit(lane,profileHost,lane==ModelJobs.Lane.CONNECTION_TEST?20000:180000,job->runModel(action,a,job),new ModelJobs.Result(){
+                    modelJobs.submit(lane,profileHost,task,lane==ModelJobs.Lane.CONNECTION_TEST?20000:180000,job->runModel(action,a,job),new ModelJobs.Result(){
                         public void success(ModelJobs.Job job,Object value){runOnUiThread(()->{boolean deliver=job.canDeliver();respond(generation,id,deliver,deliver?value:"本次请求已停止");});}
                         public void failure(ModelJobs.Job job,Exception error){respond(generation,id,false,error.getMessage());}
                     });return;
@@ -354,7 +366,6 @@ public final class ClientActivity extends Activity {
                 boolean bootstrap=action.equals("login")||action.equals("register")||action.equals("demo-login")||action.equals("logout")||action.equals("credit-link")||action.equals("api")&&a.optJSONObject(1)==null;
                 if(!signedIn&&!bootstrap)throw new IOException("请先登录游心，已有资料仍保存在本机");
                 if(action.equals("device-model")){
-                    if(!profileDemo)throw new IOException("本机直连只在个人演示版提供");
                     String kind=a.getString(0);JSONObject data=a.optJSONObject(1);if(data==null)data=new JSONObject();
                     if(kind.equals("settings"))result=deviceCompanion.status(profileHost);
                     else if(kind.equals("save"))result=deviceCompanion.save(profileHost,data);
@@ -368,7 +379,9 @@ public final class ClientActivity extends Activity {
                     String idPattern="[a-zA-Z0-9_-]+";
                     boolean folioRead=data==null && (path.equals("/me")||path.equals("/journeys")||path.matches("/journeys\\?limit=100(?:&cursor=[a-zA-Z0-9%._~-]+)?")||path.matches("/journey-invitations\\?direction=(?:received|sent)&limit=100(?:&cursor=[a-zA-Z0-9%._~-]+)?")||path.matches("/journeys/"+idPattern+"/(?:folios/"+idPattern+"|folio-grants|members\\?limit=100|moments\\?limit=100(?:&cursor=[a-zA-Z0-9%._~-]+)?)"));
                     boolean folioWrite=data!=null && (path.matches("/journeys/"+idPattern+"/(?:invitations|folio-grants|folios/"+idPattern+"/(?:accept|edit))")||path.matches("/journey-invitations/"+idPattern+"/accept"));
-                    if((!permit&&!folioRead&&!folioWrite)||profileBase.isEmpty())throw new IOException("尚未连接这项服务");
+                    boolean offlineRead=data==null && path.matches("/(?:journeys|moments)/"+idPattern);
+                    boolean offlineWrite=data!=null && path.equals("/journeys/sync");
+                    if((!permit&&!folioRead&&!folioWrite&&!offlineRead&&!offlineWrite)||profileBase.isEmpty())throw new IOException("尚未连接这项服务");
                     String method=data==null?"GET":path.matches("/journeys/[a-zA-Z0-9_-]+/plan")?"PUT":"POST";
                     result=new Gateway(profileBase,profileToken).call(path,method,data,a.optString(2).isEmpty()?null:a.optString(2));
                 }else if(action.equals("legacy")){
@@ -441,7 +454,7 @@ public final class ClientActivity extends Activity {
                 }else if(action.equals("moment-share")){
                     JSONArray keys=a.getJSONArray(0);if(keys.length()<1||keys.length()>32)throw new IOException("分享文件数量无效");
                     ArrayList<Uri> uris=new ArrayList<>();String mime=null;
-                    for(int i=0;i<keys.length();i++){String key=keys.getString(i);File f=momentExports.get(key);String type=momentMimes.get(key);if(f==null||f.length()==0||type==null)throw new IOException("原文件尚未准备完成");uris.add(PrivateFileProvider.shared(key,f.getName()));mime=mime==null?type:mime.equals(type)?mime:mime.split("/")[0].equals(type.split("/")[0])?type.split("/")[0]+"/*":"*/*";}
+                    for(int i=0;i<keys.length();i++){String key=keys.getString(i);File f=momentExports.get(key);String type=momentMimes.get(key);if(f==null||f.length()==0||type==null)throw new IOException("原文件尚未准备完成");uris.add(PrivateFileProvider.shared(ClientActivity.this,key,f.getName()));mime=mime==null?type:mime.equals(type)?mime:mime.split("/")[0].equals(type.split("/")[0])?type.split("/")[0]+"/*":"*/*";}
                     Intent send=new Intent(uris.size()==1?Intent.ACTION_SEND:Intent.ACTION_SEND_MULTIPLE).setType(mime).putExtra(Intent.EXTRA_SUBJECT,a.optString(1)).putExtra(Intent.EXTRA_TEXT,a.optString(2));
                     if(uris.size()==1)send.putExtra(Intent.EXTRA_STREAM,uris.get(0));else send.putParcelableArrayListExtra(Intent.EXTRA_STREAM,uris);
                     ClipData clips=ClipData.newRawUri("游心片刻",uris.get(0));for(int i=1;i<uris.size();i++)clips.addItem(new ClipData.Item(uris.get(i)));send.setClipData(clips);send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
@@ -464,7 +477,7 @@ public final class ClientActivity extends Activity {
                     if(action.equals("backup-write")){try(FileOutputStream out=new FileOutputStream(f,true)){out.write(android.util.Base64.decode(a.getString(1),0));}}
                     else if(action.equals("backup-save")||action.equals("backup-choose")){if(exportFile!=null)throw new IOException("已有备份等待保存");exportFile=f;exportId=id;exportScope=profileHost;rememberExport=action.equals("backup-choose");runOnUiThread(()->{Intent save=new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE,"游心旅行手账.roamind").addCategory(Intent.CATEGORY_OPENABLE);save.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);startActivityForResult(save,EXPORT);});return;}
                     else if(action.equals("backup-update")){String target=prefs.getString("backup-uri:"+profileHost,"");if(target.isEmpty())throw new IOException("请重新选择备份文件");copyBackup(f,Uri.parse(target));backups.remove(a.getString(0));f.delete();}
-                    else if(action.equals("backup-upload")){if(profileToken.isEmpty())throw new IOException("请先登录");String mime=a.getString(1);if(!mime.matches("(image/(jpeg|png|webp)|audio/(wav|mpeg|mp4|webm)|video/(mp4|webm))"))throw new IOException("暂不支持这份媒体");String mediaId=new Gateway(profileBase,profileToken).upload(archive,profileOwner,obj("mime",mime),f);backups.remove(a.getString(0));f.delete();respond(generation,id,true,mediaId);return;}
+                    else if(action.equals("backup-upload")){if(profileToken.isEmpty())throw new IOException("请先登录");String mime=a.getString(1);if(!mime.matches("(image/(jpeg|png|webp)|audio/(wav|mpeg|mp4|webm|ogg|aac)|video/(mp4|webm))"))throw new IOException("暂不支持这份媒体");String clientId=a.optString(2,"");if(!clientId.isEmpty()&&!clientId.matches("[a-zA-Z0-9_-]{1,140}"))throw new IOException("媒体标识无效");String mediaId=new Gateway(profileBase,profileToken).upload(archive,profileOwner,obj("mime",mime,"client_id",clientId),f);backups.remove(a.getString(0));f.delete();respond(generation,id,true,mediaId);return;}
                     else if(action.equals("backup-cancel")){backups.remove(a.getString(0));f.delete();}else throw new IOException("未知操作");result=true;
                 }else throw new IOException("未知操作");
                 respond(generation,id,true,result);
@@ -478,7 +491,7 @@ public final class ClientActivity extends Activity {
             final File f=pendingMomentExport;final String key=pendingMomentKey,id=pendingMomentId;final int gen=pendingMomentGeneration;pendingMomentExport=null;
             mediaIo.execute(()->{try{if(code!=RESULT_OK||data==null||data.getData()==null)throw new IOException("已取消保存");copyBackup(f,data.getData());momentExportResult(gen,id,true,"文件已保存");}catch(Exception error){momentExportResult(gen,id,false,error.getMessage());}finally{discardMomentExport(key);}});return;
         }
-        if(req==CAPTURE&&picker!=null){File file=captureName==null?null:new File(getFilesDir(),captureName);Uri u=file!=null&&file.length()>0?PrivateFileProvider.uri(captureName):data==null?null:data.getData();picker.onReceiveValue(code==RESULT_OK&&u!=null&&"content".equals(u.getScheme())?new Uri[]{u}:null);if(file!=null&&(code!=RESULT_OK||file.length()==0))file.delete();picker=null;captureName=null;return;}
+        if(req==CAPTURE&&picker!=null){File file=captureName==null?null:new File(getFilesDir(),captureName);Uri u=file!=null&&file.length()>0?PrivateFileProvider.uri(ClientActivity.this,captureName):data==null?null:data.getData();picker.onReceiveValue(code==RESULT_OK&&u!=null&&"content".equals(u.getScheme())?new Uri[]{u}:null);if(file!=null&&(code!=RESULT_OK||file.length()==0))file.delete();picker=null;captureName=null;return;}
         if(req==FILES&&picker!=null){List<Uri> all=new ArrayList<>();if(code==RESULT_OK&&data!=null){if(data.getClipData()!=null){ClipData clip=data.getClipData();for(int i=0;i<clip.getItemCount();i++)all.add(clip.getItemAt(i).getUri());}else if(data.getData()!=null)all.add(data.getData());}
             all.removeIf(u->u==null||!"content".equals(u.getScheme()));picker.onReceiveValue(all.isEmpty()?null:all.toArray(new Uri[0]));picker=null;}
         if(req==EXPORT&&exportFile!=null){final File f=exportFile;final String id=exportId,scope=exportScope;final boolean persist=rememberExport;final int gen=epoch;exportFile=null;io.execute(()->{try{if(code!=RESULT_OK||data==null||data.getData()==null)throw new IOException("已取消保存");Uri uri=data.getData();if(persist)getContentResolver().takePersistableUriPermission(uri,Intent.FLAG_GRANT_WRITE_URI_PERMISSION);copyBackup(f,uri);if(persist)prefs.edit().putString("backup-uri:"+scope,uri.toString()).commit();respond(gen,id,true,true);}catch(Exception e){respond(gen,id,false,e.getMessage());}finally{backups.values().remove(f);f.delete();}});}

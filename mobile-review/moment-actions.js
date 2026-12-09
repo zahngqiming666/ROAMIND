@@ -175,7 +175,7 @@ window.MomentActions=(()=>{
    const foot=canvas.height-118;c.strokeStyle='#bdc3b7';c.beginPath();c.moveTo(92,foot-44);c.lineTo(988,foot-44);c.stroke();
    c.fillStyle='#657164';c.font='400 25px '+family;c.fillText('游心 ROAMIND',92,foot);
    c.textAlign='right';c.fillText(chunks.length>1?(index+1)+' / '+chunks.length:'',988,foot);c.textAlign='left';
-   const blob=await new Promise((resolve,reject)=>canvas.toBlob(v=>v?resolve(v):reject(Error('分享卡生成失败，请重试。')),'image/png'));
+   const blob=await new Promise((resolve,reject)=>canvas.toBlob(v=>v?resolve(v):reject(Error('旅行明信片生成失败，请重试。')),'image/png'));
    files.push({blob,filename:displayName(title(m)+(chunks.length>1?'_'+(index+1):''),'png')});
   }
   return files;
@@ -196,14 +196,14 @@ window.MomentActions=(()=>{
  function share(id){
   const m=find(id);if(!m)return;let prepared=null,working=false;
   const isText=m.type==='text',items=mediaItems(m);
-  sheet('分享片刻','<div class="ma-subject"><small>'+clean(types[m.type]||'片刻')+'</small><h2>'+clean(title(m))+'</h2><p>'+clean(m.body||'')+'</p></div><p class="ma-hint" data-tone="info">'+(isText?'文字会生成游心分享卡；长文自动分成多张，保留全文。'+(items.length?'同时分享本条随附的原始素材。':''):'分享这条片刻的原始素材及标题、附文。')+'不包含其他片刻、批注和私人备注。</p><div class="ma-share-preview" hidden></div><small role="status" data-tone="neutral" aria-live="polite"></small><button type="button" class="ma-primary" data-prepare>准备'+(isText?(items.length?'分享卡与素材':'分享卡'):'原始素材')+'</button><div class="ma-confirm" data-share-controls hidden><button type="button" data-download>保存'+(isText?(items.length?'分享文件':'分享卡'):'原文件')+'</button><button type="button" class="ma-primary" data-share>选择分享给谁</button></div>',h=>{
+  sheet('分享片刻','<div class="ma-subject"><small>'+clean(types[m.type]||'片刻')+'</small><h2>'+clean(title(m))+'</h2><p>'+clean(m.body||'')+'</p></div><p class="ma-hint" data-tone="info">'+(isText?'文字会生成游心旅行明信片；长文自动分成多张，保留全文。'+(items.length?'同时分享本条随附的原始素材。':''):'分享这条片刻的原始素材及标题、附文。')+'不包含其他片刻、批注和私人备注。</p><div class="ma-share-preview" hidden></div><small role="status" data-tone="neutral" aria-live="polite"></small><button type="button" class="ma-primary" data-prepare>准备'+(isText?(items.length?'旅行明信片与素材':'旅行明信片'):'原始素材')+'</button><div class="ma-confirm" data-share-controls hidden><button type="button" data-download>保存'+(isText?(items.length?'分享文件':'旅行明信片'):'原文件')+'</button><button type="button" class="ma-primary" data-share>选择分享给谁</button></div>',h=>{
    const status=h.querySelector('[role=status]'),prepare=h.querySelector('[data-prepare]'),controls=h.querySelector('[data-share-controls]'),preview=h.querySelector('.ma-share-preview'),urls=[];
    const clear=()=>urls.splice(0).forEach(url=>URL.revokeObjectURL(url));
    const watch=new MutationObserver(()=>{if(!h.isConnected){clear();watch.disconnect()}});watch.observe(document.getElementById('ltSheetBody'),{childList:true});
-   prepare.onclick=async()=>{if(working)return;working=true;prepare.disabled=true;prepare.classList.add('ui-busy');h.setAttribute('aria-busy','true');setFeedback(status,isText?'正在生成分享卡…':'正在读取原文件…','progress');
+   prepare.onclick=async()=>{if(working)return;working=true;prepare.disabled=true;prepare.classList.add('ui-busy');h.setAttribute('aria-busy','true');setFeedback(status,isText?'正在生成旅行明信片…':'正在读取原文件…','progress');
     try{prepared=await prepareShare(m);if(!prepared.length)throw Error('这条片刻没有可分享的原文件。');if(!h.isConnected)return;
-     if(isText){preview.hidden=false;const image=document.createElement('img');image.alt='游心片刻分享卡预览';const url=URL.createObjectURL(prepared[0].blob);urls.push(url);image.src=url;preview.replaceChildren(image)}
-     controls.hidden=false;prepare.hidden=true;setFeedback(status,'已准备 '+(isText?(prepared.length-items.length)+' 张分享卡'+(items.length?'与 '+items.length+' 份原素材':''):prepared.length+' 份原文件')+'，仅含当前片刻。','pending');
+     if(isText){preview.hidden=false;const image=document.createElement('img');image.alt='游心片刻旅行明信片预览';const url=URL.createObjectURL(prepared[0].blob);urls.push(url);image.src=url;preview.replaceChildren(image)}
+     controls.hidden=false;prepare.hidden=true;setFeedback(status,'已准备 '+(isText?(prepared.length-items.length)+' 张旅行明信片'+(items.length?'与 '+items.length+' 份原素材':''):prepared.length+' 份原文件')+'，仅含当前片刻。','pending');
     }catch(error){setFeedback(status,error.message,'error')}finally{working=false;prepare.disabled=false;prepare.classList.remove('ui-busy');h.setAttribute('aria-busy','false')}
    };
    for(const [selector,mode] of [['[data-share]','share'],['[data-download]','save']])h.querySelector(selector).onclick=async()=>{

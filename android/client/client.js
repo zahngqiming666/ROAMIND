@@ -38,7 +38,7 @@ const Client=(()=>{
    const live=(result.items||[]).map(p=>{const [_,group,type]=cats.find(([pattern])=>new RegExp(pattern).test((p.category||'')+p.title))||['','experience','experience'];
      const photo=media(p.details?.image_url),image='published-'+p.id;if(photo)mediaArt[image]=photo;
      const city=Object.entries(cityNames).find(([key])=>p.destination?.includes(key))?.[1]||p.destination||'all';
-     return {id:p.id,published:true,group,type,city,title:p.title||'在地项目',provider:p.supplier_name||'服务方未填写',image:photo?image:'',place:p.destination||'',duration:p.duration_minutes?p.duration_minutes+' 分钟':'待核实',summary:p.description||'',includes:'',excludes:'',audience:p.details?.audience||(p.details?.audiences||[]).join('、'),cancellationPolicy:p.details?.cancellation_policy||'',price:Number.isSafeInteger(p.min_price_cents)?p.min_price_cents/100:null,unit:'次',capacity:p.capacity||1};
+     return {id:p.id,published:true,group,type,city,title:p.title||'在地项目',provider:p.supplier_name||'服务方未填写',image:photo?image:'',place:p.destination||'',duration:p.duration_minutes?p.duration_minutes+' 分钟':'待核实',summary:p.description||'',includes:Array.isArray(p.details?.includes||p.details?.deliverables)?(p.details.includes||p.details.deliverables).filter(v=>typeof v==='string').join('；'):typeof (p.details?.includes||p.details?.deliverables)==='string'?(p.details.includes||p.details.deliverables):'',excludes:typeof p.details?.excludes==='string'?p.details.excludes:'',qualifications:typeof p.details?.qualifications==='string'?p.details.qualifications:'',contractTerms:typeof p.details?.contract_terms==='string'?p.details.contract_terms:'',disclaimer:typeof p.details?.disclaimer==='string'?p.details.disclaimer:'',audience:p.details?.audience||(p.details?.audiences||[]).join('、'),cancellationPolicy:p.details?.cancellation_policy||'',price:Number.isSafeInteger(p.min_price_cents)?p.min_price_cents/100:null,unit:'次',capacity:p.capacity||1};
    });
    if(live.length||!settings().demo)offers.splice(0,offers.length,...live);
    if(area==='service'&&!panel.open)content();
@@ -66,14 +66,6 @@ const Client=(()=>{
  async function refresh(){
    if(!settings().base){if(settings().demo){const r=await fetch('/journal/edition.json');if(r.ok){featured=localEdition(await r.json(),true);revision='local-demo';}}}
    else {try{const r=await api('/travel/featured-journal');featured=r.item?localEdition(r.item,false):null;revision=String(r.revision);published=!!r.item}catch{if(!featured&&settings().demo){const r=await fetch('/journal/edition.json');if(r.ok){featured=localEdition(await r.json(),true);revision='local-demo'}}}}
-   decorate();
- }
- function decorate(){
-   const existing=main.querySelector('.client-edition');
-   if(!featured||area!=='memory'||(tab!=='books'&&tab!=='latest')||main.querySelector('.rr-room,.jr-coverform,.jr-host[data-view=detail],.jr-host[data-view=create],.jr-host[data-view=edit]')){existing?.remove();return}
-   if(existing)return;
-   const tile=document.createElement('button');tile.type='button';tile.className='client-edition';
-   tile.innerHTML='<b></b><small>查看手账、播放录音和视频，或复制行程　›</small>';tile.querySelector('b').textContent=featured.plan.title;tile.onclick=()=>showEdition(featured,'featured-'+revision);main.append(tile);
  }
  function showEdition(edition,id){
    if(!edition)return;
@@ -86,7 +78,7 @@ const Client=(()=>{
  async function backup(blob,mode='save'){const key=await request('backup-start');try{for(let pos=0;pos<blob.size;pos+=128*1024){const bytes=new Uint8Array(await blob.slice(pos,pos+128*1024).arrayBuffer());await request('backup-write',key,btoa(Array.from({length:Math.ceil(bytes.length/16384)},(_,i)=>String.fromCharCode(...bytes.subarray(i*16384,(i+1)*16384))).join('')))}await request('backup-'+mode,key)}catch(e){await request('backup-cancel',key);throw e}}
  const syncPref='roamind.file-autobackup',dirty='roamind.file-backup-pending';
  let timer=null,writing=false;
- function changed(){if(localStorage.getItem(syncPref)!=='on')return;localStorage.setItem(dirty,'1');clearTimeout(timer);timer=setTimeout(flush,1800)}
+ function changed(){window.dispatchEvent(new Event('roamind:local-data-changed'));if(localStorage.getItem(syncPref)!=='on')return;localStorage.setItem(dirty,'1');clearTimeout(timer);timer=setTimeout(flush,1800)}
  async function flush(){if(writing||localStorage.getItem(syncPref)!=='on'||!localStorage.getItem(dirty)||!window.JournalStorage)return;
    writing=true;localStorage.removeItem(dirty);
    try{await backup(await JournalStorage.archive(()=>{}),'update');localStorage.setItem('roamind.backup-at',new Date().toISOString())}
@@ -94,6 +86,7 @@ const Client=(()=>{
    finally{writing=false}
  }
  async function storage(d){
+   window.ClientMomentSync?.settings(d);
    const btn=d.querySelector('[data-js-sync]'),desc=d.querySelector('#jsSyncDesc'),quota=d.querySelector('.js-quota'),badge=d.querySelector('.js-cloud-title small');
    const paint=()=>{const on=localStorage.getItem(syncPref)==='on';btn.setAttribute('aria-checked',String(on));desc.textContent=on?'手账更改后自动更新你选择的文件。上次保存 '+(localStorage.getItem('roamind.backup-at')||'').slice(0,16).replace('T',' '):'选择手机或云盘上的备份文件。修改手账后会自动更新这个文件。';};
    paint();btn.onclick=async()=>{if(localStorage.getItem(syncPref)==='on'){localStorage.removeItem(syncPref);localStorage.removeItem(dirty);clearTimeout(timer);paint();return}
@@ -171,6 +164,8 @@ const Client=(()=>{
    await load();
  }
  function ready(){
+   window.widgetBridge?.start();
+   window.ClientMomentSync?.start();
    document.addEventListener('click',async event=>{
      const link=event.target.closest('a[href]');if(!link)return;
      const url=new URL(link.href,location.href);
@@ -186,8 +181,7 @@ const Client=(()=>{
        });
      }catch(e){toast(e.message)}
    },true);
-   new MutationObserver(()=>decorate()).observe(main,{childList:true,subtree:true});
-   async function preference(){if(!RoamindAccount.authenticated)return;try{const p=settings().demo?await request('device-model','settings'):await request('companion-api','GET','/companion/settings',null);window.AIJourney?.setMemoryConsent(p.memory_consent);if(area==='tour'&&!panel.open)content()}catch{window.AIJourney?.setMemoryConsent(false)}}
+   async function preference(){if(!RoamindAccount.authenticated)return;try{const p=await request('device-model','settings');window.AIJourney?.setMemoryConsent(p.memory_consent);if(area==='tour'&&!panel.open)content()}catch{window.AIJourney?.setMemoryConsent(false)}}
    window.addEventListener('roamind:signed-in',preference);preference();
    TourCatalog.refresh();refreshOffers().catch(()=>{});refresh().catch(()=>{});if(RoamindAccount.authenticated)migrate().catch(e=>toast('旧资料仍保存在本机。'+e.message));else window.addEventListener('roamind:signed-in',()=>migrate().catch(e=>toast(e.message)),{once:true});
    window.addEventListener('roamind:shared',async e=>{try{const {revision:r}=e.detail;const res=await api('/travel/featured-journal?revision='+encodeURIComponent(r));if(!res.item)throw Error('该分享已撤下');showEdition(localEdition(res.item,false),'featured-'+res.revision)}catch(err){openSheet('朋友分享','<section class="client-form"><h3>暂时无法打开分享</h3><p>'+clean(err.message)+'</p></section>')}finally{window.dispatchEvent(new Event('roamind:incoming-ready'))}});
@@ -199,7 +193,7 @@ const Client=(()=>{
    }else shown();
  }
  function shareBook(book,button,status){if(settings().signed)return ClientPublication.prepare(book,button,status);return window.RoamindShare?.open({kind:JourneyBooks.isPlanOnly(book)?'journey':'book',id:book.id});}
- async function upload(blob){const key=await request('backup-start');try{const bytes=new Uint8Array(await blob.arrayBuffer());for(let pos=0;pos<bytes.length;pos+=32768)await request('backup-write',key,btoa(String.fromCharCode(...bytes.subarray(pos,pos+32768))));return await request('backup-upload',key,blob.type.split(';')[0])}catch(err){await request('backup-cancel',key);throw err}}
+ async function upload(blob,{clientId=''}={}){const key=await request('backup-start');try{for(let pos=0;pos<blob.size;pos+=32768){const bytes=new Uint8Array(await blob.slice(pos,pos+32768).arrayBuffer());await request('backup-write',key,btoa(String.fromCharCode(...bytes)))}return await request('backup-upload',key,blob.type.split(';')[0],clientId)}catch(err){try{await request('backup-cancel',key)}catch{}throw err}}
  async function exportMoment(files,{mode='share',title='',text=''}={}){
    if(!Array.isArray(files)||!files.length||files.length>32||!['share','save'].includes(mode))throw Error('本次分享的文件数量无效。');
    if(mode==='save'&&files.length!==1)throw Error('请逐份选择要保存的原文件。');
@@ -215,7 +209,7 @@ const Client=(()=>{
  }
  async function openLink(id){try{await ClientPublication.receive(id)}finally{window.dispatchEvent(new Event('roamind:incoming-ready'))}}
  async function resumePublic(id){if(settings().hasIncoming)return;if(String(id).startsWith('featured-')){if(!featured)await refresh();showEdition(featured,id)}else if(String(id).startsWith('snapshot:'))toast('请重新打开朋友发来的分享，再确认保存。尚未保存任何行程。',undefined,'warning');else await openLink(id)}
- return {profile:settings,connectAccount,demoLogin:intent=>request('demo-login',intent||null),cancelLogin:()=>request('auth-cancel'),takeLoginIntent:()=>request('auth-resume'),reloadAccount:()=>bridge.reloadProfile(),signOut:()=>request('logout'),resumePublic,shareText:text=>request('share-text',text),copyText:text=>request('copy-text',text),reminderApps:()=>request('reminder-apps'),sendReminder:(text,pkg)=>request('reminder-send',text,pkg||''),openExternal:url=>request('open-external',url),get demo(){return settings().demo},get signed(){return settings().signed},deviceModel:(...args)=>request('device-model',...args),speech:(...args)=>request('speech-input',...args),aiRequest:(...args)=>request('companion-api',...args),aiStream:(body,turn)=>request('companion-stream',body,turn),stopAI:()=>bridge.stopAdvice(),askTravel,get origin(){return settings().base},api,media,account,backup,storage,changed,ask,inquire,bookTour,readCopy,commercialList,ready,showEdition,shareBook,registerOffers,upload,exportMoment,openLink,prepareForms,shareInvite:id=>request('share-invite',id),share:link=>request('share',link)};
+ return {profile:settings,connectAccount,demoLogin:intent=>request('demo-login',intent||null),cancelLogin:()=>request('auth-cancel'),takeLoginIntent:()=>request('auth-resume'),reloadAccount:()=>bridge.reloadProfile(),signOut:()=>request('logout'),resumePublic,shareText:text=>request('share-text',text),copyText:text=>request('copy-text',text),reminderApps:()=>request('reminder-apps'),sendReminder:(text,pkg)=>request('reminder-send',text,pkg||''),openExternal:url=>request('open-external',url),get demo(){return settings().demo},get signed(){return settings().signed},widgets:(...args)=>request('widgets',...args),deviceModel:(...args)=>request('device-model',...args),speech:(...args)=>request('speech-input',...args),aiRequest:(...args)=>request('companion-api',...args),aiStream:(body,turn)=>request('companion-stream',body,turn),stopAI:()=>bridge.stopAdvice(),stopModel:task=>typeof bridge.stopModel==='function'?bridge.stopModel(task):bridge.stopAdvice(),askTravel,get origin(){return settings().base},api,media,account,backup,storage,changed,ask,inquire,bookTour,readCopy,commercialList,ready,showEdition,shareBook,registerOffers,upload,exportMoment,openLink,prepareForms,shareInvite:id=>request('share-invite',id),share:link=>request('share',link)};
 })();
 
 

@@ -9,8 +9,65 @@ window.PhoneCapture = (() => {
   const content = d => Boolean(d.body.trim() || d.attachments.length);
   const draftContent = d => Boolean(content(d)||d.location?.name||d.placeDetail?.trim()||d.bookPicked||d.journeyDraft?.title||d.journeyDraft?.destinations||d.journeyDraft?.template);
   const title = d => d.body.trim().split(/\r?\n/)[0] || d.attachments[0]?.name || d.journeyDraft?.title || d.bookTitle || '新的片刻';
-  const blank = trip => ({id:uid(),created:Date.now(),modified:Date.now(),body:'',trip:trip&&trip!=='all'?trip:'',attachments:[],cursor:0});
+  const blank = trip => ({id:uid(),created:Date.now(),modified:Date.now(),body:'',trip:trip&&trip!=='all'?trip:'',visibility:'private',attachments:[],cursor:0});
   const bookList=c=>c.journeys?.list?.()||[];
+  function linkedJourney(bookId){
+    if(!bookId)return '';
+    try{const origin=typeof Client!=='undefined'&&Client.origin||'demo',links=JSON.parse(localStorage.getItem('roamind.folio-link.'+origin)||'{}');return Object.hasOwn(links,bookId)&&typeof links[bookId]==='string'?links[bookId]:''}catch{return ''}
+  }
+  function announceSaved(record){
+    window.dispatchEvent(new CustomEvent('roamind:moment-saved',{detail:{id:record.id,record}}));
+  }
+  // Keep source metadata alongside each original file. lastModified is a file
+  // timestamp, never presented as a camera timestamp. JPEG EXIF is read locally.
+  async function mediaMetadata(file){
+    const meta={};
+    if(Number.isFinite(file.lastModified)&&file.lastModified>0)meta.sourceModifiedAt=file.lastModified;
+    if(!/^image\/(jpeg|jpg)$/i.test(file.type||'')&&!/\.jpe?g$/i.test(file.name||''))return meta;
+    try{
+      const view=new DataView(await file.slice(0,1048576).arrayBuffer());
+      if(view.byteLength<4||view.getUint16(0)!==0xffd8)return meta;
+      let pos=2,start=-1,end=0;
+      while(pos+4<=view.byteLength){
+        const marker=view.getUint16(pos),length=view.getUint16(pos+2);
+        if(marker===0xffda||marker===0xffd9||length<2||pos+2+length>view.byteLength)break;
+        if(marker===0xffe1&&length>=10&&view.getUint32(pos+4)===0x45786966&&view.getUint16(pos+8)===0){start=pos+10;end=pos+2+length;break}
+        pos+=length+2;
+      }
+      if(start<0||start+8>end)return meta;
+      const order=view.getUint16(start),le=order===0x4949;
+      if(![0x4949,0x4d4d].includes(order)||view.getUint16(start+2,le)!==42)return meta;
+      const u16=at=>view.getUint16(at,le),u32=at=>view.getUint32(at,le),sizes={1:1,2:1,3:2,4:4,5:8};
+      function directory(offset){
+        const at=start+offset,fields=new Map();
+        if(offset<8||at+2>end)return fields;
+        const count=u16(at);if(count>256||at+2+count*12>end)return fields;
+        for(let i=0;i<count;i++){
+          const entry=at+2+i*12,type=u16(entry+2),n=u32(entry+4),bytes=(sizes[type]||0)*n;
+          if(!bytes||bytes>65536)continue;
+          const value=bytes<=4?entry+8:start+u32(entry+8);if(value<start||value+bytes>end)continue;
+          fields.set(u16(entry),{type,n,value});
+        }
+        return fields;
+      }
+      const ascii=f=>f?.type===2?Array.from(new Uint8Array(view.buffer,f.value,f.n),v=>String.fromCharCode(v)).join('').replace(/\0.*$/,'').trim():'';
+      const pointer=f=>f?.type===4&&f.n===1?u32(f.value):0;
+      const first=directory(u32(start+4)),exif=directory(pointer(first.get(0x8769)));
+      const original=ascii(exif.get(0x9003)),digitized=ascii(exif.get(0x9004)),date=original||digitized;
+      if(/^\d{4}:\d{2}:\d{2} \d{2}:\d{2}:\d{2}$/.test(date)){
+        const zone=ascii(exif.get(original?0x9011:0x9012)),offset=/^[+-]\d{2}:\d{2}$/.test(zone)?zone:'';
+        const stamp=Date.parse(date.slice(0,10).replaceAll(':','-')+'T'+date.slice(11)+offset);
+        if(Number.isFinite(stamp)){meta.capturedAt=stamp;meta.capturedAtSource=original?'exif-original':'exif-digitized';meta.exifDateTime=date;if(offset)meta.exifOffset=offset}
+      }
+      const gps=directory(pointer(first.get(0x8825)));
+      function degrees(field){if(field?.type!==5||field.n!==3)return NaN;let total=0;for(let i=0;i<3;i++){const at=field.value+i*8,divisor=u32(at+4);if(!divisor)return NaN;total+=u32(at)/divisor/[1,60,3600][i]}return total}
+      const ns=ascii(gps.get(1)),ew=ascii(gps.get(3)),latitude=degrees(gps.get(2))*(ns==='S'?-1:1),longitude=degrees(gps.get(4))*(ew==='W'?-1:1);
+      if(['N','S'].includes(ns)&&['E','W'].includes(ew)&&Number.isFinite(latitude)&&Number.isFinite(longitude)&&Math.abs(latitude)<=90&&Math.abs(longitude)<=180){
+        meta.location={id:'gps:'+latitude.toFixed(6)+','+longitude.toFixed(6),name:'拍摄位置',source:'geo',provenance:'exif',latitude,longitude};
+      }
+    }catch{/* A malformed or unsupported metadata block must not prevent import. */}
+    return meta;
+  }
   const localDate=()=>{const now=new Date();return [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-')};
   function library(c) {
     if(c.store.captureLibrary) return c.store.captureLibrary;
@@ -76,8 +133,8 @@ window.PhoneCapture = (() => {
     const clean=text=>String(text||'').replace(/[\u0000-\u001f\u007f]/g,'').trim();
     const item={id:clean(value.id).slice(0,160),name:clean(value.name).slice(0,40),region:clean(value.region).slice(0,80),source:'manual'};
     if(!item.id||!item.name)return null;
-    if(value.source==='geo'&&[value.latitude,value.longitude,value.accuracy].every(Number.isFinite)&&Math.abs(value.latitude)<=90&&Math.abs(value.longitude)<=180&&value.accuracy>=0&&value.accuracy<=10000){
-      item.source='geo';item.latitude=value.latitude;item.longitude=value.longitude;item.accuracy=value.accuracy;
+    if(value.source==='geo'&&[value.latitude,value.longitude].every(Number.isFinite)&&Math.abs(value.latitude)<=90&&Math.abs(value.longitude)<=180&&(value.accuracy==null||Number.isFinite(value.accuracy)&&value.accuracy>=0&&value.accuracy<=10000)){
+      item.source='geo';item.latitude=value.latitude;item.longitude=value.longitude;if(Number.isFinite(value.accuracy))item.accuracy=value.accuracy;if(value.provenance==='exif')item.provenance='exif';
     }
     return item;
   }
@@ -108,6 +165,7 @@ window.PhoneCapture = (() => {
     let mode='',saving=false,importing=false,record=null,permission=0,micPending=false,allowClose=false,savedMoment=null;
     let timer=null,leaveTask=null,importReady=Promise.resolve(),completeImport=null,cancelLocation=null;
     d.location=locationRecord(d.location);d.placeDetail=String(d.placeDetail||'').slice(0,100);
+    d.visibility=d.visibility==='members'&&linkedJourney(d.bookId)?'members':'private';
     const fail=(msg,tone='error')=>{if(notice?.isConnected){notice.textContent=msg;notice.dataset.tone=msg?tone:'neutral';notice.dataset.error=String(!!msg&&tone==='error')}};
     const hasDrafts=()=>Object.keys(lib.items).length;
     const status=text=>{if(progress?.isConnected)progress.textContent=text};
@@ -130,7 +188,7 @@ window.PhoneCapture = (() => {
       progress?.classList.toggle('ui-busy',importing||micPending||finishing);
       if(savedMoment)return;
       form.querySelector('[data-cs-publish]').disabled=saving||importing||Boolean(record)||micPending||!content(d)||d.attachments.some(a=>a.parts);
-      form.querySelectorAll('[data-cs-tool], [data-cs-drafts], [data-cs-remove], [data-cs-cover-picker], [data-cs-camera], [data-cs-album], [data-cs-import], [data-cs-time], [data-cs-new-book], [data-cs-create-book], [data-cs-location], [data-cs-locate], [data-cs-clear-location], [name=placeDetail], [data-cs-trip-toggle], [data-cs-trip-option]').forEach(b=>b.disabled=saving||importing||Boolean(record)||micPending);
+      form.querySelectorAll('[data-cs-tool], [data-cs-drafts], [data-cs-remove], [data-cs-cover-picker], [data-cs-camera], [data-cs-album], [data-cs-import], [data-cs-time], [data-cs-new-book], [data-cs-create-book], [data-cs-location], [data-cs-locate], [data-cs-clear-location], [name=placeDetail], [data-cs-trip-toggle], [data-cs-trip-option], [data-cs-private]').forEach(b=>b.disabled=saving||importing||Boolean(record)||micPending);
       form.querySelector('[data-cs-later]').disabled=saving||importing||micPending||(!draftContent(d)&&!record);
     }
     function leave(callback) {
@@ -156,7 +214,7 @@ window.PhoneCapture = (() => {
           '<button type="button" data-cs-prompt="耳畔声音："># 一句声音笔记</button>'+
           '<button type="button" data-cs-prompt="此刻心情："># 此刻心情</button>'+
         '</div>'+
-        '<div class="cs-meta-stack"><section class="cs-location" aria-label="这条片刻的地点"><div class="cs-location-row"><button type="button" data-cs-location aria-haspopup="dialog">'+icon('pin')+'<span></span><svg class="cs-chevron" aria-hidden="true" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></button><button type="button" data-cs-locate aria-label="定位这条片刻的地点"><span aria-hidden="true">◎</span> 定位</button><button type="button" data-cs-clear-location aria-label="清除这条片刻的全部地点信息" hidden>清除</button></div><label class="cs-location-detail" hidden><span class="cs-reader">补充具体位置</span><input type="text" name="placeDetail" maxlength="100" placeholder="补充具体位置，如街道、店名（选填）" value="'+esc(d.placeDetail)+'"></label><small class="cs-location-note" hidden></small></section><section class="cs-journey" aria-label="归入行程"><div class="cs-journey-line"><button type="button" class="cs-trip-btn" data-cs-trip-toggle aria-haspopup="listbox" aria-expanded="false" aria-controls="csTripPicker">'+icon('draft')+'<span data-cs-trip-label>归入行程</span><svg class="cs-chevron" aria-hidden="true" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></button><button type="button" data-cs-new-book aria-controls="csBookFields">＋ 新建行程</button></div><div id="csTripPicker" class="cs-trip-picker" role="listbox" aria-label="选择所属行程" hidden></div><div id="csBookFields" class="cs-journey-fields" hidden></div></section></div></div>'+
+        '<div class="cs-meta-stack"><section class="cs-location" aria-label="这条片刻的地点"><div class="cs-location-row"><button type="button" data-cs-location aria-haspopup="dialog">'+icon('pin')+'<span></span><svg class="cs-chevron" aria-hidden="true" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></button><button type="button" data-cs-locate aria-label="定位这条片刻的地点"><span aria-hidden="true">◎</span> 定位</button><button type="button" data-cs-clear-location aria-label="清除这条片刻的全部地点信息" hidden>清除</button></div><label class="cs-location-detail" hidden><span class="cs-reader">补充具体位置</span><input type="text" name="placeDetail" maxlength="100" placeholder="补充具体位置，如街道、店名（选填）" value="'+esc(d.placeDetail)+'"></label><small class="cs-location-note" hidden></small></section><section class="cs-journey" aria-label="归入行程"><div class="cs-journey-line"><button type="button" class="cs-trip-btn" data-cs-trip-toggle aria-haspopup="listbox" aria-expanded="false" aria-controls="csTripPicker">'+icon('draft')+'<span data-cs-trip-label>归入行程</span><svg class="cs-chevron" aria-hidden="true" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></button><button type="button" data-cs-new-book aria-controls="csBookFields">＋ 新建行程</button></div><div id="csTripPicker" class="cs-trip-picker" role="listbox" aria-label="选择所属行程" hidden></div><div id="csBookFields" class="cs-journey-fields" hidden></div></section><section class="cs-privacy"><label><input type="checkbox" data-cs-private '+(d.visibility!=='members'?'checked':'')+'>仅自己可见</label><small data-cs-privacy-note>取消后，仅所选同行行程的成员可见。</small></section></div></div>'+
         '<footer class="cs-foot"><div aria-live="polite" class="cs-notice"></div><div class="cs-actions"><button type="button" data-cs-later>存草稿</button><button type="submit" data-cs-publish><svg class="cs-pub-check" viewBox="0 0 18 18" width="16" height="16" fill="none" aria-hidden="true"><path d="M3.6 9.4 7.3 13.1 14.6 5.4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>保存片刻</span></button></div><small class="cs-status ui-status" role="status"></small></footer></form>';
     }
     function renderLocation(){
@@ -217,6 +275,7 @@ window.PhoneCapture = (() => {
     }
     function chooseBook(book){
       d.bookId=book?.id||'';d.bookTitle=book?.title||'';d.trip=book?.trip||book?.id||'';d.bookPicked=Boolean(book);delete d.pendingBook;
+      if(d.visibility==='members'&&!linkedJourney(d.bookId)){d.visibility='private';form.querySelector('[data-cs-private]').checked=true;fail('这个行程尚未关联同行，已保留为仅自己可见。','info')}
       journeyOptions();persist(true);refreshActions();
     }
     function journeyFields(){
@@ -408,7 +467,8 @@ window.PhoneCapture = (() => {
           const poster=kind==='audio'?'':await c.mediaPoster(f,kind);
           if(kind!=='audio'&&!poster)throw Error('无法生成预览');
           const key='pc-media-'+uid();await c.writeFile(key,f);
-          const a={kind,name:f.name,file:key,poster};d.attachments.push(a);
+          const metadata=await mediaMetadata(f),a={kind,name:f.name,file:key,poster,mime:f.type,...metadata};d.attachments.push(a);
+          if(!d.location&&metadata.location){d.location=locationRecord(metadata.location);renderLocation()}
           if(!persist(true)){d.attachments.pop();removeFile(c,key);throw Error('存储空间不足')}
           good++;
         }
@@ -509,6 +569,9 @@ window.PhoneCapture = (() => {
       updateAudio();refreshActions();status('正在保存录音…');
       try{return await r.ending}finally{updateAudio();refreshActions();if(!record)status(r.saved?'录音已保存到草稿':'仅自己可见');else if(!r.ending)status('录音片段已保留，可重试保存')}
     }
+    function revealFocused(){
+      requestAnimationFrame(()=>{const focused=document.activeElement,scroll=form?.querySelector('.cs-scroll');if(form?.isConnected&&scroll?.contains(focused))focused.scrollIntoView({block:'nearest',inline:'nearest'})});
+    }
     function onHide(){if(record?.engine.state==='recording'){try{record.engine.requestData()}catch{}}if(draftContent(d))persist()}
     function onVisibility(){if(document.hidden)onHide()}
     function onClose(){
@@ -516,6 +579,7 @@ window.PhoneCapture = (() => {
       permission++;micPending=false;
       cancelLocation?.();cancelLocation=null;
       window.removeEventListener('pagehide',onHide);document.removeEventListener('visibilitychange',onVisibility);
+      window.removeEventListener('resize',revealFocused);window.visualViewport?.removeEventListener('resize',revealFocused);
       if(record)finishRecording();
       if(savedMoment){const moment=savedMoment;savedMoment=null;c.onSaved?.(moment);}
     }
@@ -549,6 +613,7 @@ window.PhoneCapture = (() => {
         };
         clock.onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();clock.querySelector('[data-clock-apply]').click()}};
       };
+      form.addEventListener('focusin',revealFocused);window.addEventListener('resize',revealFocused);window.visualViewport?.addEventListener('resize',revealFocused);
       const body=form.elements.body;body.setSelectionRange(Math.min(d.cursor||0,body.value.length),Math.min(d.cursor||0,body.value.length));
       body.oninput=()=>{d.body=body.value;d.cursor=body.selectionStart;fail('');persist(true);refreshActions()};
       body.onselect=()=>{if(d.cursor!==body.selectionStart){d.cursor=body.selectionStart;if(content(d))persist()}};
@@ -558,6 +623,12 @@ window.PhoneCapture = (() => {
       form.elements.placeDetail.oninput=()=>{d.placeDetail=form.elements.placeDetail.value;fail('');if(!persist(true))fail('具体位置暂未保存，请检查本机空间后重试。');renderLocation();refreshActions()};
       form.elements.placeDetail.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();form.elements.placeDetail.blur()}};
       renderLocation();
+      const privateControl=form.querySelector('[data-cs-private]');
+      privateControl.onchange=()=>{
+        if(!privateControl.checked&&!linkedJourney(d.bookId)){privateControl.checked=true;d.visibility='private';fail('请先选择已关联的同行行程，再设为同行可见。','warning');return}
+        d.visibility=privateControl.checked?'private':'members';fail('');persist(true);
+        form.querySelector('[data-cs-privacy-note]').textContent=privateControl.checked?'仅自己可见，不会进入同行共享素材池。':'仅所选同行行程的成员可见。';
+      };
       journeyOptions();journeyFields();
       tripToggle.onclick=()=>{
         tripPickerOpen=!tripPickerOpen;
@@ -592,11 +663,12 @@ window.PhoneCapture = (() => {
         if(d.journeyDraft&&d.journeyFormOpen!==false){fail('请先创建行程，或收起新建面板再保存片刻。');return;}
         const book=bookList(c).find(item=>item.id===d.bookId);
         if(d.bookId&&!book){fail('所选手账已不可用，请选择另一本或清空行程。');return;}
+        if(d.visibility==='members'&&!linkedJourney(d.bookId)){fail('同行关联已改变，请重新选择同行行程，或勾选仅自己可见。');return;}
         if(d.eventAt&&!allowedTime(d.eventAt)){fail('所选时间已超出七天，请在左上角重新选择。');return;}
-        saving=true;refreshActions();const date=new Date(d.eventAt||d.created),first=d.attachments[0];
-        const m={id:'m-'+d.id,createdAt:d.eventAt||d.created,authorName:'我',type:first?.kind||'text',title:title(d).slice(0,46),body:d.body.trim(),trip:d.trip,...momentLocation(d),date:day(date)+' '+time(date),attachments:d.attachments.map(a=>({...a}))};
+        saving=true;refreshActions();const first=d.attachments[0],stamp=d.eventAt||first?.capturedAt||d.created,date=new Date(stamp);
+        const m={id:'m-'+d.id,createdAt:stamp,visibility:d.visibility==='members'?'members':'private',authorName:'我',type:first?.kind||'text',title:title(d).slice(0,46),body:d.body.trim(),trip:d.trip,...momentLocation(d),date:day(date)+' '+time(date),attachments:d.attachments.map(a=>({...a}))};
         const appendBook=book&&!c.journeys?.isPlanOnly?.(book);if(book){m.bookId=book.id;m.bookTitle=book.title;if(appendBook)d.pendingBook=book.id;lib.items[d.id]=d;}
-        if(first){m.file=first.file;m.poster=first.poster}
+        if(first){m.file=first.file;m.poster=first.poster;if(first.capturedAt)m.capturedAt=first.capturedAt;if(first.sourceModifiedAt)m.sourceModifiedAt=first.sourceModifiedAt}
         const at=c.store.moments.findIndex(x=>x.id===m.id),previous=c.store.moments[at];
         if(at<0)c.store.moments.unshift(m);else c.store.moments[at]=m;
         if(!book){delete lib.items[d.id];lib.active='';}
@@ -607,10 +679,10 @@ window.PhoneCapture = (() => {
           saving=false;refreshActions();fail(saved?'未能写入所选手账，片刻仍在草稿中。':'本机未能保存，草稿仍在这里。');return;
         }
         if(book){delete lib.items[d.id];lib.active='';c.save();}
-        savedMoment=m;allowClose=true;saving=false;form.dataset.saved='true';form.setAttribute('aria-busy','false');
+        savedMoment=m;announceSaved(m);allowClose=true;saving=false;form.dataset.saved='true';form.setAttribute('aria-busy','false');
         for(const control of form.querySelectorAll('input,select,button'))control.disabled=true;
         form.querySelector('[data-cs-count]').textContent=hasDrafts()?' · '+hasDrafts():'';
-        body.readOnly=true;fail('');status('片刻已保存，仅自己可见');
+        body.readOnly=true;fail('');status(m.visibility==='members'?'片刻已保存，同一行程的成员可见':'片刻已保存，仅自己可见');
         const filter=window.PlacePicker?.current('memory');
         if(filter&&!PlacePicker.matchesMoment(m))fail('已保存。当前回忆只看「'+filter.name+'」，这条片刻'+(m.place?'记录在「'+m.place+'」':'未填写地点')+'，可点下方直接查看。','info');
         const next=form.querySelector('[data-cs-later]'),view=form.querySelector('[data-cs-publish]');
@@ -667,6 +739,131 @@ window.PhoneCapture = (() => {
       frame.append(el,caption);article.append(frame);
     }
   }
+  async function saveQuick(c,file,kind,metadata={}){
+    if(!file?.size)throw Error('没有采集到内容，请重试。');
+    const poster=kind==='audio'?'':await c.mediaPoster(file,kind);
+    if(kind!=='audio'&&!poster)throw Error('照片暂时无法读取，请重试。');
+    const key='pc-media-'+uid(),source=await mediaMetadata(file);
+    const stamp=source.capturedAt||metadata.capturedAt||Date.now(),date=new Date(stamp);
+    const attachment={kind,file:key,name:kind==='audio'?'此刻的声音':'此刻的照片',poster,mime:file.type,...metadata,...source};
+    const book=bookList(c).find(item=>item.id===c.bookId);
+    const record={id:'m-'+uid(),createdAt:stamp,capturedAt:stamp,visibility:'private',authorName:'我',type:kind,title:attachment.name,body:'',trip:book?.trip||book?.id||c.trip&&c.trip!=='all'&&c.trip||'',date:day(date)+' '+time(date),file:key,poster,attachments:[attachment],...momentLocation({location:attachment.location})};
+    if(book){record.bookId=book.id;record.bookTitle=book.title}
+    if(source.sourceModifiedAt)record.sourceModifiedAt=source.sourceModifiedAt;
+    await c.writeFile(key,file);
+    c.store.moments.unshift(record);
+    const persisted=c.save()!==false,appendBook=book&&!c.journeys?.isPlanOnly?.(book);
+    if(!persisted||appendBook&&!c.journeys.addMoment(book.id,record)){
+      const index=c.store.moments.findIndex(item=>item.id===record.id);if(index>=0)c.store.moments.splice(index,1);
+      if(persisted)c.save();removeFile(c,key);throw Error('片刻未能保存，请检查本机空间后重试。');
+    }
+    announceSaved(record);c.onSaved?.(record);
+    c.toast((kind==='audio'?'声音':'照片')+'已保存'+(book?'，已归入「'+book.title+'」':'，稍后可归入行程')+' · 仅自己可见',undefined,'success');
+    return record;
+  }
+  function bindQuickCapture(button,{context,openComposer}){
+    if(!button||button.dataset.quickCapture)return;
+    button.dataset.quickCapture='true';
+    button.setAttribute('aria-description','单击记录片刻；双击拍照；长按录制最多十秒，松手保存。');
+    button.title='单击记录 · 双击拍照 · 长按录音';
+    let tapTimer=null,holdTimer=null,held=null,session=null,suppressClick=0,cameraInput=null,statusTimer=null;
+    function feedback(text){
+      let node=document.getElementById('quickCaptureStatus');
+      if(!node){node=document.createElement('div');node.id='quickCaptureStatus';node.setAttribute('role','status');node.setAttribute('aria-live','polite');document.body.append(node)}
+      clearTimeout(statusTimer);node.textContent=text;node.hidden=!text;
+      if(text&&!session)statusTimer=setTimeout(()=>{node.hidden=true},1800);
+    }
+    function cancelTimers(){clearTimeout(tapTimer);tapTimer=null;clearTimeout(holdTimer);holdTimer=null}
+    async function beginRecording(){
+      if(!held||session)return;
+      const c=context();if(!c){held.long=true;return}
+      held.long=true;suppressClick=Date.now()+700;
+      if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==='undefined'){feedback('此环境暂不支持录音，可打开片刻导入录音。');return}
+      const r={c,cancelled:false,released:false,chunks:[],engine:null,stream:null,startedAt:0,limit:null,ticker:null,save:true};
+      session=r;button.dataset.recording='true';feedback('等待麦克风授权 · 松开取消');
+      try{
+        const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+        if(r.cancelled||r.released||session!==r){stream.getTracks().forEach(track=>track.stop());return}
+        r.stream=stream;r.engine=new MediaRecorder(stream);r.startedAt=Date.now();
+        r.engine.ondataavailable=e=>{if(e.data?.size)r.chunks.push(e.data)};
+        r.engine.onerror=()=>{r.save=false;finishRecordingQuick(false);feedback('录音中断，没有生成空片刻。')};
+        r.engine.onstop=async()=>{
+          clearTimeout(r.limit);clearInterval(r.ticker);stream.getTracks().forEach(track=>track.stop());
+          if(session===r)session=null;delete button.dataset.recording;
+          if(!r.save||r.cancelled){feedback('已取消录音');return}
+          const duration=Math.min(10000,Math.max(0,(r.stoppedAt||Date.now())-r.startedAt));
+          const blob=new Blob(r.chunks,{type:r.engine.mimeType||r.chunks[0]?.type||'audio/webm'});
+          if(!blob.size||duration<150){feedback('录音太短，没有生成片刻');return}
+          feedback('正在保存声音…');
+          try{await saveQuick(c,blob,'audio',{capturedAt:r.startedAt,captureStartedAt:r.startedAt,capturedAtSource:'microphone',durationMs:duration});feedback('声音已收好')}
+          catch(error){feedback(error.message||'声音未能保存，请重试。')}
+        };
+        r.engine.start(250);feedback('录音 0 / 10 秒 · 松手保存，上滑取消');
+        r.ticker=setInterval(()=>{if(session===r)feedback('录音 '+Math.min(10,Math.floor((Date.now()-r.startedAt)/1000))+' / 10 秒 · 松手保存，上滑取消')},250);
+        r.limit=setTimeout(()=>{finishRecordingQuick(true);suppressClick=Date.now()+700},10000);
+      }catch(error){
+        r.stream?.getTracks().forEach(track=>track.stop());
+        if(session===r)session=null;delete button.dataset.recording;
+        if(!r.cancelled&&!r.released)feedback(error.name==='NotAllowedError'?'麦克风未获授权，没有生成片刻。':'无法开始录音，没有生成片刻。');
+      }
+    }
+    function finishRecordingQuick(save){
+      const r=session;if(!r)return;
+      r.released=true;r.save=save;r.cancelled=!save;r.stoppedAt=Date.now();
+      clearTimeout(r.limit);clearInterval(r.ticker);
+      if(r.engine&&r.engine.state!=='inactive')r.engine.stop();
+      else if(!r.engine){session=null;delete button.dataset.recording;feedback('已取消录音');}
+    }
+    function openCamera(){
+      const c=context();if(!c)return;
+      if(cameraInput){cameraInput.remove();cameraInput=null}
+      const input=document.createElement('input'),captureStartedAt=Date.now();
+      input.type='file';input.accept='image/*';input.setAttribute('capture','environment');input.hidden=true;input.dataset.quickCamera='';
+      cameraInput=input;document.body.append(input);
+      const cleanup=()=>{input.remove();if(cameraInput===input)cameraInput=null};
+      input.addEventListener('cancel',cleanup,{once:true});
+      input.onchange=async()=>{
+        const file=input.files?.[0];cleanup();if(!file?.size)return;
+        if(file.type&&!file.type.startsWith('image/')){feedback('请选择照片，没有生成片刻。');return}
+        feedback('正在保存照片…');
+        try{await saveQuick(c,file,'photo',{captureStartedAt,capturedAt:file.lastModified||captureStartedAt,capturedAtSource:'camera'});feedback('照片已收好')}
+        catch(error){feedback(error.message||'照片未能保存，请重试。')}
+      };
+      input.click();
+    }
+    button.addEventListener('pointerdown',e=>{
+      if(!e.isPrimary||e.button!==0||session)return;
+      held={id:e.pointerId,x:e.clientX,y:e.clientY,long:false};
+      clearTimeout(holdTimer);holdTimer=setTimeout(()=>{clearTimeout(tapTimer);tapTimer=null;beginRecording()},450);
+      try{button.setPointerCapture(e.pointerId)}catch{}
+    });
+    button.addEventListener('pointermove',e=>{
+      if(!held||e.pointerId!==held.id)return;
+      if(Math.abs(e.clientX-held.x)>32||Math.abs(e.clientY-held.y)>32){
+        clearTimeout(holdTimer);held.long=true;suppressClick=Date.now()+700;finishRecordingQuick(false);
+      }
+    });
+    button.addEventListener('pointerup',e=>{
+      if(!held||e.pointerId!==held.id)return;
+      clearTimeout(holdTimer);if(held.long){suppressClick=Date.now()+700;finishRecordingQuick(true);e.preventDefault()}
+      held=null;
+    });
+    const cancel=()=>{cancelTimers();if(held||session)suppressClick=Date.now()+700;held=null;finishRecordingQuick(false)};
+    button.addEventListener('pointercancel',cancel);
+    button.addEventListener('lostpointercapture',()=>{if(held)cancel()});
+    button.addEventListener('contextmenu',e=>e.preventDefault());
+    button.addEventListener('click',e=>{
+      e.preventDefault();e.stopPropagation();
+      if(Date.now()<suppressClick||session)return;
+      if(e.detail===0){cancelTimers();openComposer();return}
+      if(tapTimer){cancelTimers();openCamera();return}
+      tapTimer=setTimeout(()=>{tapTimer=null;openComposer()},280);
+    });
+    button.addEventListener('dblclick',e=>{e.preventDefault();e.stopPropagation()});
+    window.addEventListener('keydown',e=>{if(e.key==='Escape')cancel()});
+    window.addEventListener('pagehide',cancel);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel()});
+  }
   const leaveGuard={get active(){return !!currentEditor?.form.isConnected&&!currentEditor.granted},requestLeave(reason){const session=currentEditor;if(!session)return Promise.resolve(true);return Promise.resolve(session.leave(reason)).then(allowed=>{if(allowed!==false&&currentEditor===session)session.granted=true;return allowed})}};
-  return {open,mountExtras,leaveGuard};
+  return {open,mountExtras,leaveGuard,bindQuickCapture};
 })();

@@ -7,28 +7,26 @@ html[data-wx-folio=open] #liteApp,html[data-wx-folio=open] .rv-launch,html[data-
 #wxfReader :is(button,a):focus-visible{outline:2px solid #dfbd84;outline-offset:2px}
 #wxfReader button:disabled{opacity:.36;cursor:default}
 .wxf-shell,.wxf-success,.wxf-state,.wxc-shell{width:100%;max-width:640px;height:100%;margin:0 auto}
-.wxf-shell{--rpt-paper:#f4ecdb;--rpt-lining:#e5dcc8;--rpt-board:#263e33;--rpt-board-edge:#4e6759;display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;background:radial-gradient(ellipse at 45% 38%,#274337 0%,#172d25 48%,#10211b 88%);overflow:hidden}
-.wxf-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 5px) max(19px,env(safe-area-inset-right)) 9px max(19px,env(safe-area-inset-left));border-bottom:1px solid #bda77730}
+.wxf-shell{position:relative;max-width:none;--wxf-chrome-space:216px;--rpt-paper:#f4ecdb;--rpt-lining:#e5dcc8;--rpt-board:#263e33;--rpt-board-edge:#4e6759;display:block;background:radial-gradient(ellipse at 45% 38%,#274337 0%,#172d25 48%,#10211b 88%);overflow:hidden}
+.wxf-head{position:absolute;z-index:12;inset:0 0 auto;background:linear-gradient(#10211bf2,#10211bdc);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 5px) max(19px,env(safe-area-inset-right)) 9px max(19px,env(safe-area-inset-left));border-bottom:1px solid #bda77730}
 .wxf-head>.wxf-context,.wxf-head>span:last-child{font:12px/1.4 var(--serif);letter-spacing:.07em;color:#c5c4a9}
 .wxf-mark{flex:none;display:inline-flex;align-items:center;mix-blend-mode:lighten}.wxf-mark img{display:block;width:72px;height:30px;object-fit:contain;object-position:left center}
-.wxf-title{padding:12px max(20px,env(safe-area-inset-right)) 7px max(20px,env(safe-area-inset-left))}
+.wxf-title{position:absolute;z-index:11;top:65px;left:0;right:0;text-align:center;pointer-events:none;padding:12px max(20px,env(safe-area-inset-right)) 7px max(20px,env(safe-area-inset-left))}
 .wxf-title p{margin:0;color:#c3b799;font:11px/1.4 Arial,sans-serif;letter-spacing:.055em;font-variant-numeric:tabular-nums}
-.wxf-title h1,.wxf-success h1{color:#f2e7ce;font:600 clamp(22px,7.2vw,39px)/1.14 var(--serif);margin:5px 0 3px;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.wxf-switch{display:flex;gap:22px;align-items:center;margin:0 max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left));border-bottom:1px solid #c5ad7a30}
+.wxf-title h1,.wxf-success h1{color:#f2e7ce;font:600 clamp(18px,4.8vw,26px)/1.25 var(--serif);margin:5px 0 3px;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.wxf-switch{position:absolute;z-index:12;top:118px;left:0;right:0;justify-content:center;display:flex;gap:22px;align-items:center;margin:0 max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left));border-bottom:1px solid #c5ad7a30}
 #wxfReader .wxf-switch button{min-height:48px;color:#b3bbaa;padding:0 1px;border:0;border-bottom:2px solid transparent;background:none;font:14px/1.4 var(--serif)}
 #wxfReader .wxf-switch button[aria-pressed=true]{border-bottom-color:#ddb77d;color:#fff0cf}
-.wxf-reading{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;min-height:0;overflow:hidden}
-.wxf-track{position:relative;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;min-width:0;min-height:0;outline:0}
+.wxf-reading{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr);min-width:0;min-height:0;overflow:hidden}
+.wxf-track{position:relative;width:100%;height:100%;grid-row:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;min-width:0;min-height:0;outline:0}
 .wxf-track::-webkit-scrollbar{display:none}
-.wxf-track{--folio-audio-row:0px;container-type:size}
-.wxf-track:has(.wxf-sound){--folio-audio-row:clamp(52px,calc(100cqh - 274px),calc(min(100cqw,350px)*.29 + 62px))}
+.wxf-track{container-type:size}
 .wxf-slide{
- position:relative;display:grid;flex:0 0 100%;min-width:0;min-height:0;container-type:size;
- grid-template: minmax(0,1fr) var(--folio-audio-row) / minmax(0,1fr);place-items:center;
- padding:8px 16px 6px;scroll-snap-align:start;scroll-snap-stop:always
+ position:relative;display:flex;align-items:center;justify-content:center;flex:0 0 100%;min-width:0;min-height:0;
+ padding:92px 12px 124px;scroll-snap-align:start;scroll-snap-stop:always
 }
-.wxf-leaf{position:relative;grid-row:1;min-width:0;width:min(82%,calc((100dvh - 320px)*.80),465px);margin:0;border-radius:1px 3px 3px 1px;isolation:isolate;background:#e9e1cc}
-@supports(width:1cqh){.wxf-leaf{width:min(calc(100cqw - 16px),calc((100cqh - var(--folio-audio-row) - 20px)*.8),465px)}}
+.wxf-leaf{position:relative;min-width:0;width:min(100%,calc((100dvh - var(--wxf-chrome-space))* .8),720px);margin:0;border-radius:1px 3px 3px 1px;isolation:isolate;background:#e9e1cc}
+@supports(width:1cqh){.wxf-leaf{width:min(calc(100cqw - 24px),calc((100cqh - var(--wxf-chrome-space))* .8),720px)}}
 .wxf-paper{display:block;width:100%;height:auto;aspect-ratio:4/5;border-radius:inherit}
 .wxf-leaf.is-cover{overflow:visible}
 #wxfReader .wxf-unseal{position:absolute;z-index:2;inset:auto 0 0;display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:48px;padding:9px 10px;background:#10251dd9;border:0;border-radius:0 0 3px 1px;color:#fff5de;letter-spacing:.08em;font-size:14px;font-weight:600}
@@ -42,8 +40,8 @@ html[data-wx-folio=open] #liteApp,html[data-wx-folio=open] .rv-launch,html[data-
 #wxfReader .wxf-play[data-wxf-play=video]:not(.is-playing){align-items:center;justify-content:center}
 .wxf-play span{display:block;padding:4px 10px;background:#1a332bdf;color:#fff1d1;border-radius:22px;border:1px solid #ecce9699;font:600 12px/1.3 Arial,sans-serif}
 .wxf-play.is-playing span{opacity:.72}
-.wxf-sound{grid-row:2;width:min(100%,335px);min-width:0;margin:0 auto}.wxf-sound audio{display:none}
-.wxf-pager{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:6px;align-items:center;margin:1px 22px 9px}
+.wxf-sound{position:absolute;z-index:6;left:14px;right:14px;bottom:12px;width:auto;min-width:0;margin:0}.wxf-sound audio{display:none}
+.wxf-pager{position:absolute;z-index:12;left:0;right:0;bottom:10px;display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:6px;align-items:center;margin:1px 22px 9px}
 #wxfReader .wxf-pager button{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:1px solid #9fa88966;background:#e2d5ad09}
 .wxf-arrow{display:block;height:11px;width:11px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg)}
 .wxf-arrow.is-forward{transform:rotate(225deg)}
@@ -56,7 +54,7 @@ html[data-wx-folio=open] #liteApp,html[data-wx-folio=open] .rv-launch,html[data-
 #wxfReader .wxf-primary{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:11px 20px;border-radius:13px;border:1px solid #d3d5b2;color:#21392c;background:linear-gradient(155deg,#e4e5c5,#c7d3ac 65%,#bac9a3);box-shadow:inset 0 1px 1px #fff6d999,0 2px 4px #0b17134d;font:600 16px/1.3 var(--serif)}
 .wxf-primary span{font:21px/1 Georgia,serif}
 .wxf-feedback{display:block;margin:6px 1px 0;color:var(--feedback-fg,#b7bfaa);font:11px/1.4 var(--serif);text-align:center}
-.wxf-plan.jsv{overflow-y:auto;overscroll-behavior:contain;width:100%;min-height:0;margin:0;padding:14px 22px 24px}
+.wxf-plan.jsv{position:absolute;inset:172px 0 78px;overflow-y:auto;overscroll-behavior:contain;width:100%;min-height:0;margin:0;padding:14px 22px 24px}
 .wxf-plan h3{font:600 21px/1.4 var(--serif);margin:8px 0;color:#efdfbb}
 .wxf-plan .jsv-items{list-style:none}
 .wxf-plan details{margin:5px 0}.wxf-plan details summary{padding-block:6px;color:#dfc598;cursor:pointer}
@@ -88,12 +86,11 @@ html[data-wx-folio=open] #liteApp,html[data-wx-folio=open] .rv-launch,html[data-
 .wxc-channel{display:flex;align-items:center;gap:6px;border-top:1px solid #414141;margin-top:11px;padding-top:7px;font-size:11px;color:#aaa}
 .wxc-channel .wxf-mark{width:19px;height:18px;overflow:hidden}.wxc-channel .wxf-mark img{width:42px;height:18px;max-width:none;object-fit:contain}
 @media(max-height:640px){.wxf-head{padding-top:calc(env(safe-area-inset-top,0px) + 5px);padding-bottom:4px}.wxf-title{padding-block:5px}.wxf-title h1{font-size:22px}.wxf-pager{margin-bottom:3px}.wxf-switch button{min-height:48px}}
-@media(orientation:landscape) and (max-height:520px){.wxf-shell{grid-template-columns:minmax(180px,.68fr) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);max-width:100%;column-gap:10px}.wxf-head,.wxf-title,.wxf-switch,.wxf-foot{grid-column:1}.wxf-foot{align-self:end}.wxf-reading,.wxf-plan.jsv{grid-column:2;grid-row:1/5}.wxf-feedback{font-size:10px}}
 @media (orientation:portrait){
  .wxf-shell{--page-left:max(12px,env(safe-area-inset-left));--page-right:max(12px,env(safe-area-inset-right))}
  .wxf-reading[data-mode=pages] .wxf-slide{display:flex;align-items:center;flex-direction:column;overflow:auto;scrollbar-width:none;justify-content:flex-start;padding:12px var(--page-right) 17px var(--page-left);container-type:normal}
- .wxf-reading[data-mode=pages] .wxf-slide .wxf-leaf,.wxf-reading[data-mode=pages] .wxf-slide .wxf-sound{width:100%;max-width:none;flex:none}
- .wxf-reading[data-mode=pages] .wxf-sound{margin-top:15px}
+ .wxf-reading[data-mode=pages] .wxf-slide .wxf-leaf{width:100%;max-width:none;flex:none}
+
  .wxf-pager,.wxf-switch{margin-inline:var(--page-left) var(--page-right)}
  .wxf-title{padding-inline:var(--page-left) var(--page-right)}
  #wxfReader .is-cover .wxf-unseal{padding:0 6px 12px;gap:3px;letter-spacing:.03em}
@@ -105,15 +102,15 @@ html[data-wx-folio=open] #liteApp,html[data-wx-folio=open] .rv-launch,html[data-
 .wxf-return .wxf-arrow{width:9px;height:9px;margin-left:4px}
 
 /* The recipient can switch presentation without changing the selected folio. */
-.wxf-reading{grid-template-rows:auto minmax(0,1fr) auto}
-.wxf-reading-modes{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:8px 18px 3px;padding:3px;border:1px solid #3a5549;border-radius:12px;background:#182e26}
-.wxf-reading-modes:has(.wxf-paper-sound){grid-template-columns:repeat(3,minmax(0,1fr))}
+.wxf-reading{grid-template-rows:minmax(0,1fr)}
+.wxf-reading-modes{position:absolute;z-index:12;left:0;right:0;bottom:74px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:8px 18px 3px;padding:3px;border:1px solid #3a5549;border-radius:12px;background:#182e26}
+.wxf-reading-modes:has(.wxf-paper-sound){grid-template-columns:repeat(4,minmax(0,1fr))}
 #wxfReader .wxf-reading-modes button{min-height:48px;border:0;border-radius:9px;padding:6px 10px;background:transparent;color:#c3cfc4;font-size:13px;line-height:1.4}
 #wxfReader .wxf-reading-modes button[aria-pressed=true]{background:#f2c59f;color:#1a3126;font-weight:700;box-shadow:0 2px 6px #07150e40}
 .wxf-reading[data-mode=book] .wxf-track{overflow-x:hidden;scroll-snap-type:none;touch-action:pan-y}
 /* The rigid overlay owns the cover only while it exists; cancel restores this original automatically. */
 .wxf-track.rpt-turning:has(>.rpt-overlay[data-material=cover])>.wxf-slide>.wxf-leaf.is-cover{visibility:hidden}
-.wxf-reading[data-mode=book] .wxf-slide{overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:none}
+.wxf-reading[data-mode=book] .wxf-slide{overflow:hidden;overscroll-behavior-y:contain;scrollbar-width:none}
 .wxf-slide .wxf-sound{align-self:start}
 #wxfReader .wxf-reading[data-mode=book] .wxf-unseal{inset:auto 0 0;min-height:48px;padding:9px 10px}
 .wxf-offline-foot{padding-block:8px calc(8px + env(safe-area-inset-bottom,0px))}
@@ -125,7 +122,23 @@ html[data-wx-folio=open] #liteApp,html[data-wx-folio=open] .rv-launch,html[data-
 #wxfReader .wxf-offline-credits button{width:48px;height:48px;border:1px solid #9fa88966;border-radius:50%;background:#203d30;color:#efe7d4;font-size:24px}
 .wxf-offline-credits h2{font-size:20px;margin:0 50px 20px 0}.wxf-offline-credits p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
 @media(max-height:560px){.wxf-reading-modes{margin-block:4px 1px}.wxf-title p{font-size:10px}.wxf-title h1{-webkit-line-clamp:1}.wxf-head .wxf-context{font-size:10px}.wxf-pager b{font-size:12px}.wxf-foot{padding-block:6px}}
-@media(orientation:landscape) and (max-height:520px){.wxf-track:has(.wxf-sound){--folio-audio-row:66px}}
 @media(prefers-reduced-motion:reduce){#wxfReader *{scroll-behavior:auto!important}}
 
 .wxf-reading-modes .wxf-paper-sound{min-height:48px;font-size:13px}
+
+/* Same full-size page and in-paper sound control as the app reading room. */
+#wxfReader[data-read-only=true] .wxf-offline-foot{display:none}
+#wxfReader[data-read-only=false] .wxf-foot{position:absolute;z-index:13;bottom:0;left:0;right:0}
+#wxfReader[data-read-only=false] .wxf-pager{bottom:86px}
+#wxfReader[data-read-only=false] .wxf-reading-modes{bottom:150px}
+#wxfReader[data-read-only=false] .wxf-shell{--wxf-chrome-space:292px}
+.wxf-shell:has(.wxf-switch [data-wxf-tab=plan][aria-pressed=false]) .wxf-title p{display:none}
+.wxf-head,.wxf-title,.wxf-switch,.wxf-reading-modes,.wxf-pager,.wxf-foot{transition:opacity .18s ease}
+#wxfReader[data-zen=true] .wxf-shell{--wxf-chrome-space:28px;background:#080f0c}
+#wxfReader[data-zen=true] :is(.wxf-head,.wxf-title,.wxf-switch,.wxf-reading-modes,.wxf-pager,.wxf-foot){opacity:0;pointer-events:none}
+#wxfReader[data-zen=true] .wxf-slide{padding:14px 12px}
+.wxf-zen-hint{position:absolute;z-index:8;bottom:max(7px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font:10px/1.5 system-ui;color:#c5cab499;pointer-events:none;opacity:0}
+#wxfReader[data-zen=true] .wxf-zen-hint{opacity:1}
+#wxfReader .wxf-sound .rec-device{max-width:none}
+@media(max-height:680px){.wxf-title{top:59px;padding-block:4px}.wxf-switch{top:98px}.wxf-title h1{font-size:18px}.wxf-title p{display:none}.wxf-shell{--wxf-chrome-space:194px}.wxf-reading-modes{bottom:68px}.wxf-slide{padding-block:80px 114px}}
+@media(prefers-reduced-motion:reduce){#wxfReader :is(.wxf-head,.wxf-title,.wxf-switch,.wxf-reading-modes,.wxf-pager){transition:none}}

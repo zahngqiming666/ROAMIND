@@ -1,0 +1,8 @@
+/* Small additions to the existing companion composer. */
+.yx-chat .yx-voice-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0;margin-top:3px}
+.yx-chat .yx-voice-actions[hidden],.yx-chat [data-voice-partial][hidden]{display:none}
+.yx-chat .yx-voice-actions small{flex:1;min-width:0;font:12px/1.45 var(--sans,sans-serif);color:var(--rm-muted,#bdcbbf)}
+.yx-chat .yx-voice-tap{flex:none;min-width:104px;min-height:44px;padding:8px 12px;border:0;border-radius:10px;background:transparent;color:var(--rm-jade,#b6cfad);font:600 13px/1.5 var(--sans,sans-serif);touch-action:manipulation}
+.yx-chat .yx-voice-tap[aria-pressed=true]{background:var(--rm-raised,#314638)}
+.yx-chat .yx-voice-tap:disabled{opacity:.55}
+.yx-chat [data-voice-partial]{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;max-height:4.8em;overflow:hidden;overflow-wrap:anywhere;margin:6px 0 0;color:var(--rm-ink,#f4eddf);font:14px/1.6 var(--sans,sans-serif)}

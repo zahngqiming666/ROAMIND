@@ -1,7 +1,7 @@
 #liteApp:has(.rr-room){grid-template-rows:minmax(0,1fr)}
 #liteApp:has(.rr-room)>.lt-head,#liteApp:has(.rr-room)>#ltTabs,#liteApp:has(.rr-room) #ltRail,#liteApp:has(.rr-room) #liteDock{display:none!important}
 #liteApp[data-view]:has(.rr-room) .lt-work{display:block;min-height:0;overflow:hidden}
-#liteApp[data-view]:has(.rr-room) #ltMain,#liteApp #ltMain .jr-host:has(.rr-room){height:100%;padding:0;margin:0;overflow:hidden}
+#liteApp[data-view]:has(.rr-room) #ltMain,#liteApp #ltMain .jr-host:has(.rr-room){height:100%;padding:0;margin:0;overflow:clip}
 /* Novel-reader fullscreen stage: book page ALWAYS fills the full screen; top & bottom HUDs auto-hide and float over the page on tap without shrinking or jumping the layout. */
 .rr-room{
  --rr-ink:#283d30;--rr-brass:#dbc59b;--rr-edge:#93856d;--rpt-paper:#e9e1cc;--rpt-lining:#ded6bf;--rpt-board:#344936;--rpt-board-edge:#59624a;
@@ -36,11 +36,15 @@
 #liteApp .rr-more{color:#e2cfaa}
 .rr-more i,.rr-more i:before,.rr-more i:after{width:3.5px;height:3.5px;background:currentColor;border-radius:50%}
 .rr-more i{position:relative}.rr-more i:before,.rr-more i:after{content:'';position:absolute;top:0}.rr-more i:before{left:-6px}.rr-more i:after{left:6px}
-.rr-menu{position:absolute;right:7px;top:calc(100% - 2px);z-index:10;display:grid;min-width:220px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 130px);overflow-y:auto;overscroll-behavior:contain;padding:6px 10px;background:#f0ead8;border-radius:3px 6px 6px 3px;border:1px solid #aa9876;box-shadow:0 8px 24px #2231255c}
+.rr-menu{position:absolute;right:7px;top:calc(100% - 2px);z-index:10;display:grid;gap:8px;min-width:244px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 130px);overflow-y:auto;overscroll-behavior:contain;padding:10px;background:#f0ead8;border-radius:12px;border:1px solid #aa9876;box-shadow:0 12px 32px #08150c70;font-family:var(--sans,system-ui,sans-serif)}
 .rr-menu[hidden]{display:none}
-#liteApp .rr-menu button{color:#344b3d;min-height:44px;text-align:left;padding:6px 5px;border-bottom:1px solid #bfb09366}
-#liteApp .rr-menu button:last-child{border:0}
-#liteApp .rr-room .rr-menu .rr-menu-danger{color:#f4a898}
+.rr-menu-group{display:grid;min-width:0}
+.rr-menu-group h3{margin:0;padding:5px 8px;font-size:11px;font-weight:650;letter-spacing:.08em;color:#6b725e}
+#liteApp .rr-menu button{color:#344b3d;min-height:44px;text-align:left;padding:8px;border:0;border-radius:7px;font-size:13px}
+#liteApp .rr-menu button:hover{background:#dfdccb}
+.rr-menu-manage{border-top:1px solid #c6bba1;padding-top:5px}
+.rr-menu-manage>summary{display:list-item;min-height:44px;padding:12px 8px;cursor:pointer;color:#435646;font-size:13px}
+#liteApp .rr-room .rr-menu .rr-menu-danger{color:#9b4539}
 .rr-room[data-zen=true] :is(.rr-head,.rr-reading-modes,.rr-foot){
  opacity:0;pointer-events:none;transform:translateY(-100%);
 }
@@ -71,8 +75,8 @@
 .rr-room[data-mode=page]:not([data-directory=true]) .rr-viewport{display:grid;place-items:center;align-content:center;justify-items:center;overflow:hidden}
 .rr-room[data-mode=page] .rr-sheet-slot{display:grid;place-items:center;width:100%;height:100%;padding:max(10px,env(safe-area-inset-top)) 8px max(10px,env(safe-area-inset-bottom))}
 .rr-room[data-mode=page] .rr-pages{
- width:min(calc(100% - 8px),580px,calc(max(200px,100cqh - 32px) * 0.8 + 8px))!important;
- margin:0 auto!important;padding:4px 5px 5px!important;
+ width:min(calc(100% - 8px),580px,calc(max(200px,100cqh - 32px) * 0.8 + 8px));
+ margin:0 auto;padding:4px 5px 5px;
 }
 .rr-edge-hint{
  position:fixed;inset:0;z-index:24;pointer-events:none;
@@ -165,6 +169,12 @@
 .rr-pagekeys [data-rr-step="-1"] i{transform:rotate(135deg)}
 #liteApp .rr-room .jr-motion:is([data-state=still],[data-state=loading]) .jr-film-sound{visibility:hidden}
 .rr-pagekeys output{font:13px Georgia,serif;letter-spacing:.06em;color:#e4d6b9;white-space:nowrap;min-width:54px;text-align:center}
+@media(max-width:600px){
+ #liteApp .rr-room .rr-foot{gap:5px;padding-inline:8px}
+ .rr-room{--rr-spread-shortcut-display:none}
+ #liteApp .rr-room .rr-foot .rr-add{padding-inline:5px}
+ #liteApp .rr-room .rr-foot .rr-foot-edit{padding-inline:9px}
+}
 .rr-index[hidden]{display:none!important}
 .rr-index{max-width:620px;margin:12px 14px 24px;color:var(--rc-ink,#f6efe2)}
 .rr-room[data-mode=spread] .rr-pages{
@@ -244,7 +254,16 @@
 #liteApp .rr-index [data-rr-directory-close]{min-height:44px;min-width:72px;color:inherit;font:14px/1.4 var(--serif);border:1px solid currentColor;border-radius:7px;padding:6px 10px}
 @media(orientation:landscape) and (max-height:680px){
  .rr-room[data-mode=spread]{grid-template-rows:minmax(0,1fr) auto}
- .rr-room[data-mode=spread] .rr-head{grid-column:1;grid-row:1}
+ /* Side rails participate in the grid; the portrait floating HUD must not
+    retain its full-room absolute insets over the centre of the open book. */
+ .rr-room[data-mode=spread]:not([data-directory=true]) :is(.rr-head,.rr-reading-modes,.rr-foot){position:relative;inset:auto;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+ .rr-room[data-mode=spread] .rr-head{grid-column:1;grid-row:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:2px}
+ .rr-room[data-mode=spread] .rr-back{grid-column:1;grid-row:1}
+ .rr-room[data-mode=spread] .rr-more{grid-column:2;grid-row:1}
+ .rr-room[data-mode=spread] .rr-title{grid-column:1 / -1;grid-row:2;margin:4px 0 8px}
+ .rr-room[data-mode=spread] .rr-title strong{-webkit-line-clamp:2;font-size:16px}
+ #liteApp .rr-room[data-mode=spread] .rr-zen-pill{grid-column:1;grid-row:3;padding-inline:5px}
+ #liteApp .rr-room[data-mode=spread] .rr-share-book{grid-column:2;grid-row:3;padding-inline:5px}
  .rr-room[data-mode=spread] .rr-reading-modes{grid-column:1;grid-row:2;grid-template-columns:minmax(0,1fr);margin:0 4px;gap:2px;padding:0 3px 6px;background:none;border:0}
  #liteApp .rr-room[data-mode=spread] .rr-reading-modes button{width:100%;min-height:44px;padding:4px;font-size:12px}
  .rr-room[data-mode=spread] .rr-viewport{grid-column:2;grid-row:1 / span 2;align-content:start;overflow-y:auto;overflow-x:hidden}
@@ -276,7 +295,7 @@
 
 /* A separate reading control in the thumb zone leaves the paper itself available for turning. */
 #liteApp .rr-room .rr-foot .rr-spread-shortcut{
- display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;min-height:44px;min-width:44px;
+ display:var(--rr-spread-shortcut-display,inline-flex);align-items:center;justify-content:center;gap:5px;flex:none;min-height:44px;min-width:44px;
  padding:4px 10px;border:1px solid #57705e;border-radius:12px;background:#243d30;
  color:#f3d6b6;font:600 13px/1.3 var(--sans);box-shadow:inset 0 1px 0 #d6dcc61a;
 }
@@ -287,6 +306,9 @@
 #liteApp .rr-room[data-mode=spread] .rr-viewport{
  background:radial-gradient(ellipse at 50% 46%,rgba(242,197,159,.08) 0%,rgba(34,58,47,.42) 44%,rgba(12,25,20,.96) 100%);
 }
+#liteApp .rr-room[data-lights-off=true] .rr-viewport{background:radial-gradient(ellipse at 50% 48%,#101512 0%,#050807 65%,#020403 100%)}
+.rr-room[data-lights-off=true] .rr-pages{filter:drop-shadow(0 10px 34px #0009)}
+.rr-room[data-cover=true] .rr-page{border-radius:2px 5px 5px 2px}
 @media(max-width:350px){#liteApp .rr-room .rr-foot .rr-spread-shortcut{padding-inline:6px;gap:3px}}
 
 .rr-room[data-mode=spread] .rr-leaf{container:rr-sheet / inline-size}
@@ -305,19 +327,17 @@
   width:min(calc((100cqh - 74px) * 1.6),calc(100cqw - 124px));align-content:safe center;
  }
 }
-/* Measure the book against the reading viewport, independently of the
-   controls belonging to a particular leaf. The recorder follows the book. */
+/* Page controls stay on the sheet, so audio never reduces the book height. */
 .rr-room:is([data-mode=page],[data-mode=spread]):not([data-directory=true]) .rr-viewport{
  display:block;container-type:size;overflow-y:auto;overflow-x:hidden
 }
 .rr-sheet-slot{min-width:0}
 .rr-room:is([data-mode=page],[data-mode=spread]) .rr-sheet-slot{
- display:grid;grid-template-columns:minmax(0,1fr);align-items:safe center;min-height:calc(100cqh - var(--rr-audio-space,0px))
+ display:grid;grid-template-columns:minmax(0,1fr);align-items:safe center;min-height:100cqh
 }
-.rr-room[data-mode=page][data-has-audio=true] .rr-sheet-slot{--rr-audio-space:clamp(0px,calc(100cqh - 430px),152px)}
 .rr-room[data-mode=page]:not([data-directory=true]) .rr-pages{
- width:min(calc(100% - 24px),520px,calc(max(100px,100cqh - var(--rr-audio-space,0px) - 78px) * .8 + 20px));
- margin:8px auto 14px
+ width:min(calc(100% - 8px),580px,calc(max(200px,100cqh - 32px) * .8 + 8px));
+ margin:0 auto
 }
 .rr-room[data-mode=spread]:not([data-directory=true]) .rr-pages{margin:8px auto 14px}
 .rr-room[data-directory=true] :is(.rr-sheet-slot,.rr-audio-bank){display:none}
@@ -325,9 +345,10 @@
 .rr-audio-bank:empty{display:none}
 .rr-page-extra:empty{display:none}
 .rr-page-extra .rr-transcript-body{width:min(calc(100% - 24px),560px);margin:10px auto;border-radius:6px}
-.rr-audio-slot{width:min(calc(100% - 24px),440px);margin:4px auto 16px}
+.rr-audio-slot{position:absolute;left:14px;right:14px;bottom:12px;z-index:6;min-width:0;margin:0}
 .rr-audio-slot .jr-folio-media{display:block;padding:0;border:0;background:transparent}
 .rr-audio-slot .rec-wrap{margin:0}
-.rr-room[data-mode=flat] .rr-audio-slot{margin:14px auto}
+.rr-pages.rpt-turning .rr-audio-slot{visibility:hidden;pointer-events:none}
 .rr-room[data-mode=spread] .rr-endleaf{align-self:start}
 .rr-room[data-mode=page] .rr-leaf{container:rr-sheet / inline-size}
+@container rr-sheet (max-width:240px){.rr-audio-slot{left:6px;right:6px;bottom:7px}.rr-audio-slot .rec-transport time:last-child{display:none}}

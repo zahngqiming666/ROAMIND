@@ -29,7 +29,10 @@
   --binding-top:3px;--binding-right:7px;--binding-foot:13px;--binding-spine:9px;
 }
 .jr-volume-image,.jr-studio-binding,.wxf-leaf{border-radius:2px 5px 6px 2px}
-.jr-volume-image{transform:perspective(850px) rotateY(-7deg) rotateZ(-1deg);transform-origin:45% 85%}
+.jr-volume-image{transform:perspective(850px) rotateY(-9deg) rotateZ(-1.2deg);transform-origin:45% 85%;box-shadow:0 11px 16px -9px #020b08d9,5px 5px 0 -2px #d2c6ac,7px 7px 0 -3px #978d77;transition:transform 180ms ease,box-shadow 180ms ease}
+.jr-volume-image::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;background:linear-gradient(90deg,#07140b54 0%,#f7ebc327 2%,#07140b38 4%,transparent 7%,transparent 95%,#fff8e123 98%,#19271940 100%);box-shadow:inset 0 1px 0 #fff4d74d,inset 0 -1px 0 #0b170e73}
+.jr-volume:focus-visible .jr-volume-image,.jr-volume:hover .jr-volume-image{transform:perspective(850px) rotateY(-4deg) rotateZ(-.4deg);box-shadow:0 15px 22px -10px #020b08d9,5px 5px 0 -2px #d2c6ac,7px 7px 0 -3px #978d77}
+.rr-room[data-cover=true] .rr-pages{--binding-image:url("art/binding-closed.webp");--binding-slice:12 35 73 65;--binding-spine:11px;--binding-foot:14px;--binding-right:9px}
 .jr-studio-binding{display:block;flex:none;--binding-spine:9px;--binding-foot:10px;--binding-right:7px}
 .rr-room[data-mode=page] .rr-pages{
   --binding-inset-top:6px;--binding-inset-right:10px;

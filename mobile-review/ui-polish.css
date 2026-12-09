@@ -4,14 +4,14 @@
    - Reading room pill alignment & clean 2-row cotton-paper footer
    - Harmonized AI / Search bottom sheets & itinerary spacing */
 
-/* 1. Tour horizontal theme pill bar (replaces cramped 9-item vertical text rail) */
-#liteApp[data-view^="tour-"] .lt-work:has(>#ltRail:empty) {
+/* 1. Commercial horizontal categories reclaim the former vertical rail. */
+#liteApp:is([data-view^="tour-"],[data-view^="service-"]) .lt-work:has(>#ltRail:empty) {
   grid-template-columns: minmax(0, 1fr);
 }
-#liteApp[data-view^="tour-"] #ltRail:empty {
+#liteApp:is([data-view^="tour-"],[data-view^="service-"]) #ltRail:empty {
   display: none;
 }
-#liteApp[data-view^="tour-"] .lt-work:has(>#ltRail:empty) #ltMain {
+#liteApp:is([data-view^="tour-"],[data-view^="service-"]) .lt-work:has(>#ltRail:empty) #ltMain {
   padding-inline: 14px;
 }
 #liteApp #ltTabs .xy-tour-themes {
@@ -196,21 +196,29 @@
 
 /* 8. Crystal-clear Record Moment ("记录片刻") composer layout */
 #ltDialog .cs-compose .cs-scroll {
-  display: grid;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
   gap: 12px;
   padding: 10px 14px 16px;
+  scroll-padding-block: 14px;
 }
+/* Content keeps its natural height when the keyboard reduces the sheet. Only
+   this body scrolls; the header and save actions never overlap the editor. */
+#ltDialog .cs-compose .cs-scroll > * { flex: 0 0 auto; }
+#ltDialog .cs-compose .cs-writing { margin: 4px 0; }
+#ltDialog .cs-compose .cs-proof { margin-bottom: 0; }
 #ltDialog .cs-compose .cs-top {
   padding: 0 0 8px;
   border-bottom: 1px solid rgba(201, 166, 115, .16);
   align-items: center;
 }
-#ltDialog .cs-compose .cs-datebar {
+#ltDialog .cs-compose .cs-date {
   gap: 8px;
 }
-#ltDialog .cs-compose .cs-day {
-  font-size: 28px !important;
-  line-height: 1 !important;
+#ltDialog .cs-compose .cs-date > strong {
+  font-size: 38px;
+  line-height: 1;
 }
 #ltDialog .cs-compose .cs-media-tools {
   display: grid;
@@ -387,6 +395,20 @@
   grid-template-columns: auto minmax(0, 1fr);
   gap: 10px;
 }
+#ltDialog .cs-compose [data-cs-later] {
+  --md-face: transparent;
+  --md-edge: transparent;
+  min-width: 68px;
+  padding: 0 8px;
+  color: #c7d0c4;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  font-size: 13px;
+  font-weight: 500;
+}
+#ltDialog .cs-compose [data-cs-later]::before,
+#ltDialog .cs-compose [data-cs-later]::after { content: none; }
 #ltDialog .cs-compose [data-cs-publish] {
   min-height: 46px;
   border-radius: 999px;
@@ -497,18 +519,6 @@
   font: 600 12px/1.2 var(--sans, system-ui, sans-serif);
 }
 
-/* Flush-aligned bottom dock capsule & floating gold + button */
-#liteApp #liteDock .lt-tray {
-  height: 62px !important;
-  box-sizing: border-box;
-}
-#liteApp #liteDock #liteAdd {
-  width: 62px !important;
-  height: 62px !important;
-  min-width: 62px !important;
-  min-height: 62px !important;
-  flex: 0 0 62px !important;
-}
 
 /* Postcard video compact pills & active paper swatch highlight */
 #ltDialog .hv-video-bar .hv-play-pill,

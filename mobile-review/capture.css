@@ -25,11 +25,11 @@
   background-image:radial-gradient(ellipse at 2% 0%,#3d554431,transparent 57%),linear-gradient(120deg,#1e3229fa,#192b23f8 52%,#17271ffb),var(--ref-grain);background-size:auto,auto,210px;
 }
 #ltDialog[data-kind="capture"] #ltSheetBody{overflow:hidden;display:flex;flex-direction:column}
-.cs-compose{display:flex;flex-direction:column;min-height:0;flex:1;color:var(--cs-ink);margin:0}
+.cs-compose{display:flex;flex-direction:column;min-height:0;flex:1 1 auto;overflow:hidden;color:var(--cs-ink);margin:0}
 .cs-compose button,.cs-library button,.cs-receipt button{font:inherit;color:inherit;border:0;touch-action:manipulation}
 .cs-compose button:focus-visible,.cs-library button:focus-visible,.cs-receipt button:focus-visible{outline:2px solid var(--cs-focus);outline-offset:2px}
 .cs-compose button:disabled{cursor:default;opacity:.45}
-.cs-compose .cs-scroll{overflow:auto;overscroll-behavior:contain;flex:1;min-height:0;padding:clamp(20px,4.7dvh,42px) clamp(19px,6vw,29px) 12px}
+.cs-compose .cs-scroll{overflow:auto;overscroll-behavior:contain;flex:1 1 0;min-height:0;padding:clamp(20px,4.7dvh,42px) clamp(19px,6vw,29px) 12px}
 .cs-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 0 18px;border-bottom:1px solid var(--cs-line)}
 .cs-date{display:flex;align-items:center;gap:12px;min-height:44px}
 .cs-date>strong{font:normal clamp(52px,15vw,72px)/.85 Georgia,'Times New Roman',serif;letter-spacing:-.09em;color:#f0e6cd;font-variant-numeric:lining-nums;margin-left:-2px}
@@ -42,7 +42,7 @@
 .cs-compose .cs-writing{display:block;position:relative;min-height:0;margin:clamp(22px,5dvh,44px) 0 12px}
 #ltDialog[data-kind="capture"] textarea{
   box-sizing:border-box;display:block;border:0;box-shadow:none;outline:0;border-radius:0;background:transparent;resize:none;width:100%;padding:0;
-  min-height:112px;height:clamp(112px,18dvh,164px);font:400 16px/1.65 var(--sans,system-ui,sans-serif);letter-spacing:.01em;color:var(--cs-ink);caret-color:#f2c59f;
+  min-height:112px;height:clamp(112px,18dvh,164px);overflow-y:auto;font:400 16px/1.65 var(--sans,system-ui,sans-serif);letter-spacing:.01em;color:var(--cs-ink);caret-color:#f2c59f;
 }
 #ltDialog[data-kind="capture"] textarea::placeholder{font-size:16px;line-height:1.65;color:var(--cs-ink);opacity:.48}
 #ltDialog[data-kind="capture"] textarea:focus,#ltDialog[data-kind="capture"] textarea:focus-visible{outline:none!important;box-shadow:none!important}
@@ -50,9 +50,9 @@
 #ltDialog[data-kind="capture"] textarea:placeholder-shown:not(:focus)+.cs-entry-caret{display:block;animation:cs-entry-blink 1200ms steps(1,end) infinite}
 @keyframes cs-entry-blink{0%,48%,100%{opacity:.9}49%,85%{opacity:0}}
 @media(prefers-reduced-motion:reduce){#ltDialog[data-kind="capture"] textarea:placeholder-shown:not(:focus)+.cs-entry-caret{animation:none;opacity:.8}}
-#ltDialog[data-kind="capture"] .cs-compose:has(.cs-attachment) textarea{min-height:74px;height:clamp(74px,11dvh,104px)}
+#ltDialog[data-kind="capture"] .cs-compose:has(.cs-attachment) #pcBody{min-height:74px;height:clamp(74px,11dvh,104px)}
 @supports (field-sizing:content){
-  #ltDialog[data-kind="capture"] .cs-compose:has(.cs-attachment) textarea{field-sizing:content;height:auto;max-height:34dvh}
+  #ltDialog[data-kind="capture"] .cs-compose:has(.cs-attachment) #pcBody{field-sizing:content;height:auto;max-height:34dvh}
 }
 .cs-compose .cs-proof:empty{display:none}
 .cs-proof{margin:0 -1px 14px;display:grid;gap:13px}
@@ -82,7 +82,7 @@
 .cs-compose .cs-foot{flex:none;background:#192c23;padding:10px clamp(18px,6vw,29px) max(11px,env(safe-area-inset-bottom));border-top:1px solid var(--cs-line)}
 .cs-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .cs-actions button{min-height:46px;font-size:14px;border-radius:7px;padding:0 18px}
-.cs-actions [data-cs-later]{background:none;padding-left:0;color:#475c4b}
+.cs-actions [data-cs-later]{background:none;padding-left:0;color:var(--cs-sub)}
 .cs-actions [data-cs-publish],.cs-receipt [data-cs-view]{display:flex;align-items:center;justify-content:center;gap:16px;color:#fbf4de;background:linear-gradient(150deg,#43614d,#2a4638);box-shadow:inset 0 1px 0 #78917a,0 2px 3px #24382826}
 .cs-actions [data-cs-publish]:disabled{opacity:.57}
 .cs-actions [data-cs-publish] span{font:18px/1 Georgia,serif}
@@ -128,8 +128,6 @@
 @media(prefers-reduced-motion:no-preference){.cs-picker:not(:empty),.cs-attachment{animation:cs-unfold .2s ease-out}@keyframes cs-unfold{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}}
 
 /* A single set of physical keys on the writing surface. */
-.cs-compose .cs-writing{margin-top:clamp(21px,4dvh,36px)}
-#ltDialog[data-kind=capture] textarea{height:clamp(102px,15dvh,134px);min-height:96px}
 .cs-media-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:stretch;padding:5px 0;border:0}
 .cs-media-tools .cs-instrument{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;user-select:none}
 .cs-instrument-label{font:600 14px/1.4 system-ui,"Microsoft YaHei",sans-serif;letter-spacing:.035em;position:relative}
@@ -234,3 +232,13 @@
 .cs-journey-confirm [data-cs-create-book]{background:var(--rc-action,#f2c59f);color:var(--rc-action-ink,#1a3126);font:700 12.5px var(--sans,system-ui,sans-serif);padding:0 14px;border-radius:999px;min-height:44px;white-space:nowrap}
 #ltDialog .cs-journey-fields .cs-book-error{color:#f0bd9d}#ltDialog .cs-book-error:empty{display:none}
 @media(max-width:345px){.cs-journey-fields:not([hidden]){padding-inline:10px}.cs-compose [data-cs-new-book]{font-size:11.5px;padding-inline:9px}}
+
+/* The private switch belongs to the scrollable details, not the fixed actions. */
+.cs-privacy{display:grid;gap:2px;padding:6px 2px;color:var(--cs-sub)}
+.cs-privacy label{display:flex;align-items:center;gap:9px;min-height:44px;font:500 13px/1.4 var(--sans)}
+.cs-privacy input{width:19px;height:19px;margin:0;accent-color:#cba478;flex:none}
+.cs-privacy small{padding-left:28px;font:11px/1.5 var(--sans);color:var(--cs-sub)}
+#quickCaptureStatus{position:fixed;z-index:100;left:50%;bottom:calc(110px + var(--visible-bottom,0px));transform:translateX(-50%);max-width:calc(100vw - 32px);padding:12px 18px;border:1px solid #8ca084;border-radius:20px;background:#1b3229;color:#fff0d2;box-shadow:0 8px 28px #07130db3;font:500 14px/1.5 var(--sans);text-align:center;pointer-events:none}
+#quickCaptureStatus[hidden]{display:none}
+#liteApp #liteDock #liteAdd[data-recording=true]::before{background:#dfb090;border-color:#ffe4c9;box-shadow:0 0 0 5px #dfb09033,inset 0 1px 1px #fff7df80,0 5px 12px #06100c66}
+#liteApp #liteDock #liteAdd{touch-action:none;-webkit-touch-callout:none;user-select:none}
