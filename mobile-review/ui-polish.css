@@ -225,18 +225,32 @@
   --md-padding: 6px;
   --md-face: linear-gradient(158deg, #223b31, #172b23);
   --md-edge: rgba(201, 166, 115, .32);
-  min-height: 78px;
-  padding: 10px 6px 8px;
+  min-height: 70px;
+  padding: 8px 6px 7px;
   border-radius: 16px;
   border: 1px solid rgba(201, 166, 115, .3);
   background: linear-gradient(158deg, #223b31, #172b23);
   box-shadow: inset 0 1px 0 rgba(255, 246, 224, .08), 0 4px 10px -6px rgba(2, 9, 6, .65);
-  gap: 5px;
+  gap: 4px;
+  transition: border-color 180ms ease, background 180ms ease, box-shadow 180ms ease, transform 140ms ease;
+}
+#ltDialog .cs-compose .cs-media-tools .cs-instrument[aria-expanded="true"],
+#ltDialog .cs-compose .cs-media-tools .cs-instrument[data-has-items="true"] {
+  --md-face: linear-gradient(158deg, rgba(242, 197, 159, .22), rgba(38, 68, 54, .96));
+  --md-edge: rgba(242, 197, 159, .86);
+  border-color: rgba(242, 197, 159, .86);
+  background: linear-gradient(158deg, rgba(242, 197, 159, .22), rgba(38, 68, 54, .96));
+  box-shadow: inset 0 1px 0 rgba(255, 246, 224, .22), 0 0 0 1px rgba(242, 197, 159, .32), 0 8px 18px -8px rgba(242, 197, 159, .42);
+}
+#ltDialog .cs-compose .cs-media-tools .cs-instrument[aria-expanded="true"] .cs-instrument-label,
+#ltDialog .cs-compose .cs-media-tools .cs-instrument[data-has-items="true"] .cs-instrument-label {
+  color: #fde3be;
+  font-weight: 700;
 }
 #ltDialog .cs-compose .cs-media-tools .cs-glyph {
-  width: 54px;
-  height: 40px;
-  transform: scale(1.1);
+  width: 48px;
+  height: 34px;
+  transform: scale(1);
   transform-origin: center;
 }
 #ltDialog .jr-hud-pill,
@@ -377,5 +391,142 @@
   min-height: 46px;
   border-radius: 999px;
   font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+#ltDialog .cs-compose [data-cs-publish] .cs-pub-check {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  display: block;
+}
+/* Idea C: Lightweight horizontal quick-prompt chips below Compose writing box */
+#ltDialog .cs-compose .cs-quick-tags {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 7px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 1px;
+  margin-top: -4px;
+}
+#ltDialog .cs-compose .cs-quick-tags::-webkit-scrollbar {
+  display: none;
+}
+#ltDialog .cs-compose .cs-quick-tags button {
+  --md-sys-minimum-touch-target: 32px;
+  --md-face-radius: 999px;
+  --md-face-inset: 0px;
+  --md-padding: 0 11px;
+  --md-face: rgba(242, 197, 159, .09);
+  --md-edge: rgba(201, 166, 115, .28);
+  flex: none;
+  min-height: 32px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 166, 115, .28);
+  background: rgba(242, 197, 159, .09);
+  color: #e9d9bd;
+  font: 500 12px/1 var(--sans, system-ui, sans-serif);
+  white-space: nowrap;
+}
+#ltDialog .cs-compose .cs-quick-tags button:active {
+  background: rgba(242, 197, 159, .24);
+  color: #fff3dd;
+}
+
+/* Idea E: Sleek "继续翻阅" reading-progress resume bar on journal shelf */
+.jr-resume-pill {
+  --md-sys-minimum-touch-target: 48px;
+  --md-face-radius: 15px;
+  --md-face-inset: 0px;
+  --md-padding: 10px 14px;
+  --md-face: linear-gradient(135deg, rgba(38, 66, 54, .92), rgba(22, 42, 34, .96));
+  --md-edge: rgba(242, 197, 159, .42);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 15px;
+  border: 1px solid rgba(242, 197, 159, .42);
+  background: linear-gradient(135deg, rgba(38, 66, 54, .92), rgba(22, 42, 34, .96));
+  box-shadow: 0 8px 18px -10px rgba(3, 10, 7, .65), inset 0 1px 0 rgba(255, 246, 224, .14);
+  color: #f6efe2;
+  text-align: left;
+}
+.jr-resume-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+  background: #f2c59f;
+  box-shadow: 0 0 0 4px rgba(242, 197, 159, .18);
+}
+.jr-resume-copy {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.jr-resume-copy b {
+  font: 600 13.5px/1.25 var(--serif, Georgia, serif);
+  color: #fbf1df;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.jr-resume-copy small {
+  font: 500 11.5px/1.25 var(--sans, system-ui, sans-serif);
+  color: #c5d1c6;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.jr-resume-go {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(242, 197, 159, .16);
+  border: 1px solid rgba(242, 197, 159, .34);
+  color: #f5d1a4;
+  font: 600 12px/1.2 var(--sans, system-ui, sans-serif);
+}
+
+/* Flush-aligned bottom dock capsule & floating gold + button */
+#liteApp #liteDock .lt-tray {
+  height: 62px !important;
+  box-sizing: border-box;
+}
+#liteApp #liteDock #liteAdd {
+  width: 62px !important;
+  height: 62px !important;
+  min-width: 62px !important;
+  min-height: 62px !important;
+  flex: 0 0 62px !important;
+}
+
+/* Postcard video compact pills & active paper swatch highlight */
+#ltDialog .hv-video-bar .hv-play-pill,
+#ltDialog .hv-video-bar .hv-mute-pill {
+  --md-sys-minimum-touch-target: 28px;
+  --md-face-radius: 999px;
+  --md-face-inset: 0px;
+  --md-padding: 0 10px;
+  min-height: 28px;
+  height: 28px;
+  min-width: 0;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+#ltDialog .hv-pills button[aria-pressed="true"] {
+  --md-edge: #f2c59f;
+  --md-face: rgba(242, 197, 159, .2);
+  --md-ink: #fde3be;
+  color: #fde3be !important;
 }
 

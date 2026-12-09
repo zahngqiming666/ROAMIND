@@ -313,7 +313,7 @@ var JournalStudio=(()=>{
    FieldPaint.bindingEdge(c);
   }
   const chinText=isCute&&p.place?(kind==='cute'||kind==='polco'?'♡ ':'✦ ')+p.place:'';
-  if(has)photo(c,img,f,{
+  const drawPhoto=ctx=>photo(ctx,img,f,{
    frameColor:kind==='film'?'#13221c':'#fffefa',
    rounded:kind==='cute'||kind==='polco'?16:kind==='blossom'?38:kind==='post'||kind==='diary'||kind==='cafe'?8:0,
    film:kind==='film',
@@ -321,6 +321,10 @@ var JournalStudio=(()=>{
    chin:chinText,
    frame,cotton
   });
+  if(has){
+   if(current.deferMedia)current.deferredMedia={frame:f,draw:drawPhoto};
+   else drawPhoto(c);
+  }
   let title={x:27,y:has?326:91,w:328,h:48},body={x:28,y:has?377:155,w:328,h:68};
   if(kind==='verse'){title={x:29,y:has?214:88,w:326,h:58};body={x:31,y:has?279:164,w:322,h:154}}
   if(kind==='post'){title.y=332;body.y=382}
@@ -355,7 +359,7 @@ var JournalStudio=(()=>{
   }else{
    line(c,26,459,48,459,t.accent,.9);text(c,[book?.title,p.date].filter(Boolean).join(' · '),56,452,258,18,{size:8.5,color:t.muted});text(c,'P.'+String(index+1).padStart(2,'0'),332,451,32,20,{size:9.5,color:t.muted,serif:true});
   }
-  return has?[f]:[];
+  return has&&!current.deferMedia?[f]:[];
  }
  function star(c,x,y,r,points=5){c.beginPath();for(let i=0;i<points*2;i++){const a=-Math.PI/2+i*Math.PI/points,k=i%2?r*.46:r;c[i?'lineTo':'moveTo'](x+Math.cos(a)*k,y+Math.sin(a)*k)}c.closePath()}
  function dieCutShadow(c){c.shadowColor='rgba(44,36,24,0.22)';c.shadowBlur=4.5;c.shadowOffsetX=.6;c.shadowOffsetY=2.2}
@@ -646,17 +650,18 @@ var JournalStudio=(()=>{
    c.restore();
   }
  }
- function collectLayers(page){
+ function collectLayers(page,hasMedia=false){
   const list=[];
+  if(hasMedia&&!page.hideMedia){const t=page.mediaPlacement||(page.mediaPlacement={});list.push({kind:'media',key:'media',item:t,z:Number.isFinite(t.z)?t.z:100})}
   if(page.scrap){const t=page.scrapPlacement||(page.scrapPlacement={});list.push({kind:'scrap',key:'scrap',item:t,z:Number.isFinite(t.z)?t.z:10})}
-  for(const [i,m] of (page.materials||[]).entries())list.push({kind:'material',key:'material:'+m.id,index:i,item:m,z:Number.isFinite(m.z)?m.z:20+i});
+  for(const [i,m] of (page.materials||[]).entries())list.push({kind:'material',key:'material:'+m.id,index:i,item:m,z:Number.isFinite(m.z)?m.z:150+i});
   for(const [i,n] of (page.notes||[]).entries())list.push({kind:'note',key:'note:'+i,index:i,item:n,z:Number.isFinite(n.z)?n.z:200+i});
   for(const [i,s] of (page.stickers||[]).entries())list.push({kind:'sticker',key:'sticker:'+i,index:i,item:s,z:Number.isFinite(s.z)?s.z:300+i});
   list.sort((a,b)=>a.z-b.z);
   return list;
  }
- function reorder(page,key,action){
-  const list=collectLayers(page);
+ function reorder(page,key,action,hasMedia=false){
+  const list=collectLayers(page,hasMedia);
   const pos=list.findIndex(e=>e.key===key);
   if(pos<0||list.length<2)return false;
   const [entry]=list.splice(pos,1);
@@ -666,20 +671,23 @@ var JournalStudio=(()=>{
   else if(action==='up')nextPos=Math.min(list.length,pos+1);
   else if(action==='down')nextPos=Math.max(0,pos-1);
   list.splice(nextPos,0,entry);
-  list.forEach((e,idx)=>{e.item.z=idx*10});
+  list.forEach((e,idx)=>{e.item.z=(idx+1)*10});
   entry.item.designed=false;
   return true;
  }
  function addSticker(page,item){
-  const top=collectLayers(page).at(-1);
-  page.stickers.push({...item,z:Math.max(300,(top?.z??0)+1)});
+  const top=collectLayers(page,true).at(-1);
+  page.stickers.push({...item,z:Math.max(300,(top?.z??0)+10)});
   return 'sticker:'+(page.stickers.length-1);
  }
  function annotate(c,page,t,images={}){
   const objects=[];
   drawStrokes(c,page.strokes,t,true);
-  for(const entry of collectLayers(page)){
-   if(entry.kind==='scrap'&&images.scrap){
+  for(const entry of collectLayers(page,!!images.media)){
+   if(entry.kind==='media'&&images.media){
+    images.media.draw(c);
+    objects.push(images.media.frame);
+   }else if(entry.kind==='scrap'&&images.scrap){
     const f=pasted(c,{src:page.scrap,...entry.item},images.scrap,'scrap',page.tape,FieldPaint.photoMountStyle(page));
     if(f)objects.push(f);
    }else if(entry.kind==='material'){
@@ -699,6 +707,6 @@ var JournalStudio=(()=>{
   return objects;
  }
  function selection(c,f){if(!f)return;c.save();c.translate(f.x,f.y);c.rotate(f.rotation*Math.PI/180);c.strokeStyle='#fff9df';c.lineWidth=1.5;c.setLineDash([4,3]);c.strokeRect(-f.w/2-6,-f.h/2-6,f.w+12,f.h+12);c.setLineDash([]);c.strokeStyle='#2c624b';c.lineWidth=.8;c.strokeRect(-f.w/2-7,-f.h/2-7,f.w+14,f.h+14);c.fillStyle='#fff8e3';for(const [x,y] of [[-f.w/2-6,-f.h/2-6],[f.w/2+6,f.h/2+6]]){c.beginPath();c.arc(x,y,4,0,7);c.fill();c.stroke()}c.restore()}
- return {W,H,clamp,palette,inkColor,frames,shape,mediaFrame,kits,keepsakes,loadKeepsakes,loadPageKeepsakes,sticker,addSticker,decorationFrame,decoration,materialFrame,noteFrame,hit,target,move,transform,reorder,paint,annotate,selection,text};
+ return {W,H,clamp,palette,inkColor,frames,shape,mediaFrame,kits,keepsakes,loadKeepsakes,loadPageKeepsakes,sticker,addSticker,collectLayers,decorationFrame,decoration,materialFrame,noteFrame,hit,target,move,transform,reorder,paint,annotate,selection,text};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=JournalStudio;

@@ -544,7 +544,12 @@ window.FieldPaint=(()=>{
       const long=String(p.text||'').length>84;
       const height=hasCopy?(long?271:289):hasTitle||hasMeta?342:397;
       const width=W-48,top=24;
-      photograph(c,photo,24,top,width,height,0,{mat:3.5,bottom:3.5,cotton:v.cotton,mount:photoMountStyle(p),tape:p.tape,frame:v.frame});
+      const drawPhoto=ctx=>{ctx.save();ctx.lineJoin='round';ctx.lineCap='round';photograph(ctx,photo,24,top,width,height,0,{mat:3.5,bottom:3.5,cotton:v.cotton,mount:photoMountStyle(p),tape:p.tape,frame:v.frame});ctx.restore()};
+      if(v.deferMedia){
+        v.deferredMedia={frame:{x:24+width/2,y:top+height/2,w:width-7,h:height-7,rotation:0,scale:1,key:'media',label:'本页影像'},draw:drawPhoto};
+      }else{
+        drawPhoto(c);
+      }
       const captionY=top+height+12;
       if(hasMeta)journalMeta(c,p,margin,captionY,measure);
       const titleY=captionY+(hasMeta?21:0);
@@ -653,6 +658,7 @@ window.FieldPaint=(()=>{
     const c=options.ctx;const v={...options,family:options.handFont||hand};
     c.save();c.textAlign='left';c.textBaseline='alphabetic';c.lineJoin='round';c.lineCap='round';
     if(v.page)reliefLeaf(c,v);else if(v.coverSnapshot)personalCover(c,v);else coverFace(c,v);
+    if(v.deferredMedia)options.deferredMedia=v.deferredMedia;
     c.restore();
   }
   return {paint,paperScenes,paperSceneGroups,paperScene,paperTone,photoMounts,photoMountStyle,photoMount,cotton,mountedPaper,landscape,reliefLeaf,bindingEdge,brassClip,postageStamp,waxSeal,washi,tornKraft,watercolorWash,pressedLeaf,filmSprocketBar,cityMonumentStamp,cuteSun,cuteCloud,cuteSparkles,wavyUnderline,cuteDotSticker,moodSticker,cutePlaceSticker};

@@ -3,9 +3,10 @@
 .paper-postcard :is(.hv-face,.face){isolation:isolate;border-radius:6px 8px 7px 5px}
 .paper-postcard :is(.hv-face,.face)>:not(.paper-fibre,.hv-light,.light,.hv-frame,.frame){position:relative;z-index:1}
 .paper-postcard :is(.hv-light,.light,.hv-frame,.frame){z-index:0}
-.paper-postcard .paper-fibre{position:absolute;inset:0;z-index:0;pointer-events:none;background-image:var(--paper-cotton);background-size:138px 138px;opacity:.14;mix-blend-mode:multiply}
-.paper-postcard[data-stock="coated"] .paper-fibre{opacity:.035}
-.paper-postcard[data-stock="kraft"] .paper-fibre{opacity:.19;background-size:138px}
+.paper-postcard .paper-fibre{position:absolute;inset:0;z-index:0;pointer-events:none;background-image:var(--paper-cotton);background-size:138px 138px;opacity:.18;mix-blend-mode:multiply}
+.paper-postcard[data-stock="watercolor"] .paper-fibre{opacity:.07}
+.paper-postcard[data-stock="linen"] .paper-fibre{opacity:.14}
+.paper-postcard[data-stock="kraft"] .paper-fibre{opacity:.22;background-size:138px}
 .paper-postcard[data-stock] :is(.hv-back,.back) .paper-fibre{opacity:.045}
 .paper-postcard :is(.hv-back,.back){background-image:none}
 .paper-postcard :is(.hv-front,.front){padding:var(--mount);gap:6px}
@@ -29,7 +30,7 @@
 .paper-postcard .paper-seal,.env-wax.paper-seal{background:var(--paper-seal) center/contain no-repeat;border:0;box-shadow:none;border-radius:0;filter:drop-shadow(0 2px 1px #53321f44);flex:none}
 .paper-postcard .paper-seal{width:35px;height:35px}
 .env-wax.paper-seal{width:70px;height:70px}
-.paper-postcard :is(.hv-play-pill,.play-pill){min-height:48px;min-width:48px}
+.paper-postcard :is(.hv-play-pill,.play-pill){min-height:30px;min-width:0}
 .paper-seal>svg{opacity:0}
 .paper-postcard :is(.hv-back-msg,.back-msg){overflow-wrap:anywhere}
 .paper-postcard :is(.hv-text-art,.text-art){background:linear-gradient(160deg,#fbf4e6,#efe1c7);color:#26372c}
@@ -38,7 +39,7 @@
 .env-body.paper-envelope{background-image:linear-gradient(155deg,#f4e5c8d8,#d9bc92e0),var(--paper-cotton);background-size:auto,160px}
 .env-shell[data-stock="kraft"] .env-body.paper-envelope{background-image:linear-gradient(155deg,#e2c79fd8,#c6a473e0),var(--paper-cotton)}
 .paper-postcard :is(.hv-promo-pill,.promo-pill){box-sizing:border-box;max-width:calc(100% - 20px);padding:5px 9px;border-radius:5px}
-.paper-postcard :is(.hv-back-head,.back-head){align-items:baseline;gap:6px;flex-wrap:wrap}
+.paper-postcard :is(.hv-back-head,.back-head){align-items:center;gap:6px;flex-wrap:nowrap}
 .paper-postcard :is(.hv-back-head,.back-head)>:last-child{margin-inline-start:auto;max-width:100%;text-align:right}
 .paper-postcard .card-money{display:inline-flex;align-items:baseline;justify-content:inherit;gap:.25em;flex-wrap:wrap;max-width:100%;color:inherit;font:700 15px/1.25 Roboto,Arial,sans-serif;font-variant-numeric:lining-nums tabular-nums;letter-spacing:normal}
 .paper-postcard .card-money.is-label{font:600 12px/1.4 system-ui,sans-serif}

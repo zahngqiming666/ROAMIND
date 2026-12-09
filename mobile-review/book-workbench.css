@@ -269,3 +269,47 @@
 .jr-studio-editor .jr-layer-picker{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px;margin:2px 0 7px;align-items:center;color:var(--rc-muted,#c3cfc4);font:600 13px/1.3 var(--sans)}
 .jr-layer-picker select{width:100%;min-width:0;min-height:44px;border:1px solid #667b65;border-radius:8px;padding:4px 9px;background:#1d3328;color:#f3ead8;font:14px var(--sans)}
 .jr-studio-editor .jr-layer-picker[hidden]{display:none}
+/* Floating long-press quick action bubble directly above added canvas elements */
+.jr-studio-binding{position:relative}
+.jr-el-bubble{
+ position:absolute;z-index:24;display:inline-flex;align-items:center;gap:4px;
+ padding:5px 7px;border-radius:999px;
+ background:rgba(16,33,26,.95);
+ border:1px solid rgba(242,197,159,.45);
+ box-shadow:0 10px 26px rgba(4,12,9,.52),inset 0 1px 0 rgba(255,244,220,.14);
+ transform:translate(-50%,calc(-100% - 10px));
+ animation:jr-bubble-pop .18s cubic-bezier(.22,1,.36,1) both;
+}
+.jr-el-bubble[data-placement="below"]{
+ transform:translate(-50%,14px);
+}
+.jr-el-bubble[hidden]{display:none!important}
+.jr-el-bubble::after{
+ content:"";position:absolute;left:50%;bottom:-5px;width:10px;height:10px;
+ background:rgba(16,33,26,.95);
+ border-right:1px solid rgba(242,197,159,.45);
+ border-bottom:1px solid rgba(242,197,159,.45);
+ transform:translateX(-50%) rotate(45deg);
+}
+.jr-el-bubble[data-placement="below"]::after{
+ bottom:auto;top:-5px;
+ transform:translateX(-50%) rotate(225deg);
+}
+#ltDialog .jr-studio-editor .jr-el-bubble button{
+ --md-sys-minimum-touch-target:34px;
+ --md-face-radius:999px;
+ --md-face-inset:0px;
+ --md-padding:0 12px;
+ min-height:34px;min-width:0;padding:0 12px;border:0;border-radius:999px;
+ background:rgba(255,248,236,.08);color:#f6efe2;
+ font:600 12.5px/1 var(--sans);white-space:nowrap;
+}
+#ltDialog .jr-studio-editor .jr-el-bubble button[hidden]{display:none!important}
+#ltDialog .jr-studio-editor .jr-el-bubble button.is-danger{
+ background:rgba(210,74,64,.24);color:#ffbcb5;
+ border:1px solid rgba(235,112,100,.42);
+}
+@keyframes jr-bubble-pop{
+ from{opacity:0;scale:.86}
+ to{opacity:1;scale:1}
+}

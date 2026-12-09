@@ -503,13 +503,14 @@ window.XYBook = (() => {
       handFont:handFamily,width:384,height:480,sample:!!leaf&&leaf.id===book.id+'-page-'+index&&!!sampleMoments[book.id]};
     let geometry=null,objects=[];
     function draw(c,frame){
-      const current={...pageArt,page:leaf&&autoHeading?{...leaf,title:''}:leaf,ctx:c,frame};let base=[];
+      const current={...pageArt,page:leaf&&autoHeading?{...leaf,title:''}:leaf,ctx:c,frame,deferMedia:!!(leaf&&window.JournalStudio&&!coverLayer)};let base=[];
       if(leaf&&window.JournalStudio&&(leaf.studioVersion>=2||leaf.colorTheme||!['scene','post','verse'].includes(leaf.layout)))base=JournalStudio.paint(current);
       else FieldPaint.paint(current);
       if(coverLayer)return JournalStudio.annotate(c,coverLayer,JournalStudio.palette(coverLayer));
       if(leaf&&window.JournalStudio){
-        if(!base.length&&geometry&&!leaf.hideMedia)base=[{x:geometry.cx,y:geometry.cy,w:geometry.width,h:geometry.height,rotation:geometry.angle||0,scale:1,key:'media',label:'本页影像'}];
-        return [...base,...JournalStudio.annotate(c,leaf,JournalStudio.palette(leaf),{scrap:accentPhoto,materials:materialImages})];
+        const annotated=JournalStudio.annotate(c,leaf,JournalStudio.palette(leaf),{scrap:accentPhoto,materials:materialImages,media:current.deferredMedia||null});
+        if(!current.deferredMedia&&!base.length&&geometry&&!leaf.hideMedia)base=[{x:geometry.cx,y:geometry.cy,w:geometry.width,h:geometry.height,rotation:geometry.angle||0,scale:1,key:'media',label:'本页影像'}];
+        return [...base,...annotated];
       }
       if(leaf){const rect=pasteScrap(c,leaf,accentPhoto);annotations(c,leaf,theme,rect)}return base;
     }
@@ -619,7 +620,28 @@ window.XYBook = (() => {
     const primary=action(s.managing?'manage':'new',RoamindUI.icon(s.managing?'check':'plus',17)+(s.managing?'完成管理':'新建手账'),'jr-solid');
     const illustration=art?'<img class="jr-shelf-art" alt="" width="160" height="140" decoding="async" src="'+esc(art)+'">':'';
     const tools=!s.managing?(window.ClientFolio?action('collab',RoamindUI.icon('people',16)+'同行','jr-ghost'):'')+(count?action('manage',RoamindUI.icon('settings',16)+'管理','jr-ghost'):''):'';
-    return '<header class="jr-shelf-head jr-library-head"><div class="jr-shelf-scene"><div class="jr-shelf-title"><h2>手账书架</h2><p>'+count+' 册 · '+pages+' 页</p>'+primary+'</div>'+illustration+'</div>'+
+    let resumeBar='';
+    if(!s.managing&&books.length){
+      let targetBook=null,targetPage=0;
+      for(const bk of books){
+        try{
+          const bm=localStorage.getItem('roamind.reading.bookmark.'+bk.id);
+          if(bm){
+            const idx=(bk.pages||[]).findIndex(p=>p.id===bm);
+            if(idx>=0){targetBook=bk;targetPage=idx;break}
+          }
+        }catch{}
+      }
+      if(!targetBook){targetBook=books[0];targetPage=0}
+      if(targetBook&&targetBook.pages?.length){
+        const pg=targetBook.pages[targetPage];
+        resumeBar='<button type="button" class="jr-resume-pill" data-jr="open" data-jr-open-book="'+esc(targetBook.id)+'" data-jr-open-page="'+targetPage+'">'+
+          '<span class="jr-resume-dot" aria-hidden="true"></span>'+
+          '<span class="jr-resume-copy"><b>继续翻阅 · '+esc(targetBook.title)+'</b><small>第 '+(targetPage+1)+' 页'+(pg?.title?' · '+esc(pg.title):'')+'</small></span>'+
+          '<span class="jr-resume-go" aria-hidden="true">翻开 ›</span></button>';
+      }
+    }
+    return '<header class="jr-shelf-head jr-library-head"><div class="jr-shelf-scene"><div class="jr-shelf-title"><h2>手账书架</h2><p>'+count+' 册 · '+pages+' 页</p>'+primary+'</div>'+illustration+'</div>'+resumeBar+
       (count||tools?'<div class="jr-library-bar"><h3>'+(s.managing?'管理手账':'全部手账')+'</h3><div class="jr-shelf-actions">'+tools+'</div></div>':'')+'</header>';
   }
   function emptyShelf(s){
@@ -678,7 +700,7 @@ window.XYBook = (() => {
       if(btn.dataset.jrPage!==undefined){pagePositions.set(b.id,+btn.dataset.jrPage);s.goto('detail',b.id);return;}
       if(a==='manage'){s.managing=!s.managing;render(s);return;}
       if(a==='cover-item'){s.managing=false;s.goto('edit',btn.dataset.jrOpenBook||b.id);return;}
-      if(a==='open'){const old=btn.querySelector('canvas')||h.querySelector('.jr-cover-tile canvas');s.goto('detail',btn.dataset.jrOpenBook||b.id);if(!window.ReadingRoom)flip(h.querySelector('.jr-page-wrap canvas'),1,old);}
+      if(a==='open'){const old=btn.querySelector('canvas')||h.querySelector('.jr-cover-tile canvas');const targetId=btn.dataset.jrOpenBook||b.id;if(btn.dataset.jrOpenPage!==undefined)pagePositions.set(targetId,+btn.dataset.jrOpenPage);s.goto('detail',targetId);if(!window.ReadingRoom)flip(h.querySelector('.jr-page-wrap canvas'),1,old);}
       if(a==='collab')window.ClientFolio?.open();if(a==='shelf'){s.managing=false;s.goto('shelf',b.id);}if(a==='new'){s.managing=false;s.goto('create',b.id);}if(a==='cover')s.goto('edit',b.id);
       if(a==='delete-book'){confirmRemove(b.id,{kind:'book',onRemoved:()=>{s.managing=false;s.goto('shelf',journals()[0]?.id||'')}});return;}
       if(a==='prev'||a==='next')turn(s,a==='prev'?-1:1);

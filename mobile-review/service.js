@@ -372,7 +372,7 @@ window.CommerceService=(()=>{
    '<div class="svc-price svc-offer-price"><span><strong>'+RoamindUI.moneyTextHtml(price)+'</strong></span></div><div class="svc-cta-row">'+act('inquire',booking,'solid')+'<button type="button" class="tc-add-detail" data-svc-action="cart">加入清单</button></div></section>'+
    verifyCard+voiceBar+
    '<p class="svc-summary">'+esc(o.summary)+'</p><section class="svc-detail-includes"><h3>费用说明</h3>'+facts([['包含',o.includes||(o.published?'由服务方在报价中列明':'')],['另计',o.excludes||(o.published?'另行收费项目需事先核对':'')],['适合人群',o.audience],['退改说明',o.cancellationPolicy]])+'</section>'+
-   '<div class="svc-actions">'+act('fav',fav?'已收藏':'收藏')+act('plan',plan?'管理行程安排':'加入行程安排')+act('promo-card','3D 名片卡')+act('share','分享服务')+'</div>'+pairTourHtml+'<p class="svc-help">'+esc(supplyRole(o))+(o.published?'。':'。本页为示例，部分图片和短片由 AI 生成。')+'档期和最终费用由服务方确认。</p></article>';
+   '<div class="svc-actions">'+act('fav',fav?'已收藏':'收藏')+act('plan',plan?'管理行程安排':'加入行程安排')+act('promo-card','视频明信片')+act('share','分享服务')+'</div>'+pairTourHtml+'<p class="svc-help">'+esc(supplyRole(o))+(o.published?'。':'。本页为示例，部分图片和短片由 AI 生成。')+'档期和最终费用由服务方确认。</p></article>';
   panel(c,'S02',o.title,o.title,o.city,html,h=>{
    wireGallery(h,c,o,restore,mediaIndex,false,i=>{mediaIndex=i});
    const vBox=h.querySelector('[data-svc-voice]');

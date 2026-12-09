@@ -150,8 +150,14 @@ window.PhoneCapture = (() => {
         '<div class="cs-proof"></div><div class="cs-media-tools" role="group" aria-label="添加照片、视频或录音">'+Object.entries(names).map(([k,n])=>instrument(k,n)).join('')+'</div>'+
         '<div class="cs-picker" id="csMediaPicker"></div><input hidden type="file" data-cs-file>'+
         '<label class="cs-writing"><span class="cs-reader">这一刻的文字</span><textarea name="body" id="pcBody" placeholder="写下此刻的画面、心情或标题…" aria-label="这一刻的文字" rows="5">'+esc(d.body)+'</textarea></label>'+
+        '<div class="cs-quick-tags" role="group" aria-label="灵感词条">'+
+          '<button type="button" data-cs-prompt="此时天气："># 此时天气</button>'+
+          '<button type="button" data-cs-prompt="路边偶遇："># 路边偶遇</button>'+
+          '<button type="button" data-cs-prompt="耳畔声音："># 一句声音笔记</button>'+
+          '<button type="button" data-cs-prompt="此刻心情："># 此刻心情</button>'+
+        '</div>'+
         '<div class="cs-meta-stack"><section class="cs-location" aria-label="这条片刻的地点"><div class="cs-location-row"><button type="button" data-cs-location aria-haspopup="dialog">'+icon('pin')+'<span></span><svg class="cs-chevron" aria-hidden="true" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></button><button type="button" data-cs-locate aria-label="定位这条片刻的地点"><span aria-hidden="true">◎</span> 定位</button><button type="button" data-cs-clear-location aria-label="清除这条片刻的全部地点信息" hidden>清除</button></div><label class="cs-location-detail" hidden><span class="cs-reader">补充具体位置</span><input type="text" name="placeDetail" maxlength="100" placeholder="补充具体位置，如街道、店名（选填）" value="'+esc(d.placeDetail)+'"></label><small class="cs-location-note" hidden></small></section><section class="cs-journey" aria-label="归入行程"><div class="cs-journey-line"><button type="button" class="cs-trip-btn" data-cs-trip-toggle aria-haspopup="listbox" aria-expanded="false" aria-controls="csTripPicker">'+icon('draft')+'<span data-cs-trip-label>归入行程</span><svg class="cs-chevron" aria-hidden="true" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></button><button type="button" data-cs-new-book aria-controls="csBookFields">＋ 新建行程</button></div><div id="csTripPicker" class="cs-trip-picker" role="listbox" aria-label="选择所属行程" hidden></div><div id="csBookFields" class="cs-journey-fields" hidden></div></section></div></div>'+
-        '<footer class="cs-foot"><div aria-live="polite" class="cs-notice"></div><div class="cs-actions"><button type="button" data-cs-later>存草稿</button><button type="submit" data-cs-publish>保存片刻<span aria-hidden="true">✓</span></button></div><small class="cs-status ui-status" role="status"></small></footer></form>';
+        '<footer class="cs-foot"><div aria-live="polite" class="cs-notice"></div><div class="cs-actions"><button type="button" data-cs-later>存草稿</button><button type="submit" data-cs-publish><svg class="cs-pub-check" viewBox="0 0 18 18" width="16" height="16" fill="none" aria-hidden="true"><path d="M3.6 9.4 7.3 13.1 14.6 5.4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>保存片刻</span></button></div><small class="cs-status ui-status" role="status"></small></footer></form>';
     }
     function renderLocation(){
       if(!form?.isConnected)return;
@@ -353,7 +359,20 @@ window.PhoneCapture = (() => {
         }
         proof.append(block);
       });
+      syncToolBadges();
       mark();
+    }
+    function syncToolBadges(){
+      if(!form?.isConnected)return;
+      for(const kind of Object.keys(names)){
+        const btn=form.querySelector('[data-cs-tool="'+kind+'"]');
+        if(!btn)continue;
+        const count=d.attachments.filter(a=>a.kind===kind).length;
+        btn.dataset.hasItems=String(count>0);
+        if(kind==='audio'&&(record||micPending))continue;
+        const lbl=btn.querySelector('.cs-instrument-label');
+        if(lbl)lbl.textContent=count>0?names[kind]+' · '+count:names[kind];
+      }
     }
     function pick(kind,capture=false) {
       files.value='';files.accept={photo:'image/*',video:'video/*',audio:'audio/*'}[kind];
@@ -367,6 +386,7 @@ window.PhoneCapture = (() => {
         micKey.dataset.transport='idle';micKey.querySelector('.cs-instrument-label').textContent=names.audio;
       }
       form.querySelectorAll('[data-cs-tool]').forEach(b=>b.setAttribute('aria-expanded',String(b.dataset.csTool===next)));
+      syncToolBadges();
       if(!next)return;
       if(next==='audio'){
         picker.innerHTML='<div class="cs-audio-pane"></div>';audioPane=picker.firstChild;updateAudio();
@@ -554,7 +574,19 @@ window.PhoneCapture = (() => {
       files.onchange=importFiles;
       form.querySelector('[data-cs-drafts]').onclick=()=>leave(()=>{onClose();drafts(c,lib,d)});
       form.querySelector('[data-cs-later]').onclick=()=>leave(()=>{c.closeSheet();c.toast(draftContent(d)?'已保留草稿':'已收起')});
-      form.querySelectorAll('[data-cs-tool]').forEach(b=>b.onclick=()=>displayPicker(mode===b.dataset.csTool?'':b.dataset.csTool));
+      form.querySelectorAll('[data-cs-tool]').forEach(b=>b.onclick=()=>{window.RoamindTactile?.dialTick?.();displayPicker(mode===b.dataset.csTool?'':b.dataset.csTool)});
+      form.querySelectorAll('[data-cs-prompt]').forEach(btn=>btn.onclick=()=>{
+        const snippet=btn.dataset.csPrompt||'';
+        if(!snippet||savedMoment)return;
+        const cur=body.value;
+        const sep=cur&&!cur.endsWith('\n')?'\n':'';
+        body.value=cur+sep+snippet;
+        d.body=body.value;d.cursor=body.value.length;
+        fail('');persist(true);refreshActions();
+        window.RoamindTactile?.dialTick?.();
+        body.focus();
+        body.setSelectionRange(body.value.length,body.value.length);
+      });
       form.onsubmit=e=>{
         e.preventDefault();if(savedMoment||!content(d)||saving||importing||micPending||record||d.attachments.some(a=>a.parts))return;
         if(d.journeyDraft&&d.journeyFormOpen!==false){fail('请先创建行程，或收起新建面板再保存片刻。');return;}
